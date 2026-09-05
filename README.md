@@ -91,6 +91,20 @@ WebAssembly JVM such as CheerpJ plus a compiler like ECJ. C++ needs clang compil
 Both are tens of megabytes on top of Pyodide. When either lands, only `src/lib/runtime/` changes,
 plus a `runner` and `starter` entry per problem. Nothing in the UI or the judge needs to move.
 
+## Deploying
+
+The build is a static folder, so any static host works. Two paths are already set up.
+
+**Vercel.** Works with a private repo and needs no settings. Import the repo at vercel.com, accept the
+detected Vite preset, deploy. `vercel.json` supplies the single page app rewrite so deep links such as
+`/problem/lru-cache` resolve.
+
+**GitHub Pages.** `.github/workflows/deploy.yml` builds, runs the full reference suite, and publishes
+on every push to `main`. It needs a public repo, because Pages on the free plan does not serve private
+ones, so the workflow skips itself while the repo stays private. Once the repo is public, open Settings
+then Pages and set the source to GitHub Actions. The site lands at
+`https://<user>.github.io/<repo>/`, and the workflow passes that subpath through `--base`.
+
 ## Adding your own problems
 
 See [docs/adding-problems.md](docs/adding-problems.md). Short version: five files in a folder, then

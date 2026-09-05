@@ -4,7 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: './',
+  // Overridden in CI with --base=/OOP/ when publishing to GitHub Pages.
+  base: '/',
   worker: { format: 'es' },
   build: {
     target: 'es2022',
