@@ -31,20 +31,27 @@ def read(path):
 
 
 def execute(reference, runner, test_input):
+    """Mirrors the browser harness: only what the runner emits is judged."""
+    judged = io.StringIO()
+    debug = io.StringIO()
+
+    def emit(*parts, sep=" ", end="\n"):
+        judged.write(sep.join(str(part) for part in parts) + end)
+
     namespace = {"__name__": "solution"}
-    buffer = io.StringIO()
     saved = sys.stdout
-    sys.stdout = buffer
+    sys.stdout = debug
     try:
         exec(compile(reference, "<solution>", "exec"), namespace)
         namespace["TEST_INPUT"] = test_input
+        namespace["emit"] = emit
         exec(compile(runner, "<runner>", "exec"), namespace)
     except BaseException:
         sys.stdout = saved
         raise RuntimeError(traceback.format_exc())
     finally:
         sys.stdout = saved
-    return buffer.getvalue().rstrip("\n")
+    return judged.getvalue().rstrip("\n")
 
 
 def process(folder, slug):

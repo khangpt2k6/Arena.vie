@@ -160,6 +160,10 @@ export function ConsolePanel({
             {!result ? (
               <p className="py-8 text-center text-sm text-muted">
                 Hit Run to try the sample tests, or Submit to run the full suite.
+                <br />
+                <span className="text-[12px]">
+                  print() is safe here. It shows up as Stdout and never affects judging.
+                </span>
               </p>
             ) : (
               <div className="space-y-3">
@@ -217,6 +221,12 @@ export function ConsolePanel({
                       Level {selected.test.level} · {selected.test.name} · {selected.timeMs} ms
                     </div>
                     {selected.stderr && <Block label="Error" body={selected.stderr} />}
+                    {selected.debug && (
+                      <Block
+                        label="Stdout from your code, not judged"
+                        body={selected.debug}
+                      />
+                    )}
                     <Block label="Input" body={selected.test.input} />
                     <Block label="Expected output" body={selected.test.expected} />
                     <Block label="Your output" body={selected.actual} />

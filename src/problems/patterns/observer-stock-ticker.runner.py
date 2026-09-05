@@ -36,11 +36,11 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'SetPrice':
         _stocks[_parts[1]].set_price(float(_parts[2]))
     elif _cmd == 'Price':
-        print('Price %s %.2f' % (_parts[1], _stocks[_parts[1]].price))
+        emit('Price %s %.2f' % (_parts[1], _stocks[_parts[1]].price))
     elif _cmd == 'Dump':
         _messages = _observers[_parts[1]].messages
-        print('Dump %s %d' % (_parts[1], len(_messages)))
+        emit('Dump %s %d' % (_parts[1], len(_messages)))
         for _message in _messages:
-            print('  ' + _message)
+            emit('  ' + _message)
     else:
         raise ValueError('Unknown command: ' + _cmd)

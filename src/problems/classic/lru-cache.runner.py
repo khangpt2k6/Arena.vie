@@ -10,14 +10,14 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Put':
         cache.put(_parts[1], int(_parts[2]))
     elif _cmd == 'Get':
-        print('get %s %d' % (_parts[1], cache.get(_parts[1])))
+        emit('get %s %d' % (_parts[1], cache.get(_parts[1])))
     elif _cmd == 'Keys':
-        print('keys ' + ','.join(cache.keys()))
+        emit('keys ' + ','.join(cache.keys()))
     elif _cmd == 'Size':
-        print('size %d' % cache.size())
+        emit('size %d' % cache.size())
     elif _cmd == 'Stats':
         _stats = cache.stats()
-        print('stats hits=%d misses=%d evictions=%d' % (
+        emit('stats hits=%d misses=%d evictions=%d' % (
             _stats['hits'], _stats['misses'], _stats['evictions']))
     else:
         raise ValueError('Unknown command: ' + _cmd)

@@ -23,6 +23,7 @@ class PendingRuntime implements LanguageRuntime {
     return Promise.resolve({
       ok: false,
       stdout: '',
+      debug: '',
       stderr: this.note,
       timeMs: 0,
       timedOut: false,

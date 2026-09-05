@@ -15,22 +15,22 @@ for _raw in TEST_INPUT.strip('\n').splitlines():
         editor = TextEditor()
     elif _cmd == 'Type':
         editor.type(_rest)
-        print('> ' + _view())
+        emit('> ' + _view())
     elif _cmd == 'Delete':
         editor.delete(int(_rest))
-        print('> ' + _view())
+        emit('> ' + _view())
     elif _cmd == 'Move':
         editor.move(int(_rest))
-        print('> ' + _view())
+        emit('> ' + _view())
     elif _cmd == 'Undo':
         editor.undo()
-        print('undo ' + _view())
+        emit('undo ' + _view())
     elif _cmd == 'Redo':
         editor.redo()
-        print('redo ' + _view())
+        emit('redo ' + _view())
     elif _cmd == 'Text':
-        print('text [%s]' % editor.text())
+        emit('text [%s]' % editor.text())
     elif _cmd == 'Cursor':
-        print('cursor %d' % editor.cursor())
+        emit('cursor %d' % editor.cursor())
     else:
         raise ValueError('Unknown command: ' + _cmd)

@@ -74,9 +74,13 @@ Browser tab
 ```
 
 Each problem ships a driver script, called the runner, that exercises your classes against a text
-command script and prints results. The judge diffs that against the expected output. A run that
-overruns its time budget is killed by discarding the whole worker, which is the only reliable way to
-interrupt a tight loop inside WebAssembly.
+command script. The runner writes judged output through `emit`, and the judge diffs that against the
+expected output. A run that overruns its time budget is killed by discarding the whole worker, which
+is the only reliable way to interrupt a tight loop inside WebAssembly.
+
+**`print` is a real debugging tool here.** Anything your solution prints goes to a separate channel,
+shown in the console as Stdout, and is never compared against the expected output. You can litter a
+submission with prints and it still passes.
 
 Progress and code drafts live in `localStorage` under the key `oop-arena.v1`. Clearing site data
 clears them. Nothing leaves your machine.

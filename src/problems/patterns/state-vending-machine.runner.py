@@ -8,18 +8,18 @@ for _raw in TEST_INPUT.strip().splitlines():
     if _cmd == 'New':
         machine = VendingMachine()
     elif _cmd == 'Restock':
-        print(machine.restock(_parts[1], int(_parts[2]), int(_parts[3])))
+        emit(machine.restock(_parts[1], int(_parts[2]), int(_parts[3])))
     elif _cmd == 'Coin':
-        print(machine.insert_coin(int(_parts[1])))
+        emit(machine.insert_coin(int(_parts[1])))
     elif _cmd == 'Select':
-        print(machine.select(_parts[1]))
+        emit(machine.select(_parts[1]))
     elif _cmd == 'Dispense':
-        print(machine.dispense())
+        emit(machine.dispense())
     elif _cmd == 'Refund':
-        print(machine.refund())
+        emit(machine.refund())
     elif _cmd == 'State':
-        print('state %s' % machine.state_name())
+        emit('state %s' % machine.state_name())
     elif _cmd == 'Stock':
-        print('stock %s %d' % (_parts[1], machine.stock(_parts[1])))
+        emit('stock %s %d' % (_parts[1], machine.stock(_parts[1])))
     else:
         raise ValueError('Unknown command: ' + _cmd)

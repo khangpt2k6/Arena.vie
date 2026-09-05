@@ -8,14 +8,14 @@ for _raw in TEST_INPUT.strip().splitlines():
     if _cmd == 'New':
         lot = ParkingLot(int(_parts[1]), int(_parts[2]), int(_parts[3]))
     elif _cmd == 'Park':
-        print('park %s %s' % (_parts[1], lot.park(_parts[1], _parts[2])))
+        emit('park %s %s' % (_parts[1], lot.park(_parts[1], _parts[2])))
     elif _cmd == 'Leave':
-        print('leave %s %s' % (_parts[1], lot.leave(_parts[1], int(_parts[2]))))
+        emit('leave %s %s' % (_parts[1], lot.leave(_parts[1], int(_parts[2]))))
     elif _cmd == 'Find':
-        print('find %s %s' % (_parts[1], lot.find(_parts[1])))
+        emit('find %s %s' % (_parts[1], lot.find(_parts[1])))
     elif _cmd == 'Avail':
-        print('avail %s %d' % (_parts[1], lot.available(_parts[1])))
+        emit('avail %s %d' % (_parts[1], lot.available(_parts[1])))
     elif _cmd == 'Occ':
-        print('occ ' + lot.occupancy())
+        emit('occ ' + lot.occupancy())
     else:
         raise ValueError('Unknown command: ' + _cmd)

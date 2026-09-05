@@ -30,7 +30,7 @@ for _raw in TEST_INPUT.strip().splitlines():
     if _cmd == 'New':
         factory = default_factory()
     elif _cmd == 'Kinds':
-        print('Kinds ' + ','.join(factory.kinds()))
+        emit('Kinds ' + ','.join(factory.kinds()))
     elif _cmd == 'Unreg':
         factory.unregister(_parts[1])
     elif _cmd == 'RegWebhook':
@@ -40,12 +40,12 @@ for _raw in TEST_INPUT.strip().splitlines():
         _kind, _recipient, _config = _parts[1], _parts[2], _parts[3]
         _message = ' '.join(_parts[4:])
         try:
-            print(factory.send(_kind, _recipient, _message, _parse_config(_config)))
+            emit(factory.send(_kind, _recipient, _message, _parse_config(_config)))
         except KeyError:
-            print('unknown %s' % _kind)
+            emit('unknown %s' % _kind)
     elif _cmd == 'Distinct':
         _first = factory.create(_parts[1], {})
         _second = factory.create(_parts[1], {})
-        print('Distinct %s %s' % (_parts[1], _first is not _second))
+        emit('Distinct %s %s' % (_parts[1], _first is not _second))
     else:
         raise ValueError('Unknown command: ' + _cmd)

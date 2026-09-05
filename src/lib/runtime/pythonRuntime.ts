@@ -56,6 +56,7 @@ class PythonRuntime implements LanguageRuntime {
       return {
         ok: false,
         stdout: '',
+        debug: '',
         stderr: toMessage(error),
         timeMs: 0,
         timedOut: false,
@@ -72,10 +73,16 @@ class PythonRuntime implements LanguageRuntime {
         },
         request.timeoutMs,
       )
-      const parsed = JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string }
+      const parsed = JSON.parse(raw) as {
+        ok: boolean
+        stdout: string
+        debug: string
+        stderr: string
+      }
       return {
         ok: parsed.ok,
         stdout: parsed.stdout,
+        debug: parsed.debug ?? '',
         stderr: parsed.stderr,
         timeMs: Math.round(performance.now() - started),
         timedOut: false,
@@ -85,6 +92,7 @@ class PythonRuntime implements LanguageRuntime {
       return {
         ok: false,
         stdout: '',
+        debug: '',
         stderr: timedOut
           ? `Timed out after ${request.timeoutMs} ms. Most likely an endless loop.`
           : toMessage(error),

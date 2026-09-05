@@ -21,7 +21,12 @@ src/problems/classic/elevator-controller.ts             metadata, description, h
 
 The runner is the contract between your problem and the judge. It runs in the same namespace as the
 submission, so every class the user defined is already in scope. The test payload arrives as a global
-named `TEST_INPUT`, and anything printed becomes the output the judge compares.
+named `TEST_INPUT`.
+
+Write judged output with `emit`, never with `print`. `emit` takes the same arguments as `print` and
+writes to the judged channel. `print` is reserved for the person solving the problem: their prints go
+to a separate debug buffer shown in the console and are never compared. A runner that calls `print`
+produces no judged output at all and every case fails.
 
 Keep the command language small and the output flat, one line per observable event.
 
@@ -36,9 +41,9 @@ for _raw in TEST_INPUT.strip().splitlines():
     if _cmd == 'New':
         elevator = Elevator(int(_parts[1]))
     elif _cmd == 'Call':
-        print('call %s' % elevator.call(int(_parts[1])))
+        emit('call %s' % elevator.call(int(_parts[1])))
     elif _cmd == 'Step':
-        print('step %s' % elevator.step())
+        emit('step %s' % elevator.step())
     else:
         raise ValueError('Unknown command: ' + _cmd)
 ```
@@ -48,8 +53,8 @@ Two conventions worth keeping.
 Prefix the runner's own locals with an underscore. The submission shares this namespace, and a bare
 `parts` or `cmd` can collide with a user variable.
 
-Print something on every observable command. A test whose expected output is empty proves nothing,
-and `npm run gen` rejects a case that prints nothing at all.
+Emit something on every observable command. A test whose expected output is empty proves nothing,
+and `npm run gen` rejects a case that emits nothing at all.
 
 ### Forcing a pattern
 
@@ -164,7 +169,7 @@ one problem, or no argument at all to do every problem.
 
 ## Checklist
 
-- Every command in the runner prints something
+- Every command in the runner calls `emit`, and no command calls `print`
 - Runner locals are underscore prefixed
 - Level 1 tests never exercise a later level's behaviour
 - At least four sample cases, spread across levels

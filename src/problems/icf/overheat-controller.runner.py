@@ -9,10 +9,10 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'SetCoreLoad':
         controller.set_core_load(float(_parts[1]), _parts[2], float(_parts[3]))
     elif _cmd == 'Tick':
-        print('Tick=' + repr(controller.tick(float(_parts[1]))))
+        emit('Tick=' + repr(controller.tick(float(_parts[1]))))
     elif _cmd == 'GetTemp':
-        print('Temp=%s=%.3f' % (_parts[1], controller.get_core_temperature(_parts[1])))
+        emit('Temp=%s=%.3f' % (_parts[1], controller.get_core_temperature(_parts[1])))
     elif _cmd == 'GetStatus':
-        print('Status=%s=%s' % (_parts[1], controller.get_core_status(_parts[1])))
+        emit('Status=%s=%s' % (_parts[1], controller.get_core_status(_parts[1])))
     else:
         raise ValueError('Unknown command: ' + _cmd)

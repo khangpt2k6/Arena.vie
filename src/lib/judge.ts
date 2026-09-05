@@ -15,6 +15,8 @@ export interface CaseResult {
   test: TestCase
   status: CaseStatus
   actual: string
+  /** Whatever the submission printed. Shown to the user, never compared. */
+  debug: string
   stderr: string
   timeMs: number
 }
@@ -96,6 +98,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
       test,
       status,
       actual: result.stdout,
+      debug: result.debug,
       stderr: result.stderr,
       timeMs: result.timeMs,
     })

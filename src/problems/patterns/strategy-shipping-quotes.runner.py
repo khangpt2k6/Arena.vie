@@ -46,21 +46,21 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Unreg':
         calculator.unregister(_parts[1])
     elif _cmd == 'Names':
-        print('Names ' + ','.join(calculator.names()))
+        emit('Names ' + ','.join(calculator.names()))
     elif _cmd == 'Quote':
         try:
-            print('Quote %s %.2f' % (
+            emit('Quote %s %.2f' % (
                 _parts[1], calculator.quote(_parts[1], float(_parts[2]), float(_parts[3]))))
         except KeyError:
-            print('Quote %s unknown' % _parts[1])
+            emit('Quote %s unknown' % _parts[1])
     elif _cmd == 'All':
         for _name, _price in calculator.quote_all(float(_parts[1]), float(_parts[2])):
-            print('  %s %.2f' % (_name, _price))
+            emit('  %s %.2f' % (_name, _price))
     elif _cmd == 'Cheapest':
         _best = calculator.cheapest(float(_parts[1]), float(_parts[2]))
         if _best is None:
-            print('Cheapest none')
+            emit('Cheapest none')
         else:
-            print('Cheapest %s %.2f' % (_best[0], _best[1]))
+            emit('Cheapest %s %.2f' % (_best[0], _best[1]))
     else:
         raise ValueError('Unknown command: ' + _cmd)

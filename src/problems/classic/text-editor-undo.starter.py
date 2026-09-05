@@ -1,24 +1,24 @@
 class TextEditor:
-    def __init__(self):
+    def __init__(self) -> None:
         raise NotImplementedError
 
-    def text(self):
+    def text(self) -> str:
         raise NotImplementedError
 
-    def cursor(self):
+    def cursor(self) -> int:
         raise NotImplementedError
 
-    def move(self, position):
+    def move(self, position: int) -> str:
         raise NotImplementedError
 
-    def type(self, chunk):
+    def type(self, chunk: str) -> str:
         raise NotImplementedError
 
-    def delete(self, count):
+    def delete(self, count: int) -> str:
         raise NotImplementedError
 
-    def undo(self):
+    def undo(self) -> str:
         raise NotImplementedError
 
-    def redo(self):
+    def redo(self) -> str:
         raise NotImplementedError

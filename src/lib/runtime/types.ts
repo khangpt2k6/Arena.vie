@@ -16,7 +16,10 @@ export interface RunRequest {
 export interface RunResult {
   /** True when the program finished without raising. */
   ok: boolean
+  /** The judged channel: only what the problem runner emitted. */
   stdout: string
+  /** Anything the submission itself printed. Never judged. */
+  debug: string
   stderr: string
   timeMs: number
   timedOut: boolean

@@ -16,15 +16,21 @@ const DRIVER = `
 import io, json, sys, traceback
 
 payload = json.load(open(sys.argv[1], encoding="utf-8"))
+judged = io.StringIO()
+debug = io.StringIO()
+
+def emit(*parts, sep=" ", end=chr(10)):
+    judged.write(sep.join(str(part) for part in parts) + end)
+
 namespace = {"__name__": "solution"}
-buffer = io.StringIO()
 saved = sys.stdout
-sys.stdout = buffer
+sys.stdout = debug
 ok = True
 error = ""
 try:
     exec(compile(payload["user"], "<solution>", "exec"), namespace)
     namespace["TEST_INPUT"] = payload["input"]
+    namespace["emit"] = emit
     exec(compile(payload["runner"], "<runner>", "exec"), namespace)
 except BaseException:
     ok = False
@@ -32,7 +38,7 @@ except BaseException:
 finally:
     sys.stdout = saved
 
-print(json.dumps({"ok": ok, "stdout": buffer.getvalue(), "stderr": error}))
+print(json.dumps({"ok": ok, "stdout": judged.getvalue(), "stderr": error}))
 `
 
 function normalize(text: string): string {
