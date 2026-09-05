@@ -1,0 +1,114 @@
+[
+  {
+    "id": "fixed-window-basics",
+    "level": 1,
+    "name": "A fixed window counts and then resets",
+    "sample": true,
+    "input": "Fixed f 3 10\nAllow f a 0.0\nAllow f a 1.0\nAllow f a 2.0\nAllow f a 9.9\nRem f a 9.9\nAllow f a 10.0\nRem f a 10.0",
+    "expected": "allow f a yes\nallow f a yes\nallow f a yes\nallow f a no\nrem f a 0\nallow f a yes\nrem f a 2"
+  },
+  {
+    "id": "fixed-window-seam-burst",
+    "level": 1,
+    "name": "The seam lets through twice the limit",
+    "sample": true,
+    "input": "Fixed f 2 10\nAllow f a 9.0\nAllow f a 9.5\nAllow f a 9.9\nAllow f a 10.0\nAllow f a 10.1\nAllow f a 10.2",
+    "expected": "allow f a yes\nallow f a yes\nallow f a no\nallow f a yes\nallow f a yes\nallow f a no"
+  },
+  {
+    "id": "sliding-log-basics",
+    "level": 1,
+    "name": "A sliding log never allows a burst at the seam",
+    "sample": true,
+    "input": "Sliding s 2 10\nAllow s a 9.0\nAllow s a 9.5\nAllow s a 10.0\nAllow s a 19.0\nRem s a 19.0\nAllow s a 19.6\nRem s a 19.6",
+    "expected": "allow s a yes\nallow s a yes\nallow s a no\nallow s a yes\nrem s a 0\nallow s a yes\nrem s a 0"
+  },
+  {
+    "id": "sliding-log-exact-edge",
+    "level": 1,
+    "name": "An entry exactly one window old has aged out",
+    "sample": false,
+    "input": "Sliding s 1 10\nAllow s a 5.0\nAllow s a 14.9\nAllow s a 15.0\nRem s a 15.0\nAllow s a 25.0",
+    "expected": "allow s a yes\nallow s a no\nallow s a yes\nrem s a 0\nallow s a yes"
+  },
+  {
+    "id": "keys-are-independent",
+    "level": 1,
+    "name": "Two keys never share a budget",
+    "sample": true,
+    "input": "Fixed f 1 10\nSliding s 1 10\nAllow f a 0.0\nAllow f b 0.0\nAllow f a 0.5\nAllow s a 0.0\nAllow s b 0.0\nRem f a 0.5\nRem f b 0.5",
+    "expected": "allow f a yes\nallow f b yes\nallow f a no\nallow s a yes\nallow s b yes\nrem f a 0\nrem f b 0"
+  },
+  {
+    "id": "bucket-starts-full",
+    "level": 1,
+    "name": "A bucket starts full and drains",
+    "sample": true,
+    "input": "Bucket b 3 1.0\nRem b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nRem b a 0.0",
+    "expected": "rem b a 3\nallow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nrem b a 0"
+  },
+  {
+    "id": "bucket-refills",
+    "level": 1,
+    "name": "A bucket refills over time and caps at its capacity",
+    "sample": true,
+    "input": "Bucket b 3 0.5\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 1.0\nAllow b a 2.0\nRem b a 6.0\nRem b a 60.0\nAllow b a 60.0",
+    "expected": "allow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nallow b a yes\nrem b a 2\nrem b a 3\nallow b a yes"
+  },
+  {
+    "id": "bucket-partial-token",
+    "level": 1,
+    "name": "Part of a token is not a token",
+    "sample": false,
+    "input": "Bucket b 1 0.25\nAllow b a 0.0\nAllow b a 3.9\nRem b a 3.9\nAllow b a 4.0\nRem b a 4.0",
+    "expected": "allow b a yes\nallow b a no\nrem b a 0\nallow b a yes\nrem b a 0"
+  },
+  {
+    "id": "gateway-per-route",
+    "level": 1,
+    "name": "Each route carries its own rule",
+    "sample": true,
+    "input": "Fixed f 2 10\nBucket b 1 0.1\nGateway g\nRule g /search f\nRule g /upload b\nReq g 0.0 alice /search\nReq g 0.1 alice /search\nReq g 0.2 alice /search\nReq g 0.3 alice /upload\nReq g 0.4 alice /upload\nStats g",
+    "expected": "req alice /search allow\nreq alice /search allow\nreq alice /search reject\nreq alice /upload allow\nreq alice /upload reject\nstats allowed=3 rejected=2"
+  },
+  {
+    "id": "gateway-unruled-route",
+    "level": 1,
+    "name": "A route with no rule is never limited",
+    "sample": false,
+    "input": "Fixed f 1 10\nGateway g\nRule g /search f\nReq g 0.0 alice /health\nReq g 0.1 alice /health\nReq g 0.2 alice /health\nReq g 0.3 alice /search\nReq g 0.4 alice /search\nStats g",
+    "expected": "req alice /health allow\nreq alice /health allow\nreq alice /health allow\nreq alice /search allow\nreq alice /search reject\nstats allowed=4 rejected=1"
+  },
+  {
+    "id": "gateway-splits-by-client",
+    "level": 1,
+    "name": "One rule, separate budgets per client and route",
+    "sample": false,
+    "input": "Fixed f 1 10\nGateway g\nRule g /a f\nRule g /b f\nReq g 0.0 alice /a\nReq g 0.0 bob /a\nReq g 0.0 alice /b\nReq g 0.1 alice /a\nReq g 0.1 bob /b\nStats g",
+    "expected": "req alice /a allow\nreq bob /a allow\nreq alice /b allow\nreq alice /a reject\nreq bob /b allow\nstats allowed=4 rejected=1"
+  },
+  {
+    "id": "gateway-takes-a-foreign-limiter",
+    "level": 1,
+    "name": "The gateway installs a limiter written by the judge",
+    "sample": false,
+    "input": "Brownout x\nFixed f 5 10\nGateway g\nRule g /search x\nRule g /health f\nReq g 0.0 alice /search\nReq g 0.1 alice /search\nReq g 0.2 alice /health\nStats g",
+    "expected": "req alice /search reject\nreq alice /search reject\nreq alice /health allow\nstats allowed=1 rejected=2"
+  },
+  {
+    "id": "rule-can-be-replaced",
+    "level": 1,
+    "name": "Adding a rule for the same route replaces it",
+    "sample": false,
+    "input": "Fixed f 1 10\nBrownout x\nGateway g\nRule g /search f\nReq g 0.0 alice /search\nRule g /search x\nReq g 0.1 alice /search\nStats g",
+    "expected": "req alice /search allow\nreq alice /search reject\nstats allowed=1 rejected=1"
+  },
+  {
+    "id": "remaining-does-not-consume",
+    "level": 1,
+    "name": "Asking how much is left costs nothing",
+    "sample": false,
+    "input": "Fixed f 2 10\nSliding s 2 10\nBucket b 2 1.0\nRem f a 0.0\nRem f a 0.0\nRem s a 0.0\nRem s a 0.0\nRem b a 0.0\nRem b a 0.0\nAllow f a 0.0\nAllow s a 0.0\nAllow b a 0.0\nRem f a 0.0\nRem s a 0.0\nRem b a 0.0",
+    "expected": "rem f a 2\nrem f a 2\nrem s a 2\nrem s a 2\nrem b a 2\nrem b a 2\nallow f a yes\nallow s a yes\nallow b a yes\nrem f a 1\nrem s a 1\nrem b a 1"
+  }
+]

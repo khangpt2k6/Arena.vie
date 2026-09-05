@@ -1,8 +1,10 @@
 import { lruCache } from './classic/lru-cache'
 import { parkingLot } from './classic/parking-lot'
+import { rateLimiter } from './classic/rate-limiter'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { fileHostingService } from './icf/file-hosting-service'
 import { overheatController } from './icf/overheat-controller'
+import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
 import { decoratorCoffeeOrder } from './patterns/decorator-coffee-order'
@@ -20,8 +22,10 @@ export const problems: Problem[] = [
   builderHttpRequest,
   factoryNotificationChannels,
   chainExpenseApproval,
+  adapterPaymentGateways,
   lruCache,
   parkingLot,
+  rateLimiter,
   textEditorUndo,
   stateVendingMachine,
   fileHostingService,

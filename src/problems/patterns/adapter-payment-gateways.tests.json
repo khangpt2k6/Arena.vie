@@ -1,0 +1,114 @@
+[
+  {
+    "id": "three-vendors-one-call",
+    "level": 1,
+    "name": "The same call reaches three different SDKs",
+    "sample": true,
+    "input": "Stripe a\nPayPal b\nBank c\nCharge a 1250 USD\nCharge b 1250 USD\nCharge c 1250 USD",
+    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001"
+  },
+  {
+    "id": "case-conversion",
+    "level": 1,
+    "name": "Each vendor wants the currency in its own case",
+    "sample": true,
+    "input": "Stripe a\nPayPal b\nBank c\nCharge a 500 usd\nCharge b 500 usd\nCharge c 500 usd",
+    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001"
+  },
+  {
+    "id": "paypal-amount-format",
+    "level": 1,
+    "name": "PayPal takes major units with two decimals",
+    "sample": true,
+    "input": "PayPal b\nCharge b 5 USD\nCharge b 100 USD\nCharge b 12345 USD\nCharge b 50000 USD",
+    "expected": "charge b ok pp-1\ncharge b ok pp-2\ncharge b ok pp-3\ncharge b ok pp-4"
+  },
+  {
+    "id": "limits-normalise",
+    "level": 1,
+    "name": "Two different limit errors become one word",
+    "sample": true,
+    "input": "Stripe a\nPayPal b\nCharge a 100001 USD\nCharge a 100000 USD\nCharge b 50001 USD\nCharge b 50000 USD",
+    "expected": "charge a failed limit\ncharge a ok ch_1\ncharge b failed limit\ncharge b ok pp-1"
+  },
+  {
+    "id": "unsupported-currency",
+    "level": 1,
+    "name": "The bank rejects a currency it does not carry",
+    "sample": false,
+    "input": "Bank c\nCharge c 900 GBP\nCharge c 900 EUR\nCharge c 0 USD",
+    "expected": "charge c failed currency\ncharge c ok BNK0001\ncharge c failed error"
+  },
+  {
+    "id": "refund-round-trip",
+    "level": 1,
+    "name": "Refund a charge on each vendor",
+    "sample": true,
+    "input": "Stripe a\nPayPal b\nBank c\nCharge a 700 USD\nCharge b 700 USD\nCharge c 700 USD\nRefund a ch_1\nRefund b pp-1\nRefund c BNK0001",
+    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001\nrefund a ok re_ch_1\nrefund b ok pp-1-c\nrefund c ok BNK0001R"
+  },
+  {
+    "id": "refund-unknown",
+    "level": 1,
+    "name": "Three unknown reference errors become one word",
+    "sample": false,
+    "input": "Stripe a\nPayPal b\nBank c\nRefund a ch_9\nRefund b pp-9\nRefund c BNK9999",
+    "expected": "refund a failed unknown\nrefund b failed unknown\nrefund c failed unknown"
+  },
+  {
+    "id": "refund-twice",
+    "level": 1,
+    "name": "A reference cannot be refunded twice",
+    "sample": false,
+    "input": "Stripe a\nCharge a 300 USD\nRefund a ch_1\nRefund a ch_1",
+    "expected": "charge a ok ch_1\nrefund a ok re_ch_1\nrefund a failed unknown"
+  },
+  {
+    "id": "router-first-that-works",
+    "level": 1,
+    "name": "The router walks its processors in order",
+    "sample": true,
+    "input": "PayPal b\nStripe a\nBank c\nRouter r\nAdd r b\nAdd r a\nAdd r c\nNames r\nPay r 20000 USD\nPay r 60000 USD\nPay r 200000 USD",
+    "expected": "names paypal stripe bank\npay paypal ok pp-1\npay stripe ok ch_1\npay bank ok BNK0001"
+  },
+  {
+    "id": "router-declines",
+    "level": 1,
+    "name": "Nothing in the router can take it",
+    "sample": false,
+    "input": "PayPal b\nStripe a\nRouter r\nAdd r b\nAdd r a\nPay r 400000 USD\nNames r",
+    "expected": "pay declined\nnames paypal stripe"
+  },
+  {
+    "id": "router-remembers-the-owner",
+    "level": 1,
+    "name": "A refund goes back to the processor that took the money",
+    "sample": true,
+    "input": "PayPal b\nStripe a\nRouter r\nAdd r b\nAdd r a\nPay r 10000 USD\nPay r 90000 USD\nRefundR r pp-1\nRefundR r ch_1\nRefundR r ch_7",
+    "expected": "pay paypal ok pp-1\npay stripe ok ch_1\nrefundr paypal ok pp-1-c\nrefundr stripe ok re_ch_1\nrefundr unknown txn"
+  },
+  {
+    "id": "duplicate-processor-name",
+    "level": 1,
+    "name": "Two processors cannot share a name",
+    "sample": false,
+    "input": "Stripe a\nStripe a2\nRouter r\nAdd r a\nTryAdd r a2\nNames r",
+    "expected": "tryadd error duplicate processor: stripe\nnames stripe"
+  },
+  {
+    "id": "foreign-processor-in-the-router",
+    "level": 1,
+    "name": "The router takes a processor written by the judge",
+    "sample": false,
+    "input": "Crypto x\nBank c\nRouter r\nAdd r x\nAdd r c\nNames r\nPay r 400 BTC\nPay r 400 EUR\nRefundR r cx-1\nRefundR r BNK0001",
+    "expected": "names crypto bank\npay crypto ok cx-1\npay bank ok BNK0001\nrefundr crypto ok cx-1!\nrefundr bank ok BNK0001R"
+  },
+  {
+    "id": "empty-router",
+    "level": 1,
+    "name": "A router with nothing in it",
+    "sample": false,
+    "input": "Router r\nNames r\nPay r 100 USD\nRefundR r ch_1",
+    "expected": "names -\npay declined\nrefundr unknown txn"
+  }
+]
