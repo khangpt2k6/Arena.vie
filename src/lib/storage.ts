@@ -6,7 +6,7 @@ const NAMESPACE = 'oop-arena.v1'
 /** Records kept per problem. Older ones fall off the end. */
 const HISTORY_LIMIT = 15
 /** Only the newest few keep a code snapshot, to bound how much space this takes. */
-const CODE_SNAPSHOTS = 10
+export const CODE_SNAPSHOTS = 10
 const CODE_LIMIT = 20000
 
 export type ProblemStatus = 'todo' | 'attempted' | 'solved'
@@ -39,6 +39,8 @@ interface Store {
   progress: Record<string, ProblemProgress>
   drafts: Record<string, string>
   language: LanguageId
+  /** When the user last downloaded a backup, so we can say how stale it is. */
+  lastExportAt?: number
 }
 
 const EMPTY: Store = { progress: {}, drafts: {}, language: 'python' }
@@ -52,6 +54,7 @@ function read(): Store {
       progress: parsed.progress ?? {},
       drafts: parsed.drafts ?? {},
       language: parsed.language ?? 'python',
+      lastExportAt: parsed.lastExportAt,
     }
   } catch {
     // A private window or blocked site data lands here. Run without memory.
@@ -199,13 +202,20 @@ export interface BackupFile {
 }
 
 export function exportProgress(): string {
+  const store = read()
   const backup: BackupFile = {
     format: 'oop-arena-backup',
     version: 1,
     exportedAt: new Date().toISOString(),
-    store: read(),
+    store,
   }
-  return JSON.stringify(backup, null, 2)
+  const json = JSON.stringify(backup, null, 2)
+  commit({ ...store, lastExportAt: Date.now() })
+  return json
+}
+
+export function lastExportAt(): number | undefined {
+  return read().lastExportAt
 }
 
 export interface ImportOutcome {
@@ -295,5 +305,36 @@ export function storageUsage(): { bytes: number; problems: number; submissions: 
     bytes,
     problems: entries.length,
     submissions: entries.reduce((total, entry) => total + entry.history.length, 0),
+  }
+}
+
+// ---- is anything actually being saved --------------------------------------
+
+export type StorageStatus = 'ok' | 'unavailable' | 'full'
+
+/**
+ * A private window, blocked site data or a full quota all make writes fail.
+ * Every write here is wrapped in a try so the app keeps working, which means
+ * the failure is invisible unless we go and look for it.
+ */
+export function storageStatus(): StorageStatus {
+  const probe = `${NAMESPACE}.probe`
+  try {
+    localStorage.setItem(probe, '1')
+    localStorage.removeItem(probe)
+    return 'ok'
+  } catch (error) {
+    const name = (error as { name?: string })?.name ?? ''
+    const quota = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+    return quota ? 'full' : 'unavailable'
+  }
+}
+
+/** localStorage is scoped to this exact origin, which is why moving hosts loses it. */
+export function storageOrigin(): string {
+  try {
+    return window.location.origin
+  } catch {
+    return 'unknown origin'
   }
 }

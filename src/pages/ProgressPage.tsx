@@ -3,7 +3,14 @@ import { Link } from 'react-router-dom'
 import { problems } from '../problems'
 import { CATEGORY_LABEL } from '../problems/types'
 import type { Category } from '../problems/types'
-import { exportProgress, importProgress, resetEverything, storageUsage } from '../lib/storage'
+import {
+  exportProgress,
+  importProgress,
+  lastExportAt,
+  resetEverything,
+  storageOrigin,
+  storageUsage,
+} from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
 import { scoreLabel } from '../lib/analysis'
@@ -30,6 +37,7 @@ export function ProgressPage() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [notice, setNotice] = useState('')
   const usage = storageUsage()
+  const backupAt = lastExportAt()
 
   const download = () => {
     const blob = new Blob([exportProgress()], { type: 'application/json' })
@@ -71,13 +79,18 @@ export function ProgressPage() {
       <div className="animate-fade-up mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Your progress</h1>
-          <p className="mt-1 text-sm text-ink-soft">
-            Saved in this browser under localStorage. It does not travel between machines, and
-            clearing site data clears it, so export a backup if you care about it.
+          <p className="mt-1 max-w-2xl text-sm text-ink-soft">
+            Saved in this browser under localStorage, scoped to{' '}
+            <code className="rounded bg-surface-alt px-1 py-0.5 text-[12px]">
+              {storageOrigin()}
+            </code>
+            . A different address is a different store, so moving between localhost and a deployed
+            site starts empty. Export a backup and import it there.
           </p>
           <p className="mt-1 text-xs text-muted">
             {formatBytes(usage.bytes)} used · {usage.problems} problems · {usage.submissions}{' '}
-            submissions kept
+            submissions kept · last backup{' '}
+            {backupAt ? formatDate(backupAt) : <span className="text-hard">never</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">

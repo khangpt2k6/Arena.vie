@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CODE_SNAPSHOTS } from '../lib/storage'
 import type { SubmissionRecord } from '../lib/storage'
 import type { SubmissionStatus } from '../lib/judge'
 
@@ -56,7 +57,11 @@ export function SubmissionsPanel({
     )
   }
 
-  const open = history.find((entry) => entry.at === openAt)
+  const openIndex = history.findIndex((entry) => entry.at === openAt)
+  const open = openIndex >= 0 ? history[openIndex] : undefined
+  // Inside the snapshot window with no code means it predates code capture,
+  // which is a different thing from having been trimmed away.
+  const trimmed = openIndex >= CODE_SNAPSHOTS
 
   return (
     <div className="px-4 py-3">
@@ -126,8 +131,9 @@ export function SubmissionsPanel({
             </pre>
           ) : (
             <p className="rounded-lg bg-surface-alt px-3 py-2 text-[12px] text-muted">
-              The source for this one was dropped to save space. Only the ten most recent
-              submissions per problem keep their code.
+              {trimmed
+                ? `Only the ${CODE_SNAPSHOTS} most recent submissions per problem keep their source, so this one was trimmed.`
+                : 'This submission predates code snapshots, so there is nothing to show. Anything you submit from now on keeps its source.'}
             </p>
           )}
         </div>
