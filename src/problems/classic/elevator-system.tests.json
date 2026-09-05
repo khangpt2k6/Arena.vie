@@ -1,0 +1,122 @@
+[
+  {
+    "id": "idle-cabin-answers",
+    "level": 1,
+    "name": "An idle cabin takes the call and drives to it",
+    "sample": true,
+    "input": "New 1 10\nStatus\nExt 4 up\nStatus\nStep 3\nStatus",
+    "expected": "status E0 1 idle -\next 4 up E0\nstatus E0 1 up 4\nstep E0 move 2 up\nstep E0 move 3 up\nstep E0 move 4 up\nstatus E0 4 up 4"
+  },
+  {
+    "id": "opening-costs-a-tick",
+    "level": 1,
+    "name": "Arriving and opening are two separate ticks",
+    "sample": true,
+    "input": "New 1 10\nExt 3 up\nStep 2\nStatus\nStep 1\nStatus\nStep 1",
+    "expected": "ext 3 up E0\nstep E0 move 2 up\nstep E0 move 3 up\nstatus E0 3 up 3\nstep E0 open 3\nstatus E0 3 idle -\nstep -"
+  },
+  {
+    "id": "sweep-keeps-going",
+    "level": 1,
+    "name": "A cabin serves everything ahead before turning",
+    "sample": true,
+    "input": "New 1 10\nInt 0 3\nInt 0 6\nInt 0 2\nStep 8\nStatus",
+    "expected": "step E0 move 2 up\nstep E0 open 2\nstep E0 move 3 up\nstep E0 open 3\nstep E0 move 4 up\nstep E0 move 5 up\nstep E0 move 6 up\nstep E0 open 6\nstatus E0 6 idle -"
+  },
+  {
+    "id": "turns-at-the-end-of-the-sweep",
+    "level": 1,
+    "name": "Only after the last stop above does it come back down",
+    "sample": false,
+    "input": "New 1 10\nInt 0 4\nInt 0 2\nStatus\nStep 4\nStatus\nStep 4\nStatus",
+    "expected": "status E0 1 up 2,4\nstep E0 move 2 up\nstep E0 open 2\nstep E0 move 3 up\nstep E0 move 4 up\nstatus E0 4 up 4\nstep E0 open 4\nstep -\nstep -\nstep -\nstatus E0 4 idle -"
+  },
+  {
+    "id": "nearest-idle-wins",
+    "level": 1,
+    "name": "The nearest idle cabin takes the call",
+    "sample": true,
+    "input": "New 2 10\nInt 1 8\nStep 7\nStatus\nExt 7 up\nExt 2 up\nStatus",
+    "expected": "step E1 move 2 up\nstep E1 move 3 up\nstep E1 move 4 up\nstep E1 move 5 up\nstep E1 move 6 up\nstep E1 move 7 up\nstep E1 move 8 up\nstatus E0 1 idle - | E1 8 up 8\next 7 up E0\next 2 up E0\nstatus E0 1 up 2,7 | E1 8 up 8"
+  },
+  {
+    "id": "same-direction-and-ahead",
+    "level": 1,
+    "name": "A moving cabin picks up a call on its way",
+    "sample": true,
+    "input": "New 2 10\nInt 0 9\nStep 2\nStatus\nExt 6 up\nStatus\nExt 2 down\nStatus",
+    "expected": "step E0 move 2 up\nstep E0 move 3 up\nstatus E0 3 up 9 | E1 1 idle -\next 6 up E0\nstatus E0 3 up 6,9 | E1 1 idle -\next 2 down E1\nstatus E0 3 up 6,9 | E1 1 up 2"
+  },
+  {
+    "id": "wrong-direction-is-penalised",
+    "level": 1,
+    "name": "A call behind the sweep goes to the other cabin",
+    "sample": false,
+    "input": "New 2 12\nInt 0 12\nStep 6\nStatus\nExt 3 down\nStatus",
+    "expected": "step E0 move 2 up\nstep E0 move 3 up\nstep E0 move 4 up\nstep E0 move 5 up\nstep E0 move 6 up\nstep E0 move 7 up\nstatus E0 7 up 12 | E1 1 idle -\next 3 down E1\nstatus E0 7 up 12 | E1 1 up 3"
+  },
+  {
+    "id": "ties-go-to-the-lower-id",
+    "level": 1,
+    "name": "Equal scores break on the elevator id",
+    "sample": false,
+    "input": "New 3 10\nExt 5 up\nExt 5 down\nExt 5 up\nStatus",
+    "expected": "ext 5 up E0\next 5 down E1\next 5 up E0\nstatus E0 1 up 5 | E1 1 up 5 | E2 1 idle -"
+  },
+  {
+    "id": "internal-button-is-not-dispatched",
+    "level": 1,
+    "name": "A cabin button belongs to that cabin only",
+    "sample": false,
+    "input": "New 2 10\nInt 1 9\nStatus\nStep 2\nStatus",
+    "expected": "status E0 1 idle - | E1 1 up 9\nstep E1 move 2 up\nstep E1 move 3 up\nstatus E0 1 idle - | E1 3 up 9"
+  },
+  {
+    "id": "out-of-service-reassigns",
+    "level": 1,
+    "name": "Taking a cabin out hands its stops to the others",
+    "sample": true,
+    "input": "New 2 10\nInt 0 4\nInt 0 9\nStatus\nOos 0\nStatus\nStep 3\nStatus",
+    "expected": "status E0 1 up 4,9 | E1 1 idle -\nstatus E0 1 oos - | E1 1 up 4,9\nstep E1 move 2 up\nstep E1 move 3 up\nstep E1 move 4 up\nstatus E0 1 oos - | E1 4 up 4,9"
+  },
+  {
+    "id": "out-of-service-is-never-dispatched",
+    "level": 1,
+    "name": "An out of service cabin takes no new work",
+    "sample": false,
+    "input": "New 2 10\nOos 1\nExt 9 up\nExt 2 down\nStatus\nInt 1 5\nStatus",
+    "expected": "ext 9 up E0\next 2 down E0\nstatus E0 1 up 2,9 | E1 1 oos -\nstatus E0 1 up 2,9 | E1 1 oos -"
+  },
+  {
+    "id": "back-in-service-starts-clean",
+    "level": 1,
+    "name": "A cabin returns idle with nothing owed",
+    "sample": false,
+    "input": "New 2 10\nInt 0 6\nOos 0\nStatus\nIns 0\nStatus\nExt 7 up\nStatus",
+    "expected": "status E0 1 oos - | E1 1 up 6\nstatus E0 1 idle - | E1 1 up 6\next 7 up E0\nstatus E0 1 up 7 | E1 1 up 6"
+  },
+  {
+    "id": "everything-out-of-service",
+    "level": 1,
+    "name": "With no cabin in service a call is dropped",
+    "sample": false,
+    "input": "New 2 10\nInt 0 4\nOos 0\nOos 1\nStatus\nExt 5 up\nStep 2\nStatus",
+    "expected": "status E0 1 oos - | E1 1 oos -\next 5 up E-1\nstep -\nstep -\nstatus E0 1 oos - | E1 1 oos -"
+  },
+  {
+    "id": "bad-floor-and-direction",
+    "level": 1,
+    "name": "Out of range floors and unknown directions are rejected",
+    "sample": false,
+    "input": "New 1 5\nTryExt 6 up\nTryExt 0 up\nTryExt 3 sideways\nTryInt 0 9\nTryExt 5 down\nStatus",
+    "expected": "tryext error bad floor: 6\ntryext error bad floor: 0\ntryext error bad direction: sideways\ntryint error bad floor: 9\ntryext ok\nstatus E0 1 up 5"
+  },
+  {
+    "id": "call-on-the-current-floor",
+    "level": 1,
+    "name": "A call where the cabin already stands opens on the next tick",
+    "sample": false,
+    "input": "New 1 10\nExt 1 up\nStatus\nStep 1\nStatus\nStep 1",
+    "expected": "ext 1 up E0\nstatus E0 1 idle 1\nstep E0 open 1\nstatus E0 1 idle -\nstep -"
+  }
+]

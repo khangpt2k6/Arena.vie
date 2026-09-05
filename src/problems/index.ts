@@ -1,3 +1,5 @@
+import { elevatorSystem } from './classic/elevator-system'
+import { expenseSplitter } from './classic/expense-splitter'
 import { lruCache } from './classic/lru-cache'
 import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
@@ -26,7 +28,9 @@ export const problems: Problem[] = [
   lruCache,
   parkingLot,
   rateLimiter,
+  expenseSplitter,
   textEditorUndo,
+  elevatorSystem,
   stateVendingMachine,
   fileHostingService,
   overheatController,
