@@ -5,7 +5,39 @@
     "name": "The same call reaches three different SDKs",
     "sample": true,
     "input": "Stripe a\nPayPal b\nBank c\nCharge a 1250 USD\nCharge b 1250 USD\nCharge c 1250 USD",
-    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001"
+    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Charge a 1250 USD",
+        "out": [
+          "charge a ok ch_1"
+        ]
+      },
+      {
+        "cmd": "Charge b 1250 USD",
+        "out": [
+          "charge b ok pp-1"
+        ]
+      },
+      {
+        "cmd": "Charge c 1250 USD",
+        "out": [
+          "charge c ok BNK0001"
+        ]
+      }
+    ]
   },
   {
     "id": "case-conversion",
@@ -13,7 +45,39 @@
     "name": "Each vendor wants the currency in its own case",
     "sample": true,
     "input": "Stripe a\nPayPal b\nBank c\nCharge a 500 usd\nCharge b 500 usd\nCharge c 500 usd",
-    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001"
+    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Charge a 500 usd",
+        "out": [
+          "charge a ok ch_1"
+        ]
+      },
+      {
+        "cmd": "Charge b 500 usd",
+        "out": [
+          "charge b ok pp-1"
+        ]
+      },
+      {
+        "cmd": "Charge c 500 usd",
+        "out": [
+          "charge c ok BNK0001"
+        ]
+      }
+    ]
   },
   {
     "id": "paypal-amount-format",
@@ -21,7 +85,37 @@
     "name": "PayPal takes major units with two decimals",
     "sample": true,
     "input": "PayPal b\nCharge b 5 USD\nCharge b 100 USD\nCharge b 12345 USD\nCharge b 50000 USD",
-    "expected": "charge b ok pp-1\ncharge b ok pp-2\ncharge b ok pp-3\ncharge b ok pp-4"
+    "expected": "charge b ok pp-1\ncharge b ok pp-2\ncharge b ok pp-3\ncharge b ok pp-4",
+    "steps": [
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Charge b 5 USD",
+        "out": [
+          "charge b ok pp-1"
+        ]
+      },
+      {
+        "cmd": "Charge b 100 USD",
+        "out": [
+          "charge b ok pp-2"
+        ]
+      },
+      {
+        "cmd": "Charge b 12345 USD",
+        "out": [
+          "charge b ok pp-3"
+        ]
+      },
+      {
+        "cmd": "Charge b 50000 USD",
+        "out": [
+          "charge b ok pp-4"
+        ]
+      }
+    ]
   },
   {
     "id": "limits-normalise",
@@ -29,7 +123,41 @@
     "name": "Two different limit errors become one word",
     "sample": true,
     "input": "Stripe a\nPayPal b\nCharge a 100001 USD\nCharge a 100000 USD\nCharge b 50001 USD\nCharge b 50000 USD",
-    "expected": "charge a failed limit\ncharge a ok ch_1\ncharge b failed limit\ncharge b ok pp-1"
+    "expected": "charge a failed limit\ncharge a ok ch_1\ncharge b failed limit\ncharge b ok pp-1",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Charge a 100001 USD",
+        "out": [
+          "charge a failed limit"
+        ]
+      },
+      {
+        "cmd": "Charge a 100000 USD",
+        "out": [
+          "charge a ok ch_1"
+        ]
+      },
+      {
+        "cmd": "Charge b 50001 USD",
+        "out": [
+          "charge b failed limit"
+        ]
+      },
+      {
+        "cmd": "Charge b 50000 USD",
+        "out": [
+          "charge b ok pp-1"
+        ]
+      }
+    ]
   },
   {
     "id": "unsupported-currency",
@@ -37,7 +165,31 @@
     "name": "The bank rejects a currency it does not carry",
     "sample": false,
     "input": "Bank c\nCharge c 900 GBP\nCharge c 900 EUR\nCharge c 0 USD",
-    "expected": "charge c failed currency\ncharge c ok BNK0001\ncharge c failed error"
+    "expected": "charge c failed currency\ncharge c ok BNK0001\ncharge c failed error",
+    "steps": [
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Charge c 900 GBP",
+        "out": [
+          "charge c failed currency"
+        ]
+      },
+      {
+        "cmd": "Charge c 900 EUR",
+        "out": [
+          "charge c ok BNK0001"
+        ]
+      },
+      {
+        "cmd": "Charge c 0 USD",
+        "out": [
+          "charge c failed error"
+        ]
+      }
+    ]
   },
   {
     "id": "refund-round-trip",
@@ -45,7 +197,57 @@
     "name": "Refund a charge on each vendor",
     "sample": true,
     "input": "Stripe a\nPayPal b\nBank c\nCharge a 700 USD\nCharge b 700 USD\nCharge c 700 USD\nRefund a ch_1\nRefund b pp-1\nRefund c BNK0001",
-    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001\nrefund a ok re_ch_1\nrefund b ok pp-1-c\nrefund c ok BNK0001R"
+    "expected": "charge a ok ch_1\ncharge b ok pp-1\ncharge c ok BNK0001\nrefund a ok re_ch_1\nrefund b ok pp-1-c\nrefund c ok BNK0001R",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Charge a 700 USD",
+        "out": [
+          "charge a ok ch_1"
+        ]
+      },
+      {
+        "cmd": "Charge b 700 USD",
+        "out": [
+          "charge b ok pp-1"
+        ]
+      },
+      {
+        "cmd": "Charge c 700 USD",
+        "out": [
+          "charge c ok BNK0001"
+        ]
+      },
+      {
+        "cmd": "Refund a ch_1",
+        "out": [
+          "refund a ok re_ch_1"
+        ]
+      },
+      {
+        "cmd": "Refund b pp-1",
+        "out": [
+          "refund b ok pp-1-c"
+        ]
+      },
+      {
+        "cmd": "Refund c BNK0001",
+        "out": [
+          "refund c ok BNK0001R"
+        ]
+      }
+    ]
   },
   {
     "id": "refund-unknown",
@@ -53,7 +255,39 @@
     "name": "Three unknown reference errors become one word",
     "sample": false,
     "input": "Stripe a\nPayPal b\nBank c\nRefund a ch_9\nRefund b pp-9\nRefund c BNK9999",
-    "expected": "refund a failed unknown\nrefund b failed unknown\nrefund c failed unknown"
+    "expected": "refund a failed unknown\nrefund b failed unknown\nrefund c failed unknown",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Refund a ch_9",
+        "out": [
+          "refund a failed unknown"
+        ]
+      },
+      {
+        "cmd": "Refund b pp-9",
+        "out": [
+          "refund b failed unknown"
+        ]
+      },
+      {
+        "cmd": "Refund c BNK9999",
+        "out": [
+          "refund c failed unknown"
+        ]
+      }
+    ]
   },
   {
     "id": "refund-twice",
@@ -61,7 +295,31 @@
     "name": "A reference cannot be refunded twice",
     "sample": false,
     "input": "Stripe a\nCharge a 300 USD\nRefund a ch_1\nRefund a ch_1",
-    "expected": "charge a ok ch_1\nrefund a ok re_ch_1\nrefund a failed unknown"
+    "expected": "charge a ok ch_1\nrefund a ok re_ch_1\nrefund a failed unknown",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "Charge a 300 USD",
+        "out": [
+          "charge a ok ch_1"
+        ]
+      },
+      {
+        "cmd": "Refund a ch_1",
+        "out": [
+          "refund a ok re_ch_1"
+        ]
+      },
+      {
+        "cmd": "Refund a ch_1",
+        "out": [
+          "refund a failed unknown"
+        ]
+      }
+    ]
   },
   {
     "id": "router-first-that-works",
@@ -69,7 +327,61 @@
     "name": "The router walks its processors in order",
     "sample": true,
     "input": "PayPal b\nStripe a\nBank c\nRouter r\nAdd r b\nAdd r a\nAdd r c\nNames r\nPay r 20000 USD\nPay r 60000 USD\nPay r 200000 USD",
-    "expected": "names paypal stripe bank\npay paypal ok pp-1\npay stripe ok ch_1\npay bank ok BNK0001"
+    "expected": "names paypal stripe bank\npay paypal ok pp-1\npay stripe ok ch_1\npay bank ok BNK0001",
+    "steps": [
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Router r",
+        "out": []
+      },
+      {
+        "cmd": "Add r b",
+        "out": []
+      },
+      {
+        "cmd": "Add r a",
+        "out": []
+      },
+      {
+        "cmd": "Add r c",
+        "out": []
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names paypal stripe bank"
+        ]
+      },
+      {
+        "cmd": "Pay r 20000 USD",
+        "out": [
+          "pay paypal ok pp-1"
+        ]
+      },
+      {
+        "cmd": "Pay r 60000 USD",
+        "out": [
+          "pay stripe ok ch_1"
+        ]
+      },
+      {
+        "cmd": "Pay r 200000 USD",
+        "out": [
+          "pay bank ok BNK0001"
+        ]
+      }
+    ]
   },
   {
     "id": "router-declines",
@@ -77,7 +389,41 @@
     "name": "Nothing in the router can take it",
     "sample": false,
     "input": "PayPal b\nStripe a\nRouter r\nAdd r b\nAdd r a\nPay r 400000 USD\nNames r",
-    "expected": "pay declined\nnames paypal stripe"
+    "expected": "pay declined\nnames paypal stripe",
+    "steps": [
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "Router r",
+        "out": []
+      },
+      {
+        "cmd": "Add r b",
+        "out": []
+      },
+      {
+        "cmd": "Add r a",
+        "out": []
+      },
+      {
+        "cmd": "Pay r 400000 USD",
+        "out": [
+          "pay declined"
+        ]
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names paypal stripe"
+        ]
+      }
+    ]
   },
   {
     "id": "router-remembers-the-owner",
@@ -85,7 +431,59 @@
     "name": "A refund goes back to the processor that took the money",
     "sample": true,
     "input": "PayPal b\nStripe a\nRouter r\nAdd r b\nAdd r a\nPay r 10000 USD\nPay r 90000 USD\nRefundR r pp-1\nRefundR r ch_1\nRefundR r ch_7",
-    "expected": "pay paypal ok pp-1\npay stripe ok ch_1\nrefundr paypal ok pp-1-c\nrefundr stripe ok re_ch_1\nrefundr unknown txn"
+    "expected": "pay paypal ok pp-1\npay stripe ok ch_1\nrefundr paypal ok pp-1-c\nrefundr stripe ok re_ch_1\nrefundr unknown txn",
+    "steps": [
+      {
+        "cmd": "PayPal b",
+        "out": []
+      },
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "Router r",
+        "out": []
+      },
+      {
+        "cmd": "Add r b",
+        "out": []
+      },
+      {
+        "cmd": "Add r a",
+        "out": []
+      },
+      {
+        "cmd": "Pay r 10000 USD",
+        "out": [
+          "pay paypal ok pp-1"
+        ]
+      },
+      {
+        "cmd": "Pay r 90000 USD",
+        "out": [
+          "pay stripe ok ch_1"
+        ]
+      },
+      {
+        "cmd": "RefundR r pp-1",
+        "out": [
+          "refundr paypal ok pp-1-c"
+        ]
+      },
+      {
+        "cmd": "RefundR r ch_1",
+        "out": [
+          "refundr stripe ok re_ch_1"
+        ]
+      },
+      {
+        "cmd": "RefundR r ch_7",
+        "out": [
+          "refundr unknown txn"
+        ]
+      }
+    ]
   },
   {
     "id": "duplicate-processor-name",
@@ -93,7 +491,37 @@
     "name": "Two processors cannot share a name",
     "sample": false,
     "input": "Stripe a\nStripe a2\nRouter r\nAdd r a\nTryAdd r a2\nNames r",
-    "expected": "tryadd error duplicate processor: stripe\nnames stripe"
+    "expected": "tryadd error duplicate processor: stripe\nnames stripe",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": []
+      },
+      {
+        "cmd": "Stripe a2",
+        "out": []
+      },
+      {
+        "cmd": "Router r",
+        "out": []
+      },
+      {
+        "cmd": "Add r a",
+        "out": []
+      },
+      {
+        "cmd": "TryAdd r a2",
+        "out": [
+          "tryadd error duplicate processor: stripe"
+        ]
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names stripe"
+        ]
+      }
+    ]
   },
   {
     "id": "foreign-processor-in-the-router",
@@ -101,7 +529,59 @@
     "name": "The router takes a processor written by the judge",
     "sample": false,
     "input": "Crypto x\nBank c\nRouter r\nAdd r x\nAdd r c\nNames r\nPay r 400 BTC\nPay r 400 EUR\nRefundR r cx-1\nRefundR r BNK0001",
-    "expected": "names crypto bank\npay crypto ok cx-1\npay bank ok BNK0001\nrefundr crypto ok cx-1!\nrefundr bank ok BNK0001R"
+    "expected": "names crypto bank\npay crypto ok cx-1\npay bank ok BNK0001\nrefundr crypto ok cx-1!\nrefundr bank ok BNK0001R",
+    "steps": [
+      {
+        "cmd": "Crypto x",
+        "out": []
+      },
+      {
+        "cmd": "Bank c",
+        "out": []
+      },
+      {
+        "cmd": "Router r",
+        "out": []
+      },
+      {
+        "cmd": "Add r x",
+        "out": []
+      },
+      {
+        "cmd": "Add r c",
+        "out": []
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names crypto bank"
+        ]
+      },
+      {
+        "cmd": "Pay r 400 BTC",
+        "out": [
+          "pay crypto ok cx-1"
+        ]
+      },
+      {
+        "cmd": "Pay r 400 EUR",
+        "out": [
+          "pay bank ok BNK0001"
+        ]
+      },
+      {
+        "cmd": "RefundR r cx-1",
+        "out": [
+          "refundr crypto ok cx-1!"
+        ]
+      },
+      {
+        "cmd": "RefundR r BNK0001",
+        "out": [
+          "refundr bank ok BNK0001R"
+        ]
+      }
+    ]
   },
   {
     "id": "empty-router",
@@ -109,6 +589,30 @@
     "name": "A router with nothing in it",
     "sample": false,
     "input": "Router r\nNames r\nPay r 100 USD\nRefundR r ch_1",
-    "expected": "names -\npay declined\nrefundr unknown txn"
+    "expected": "names -\npay declined\nrefundr unknown txn",
+    "steps": [
+      {
+        "cmd": "Router r",
+        "out": []
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names -"
+        ]
+      },
+      {
+        "cmd": "Pay r 100 USD",
+        "out": [
+          "pay declined"
+        ]
+      },
+      {
+        "cmd": "RefundR r ch_1",
+        "out": [
+          "refundr unknown txn"
+        ]
+      }
+    ]
   }
 ]

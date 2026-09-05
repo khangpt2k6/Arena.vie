@@ -5,7 +5,55 @@
     "name": "The tightest fit wins",
     "sample": true,
     "input": "New\nRoom big 20\nRoom small 4\nRoom mid 8\nBook m1 9 10 3\nBook m2 9 10 5\nBook m3 9 10 9\nBook m4 9 10 30",
-    "expected": "room big true\nroom small true\nroom mid true\nbook m1 small\nbook m2 mid\nbook m3 big\nbook m4 none"
+    "expected": "room big true\nroom small true\nroom mid true\nbook m1 small\nbook m2 mid\nbook m3 big\nbook m4 none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room big 20",
+        "out": [
+          "room big true"
+        ]
+      },
+      {
+        "cmd": "Room small 4",
+        "out": [
+          "room small true"
+        ]
+      },
+      {
+        "cmd": "Room mid 8",
+        "out": [
+          "room mid true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 3",
+        "out": [
+          "book m1 small"
+        ]
+      },
+      {
+        "cmd": "Book m2 9 10 5",
+        "out": [
+          "book m2 mid"
+        ]
+      },
+      {
+        "cmd": "Book m3 9 10 9",
+        "out": [
+          "book m3 big"
+        ]
+      },
+      {
+        "cmd": "Book m4 9 10 30",
+        "out": [
+          "book m4 none"
+        ]
+      }
+    ]
   },
   {
     "id": "duplicate-room-id",
@@ -13,7 +61,37 @@
     "name": "A room id is claimed once",
     "sample": true,
     "input": "New\nRoom a 10\nRoom a 4\nBook m1 9 10 6\nSched a",
-    "expected": "room a true\nroom a false\nbook m1 a\nsched a m1 9-10"
+    "expected": "room a true\nroom a false\nbook m1 a\nsched a m1 9-10",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 10",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Room a 4",
+        "out": [
+          "room a false"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 6",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m1 9-10"
+        ]
+      }
+    ]
   },
   {
     "id": "touching-is-not-overlapping",
@@ -21,7 +99,49 @@
     "name": "Back to back meetings share a room",
     "sample": true,
     "input": "New\nRoom a 10\nBook m1 9 10 4\nBook m2 10 11 4\nBook m3 8 9 4\nBook m4 9 11 4\nSched a",
-    "expected": "room a true\nbook m1 a\nbook m2 a\nbook m3 a\nbook m4 none\nsched a m3 8-9 | m1 9-10 | m2 10-11"
+    "expected": "room a true\nbook m1 a\nbook m2 a\nbook m3 a\nbook m4 none\nsched a m3 8-9 | m1 9-10 | m2 10-11",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 10",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 4",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Book m2 10 11 4",
+        "out": [
+          "book m2 a"
+        ]
+      },
+      {
+        "cmd": "Book m3 8 9 4",
+        "out": [
+          "book m3 a"
+        ]
+      },
+      {
+        "cmd": "Book m4 9 11 4",
+        "out": [
+          "book m4 none"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m3 8-9 | m1 9-10 | m2 10-11"
+        ]
+      }
+    ]
   },
   {
     "id": "overlap-pushes-to-the-next-room",
@@ -29,7 +149,55 @@
     "name": "A clash moves the meeting up a size",
     "sample": true,
     "input": "New\nRoom small 4\nRoom mid 8\nBook m1 9 11 4\nBook m2 10 12 4\nBook m3 10 12 4\nSched small\nSched mid",
-    "expected": "room small true\nroom mid true\nbook m1 small\nbook m2 mid\nbook m3 none\nsched small m1 9-11\nsched mid m2 10-12"
+    "expected": "room small true\nroom mid true\nbook m1 small\nbook m2 mid\nbook m3 none\nsched small m1 9-11\nsched mid m2 10-12",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room small 4",
+        "out": [
+          "room small true"
+        ]
+      },
+      {
+        "cmd": "Room mid 8",
+        "out": [
+          "room mid true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 11 4",
+        "out": [
+          "book m1 small"
+        ]
+      },
+      {
+        "cmd": "Book m2 10 12 4",
+        "out": [
+          "book m2 mid"
+        ]
+      },
+      {
+        "cmd": "Book m3 10 12 4",
+        "out": [
+          "book m3 none"
+        ]
+      },
+      {
+        "cmd": "Sched small",
+        "out": [
+          "sched small m1 9-11"
+        ]
+      },
+      {
+        "cmd": "Sched mid",
+        "out": [
+          "sched mid m2 10-12"
+        ]
+      }
+    ]
   },
   {
     "id": "capacity-ties-break-on-id",
@@ -37,7 +205,55 @@
     "name": "Two rooms the same size sort by id",
     "sample": false,
     "input": "New\nRoom zulu 6\nRoom alpha 6\nRoom mike 6\nBook m1 9 10 6\nBook m2 9 10 6\nBook m3 9 10 6\nBook m4 9 10 6",
-    "expected": "room zulu true\nroom alpha true\nroom mike true\nbook m1 alpha\nbook m2 mike\nbook m3 zulu\nbook m4 none"
+    "expected": "room zulu true\nroom alpha true\nroom mike true\nbook m1 alpha\nbook m2 mike\nbook m3 zulu\nbook m4 none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room zulu 6",
+        "out": [
+          "room zulu true"
+        ]
+      },
+      {
+        "cmd": "Room alpha 6",
+        "out": [
+          "room alpha true"
+        ]
+      },
+      {
+        "cmd": "Room mike 6",
+        "out": [
+          "room mike true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 6",
+        "out": [
+          "book m1 alpha"
+        ]
+      },
+      {
+        "cmd": "Book m2 9 10 6",
+        "out": [
+          "book m2 mike"
+        ]
+      },
+      {
+        "cmd": "Book m3 9 10 6",
+        "out": [
+          "book m3 zulu"
+        ]
+      },
+      {
+        "cmd": "Book m4 9 10 6",
+        "out": [
+          "book m4 none"
+        ]
+      }
+    ]
   },
   {
     "id": "cancel-frees-the-slot",
@@ -45,7 +261,55 @@
     "name": "Cancelling puts the room back on the market",
     "sample": true,
     "input": "New\nRoom a 6\nBook m1 9 11 4\nBook m2 10 12 4\nCancel m1\nCancel m1\nBook m3 10 12 4\nSched a",
-    "expected": "room a true\nbook m1 a\nbook m2 none\ncancel m1 true\ncancel m1 false\nbook m3 a\nsched a m3 10-12"
+    "expected": "room a true\nbook m1 a\nbook m2 none\ncancel m1 true\ncancel m1 false\nbook m3 a\nsched a m3 10-12",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 6",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 11 4",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Book m2 10 12 4",
+        "out": [
+          "book m2 none"
+        ]
+      },
+      {
+        "cmd": "Cancel m1",
+        "out": [
+          "cancel m1 true"
+        ]
+      },
+      {
+        "cmd": "Cancel m1",
+        "out": [
+          "cancel m1 false"
+        ]
+      },
+      {
+        "cmd": "Book m3 10 12 4",
+        "out": [
+          "book m3 a"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m3 10-12"
+        ]
+      }
+    ]
   },
   {
     "id": "rejected-bookings",
@@ -53,7 +317,61 @@
     "name": "Every way a booking is refused",
     "sample": false,
     "input": "New\nRoom a 6\nBook m1 9 10 4\nBook m1 11 12 4\nBook m2 10 10 4\nBook m3 12 11 4\nBook m4 9 10 0\nBook m5 9 10 7\nSched a",
-    "expected": "room a true\nbook m1 a\nbook m1 none\nbook m2 none\nbook m3 none\nbook m4 none\nbook m5 none\nsched a m1 9-10"
+    "expected": "room a true\nbook m1 a\nbook m1 none\nbook m2 none\nbook m3 none\nbook m4 none\nbook m5 none\nsched a m1 9-10",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 6",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 4",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Book m1 11 12 4",
+        "out": [
+          "book m1 none"
+        ]
+      },
+      {
+        "cmd": "Book m2 10 10 4",
+        "out": [
+          "book m2 none"
+        ]
+      },
+      {
+        "cmd": "Book m3 12 11 4",
+        "out": [
+          "book m3 none"
+        ]
+      },
+      {
+        "cmd": "Book m4 9 10 0",
+        "out": [
+          "book m4 none"
+        ]
+      },
+      {
+        "cmd": "Book m5 9 10 7",
+        "out": [
+          "book m5 none"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m1 9-10"
+        ]
+      }
+    ]
   },
   {
     "id": "availability-list",
@@ -61,7 +379,67 @@
     "name": "Which rooms could take it",
     "sample": true,
     "input": "New\nRoom a 4\nRoom b 8\nRoom c 12\nBook m1 9 10 3\nAvail 9 10 3\nAvail 9 10 5\nAvail 9 10 13\nAvail 10 11 3\nAvail 10 10 3",
-    "expected": "room a true\nroom b true\nroom c true\nbook m1 a\navail b | c\navail b | c\navail -\navail a | b | c\navail -"
+    "expected": "room a true\nroom b true\nroom c true\nbook m1 a\navail b | c\navail b | c\navail -\navail a | b | c\navail -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 4",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Room b 8",
+        "out": [
+          "room b true"
+        ]
+      },
+      {
+        "cmd": "Room c 12",
+        "out": [
+          "room c true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 3",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Avail 9 10 3",
+        "out": [
+          "avail b | c"
+        ]
+      },
+      {
+        "cmd": "Avail 9 10 5",
+        "out": [
+          "avail b | c"
+        ]
+      },
+      {
+        "cmd": "Avail 9 10 13",
+        "out": [
+          "avail -"
+        ]
+      },
+      {
+        "cmd": "Avail 10 11 3",
+        "out": [
+          "avail a | b | c"
+        ]
+      },
+      {
+        "cmd": "Avail 10 10 3",
+        "out": [
+          "avail -"
+        ]
+      }
+    ]
   },
   {
     "id": "move-to-a-new-time",
@@ -69,7 +447,55 @@
     "name": "Moving a meeting can change its room",
     "sample": false,
     "input": "New\nRoom small 4\nRoom mid 8\nBook m1 9 10 4\nBook m2 11 12 4\nMove m1 11 12\nSched small\nSched mid",
-    "expected": "room small true\nroom mid true\nbook m1 small\nbook m2 small\nmove m1 mid\nsched small m2 11-12\nsched mid m1 11-12"
+    "expected": "room small true\nroom mid true\nbook m1 small\nbook m2 small\nmove m1 mid\nsched small m2 11-12\nsched mid m1 11-12",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room small 4",
+        "out": [
+          "room small true"
+        ]
+      },
+      {
+        "cmd": "Room mid 8",
+        "out": [
+          "room mid true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 4",
+        "out": [
+          "book m1 small"
+        ]
+      },
+      {
+        "cmd": "Book m2 11 12 4",
+        "out": [
+          "book m2 small"
+        ]
+      },
+      {
+        "cmd": "Move m1 11 12",
+        "out": [
+          "move m1 mid"
+        ]
+      },
+      {
+        "cmd": "Sched small",
+        "out": [
+          "sched small m2 11-12"
+        ]
+      },
+      {
+        "cmd": "Sched mid",
+        "out": [
+          "sched mid m1 11-12"
+        ]
+      }
+    ]
   },
   {
     "id": "move-does-not-clash-with-itself",
@@ -77,7 +503,49 @@
     "name": "A meeting never blocks its own move",
     "sample": false,
     "input": "New\nRoom a 4\nBook m1 9 12 4\nMove m1 10 11\nSched a\nMove m1 9 12\nSched a",
-    "expected": "room a true\nbook m1 a\nmove m1 a\nsched a m1 10-11\nmove m1 a\nsched a m1 9-12"
+    "expected": "room a true\nbook m1 a\nmove m1 a\nsched a m1 10-11\nmove m1 a\nsched a m1 9-12",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 4",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 12 4",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Move m1 10 11",
+        "out": [
+          "move m1 a"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m1 10-11"
+        ]
+      },
+      {
+        "cmd": "Move m1 9 12",
+        "out": [
+          "move m1 a"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m1 9-12"
+        ]
+      }
+    ]
   },
   {
     "id": "failed-move-changes-nothing",
@@ -85,7 +553,55 @@
     "name": "A move that cannot land leaves the meeting alone",
     "sample": false,
     "input": "New\nRoom a 4\nBook m1 9 10 4\nBook m2 13 14 4\nMove m1 13 14\nMove m1 14 13\nMove zzz 15 16\nSched a",
-    "expected": "room a true\nbook m1 a\nbook m2 a\nmove m1 none\nmove m1 none\nmove zzz none\nsched a m1 9-10 | m2 13-14"
+    "expected": "room a true\nbook m1 a\nbook m2 a\nmove m1 none\nmove m1 none\nmove zzz none\nsched a m1 9-10 | m2 13-14",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 4",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 4",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Book m2 13 14 4",
+        "out": [
+          "book m2 a"
+        ]
+      },
+      {
+        "cmd": "Move m1 13 14",
+        "out": [
+          "move m1 none"
+        ]
+      },
+      {
+        "cmd": "Move m1 14 13",
+        "out": [
+          "move m1 none"
+        ]
+      },
+      {
+        "cmd": "Move zzz 15 16",
+        "out": [
+          "move zzz none"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m1 9-10 | m2 13-14"
+        ]
+      }
+    ]
   },
   {
     "id": "schedule-is-ordered",
@@ -93,6 +609,60 @@
     "name": "A timetable comes back earliest first",
     "sample": false,
     "input": "New\nRoom a 4\nBook m3 14 15 4\nBook m1 9 10 4\nBook m2 11 12 4\nSched a\nSched zzz\nRoom empty 4\nSched empty",
-    "expected": "room a true\nbook m3 a\nbook m1 a\nbook m2 a\nsched a m1 9-10 | m2 11-12 | m3 14-15\nsched zzz -\nroom empty true\nsched empty -"
+    "expected": "room a true\nbook m3 a\nbook m1 a\nbook m2 a\nsched a m1 9-10 | m2 11-12 | m3 14-15\nsched zzz -\nroom empty true\nsched empty -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Room a 4",
+        "out": [
+          "room a true"
+        ]
+      },
+      {
+        "cmd": "Book m3 14 15 4",
+        "out": [
+          "book m3 a"
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 4",
+        "out": [
+          "book m1 a"
+        ]
+      },
+      {
+        "cmd": "Book m2 11 12 4",
+        "out": [
+          "book m2 a"
+        ]
+      },
+      {
+        "cmd": "Sched a",
+        "out": [
+          "sched a m1 9-10 | m2 11-12 | m3 14-15"
+        ]
+      },
+      {
+        "cmd": "Sched zzz",
+        "out": [
+          "sched zzz -"
+        ]
+      },
+      {
+        "cmd": "Room empty 4",
+        "out": [
+          "room empty true"
+        ]
+      },
+      {
+        "cmd": "Sched empty",
+        "out": [
+          "sched empty -"
+        ]
+      }
+    ]
   }
 ]

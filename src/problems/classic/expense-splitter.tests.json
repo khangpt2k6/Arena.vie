@@ -5,7 +5,45 @@
     "name": "An equal split that divides evenly",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 3000 alice,bob,carol equal\nBal alice\nBal bob\nNet alice\nNet bob",
-    "expected": "bal alice bob=1000 carol=1000\nbal bob alice=-1000\nnet alice 2000\nnet bob -1000"
+    "expected": "bal alice bob=1000 carol=1000\nbal bob alice=-1000\nnet alice 2000\nnet bob -1000",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 3000 alice,bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=1000 carol=1000"
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-1000"
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 2000"
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -1000"
+        ]
+      }
+    ]
   },
   {
     "id": "equal-split-remainder",
@@ -13,7 +51,45 @@
     "name": "The leftover cents go to the first participants",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol equal\nBal alice\nNet alice\nNet bob\nNet carol",
-    "expected": "bal alice bob=333 carol=333\nnet alice 666\nnet bob -333\nnet carol -333"
+    "expected": "bal alice bob=333 carol=333\nnet alice 666\nnet bob -333\nnet carol -333",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=333 carol=333"
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 666"
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -333"
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol -333"
+        ]
+      }
+    ]
   },
   {
     "id": "payer-outside-the-group",
@@ -21,7 +97,33 @@
     "name": "The payer need not be one of the participants",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 900 bob,carol equal\nBal alice\nNet alice",
-    "expected": "bal alice bob=450 carol=450\nnet alice 900"
+    "expected": "bal alice bob=450 carol=450\nnet alice 900",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 900 bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=450 carol=450"
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 900"
+        ]
+      }
+    ]
   },
   {
     "id": "exact-split",
@@ -29,7 +131,33 @@
     "name": "Exact amounts per person",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 5000 alice,bob,carol exact 1000,1500,2500\nBal alice\nNet alice",
-    "expected": "bal alice bob=1500 carol=2500\nnet alice 4000"
+    "expected": "bal alice bob=1500 carol=2500\nnet alice 4000",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 5000 alice,bob,carol exact 1000,1500,2500",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=1500 carol=2500"
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 4000"
+        ]
+      }
+    ]
   },
   {
     "id": "percent-split",
@@ -37,7 +165,37 @@
     "name": "Percentages, with the rounding leftover handed out in order",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol percent 33,33,34\nBal alice\nExpense bob 101 alice,bob,carol percent 33,33,34\nBal bob",
-    "expected": "bal alice bob=330 carol=340\nbal bob alice=-296 carol=34"
+    "expected": "bal alice bob=330 carol=340\nbal bob alice=-296 carol=34",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob,carol percent 33,33,34",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=330 carol=340"
+        ]
+      },
+      {
+        "cmd": "Expense bob 101 alice,bob,carol percent 33,33,34",
+        "out": []
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-296 carol=34"
+        ]
+      }
+    ]
   },
   {
     "id": "debts-net-out",
@@ -45,7 +203,65 @@
     "name": "Two expenses in opposite directions collapse",
     "sample": true,
     "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nBal alice\nBal bob\nExpense bob 400 alice,bob equal\nBal alice\nBal bob\nExpense bob 600 alice,bob equal\nBal alice\nBal bob",
-    "expected": "bal alice bob=500\nbal bob alice=-500\nbal alice bob=300\nbal bob alice=-300\nbal alice -\nbal bob -"
+    "expected": "bal alice bob=500\nbal bob alice=-500\nbal alice bob=300\nbal bob alice=-300\nbal alice -\nbal bob -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=500"
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-500"
+        ]
+      },
+      {
+        "cmd": "Expense bob 400 alice,bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=300"
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-300"
+        ]
+      },
+      {
+        "cmd": "Expense bob 600 alice,bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice -"
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob -"
+        ]
+      }
+    ]
   },
   {
     "id": "settle-partial-and-over",
@@ -53,7 +269,57 @@
     "name": "A payment can clear a debt or overshoot it",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nSettle bob alice 200\nBal bob\nSettle bob alice 300\nBal bob\nSettle bob alice 100\nBal bob\nBal alice",
-    "expected": "bal bob alice=-300\nbal bob -\nbal bob alice=100\nbal alice bob=-100"
+    "expected": "bal bob alice=-300\nbal bob -\nbal bob alice=100\nbal alice bob=-100",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Settle bob alice 200",
+        "out": []
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-300"
+        ]
+      },
+      {
+        "cmd": "Settle bob alice 300",
+        "out": []
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob -"
+        ]
+      },
+      {
+        "cmd": "Settle bob alice 100",
+        "out": []
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=100"
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=-100"
+        ]
+      }
+    ]
   },
   {
     "id": "foreign-split-strategy",
@@ -61,7 +327,39 @@
     "name": "A split rule written by the judge",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol weighted 1,1,2\nBal alice\nNet bob\nNet carol",
-    "expected": "bal alice bob=250 carol=500\nnet bob -250\nnet carol -500"
+    "expected": "bal alice bob=250 carol=500\nnet bob -250\nnet carol -500",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob,carol weighted 1,1,2",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=250 carol=500"
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -250"
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol -500"
+        ]
+      }
+    ]
   },
   {
     "id": "simplify-three-way",
@@ -69,7 +367,45 @@
     "name": "Three people, one transfer removed",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 3000 alice,bob,carol equal\nExpense bob 3000 alice,bob,carol equal\nBal alice\nBal carol\nSimplify",
-    "expected": "bal alice carol=1000\nbal carol alice=-1000 bob=-1000\nsimplify 2\n  carol pays alice 1000\n  carol pays bob 1000"
+    "expected": "bal alice carol=1000\nbal carol alice=-1000 bob=-1000\nsimplify 2\n  carol pays alice 1000\n  carol pays bob 1000",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 3000 alice,bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Expense bob 3000 alice,bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice carol=1000"
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=-1000 bob=-1000"
+        ]
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 2",
+          "  carol pays alice 1000",
+          "  carol pays bob 1000"
+        ]
+      }
+    ]
   },
   {
     "id": "simplify-chain",
@@ -77,7 +413,50 @@
     "name": "A chain of debts becomes a single payment",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 bob equal\nExpense bob 1000 carol equal\nBal alice\nBal bob\nBal carol\nSimplify",
-    "expected": "bal alice bob=1000\nbal bob alice=-1000 carol=1000\nbal carol bob=-1000\nsimplify 1\n  carol pays alice 1000"
+    "expected": "bal alice bob=1000\nbal bob alice=-1000 carol=1000\nbal carol bob=-1000\nsimplify 1\n  carol pays alice 1000",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Expense bob 1000 carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=1000"
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-1000 carol=1000"
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol bob=-1000"
+        ]
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 1",
+          "  carol pays alice 1000"
+        ]
+      }
+    ]
   },
   {
     "id": "simplify-four-way",
@@ -85,7 +464,46 @@
     "name": "Largest creditor meets largest debtor",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense alice 6000 bob,carol,dave exact 3000,2000,1000\nExpense dave 800 bob equal\nSimplify\nNet alice\nNet dave",
-    "expected": "simplify 3\n  bob pays alice 3800\n  carol pays alice 2000\n  dave pays alice 200\nnet alice 6000\nnet dave -200"
+    "expected": "simplify 3\n  bob pays alice 3800\n  carol pays alice 2000\n  dave pays alice 200\nnet alice 6000\nnet dave -200",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol,dave",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 6000 bob,carol,dave exact 3000,2000,1000",
+        "out": []
+      },
+      {
+        "cmd": "Expense dave 800 bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 3",
+          "  bob pays alice 3800",
+          "  carol pays alice 2000",
+          "  dave pays alice 200"
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 6000"
+        ]
+      },
+      {
+        "cmd": "Net dave",
+        "out": [
+          "net dave -200"
+        ]
+      }
+    ]
   },
   {
     "id": "simplify-nothing-owed",
@@ -93,7 +511,37 @@
     "name": "A settled group needs no transfers",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nSettle bob alice 500\nBal alice\nSimplify",
-    "expected": "bal alice -\nsimplify 0"
+    "expected": "bal alice -\nsimplify 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob equal",
+        "out": []
+      },
+      {
+        "cmd": "Settle bob alice 500",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice -"
+        ]
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 0"
+        ]
+      }
+    ]
   },
   {
     "id": "validation-errors",
@@ -101,7 +549,53 @@
     "name": "Bad inputs are rejected before the ledger moves",
     "sample": false,
     "input": "New\nUser alice,bob\nTryExpense alice 1000 alice,dave equal\nTryExpense alice 0 alice,bob equal\nTryExpense alice 1000 alice,bob exact 400,400\nTryExpense alice 1000 alice,bob percent 40,50\nTryExpense alice 1000 alice,bob exact 400,600\nBal alice",
-    "expected": "tryexpense error unknown user: dave\ntryexpense error amount must be positive\ntryexpense error shares do not add up\ntryexpense error percentages must add up to 100\ntryexpense ok\nbal alice bob=600"
+    "expected": "tryexpense error unknown user: dave\ntryexpense error amount must be positive\ntryexpense error shares do not add up\ntryexpense error percentages must add up to 100\ntryexpense ok\nbal alice bob=600",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": []
+      },
+      {
+        "cmd": "TryExpense alice 1000 alice,dave equal",
+        "out": [
+          "tryexpense error unknown user: dave"
+        ]
+      },
+      {
+        "cmd": "TryExpense alice 0 alice,bob equal",
+        "out": [
+          "tryexpense error amount must be positive"
+        ]
+      },
+      {
+        "cmd": "TryExpense alice 1000 alice,bob exact 400,400",
+        "out": [
+          "tryexpense error shares do not add up"
+        ]
+      },
+      {
+        "cmd": "TryExpense alice 1000 alice,bob percent 40,50",
+        "out": [
+          "tryexpense error percentages must add up to 100"
+        ]
+      },
+      {
+        "cmd": "TryExpense alice 1000 alice,bob exact 400,600",
+        "out": [
+          "tryexpense ok"
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=600"
+        ]
+      }
+    ]
   },
   {
     "id": "many-expenses-one-pair",
@@ -109,6 +603,76 @@
     "name": "A long history collapses to one number per pair",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1200 alice,bob,carol equal\nExpense carol 600 alice,carol equal\nExpense bob 900 alice,bob,carol equal\nExpense alice 300 bob,carol equal\nBal alice\nBal bob\nBal carol\nNet alice\nNet bob\nNet carol\nSimplify",
-    "expected": "bal alice bob=250 carol=250\nbal bob alice=-250 carol=300\nbal carol alice=-250 bob=-300\nnet alice 500\nnet bob 50\nnet carol -550\nsimplify 2\n  carol pays alice 500\n  carol pays bob 50"
+    "expected": "bal alice bob=250 carol=250\nbal bob alice=-250 carol=300\nbal carol alice=-250 bob=-300\nnet alice 500\nnet bob 50\nnet carol -550\nsimplify 2\n  carol pays alice 500\n  carol pays bob 50",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 1200 alice,bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Expense carol 600 alice,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Expense bob 900 alice,bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Expense alice 300 bob,carol equal",
+        "out": []
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=250 carol=250"
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-250 carol=300"
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=-250 bob=-300"
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 500"
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob 50"
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol -550"
+        ]
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 2",
+          "  carol pays alice 500",
+          "  carol pays bob 50"
+        ]
+      }
+    ]
   }
 ]

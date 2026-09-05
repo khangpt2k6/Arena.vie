@@ -5,7 +5,33 @@
     "name": "Two fields on one key",
     "sample": true,
     "input": "New\nSet 1 k a 1\nSet 2 k b 2\nGet 3 k a\nGet 3 k b",
-    "expected": "get k a 1\nget k b 2"
+    "expected": "get k a 1\nget k b 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Set 2 k b 2",
+        "out": []
+      },
+      {
+        "cmd": "Get 3 k a",
+        "out": [
+          "get k a 1"
+        ]
+      },
+      {
+        "cmd": "Get 3 k b",
+        "out": [
+          "get k b 2"
+        ]
+      }
+    ]
   },
   {
     "id": "l1-overwrite",
@@ -13,7 +39,27 @@
     "name": "Writing a field again replaces it",
     "sample": true,
     "input": "New\nSet 1 k a 1\nSet 2 k a 2\nGet 3 k a",
-    "expected": "get k a 2"
+    "expected": "get k a 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Set 2 k a 2",
+        "out": []
+      },
+      {
+        "cmd": "Get 3 k a",
+        "out": [
+          "get k a 2"
+        ]
+      }
+    ]
   },
   {
     "id": "l1-missing-field-and-key",
@@ -21,7 +67,29 @@
     "name": "Nothing there returns nothing",
     "sample": false,
     "input": "New\nSet 1 k a 1\nGet 2 k b\nGet 2 j a",
-    "expected": "get k b none\nget j a none"
+    "expected": "get k b none\nget j a none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Get 2 k b",
+        "out": [
+          "get k b none"
+        ]
+      },
+      {
+        "cmd": "Get 2 j a",
+        "out": [
+          "get j a none"
+        ]
+      }
+    ]
   },
   {
     "id": "l1-delete",
@@ -29,7 +97,41 @@
     "name": "Delete once succeeds, twice does not",
     "sample": true,
     "input": "New\nSet 1 k a 1\nDel 2 k a\nDel 3 k a\nGet 4 k a\nDel 5 j a",
-    "expected": "del k a true\ndel k a false\nget k a none\ndel j a false"
+    "expected": "del k a true\ndel k a false\nget k a none\ndel j a false",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Del 2 k a",
+        "out": [
+          "del k a true"
+        ]
+      },
+      {
+        "cmd": "Del 3 k a",
+        "out": [
+          "del k a false"
+        ]
+      },
+      {
+        "cmd": "Get 4 k a",
+        "out": [
+          "get k a none"
+        ]
+      },
+      {
+        "cmd": "Del 5 j a",
+        "out": [
+          "del j a false"
+        ]
+      }
+    ]
   },
   {
     "id": "l1-keys-are-independent",
@@ -37,7 +139,51 @@
     "name": "The same field name on two keys",
     "sample": false,
     "input": "New\nSet 1 k a 1\nSet 1 j a 9\nGet 2 k a\nGet 2 j a\nDel 3 k a\nGet 4 j a\nGet 4 k a",
-    "expected": "get k a 1\nget j a 9\ndel k a true\nget j a 9\nget k a none"
+    "expected": "get k a 1\nget j a 9\ndel k a true\nget j a 9\nget k a none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 j a 9",
+        "out": []
+      },
+      {
+        "cmd": "Get 2 k a",
+        "out": [
+          "get k a 1"
+        ]
+      },
+      {
+        "cmd": "Get 2 j a",
+        "out": [
+          "get j a 9"
+        ]
+      },
+      {
+        "cmd": "Del 3 k a",
+        "out": [
+          "del k a true"
+        ]
+      },
+      {
+        "cmd": "Get 4 j a",
+        "out": [
+          "get j a 9"
+        ]
+      },
+      {
+        "cmd": "Get 4 k a",
+        "out": [
+          "get k a none"
+        ]
+      }
+    ]
   },
   {
     "id": "l1-values-are-opaque",
@@ -45,7 +191,33 @@
     "name": "Values come back exactly as written",
     "sample": false,
     "input": "New\nSet 1 k a hello\nSet 2 k b 00042\nGet 3 k a\nGet 3 k b",
-    "expected": "get k a hello\nget k b 00042"
+    "expected": "get k a hello\nget k b 00042",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a hello",
+        "out": []
+      },
+      {
+        "cmd": "Set 2 k b 00042",
+        "out": []
+      },
+      {
+        "cmd": "Get 3 k a",
+        "out": [
+          "get k a hello"
+        ]
+      },
+      {
+        "cmd": "Get 3 k b",
+        "out": [
+          "get k b 00042"
+        ]
+      }
+    ]
   },
   {
     "id": "l2-scan-is-sorted",
@@ -53,7 +225,31 @@
     "name": "A scan is ordered by field name",
     "sample": true,
     "input": "New\nSet 1 k zeta 3\nSet 1 k alpha 1\nSet 1 k mid 2\nScan 2 k",
-    "expected": "scan k alpha(1) mid(2) zeta(3)"
+    "expected": "scan k alpha(1) mid(2) zeta(3)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k zeta 3",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k alpha 1",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k mid 2",
+        "out": []
+      },
+      {
+        "cmd": "Scan 2 k",
+        "out": [
+          "scan k alpha(1) mid(2) zeta(3)"
+        ]
+      }
+    ]
   },
   {
     "id": "l2-scan-by-prefix",
@@ -61,7 +257,43 @@
     "name": "Only the fields under a prefix",
     "sample": true,
     "input": "New\nSet 1 k user_name ann\nSet 1 k user_age 30\nSet 1 k city rome\nScan 2 k\nScanP 2 k user_\nScanP 2 k city",
-    "expected": "scan k city(rome) user_age(30) user_name(ann)\nscanp k user_ user_age(30) user_name(ann)\nscanp k city city(rome)"
+    "expected": "scan k city(rome) user_age(30) user_name(ann)\nscanp k user_ user_age(30) user_name(ann)\nscanp k city city(rome)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k user_name ann",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k user_age 30",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k city rome",
+        "out": []
+      },
+      {
+        "cmd": "Scan 2 k",
+        "out": [
+          "scan k city(rome) user_age(30) user_name(ann)"
+        ]
+      },
+      {
+        "cmd": "ScanP 2 k user_",
+        "out": [
+          "scanp k user_ user_age(30) user_name(ann)"
+        ]
+      },
+      {
+        "cmd": "ScanP 2 k city",
+        "out": [
+          "scanp k city city(rome)"
+        ]
+      }
+    ]
   },
   {
     "id": "l2-missing-key-scans-empty",
@@ -69,7 +301,29 @@
     "name": "A key that was never written",
     "sample": false,
     "input": "New\nSet 1 k a 1\nScan 2 j\nScanP 2 j x",
-    "expected": "scan j -\nscanp j x -"
+    "expected": "scan j -\nscanp j x -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Scan 2 j",
+        "out": [
+          "scan j -"
+        ]
+      },
+      {
+        "cmd": "ScanP 2 j x",
+        "out": [
+          "scanp j x -"
+        ]
+      }
+    ]
   },
   {
     "id": "l2-prefix-edges",
@@ -77,7 +331,35 @@
     "name": "A prefix that matches nothing, and one that matches exactly",
     "sample": false,
     "input": "New\nSet 1 k alpha 1\nScanP 2 k zz\nScanP 2 k alpha\nScanP 2 k alphax",
-    "expected": "scanp k zz -\nscanp k alpha alpha(1)\nscanp k alphax -"
+    "expected": "scanp k zz -\nscanp k alpha alpha(1)\nscanp k alphax -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k alpha 1",
+        "out": []
+      },
+      {
+        "cmd": "ScanP 2 k zz",
+        "out": [
+          "scanp k zz -"
+        ]
+      },
+      {
+        "cmd": "ScanP 2 k alpha",
+        "out": [
+          "scanp k alpha alpha(1)"
+        ]
+      },
+      {
+        "cmd": "ScanP 2 k alphax",
+        "out": [
+          "scanp k alphax -"
+        ]
+      }
+    ]
   },
   {
     "id": "l2-scan-after-delete",
@@ -85,7 +367,55 @@
     "name": "A key can empty out completely",
     "sample": false,
     "input": "New\nSet 1 k a 1\nSet 1 k b 2\nSet 1 k c 3\nDel 2 k b\nScan 3 k\nDel 3 k a\nDel 3 k c\nScan 4 k",
-    "expected": "del k b true\nscan k a(1) c(3)\ndel k a true\ndel k c true\nscan k -"
+    "expected": "del k b true\nscan k a(1) c(3)\ndel k a true\ndel k c true\nscan k -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k b 2",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k c 3",
+        "out": []
+      },
+      {
+        "cmd": "Del 2 k b",
+        "out": [
+          "del k b true"
+        ]
+      },
+      {
+        "cmd": "Scan 3 k",
+        "out": [
+          "scan k a(1) c(3)"
+        ]
+      },
+      {
+        "cmd": "Del 3 k a",
+        "out": [
+          "del k a true"
+        ]
+      },
+      {
+        "cmd": "Del 3 k c",
+        "out": [
+          "del k c true"
+        ]
+      },
+      {
+        "cmd": "Scan 4 k",
+        "out": [
+          "scan k -"
+        ]
+      }
+    ]
   },
   {
     "id": "l2-sorting-is-lexical",
@@ -93,7 +423,31 @@
     "name": "Field names sort as text, not as numbers",
     "sample": false,
     "input": "New\nSet 1 k f10 x\nSet 1 k f2 y\nSet 1 k f1 z\nScan 2 k",
-    "expected": "scan k f1(z) f10(x) f2(y)"
+    "expected": "scan k f1(z) f10(x) f2(y)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k f10 x",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k f2 y",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k f1 z",
+        "out": []
+      },
+      {
+        "cmd": "Scan 2 k",
+        "out": [
+          "scan k f1(z) f10(x) f2(y)"
+        ]
+      }
+    ]
   },
   {
     "id": "l3-ttl-expires",
@@ -101,7 +455,35 @@
     "name": "A field with a lifespan",
     "sample": true,
     "input": "New\nSetTtl 1 k a v 10\nGet 5 k a\nGet 11 k a\nGet 20 k a",
-    "expected": "get k a v\nget k a none\nget k a none"
+    "expected": "get k a v\nget k a none\nget k a none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 1 k a v 10",
+        "out": []
+      },
+      {
+        "cmd": "Get 5 k a",
+        "out": [
+          "get k a v"
+        ]
+      },
+      {
+        "cmd": "Get 11 k a",
+        "out": [
+          "get k a none"
+        ]
+      },
+      {
+        "cmd": "Get 20 k a",
+        "out": [
+          "get k a none"
+        ]
+      }
+    ]
   },
   {
     "id": "l3-exact-expiry-second",
@@ -109,7 +491,35 @@
     "name": "The last living second",
     "sample": true,
     "input": "New\nSetTtl 10 k a v 5\nGet 14 k a\nGet 15 k a\nScan 15 k",
-    "expected": "get k a v\nget k a none\nscan k -"
+    "expected": "get k a v\nget k a none\nscan k -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 10 k a v 5",
+        "out": []
+      },
+      {
+        "cmd": "Get 14 k a",
+        "out": [
+          "get k a v"
+        ]
+      },
+      {
+        "cmd": "Get 15 k a",
+        "out": [
+          "get k a none"
+        ]
+      },
+      {
+        "cmd": "Scan 15 k",
+        "out": [
+          "scan k -"
+        ]
+      }
+    ]
   },
   {
     "id": "l3-ttl-replaced-by-permanent",
@@ -117,7 +527,33 @@
     "name": "A plain write clears the lifespan",
     "sample": false,
     "input": "New\nSetTtl 10 k a v1 5\nSet 12 k a v2\nGet 20 k a\nGet 200 k a",
-    "expected": "get k a v2\nget k a v2"
+    "expected": "get k a v2\nget k a v2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 10 k a v1 5",
+        "out": []
+      },
+      {
+        "cmd": "Set 12 k a v2",
+        "out": []
+      },
+      {
+        "cmd": "Get 20 k a",
+        "out": [
+          "get k a v2"
+        ]
+      },
+      {
+        "cmd": "Get 200 k a",
+        "out": [
+          "get k a v2"
+        ]
+      }
+    ]
   },
   {
     "id": "l3-permanent-replaced-by-ttl",
@@ -125,7 +561,33 @@
     "name": "A timed write puts a lifespan on a permanent field",
     "sample": false,
     "input": "New\nSet 10 k a v1\nSetTtl 12 k a v2 5\nGet 16 k a\nGet 17 k a",
-    "expected": "get k a v2\nget k a none"
+    "expected": "get k a v2\nget k a none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 10 k a v1",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 12 k a v2 5",
+        "out": []
+      },
+      {
+        "cmd": "Get 16 k a",
+        "out": [
+          "get k a v2"
+        ]
+      },
+      {
+        "cmd": "Get 17 k a",
+        "out": [
+          "get k a none"
+        ]
+      }
+    ]
   },
   {
     "id": "l3-scan-skips-expired",
@@ -133,7 +595,43 @@
     "name": "An expired field is invisible to a scan",
     "sample": false,
     "input": "New\nSet 1 k alpha 1\nSetTtl 1 k beta 2 5\nSet 1 k gamma 3\nScan 3 k\nScan 6 k\nScanP 6 k g",
-    "expected": "scan k alpha(1) beta(2) gamma(3)\nscan k alpha(1) gamma(3)\nscanp k g gamma(3)"
+    "expected": "scan k alpha(1) beta(2) gamma(3)\nscan k alpha(1) gamma(3)\nscanp k g gamma(3)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k alpha 1",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 1 k beta 2 5",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k gamma 3",
+        "out": []
+      },
+      {
+        "cmd": "Scan 3 k",
+        "out": [
+          "scan k alpha(1) beta(2) gamma(3)"
+        ]
+      },
+      {
+        "cmd": "Scan 6 k",
+        "out": [
+          "scan k alpha(1) gamma(3)"
+        ]
+      },
+      {
+        "cmd": "ScanP 6 k g",
+        "out": [
+          "scanp k g gamma(3)"
+        ]
+      }
+    ]
   },
   {
     "id": "l3-delete-expired",
@@ -141,7 +639,39 @@
     "name": "You cannot delete what has already gone",
     "sample": false,
     "input": "New\nSetTtl 1 k a v 5\nDel 3 k a\nSetTtl 4 k b w 5\nDel 20 k b\nGet 20 k b",
-    "expected": "del k a true\ndel k b false\nget k b none"
+    "expected": "del k a true\ndel k b false\nget k b none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 1 k a v 5",
+        "out": []
+      },
+      {
+        "cmd": "Del 3 k a",
+        "out": [
+          "del k a true"
+        ]
+      },
+      {
+        "cmd": "SetTtl 4 k b w 5",
+        "out": []
+      },
+      {
+        "cmd": "Del 20 k b",
+        "out": [
+          "del k b false"
+        ]
+      },
+      {
+        "cmd": "Get 20 k b",
+        "out": [
+          "get k b none"
+        ]
+      }
+    ]
   },
   {
     "id": "l4-backup-and-restore",
@@ -149,7 +679,49 @@
     "name": "Save the world and put it back",
     "sample": true,
     "input": "New\nSet 1 k a 1\nSet 1 k b 2\nBackup 2\nSet 3 k c 3\nScan 4 k\nRestore 5 2\nScan 5 k",
-    "expected": "backup 2 1\nscan k a(1) b(2) c(3)\nrestore 2 1\nscan k a(1) b(2)"
+    "expected": "backup 2 1\nscan k a(1) b(2) c(3)\nrestore 2 1\nscan k a(1) b(2)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k b 2",
+        "out": []
+      },
+      {
+        "cmd": "Backup 2",
+        "out": [
+          "backup 2 1"
+        ]
+      },
+      {
+        "cmd": "Set 3 k c 3",
+        "out": []
+      },
+      {
+        "cmd": "Scan 4 k",
+        "out": [
+          "scan k a(1) b(2) c(3)"
+        ]
+      },
+      {
+        "cmd": "Restore 5 2",
+        "out": [
+          "restore 2 1"
+        ]
+      },
+      {
+        "cmd": "Scan 5 k",
+        "out": [
+          "scan k a(1) b(2)"
+        ]
+      }
+    ]
   },
   {
     "id": "l4-restore-discards-everything-else",
@@ -157,7 +729,61 @@
     "name": "A restore is a replacement, not a merge",
     "sample": true,
     "input": "New\nSet 1 k a 1\nBackup 2\nSet 3 k b 2\nSet 3 j c 3\nScan 4 k\nScan 4 j\nRestore 5 2\nScan 5 k\nScan 5 j",
-    "expected": "backup 2 1\nscan k a(1) b(2)\nscan j c(3)\nrestore 2 1\nscan k a(1)\nscan j -"
+    "expected": "backup 2 1\nscan k a(1) b(2)\nscan j c(3)\nrestore 2 1\nscan k a(1)\nscan j -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Backup 2",
+        "out": [
+          "backup 2 1"
+        ]
+      },
+      {
+        "cmd": "Set 3 k b 2",
+        "out": []
+      },
+      {
+        "cmd": "Set 3 j c 3",
+        "out": []
+      },
+      {
+        "cmd": "Scan 4 k",
+        "out": [
+          "scan k a(1) b(2)"
+        ]
+      },
+      {
+        "cmd": "Scan 4 j",
+        "out": [
+          "scan j c(3)"
+        ]
+      },
+      {
+        "cmd": "Restore 5 2",
+        "out": [
+          "restore 2 1"
+        ]
+      },
+      {
+        "cmd": "Scan 5 k",
+        "out": [
+          "scan k a(1)"
+        ]
+      },
+      {
+        "cmd": "Scan 5 j",
+        "out": [
+          "scan j -"
+        ]
+      }
+    ]
   },
   {
     "id": "l4-latest-backup-at-or-before",
@@ -165,7 +791,67 @@
     "name": "The newest snapshot that is not too new",
     "sample": false,
     "input": "New\nSet 10 k a 1\nBackup 20\nSet 30 k b 2\nBackup 40\nSet 50 k c 3\nBackup 60\nRestore 100 45\nScan 100 k\nRestore 110 20\nScan 110 k",
-    "expected": "backup 20 1\nbackup 40 1\nbackup 60 1\nrestore 45 1\nscan k a(1) b(2)\nrestore 20 1\nscan k a(1)"
+    "expected": "backup 20 1\nbackup 40 1\nbackup 60 1\nrestore 45 1\nscan k a(1) b(2)\nrestore 20 1\nscan k a(1)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 10 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Backup 20",
+        "out": [
+          "backup 20 1"
+        ]
+      },
+      {
+        "cmd": "Set 30 k b 2",
+        "out": []
+      },
+      {
+        "cmd": "Backup 40",
+        "out": [
+          "backup 40 1"
+        ]
+      },
+      {
+        "cmd": "Set 50 k c 3",
+        "out": []
+      },
+      {
+        "cmd": "Backup 60",
+        "out": [
+          "backup 60 1"
+        ]
+      },
+      {
+        "cmd": "Restore 100 45",
+        "out": [
+          "restore 45 1"
+        ]
+      },
+      {
+        "cmd": "Scan 100 k",
+        "out": [
+          "scan k a(1) b(2)"
+        ]
+      },
+      {
+        "cmd": "Restore 110 20",
+        "out": [
+          "restore 20 1"
+        ]
+      },
+      {
+        "cmd": "Scan 110 k",
+        "out": [
+          "scan k a(1)"
+        ]
+      }
+    ]
   },
   {
     "id": "l4-ttl-is-rebased",
@@ -173,7 +859,57 @@
     "name": "A restored field keeps the time it had left",
     "sample": false,
     "input": "New\nSetTtl 10 k a v1 100\nBackup 60\nSet 70 other f x\nRestore 200 60\nGet 200 k a\nGet 249 k a\nGet 250 k a\nScan 200 other",
-    "expected": "backup 60 1\nrestore 60 1\nget k a v1\nget k a v1\nget k a none\nscan other -"
+    "expected": "backup 60 1\nrestore 60 1\nget k a v1\nget k a v1\nget k a none\nscan other -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 10 k a v1 100",
+        "out": []
+      },
+      {
+        "cmd": "Backup 60",
+        "out": [
+          "backup 60 1"
+        ]
+      },
+      {
+        "cmd": "Set 70 other f x",
+        "out": []
+      },
+      {
+        "cmd": "Restore 200 60",
+        "out": [
+          "restore 60 1"
+        ]
+      },
+      {
+        "cmd": "Get 200 k a",
+        "out": [
+          "get k a v1"
+        ]
+      },
+      {
+        "cmd": "Get 249 k a",
+        "out": [
+          "get k a v1"
+        ]
+      },
+      {
+        "cmd": "Get 250 k a",
+        "out": [
+          "get k a none"
+        ]
+      },
+      {
+        "cmd": "Scan 200 other",
+        "out": [
+          "scan other -"
+        ]
+      }
+    ]
   },
   {
     "id": "l4-backup-counts-live-keys",
@@ -181,7 +917,61 @@
     "name": "Empty and expired keys are not saved",
     "sample": false,
     "input": "New\nSet 1 k1 f v\nSetTtl 1 k2 f v 5\nSet 1 k3 f v\nDel 2 k3 f\nBackup 3\nBackup 10\nRestore 11 10\nScan 11 k1\nScan 11 k2",
-    "expected": "del k3 f true\nbackup 3 2\nbackup 10 1\nrestore 10 1\nscan k1 f(v)\nscan k2 -"
+    "expected": "del k3 f true\nbackup 3 2\nbackup 10 1\nrestore 10 1\nscan k1 f(v)\nscan k2 -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k1 f v",
+        "out": []
+      },
+      {
+        "cmd": "SetTtl 1 k2 f v 5",
+        "out": []
+      },
+      {
+        "cmd": "Set 1 k3 f v",
+        "out": []
+      },
+      {
+        "cmd": "Del 2 k3 f",
+        "out": [
+          "del k3 f true"
+        ]
+      },
+      {
+        "cmd": "Backup 3",
+        "out": [
+          "backup 3 2"
+        ]
+      },
+      {
+        "cmd": "Backup 10",
+        "out": [
+          "backup 10 1"
+        ]
+      },
+      {
+        "cmd": "Restore 11 10",
+        "out": [
+          "restore 10 1"
+        ]
+      },
+      {
+        "cmd": "Scan 11 k1",
+        "out": [
+          "scan k1 f(v)"
+        ]
+      },
+      {
+        "cmd": "Scan 11 k2",
+        "out": [
+          "scan k2 -"
+        ]
+      }
+    ]
   },
   {
     "id": "l4-restore-with-no-snapshot",
@@ -189,6 +979,46 @@
     "name": "Nothing to restore leaves the database alone",
     "sample": false,
     "input": "New\nSet 10 k a 1\nRestore 20 15\nScan 20 k\nBackup 30\nRestore 40 25\nScan 40 k",
-    "expected": "restore 15 0\nscan k a(1)\nbackup 30 1\nrestore 25 0\nscan k a(1)"
+    "expected": "restore 15 0\nscan k a(1)\nbackup 30 1\nrestore 25 0\nscan k a(1)",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Set 10 k a 1",
+        "out": []
+      },
+      {
+        "cmd": "Restore 20 15",
+        "out": [
+          "restore 15 0"
+        ]
+      },
+      {
+        "cmd": "Scan 20 k",
+        "out": [
+          "scan k a(1)"
+        ]
+      },
+      {
+        "cmd": "Backup 30",
+        "out": [
+          "backup 30 1"
+        ]
+      },
+      {
+        "cmd": "Restore 40 25",
+        "out": [
+          "restore 25 0"
+        ]
+      },
+      {
+        "cmd": "Scan 40 k",
+        "out": [
+          "scan k a(1)"
+        ]
+      }
+    ]
   }
 ]

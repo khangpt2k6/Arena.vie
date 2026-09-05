@@ -5,7 +5,55 @@
     "name": "Typing and moving the cursor",
     "sample": true,
     "input": "New\nType xin chao\nMove 3\nType  ban\nMove 0\nType A\nText\nCursor",
-    "expected": "> xin chao|\n> xin| chao\n> xin ban| chao\n> |xin ban chao\n> A|xin ban chao\ntext [Axin ban chao]\ncursor 1"
+    "expected": "> xin chao|\n> xin| chao\n> xin ban| chao\n> |xin ban chao\n> A|xin ban chao\ntext [Axin ban chao]\ncursor 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type xin chao",
+        "out": [
+          "> xin chao|"
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "> xin| chao"
+        ]
+      },
+      {
+        "cmd": "Type  ban",
+        "out": [
+          "> xin ban| chao"
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "> |xin ban chao"
+        ]
+      },
+      {
+        "cmd": "Type A",
+        "out": [
+          "> A|xin ban chao"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [Axin ban chao]"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 1"
+        ]
+      }
+    ]
   },
   {
     "id": "delete-backwards",
@@ -13,7 +61,55 @@
     "name": "Backspace from the cursor",
     "sample": true,
     "input": "New\nType abcdef\nDelete 2\nMove 2\nDelete 1\nDelete 5\nText\nCursor",
-    "expected": "> abcdef|\n> abcd|\n> ab|cd\n> a|cd\n> |cd\ntext [cd]\ncursor 0"
+    "expected": "> abcdef|\n> abcd|\n> ab|cd\n> a|cd\n> |cd\ntext [cd]\ncursor 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type abcdef",
+        "out": [
+          "> abcdef|"
+        ]
+      },
+      {
+        "cmd": "Delete 2",
+        "out": [
+          "> abcd|"
+        ]
+      },
+      {
+        "cmd": "Move 2",
+        "out": [
+          "> ab|cd"
+        ]
+      },
+      {
+        "cmd": "Delete 1",
+        "out": [
+          "> a|cd"
+        ]
+      },
+      {
+        "cmd": "Delete 5",
+        "out": [
+          "> |cd"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [cd]"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 0"
+        ]
+      }
+    ]
   },
   {
     "id": "move-is-clamped",
@@ -21,7 +117,55 @@
     "name": "Cursor position is clamped",
     "sample": false,
     "input": "New\nType abc\nMove 99\nCursor\nMove -5\nCursor\nType z\nText",
-    "expected": "> abc|\n> abc|\ncursor 3\n> |abc\ncursor 0\n> z|abc\ntext [zabc]"
+    "expected": "> abc|\n> abc|\ncursor 3\n> |abc\ncursor 0\n> z|abc\ntext [zabc]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type abc",
+        "out": [
+          "> abc|"
+        ]
+      },
+      {
+        "cmd": "Move 99",
+        "out": [
+          "> abc|"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 3"
+        ]
+      },
+      {
+        "cmd": "Move -5",
+        "out": [
+          "> |abc"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 0"
+        ]
+      },
+      {
+        "cmd": "Type z",
+        "out": [
+          "> z|abc"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [zabc]"
+        ]
+      }
+    ]
   },
   {
     "id": "undo-basic",
@@ -29,7 +173,55 @@
     "name": "Undo step by step",
     "sample": true,
     "input": "New\nType hello\nType  world\nUndo\nUndo\nUndo\nText\nCursor",
-    "expected": "> hello|\n> hello world|\nundo hello|\nundo |\nundo |\ntext []\ncursor 0"
+    "expected": "> hello|\n> hello world|\nundo hello|\nundo |\nundo |\ntext []\ncursor 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type hello",
+        "out": [
+          "> hello|"
+        ]
+      },
+      {
+        "cmd": "Type  world",
+        "out": [
+          "> hello world|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo hello|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo |"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo |"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text []"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 0"
+        ]
+      }
+    ]
   },
   {
     "id": "undo-restores-cursor",
@@ -37,7 +229,61 @@
     "name": "Undo restores the cursor",
     "sample": false,
     "input": "New\nType abcdef\nMove 3\nType XY\nCursor\nUndo\nCursor\nType Q\nText",
-    "expected": "> abcdef|\n> abc|def\n> abcXY|def\ncursor 5\nundo abc|def\ncursor 3\n> abcQ|def\ntext [abcQdef]"
+    "expected": "> abcdef|\n> abc|def\n> abcXY|def\ncursor 5\nundo abc|def\ncursor 3\n> abcQ|def\ntext [abcQdef]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type abcdef",
+        "out": [
+          "> abcdef|"
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "> abc|def"
+        ]
+      },
+      {
+        "cmd": "Type XY",
+        "out": [
+          "> abcXY|def"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 5"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo abc|def"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 3"
+        ]
+      },
+      {
+        "cmd": "Type Q",
+        "out": [
+          "> abcQ|def"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [abcQdef]"
+        ]
+      }
+    ]
   },
   {
     "id": "undo-delete",
@@ -45,7 +291,67 @@
     "name": "Undo a delete",
     "sample": false,
     "input": "New\nType abcdef\nDelete 3\nUndo\nCursor\nMove 2\nDelete 10\nUndo\nText\nCursor",
-    "expected": "> abcdef|\n> abc|\nundo abcdef|\ncursor 6\n> ab|cdef\n> |cdef\nundo ab|cdef\ntext [abcdef]\ncursor 2"
+    "expected": "> abcdef|\n> abc|\nundo abcdef|\ncursor 6\n> ab|cdef\n> |cdef\nundo ab|cdef\ntext [abcdef]\ncursor 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type abcdef",
+        "out": [
+          "> abcdef|"
+        ]
+      },
+      {
+        "cmd": "Delete 3",
+        "out": [
+          "> abc|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo abcdef|"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 6"
+        ]
+      },
+      {
+        "cmd": "Move 2",
+        "out": [
+          "> ab|cdef"
+        ]
+      },
+      {
+        "cmd": "Delete 10",
+        "out": [
+          "> |cdef"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo ab|cdef"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [abcdef]"
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 2"
+        ]
+      }
+    ]
   },
   {
     "id": "redo-basic",
@@ -53,7 +359,61 @@
     "name": "Redo after undo",
     "sample": true,
     "input": "New\nType abc\nType def\nUndo\nUndo\nRedo\nRedo\nRedo\nText",
-    "expected": "> abc|\n> abcdef|\nundo abc|\nundo |\nredo abc|\nredo abcdef|\nredo abcdef|\ntext [abcdef]"
+    "expected": "> abc|\n> abcdef|\nundo abc|\nundo |\nredo abc|\nredo abcdef|\nredo abcdef|\ntext [abcdef]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type abc",
+        "out": [
+          "> abc|"
+        ]
+      },
+      {
+        "cmd": "Type def",
+        "out": [
+          "> abcdef|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo abc|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo |"
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo abc|"
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo abcdef|"
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo abcdef|"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [abcdef]"
+        ]
+      }
+    ]
   },
   {
     "id": "new-edit-clears-redo",
@@ -61,6 +421,72 @@
     "name": "A new edit clears the redo queue",
     "sample": false,
     "input": "New\nType abc\nType def\nUndo\nType ZZ\nRedo\nText\nUndo\nUndo\nRedo\nText",
-    "expected": "> abc|\n> abcdef|\nundo abc|\n> abcZZ|\nredo abcZZ|\ntext [abcZZ]\nundo abc|\nundo |\nredo abc|\ntext [abc]"
+    "expected": "> abc|\n> abcdef|\nundo abc|\n> abcZZ|\nredo abcZZ|\ntext [abcZZ]\nundo abc|\nundo |\nredo abc|\ntext [abc]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": []
+      },
+      {
+        "cmd": "Type abc",
+        "out": [
+          "> abc|"
+        ]
+      },
+      {
+        "cmd": "Type def",
+        "out": [
+          "> abcdef|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo abc|"
+        ]
+      },
+      {
+        "cmd": "Type ZZ",
+        "out": [
+          "> abcZZ|"
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo abcZZ|"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [abcZZ]"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo abc|"
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo |"
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo abc|"
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [abc]"
+        ]
+      }
+    ]
   }
 ]

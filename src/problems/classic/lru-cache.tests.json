@@ -5,7 +5,45 @@
     "name": "Basic read and write",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nGet a\nKeys\nGet c\nSize",
-    "expected": "get a 1\nkeys a,b\nget c -1\nsize 2"
+    "expected": "get a 1\nkeys a,b\nget c -1\nsize 2",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a,b"
+        ]
+      },
+      {
+        "cmd": "Get c",
+        "out": [
+          "get c -1"
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ]
+      }
+    ]
   },
   {
     "id": "evict-least-recent",
@@ -13,7 +51,55 @@
     "name": "Evicts the least recently used entry",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nPut c 3\nGet a\nGet b\nGet c\nKeys\nSize",
-    "expected": "get a -1\nget b 2\nget c 3\nkeys c,b\nsize 2"
+    "expected": "get a -1\nget b 2\nget c 3\nkeys c,b\nsize 2",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Put c 3",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b 2"
+        ]
+      },
+      {
+        "cmd": "Get c",
+        "out": [
+          "get c 3"
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,b"
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ]
+      }
+    ]
   },
   {
     "id": "get-refreshes-order",
@@ -21,7 +107,55 @@
     "name": "Reading refreshes recency",
     "sample": false,
     "input": "New 2\nPut a 1\nPut b 2\nGet a\nPut c 3\nKeys\nGet b\nGet a\nGet c",
-    "expected": "get a 1\nkeys c,a\nget b -1\nget a 1\nget c 3"
+    "expected": "get a 1\nkeys c,a\nget b -1\nget a 1\nget c 3",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": []
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,a"
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b -1"
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Get c",
+        "out": [
+          "get c 3"
+        ]
+      }
+    ]
   },
   {
     "id": "update-existing-key",
@@ -29,7 +163,59 @@
     "name": "Overwrites an existing key",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nPut a 10\nKeys\nGet a\nPut c 3\nKeys\nGet b\nSize",
-    "expected": "keys a,b\nget a 10\nkeys c,a\nget b -1\nsize 2"
+    "expected": "keys a,b\nget a 10\nkeys c,a\nget b -1\nsize 2",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Put a 10",
+        "out": []
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a,b"
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 10"
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": []
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,a"
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b -1"
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ]
+      }
+    ]
   },
   {
     "id": "capacity-one",
@@ -37,7 +223,51 @@
     "name": "Capacity of one",
     "sample": false,
     "input": "New 1\nPut a 1\nGet a\nPut b 2\nGet a\nGet b\nKeys\nSize",
-    "expected": "get a 1\nget a -1\nget b 2\nkeys b\nsize 1"
+    "expected": "get a 1\nget a -1\nget b 2\nkeys b\nsize 1",
+    "steps": [
+      {
+        "cmd": "New 1",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b 2"
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys b"
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 1"
+        ]
+      }
+    ]
   },
   {
     "id": "capacity-zero",
@@ -45,7 +275,45 @@
     "name": "Capacity of zero",
     "sample": false,
     "input": "New 0\nPut a 1\nGet a\nKeys\nSize\nPut b 2\nSize",
-    "expected": "get a -1\nkeys \nsize 0\nsize 0"
+    "expected": "get a -1\nkeys \nsize 0\nsize 0",
+    "steps": [
+      {
+        "cmd": "New 0",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ]
+      }
+    ]
   },
   {
     "id": "stats-counters",
@@ -53,7 +321,67 @@
     "name": "Hit, miss and eviction counters",
     "sample": true,
     "input": "New 2\nStats\nPut a 1\nGet a\nGet z\nPut b 2\nPut c 3\nGet a\nGet c\nStats\nKeys",
-    "expected": "stats hits=0 misses=0 evictions=0\nget a 1\nget z -1\nget a -1\nget c 3\nstats hits=2 misses=2 evictions=1\nkeys c,b"
+    "expected": "stats hits=0 misses=0 evictions=0\nget a 1\nget z -1\nget a -1\nget c 3\nstats hits=2 misses=2 evictions=1\nkeys c,b",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": []
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Get z",
+        "out": [
+          "get z -1"
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Put c 3",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ]
+      },
+      {
+        "cmd": "Get c",
+        "out": [
+          "get c 3"
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=2 misses=2 evictions=1"
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,b"
+        ]
+      }
+    ]
   },
   {
     "id": "long-mixed-workload",
@@ -61,6 +389,102 @@
     "name": "Long mixed workload",
     "sample": false,
     "input": "New 3\nPut a 1\nPut b 2\nPut c 3\nGet a\nPut d 4\nKeys\nGet b\nPut e 5\nKeys\nGet c\nGet a\nGet d\nGet e\nPut a 9\nKeys\nStats\nSize",
-    "expected": "get a 1\nkeys d,a,c\nget b -1\nkeys e,d,a\nget c -1\nget a 1\nget d 4\nget e 5\nkeys a,e,d\nstats hits=4 misses=2 evictions=2\nsize 3"
+    "expected": "get a 1\nkeys d,a,c\nget b -1\nkeys e,d,a\nget c -1\nget a 1\nget d 4\nget e 5\nkeys a,e,d\nstats hits=4 misses=2 evictions=2\nsize 3",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": []
+      },
+      {
+        "cmd": "Put a 1",
+        "out": []
+      },
+      {
+        "cmd": "Put b 2",
+        "out": []
+      },
+      {
+        "cmd": "Put c 3",
+        "out": []
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Put d 4",
+        "out": []
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys d,a,c"
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b -1"
+        ]
+      },
+      {
+        "cmd": "Put e 5",
+        "out": []
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys e,d,a"
+        ]
+      },
+      {
+        "cmd": "Get c",
+        "out": [
+          "get c -1"
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ]
+      },
+      {
+        "cmd": "Get d",
+        "out": [
+          "get d 4"
+        ]
+      },
+      {
+        "cmd": "Get e",
+        "out": [
+          "get e 5"
+        ]
+      },
+      {
+        "cmd": "Put a 9",
+        "out": []
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a,e,d"
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=4 misses=2 evictions=2"
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 3"
+        ]
+      }
+    ]
   }
 ]

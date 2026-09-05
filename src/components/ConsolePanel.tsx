@@ -6,6 +6,7 @@ import type { TestCase } from '../problems/types'
 import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
+import { StepTable, buildRows } from './StepTable'
 import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
 
 type Tab = 'cases' | 'result' | 'submissions' | 'analysis'
@@ -170,12 +171,18 @@ export function ConsolePanel({
               ))}
             </div>
             {sample && (
-              <div key={sample.id} className="animate-fade-up space-y-3">
+              <div key={sample.id} className="animate-fade-up space-y-2">
                 <div className="text-[12px] text-muted">
                   {tiered ? `Level ${sample.level} · ${sample.name}` : sample.name}
                 </div>
-                <Block label="Input" body={sample.input} />
-                <Block label="Expected output" body={sample.expected} />
+                {sample.steps ? (
+                  <StepTable rows={buildRows(sample.steps)} showActual={false} />
+                ) : (
+                  <>
+                    <Block label="Input" body={sample.input} />
+                    <Block label="Expected output" body={sample.expected} />
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -242,21 +249,40 @@ export function ConsolePanel({
                 )}
 
                 {selected && (
-                  <div key={selected.test.id} className="animate-fade-up space-y-3">
+                  <div key={selected.test.id} className="animate-fade-up space-y-2">
                     <div className="text-[12px] text-muted">
                       {tiered ? `Level ${selected.test.level} · ` : ''}
                       {selected.test.name} · {selected.timeMs} ms
                     </div>
                     {selected.stderr && <Block label="Error" body={selected.stderr} />}
                     {selected.debug && (
-                      <Block
-                        label="Stdout from your code, not judged"
-                        body={selected.debug}
-                      />
+                      <Block label="Stdout from your code, not judged" body={selected.debug} />
                     )}
-                    <Block label="Input" body={selected.test.input} />
-                    <Block label="Expected output" body={selected.test.expected} />
-                    <Block label="Your output" body={selected.actual} />
+                    {selected.test.steps ? (
+                      <>
+                        {(() => {
+                          const rows = buildRows(selected.test.steps, selected.actual)
+                          const bad = rows.find((row) => row.diverged)
+                          return (
+                            <>
+                              {bad && (
+                                <p className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
+                                  First mismatch at command {bad.index},{' '}
+                                  <span className="font-mono">{bad.cmd}</span>
+                                </p>
+                              )}
+                              <StepTable rows={rows} showActual />
+                            </>
+                          )
+                        })()}
+                      </>
+                    ) : (
+                      <>
+                        <Block label="Input" body={selected.test.input} />
+                        <Block label="Expected output" body={selected.test.expected} />
+                        <Block label="Your output" body={selected.actual} />
+                      </>
+                    )}
                   </div>
                 )}
 

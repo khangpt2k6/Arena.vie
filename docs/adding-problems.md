@@ -138,6 +138,12 @@ Write `tests.json` with no `expected` field. The generator fills it in.
 | `name` | Shown above the input in the console |
 | `sample` | Visible to the user, and the only cases Run executes |
 | `input` | The string handed to the runner as `TEST_INPUT` |
+| `steps` | Generated, do not write it by hand |
+
+`npm run gen` also records a `steps` array pairing each command with the output it produced. The
+console renders that as a table, so a wrong answer points at a command rather than a line number.
+It works by replaying the first N commands and diffing against the first N-1, which assumes a runner
+rebuilds its state from the first command. Every runner here does.
 
 Aim for at least four samples spread across levels, and roughly two to four hidden cases per level.
 

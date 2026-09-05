@@ -54,6 +54,28 @@ def execute(reference, runner, test_input):
     return judged.getvalue().rstrip("\n")
 
 
+def trace(reference, runner, test_input):
+    """Attribute each output line to the command that produced it.
+
+    Every runner rebuilds its state from the first command, so running the
+    first N commands always begins with exactly the output of the first N-1.
+    The difference is what command N emitted. scripts/check_levels.py is not
+    involved here; this is display data only.
+    """
+    lines = [line for line in test_input.strip().splitlines() if line.strip()]
+    steps = []
+    previous = []
+    for index in range(1, len(lines) + 1):
+        current = execute(reference, runner, chr(10).join(lines[:index])).splitlines()
+        if current[: len(previous)] != previous:
+            raise SystemExit(
+                "command {} is not a pure continuation, cannot trace".format(index)
+            )
+        steps.append({"cmd": lines[index - 1], "out": current[len(previous) :]})
+        previous = current
+    return steps
+
+
 def process(folder, slug):
     reference = read(os.path.join(folder, slug + ".reference.py"))
     runner = read(os.path.join(folder, slug + ".runner.py"))
@@ -65,6 +87,7 @@ def process(folder, slug):
         if not output.strip():
             raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
         test["expected"] = output
+        test["steps"] = trace(reference, runner, test["input"])
 
     with open(tests_path, "w", encoding="utf-8") as handle:
         json.dump(tests, handle, indent=2, ensure_ascii=False)

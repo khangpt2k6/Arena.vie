@@ -5,7 +5,55 @@
     "name": "A fixed window counts and then resets",
     "sample": true,
     "input": "Fixed f 3 10\nAllow f a 0.0\nAllow f a 1.0\nAllow f a 2.0\nAllow f a 9.9\nRem f a 9.9\nAllow f a 10.0\nRem f a 10.0",
-    "expected": "allow f a yes\nallow f a yes\nallow f a yes\nallow f a no\nrem f a 0\nallow f a yes\nrem f a 2"
+    "expected": "allow f a yes\nallow f a yes\nallow f a yes\nallow f a no\nrem f a 0\nallow f a yes\nrem f a 2",
+    "steps": [
+      {
+        "cmd": "Fixed f 3 10",
+        "out": []
+      },
+      {
+        "cmd": "Allow f a 0.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 1.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 2.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 9.9",
+        "out": [
+          "allow f a no"
+        ]
+      },
+      {
+        "cmd": "Rem f a 9.9",
+        "out": [
+          "rem f a 0"
+        ]
+      },
+      {
+        "cmd": "Allow f a 10.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Rem f a 10.0",
+        "out": [
+          "rem f a 2"
+        ]
+      }
+    ]
   },
   {
     "id": "fixed-window-seam-burst",
@@ -13,7 +61,49 @@
     "name": "The seam lets through twice the limit",
     "sample": true,
     "input": "Fixed f 2 10\nAllow f a 9.0\nAllow f a 9.5\nAllow f a 9.9\nAllow f a 10.0\nAllow f a 10.1\nAllow f a 10.2",
-    "expected": "allow f a yes\nallow f a yes\nallow f a no\nallow f a yes\nallow f a yes\nallow f a no"
+    "expected": "allow f a yes\nallow f a yes\nallow f a no\nallow f a yes\nallow f a yes\nallow f a no",
+    "steps": [
+      {
+        "cmd": "Fixed f 2 10",
+        "out": []
+      },
+      {
+        "cmd": "Allow f a 9.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 9.5",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 9.9",
+        "out": [
+          "allow f a no"
+        ]
+      },
+      {
+        "cmd": "Allow f a 10.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 10.1",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 10.2",
+        "out": [
+          "allow f a no"
+        ]
+      }
+    ]
   },
   {
     "id": "sliding-log-basics",
@@ -21,7 +111,55 @@
     "name": "A sliding log never allows a burst at the seam",
     "sample": true,
     "input": "Sliding s 2 10\nAllow s a 9.0\nAllow s a 9.5\nAllow s a 10.0\nAllow s a 19.0\nRem s a 19.0\nAllow s a 19.6\nRem s a 19.6",
-    "expected": "allow s a yes\nallow s a yes\nallow s a no\nallow s a yes\nrem s a 0\nallow s a yes\nrem s a 0"
+    "expected": "allow s a yes\nallow s a yes\nallow s a no\nallow s a yes\nrem s a 0\nallow s a yes\nrem s a 0",
+    "steps": [
+      {
+        "cmd": "Sliding s 2 10",
+        "out": []
+      },
+      {
+        "cmd": "Allow s a 9.0",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Allow s a 9.5",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Allow s a 10.0",
+        "out": [
+          "allow s a no"
+        ]
+      },
+      {
+        "cmd": "Allow s a 19.0",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Rem s a 19.0",
+        "out": [
+          "rem s a 0"
+        ]
+      },
+      {
+        "cmd": "Allow s a 19.6",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Rem s a 19.6",
+        "out": [
+          "rem s a 0"
+        ]
+      }
+    ]
   },
   {
     "id": "sliding-log-exact-edge",
@@ -29,7 +167,43 @@
     "name": "An entry exactly one window old has aged out",
     "sample": false,
     "input": "Sliding s 1 10\nAllow s a 5.0\nAllow s a 14.9\nAllow s a 15.0\nRem s a 15.0\nAllow s a 25.0",
-    "expected": "allow s a yes\nallow s a no\nallow s a yes\nrem s a 0\nallow s a yes"
+    "expected": "allow s a yes\nallow s a no\nallow s a yes\nrem s a 0\nallow s a yes",
+    "steps": [
+      {
+        "cmd": "Sliding s 1 10",
+        "out": []
+      },
+      {
+        "cmd": "Allow s a 5.0",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Allow s a 14.9",
+        "out": [
+          "allow s a no"
+        ]
+      },
+      {
+        "cmd": "Allow s a 15.0",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Rem s a 15.0",
+        "out": [
+          "rem s a 0"
+        ]
+      },
+      {
+        "cmd": "Allow s a 25.0",
+        "out": [
+          "allow s a yes"
+        ]
+      }
+    ]
   },
   {
     "id": "keys-are-independent",
@@ -37,7 +211,59 @@
     "name": "Two keys never share a budget",
     "sample": true,
     "input": "Fixed f 1 10\nSliding s 1 10\nAllow f a 0.0\nAllow f b 0.0\nAllow f a 0.5\nAllow s a 0.0\nAllow s b 0.0\nRem f a 0.5\nRem f b 0.5",
-    "expected": "allow f a yes\nallow f b yes\nallow f a no\nallow s a yes\nallow s b yes\nrem f a 0\nrem f b 0"
+    "expected": "allow f a yes\nallow f b yes\nallow f a no\nallow s a yes\nallow s b yes\nrem f a 0\nrem f b 0",
+    "steps": [
+      {
+        "cmd": "Fixed f 1 10",
+        "out": []
+      },
+      {
+        "cmd": "Sliding s 1 10",
+        "out": []
+      },
+      {
+        "cmd": "Allow f a 0.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow f b 0.0",
+        "out": [
+          "allow f b yes"
+        ]
+      },
+      {
+        "cmd": "Allow f a 0.5",
+        "out": [
+          "allow f a no"
+        ]
+      },
+      {
+        "cmd": "Allow s a 0.0",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Allow s b 0.0",
+        "out": [
+          "allow s b yes"
+        ]
+      },
+      {
+        "cmd": "Rem f a 0.5",
+        "out": [
+          "rem f a 0"
+        ]
+      },
+      {
+        "cmd": "Rem f b 0.5",
+        "out": [
+          "rem f b 0"
+        ]
+      }
+    ]
   },
   {
     "id": "bucket-starts-full",
@@ -45,7 +271,49 @@
     "name": "A bucket starts full and drains",
     "sample": true,
     "input": "Bucket b 3 1.0\nRem b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nRem b a 0.0",
-    "expected": "rem b a 3\nallow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nrem b a 0"
+    "expected": "rem b a 3\nallow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nrem b a 0",
+    "steps": [
+      {
+        "cmd": "Bucket b 3 1.0",
+        "out": []
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 3"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a no"
+        ]
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 0"
+        ]
+      }
+    ]
   },
   {
     "id": "bucket-refills",
@@ -53,7 +321,61 @@
     "name": "A bucket refills over time and caps at its capacity",
     "sample": true,
     "input": "Bucket b 3 0.5\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 1.0\nAllow b a 2.0\nRem b a 6.0\nRem b a 60.0\nAllow b a 60.0",
-    "expected": "allow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nallow b a yes\nrem b a 2\nrem b a 3\nallow b a yes"
+    "expected": "allow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nallow b a yes\nrem b a 2\nrem b a 3\nallow b a yes",
+    "steps": [
+      {
+        "cmd": "Bucket b 3 0.5",
+        "out": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 1.0",
+        "out": [
+          "allow b a no"
+        ]
+      },
+      {
+        "cmd": "Allow b a 2.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Rem b a 6.0",
+        "out": [
+          "rem b a 2"
+        ]
+      },
+      {
+        "cmd": "Rem b a 60.0",
+        "out": [
+          "rem b a 3"
+        ]
+      },
+      {
+        "cmd": "Allow b a 60.0",
+        "out": [
+          "allow b a yes"
+        ]
+      }
+    ]
   },
   {
     "id": "bucket-partial-token",
@@ -61,7 +383,43 @@
     "name": "Part of a token is not a token",
     "sample": false,
     "input": "Bucket b 1 0.25\nAllow b a 0.0\nAllow b a 3.9\nRem b a 3.9\nAllow b a 4.0\nRem b a 4.0",
-    "expected": "allow b a yes\nallow b a no\nrem b a 0\nallow b a yes\nrem b a 0"
+    "expected": "allow b a yes\nallow b a no\nrem b a 0\nallow b a yes\nrem b a 0",
+    "steps": [
+      {
+        "cmd": "Bucket b 1 0.25",
+        "out": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 3.9",
+        "out": [
+          "allow b a no"
+        ]
+      },
+      {
+        "cmd": "Rem b a 3.9",
+        "out": [
+          "rem b a 0"
+        ]
+      },
+      {
+        "cmd": "Allow b a 4.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Rem b a 4.0",
+        "out": [
+          "rem b a 0"
+        ]
+      }
+    ]
   },
   {
     "id": "gateway-per-route",
@@ -69,7 +427,65 @@
     "name": "Each route carries its own rule",
     "sample": true,
     "input": "Fixed f 2 10\nBucket b 1 0.1\nGateway g\nRule g /search f\nRule g /upload b\nReq g 0.0 alice /search\nReq g 0.1 alice /search\nReq g 0.2 alice /search\nReq g 0.3 alice /upload\nReq g 0.4 alice /upload\nStats g",
-    "expected": "req alice /search allow\nreq alice /search allow\nreq alice /search reject\nreq alice /upload allow\nreq alice /upload reject\nstats allowed=3 rejected=2"
+    "expected": "req alice /search allow\nreq alice /search allow\nreq alice /search reject\nreq alice /upload allow\nreq alice /upload reject\nstats allowed=3 rejected=2",
+    "steps": [
+      {
+        "cmd": "Fixed f 2 10",
+        "out": []
+      },
+      {
+        "cmd": "Bucket b 1 0.1",
+        "out": []
+      },
+      {
+        "cmd": "Gateway g",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /search f",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /upload b",
+        "out": []
+      },
+      {
+        "cmd": "Req g 0.0 alice /search",
+        "out": [
+          "req alice /search allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.1 alice /search",
+        "out": [
+          "req alice /search allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.2 alice /search",
+        "out": [
+          "req alice /search reject"
+        ]
+      },
+      {
+        "cmd": "Req g 0.3 alice /upload",
+        "out": [
+          "req alice /upload allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.4 alice /upload",
+        "out": [
+          "req alice /upload reject"
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=3 rejected=2"
+        ]
+      }
+    ]
   },
   {
     "id": "gateway-unruled-route",
@@ -77,7 +493,57 @@
     "name": "A route with no rule is never limited",
     "sample": false,
     "input": "Fixed f 1 10\nGateway g\nRule g /search f\nReq g 0.0 alice /health\nReq g 0.1 alice /health\nReq g 0.2 alice /health\nReq g 0.3 alice /search\nReq g 0.4 alice /search\nStats g",
-    "expected": "req alice /health allow\nreq alice /health allow\nreq alice /health allow\nreq alice /search allow\nreq alice /search reject\nstats allowed=4 rejected=1"
+    "expected": "req alice /health allow\nreq alice /health allow\nreq alice /health allow\nreq alice /search allow\nreq alice /search reject\nstats allowed=4 rejected=1",
+    "steps": [
+      {
+        "cmd": "Fixed f 1 10",
+        "out": []
+      },
+      {
+        "cmd": "Gateway g",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /search f",
+        "out": []
+      },
+      {
+        "cmd": "Req g 0.0 alice /health",
+        "out": [
+          "req alice /health allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.1 alice /health",
+        "out": [
+          "req alice /health allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.2 alice /health",
+        "out": [
+          "req alice /health allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.3 alice /search",
+        "out": [
+          "req alice /search allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.4 alice /search",
+        "out": [
+          "req alice /search reject"
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=4 rejected=1"
+        ]
+      }
+    ]
   },
   {
     "id": "gateway-splits-by-client",
@@ -85,7 +551,61 @@
     "name": "One rule, separate budgets per client and route",
     "sample": false,
     "input": "Fixed f 1 10\nGateway g\nRule g /a f\nRule g /b f\nReq g 0.0 alice /a\nReq g 0.0 bob /a\nReq g 0.0 alice /b\nReq g 0.1 alice /a\nReq g 0.1 bob /b\nStats g",
-    "expected": "req alice /a allow\nreq bob /a allow\nreq alice /b allow\nreq alice /a reject\nreq bob /b allow\nstats allowed=4 rejected=1"
+    "expected": "req alice /a allow\nreq bob /a allow\nreq alice /b allow\nreq alice /a reject\nreq bob /b allow\nstats allowed=4 rejected=1",
+    "steps": [
+      {
+        "cmd": "Fixed f 1 10",
+        "out": []
+      },
+      {
+        "cmd": "Gateway g",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /a f",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /b f",
+        "out": []
+      },
+      {
+        "cmd": "Req g 0.0 alice /a",
+        "out": [
+          "req alice /a allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.0 bob /a",
+        "out": [
+          "req bob /a allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.0 alice /b",
+        "out": [
+          "req alice /b allow"
+        ]
+      },
+      {
+        "cmd": "Req g 0.1 alice /a",
+        "out": [
+          "req alice /a reject"
+        ]
+      },
+      {
+        "cmd": "Req g 0.1 bob /b",
+        "out": [
+          "req bob /b allow"
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=4 rejected=1"
+        ]
+      }
+    ]
   },
   {
     "id": "gateway-takes-a-foreign-limiter",
@@ -93,7 +613,53 @@
     "name": "The gateway installs a limiter written by the judge",
     "sample": false,
     "input": "Brownout x\nFixed f 5 10\nGateway g\nRule g /search x\nRule g /health f\nReq g 0.0 alice /search\nReq g 0.1 alice /search\nReq g 0.2 alice /health\nStats g",
-    "expected": "req alice /search reject\nreq alice /search reject\nreq alice /health allow\nstats allowed=1 rejected=2"
+    "expected": "req alice /search reject\nreq alice /search reject\nreq alice /health allow\nstats allowed=1 rejected=2",
+    "steps": [
+      {
+        "cmd": "Brownout x",
+        "out": []
+      },
+      {
+        "cmd": "Fixed f 5 10",
+        "out": []
+      },
+      {
+        "cmd": "Gateway g",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /search x",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /health f",
+        "out": []
+      },
+      {
+        "cmd": "Req g 0.0 alice /search",
+        "out": [
+          "req alice /search reject"
+        ]
+      },
+      {
+        "cmd": "Req g 0.1 alice /search",
+        "out": [
+          "req alice /search reject"
+        ]
+      },
+      {
+        "cmd": "Req g 0.2 alice /health",
+        "out": [
+          "req alice /health allow"
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=1 rejected=2"
+        ]
+      }
+    ]
   },
   {
     "id": "rule-can-be-replaced",
@@ -101,7 +667,47 @@
     "name": "Adding a rule for the same route replaces it",
     "sample": false,
     "input": "Fixed f 1 10\nBrownout x\nGateway g\nRule g /search f\nReq g 0.0 alice /search\nRule g /search x\nReq g 0.1 alice /search\nStats g",
-    "expected": "req alice /search allow\nreq alice /search reject\nstats allowed=1 rejected=1"
+    "expected": "req alice /search allow\nreq alice /search reject\nstats allowed=1 rejected=1",
+    "steps": [
+      {
+        "cmd": "Fixed f 1 10",
+        "out": []
+      },
+      {
+        "cmd": "Brownout x",
+        "out": []
+      },
+      {
+        "cmd": "Gateway g",
+        "out": []
+      },
+      {
+        "cmd": "Rule g /search f",
+        "out": []
+      },
+      {
+        "cmd": "Req g 0.0 alice /search",
+        "out": [
+          "req alice /search allow"
+        ]
+      },
+      {
+        "cmd": "Rule g /search x",
+        "out": []
+      },
+      {
+        "cmd": "Req g 0.1 alice /search",
+        "out": [
+          "req alice /search reject"
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=1 rejected=1"
+        ]
+      }
+    ]
   },
   {
     "id": "remaining-does-not-consume",
@@ -109,6 +715,92 @@
     "name": "Asking how much is left costs nothing",
     "sample": false,
     "input": "Fixed f 2 10\nSliding s 2 10\nBucket b 2 1.0\nRem f a 0.0\nRem f a 0.0\nRem s a 0.0\nRem s a 0.0\nRem b a 0.0\nRem b a 0.0\nAllow f a 0.0\nAllow s a 0.0\nAllow b a 0.0\nRem f a 0.0\nRem s a 0.0\nRem b a 0.0",
-    "expected": "rem f a 2\nrem f a 2\nrem s a 2\nrem s a 2\nrem b a 2\nrem b a 2\nallow f a yes\nallow s a yes\nallow b a yes\nrem f a 1\nrem s a 1\nrem b a 1"
+    "expected": "rem f a 2\nrem f a 2\nrem s a 2\nrem s a 2\nrem b a 2\nrem b a 2\nallow f a yes\nallow s a yes\nallow b a yes\nrem f a 1\nrem s a 1\nrem b a 1",
+    "steps": [
+      {
+        "cmd": "Fixed f 2 10",
+        "out": []
+      },
+      {
+        "cmd": "Sliding s 2 10",
+        "out": []
+      },
+      {
+        "cmd": "Bucket b 2 1.0",
+        "out": []
+      },
+      {
+        "cmd": "Rem f a 0.0",
+        "out": [
+          "rem f a 2"
+        ]
+      },
+      {
+        "cmd": "Rem f a 0.0",
+        "out": [
+          "rem f a 2"
+        ]
+      },
+      {
+        "cmd": "Rem s a 0.0",
+        "out": [
+          "rem s a 2"
+        ]
+      },
+      {
+        "cmd": "Rem s a 0.0",
+        "out": [
+          "rem s a 2"
+        ]
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 2"
+        ]
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 2"
+        ]
+      },
+      {
+        "cmd": "Allow f a 0.0",
+        "out": [
+          "allow f a yes"
+        ]
+      },
+      {
+        "cmd": "Allow s a 0.0",
+        "out": [
+          "allow s a yes"
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ]
+      },
+      {
+        "cmd": "Rem f a 0.0",
+        "out": [
+          "rem f a 1"
+        ]
+      },
+      {
+        "cmd": "Rem s a 0.0",
+        "out": [
+          "rem s a 1"
+        ]
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 1"
+        ]
+      }
+    ]
   }
 ]

@@ -5,7 +5,43 @@
     "name": "A single logger",
     "sample": true,
     "input": "Stock ACME 100.0\nLogger log1\nSub ACME log1\nSetPrice ACME 101.5\nSetPrice ACME 99.25\nPrice ACME\nDump log1",
-    "expected": "Price ACME 99.25\nDump log1 2\n  ACME 100.00 -> 101.50\n  ACME 101.50 -> 99.25"
+    "expected": "Price ACME 99.25\nDump log1 2\n  ACME 100.00 -> 101.50\n  ACME 101.50 -> 99.25",
+    "steps": [
+      {
+        "cmd": "Stock ACME 100.0",
+        "out": []
+      },
+      {
+        "cmd": "Logger log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 101.5",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 99.25",
+        "out": []
+      },
+      {
+        "cmd": "Price ACME",
+        "out": [
+          "Price ACME 99.25"
+        ]
+      },
+      {
+        "cmd": "Dump log1",
+        "out": [
+          "Dump log1 2",
+          "  ACME 100.00 -> 101.50",
+          "  ACME 101.50 -> 99.25"
+        ]
+      }
+    ]
   },
   {
     "id": "no-notify-when-unchanged",
@@ -13,7 +49,40 @@
     "name": "No notification when the price is unchanged",
     "sample": true,
     "input": "Stock ACME 50.0\nLogger log1\nSub ACME log1\nSetPrice ACME 50.0\nSetPrice ACME 50.0\nSetPrice ACME 51.0\nDump log1",
-    "expected": "Dump log1 1\n  ACME 50.00 -> 51.00"
+    "expected": "Dump log1 1\n  ACME 50.00 -> 51.00",
+    "steps": [
+      {
+        "cmd": "Stock ACME 50.0",
+        "out": []
+      },
+      {
+        "cmd": "Logger log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 50.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 50.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 51.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump log1",
+        "out": [
+          "Dump log1 1",
+          "  ACME 50.00 -> 51.00"
+        ]
+      }
+    ]
   },
   {
     "id": "duplicate-subscribe",
@@ -21,7 +90,36 @@
     "name": "Duplicate subscribe does not double up",
     "sample": false,
     "input": "Stock ACME 10.0\nLogger log1\nSub ACME log1\nSub ACME log1\nSetPrice ACME 12.0\nDump log1",
-    "expected": "Dump log1 1\n  ACME 10.00 -> 12.00"
+    "expected": "Dump log1 1\n  ACME 10.00 -> 12.00",
+    "steps": [
+      {
+        "cmd": "Stock ACME 10.0",
+        "out": []
+      },
+      {
+        "cmd": "Logger log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 12.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump log1",
+        "out": [
+          "Dump log1 1",
+          "  ACME 10.00 -> 12.00"
+        ]
+      }
+    ]
   },
   {
     "id": "unsubscribe-stops-updates",
@@ -29,7 +127,54 @@
     "name": "Unsubscribe stops updates",
     "sample": false,
     "input": "Stock ACME 10.0\nLogger log1\nSub ACME log1\nSetPrice ACME 11.0\nUnsub ACME log1\nSetPrice ACME 12.0\nUnsub ACME log1\nSetPrice ACME 13.0\nDump log1\nPrice ACME",
-    "expected": "Dump log1 1\n  ACME 10.00 -> 11.00\nPrice ACME 13.00"
+    "expected": "Dump log1 1\n  ACME 10.00 -> 11.00\nPrice ACME 13.00",
+    "steps": [
+      {
+        "cmd": "Stock ACME 10.0",
+        "out": []
+      },
+      {
+        "cmd": "Logger log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 11.0",
+        "out": []
+      },
+      {
+        "cmd": "Unsub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 12.0",
+        "out": []
+      },
+      {
+        "cmd": "Unsub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 13.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump log1",
+        "out": [
+          "Dump log1 1",
+          "  ACME 10.00 -> 11.00"
+        ]
+      },
+      {
+        "cmd": "Price ACME",
+        "out": [
+          "Price ACME 13.00"
+        ]
+      }
+    ]
   },
   {
     "id": "threshold-crossing",
@@ -37,7 +182,53 @@
     "name": "Alert on an upward crossing",
     "sample": true,
     "input": "Stock ACME 90.0\nAlert hi 100.0\nSub ACME hi\nSetPrice ACME 95.0\nSetPrice ACME 100.0\nSetPrice ACME 100.5\nSetPrice ACME 120.0\nSetPrice ACME 80.0\nSetPrice ACME 130.0\nDump hi",
-    "expected": "Dump hi 2\n  ALERT ACME 100.50\n  ALERT ACME 130.00"
+    "expected": "Dump hi 2\n  ALERT ACME 100.50\n  ALERT ACME 130.00",
+    "steps": [
+      {
+        "cmd": "Stock ACME 90.0",
+        "out": []
+      },
+      {
+        "cmd": "Alert hi 100.0",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME hi",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 95.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 100.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 100.5",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 120.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 80.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 130.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump hi",
+        "out": [
+          "Dump hi 2",
+          "  ALERT ACME 100.50",
+          "  ALERT ACME 130.00"
+        ]
+      }
+    ]
   },
   {
     "id": "many-observers-one-stock",
@@ -45,7 +236,72 @@
     "name": "Many listeners on one symbol",
     "sample": false,
     "input": "Stock ACME 10.0\nLogger log1\nAlert hi 15.0\nAlert low 5.0\nSub ACME log1\nSub ACME hi\nSub ACME low\nSetPrice ACME 16.0\nSetPrice ACME 4.0\nSetPrice ACME 6.0\nDump log1\nDump hi\nDump low",
-    "expected": "Dump log1 3\n  ACME 10.00 -> 16.00\n  ACME 16.00 -> 4.00\n  ACME 4.00 -> 6.00\nDump hi 1\n  ALERT ACME 16.00\nDump low 1\n  ALERT ACME 6.00"
+    "expected": "Dump log1 3\n  ACME 10.00 -> 16.00\n  ACME 16.00 -> 4.00\n  ACME 4.00 -> 6.00\nDump hi 1\n  ALERT ACME 16.00\nDump low 1\n  ALERT ACME 6.00",
+    "steps": [
+      {
+        "cmd": "Stock ACME 10.0",
+        "out": []
+      },
+      {
+        "cmd": "Logger log1",
+        "out": []
+      },
+      {
+        "cmd": "Alert hi 15.0",
+        "out": []
+      },
+      {
+        "cmd": "Alert low 5.0",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME hi",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME low",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 16.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 4.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 6.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump log1",
+        "out": [
+          "Dump log1 3",
+          "  ACME 10.00 -> 16.00",
+          "  ACME 16.00 -> 4.00",
+          "  ACME 4.00 -> 6.00"
+        ]
+      },
+      {
+        "cmd": "Dump hi",
+        "out": [
+          "Dump hi 1",
+          "  ALERT ACME 16.00"
+        ]
+      },
+      {
+        "cmd": "Dump low",
+        "out": [
+          "Dump low 1",
+          "  ALERT ACME 6.00"
+        ]
+      }
+    ]
   },
   {
     "id": "custom-observer-accepted",
@@ -53,7 +309,53 @@
     "name": "Accepts a foreign listener",
     "sample": true,
     "input": "Stock ACME 20.0\nSpy spy1\nLogger log1\nSub ACME spy1\nSub ACME log1\nSetPrice ACME 21.0\nSetPrice ACME 19.0\nDump spy1\nDump log1",
-    "expected": "Dump spy1 2\n  ACME 20.00>21.00\n  ACME 21.00>19.00\nDump log1 2\n  ACME 20.00 -> 21.00\n  ACME 21.00 -> 19.00"
+    "expected": "Dump spy1 2\n  ACME 20.00>21.00\n  ACME 21.00>19.00\nDump log1 2\n  ACME 20.00 -> 21.00\n  ACME 21.00 -> 19.00",
+    "steps": [
+      {
+        "cmd": "Stock ACME 20.0",
+        "out": []
+      },
+      {
+        "cmd": "Spy spy1",
+        "out": []
+      },
+      {
+        "cmd": "Logger log1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME spy1",
+        "out": []
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 21.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice ACME 19.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump spy1",
+        "out": [
+          "Dump spy1 2",
+          "  ACME 20.00>21.00",
+          "  ACME 21.00>19.00"
+        ]
+      },
+      {
+        "cmd": "Dump log1",
+        "out": [
+          "Dump log1 2",
+          "  ACME 20.00 -> 21.00",
+          "  ACME 21.00 -> 19.00"
+        ]
+      }
+    ]
   },
   {
     "id": "custom-observer-multi-stock",
@@ -61,6 +363,69 @@
     "name": "One listener across two symbols",
     "sample": false,
     "input": "Stock AAA 1.0\nStock BBB 2.0\nSpy spy1\nSub AAA spy1\nSub BBB spy1\nSetPrice AAA 1.5\nSetPrice BBB 2.5\nUnsub AAA spy1\nSetPrice AAA 9.0\nSetPrice BBB 3.0\nDump spy1\nPrice AAA\nPrice BBB",
-    "expected": "Dump spy1 3\n  AAA 1.00>1.50\n  BBB 2.00>2.50\n  BBB 2.50>3.00\nPrice AAA 9.00\nPrice BBB 3.00"
+    "expected": "Dump spy1 3\n  AAA 1.00>1.50\n  BBB 2.00>2.50\n  BBB 2.50>3.00\nPrice AAA 9.00\nPrice BBB 3.00",
+    "steps": [
+      {
+        "cmd": "Stock AAA 1.0",
+        "out": []
+      },
+      {
+        "cmd": "Stock BBB 2.0",
+        "out": []
+      },
+      {
+        "cmd": "Spy spy1",
+        "out": []
+      },
+      {
+        "cmd": "Sub AAA spy1",
+        "out": []
+      },
+      {
+        "cmd": "Sub BBB spy1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice AAA 1.5",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice BBB 2.5",
+        "out": []
+      },
+      {
+        "cmd": "Unsub AAA spy1",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice AAA 9.0",
+        "out": []
+      },
+      {
+        "cmd": "SetPrice BBB 3.0",
+        "out": []
+      },
+      {
+        "cmd": "Dump spy1",
+        "out": [
+          "Dump spy1 3",
+          "  AAA 1.00>1.50",
+          "  BBB 2.00>2.50",
+          "  BBB 2.50>3.00"
+        ]
+      },
+      {
+        "cmd": "Price AAA",
+        "out": [
+          "Price AAA 9.00"
+        ]
+      },
+      {
+        "cmd": "Price BBB",
+        "out": [
+          "Price BBB 3.00"
+        ]
+      }
+    ]
   }
 ]

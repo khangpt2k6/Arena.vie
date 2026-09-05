@@ -5,7 +5,49 @@
     "name": "A bare builder produces a GET",
     "sample": true,
     "input": "New b https://api.test\nPath b v1\nPath b users\nBuild r b\nMeth r\nUrl r\nHeaders r\nBodyof r",
-    "expected": "meth r GET\nurl r https://api.test/v1/users\nheaders r -\nbody r -"
+    "expected": "meth r GET\nurl r https://api.test/v1/users\nheaders r -\nbody r -",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Path b v1",
+        "out": []
+      },
+      {
+        "cmd": "Path b users",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Meth r",
+        "out": [
+          "meth r GET"
+        ]
+      },
+      {
+        "cmd": "Url r",
+        "out": [
+          "url r https://api.test/v1/users"
+        ]
+      },
+      {
+        "cmd": "Headers r",
+        "out": [
+          "headers r -"
+        ]
+      },
+      {
+        "cmd": "Bodyof r",
+        "out": [
+          "body r -"
+        ]
+      }
+    ]
   },
   {
     "id": "query-order-and-repeats",
@@ -13,7 +55,39 @@
     "name": "Query parameters keep their order and may repeat",
     "sample": true,
     "input": "New b https://api.test\nPath b search\nQuery b tag red\nQuery b page 2\nQuery b tag blue\nBuild r b\nUrl r",
-    "expected": "url r https://api.test/search?tag=red&page=2&tag=blue"
+    "expected": "url r https://api.test/search?tag=red&page=2&tag=blue",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Path b search",
+        "out": []
+      },
+      {
+        "cmd": "Query b tag red",
+        "out": []
+      },
+      {
+        "cmd": "Query b page 2",
+        "out": []
+      },
+      {
+        "cmd": "Query b tag blue",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Url r",
+        "out": [
+          "url r https://api.test/search?tag=red&page=2&tag=blue"
+        ]
+      }
+    ]
   },
   {
     "id": "trailing-and-leading-slashes",
@@ -21,7 +95,35 @@
     "name": "Slashes never double up",
     "sample": true,
     "input": "New b https://api.test/\nPath b /v1/\nPath b /users\nPath b /\nBuild r b\nUrl r",
-    "expected": "url r https://api.test/v1/users"
+    "expected": "url r https://api.test/v1/users",
+    "steps": [
+      {
+        "cmd": "New b https://api.test/",
+        "out": []
+      },
+      {
+        "cmd": "Path b /v1/",
+        "out": []
+      },
+      {
+        "cmd": "Path b /users",
+        "out": []
+      },
+      {
+        "cmd": "Path b /",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Url r",
+        "out": [
+          "url r https://api.test/v1/users"
+        ]
+      }
+    ]
   },
   {
     "id": "header-canonical-last-wins",
@@ -29,7 +131,35 @@
     "name": "Header names are canonical and the last value wins",
     "sample": true,
     "input": "New b https://api.test\nHeader b content-type text/plain\nHeader b CONTENT-TYPE application/json\nHeader b x-trace-id abc123\nBuild r b\nHeaders r",
-    "expected": "headers r Content-Type=application/json X-Trace-Id=abc123"
+    "expected": "headers r Content-Type=application/json X-Trace-Id=abc123",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Header b content-type text/plain",
+        "out": []
+      },
+      {
+        "cmd": "Header b CONTENT-TYPE application/json",
+        "out": []
+      },
+      {
+        "cmd": "Header b x-trace-id abc123",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Headers r",
+        "out": [
+          "headers r Content-Type=application/json X-Trace-Id=abc123"
+        ]
+      }
+    ]
   },
   {
     "id": "render-with-body",
@@ -37,7 +167,56 @@
     "name": "Render a POST with headers and a body",
     "sample": true,
     "input": "New b https://api.test\nMethod b post\nPath b v1\nPath b orders\nQuery b dry_run true\nHeader b accept application/json\nHeader b content-type application/json\nBody b {\"item\": 7}\nBuild r b\nRender r",
-    "expected": "render r\n  POST https://api.test/v1/orders?dry_run=true\n  Accept: application/json\n  Content-Type: application/json\n  \n  {\"item\": 7}"
+    "expected": "render r\n  POST https://api.test/v1/orders?dry_run=true\n  Accept: application/json\n  Content-Type: application/json\n  \n  {\"item\": 7}",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Method b post",
+        "out": []
+      },
+      {
+        "cmd": "Path b v1",
+        "out": []
+      },
+      {
+        "cmd": "Path b orders",
+        "out": []
+      },
+      {
+        "cmd": "Query b dry_run true",
+        "out": []
+      },
+      {
+        "cmd": "Header b accept application/json",
+        "out": []
+      },
+      {
+        "cmd": "Header b content-type application/json",
+        "out": []
+      },
+      {
+        "cmd": "Body b {\"item\": 7}",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Render r",
+        "out": [
+          "render r",
+          "  POST https://api.test/v1/orders?dry_run=true",
+          "  Accept: application/json",
+          "  Content-Type: application/json",
+          "  ",
+          "  {\"item\": 7}"
+        ]
+      }
+    ]
   },
   {
     "id": "render-without-body",
@@ -45,7 +224,33 @@
     "name": "Render leaves out the blank line when there is no body",
     "sample": false,
     "input": "New b https://api.test\nPath b ping\nHeader b accept text/plain\nBuild r b\nRender r",
-    "expected": "render r\n  GET https://api.test/ping\n  Accept: text/plain"
+    "expected": "render r\n  GET https://api.test/ping\n  Accept: text/plain",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Path b ping",
+        "out": []
+      },
+      {
+        "cmd": "Header b accept text/plain",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Render r",
+        "out": [
+          "render r",
+          "  GET https://api.test/ping",
+          "  Accept: text/plain"
+        ]
+      }
+    ]
   },
   {
     "id": "snapshot-on-build",
@@ -53,7 +258,81 @@
     "name": "Changing the builder does not change a built request",
     "sample": true,
     "input": "New b https://api.test\nMethod b POST\nPath b v1\nHeader b accept application/json\nBuild r1 b\nPath b extra\nHeader b accept text/plain\nMethod b PUT\nBuild r2 b\nMeth r1\nUrl r1\nHeaders r1\nMeth r2\nUrl r2\nHeaders r2",
-    "expected": "meth r1 POST\nurl r1 https://api.test/v1\nheaders r1 Accept=application/json\nmeth r2 PUT\nurl r2 https://api.test/v1/extra\nheaders r2 Accept=text/plain"
+    "expected": "meth r1 POST\nurl r1 https://api.test/v1\nheaders r1 Accept=application/json\nmeth r2 PUT\nurl r2 https://api.test/v1/extra\nheaders r2 Accept=text/plain",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Method b POST",
+        "out": []
+      },
+      {
+        "cmd": "Path b v1",
+        "out": []
+      },
+      {
+        "cmd": "Header b accept application/json",
+        "out": []
+      },
+      {
+        "cmd": "Build r1 b",
+        "out": []
+      },
+      {
+        "cmd": "Path b extra",
+        "out": []
+      },
+      {
+        "cmd": "Header b accept text/plain",
+        "out": []
+      },
+      {
+        "cmd": "Method b PUT",
+        "out": []
+      },
+      {
+        "cmd": "Build r2 b",
+        "out": []
+      },
+      {
+        "cmd": "Meth r1",
+        "out": [
+          "meth r1 POST"
+        ]
+      },
+      {
+        "cmd": "Url r1",
+        "out": [
+          "url r1 https://api.test/v1"
+        ]
+      },
+      {
+        "cmd": "Headers r1",
+        "out": [
+          "headers r1 Accept=application/json"
+        ]
+      },
+      {
+        "cmd": "Meth r2",
+        "out": [
+          "meth r2 PUT"
+        ]
+      },
+      {
+        "cmd": "Url r2",
+        "out": [
+          "url r2 https://api.test/v1/extra"
+        ]
+      },
+      {
+        "cmd": "Headers r2",
+        "out": [
+          "headers r2 Accept=text/plain"
+        ]
+      }
+    ]
   },
   {
     "id": "headers-hand-back-a-copy",
@@ -61,7 +340,31 @@
     "name": "The headers dict handed out is a copy",
     "sample": false,
     "input": "New b https://api.test\nHeader b accept application/json\nBuild r b\nPoke r\nHeaders r",
-    "expected": "headers r Accept=application/json"
+    "expected": "headers r Accept=application/json",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Header b accept application/json",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Poke r",
+        "out": []
+      },
+      {
+        "cmd": "Headers r",
+        "out": [
+          "headers r Accept=application/json"
+        ]
+      }
+    ]
   },
   {
     "id": "fluent-chaining",
@@ -69,7 +372,39 @@
     "name": "Every setter returns the builder",
     "sample": false,
     "input": "New b https://api.test\nChain b PUT inventory sort name\nBuild r b\nMeth r\nUrl r\nHeaders r",
-    "expected": "meth r PUT\nurl r https://api.test/inventory?sort=name\nheaders r X-Chained=yes"
+    "expected": "meth r PUT\nurl r https://api.test/inventory?sort=name\nheaders r X-Chained=yes",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Chain b PUT inventory sort name",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Meth r",
+        "out": [
+          "meth r PUT"
+        ]
+      },
+      {
+        "cmd": "Url r",
+        "out": [
+          "url r https://api.test/inventory?sort=name"
+        ]
+      },
+      {
+        "cmd": "Headers r",
+        "out": [
+          "headers r X-Chained=yes"
+        ]
+      }
+    ]
   },
   {
     "id": "unsupported-method",
@@ -77,7 +412,37 @@
     "name": "An unknown verb fails at build time",
     "sample": false,
     "input": "New b https://api.test\nMethod b fetch\nPath b v1\nTryBuild b\nMethod b GET\nTryBuild b",
-    "expected": "trybuild b error unsupported method: FETCH\ntrybuild b ok"
+    "expected": "trybuild b error unsupported method: FETCH\ntrybuild b ok",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Method b fetch",
+        "out": []
+      },
+      {
+        "cmd": "Path b v1",
+        "out": []
+      },
+      {
+        "cmd": "TryBuild b",
+        "out": [
+          "trybuild b error unsupported method: FETCH"
+        ]
+      },
+      {
+        "cmd": "Method b GET",
+        "out": []
+      },
+      {
+        "cmd": "TryBuild b",
+        "out": [
+          "trybuild b ok"
+        ]
+      }
+    ]
   },
   {
     "id": "body-on-bodyless-method",
@@ -85,7 +450,47 @@
     "name": "GET and DELETE reject a body",
     "sample": false,
     "input": "New b https://api.test\nPath b v1\nBody b hello\nTryBuild b\nMethod b DELETE\nTryBuild b\nMethod b POST\nTryBuild b",
-    "expected": "trybuild b error body not allowed on GET\ntrybuild b error body not allowed on DELETE\ntrybuild b ok"
+    "expected": "trybuild b error body not allowed on GET\ntrybuild b error body not allowed on DELETE\ntrybuild b ok",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": []
+      },
+      {
+        "cmd": "Path b v1",
+        "out": []
+      },
+      {
+        "cmd": "Body b hello",
+        "out": []
+      },
+      {
+        "cmd": "TryBuild b",
+        "out": [
+          "trybuild b error body not allowed on GET"
+        ]
+      },
+      {
+        "cmd": "Method b DELETE",
+        "out": []
+      },
+      {
+        "cmd": "TryBuild b",
+        "out": [
+          "trybuild b error body not allowed on DELETE"
+        ]
+      },
+      {
+        "cmd": "Method b POST",
+        "out": []
+      },
+      {
+        "cmd": "TryBuild b",
+        "out": [
+          "trybuild b ok"
+        ]
+      }
+    ]
   },
   {
     "id": "no-path-no-query",
@@ -93,6 +498,35 @@
     "name": "Base url only",
     "sample": false,
     "input": "New b https://api.test/v9\nBuild r b\nUrl r\nHeaders r\nRender r",
-    "expected": "url r https://api.test/v9\nheaders r -\nrender r\n  GET https://api.test/v9"
+    "expected": "url r https://api.test/v9\nheaders r -\nrender r\n  GET https://api.test/v9",
+    "steps": [
+      {
+        "cmd": "New b https://api.test/v9",
+        "out": []
+      },
+      {
+        "cmd": "Build r b",
+        "out": []
+      },
+      {
+        "cmd": "Url r",
+        "out": [
+          "url r https://api.test/v9"
+        ]
+      },
+      {
+        "cmd": "Headers r",
+        "out": [
+          "headers r -"
+        ]
+      },
+      {
+        "cmd": "Render r",
+        "out": [
+          "render r",
+          "  GET https://api.test/v9"
+        ]
+      }
+    ]
   }
 ]

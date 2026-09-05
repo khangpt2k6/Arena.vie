@@ -5,7 +5,32 @@
     "name": "The first approver with enough authority takes it",
     "sample": true,
     "input": "Amount a lead 1000\nAmount b manager 5000\nChain a b\nReq r1 alice 400 travel\nHandle a r1",
-    "expected": "handle r1 APPROVED by lead\n  trail lead"
+    "expected": "handle r1 APPROVED by lead\n  trail lead",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Chain a b",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 400 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by lead",
+          "  trail lead"
+        ]
+      }
+    ]
   },
   {
     "id": "escalates-once",
@@ -13,7 +38,32 @@
     "name": "Too large for the first link, fine for the second",
     "sample": true,
     "input": "Amount a lead 1000\nAmount b manager 5000\nChain a b\nReq r1 alice 4200 travel\nHandle a r1",
-    "expected": "handle r1 APPROVED by manager\n  trail lead manager"
+    "expected": "handle r1 APPROVED by manager\n  trail lead manager",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Chain a b",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 4200 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by manager",
+          "  trail lead manager"
+        ]
+      }
+    ]
   },
   {
     "id": "falls-off-the-end",
@@ -21,7 +71,36 @@
     "name": "Nobody in the chain can approve it",
     "sample": true,
     "input": "Amount a lead 1000\nAmount b manager 5000\nAmount c director 20000\nChain a b c\nReq r1 alice 90000 hardware\nHandle a r1",
-    "expected": "handle r1 DENIED\n  trail lead manager director"
+    "expected": "handle r1 DENIED\n  trail lead manager director",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Amount c director 20000",
+        "out": []
+      },
+      {
+        "cmd": "Chain a b c",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 90000 hardware",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 DENIED",
+          "  trail lead manager director"
+        ]
+      }
+    ]
   },
   {
     "id": "compliance-vetoes",
@@ -29,7 +108,43 @@
     "name": "A gate can reject without approving anything",
     "sample": true,
     "input": "Compliance g gate alcohol,gifts\nAmount a lead 1000\nChain g a\nReq r1 bob 50 alcohol\nHandle g r1\nReq r2 bob 50 travel\nHandle g r2",
-    "expected": "handle r1 REJECTED by gate\n  trail gate\nhandle r2 APPROVED by lead\n  trail gate lead"
+    "expected": "handle r1 REJECTED by gate\n  trail gate\nhandle r2 APPROVED by lead\n  trail gate lead",
+    "steps": [
+      {
+        "cmd": "Compliance g gate alcohol,gifts",
+        "out": []
+      },
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Chain g a",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 bob 50 alcohol",
+        "out": []
+      },
+      {
+        "cmd": "Handle g r1",
+        "out": [
+          "handle r1 REJECTED by gate",
+          "  trail gate"
+        ]
+      },
+      {
+        "cmd": "Req r2 bob 50 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle g r2",
+        "out": [
+          "handle r2 APPROVED by lead",
+          "  trail gate lead"
+        ]
+      }
+    ]
   },
   {
     "id": "gate-position-matters",
@@ -37,7 +152,32 @@
     "name": "A gate placed after the approver never runs",
     "sample": false,
     "input": "Amount a lead 1000\nCompliance g gate alcohol\nChain a g\nReq r1 bob 50 alcohol\nHandle a r1",
-    "expected": "handle r1 APPROVED by lead\n  trail lead"
+    "expected": "handle r1 APPROVED by lead\n  trail lead",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Compliance g gate alcohol",
+        "out": []
+      },
+      {
+        "cmd": "Chain a g",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 bob 50 alcohol",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by lead",
+          "  trail lead"
+        ]
+      }
+    ]
   },
   {
     "id": "budget-drains",
@@ -45,7 +185,72 @@
     "name": "A pool approves until it runs dry",
     "sample": true,
     "input": "Budget p pool 1000\nAmount a director 20000\nChain p a\nReq r1 alice 600 travel\nHandle p r1\nRemaining p\nReq r2 alice 600 travel\nHandle p r2\nRemaining p\nReq r3 alice 400 travel\nHandle p r3\nRemaining p",
-    "expected": "handle r1 APPROVED by pool\n  trail pool\nremaining p 400\nhandle r2 APPROVED by director\n  trail pool director\nremaining p 400\nhandle r3 APPROVED by pool\n  trail pool\nremaining p 0"
+    "expected": "handle r1 APPROVED by pool\n  trail pool\nremaining p 400\nhandle r2 APPROVED by director\n  trail pool director\nremaining p 400\nhandle r3 APPROVED by pool\n  trail pool\nremaining p 0",
+    "steps": [
+      {
+        "cmd": "Budget p pool 1000",
+        "out": []
+      },
+      {
+        "cmd": "Amount a director 20000",
+        "out": []
+      },
+      {
+        "cmd": "Chain p a",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 600 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle p r1",
+        "out": [
+          "handle r1 APPROVED by pool",
+          "  trail pool"
+        ]
+      },
+      {
+        "cmd": "Remaining p",
+        "out": [
+          "remaining p 400"
+        ]
+      },
+      {
+        "cmd": "Req r2 alice 600 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle p r2",
+        "out": [
+          "handle r2 APPROVED by director",
+          "  trail pool director"
+        ]
+      },
+      {
+        "cmd": "Remaining p",
+        "out": [
+          "remaining p 400"
+        ]
+      },
+      {
+        "cmd": "Req r3 alice 400 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle p r3",
+        "out": [
+          "handle r3 APPROVED by pool",
+          "  trail pool"
+        ]
+      },
+      {
+        "cmd": "Remaining p",
+        "out": [
+          "remaining p 0"
+        ]
+      }
+    ]
   },
   {
     "id": "exact-limit-is-approved",
@@ -53,7 +258,43 @@
     "name": "An amount equal to the limit is inside it",
     "sample": false,
     "input": "Amount a lead 1000\nAmount b manager 5000\nChain a b\nReq r1 alice 1000 travel\nHandle a r1\nReq r2 alice 1001 travel\nHandle a r2",
-    "expected": "handle r1 APPROVED by lead\n  trail lead\nhandle r2 APPROVED by manager\n  trail lead manager"
+    "expected": "handle r1 APPROVED by lead\n  trail lead\nhandle r2 APPROVED by manager\n  trail lead manager",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Chain a b",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 1000 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by lead",
+          "  trail lead"
+        ]
+      },
+      {
+        "cmd": "Req r2 alice 1001 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r2",
+        "out": [
+          "handle r2 APPROVED by manager",
+          "  trail lead manager"
+        ]
+      }
+    ]
   },
   {
     "id": "single-handler-no-next",
@@ -61,7 +302,35 @@
     "name": "A chain of one",
     "sample": false,
     "input": "Amount a lead 1000\nReq r1 alice 20 travel\nHandle a r1\nReq r2 alice 2000 travel\nHandle a r2",
-    "expected": "handle r1 APPROVED by lead\n  trail lead\nhandle r2 DENIED\n  trail lead"
+    "expected": "handle r1 APPROVED by lead\n  trail lead\nhandle r2 DENIED\n  trail lead",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 20 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by lead",
+          "  trail lead"
+        ]
+      },
+      {
+        "cmd": "Req r2 alice 2000 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r2",
+        "out": [
+          "handle r2 DENIED",
+          "  trail lead"
+        ]
+      }
+    ]
   },
   {
     "id": "judge-tap-in-the-middle",
@@ -69,7 +338,36 @@
     "name": "A handler written by the judge sits inside your chain",
     "sample": false,
     "input": "Amount a lead 1000\nTap t audit\nAmount b manager 5000\nChain a t b\nReq r1 alice 3000 travel\nHandle a r1",
-    "expected": "handle r1 APPROVED by manager\n  trail lead audit* manager"
+    "expected": "handle r1 APPROVED by manager\n  trail lead audit* manager",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Tap t audit",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Chain a t b",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 3000 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by manager",
+          "  trail lead audit* manager"
+        ]
+      }
+    ]
   },
   {
     "id": "judge-tap-at-the-head",
@@ -77,7 +375,47 @@
     "name": "Your handlers sit inside a chain the judge starts",
     "sample": false,
     "input": "Tap t audit\nCompliance g gate gifts\nAmount a lead 1000\nChain t g a\nReq r1 carol 900 gifts\nHandle t r1\nReq r2 carol 900 travel\nHandle t r2",
-    "expected": "handle r1 REJECTED by gate\n  trail audit* gate\nhandle r2 APPROVED by lead\n  trail audit* gate lead"
+    "expected": "handle r1 REJECTED by gate\n  trail audit* gate\nhandle r2 APPROVED by lead\n  trail audit* gate lead",
+    "steps": [
+      {
+        "cmd": "Tap t audit",
+        "out": []
+      },
+      {
+        "cmd": "Compliance g gate gifts",
+        "out": []
+      },
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Chain t g a",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 carol 900 gifts",
+        "out": []
+      },
+      {
+        "cmd": "Handle t r1",
+        "out": [
+          "handle r1 REJECTED by gate",
+          "  trail audit* gate"
+        ]
+      },
+      {
+        "cmd": "Req r2 carol 900 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle t r2",
+        "out": [
+          "handle r2 APPROVED by lead",
+          "  trail audit* gate lead"
+        ]
+      }
+    ]
   },
   {
     "id": "relink-replaces-successor",
@@ -85,7 +423,40 @@
     "name": "Setting the next handler again replaces the old one",
     "sample": false,
     "input": "Amount a lead 100\nAmount b manager 5000\nAmount c director 20000\nLink a b\nLink a c\nReq r1 alice 8000 travel\nHandle a r1",
-    "expected": "handle r1 APPROVED by director\n  trail lead director"
+    "expected": "handle r1 APPROVED by director\n  trail lead director",
+    "steps": [
+      {
+        "cmd": "Amount a lead 100",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Amount c director 20000",
+        "out": []
+      },
+      {
+        "cmd": "Link a b",
+        "out": []
+      },
+      {
+        "cmd": "Link a c",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 8000 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 APPROVED by director",
+          "  trail lead director"
+        ]
+      }
+    ]
   },
   {
     "id": "start-in-the-middle",
@@ -93,6 +464,35 @@
     "name": "Any handler can be the entry point",
     "sample": false,
     "input": "Amount a lead 1000\nAmount b manager 5000\nAmount c director 20000\nChain a b c\nReq r1 alice 900 travel\nHandle b r1",
-    "expected": "handle r1 APPROVED by manager\n  trail manager"
+    "expected": "handle r1 APPROVED by manager\n  trail manager",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": []
+      },
+      {
+        "cmd": "Amount b manager 5000",
+        "out": []
+      },
+      {
+        "cmd": "Amount c director 20000",
+        "out": []
+      },
+      {
+        "cmd": "Chain a b c",
+        "out": []
+      },
+      {
+        "cmd": "Req r1 alice 900 travel",
+        "out": []
+      },
+      {
+        "cmd": "Handle b r1",
+        "out": [
+          "handle r1 APPROVED by manager",
+          "  trail manager"
+        ]
+      }
+    ]
   }
 ]

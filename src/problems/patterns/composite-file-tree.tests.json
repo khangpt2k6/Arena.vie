@@ -5,7 +5,50 @@
     "name": "One directory holding two files",
     "sample": true,
     "input": "Dir root root\nFile f1 notes.txt 120\nFile f2 todo.txt 30\nAdd root f1\nAdd root f2\nSize root\nCount root\nRender root",
-    "expected": "size root 150\ncount root 2\nrender root\n  root/\n    notes.txt (120)\n    todo.txt (30)"
+    "expected": "size root 150\ncount root 2\nrender root\n  root/\n    notes.txt (120)\n    todo.txt (30)",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "File f1 notes.txt 120",
+        "out": []
+      },
+      {
+        "cmd": "File f2 todo.txt 30",
+        "out": []
+      },
+      {
+        "cmd": "Add root f1",
+        "out": []
+      },
+      {
+        "cmd": "Add root f2",
+        "out": []
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 150"
+        ]
+      },
+      {
+        "cmd": "Count root",
+        "out": [
+          "count root 2"
+        ]
+      },
+      {
+        "cmd": "Render root",
+        "out": [
+          "render root",
+          "  root/",
+          "    notes.txt (120)",
+          "    todo.txt (30)"
+        ]
+      }
+    ]
   },
   {
     "id": "nested-sizes-roll-up",
@@ -13,7 +56,69 @@
     "name": "A size is the sum of everything below",
     "sample": true,
     "input": "Dir root root\nDir src src\nFile a main.py 500\nFile b util.py 250\nFile c readme.md 40\nAdd root src\nAdd src a\nAdd src b\nAdd root c\nSize root\nSize src\nCount root\nCount src",
-    "expected": "size root 790\nsize src 750\ncount root 3\ncount src 2"
+    "expected": "size root 790\nsize src 750\ncount root 3\ncount src 2",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir src src",
+        "out": []
+      },
+      {
+        "cmd": "File a main.py 500",
+        "out": []
+      },
+      {
+        "cmd": "File b util.py 250",
+        "out": []
+      },
+      {
+        "cmd": "File c readme.md 40",
+        "out": []
+      },
+      {
+        "cmd": "Add root src",
+        "out": []
+      },
+      {
+        "cmd": "Add src a",
+        "out": []
+      },
+      {
+        "cmd": "Add src b",
+        "out": []
+      },
+      {
+        "cmd": "Add root c",
+        "out": []
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 790"
+        ]
+      },
+      {
+        "cmd": "Size src",
+        "out": [
+          "size src 750"
+        ]
+      },
+      {
+        "cmd": "Count root",
+        "out": [
+          "count root 3"
+        ]
+      },
+      {
+        "cmd": "Count src",
+        "out": [
+          "count src 2"
+        ]
+      }
+    ]
   },
   {
     "id": "empty-directory",
@@ -21,7 +126,47 @@
     "name": "A directory with nothing in it",
     "sample": true,
     "input": "Dir root root\nDir empty empty\nAdd root empty\nSize root\nCount root\nRender root\nLargest root 3",
-    "expected": "size root 0\ncount root 0\nrender root\n  root/\n    empty/\nlargest -"
+    "expected": "size root 0\ncount root 0\nrender root\n  root/\n    empty/\nlargest -",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir empty empty",
+        "out": []
+      },
+      {
+        "cmd": "Add root empty",
+        "out": []
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 0"
+        ]
+      },
+      {
+        "cmd": "Count root",
+        "out": [
+          "count root 0"
+        ]
+      },
+      {
+        "cmd": "Render root",
+        "out": [
+          "render root",
+          "  root/",
+          "    empty/"
+        ]
+      },
+      {
+        "cmd": "Largest root 3",
+        "out": [
+          "largest -"
+        ]
+      }
+    ]
   },
   {
     "id": "render-is-sorted-and-indented",
@@ -29,7 +174,56 @@
     "name": "Children come out sorted by name",
     "sample": true,
     "input": "Dir root root\nDir z zeta\nDir a alpha\nFile m mid.txt 10\nFile deep inner.txt 5\nAdd root z\nAdd root a\nAdd root m\nAdd a deep\nRender root",
-    "expected": "render root\n  root/\n    alpha/\n      inner.txt (5)\n    mid.txt (10)\n    zeta/"
+    "expected": "render root\n  root/\n    alpha/\n      inner.txt (5)\n    mid.txt (10)\n    zeta/",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir z zeta",
+        "out": []
+      },
+      {
+        "cmd": "Dir a alpha",
+        "out": []
+      },
+      {
+        "cmd": "File m mid.txt 10",
+        "out": []
+      },
+      {
+        "cmd": "File deep inner.txt 5",
+        "out": []
+      },
+      {
+        "cmd": "Add root z",
+        "out": []
+      },
+      {
+        "cmd": "Add root a",
+        "out": []
+      },
+      {
+        "cmd": "Add root m",
+        "out": []
+      },
+      {
+        "cmd": "Add a deep",
+        "out": []
+      },
+      {
+        "cmd": "Render root",
+        "out": [
+          "render root",
+          "  root/",
+          "    alpha/",
+          "      inner.txt (5)",
+          "    mid.txt (10)",
+          "    zeta/"
+        ]
+      }
+    ]
   },
   {
     "id": "find-a-path",
@@ -37,7 +231,67 @@
     "name": "Walking down a path",
     "sample": true,
     "input": "Dir root root\nDir src src\nDir sub nested\nFile a main.py 500\nAdd root src\nAdd src sub\nAdd sub a\nFind root src\nFind root src/nested\nFind root src/nested/main.py\nFind root src/missing\nFind root src/nested/main.py/deeper",
-    "expected": "find src src 500\nfind src/nested nested 500\nfind src/nested/main.py main.py 500\nfind src/missing none\nfind src/nested/main.py/deeper none"
+    "expected": "find src src 500\nfind src/nested nested 500\nfind src/nested/main.py main.py 500\nfind src/missing none\nfind src/nested/main.py/deeper none",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir src src",
+        "out": []
+      },
+      {
+        "cmd": "Dir sub nested",
+        "out": []
+      },
+      {
+        "cmd": "File a main.py 500",
+        "out": []
+      },
+      {
+        "cmd": "Add root src",
+        "out": []
+      },
+      {
+        "cmd": "Add src sub",
+        "out": []
+      },
+      {
+        "cmd": "Add sub a",
+        "out": []
+      },
+      {
+        "cmd": "Find root src",
+        "out": [
+          "find src src 500"
+        ]
+      },
+      {
+        "cmd": "Find root src/nested",
+        "out": [
+          "find src/nested nested 500"
+        ]
+      },
+      {
+        "cmd": "Find root src/nested/main.py",
+        "out": [
+          "find src/nested/main.py main.py 500"
+        ]
+      },
+      {
+        "cmd": "Find root src/missing",
+        "out": [
+          "find src/missing none"
+        ]
+      },
+      {
+        "cmd": "Find root src/nested/main.py/deeper",
+        "out": [
+          "find src/nested/main.py/deeper none"
+        ]
+      }
+    ]
   },
   {
     "id": "remove-and-duplicate",
@@ -45,7 +299,69 @@
     "name": "Removing a subtree, and a name that is taken",
     "sample": false,
     "input": "Dir root root\nDir src src\nFile a main.py 500\nFile b main.py 700\nAdd root src\nAdd src a\nSize root\nTryAdd src b\nRemove root src\nRemove root src\nSize root\nCount root",
-    "expected": "size root 500\ntryadd error duplicate name: main.py\nremove src true\nremove src false\nsize root 0\ncount root 0"
+    "expected": "size root 500\ntryadd error duplicate name: main.py\nremove src true\nremove src false\nsize root 0\ncount root 0",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir src src",
+        "out": []
+      },
+      {
+        "cmd": "File a main.py 500",
+        "out": []
+      },
+      {
+        "cmd": "File b main.py 700",
+        "out": []
+      },
+      {
+        "cmd": "Add root src",
+        "out": []
+      },
+      {
+        "cmd": "Add src a",
+        "out": []
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 500"
+        ]
+      },
+      {
+        "cmd": "TryAdd src b",
+        "out": [
+          "tryadd error duplicate name: main.py"
+        ]
+      },
+      {
+        "cmd": "Remove root src",
+        "out": [
+          "remove src true"
+        ]
+      },
+      {
+        "cmd": "Remove root src",
+        "out": [
+          "remove src false"
+        ]
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 0"
+        ]
+      },
+      {
+        "cmd": "Count root",
+        "out": [
+          "count root 0"
+        ]
+      }
+    ]
   },
   {
     "id": "largest-files",
@@ -53,7 +369,79 @@
     "name": "The biggest files anywhere below",
     "sample": false,
     "input": "Dir root root\nDir src src\nDir docs docs\nFile a main.py 500\nFile b util.py 900\nFile c guide.md 900\nFile d readme.md 40\nAdd root src\nAdd root docs\nAdd src a\nAdd src b\nAdd docs c\nAdd root d\nLargest root 3\nLargest root 10\nLargest src 1",
-    "expected": "largest docs/guide.md(900) src/util.py(900) src/main.py(500)\nlargest docs/guide.md(900) src/util.py(900) src/main.py(500) readme.md(40)\nlargest util.py(900)"
+    "expected": "largest docs/guide.md(900) src/util.py(900) src/main.py(500)\nlargest docs/guide.md(900) src/util.py(900) src/main.py(500) readme.md(40)\nlargest util.py(900)",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir src src",
+        "out": []
+      },
+      {
+        "cmd": "Dir docs docs",
+        "out": []
+      },
+      {
+        "cmd": "File a main.py 500",
+        "out": []
+      },
+      {
+        "cmd": "File b util.py 900",
+        "out": []
+      },
+      {
+        "cmd": "File c guide.md 900",
+        "out": []
+      },
+      {
+        "cmd": "File d readme.md 40",
+        "out": []
+      },
+      {
+        "cmd": "Add root src",
+        "out": []
+      },
+      {
+        "cmd": "Add root docs",
+        "out": []
+      },
+      {
+        "cmd": "Add src a",
+        "out": []
+      },
+      {
+        "cmd": "Add src b",
+        "out": []
+      },
+      {
+        "cmd": "Add docs c",
+        "out": []
+      },
+      {
+        "cmd": "Add root d",
+        "out": []
+      },
+      {
+        "cmd": "Largest root 3",
+        "out": [
+          "largest docs/guide.md(900) src/util.py(900) src/main.py(500)"
+        ]
+      },
+      {
+        "cmd": "Largest root 10",
+        "out": [
+          "largest docs/guide.md(900) src/util.py(900) src/main.py(500) readme.md(40)"
+        ]
+      },
+      {
+        "cmd": "Largest src 1",
+        "out": [
+          "largest util.py(900)"
+        ]
+      }
+    ]
   },
   {
     "id": "foreign-node-in-a-directory",
@@ -61,7 +449,65 @@
     "name": "A node written by the judge sits in your tree",
     "sample": false,
     "input": "Dir root root\nDir src src\nArchive z backup 1001\nFile a main.py 500\nAdd root src\nAdd src a\nAdd root z\nSize root\nCount root\nRender root\nLargest root 4",
-    "expected": "size root 1501\ncount root 3\nrender root\n  root/\n    backup [1001]\n    src/\n      main.py (500)\nlargest backup!/two(501) backup!/one(500) src/main.py(500)"
+    "expected": "size root 1501\ncount root 3\nrender root\n  root/\n    backup [1001]\n    src/\n      main.py (500)\nlargest backup!/two(501) backup!/one(500) src/main.py(500)",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": []
+      },
+      {
+        "cmd": "Dir src src",
+        "out": []
+      },
+      {
+        "cmd": "Archive z backup 1001",
+        "out": []
+      },
+      {
+        "cmd": "File a main.py 500",
+        "out": []
+      },
+      {
+        "cmd": "Add root src",
+        "out": []
+      },
+      {
+        "cmd": "Add src a",
+        "out": []
+      },
+      {
+        "cmd": "Add root z",
+        "out": []
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 1501"
+        ]
+      },
+      {
+        "cmd": "Count root",
+        "out": [
+          "count root 3"
+        ]
+      },
+      {
+        "cmd": "Render root",
+        "out": [
+          "render root",
+          "  root/",
+          "    backup [1001]",
+          "    src/",
+          "      main.py (500)"
+        ]
+      },
+      {
+        "cmd": "Largest root 4",
+        "out": [
+          "largest backup!/two(501) backup!/one(500) src/main.py(500)"
+        ]
+      }
+    ]
   },
   {
     "id": "deep-chain",
@@ -69,7 +515,80 @@
     "name": "Four levels down",
     "sample": false,
     "input": "Dir d0 a\nDir d1 b\nDir d2 c\nDir d3 d\nFile f leaf.txt 7\nAdd d0 d1\nAdd d1 d2\nAdd d2 d3\nAdd d3 f\nSize d0\nCount d0\nFind d0 b/c/d/leaf.txt\nLargest d0 2\nRender d0",
-    "expected": "size d0 7\ncount d0 1\nfind b/c/d/leaf.txt leaf.txt 7\nlargest b/c/d/leaf.txt(7)\nrender d0\n  a/\n    b/\n      c/\n        d/\n          leaf.txt (7)"
+    "expected": "size d0 7\ncount d0 1\nfind b/c/d/leaf.txt leaf.txt 7\nlargest b/c/d/leaf.txt(7)\nrender d0\n  a/\n    b/\n      c/\n        d/\n          leaf.txt (7)",
+    "steps": [
+      {
+        "cmd": "Dir d0 a",
+        "out": []
+      },
+      {
+        "cmd": "Dir d1 b",
+        "out": []
+      },
+      {
+        "cmd": "Dir d2 c",
+        "out": []
+      },
+      {
+        "cmd": "Dir d3 d",
+        "out": []
+      },
+      {
+        "cmd": "File f leaf.txt 7",
+        "out": []
+      },
+      {
+        "cmd": "Add d0 d1",
+        "out": []
+      },
+      {
+        "cmd": "Add d1 d2",
+        "out": []
+      },
+      {
+        "cmd": "Add d2 d3",
+        "out": []
+      },
+      {
+        "cmd": "Add d3 f",
+        "out": []
+      },
+      {
+        "cmd": "Size d0",
+        "out": [
+          "size d0 7"
+        ]
+      },
+      {
+        "cmd": "Count d0",
+        "out": [
+          "count d0 1"
+        ]
+      },
+      {
+        "cmd": "Find d0 b/c/d/leaf.txt",
+        "out": [
+          "find b/c/d/leaf.txt leaf.txt 7"
+        ]
+      },
+      {
+        "cmd": "Largest d0 2",
+        "out": [
+          "largest b/c/d/leaf.txt(7)"
+        ]
+      },
+      {
+        "cmd": "Render d0",
+        "out": [
+          "render d0",
+          "  a/",
+          "    b/",
+          "      c/",
+          "        d/",
+          "          leaf.txt (7)"
+        ]
+      }
+    ]
   },
   {
     "id": "file-node-alone",
@@ -77,6 +596,31 @@
     "name": "A leaf answers the same questions",
     "sample": false,
     "input": "File f notes.txt 120\nSize f\nCount f\nRender f",
-    "expected": "size f 120\ncount f 1\nrender f\n  notes.txt (120)"
+    "expected": "size f 120\ncount f 1\nrender f\n  notes.txt (120)",
+    "steps": [
+      {
+        "cmd": "File f notes.txt 120",
+        "out": []
+      },
+      {
+        "cmd": "Size f",
+        "out": [
+          "size f 120"
+        ]
+      },
+      {
+        "cmd": "Count f",
+        "out": [
+          "count f 1"
+        ]
+      },
+      {
+        "cmd": "Render f",
+        "out": [
+          "render f",
+          "  notes.txt (120)"
+        ]
+      }
+    ]
   }
 ]
