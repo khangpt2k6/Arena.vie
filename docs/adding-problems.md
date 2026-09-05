@@ -1,0 +1,173 @@
+# Adding a problem
+
+A problem is five files in one folder, plus one line in the index. The expected outputs are computed
+from your reference solution, so you never hand write them.
+
+Pick a track folder: `src/problems/icf` for multi-level simulations, `src/problems/classic` for
+object modelling exercises, `src/problems/patterns` for design pattern drills. Pick a slug in
+kebab case, for example `elevator-controller`.
+
+## The five files
+
+```
+src/problems/classic/elevator-controller.reference.py   a complete, correct solution
+src/problems/classic/elevator-controller.starter.py     the skeleton the user starts from
+src/problems/classic/elevator-controller.runner.py      drives the solution, prints results
+src/problems/classic/elevator-controller.tests.json     test inputs, no expected field yet
+src/problems/classic/elevator-controller.ts             metadata, description, hints, editorial
+```
+
+## 1. The runner
+
+The runner is the contract between your problem and the judge. It runs in the same namespace as the
+submission, so every class the user defined is already in scope. The test payload arrives as a global
+named `TEST_INPUT`, and anything printed becomes the output the judge compares.
+
+Keep the command language small and the output flat, one line per observable event.
+
+```python
+elevator = None
+
+for _raw in TEST_INPUT.strip().splitlines():
+    _parts = _raw.split()
+    if not _parts:
+        continue
+    _cmd = _parts[0]
+    if _cmd == 'New':
+        elevator = Elevator(int(_parts[1]))
+    elif _cmd == 'Call':
+        print('call %s' % elevator.call(int(_parts[1])))
+    elif _cmd == 'Step':
+        print('step %s' % elevator.step())
+    else:
+        raise ValueError('Unknown command: ' + _cmd)
+```
+
+Two conventions worth keeping.
+
+Prefix the runner's own locals with an underscore. The submission shares this namespace, and a bare
+`parts` or `cmd` can collide with a user variable.
+
+Print something on every observable command. A test whose expected output is empty proves nothing,
+and `npm run gen` rejects a case that prints nothing at all.
+
+### Forcing a pattern
+
+For a design pattern drill, define a class inside the runner and hand it to the user's code. That is
+what makes the last level meaningful: a solution that branches on known types passes the earlier
+levels and fails here.
+
+```python
+class SpyObserver:
+    """A listener written by the judge. It inherits from nothing you wrote."""
+
+    def __init__(self, name):
+        self.name = name
+        self.messages = []
+
+    def on_price_change(self, symbol, old_price, new_price):
+        self.messages.append('%s %.2f>%.2f' % (symbol, old_price, new_price))
+```
+
+## 2. The reference solution
+
+Write the solution you would want the user to arrive at. It has three jobs: it generates every
+expected output, `npm run verify` proves it correct, and it is shown in the Solution tab, so it
+should read as an example of good design rather than merely a passing answer.
+
+## 3. The starter
+
+Same shape as the reference, with method bodies replaced by `raise NotImplementedError`. Leave the
+class skeletons and any constants in place. That is where you communicate the intended decomposition
+without giving away the logic.
+
+## 4. The test cases
+
+Write `tests.json` with no `expected` field. The generator fills it in.
+
+```json
+[
+  {
+    "id": "l1-single-call",
+    "level": 1,
+    "name": "One call, one stop",
+    "sample": true,
+    "input": "New 10\nCall 3\nStep\nStep\nStep"
+  }
+]
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique within the problem, used as a React key |
+| `level` | 1 for single level problems, otherwise 1 through 4 |
+| `name` | Shown above the input in the console |
+| `sample` | Visible to the user, and the only cases Run executes |
+| `input` | The string handed to the runner as `TEST_INPUT` |
+
+Aim for at least four samples spread across levels, and roughly two to four hidden cases per level.
+
+**The rule that makes levels work.** Levels are cumulative, so a complete solution has to produce the
+same output as a level 1 solution on every level 1 test. Design the early inputs so they never reach
+the later features. In the overheat problem, level 1 tests keep every load low enough that no core
+ever needs active cooling, which means both a partial and a complete solution agree.
+
+## 5. The metadata file
+
+```ts
+import type { Problem, TestCase } from '../types'
+import cases from './elevator-controller.tests.json'
+import referencePython from './elevator-controller.reference.py?raw'
+import runnerPython from './elevator-controller.runner.py?raw'
+import starterPython from './elevator-controller.starter.py?raw'
+
+const description = `<p>Statement as HTML. Use h3, ul, ol, pre, code, table.</p>`
+
+export const elevatorController: Problem = {
+  slug: 'elevator-controller',
+  title: 'Elevator Controller',
+  difficulty: 'Hard',
+  category: 'classic',
+  topics: ['State machine', 'Scheduling'],
+  oopFocus: ['What this problem trains, one line each'],
+  summary: 'One sentence for the problem list.',
+  description,
+  levels: [{ level: 1, title: '...', goal: '...', description: '...' }],
+  hints: ['Progressive hints, each revealed one at a time'],
+  editorial: `<p>How to split the classes, and the traps.</p>`,
+  starter: { python: starterPython },
+  runner: { python: runnerPython },
+  reference: { python: referencePython },
+  tests: cases as TestCase[],
+}
+```
+
+`levels` must have exactly one entry per distinct `level` value in the test file. `npm run verify`
+fails if they disagree.
+
+The Python sources are imported with `?raw`, so the file on disk is the single source of truth. The
+generator and the app read the same bytes.
+
+## 6. Register and generate
+
+Add the export to `src/problems/index.ts`, both to the imports and to the `problems` array. Order in
+that array is the display order, so put gentler problems near the top.
+
+```bash
+npm run gen -- elevator-controller      # fills in every expected output
+npm run verify -- elevator-controller
+```
+
+Read the generated output before trusting it. The generator records whatever your reference prints,
+so a wrong reference produces a confidently wrong test suite. Both commands accept a slug after `--` to work on
+one problem, or no argument at all to do every problem.
+
+## Checklist
+
+- Every command in the runner prints something
+- Runner locals are underscore prefixed
+- Level 1 tests never exercise a later level's behaviour
+- At least four sample cases, spread across levels
+- `levels` in the metadata matches the distinct levels in the tests
+- `npm run verify` is green
+- The generated expected outputs actually look right

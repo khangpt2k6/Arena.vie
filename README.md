@@ -1,0 +1,116 @@
+# OOP Arena
+
+A LeetCode style practice site built for one thing: object oriented design. Write code, run the
+tests, and then read an analysis of the class structure you actually produced.
+
+Everything runs client side. No account, no login, no server. Open it and start.
+
+## What is different from a normal judge
+
+Passing tests is table stakes. Two things here are aimed specifically at design practice.
+
+**The design analyzer.** The Analysis tab parses your submission with Python's own `ast` module and
+reports the shape of your solution: class count, methods per class, inheritance depth, plus design
+smells like god classes, anemic data holders, long methods, deep nesting, mutable default arguments,
+and `isinstance` chains where polymorphism belongs. It scores from 100 downward.
+
+**Pattern drills that cannot be faked.** In the design pattern problems the judge registers classes
+it wrote itself, which inherit from nothing you wrote. A solution that hardcodes an `if` chain over
+known types passes the early levels and fails the last one. That is the point.
+
+## Running it
+
+```bash
+npm install
+npm run dev
+```
+
+Open the printed URL. The first run downloads the Python runtime, roughly 10MB, and caches it.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` | Type check and production build into `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run verify` | Run every reference solution against every test with local CPython |
+| `npm run gen` | Recompute expected outputs from the reference solutions |
+
+`npm run verify` and `npm run gen` need a local Python 3 on `PATH` as `py`. They are authoring tools,
+not part of the app.
+
+## The problem set
+
+Nine problems across three tracks.
+
+**Multi-level simulation.** The format used by industry coding assessments: one scenario that grows
+across four levels, where each level assumes everything before it.
+
+- Overheat Prevention Controller (Hard, 4 levels)
+- File Hosting Service (Medium, 4 levels)
+
+**Classic OOP design.** The interview standards, sized to finish in one sitting.
+
+- LRU Cache (Medium)
+- Multi Size Parking Lot (Medium)
+- Text Editor With Undo (Medium)
+
+**Design pattern drills.** Short problems where the last level checks the pattern, not the output.
+
+- Observer: Stock Ticker (Easy)
+- Strategy: Shipping Quotes (Easy)
+- Factory: Notification Channels (Easy)
+- State: Vending Machine (Medium)
+
+## How it works
+
+```
+Browser tab
+├── React UI (problem list, editor, console, analysis)
+├── Monaco editor          lazily loaded, only on a problem page
+└── Web Worker
+    └── Pyodide (CPython compiled to WebAssembly)
+        ├── oop_harness.py    runs your code plus the problem runner, captures stdout
+        └── oop_analyzer.py   static design review over the AST
+```
+
+Each problem ships a driver script, called the runner, that exercises your classes against a text
+command script and prints results. The judge diffs that against the expected output. A run that
+overruns its time budget is killed by discarding the whole worker, which is the only reliable way to
+interrupt a tight loop inside WebAssembly.
+
+Progress and code drafts live in `localStorage` under the key `oop-arena.v1`. Clearing site data
+clears them. Nothing leaves your machine.
+
+## Language support
+
+Python is fully supported. Java and C++ appear in the language dropdown marked coming soon, and the
+runtime layer already has adapters for them behind a common `LanguageRuntime` interface.
+
+They are not wired up because both need a full toolchain shipped into the browser. Java needs a
+WebAssembly JVM such as CheerpJ plus a compiler like ECJ. C++ needs clang compiled to WebAssembly.
+Both are tens of megabytes on top of Pyodide. When either lands, only `src/lib/runtime/` changes,
+plus a `runner` and `starter` entry per problem. Nothing in the UI or the judge needs to move.
+
+## Adding your own problems
+
+See [docs/adding-problems.md](docs/adding-problems.md). Short version: five files in a folder, then
+`npm run gen` to compute the expected outputs and `npm run verify` to prove the reference solution
+passes.
+
+## Layout
+
+```
+src/
+├── lib/
+│   ├── runtime/         language runtimes; python.worker.ts drives Pyodide
+│   │   └── py/          harness.py and analyzer.py, run inside Pyodide
+│   ├── judge.ts         runs the tests, compares output, tracks cleared levels
+│   ├── analysis.ts      types and labels for the design report
+│   └── storage.ts       localStorage progress and drafts
+├── problems/            one folder per track, five files per problem
+├── components/          editor, console, description, analysis, celebration
+└── pages/               problem list, problem workspace, progress
+scripts/
+├── fill_expected.py     computes expected outputs from reference solutions
+└── verify.ts            runs every reference against every test
+```
