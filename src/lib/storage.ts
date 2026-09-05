@@ -3,6 +3,12 @@ import type { SubmissionStatus } from './judge'
 
 const NAMESPACE = 'oop-arena.v1'
 
+/** Records kept per problem. Older ones fall off the end. */
+const HISTORY_LIMIT = 15
+/** Only the newest few keep a code snapshot, to bound how much space this takes. */
+const CODE_SNAPSHOTS = 10
+const CODE_LIMIT = 20000
+
 export type ProblemStatus = 'todo' | 'attempted' | 'solved'
 
 export interface SubmissionRecord {
@@ -15,6 +21,8 @@ export interface SubmissionRecord {
   levelsCleared: number
   /** A problem counts as solved only once every level is cleared. */
   totalLevels: number
+  /** The submitted source. Dropped from older records to save space. */
+  code?: string
 }
 
 export interface ProblemProgress {
@@ -79,6 +87,19 @@ export function getProgress(slug: string): ProblemProgress | undefined {
   return read().progress[slug]
 }
 
+/** Keeps recent submissions whole and strips code from the older ones. */
+function trimHistory(history: SubmissionRecord[]): SubmissionRecord[] {
+  return history.slice(0, HISTORY_LIMIT).map((entry, index) => {
+    if (index < CODE_SNAPSHOTS) {
+      const code = entry.code?.slice(0, CODE_LIMIT)
+      return code ? { ...entry, code } : entry
+    }
+    if (!entry.code) return entry
+    const { code: _dropped, ...rest } = entry
+    return rest
+  })
+}
+
 export function recordSubmission(slug: string, record: SubmissionRecord): void {
   const store = read()
   const current: ProblemProgress = store.progress[slug] ?? {
@@ -99,7 +120,7 @@ export function recordSubmission(slug: string, record: SubmissionRecord): void {
     bestTimeMs: solved
       ? Math.min(current.bestTimeMs ?? Number.POSITIVE_INFINITY, record.timeMs)
       : current.bestTimeMs,
-    history: [record, ...current.history].slice(0, 20),
+    history: trimHistory([record, ...current.history]),
   }
 
   store.progress[slug] = next
@@ -160,4 +181,119 @@ export function resetEverything(): void {
     // Nothing to clear when storage is unavailable.
   }
   for (const listener of listeners) listener()
+}
+
+// ---- backup and restore ---------------------------------------------------
+
+/**
+ * localStorage is per browser and per origin, so it does not travel between
+ * machines and it dies with the site data. These two give the user a file they
+ * own, which is the only portable path that keeps the app serverless.
+ */
+
+export interface BackupFile {
+  format: 'oop-arena-backup'
+  version: 1
+  exportedAt: string
+  store: Store
+}
+
+export function exportProgress(): string {
+  const backup: BackupFile = {
+    format: 'oop-arena-backup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    store: read(),
+  }
+  return JSON.stringify(backup, null, 2)
+}
+
+export interface ImportOutcome {
+  ok: boolean
+  message: string
+}
+
+export function importProgress(raw: string, mode: 'merge' | 'replace'): ImportOutcome {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return { ok: false, message: 'That file is not valid JSON.' }
+  }
+
+  const backup = parsed as Partial<BackupFile>
+  if (backup?.format !== 'oop-arena-backup' || !backup.store) {
+    return { ok: false, message: 'That file is not an OOP Arena backup.' }
+  }
+
+  const incoming = backup.store
+  const current = read()
+  const next: Store =
+    mode === 'replace'
+      ? {
+          progress: incoming.progress ?? {},
+          drafts: incoming.drafts ?? {},
+          language: incoming.language ?? 'python',
+        }
+      : {
+          // On a merge the better result wins per problem, so importing an old
+          // backup can never walk your progress backwards.
+          progress: mergeProgress(current.progress, incoming.progress ?? {}),
+          drafts: { ...current.drafts, ...(incoming.drafts ?? {}) },
+          language: incoming.language ?? current.language,
+        }
+
+  commit(next)
+  const count = Object.keys(next.progress).length
+  return { ok: true, message: `Restored progress for ${count} problems.` }
+}
+
+function mergeProgress(
+  current: Record<string, ProblemProgress>,
+  incoming: Record<string, ProblemProgress>,
+): Record<string, ProblemProgress> {
+  const merged: Record<string, ProblemProgress> = { ...current }
+  for (const [slug, entry] of Object.entries(incoming)) {
+    const mine = merged[slug]
+    if (!mine) {
+      merged[slug] = entry
+      continue
+    }
+    const history = [...mine.history, ...entry.history]
+      .sort((a, b) => b.at - a.at)
+      .filter((record, index, all) => all.findIndex((o) => o.at === record.at) === index)
+    merged[slug] = {
+      status: mine.status === 'solved' || entry.status === 'solved' ? 'solved' : mine.status,
+      levelsCleared: Math.max(mine.levelsCleared, entry.levelsCleared),
+      attempts: mine.attempts + entry.attempts,
+      solvedAt: Math.min(
+        mine.solvedAt ?? Number.POSITIVE_INFINITY,
+        entry.solvedAt ?? Number.POSITIVE_INFINITY,
+      ) || undefined,
+      bestTimeMs: Math.min(
+        mine.bestTimeMs ?? Number.POSITIVE_INFINITY,
+        entry.bestTimeMs ?? Number.POSITIVE_INFINITY,
+      ),
+      designScore: Math.max(mine.designScore ?? 0, entry.designScore ?? 0) || undefined,
+      history: trimHistory(history),
+    }
+  }
+  return merged
+}
+
+/** Roughly how much room this app is taking, so the user is never surprised. */
+export function storageUsage(): { bytes: number; problems: number; submissions: number } {
+  const store = read()
+  let bytes = 0
+  try {
+    bytes = (localStorage.getItem(NAMESPACE) ?? '').length
+  } catch {
+    bytes = 0
+  }
+  const entries = Object.values(store.progress)
+  return {
+    bytes,
+    problems: entries.length,
+    submissions: entries.reduce((total, entry) => total + entry.history.length, 0),
+  }
 }

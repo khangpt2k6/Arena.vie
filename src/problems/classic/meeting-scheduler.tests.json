@@ -1,0 +1,98 @@
+[
+  {
+    "id": "smallest-room-that-fits",
+    "level": 1,
+    "name": "The tightest fit wins",
+    "sample": true,
+    "input": "New\nRoom big 20\nRoom small 4\nRoom mid 8\nBook m1 9 10 3\nBook m2 9 10 5\nBook m3 9 10 9\nBook m4 9 10 30",
+    "expected": "room big true\nroom small true\nroom mid true\nbook m1 small\nbook m2 mid\nbook m3 big\nbook m4 none"
+  },
+  {
+    "id": "duplicate-room-id",
+    "level": 1,
+    "name": "A room id is claimed once",
+    "sample": true,
+    "input": "New\nRoom a 10\nRoom a 4\nBook m1 9 10 6\nSched a",
+    "expected": "room a true\nroom a false\nbook m1 a\nsched a m1 9-10"
+  },
+  {
+    "id": "touching-is-not-overlapping",
+    "level": 1,
+    "name": "Back to back meetings share a room",
+    "sample": true,
+    "input": "New\nRoom a 10\nBook m1 9 10 4\nBook m2 10 11 4\nBook m3 8 9 4\nBook m4 9 11 4\nSched a",
+    "expected": "room a true\nbook m1 a\nbook m2 a\nbook m3 a\nbook m4 none\nsched a m3 8-9 | m1 9-10 | m2 10-11"
+  },
+  {
+    "id": "overlap-pushes-to-the-next-room",
+    "level": 1,
+    "name": "A clash moves the meeting up a size",
+    "sample": true,
+    "input": "New\nRoom small 4\nRoom mid 8\nBook m1 9 11 4\nBook m2 10 12 4\nBook m3 10 12 4\nSched small\nSched mid",
+    "expected": "room small true\nroom mid true\nbook m1 small\nbook m2 mid\nbook m3 none\nsched small m1 9-11\nsched mid m2 10-12"
+  },
+  {
+    "id": "capacity-ties-break-on-id",
+    "level": 1,
+    "name": "Two rooms the same size sort by id",
+    "sample": false,
+    "input": "New\nRoom zulu 6\nRoom alpha 6\nRoom mike 6\nBook m1 9 10 6\nBook m2 9 10 6\nBook m3 9 10 6\nBook m4 9 10 6",
+    "expected": "room zulu true\nroom alpha true\nroom mike true\nbook m1 alpha\nbook m2 mike\nbook m3 zulu\nbook m4 none"
+  },
+  {
+    "id": "cancel-frees-the-slot",
+    "level": 1,
+    "name": "Cancelling puts the room back on the market",
+    "sample": true,
+    "input": "New\nRoom a 6\nBook m1 9 11 4\nBook m2 10 12 4\nCancel m1\nCancel m1\nBook m3 10 12 4\nSched a",
+    "expected": "room a true\nbook m1 a\nbook m2 none\ncancel m1 true\ncancel m1 false\nbook m3 a\nsched a m3 10-12"
+  },
+  {
+    "id": "rejected-bookings",
+    "level": 1,
+    "name": "Every way a booking is refused",
+    "sample": false,
+    "input": "New\nRoom a 6\nBook m1 9 10 4\nBook m1 11 12 4\nBook m2 10 10 4\nBook m3 12 11 4\nBook m4 9 10 0\nBook m5 9 10 7\nSched a",
+    "expected": "room a true\nbook m1 a\nbook m1 none\nbook m2 none\nbook m3 none\nbook m4 none\nbook m5 none\nsched a m1 9-10"
+  },
+  {
+    "id": "availability-list",
+    "level": 1,
+    "name": "Which rooms could take it",
+    "sample": true,
+    "input": "New\nRoom a 4\nRoom b 8\nRoom c 12\nBook m1 9 10 3\nAvail 9 10 3\nAvail 9 10 5\nAvail 9 10 13\nAvail 10 11 3\nAvail 10 10 3",
+    "expected": "room a true\nroom b true\nroom c true\nbook m1 a\navail b | c\navail b | c\navail -\navail a | b | c\navail -"
+  },
+  {
+    "id": "move-to-a-new-time",
+    "level": 1,
+    "name": "Moving a meeting can change its room",
+    "sample": false,
+    "input": "New\nRoom small 4\nRoom mid 8\nBook m1 9 10 4\nBook m2 11 12 4\nMove m1 11 12\nSched small\nSched mid",
+    "expected": "room small true\nroom mid true\nbook m1 small\nbook m2 small\nmove m1 mid\nsched small m2 11-12\nsched mid m1 11-12"
+  },
+  {
+    "id": "move-does-not-clash-with-itself",
+    "level": 1,
+    "name": "A meeting never blocks its own move",
+    "sample": false,
+    "input": "New\nRoom a 4\nBook m1 9 12 4\nMove m1 10 11\nSched a\nMove m1 9 12\nSched a",
+    "expected": "room a true\nbook m1 a\nmove m1 a\nsched a m1 10-11\nmove m1 a\nsched a m1 9-12"
+  },
+  {
+    "id": "failed-move-changes-nothing",
+    "level": 1,
+    "name": "A move that cannot land leaves the meeting alone",
+    "sample": false,
+    "input": "New\nRoom a 4\nBook m1 9 10 4\nBook m2 13 14 4\nMove m1 13 14\nMove m1 14 13\nMove zzz 15 16\nSched a",
+    "expected": "room a true\nbook m1 a\nbook m2 a\nmove m1 none\nmove m1 none\nmove zzz none\nsched a m1 9-10 | m2 13-14"
+  },
+  {
+    "id": "schedule-is-ordered",
+    "level": 1,
+    "name": "A timetable comes back earliest first",
+    "sample": false,
+    "input": "New\nRoom a 4\nBook m3 14 15 4\nBook m1 9 10 4\nBook m2 11 12 4\nSched a\nSched zzz\nRoom empty 4\nSched empty",
+    "expected": "room a true\nbook m3 a\nbook m1 a\nbook m2 a\nsched a m1 9-10 | m2 11-12 | m3 14-15\nsched zzz -\nroom empty true\nsched empty -"
+  }
+]

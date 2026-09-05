@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import type { ComponentType } from 'react'
 import type { Problem } from '../problems/types'
 import { CategoryBadge, DifficultyBadge } from './badges'
+import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon } from './icons'
 
 type Tab = 'statement' | 'levels' | 'hints' | 'editorial'
 
@@ -9,6 +11,13 @@ const TAB_LABEL: Record<Tab, string> = {
   levels: 'Roadmap',
   hints: 'Hints',
   editorial: 'Solution',
+}
+
+const TAB_ICON: Record<Tab, ComponentType<{ className?: string }>> = {
+  statement: DescriptionIcon,
+  levels: RoadmapIcon,
+  hints: HintIcon,
+  editorial: SolutionIcon,
 }
 
 function LockIcon() {
@@ -42,16 +51,20 @@ export function DescriptionPanel({
   return (
     <div className="flex h-full flex-col bg-surface">
       <div className="flex shrink-0 items-center gap-1 border-b border-line px-3">
-        {tabs.map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`tab press ${tab === key ? 'tab-active' : ''}`}
-          >
-            {TAB_LABEL[key]}
-          </button>
-        ))}
+        {tabs.map((key) => {
+          const Icon = TAB_ICON[key]
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`tab press flex items-center gap-1.5 ${tab === key ? 'tab-active' : ''}`}
+            >
+              <Icon />
+              {TAB_LABEL[key]}
+            </button>
+          )
+        })}
 
         {tiered && (
           <button

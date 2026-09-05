@@ -1,8 +1,9 @@
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { problems } from '../problems'
 import { CATEGORY_LABEL } from '../problems/types'
 import type { Category } from '../problems/types'
-import { resetEverything } from '../lib/storage'
+import { exportProgress, importProgress, resetEverything, storageUsage } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
 import { scoreLabel } from '../lib/analysis'
@@ -18,8 +19,33 @@ function formatDate(value: number): string {
   })
 }
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 export function ProgressPage() {
   const progress = useProgress()
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [notice, setNotice] = useState('')
+  const usage = storageUsage()
+
+  const download = () => {
+    const blob = new Blob([exportProgress()], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `oop-arena-backup-${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+    setNotice('Backup downloaded.')
+  }
+
+  const upload = async (file: File) => {
+    const outcome = importProgress(await file.text(), 'merge')
+    setNotice(outcome.message)
+  }
   const entries = problems.map((problem) => ({ problem, entry: progress[problem.slug] }))
 
   const solved = entries.filter((row) => row.entry?.status === 'solved').length
@@ -46,19 +72,56 @@ export function ProgressPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Your progress</h1>
           <p className="mt-1 text-sm text-ink-soft">
-            All of this lives in this browser. Clearing site data clears it.
+            Saved in this browser under localStorage. It does not travel between machines, and
+            clearing site data clears it, so export a backup if you care about it.
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            {formatBytes(usage.bytes)} used · {usage.problems} problems · {usage.submissions}{' '}
+            submissions kept
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm('Erase all progress and saved code?')) resetEverything()
-          }}
-          className="btn-outline press text-xs"
-        >
-          Reset everything
-        </button>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={download} className="btn-outline press text-xs">
+            Export backup
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            className="btn-outline press text-xs"
+          >
+            Import backup
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) void upload(file)
+              event.target.value = ''
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('Erase all progress and saved code?')) {
+                resetEverything()
+                setNotice('Everything cleared.')
+              }
+            }}
+            className="btn-outline press text-xs"
+          >
+            Reset
+          </button>
+        </div>
       </div>
+
+      {notice && (
+        <p className="animate-slide-in mb-4 rounded-lg bg-brand-soft px-3 py-2 text-[13px] text-brand-dark">
+          {notice}
+        </p>
+      )}
 
       <div className="stagger mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[

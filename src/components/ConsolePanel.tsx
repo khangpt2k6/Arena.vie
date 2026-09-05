@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react'
+import type { ComponentType } from 'react'
 import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
 import type { AnalysisResult } from '../lib/analysis'
 import type { TestCase } from '../problems/types'
+import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
+import { SubmissionsPanel } from './SubmissionsPanel'
+import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
 
-type Tab = 'cases' | 'result' | 'analysis'
+type Tab = 'cases' | 'result' | 'submissions' | 'analysis'
 
 const TAB_LABEL: Record<Tab, string> = {
-  cases: 'Sample tests',
+  cases: 'Testcase',
   result: 'Result',
+  submissions: 'Submissions',
   analysis: 'Analysis',
+}
+
+const TAB_ICON: Record<Tab, ComponentType<{ className?: string }>> = {
+  cases: TestcaseIcon,
+  result: ResultIcon,
+  submissions: SubmissionsIcon,
+  analysis: AnalysisIcon,
 }
 
 const STATUS_TEXT: Record<SubmissionStatus, string> = {
@@ -56,6 +68,8 @@ interface Props {
   analysis: AnalysisResult | null
   analysisRunning: boolean
   onAnalyze: () => void
+  history: SubmissionRecord[]
+  onRestore: (code: string) => void
 }
 
 export function ConsolePanel({
@@ -67,6 +81,8 @@ export function ConsolePanel({
   analysis,
   analysisRunning,
   onAnalyze,
+  history,
+  onRestore,
 }: Props) {
   const [tab, setTab] = useState<Tab>('cases')
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -89,23 +105,30 @@ export function ConsolePanel({
   return (
     <div className="flex h-full flex-col bg-surface">
       <div className="flex shrink-0 items-center gap-1 border-b border-line px-3">
-        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`tab press ${tab === key ? 'tab-active' : ''}`}
-          >
-            {TAB_LABEL[key]}
-            {key === 'result' && result && (
-              <span
-                className={`ml-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${
-                  result.status === 'accepted' ? 'bg-easy' : 'bg-hard'
-                }`}
-              />
-            )}
-          </button>
-        ))}
+        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => {
+          const Icon = TAB_ICON[key]
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`tab press flex items-center gap-1.5 ${tab === key ? 'tab-active' : ''}`}
+            >
+              <Icon />
+              {TAB_LABEL[key]}
+              {key === 'result' && result && (
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    result.status === 'accepted' ? 'bg-easy' : 'bg-hard'
+                  }`}
+                />
+              )}
+              {key === 'submissions' && history.length > 0 && (
+                <span className="tabular-nums text-[11px] text-muted">{history.length}</span>
+              )}
+            </button>
+          )
+        })}
 
         <div className="ml-auto flex items-center gap-3 pr-1">
           {running && (
@@ -245,6 +268,10 @@ export function ConsolePanel({
               </div>
             )}
           </div>
+        )}
+
+        {tab === 'submissions' && (
+          <SubmissionsPanel history={history} tiered={tiered} onRestore={onRestore} />
         )}
 
         {tab === 'analysis' && <AnalysisPanel result={analysis} running={analysisRunning} />}

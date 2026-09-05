@@ -121,6 +121,7 @@ export function ProblemPage() {
             timeMs: outcome.totalTimeMs,
             levelsCleared: outcome.levelsCleared,
             totalLevels,
+            code,
           })
           if (outcome.status === 'accepted') {
             setCelebration({
@@ -285,6 +286,8 @@ export function ProblemPage() {
       analysis={analysis}
       analysisRunning={analysisRunning}
       onAnalyze={analyze}
+      history={progress?.history ?? []}
+      onRestore={setCode}
     />
   )
 

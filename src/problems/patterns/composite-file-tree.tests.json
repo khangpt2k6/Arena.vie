@@ -1,0 +1,82 @@
+[
+  {
+    "id": "flat-directory",
+    "level": 1,
+    "name": "One directory holding two files",
+    "sample": true,
+    "input": "Dir root root\nFile f1 notes.txt 120\nFile f2 todo.txt 30\nAdd root f1\nAdd root f2\nSize root\nCount root\nRender root",
+    "expected": "size root 150\ncount root 2\nrender root\n  root/\n    notes.txt (120)\n    todo.txt (30)"
+  },
+  {
+    "id": "nested-sizes-roll-up",
+    "level": 1,
+    "name": "A size is the sum of everything below",
+    "sample": true,
+    "input": "Dir root root\nDir src src\nFile a main.py 500\nFile b util.py 250\nFile c readme.md 40\nAdd root src\nAdd src a\nAdd src b\nAdd root c\nSize root\nSize src\nCount root\nCount src",
+    "expected": "size root 790\nsize src 750\ncount root 3\ncount src 2"
+  },
+  {
+    "id": "empty-directory",
+    "level": 1,
+    "name": "A directory with nothing in it",
+    "sample": true,
+    "input": "Dir root root\nDir empty empty\nAdd root empty\nSize root\nCount root\nRender root\nLargest root 3",
+    "expected": "size root 0\ncount root 0\nrender root\n  root/\n    empty/\nlargest -"
+  },
+  {
+    "id": "render-is-sorted-and-indented",
+    "level": 1,
+    "name": "Children come out sorted by name",
+    "sample": true,
+    "input": "Dir root root\nDir z zeta\nDir a alpha\nFile m mid.txt 10\nFile deep inner.txt 5\nAdd root z\nAdd root a\nAdd root m\nAdd a deep\nRender root",
+    "expected": "render root\n  root/\n    alpha/\n      inner.txt (5)\n    mid.txt (10)\n    zeta/"
+  },
+  {
+    "id": "find-a-path",
+    "level": 1,
+    "name": "Walking down a path",
+    "sample": true,
+    "input": "Dir root root\nDir src src\nDir sub nested\nFile a main.py 500\nAdd root src\nAdd src sub\nAdd sub a\nFind root src\nFind root src/nested\nFind root src/nested/main.py\nFind root src/missing\nFind root src/nested/main.py/deeper",
+    "expected": "find src src 500\nfind src/nested nested 500\nfind src/nested/main.py main.py 500\nfind src/missing none\nfind src/nested/main.py/deeper none"
+  },
+  {
+    "id": "remove-and-duplicate",
+    "level": 1,
+    "name": "Removing a subtree, and a name that is taken",
+    "sample": false,
+    "input": "Dir root root\nDir src src\nFile a main.py 500\nFile b main.py 700\nAdd root src\nAdd src a\nSize root\nTryAdd src b\nRemove root src\nRemove root src\nSize root\nCount root",
+    "expected": "size root 500\ntryadd error duplicate name: main.py\nremove src true\nremove src false\nsize root 0\ncount root 0"
+  },
+  {
+    "id": "largest-files",
+    "level": 1,
+    "name": "The biggest files anywhere below",
+    "sample": false,
+    "input": "Dir root root\nDir src src\nDir docs docs\nFile a main.py 500\nFile b util.py 900\nFile c guide.md 900\nFile d readme.md 40\nAdd root src\nAdd root docs\nAdd src a\nAdd src b\nAdd docs c\nAdd root d\nLargest root 3\nLargest root 10\nLargest src 1",
+    "expected": "largest docs/guide.md(900) src/util.py(900) src/main.py(500)\nlargest docs/guide.md(900) src/util.py(900) src/main.py(500) readme.md(40)\nlargest util.py(900)"
+  },
+  {
+    "id": "foreign-node-in-a-directory",
+    "level": 1,
+    "name": "A node written by the judge sits in your tree",
+    "sample": false,
+    "input": "Dir root root\nDir src src\nArchive z backup 1001\nFile a main.py 500\nAdd root src\nAdd src a\nAdd root z\nSize root\nCount root\nRender root\nLargest root 4",
+    "expected": "size root 1501\ncount root 3\nrender root\n  root/\n    backup [1001]\n    src/\n      main.py (500)\nlargest backup!/two(501) backup!/one(500) src/main.py(500)"
+  },
+  {
+    "id": "deep-chain",
+    "level": 1,
+    "name": "Four levels down",
+    "sample": false,
+    "input": "Dir d0 a\nDir d1 b\nDir d2 c\nDir d3 d\nFile f leaf.txt 7\nAdd d0 d1\nAdd d1 d2\nAdd d2 d3\nAdd d3 f\nSize d0\nCount d0\nFind d0 b/c/d/leaf.txt\nLargest d0 2\nRender d0",
+    "expected": "size d0 7\ncount d0 1\nfind b/c/d/leaf.txt leaf.txt 7\nlargest b/c/d/leaf.txt(7)\nrender d0\n  a/\n    b/\n      c/\n        d/\n          leaf.txt (7)"
+  },
+  {
+    "id": "file-node-alone",
+    "level": 1,
+    "name": "A leaf answers the same questions",
+    "sample": false,
+    "input": "File f notes.txt 120\nSize f\nCount f\nRender f",
+    "expected": "size f 120\ncount f 1\nrender f\n  notes.txt (120)"
+  }
+]

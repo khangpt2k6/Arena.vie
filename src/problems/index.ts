@@ -1,6 +1,7 @@
 import { elevatorSystem } from './classic/elevator-system'
 import { expenseSplitter } from './classic/expense-splitter'
 import { lruCache } from './classic/lru-cache'
+import { meetingScheduler } from './classic/meeting-scheduler'
 import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
 import { textEditorUndo } from './classic/text-editor-undo'
@@ -11,6 +12,7 @@ import { overheatController } from './icf/overheat-controller'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
+import { compositeFileTree } from './patterns/composite-file-tree'
 import { decoratorCoffeeOrder } from './patterns/decorator-coffee-order'
 import { factoryNotificationChannels } from './patterns/factory-notification-channels'
 import { observerStockTicker } from './patterns/observer-stock-ticker'
@@ -23,6 +25,7 @@ export const problems: Problem[] = [
   observerStockTicker,
   strategyShippingQuotes,
   decoratorCoffeeOrder,
+  compositeFileTree,
   builderHttpRequest,
   factoryNotificationChannels,
   chainExpenseApproval,
@@ -30,6 +33,7 @@ export const problems: Problem[] = [
   lruCache,
   parkingLot,
   rateLimiter,
+  meetingScheduler,
   expenseSplitter,
   textEditorUndo,
   elevatorSystem,
