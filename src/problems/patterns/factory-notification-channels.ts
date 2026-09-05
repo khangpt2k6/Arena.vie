@@ -52,16 +52,80 @@ export const factoryNotificationChannels: Problem = {
     'The sms rule is cut to max_length minus 3 then append three dots, and only when the message is longer than max_length.',
   ],
   editorial: `
-<p>A factory earns its place when the decision of what to build is repeated in several places, or when the list of kinds grows over time.</p>
-<h3>Why store builders instead of classes</h3>
-<p>If the registry only stores classes, the factory has to know what arguments each class takes. Storing a callable that accepts a config dict lets each kind read its own configuration, and the factory needs to know nothing more.</p>
-<h3>Why a fresh object each time</h3>
-<p>These sender objects carry their own configuration. Share a single instance and one call configuration leaks into the next. That is a very hard class of bug to trace in a real system.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Is the set of channels fixed?</strong> No. New channels arrive, and adding one must not edit the factory.</li>
+  <li><strong>Does create return a fresh object or a shared one?</strong> Fresh, every time. Ask, because a shared instance is a legitimate design and a completely different one.</li>
+  <li><strong>Can a kind be replaced?</strong> Yes. Registering over an existing kind wins, which is what makes testing and feature flags possible.</li>
+  <li><strong>What does the builder receive?</strong> One config dict, always, even when empty. A uniform builder signature is the point of the registry.</li>
+  <li><strong>Unknown kind: raise or return None?</strong> It raises KeyError here. Say which you would pick and why.</li>
+  <li><strong>Is registration order observable?</strong> Yes, kinds returns it, so the registry has to be an ordered mapping.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Creation logic that would otherwise be a growing if else over a string is <strong>Factory</strong>, and the registry variant is the one that scales.</li>
+  <li>A classic factory method still names every class it can build, so a new channel edits it. A registry of builders moves that knowledge out of the factory and into the caller who registers.</li>
+  <li>The builder is a small closure rather than a class, which is Python doing what an abstract factory subclass would do elsewhere.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Notification (contract)</td><td>nothing</td><td>send(recipient, message)</td></tr>
+  <tr><td>EmailNotification</td><td>a sender address</td><td>how do I format an email</td></tr>
+  <tr><td>SmsNotification</td><td>a maximum length</td><td>how do I truncate and format an sms</td></tr>
+  <tr><td>PushNotification</td><td>a priority</td><td>how do I format a push</td></tr>
+  <tr><td>NotificationFactory</td><td>a kind to builder registry</td><td>which kinds exist, build me one</td></tr>
+  <tr><td>default_factory</td><td>nothing</td><td>what does a stock configuration look like</td></tr>
+</table>
+<p>The factory holds builders, never classes. That single choice is why the judge can register something you have never seen, including over the top of a built in kind.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Write the send contract, then the three channels, each ignorant of the others.</li>
+  <li>Decide what a builder is. Fixing it as one callable taking one config dict is the decision that makes the registry uniform.</li>
+  <li>Make the registry a dict, which in Python is insertion ordered and gives you kinds for free.</li>
+  <li>Write create as a lookup plus a call, with a defensive copy of the config so a builder cannot mutate the caller.</li>
+  <li>Express send in terms of create, so there is exactly one construction site.</li>
+  <li>Put the defaults in default_factory, not in the factory class, so the factory has no built in knowledge at all.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def create(self, kind, config=None):
+    if kind not in self._builders:
+        raise KeyError(kind)
+    return self._builders[kind](dict(config or {}))
+
+factory.register('sms', lambda cfg: SmsNotification(int(cfg.get('max_length', 20))))</code></pre>
+<ul>
+  <li>The factory body mentions no channel class. It looks up a callable and invokes it.</li>
+  <li>Defaults live in the builder, not in create. That is what lets an unfamiliar kind supply defaults of a shape the factory has never heard of.</li>
+  <li><code>dict(config or {})</code> does two jobs: it turns None into an empty config, and it stops a builder from keeping a reference to the caller's dict.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>register</code>, <code>unregister</code>, <code>create</code>: O(1) plus whatever the builder does.</li>
+  <li><code>kinds</code>: O(k) to materialise the list.</li>
+  <li><code>SmsNotification.send</code>: O(m) in the message length for the truncation.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Writing an if chain over the kind name right inside create. It runs, but it defeats the purpose of the exercise.</li>
-  <li>Using the caller config dict directly, leaving your internals open to outside mutation.</li>
-  <li>Forgetting that registering over an existing kind must fully replace its behaviour.</li>
+  <li>Storing classes instead of builders, which forces every channel to accept the same constructor signature.</li>
+  <li>Putting the three built in kinds inside the factory constructor. Then the factory knows them and the judge cannot cleanly replace one.</li>
+  <li>Caching created objects, so two calls return the same instance and a per message config silently leaks between sends.</li>
+  <li>Truncating the sms to max_length and then appending the dots, which overshoots the limit by three.</li>
+  <li>Reading defaults inside create, which puts channel specific knowledge back into the factory.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Discovery.</strong> Auto registration through a decorator or an entry point removes the explicit register call, and with it any guarantee about ordering.</li>
+  <li><strong>Validation.</strong> Where does an unknown config key get rejected? In the builder is the only place that knows the shape.</li>
+  <li><strong>Abstract Factory.</strong> When a kind needs a matched set of objects, a sender and a formatter and a retry policy, one builder returning one object stops being enough.</li>
+  <li><strong>Dependency injection.</strong> A registry of builders is a container in miniature. Naming that connection shows you understand what the pattern generalises to.</li>
 </ul>
 `,
   starter: { python: starterPython },

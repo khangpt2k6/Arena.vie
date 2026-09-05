@@ -56,17 +56,94 @@ export const stateVendingMachine: Problem = {
     'Do not store the state as a string and compare that string in every method. That is the if chain this pattern exists to delete.',
   ],
   editorial: `
-<p>The tell for the State pattern is obvious once you look for it: every public method opens with a check of what condition the object is currently in.</p>
-<h3>How to divide it</h3>
-<p>The machine holds the data, meaning the slots, the balance and the current selection. The state classes hold the rules, meaning which operation is allowed and where it leads next. The machine ends up with one line per operation: call the same operation on the current state.</p>
-<h3>What the base class is for</h3>
-<p>Most operations in most states are refusals. Putting those refusals on the base class leaves each child state a few lines long, and a reader can see at a glance what that state permits.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>What are the states, exactly?</strong> Idle, has money, ready. Name them before writing a line, because the state list is the design.</li>
+  <li><strong>What is legal in each state?</strong> Selecting with no money is refused, dispensing with nothing selected is refused. Every refusal is a specific string, not an exception.</li>
+  <li><strong>Is refund allowed everywhere?</strong> Yes, from any state, which is why it lives on the base class.</li>
+  <li><strong>Where does change come from?</strong> The difference between the balance and the price, returned at dispense.</li>
+  <li><strong>Can a slot be restocked while money is inserted?</strong> Yes here. Ask, because it decides whether restock is a state transition.</li>
+  <li><strong>Is a zero or negative coin legal?</strong> No, it is rejected without changing state.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Behaviour that changes with an internal mode, where the same method means different things at different times. That is <strong>State</strong>.</li>
+  <li>The thing being replaced is a field called mode plus an if else at the top of every method. That version grows quadratically: every new state touches every method.</li>
+  <li>With State, a new mode is one new class. The machine itself never branches on anything.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Slot</td><td>item, count, price</td><td>am I in stock, what do I cost</td></tr>
+  <tr><td>State (base)</td><td>a name</td><td>the default answer to every action, which is a refusal</td></tr>
+  <tr><td>IdleState</td><td>nothing</td><td>a coin starts a transaction</td></tr>
+  <tr><td>HasMoneyState</td><td>nothing</td><td>more coins, and selection with all its checks</td></tr>
+  <tr><td>ReadyState</td><td>nothing</td><td>everything has money does, plus dispense</td></tr>
+  <tr><td>VendingMachine</td><td>slots, balance, selection, the current state</td><td>the data, and delegation. It decides nothing</td></tr>
+</table>
+<p>The states hold no data. They are behaviour objects, which is why creating a fresh one on every transition is free and why the machine keeps every mutable field.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Draw the state diagram before coding. Three nodes, and the arrows are coin, select, dispense and refund.</li>
+  <li>Write the base state so every action refuses by default. Then each concrete state only overrides what it actually allows.</li>
+  <li>Decide where the data lives. Balance and selection belong to the machine, so the states can be swapped freely.</li>
+  <li>Give the machine small mutators with names from the domain: add_balance, take_balance, set_selection, go_to.</li>
+  <li>Notice that ready is has money plus one method, and use inheritance to say so.</li>
+  <li>Make every public method on the machine one line of delegation, and check that no if statement survives in it.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>class State:
+    def select(self, machine, item):   return 'insert coin first'    # default refusal
+    def dispense(self, machine):       return 'nothing selected'
+    def refund(self, machine):                                        # legal everywhere
+        amount = machine.take_balance()
+        machine.clear_selection()
+        machine.go_to(IdleState())
+        return 'refunded %d' % amount
+
+
+class ReadyState(HasMoneyState):      # everything has money does, plus one thing
+    name = 'ready'
+
+    def dispense(self, machine):
+        ...
+
+
+def insert_coin(self, amount):        # on VendingMachine
+    return self._state.insert_coin(self, int(amount))</code></pre>
+<ul>
+  <li>Refusals live in the base class, so a new state that forgets to handle an action still behaves safely.</li>
+  <li><code>ReadyState</code> extending <code>HasMoneyState</code> is a design statement: ready is has money with dispensing unlocked, and inserting another coin in the ready state still works for free.</li>
+  <li>Every machine method looks like that last one. The machine is data plus delegation, and nothing else.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li>Every operation is O(1): a dict lookup for the slot and a few field assignments.</li>
+  <li>Memory: O(s) for the slots plus one state object, which is discarded on each transition.</li>
+  <li>The real cost model here is not time, it is how the code grows. States times actions is the size of the if else version, and states plus actions is the size of this one.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Letting states mutate machine fields directly. Going through small machine methods keeps the boundary clear.</li>
-  <li>Forgetting that adding coins while in ready must not fall back to has_money.</li>
-  <li>Dispensing without clearing the selection, so the next dispense grabs the stale item.</li>
-  <li>Erroring on a refund when the balance is zero. The spec says it still returns refunded 0.</li>
+  <li>Keeping a mode string on the machine alongside the state objects, so two sources of truth drift apart.</li>
+  <li>Putting balance or selection inside a state, which loses it on every transition.</li>
+  <li>Letting the machine check the state before delegating, which puts the branching back exactly where the pattern removed it.</li>
+  <li>Forgetting to clear the selection on refund, so a later dispense sells something nobody paid for.</li>
+  <li>Returning change from the balance without zeroing it, which pays the next customer twice.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Change availability.</strong> A machine that cannot make change needs a coin inventory, and the selection check grows a new failure mode.</li>
+  <li><strong>Transaction timeout.</strong> Auto refunding after thirty idle seconds adds a time driven transition, which no user action triggers.</li>
+  <li><strong>Persistence.</strong> Surviving a power cut means the state has to be serialisable, which argues for a state enum plus a lookup rather than live objects.</li>
+  <li><strong>Testing.</strong> With states as classes, each transition is unit testable without driving the machine through a sequence.</li>
+  <li><strong>State versus Strategy.</strong> Same structure, different intent. Strategy is chosen from outside and stays, state changes itself in response to events. Being able to say that cleanly is worth a lot.</li>
 </ul>
 `,
   starter: { python: starterPython },

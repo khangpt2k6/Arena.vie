@@ -65,20 +65,93 @@ export const expenseSplitter: Problem = {
   ],
   levels: [],
   editorial: `
-<p>Two things are being tested. Whether the split rule is a separate object, and whether you thought about the cent that does not divide.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>What unit is money in?</strong> Integer cents. Say this first, because floats make a three way split fail to balance.</li>
+  <li><strong>Who gets the rounding cent?</strong> The participants at the front of the list, one each. Any rule works as long as it is deterministic and the total is exact.</li>
+  <li><strong>Does the payer owe their own share?</strong> No. They already paid it.</li>
+  <li><strong>Must the payer be a participant?</strong> No. Paying for other people is a normal case.</li>
+  <li><strong>Do we store history or net balances?</strong> Net, and it changes what balances costs. Ask, because an auditable system wants both.</li>
+  <li><strong>Can a settlement overshoot?</strong> Yes, and the debt reverses direction. That has to be one code path, not two.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Two problems bolted together. A set of interchangeable split rules, which is <strong>Strategy</strong>, and a ledger that must never lose a cent.</li>
+  <li>The strategy half is what makes an unknown rule safe to accept. The ledger half is where the correctness lives.</li>
+  <li>Simplify is a small optimisation problem on top: given a net position per person, clear everybody in the fewest transfers.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>SplitStrategy (contract)</td><td>nothing</td><td>shares(amount, participants)</td></tr>
+  <tr><td>EqualSplit</td><td>nothing</td><td>even division plus the leftover rule</td></tr>
+  <tr><td>ExactSplit</td><td>the given amounts</td><td>hand them back, check the count</td></tr>
+  <tr><td>PercentSplit</td><td>whole percents</td><td>scale, then hand out the rounding leftover</td></tr>
+  <tr><td>ExpenseSharing</td><td>the users and one netted debt per pair</td><td>who owes whom, and how few payments clear it</td></tr>
+</table>
+<p>The ledger never computes a share and no strategy ever sees a balance. That separation is what the interviewer is looking for.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Fix the unit and say it out loud. Everything downstream depends on it.</li>
+  <li>Write the leftover cent rule once, as a helper, and let both the equal and the percent rule use it.</li>
+  <li>Decide the ledger representation. One netted number per ordered pair makes balances a read and makes a reversal impossible to double count.</li>
+  <li>Put the sum check in add_expense, not in a strategy. That one line is what makes an unfamiliar rule safe.</li>
+  <li>Make settle the same operation as spending with the sign flipped, so overshoot needs no special case.</li>
+  <li>Do simplify from net positions, never from pairwise debts.</li>
+</ol>
+
 <h3>The rounding cent</h3>
-<p>Three people splitting 10.00 owe 3.34, 3.33 and 3.33. Any approach that rounds each share independently loses or invents money, and a ledger that does not balance is worse than no ledger. Compute the floor for everybody, then hand the remainder out one cent at a time in a fixed order. It is deterministic, it always adds up, and it is what real systems do.</p>
-<h3>Net on write</h3>
-<p>Storing every expense and recomputing balances on demand works and is what most first attempts do. Keeping one netted number per pair is better here: <code>balances</code> becomes a read, a debt that reverses direction cannot show up twice, and settling is the same operation as spending with the sign flipped.</p>
-<h3>Simplify is about net positions</h3>
-<p>If alice is owed 1000 by bob, and bob is owed 1000 by carol, no payment between alice and bob should happen at all. Once you work from the net vector, greedily matching the largest creditor against the largest debtor clears one person per transfer, which is the fewest possible.</p>
+<ul>
+  <li>Three people splitting 10.00 owe 3.34, 3.33 and 3.33.</li>
+  <li>Rounding each share independently either loses or invents money, and a ledger that does not balance is worse than no ledger.</li>
+  <li>Compute the floor for everybody, then hand the remainder out one cent at a time in a fixed order. It is deterministic, it always adds up, and it is what real systems do.</li>
+</ul>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def spread(amount, raw):
+    leftover = amount - sum(raw)                       # always 0 &lt;= leftover &lt; len(raw)
+    return [v + (1 if i &lt; leftover else 0) for i, v in enumerate(raw)]
+
+def _transfer(self, debtor, creditor, amount):
+    net = self._owes[debtor].get(creditor, 0) - self._owes[creditor].get(debtor, 0)
+    net += amount
+    self._owes[debtor].pop(creditor, None)
+    self._owes[creditor].pop(debtor, None)
+    if net &gt; 0:   self._owes[debtor][creditor] = net
+    elif net &lt; 0: self._owes[creditor][debtor] = -net</code></pre>
+<ul>
+  <li><code>_transfer</code> takes a signed amount, so settling is spending with a minus and a reversal falls out of the same six lines.</li>
+  <li>Clearing both directions before writing keeps exactly one non zero entry per pair, which is why a settled pair disappears rather than showing two cancelling numbers.</li>
+  <li>Simplify greedily matches the largest creditor against the largest debtor. Each transfer zeroes at least one person, which is why it reaches the minimum count.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>add_expense</code>: O(p) in the participants.</li>
+  <li><code>balances</code> and <code>net</code>: O(u) in the users, because it walks the other side once. Storing history instead would make this O(e) in the expense count.</li>
+  <li><code>simplify</code>: O(u^2) as written, since each round rescans for the extremes. Two heaps make it O(u log u).</li>
+  <li>Memory: O(u^2) worst case for the pair map, though in practice most pairs are empty.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Charging the payer their own share, so their balance is short by one part.</li>
+  <li>Charging the payer their own share, so their balance is short by exactly one part.</li>
   <li>Using floats for money, which makes a group of three fail to balance.</li>
   <li>Applying part of an expense before discovering the shares do not add up.</li>
-  <li>Letting a zero balance stay in the output, which turns a settled group into noise.</li>
-  <li>Simplifying pairwise, which produces correct but unnecessary transfers.</li>
+  <li>Leaving a zero balance in the output, which turns a settled group into noise.</li>
+  <li>Simplifying pairwise, which produces correct but unnecessary transfers. If alice is owed 1000 by bob and bob is owed 1000 by carol, no payment between alice and bob should happen at all.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Audit.</strong> Net balances cannot answer why. Keeping an append only expense log alongside the net map gives you both, at the cost of two things to keep in step.</li>
+  <li><strong>Multiple currencies.</strong> Now a balance is a vector and simplify needs a rate at a point in time.</li>
+  <li><strong>Groups.</strong> Scoping the ledger per group changes the pair map into a per group map and makes cross group settlement a real question.</li>
+  <li><strong>Is greedy really minimal.</strong> The exact minimum number of transfers is NP hard in general. Greedy is optimal for the common case and worth knowing the limit of.</li>
+  <li><strong>Concurrency.</strong> Two expenses landing at once on the same pair is a read modify write, so the pair entry needs a lock or an atomic increment.</li>
 </ul>
 `,
   starter: { python: starterPython },

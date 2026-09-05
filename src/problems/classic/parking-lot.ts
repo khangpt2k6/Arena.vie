@@ -50,22 +50,90 @@ export const parkingLot: Problem = {
     'On departure read the size off the spot rather than storing the vehicle size. The rate table is keyed by spot.',
   ],
   editorial: `
-<p>Everyone can make this one work. What separates the answers is whether the code reads like the problem statement.</p>
-<h3>Three classes, three questions</h3>
+<h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>Spot</strong> answers: am I free, and do I fit this size.</li>
-  <li><strong>Level</strong> answers: does this group have a free spot, and how many are left.</li>
-  <li><strong>ParkingLot</strong> answers: where should this vehicle go, who is parked where, and what does it cost.</li>
+  <li><strong>Can a vehicle take a larger spot?</strong> Yes, any spot of its own size or larger, never a smaller one.</li>
+  <li><strong>Which spot do we pick when several fit?</strong> The smallest that fits, then the lowest index. Ask, because first free is a different and worse policy.</li>
+  <li><strong>Are we billing by the vehicle or by the spot?</strong> By the spot. This is the detail the question is built around.</li>
+  <li><strong>Can the same plate park twice?</strong> No, and the answer is a specific string rather than an exception.</li>
+  <li><strong>How are partial hours billed?</strong> Minimum one hour, even for zero.</li>
+  <li><strong>Does available count larger spots too?</strong> Yes, it counts everything the vehicle could actually use.</li>
 </ul>
-<p>If you find yourself writing nested loops over individual spots inside <code>ParkingLot</code>, the two lower classes are missing.</p>
-<h3>The assignment rule</h3>
-<p>Walk the groups in ascending size order and skip any group smaller than the vehicle. The first group with a free spot is the one you want. That expresses the smallest fitting phrase from the spec directly, with no sorting at all.</p>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>There is no algorithm here. It is a pure modelling question, and everyone can make it work. What separates answers is whether the code reads like the problem statement.</li>
+  <li>The instruction that does the work is simple: every noun in the spec wants to be a class, and every behaviour belongs next to the data it uses.</li>
+  <li>No named pattern is required, which is itself worth saying. Reaching for one here is over engineering, and interviewers notice that too.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Spot</td><td>a label, a size, the plate currently in it</td><td>am I free, do I fit this size</td></tr>
+  <tr><td>Level (a size group)</td><td>the spots of one size</td><td>have I got a free spot, how many are left</td></tr>
+  <tr><td>ParkingLot</td><td>the groups, a plate to spot index, the rate table</td><td>where should this vehicle go, who is parked where, what does it cost</td></tr>
+</table>
+<p>If you find yourself writing nested loops over individual spots inside ParkingLot, the two lower classes are missing.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Underline the nouns: lot, spot, size, vehicle, plate, fee. Each is a class or a field, and deciding which is the exercise.</li>
+  <li>Give the spot the two questions only it can answer, am I free and do I fit.</li>
+  <li>Order the sizes once, small then medium then large, and express the fitting rule as a position in that order.</li>
+  <li>Add the plate to spot index before writing find, because without it every lookup is a scan.</li>
+  <li>Put the rate on the spot size, not on the vehicle, and read it off the spot at departure.</li>
+  <li>Write occupancy last. It is a formatting concern and it should not shape the model.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def _choose_spot(self, vehicle_size):
+    for size in SIZES:                       # small, medium, large
+        if RANK[size] &lt; RANK[vehicle_size]:
+            continue                         # too small, skip the whole group
+        spot = self._levels[size].first_free()
+        if spot is not None:
+            return spot
+    return None
+
+def leave(self, plate, hours):
+    spot = self._parked.pop(plate, None)
+    if spot is None:
+        return 'not found'
+    fee = HOURLY_RATE[spot.size] * max(1, int(hours))   # priced by the spot
+    spot.release()
+    return '%s %d' % (spot.label, fee)</code></pre>
+<ul>
+  <li>Walking the sizes in order and taking the first free spot expresses smallest fitting spot directly, with no sorting at all.</li>
+  <li><code>RANK</code> turns the fitting rule into one comparison, and the same table answers both park and available.</li>
+  <li>On departure the rate is read from the spot the vehicle actually used, which is why the vehicle size never has to be stored anywhere.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>park</code>: O(n) in the reference, because first_free scans a group. Keeping a free list per group makes it O(g) in the number of size groups, which is three.</li>
+  <li><code>find</code> and <code>leave</code>: O(1) through the plate index.</li>
+  <li><code>available</code> and <code>occupancy</code>: O(n), since free_count recounts. A maintained counter per group makes both O(g).</li>
+  <li>Memory: O(n) spots plus O(k) index entries for the vehicles currently parked.</li>
+  <li>At interview scale the scan is fine. Say that you know where the counter would go, and that you left it out until the size justified it.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
   <li>Charging by vehicle size instead of spot size.</li>
   <li>Forgetting to release the spot on departure, so the lot fills up for no reason.</li>
-  <li>Letting the same plate park twice, which desynchronizes the lookup map from reality.</li>
+  <li>Letting the same plate park twice, which desynchronises the index from reality.</li>
   <li>Counting free spots only in the matching size group and missing every larger one.</li>
+  <li>Billing zero hours as zero instead of applying the one hour minimum.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Multiple floors.</strong> The group abstraction already generalises. If your spots are a flat list, this question hurts.</li>
+  <li><strong>Reservations.</strong> A spot now has a state beyond free and taken, which pushes it toward a small state machine.</li>
+  <li><strong>Pricing rules.</strong> Weekend rates, day maximums and season tickets are Strategy over the fee calculation, not more branches in leave.</li>
+  <li><strong>Concurrency.</strong> Two cars racing for the last spot is the classic follow up. Ask whether allocation is a single writer or needs compare and set.</li>
+  <li><strong>Very large lots.</strong> Finding the first free spot per group in constant time means a free list or a heap per group, not a scan.</li>
 </ul>
 `,
   starter: { python: starterPython },

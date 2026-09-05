@@ -56,20 +56,97 @@ export const rateLimiter: Problem = {
     'The gateway builds the key and counts the outcome. Every rule about time belongs to the limiter.',
   ],
   editorial: `
-<p>Three algorithms, one interface. The interview is checking whether you can add a fourth without touching the gateway.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>What is the limit scoped to?</strong> A key, and the gateway builds it from client plus route. Get this wrong and one client's search traffic eats its upload budget.</li>
+  <li><strong>Does asking how much is left consume anything?</strong> No. remaining is a pure query, which is easy to say and easy to violate.</li>
+  <li><strong>Are timestamps monotonic?</strong> Yes, they never go backwards. Ask, because a token bucket with clock skew needs a guard.</li>
+  <li><strong>Is a rejected request recorded?</strong> No. Only allowed requests consume budget, in all three algorithms.</li>
+  <li><strong>What happens to a route with no rule?</strong> It is allowed and still counted. Silence there is a real product decision.</li>
+  <li><strong>Do we need distributed correctness?</strong> Not here, single process. Say it, because it is the first follow up.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Three interchangeable algorithms behind one interface, chosen at configuration time. That is <strong>Strategy</strong> wearing a systems hat.</li>
+  <li>The interview is checking whether a fourth algorithm can be added without touching the gateway, so the real subject is the boundary, not the arithmetic.</li>
+  <li>Each algorithm is also a small piece of state design: what does this limiter have to remember per key, and how does it forget.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Limiter (contract)</td><td>nothing</td><td>allow and remaining, for a key at a timestamp</td></tr>
+  <tr><td>FixedWindow</td><td>a count and a window index per key</td><td>how many in the current window</td></tr>
+  <tr><td>SlidingWindowLog</td><td>a deque of allowed timestamps per key</td><td>how many in the last window seconds</td></tr>
+  <tr><td>TokenBucket</td><td>a float level and a last touched time per key</td><td>is there a whole token available</td></tr>
+  <tr><td>Gateway</td><td>a route to limiter map and two counters</td><td>which rule applies, and what happened</td></tr>
+</table>
+<p>The gateway holds no count, no window and no bucket, and it never asks a limiter what kind it is. That line is why the judge's limiter drops in unchanged.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Write the interface first, and make remaining part of it. Being forced to answer how much is left is what keeps each algorithm honest.</li>
+  <li>For each algorithm, write down the per key state in one sentence before writing code.</li>
+  <li>Extract the shared step. Fixed window recomputes an index, sliding log trims, token bucket refills. Each is a helper called by both allow and remaining.</li>
+  <li>Decide the boundary conditions explicitly. Is an entry exactly one window old in or out, and is a bucket at 0.97 tokens allowed.</li>
+  <li>Write the gateway last, and notice it only builds a key and counts an outcome.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def _refill(self, key, timestamp):
+    tokens, last = self._state.get(key, (self.capacity, timestamp))   # starts full
+    tokens = min(self.capacity, tokens + max(0.0, timestamp - last) * self.rate)
+    self._state[key] = (tokens, timestamp)
+    return tokens
+
+def allow(self, key, timestamp):
+    tokens = self._refill(key, timestamp)
+    if tokens &lt; 1.0:
+        return False
+    self._state[key] = (tokens - 1.0, timestamp)
+    return True
+
+def remaining(self, key, timestamp):
+    return int(self._refill(key, timestamp))       # refills, never consumes</code></pre>
+<ul>
+  <li>Refill first, then decide. Reversing those two makes an idle client permanently one tick behind.</li>
+  <li><code>min(self.capacity, ...)</code> is the cap. Without it an idle client accumulates an unbounded burst, which is the difference between shaping traffic and doing nothing.</li>
+  <li>The same helper serves both entry points, which is exactly why remaining cannot drift from allow.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li>FixedWindow: O(1) time and O(1) memory per key. Cheapest of the three, and the only one with a seam.</li>
+  <li>SlidingWindowLog: amortised O(1) per call, but O(limit) memory per key, since it stores one timestamp per allowed request.</li>
+  <li>TokenBucket: O(1) time and O(1) memory per key, and it is the only one that paces rather than gates.</li>
+  <li>Across all three, memory grows with the number of distinct keys, not with traffic. Nothing here evicts idle keys, which is the first thing to fix in production.</li>
+</ul>
+
 <h3>Why the seam matters</h3>
-<p>Fixed window is a counter and an index, which is why it is what people reach for first. Two of the tests exist to show its flaw: a client can spend a full limit at the end of one window and another full limit at the start of the next. The sliding log has no seam because it measures backwards from now, and it pays for that with memory proportional to the limit.</p>
-<h3>The token bucket is the one that shapes traffic</h3>
-<p>The other two are pass or fail against a count. A bucket has a level, so it absorbs a burst up to its capacity and then paces the caller at exactly the refill rate. That is why the partial token case is in the suite: 0.97 tokens is a rejection, not a rounding problem.</p>
-<h3>Where the state lives</h3>
-<p>Every limiter keys its own state. The gateway never holds a count, a window or a bucket, and it never asks a limiter what kind it is. That is the line that makes the judge's limiter drop in unchanged.</p>
+<ul>
+  <li>Fixed window is a counter and an index, which is why people reach for it first.</li>
+  <li>Two of the tests exist to show its flaw: a client can spend a full limit at the end of one window and another full limit at the start of the next, so the real peak is twice the configured limit.</li>
+  <li>The sliding log has no seam because it measures backwards from now. It pays for that with memory proportional to the limit.</li>
+  <li>The bucket is the one that shapes traffic. It absorbs a burst up to its capacity and then paces the caller at exactly the refill rate, which is why 0.97 tokens is a rejection and not a rounding problem.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Letting <code>remaining</code> consume a slot, which quietly halves every budget.</li>
+  <li>Letting remaining consume a slot, which quietly halves every budget.</li>
   <li>Resetting a fixed window by comparing elapsed time to the window length. The window is absolute, not relative to the first request.</li>
   <li>Evicting sliding log entries with a strict comparison, which keeps an entry exactly one window old.</li>
-  <li>Refilling a bucket without capping it, so an idle client accumulates an unlimited burst.</li>
-  <li>Keying the gateway by client only, so a client's search traffic eats its upload budget.</li>
+  <li>Refilling a bucket without capping it.</li>
+  <li>Keying the gateway by client only, so one route starves another.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Distributed.</strong> Three processes each allowing the limit means three times the traffic. Redis with an atomic script, or a central token service, and both have a latency cost.</li>
+  <li><strong>Memory.</strong> A key per client per route grows without bound. Expiring idle keys is required, and it interacts with correctness for the sliding log.</li>
+  <li><strong>Sliding window counter.</strong> The production compromise: two fixed window counters weighted by position, O(1) memory and no full seam.</li>
+  <li><strong>Feedback to the caller.</strong> Retry after headers come straight out of remaining and the refill rate, which is a good argument for having remaining in the interface at all.</li>
+  <li><strong>Fairness.</strong> A global limit plus a per client limit is two limiters composed, which the interface already allows.</li>
 </ul>
 `,
   starter: { python: starterPython },

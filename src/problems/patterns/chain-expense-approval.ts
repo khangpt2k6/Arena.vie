@@ -53,19 +53,84 @@ export const chainExpenseApproval: Problem = {
     'Never call a successor method other than handle. The judge splices in a class that has nothing else.',
   ],
   editorial: `
-<p>The pattern is one sentence: a handler either answers or forwards, and it does not know how long the chain is.</p>
-<h3>The base class does the walking</h3>
-<p>Recording the visit, deciding whether to forward, and returning <code>DENIED</code> at the end are the same in every handler. Put them in <code>Handler.handle</code> and give subclasses a single <code>decide</code> hook that returns a decision or <code>None</code>. Three subclasses then shrink to three or four lines each. That is Template Method sitting inside Chain of Responsibility, and it is the reason the code stays small as rules pile up.</p>
-<h3>Order is the configuration</h3>
-<p>Two of the tests use the same objects and differ only in the link order. That is the payoff: policy lives in how the chain is wired, not inside any handler. Adding a fourth rung is a new class plus one line of wiring.</p>
-<h3>The stateful link</h3>
-<p><code>BudgetPool</code> is there to catch a specific slip. If you compute the decision and deduct in separate steps, it is easy to deduct on a request that then escalates. Deduct only on the path that returns an approval.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Does every handler see the request, or only until one answers?</strong> Every handler on the path sees it, and the first one with an answer stops the walk.</li>
+  <li><strong>Can a handler reject rather than approve?</strong> Yes. A compliance gate vetoes and never approves, which is why decide returns three outcomes, not two.</li>
+  <li><strong>Is the chain fixed at build time?</strong> No, set_next can be called again, so the successor is mutable.</li>
+  <li><strong>Can the chain start anywhere?</strong> Yes. A handler in the middle is a valid entry point, which means no handler may assume it is first.</li>
+  <li><strong>Are handlers stateful?</strong> One is. A budget pool spends, so the same request twice can give different answers.</li>
+  <li><strong>What if nothing handles it?</strong> DENIED. Ask, because falling off the end silently is a real bug class.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>An approval ladder written as an if else chain grows a branch per rung and cannot be reordered. That is what <strong>Chain of Responsibility</strong> replaces.</li>
+  <li>The pattern gives each rung one rule and one successor, so policy becomes wiring rather than code.</li>
+  <li>Inside it sits a second pattern. Recording the visit, asking the subclass, and escalating is the same in every handler, so the base class holds the skeleton and the subclass fills one hole. That is <strong>Template Method</strong>.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>ExpenseRequest</td><td>requester, amount, category, the audit trail</td><td>what is being asked for</td></tr>
+  <tr><td>Handler (base)</td><td>a name and a successor</td><td>record, decide, escalate</td></tr>
+  <tr><td>AmountApprover</td><td>an authority limit</td><td>is this within my authority</td></tr>
+  <tr><td>ComplianceCheck</td><td>a blocked category set</td><td>must this be stopped</td></tr>
+  <tr><td>BudgetPool</td><td>a remaining budget</td><td>can I afford this, and it spends when it says yes</td></tr>
+</table>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Separate the two decisions a handler makes: whether it has an answer, and what to do when it does not.</li>
+  <li>Put the second one in the base class, once. It is identical everywhere.</li>
+  <li>Give the subclass a single hook that returns a decision or None. None means not mine, which is the signal to escalate.</li>
+  <li>Decide what set_next returns. Returning the argument lets a chain be wired top down in one expression.</li>
+  <li>Write the stateful handler last, and check that it only spends on the branch that returns an approval.</li>
+  <li>Verify that no handler calls anything on its successor except handle.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def handle(self, request):
+    request.trail.append(self.name)      # every handler on the path is recorded
+    decision = self.decide(request)      # the one hook a subclass fills
+    if decision is not None:
+        return decision
+    if self._next is None:
+        return 'DENIED'
+    return self._next.handle(request)
+
+def decide(self, request):
+    return None                          # 'not mine', the default</code></pre>
+<ul>
+  <li>Three subclasses shrink to three or four lines each because the walk lives here.</li>
+  <li>Returning None for not mine matters. An empty string is a decision, and using it makes a handler that declines look like a handler that approved nothing.</li>
+  <li>The trail is appended in <code>handle</code>, not in <code>decide</code>, so a handler that forwards still records itself.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>handle</code>: O(k) in the number of rungs walked, plus the cost of each decide, which is O(1) here.</li>
+  <li><code>set_next</code>: O(1).</li>
+  <li>Recursion depth is the chain length. A very long chain in Python would want the walk rewritten as a loop.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Appending to the trail inside <code>decide</code>, so a handler that forwards forgets to record itself.</li>
-  <li>Returning an empty string instead of <code>None</code> for "not mine". An empty string is a decision.</li>
-  <li>Making <code>set_next</code> return <code>self</code>. The chained wiring then attaches everything to the first handler.</li>
-  <li>Type checking a successor, which breaks the moment the judge splices in its own.</li>
+  <li>Appending to the trail inside decide, so a forwarding handler forgets to record itself.</li>
+  <li>Returning an empty string instead of None for not mine.</li>
+  <li>Making set_next return self, which attaches the entire chain to the first handler.</li>
+  <li>Deducting from the budget before knowing whether the request is approved.</li>
+  <li>Type checking a successor, which breaks the moment somebody splices in a handler you did not write.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Cycles.</strong> Nothing stops a to b to a. A visited set on the request, or a check in set_next, is the fix, and each has a cost.</li>
+  <li><strong>Parallel handlers.</strong> When two rungs are independent, a strict chain over serialises them. That is where a pipeline or a rules engine takes over.</li>
+  <li><strong>Explainability.</strong> The trail is already an audit log. Extending it to record why each rung declined is a small change with real product value.</li>
+  <li><strong>Middleware.</strong> Point out that HTTP middleware, servlet filters and logging handlers are all this pattern, which shows you recognise it in the wild.</li>
+  <li><strong>Configuration.</strong> Building the chain from a config file turns approval policy into something an administrator can change without a deploy.</li>
 </ul>
 `,
   starter: { python: starterPython },

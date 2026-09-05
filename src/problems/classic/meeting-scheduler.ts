@@ -59,20 +59,89 @@ export const meetingScheduler: Problem = {
     'Sort candidates by the pair of capacity and room id. One key expresses both rules.',
   ],
   editorial: `
-<p>The clash test is three tokens long. Everything that makes this problem worth doing is about where state lives and what happens when an operation fails.</p>
-<h3>The room owns the calendar</h3>
-<p>A scheduler that keeps one big list of bookings and filters it by room on every call works, and it puts the overlap rule somewhere no room can see. Giving each room its own list makes <code>is_free</code> a question the room answers about itself, and the scheduler shrinks to picking a winner from a list of candidates.</p>
-<h3>Half open intervals</h3>
-<p>Using <code>[start, end)</code> is not a detail, it is what makes back to back meetings work without a special case. Any implementation that treats an endpoint as occupied loses a slot between every pair of meetings, which is exactly the bug people notice a week after shipping.</p>
-<h3>A move is not a cancel plus a book</h3>
-<p>It is tempting to implement <code>move</code> that way, and it fails in two directions. Cancel then book loses the meeting entirely when nothing fits, and booking before cancelling makes the meeting clash with itself. Detach, try, and reattach on failure is the only order that leaves the world untouched when the move cannot happen.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Are intervals half open?</strong> Yes, start inclusive and end exclusive, so 9 to 10 and 10 to 11 do not clash. Establish this before writing the overlap test.</li>
+  <li><strong>Which room do we pick when several are free?</strong> The smallest that fits, then the lowest id. First free is a different policy and a worse one.</li>
+  <li><strong>Can a meeting be moved?</strong> Yes, and it must not clash with itself. This is the requirement that makes the problem more than an interval check.</li>
+  <li><strong>What happens when a move fails?</strong> The meeting stays exactly where it was. Ask, because losing the booking is the natural bug.</li>
+  <li><strong>Do attendees have calendars too?</strong> Not here, only rooms. In a real system a person is a second resource with the same constraint.</li>
+  <li><strong>Are meeting ids unique?</strong> Yes, and rebooking one is refused rather than replacing it.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Resource allocation with a constraint and a preference. The constraint is non overlap, the preference is tightest fit.</li>
+  <li>No named pattern is needed. What is being tested is where state lives and whether a failed operation leaves a trace.</li>
+  <li>The interval logic is three tokens long, which is a clue that the interval logic is not the point.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Booking</td><td>meeting id, start, end, attendees, its room</td><td>what and when</td></tr>
+  <tr><td>Room</td><td>capacity and its own calendar</td><td>am I free then, do I fit this many, what is my timetable</td></tr>
+  <tr><td>Scheduler</td><td>the rooms and a meeting id index</td><td>which room wins, and where does this meeting live</td></tr>
+</table>
+<p>A scheduler that keeps one big list of bookings and filters by room on every call works, and it puts the overlap rule somewhere no room can see. Giving each room its own list turns is_free into a question the room answers about itself.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Write the overlap predicate once, on the room, and state the half open convention next to it.</li>
+  <li>Split candidate selection from candidate filtering. Filtering is capacity plus availability, selection is the sort key.</li>
+  <li>Express the two preference rules as one sort key, the pair of capacity and room id.</li>
+  <li>Keep a meeting id to booking index so cancel is O(1) rather than a search.</li>
+  <li>Write move last and reason about it as detach, try, reattach on failure.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def is_free(self, start, end):
+    # Half open, so touching at an endpoint is not a clash.
+    return all(end &lt;= b.start or start &gt;= b.end for b in self._bookings)
+
+def move(self, meeting_id, start, end):
+    booking = self._meetings.get(meeting_id)
+    if booking is None or end &lt;= start:
+        return None
+    original = booking.room
+    original.detach(booking)                 # so it cannot block itself
+    room = self._best(start, end, booking.attendees)
+    if room is None:
+        original.attach(booking)             # nothing fits, put it back untouched
+        return None
+    booking.start, booking.end = start, end
+    room.attach(booking)
+    return room.id</code></pre>
+<ul>
+  <li>A move is not a cancel plus a book. Cancel then book loses the meeting when nothing fits, and book then cancel makes the meeting clash with itself.</li>
+  <li>Detach, try, reattach is the only order that leaves the world untouched on failure. Notice that start and end are only assigned after the new room is known.</li>
+  <li><code>min(rooms, key=lambda r: (r.capacity, r.id))</code> is both preference rules in one expression.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>is_free</code>: O(b) in the bookings on that room. A sorted list with a binary search makes it O(log b), and an interval tree makes it O(log b) with deletions.</li>
+  <li><code>book</code> and <code>availability</code>: O(r * b) across rooms. Fine at office scale, and the first thing to attack at building scale.</li>
+  <li><code>cancel</code>: O(b) to remove from the room list, O(1) to find the booking.</li>
+  <li><code>schedule</code>: O(b log b) for the sort. Keeping the list sorted on insert makes it O(b).</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
   <li>Treating a shared endpoint as an overlap, which silently halves the usable calendar.</li>
   <li>Picking the first free room instead of the smallest, so a two person meeting takes the board room.</li>
   <li>Forgetting the tie break on room id, which makes results depend on dictionary order.</li>
-  <li>Leaving a cancelled booking in the room's list, so the slot never comes back.</li>
-  <li>Letting a failed move drop the meeting on the floor.</li>
+  <li>Leaving a cancelled booking in the room list, so the slot never comes back.</li>
+  <li>Letting a failed move drop the meeting on the floor, or leave its times updated in the old room.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Recurring meetings.</strong> Do you store every occurrence or a rule plus exceptions? Both are defensible and the trade is storage against query cost.</li>
+  <li><strong>Attendee availability.</strong> A person becomes a second resource, and now booking is a constraint satisfaction over two calendars.</li>
+  <li><strong>Time zones.</strong> Store instants, render in a zone. Saying that early avoids a whole class of bugs.</li>
+  <li><strong>Suggest a slot.</strong> Finding the earliest window where a room and everyone is free is a sweep over merged busy intervals.</li>
+  <li><strong>Concurrency.</strong> Two people booking the last room at once needs either a single writer per room or a compare and set on the room version.</li>
 </ul>
 `,
   starter: { python: starterPython },

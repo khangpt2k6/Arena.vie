@@ -50,16 +50,93 @@ export const lruCache: Problem = {
     'Handle capacity zero at the top of put, before any eviction logic runs.',
   ],
   editorial: `
-<p>Everyone knows the answer is a dict plus a doubly linked list. What this problem actually tests is whether you keep those two things apart.</p>
-<h3>Why the recency list gets its own class</h3>
-<p>Pointer wiring is where the bugs live, and it has nothing to do with the idea of a cache. Once it sits in its own class you can read the cache class without thinking about pointers, and the reverse too. The cache class then holds three ideas: look up the dict, move to the front, drop the back.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Does a read count as a use?</strong> Yes. A successful get moves the key to the front, which is what makes it LRU rather than FIFO.</li>
+  <li><strong>Does overwriting an existing key count as a use?</strong> Yes, and it must not evict anything.</li>
+  <li><strong>Does put count as a hit or a miss?</strong> Neither. Ask this, because it is the one counting rule people get wrong.</li>
+  <li><strong>What does a missing key return?</strong> Minus one here. In production you would want a sentinel that cannot collide with a real value.</li>
+  <li><strong>What if capacity is zero?</strong> The cache holds nothing, put does nothing, and evictions stay at zero. Never assume capacity is positive.</li>
+  <li><strong>What order does keys return?</strong> Most recent first, which means the list order is observable and cannot be an implementation detail.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Everyone knows the answer is a dict plus a doubly linked list. What this problem actually tests is whether you keep those two things apart.</li>
+  <li>The requirement that forces the design is constant time on all three operations: find a key, move it to the front, drop the back. A dict gives the first, a linked list gives the other two, and neither gives all three alone.</li>
+  <li>Seen as a design question rather than a data structure question, it is a policy sitting on top of a structure. The structure is a recency list. The policy is least recently used. Swapping the policy should not touch the structure.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Node</td><td>key, value, two neighbours</td><td>nothing. It is a record, and it knows nobody but its neighbours</td></tr>
+  <tr><td>RecencyList</td><td>two sentinels and all pointer wiring</td><td>push front, unlink, move to front, pop back</td></tr>
+  <tr><td>LRUCache</td><td>the key to node map, capacity, counters</td><td>is this key here, which entry goes when full</td></tr>
+</table>
+<p>Why the recency list gets its own class: pointer wiring is where the bugs live, and it has nothing to do with the idea of a cache. Once it sits in its own class you can read the cache without thinking about pointers, and the reverse too. The cache class then holds three ideas: look up the dict, move to the front, drop the back.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>State the requirement that rules out the easy answers: O(1) for lookup, for reorder, and for eviction.</li>
+  <li>Pick the two structures and say which requirement each one satisfies.</li>
+  <li>Add sentinels at both ends before writing a single pointer line. They delete every empty list and single element special case.</li>
+  <li>Write unlink and push front, then define move to front as one in terms of the other. Do not write move to front directly.</li>
+  <li>Now write the cache. Every method should read as dictionary work plus one call into the list.</li>
+  <li>Walk the invariant last: the list length always equals the dict size.</li>
+</ol>
+
 <h3>The invariant to protect</h3>
-<p>The number of nodes in the list always equals the number of keys in the dict. Every annoying bug in this problem comes from one side changing while the other did not. The best defense is exactly one insertion site and exactly one removal site.</p>
+<ul>
+  <li>The number of nodes in the list always equals the number of keys in the dict.</li>
+  <li>Every annoying bug in this problem comes from one side changing while the other did not.</li>
+  <li>The defense is exactly one insertion site and exactly one removal site. In the reference those are the tail of <code>put</code> and the body of <code>_evict</code>, and nothing else touches both structures.</li>
+</ul>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def put(self, key, value):
+    node = self._nodes.get(key)
+    if node is not None:                 # update path: never evicts
+        node.value = value
+        self._order.move_to_front(node)
+        return
+    if self.capacity &lt;= 0:
+        return
+    if len(self._nodes) &gt;= self.capacity:
+        self._evict()                    # the only removal site
+    node = Node(key, value)
+    self._nodes[key] = node              # the only insertion site
+    self._order.push_front(node)</code></pre>
+<ul>
+  <li>The early return on the update path is what stops an overwrite from silently evicting an unrelated entry.</li>
+  <li>The capacity zero guard sits before the eviction check, otherwise a zero capacity cache tries to evict from an empty list on every put.</li>
+  <li><code>_evict</code> pops the back and deletes the dict key in the same three lines, which is how the invariant is kept.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>get</code> and <code>put</code>: O(1). A dict lookup plus a fixed number of pointer assignments.</li>
+  <li><code>size</code> and <code>stats</code>: O(1).</li>
+  <li><code>keys</code>: O(n), because it walks the list. That is a reporting method, not an operation.</li>
+  <li>Memory: O(capacity) nodes, each holding a key, a value and two pointers.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
   <li>Overwriting an existing key but still running the eviction path, which silently loses an unrelated entry.</li>
   <li>Dropping the back node without removing its dict key, so a later get returns a node that has left the list.</li>
   <li>Counting a put as a hit or a miss. The spec says it is neither.</li>
+  <li>Handling the empty list and the single element list by hand instead of adding sentinels, which multiplies the pointer cases by four.</li>
+  <li>Forgetting the capacity zero case, which usually shows up as an exception rather than a wrong answer.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Why not OrderedDict.</strong> It is the right production answer in Python and it hides the exact structure the interview is asking about. Say both.</li>
+  <li><strong>Thread safety.</strong> Every operation mutates the list, so a plain lock serialises the whole cache. Sharding by key hash is the usual next step.</li>
+  <li><strong>TTL.</strong> Adding an expiry per entry means a get can miss on a key that is still linked, and now the invariant needs a lazy cleanup rule.</li>
+  <li><strong>LFU.</strong> Ask what changes. The dict stays, the recency list becomes a frequency structure, and the split you already made is what keeps the cache class almost untouched.</li>
+  <li><strong>Eviction callbacks.</strong> Notifying on eviction turns the cache into a subject, which is Observer arriving on top.</li>
 </ul>
 `,
   starter: { python: starterPython },

@@ -47,18 +47,87 @@ export const textEditorUndo: Problem = {
     'Two stacks are enough. Running a new command pushes onto the done stack and clears the undone stack.',
   ],
   editorial: `
-<p>You could implement undo by snapshotting the whole document at each step. It works, but it costs memory proportional to document length times operation count, and it does not scale to larger operations.</p>
-<h3>The Command pattern</h3>
-<p>The core idea is turning a verb into a noun. Instead of calling an insert function, you build an object representing that particular insertion. The object holds enough to both do and undo, so the history is just a list of those objects.</p>
-<h3>Why delete has to keep the removed span</h3>
-<p>An insertion is easy to reverse, you only need a position and a length. A deletion is different, the information has left the document, so unless the command kept a copy there is no way to rebuild it.</p>
-<h3>Why move stays out of the history</h3>
-<p>Nobody expects Ctrl Z to undo an arrow key press. That is a design decision rather than an implementation detail, and the spec states it so you do not have to guess.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Is moving the cursor undoable?</strong> No. Only content changes go into history, which is the first modelling decision.</li>
+  <li><strong>What happens to redo after a new edit?</strong> It is cleared. Ask, because keeping it produces a history tree, not a stack.</li>
+  <li><strong>Does delete work backwards from the cursor?</strong> Yes, like backspace, and it clamps at the start of the document.</li>
+  <li><strong>Is undo on an empty history an error?</strong> No, it is a no op that returns the current text.</li>
+  <li><strong>Do consecutive keystrokes merge into one undo step?</strong> Not here. Every real editor does merge, and saying so is worth a point.</li>
+  <li><strong>Is history bounded?</strong> Not here. In production it is, and the bound interacts with memory per command.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>An operation that must be reversible is a <strong>Command</strong>: an object that knows how to apply itself and how to take itself back.</li>
+  <li>The alternative, snapshotting the whole document per keystroke, is simpler and costs memory proportional to the document on every edit. Say both and pick.</li>
+  <li>Undo and redo are then two stacks of the same objects, and the Memento pattern shows up inside the delete command, which must remember the text it removed.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Document</td><td>the text and the cursor</td><td>insert here, remove this span, clamp a position</td></tr>
+  <tr><td>Command (contract)</td><td>nothing</td><td>apply and revert</td></tr>
+  <tr><td>TypeCommand</td><td>the chunk and the cursor before</td><td>insert on apply, remove the same span on revert</td></tr>
+  <tr><td>DeleteCommand</td><td>the cursor before, the count, and the removed text</td><td>remove on apply, put the removed text back on revert</td></tr>
+  <tr><td>TextEditor</td><td>the document and two stacks</td><td>run a command, walk history</td></tr>
+</table>
+<p>Document knows nothing about undo. That is what lets the same document be driven by a command stack, a script, or a network stream without change.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Separate the thing being changed from the record of changes. Two objects, and neither imports the other's concerns.</li>
+  <li>For each operation ask what has to be remembered to reverse it. Typing needs the position and the length. Deleting needs the text itself.</li>
+  <li>Realise that delete cannot capture its own data at construction, because the document may change before apply. Capture it inside apply.</li>
+  <li>Write a single private run method so every command goes through one place that pushes to done and clears undone.</li>
+  <li>Check the symmetry: redo is apply plus push to done, undo is revert plus push to undone. If they are not mirror images, something is in the wrong class.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def _run(self, command):
+    command.apply(self._document)
+    self._done.append(command)
+    self._undone.clear()          # a new edit invalidates the redo branch
+    return self.text()
+
+class DeleteCommand(Command):
+    def apply(self, document):
+        self.removed = document.remove(self.start, self.count)   # captured here
+        document.cursor = self.start
+
+    def revert(self, document):
+        document.insert(self.start, self.removed)
+        document.cursor = self.cursor_before</code></pre>
+<ul>
+  <li>Capturing <code>removed</code> during apply and not during construction is the subtle part. A command built now and applied later would otherwise store the wrong text.</li>
+  <li>Both commands restore the cursor as well as the text, because a user who undoes expects the caret back where it was.</li>
+  <li><code>self._undone.clear()</code> in one place is why the redo rule cannot be forgotten on some path.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>type</code> and <code>delete</code>: O(n) in the document length, because Python strings are immutable and every edit rebuilds. A gap buffer or a rope makes it O(1) amortised near the cursor.</li>
+  <li><code>undo</code> and <code>redo</code>: O(n) for the same reason, plus O(1) stack work.</li>
+  <li>Memory: O(1) per type command beyond the chunk, and O(k) per delete command for the text it saved. Compare that with O(n) per edit for whole document snapshots.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Undo restores the contents but forgets the cursor.</li>
-  <li>Forgetting to clear the redo queue on a new change, so redo pastes back something unrelated.</li>
-  <li>Deleting more characters than actually sit in front of the cursor.</li>
+  <li>Forgetting to clear the redo stack after a new edit, which lets a user redo into a branch that no longer exists.</li>
+  <li>Recording cursor moves in history, so undo walks the caret instead of the text.</li>
+  <li>Capturing the deleted text at construction rather than at apply.</li>
+  <li>Not clamping the delete count at the start of the document, which produces a negative slice index and a silently wrong result.</li>
+  <li>Putting undo state inside Document, which couples the data to one particular history policy.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Coalescing.</strong> Merging consecutive typing into one undo step needs a merge method on the command and a time or boundary rule.</li>
+  <li><strong>Bounded history.</strong> Dropping the oldest command is easy. Making that safe means commands must be independent of each other, which they are here.</li>
+  <li><strong>Macros.</strong> A command that holds a list of commands and applies them in order, reverting in reverse, is Composite over Command.</li>
+  <li><strong>Persistence.</strong> Serialising commands gives you a replayable edit log, which is how collaborative editors start.</li>
+  <li><strong>Concurrent editing.</strong> Two users editing the same span is where operational transforms or CRDTs replace a simple stack.</li>
 </ul>
 `,
   starter: { python: starterPython },

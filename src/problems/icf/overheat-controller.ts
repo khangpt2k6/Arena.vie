@@ -126,22 +126,104 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
     'Shut down cores stay in the demand table with 2.0 watts. Missing that skews the split for every other core.',
   ],
   editorial: `
-<p>The fragile part of this problem is not the arithmetic, it is the responsibility boundary. Put everything in one class and by level 3 you have a hundred line tick method that nobody can safely change.</p>
-<h3>How to split it</h3>
+<h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>Core</strong> owns temperature, load, the shutdown flag, the cooling flag, the pending load and the last reported status. It knows how to trip itself, drift its own temperature, and say whether its status changed.</li>
-  <li><strong>Controller</strong> only coordinates. It computes effective capacity, splits the budget, runs the engagement loop, and calls the five tick steps in order.</li>
+  <li><strong>What exactly is one tick?</strong> A fixed sequence of steps, and the order is the specification. Confirm the order before writing any of it.</li>
+  <li><strong>Is a load applied immediately or at the next tick?</strong> Queued, then applied inside the tick. That delay is deliberate and it changes every result.</li>
+  <li><strong>Does a shut down core still consume cooling?</strong> Yes, its 2 watt passive demand stays. This is the detail that makes shutdown affect everyone.</li>
+  <li><strong>Is the active cooling selection a single pass?</strong> No, it is a fixed point loop, because every core that engages changes the allocation for the rest.</li>
+  <li><strong>Does the selection carry over between ticks?</strong> No, it starts from an empty set every tick.</li>
+  <li><strong>Which temperature does a restart check?</strong> The one observed at the pending load step, not at the start of the tick.</li>
 </ul>
-<h3>Why the engagement loop has to loop</h3>
-<p>Turning one core on raises the vibration penalty, which shrinks passive capacity, which means every remaining core gets less and may now cross the 0.5 degree per second line. That is a chain reaction. Engaging exactly one core per pass and recomputing everything keeps the result stable and independent of iteration order.</p>
+
+<h3>How to approach a multi level assessment</h3>
+<ul>
+  <li>This is the hardest format in the set, because later levels do not add methods. They insert steps into a sequence you already wrote.</li>
+  <li>So write the tick as a list of named private steps from the start, even when two of them are empty.</li>
+  <li>Then each level is a new method plus one line in the tick, at the position the statement names.</li>
+  <li>Read all four levels before choosing the step list. Doing that is the entire difference between a small change and a rewrite at level 3.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Core</td><td>temperature, load, shutdown flag, cooling flag, pending load, last reported status</td><td>what is my demand, drift me, has my status changed</td></tr>
+  <tr><td>Controller</td><td>capacities, the cores, the core order, the last timestamp</td><td>how is the budget split, who cools, what changed this tick</td></tr>
+</table>
+<p>The reported status lives on the core, not in the controller. That is why the change report is a one line comprehension rather than a diff against a saved snapshot.</p>
+
+<h3>The tick is the design</h3>
+<ol>
+  <li>Advance the thermal state over the elapsed time.</li>
+  <li>Trip any running core that has reached the shutdown temperature.</li>
+  <li>Apply pending loads, which is also where a restart is decided.</li>
+  <li>Select which cores engage active cooling, from an empty set.</li>
+  <li>Collect the cores whose status differs from what was last reported.</li>
+</ol>
+<p>Levels 2, 3 and 4 each insert exactly one of these steps. If your level 1 tick is a single method body, each insertion is surgery on working code.</p>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def tick(self, timestamp):
+    dt = float(timestamp) - self.last_timestamp
+    self.last_timestamp = float(timestamp)
+    if dt &gt; 0:
+        self._advance(dt)          # level 1
+    self._trip_overheated()        # level 3
+    self._apply_pending()          # level 1, extended by level 4
+    self._select_active_cooling()  # level 2
+    return [line for line in (self.cores[c].report() for c in self.order) if line]
+
+
+def _select_active_cooling(self):
+    for cid in self.order:
+        self.cores[cid].active_cooling = False     # every tick starts empty
+    active_ids = set()
+    while True:
+        allocation = self._allocate(len(active_ids))   # penalty depends on the set
+        engaged = self._next_to_engage(allocation, active_ids)
+        if engaged is None:
+            break                                   # fixed point reached
+        active_ids.add(engaged)</code></pre>
+<ul>
+  <li>The tick body reads as the specification, which is what makes inserting a step safe.</li>
+  <li>The cooling loop is the only genuinely subtle part. Engaging one core raises the vibration penalty, which lowers everyone's passive allocation, which can push another core over a threshold. One pass is not enough.</li>
+  <li>Recomputing the allocation from the current candidate set on each iteration, rather than patching it, is what makes the loop converge to the same answer every time.</li>
+</ul>
+
+<h3>Where the physics lives</h3>
+<ul>
+  <li>Demand, drift and status are Core methods, because they are questions about one core.</li>
+  <li>Allocation and the vibration penalty are Controller methods, because they are about the shared budget.</li>
+  <li>The rate function needs both, so it takes an allocation and the active set as arguments rather than reaching into cores.</li>
+  <li>Keeping that split is why the controller never touches a core's internals, and why the core never has to know how many other cores exist.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>_allocate</code>: O(c) in the cores.</li>
+  <li><code>_select_active_cooling</code>: O(c^2) worst case, since each iteration adds at most one core and rescans. With realistic core counts that is nothing.</li>
+  <li><code>tick</code>: O(c^2) dominated by the selection loop.</li>
+  <li>Memory: O(c). Nothing accumulates across ticks except the last reported status per core.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Forgetting that a shut down core still demands 2.0 watts. Every number after that is off.</li>
-  <li>Applying pending loads before the overheat check. The five step order is not a suggestion.</li>
-  <li>Carrying the active cooling set over from the previous tick instead of recomputing it.</li>
-  <li>Using greater than or equal for the restart threshold. The spec says strictly below 50.0.</li>
+  <li>Applying a pending load before the thermal advance, which shifts every temperature by one tick.</li>
+  <li>Doing the active cooling selection in a single pass, which under counts the vibration penalty.</li>
+  <li>Carrying the cooling set over from the previous tick instead of starting empty.</li>
+  <li>Excluding a shut down core from the passive demand, which quietly hands everyone else more budget than they should get.</li>
+  <li>Reporting every core's status every tick rather than only the ones that changed.</li>
+  <li>Forgetting the 20 degree floor after the drift, which lets an idle cooled core go below ambient.</li>
 </ul>
-<p>In the reference solution the tick method is five lines calling five steps. That is the design target of the problem.</p>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Convergence.</strong> Does the cooling loop always terminate? Yes, because the candidate set only grows and is bounded by the core count. Being able to argue that is the point.</li>
+  <li><strong>Variable tick size.</strong> The drift is linear in dt, which is only accurate for small steps. A large jump needs sub stepping.</li>
+  <li><strong>Fairness.</strong> Proportional allocation starves nobody but protects nobody either. A minimum guarantee per core changes the allocation into a constrained one.</li>
+  <li><strong>Hysteresis.</strong> A core hovering at the threshold toggles cooling every tick. Real controllers use two thresholds, one to engage and a lower one to disengage.</li>
+  <li><strong>Observability.</strong> The status change report is already an event stream. Extending it with the reason is a small change with large operational value.</li>
+</ul>
 `,
   starter: { python: starterPython },
   runner: { python: runnerPython },

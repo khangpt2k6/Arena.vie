@@ -61,19 +61,83 @@ export const adapterPaymentGateways: Problem = {
     'Nothing inside PaymentRouter may mention Stripe, PayPal or the bank, not even in a comment about ordering.',
   ],
   editorial: `
-<p>This is the pattern most people write at work without naming it. The value is not the wrapping, it is where the mess is allowed to live.</p>
-<h3>One boundary, and nothing past it</h3>
-<p>Cents against major units, lowercase against uppercase, dicts against pipe separated strings against status codes. All of that stops inside three small classes. If a single vendor detail leaks into the router, swapping a vendor stops being a one file change.</p>
-<h3>Errors are part of the interface</h3>
-<p>The easy half of an adapter is the happy path. The half people skip is the failure path, where Stripe says <code>declined</code>, PayPal says <code>ERR|limit exceeded</code> and the bank says 402. Collapsing those into four words is what makes the router able to reason about a failure at all.</p>
-<h3>Why the router keeps an owner map</h3>
-<p>A transaction id is only meaningful to the vendor that minted it. <code>ch_1</code> means nothing to PayPal. Recording the issuer at charge time is what makes a refund routable, and it is the reason <code>pay</code> returns the name alongside the id.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Can I change the vendor SDKs?</strong> No. That constraint is the entire reason an adapter exists rather than a refactor.</li>
+  <li><strong>What is the canonical unit?</strong> Integer cents, everywhere on our side. Pin this first, because every bug in this problem is a unit bug.</li>
+  <li><strong>Do errors need to be normalised too?</strong> Yes. Most candidates adapt the happy path and leave three different error vocabularies leaking out.</li>
+  <li><strong>Is a transaction id meaningful across vendors?</strong> No. It only means something to the vendor that minted it, which is why the router has to remember the issuer.</li>
+  <li><strong>Is the adapter stateful?</strong> No. It holds a vendor object and translates, which makes it trivially shareable.</li>
+  <li><strong>Is the processor order in the router policy or accident?</strong> Policy. It is the fallback order, so it belongs to whoever registers.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>Incompatible interfaces that must be used through one of your own is <strong>Adapter</strong>, and this is the version everybody writes at work without naming it.</li>
+  <li>Zoomed out it is an anti corruption layer: a boundary where a foreign model is translated into yours so the foreign model never spreads.</li>
+  <li>The router on top is plain polymorphism plus a fallback policy. Keeping those two ideas in separate classes is what the question is measuring.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>PaymentProcessor (contract)</td><td>a name</td><td>charge and refund, in our units and our vocabulary</td></tr>
+  <tr><td>StripeAdapter</td><td>a StripeApi instance</td><td>cents to cents, lowercase currency, dict to our strings</td></tr>
+  <tr><td>PayPalAdapter</td><td>a PayPalService instance</td><td>cents to a two decimal string, uppercase currency, pipe text to our strings</td></tr>
+  <tr><td>BankAdapter</td><td>a LegacyBankGateway instance</td><td>one dict in, status codes to our strings</td></tr>
+  <tr><td>PaymentRouter</td><td>an ordered processor list and a txn to processor map</td><td>who takes this payment, and who owns this refund</td></tr>
+</table>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Write the target interface before looking at any vendor. If you write it after, it will be shaped like whichever vendor you read first.</li>
+  <li>For each vendor, list the three mismatches: units, casing, and result shape. Solve them in that order.</li>
+  <li>Write the error translation as a small explicit mapping, not as a chain of string comparisons scattered through the method.</li>
+  <li>Check that no vendor word survives past the adapter boundary.</li>
+  <li>Build the router last, and notice it needs an owner map the moment refunds appear.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>class PayPalAdapter(PaymentProcessor):
+    def charge(self, amount_cents, currency):
+        amount = '%.2f' % (int(amount_cents) / 100.0)     # cents to major units
+        return self._translate(self._service.make_payment(amount, currency.upper()))
+
+    def _translate(self, response):
+        head, _, tail = response.partition('|')
+        if head == 'OK':               return 'ok ' + tail
+        if tail == 'limit exceeded':   return 'failed limit'
+        if tail == 'unknown payment':  return 'failed unknown'
+        return 'failed error'</code></pre>
+<ul>
+  <li>Both directions are translated in one class: the request going out and the response coming back.</li>
+  <li><code>_translate</code> is shared by charge and refund because PayPal answers both the same way. Finding that symmetry is the difference between an adapter and a pile of if statements.</li>
+  <li>In the router, <code>pay</code> records <code>self._owner[txn] = processor</code> the instant a charge succeeds. That one line is what makes a refund routable.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>charge</code> and <code>refund</code> on an adapter: O(1) plus the vendor call.</li>
+  <li><code>PaymentRouter.pay</code>: O(p) worst case, since it tries processors until one succeeds.</li>
+  <li><code>PaymentRouter.refund</code>: O(1) through the owner map. Trying every processor instead would be O(p) and would send refund attempts to vendors that never took the money.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Passing cents to PayPal, which happily charges a hundred times too much and still returns OK.</li>
-  <li>Formatting the PayPal amount with <code>str(cents / 100)</code>, which produces <code>5.0</code> and is rejected.</li>
-  <li>Letting a vendor error string escape the adapter, so the router grows vendor specific branches.</li>
-  <li>Refunding by trying every processor until one works, which is guesswork and charges the wrong vendor a lookup.</li>
+  <li>Passing cents to PayPal, which charges a hundred times too much and still returns OK.</li>
+  <li>Formatting the PayPal amount with str of cents over 100, which produces 5.0 and is rejected.</li>
+  <li>Letting a vendor error string escape, so the router grows vendor specific branches.</li>
+  <li>Refunding by trying every processor until one works, which is guesswork dressed as a fallback.</li>
+  <li>Putting the fallback order inside an adapter, which couples a vendor to the existence of the others.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Idempotency.</strong> Retrying a charge without an idempotency key double charges. This is the first thing a payments interviewer asks.</li>
+  <li><strong>Partial failure.</strong> The vendor call times out but succeeded. Now you need reconciliation, not a retry.</li>
+  <li><strong>Circuit breaking.</strong> A processor failing every call should be skipped, which is a Decorator over the processor interface rather than a change to the router.</li>
+  <li><strong>Testing.</strong> Because the router depends only on the interface, a fake processor is a test double with no mocking framework required.</li>
+  <li><strong>Two way adapters.</strong> Webhooks arrive in vendor shape too, so the same boundary has to translate inbound events, not just outbound calls.</li>
 </ul>
 `,
   starter: { python: starterPython },

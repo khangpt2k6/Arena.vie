@@ -55,20 +55,82 @@ export const compositeFileTree: Problem = {
     'largest asks children for their listings, so the paths it gets back are already relative to the directory it was called on.',
   ],
   editorial: `
-<p>Composite is the pattern that turns a family of conditionals into a base case and a recursive case.</p>
-<h3>The same four questions</h3>
-<p>Notice that no method here takes a different shape between the two classes. <code>size</code> is a number or a sum of numbers. <code>count</code> is 1 or a sum. <code>listing</code> is one pair or a concatenation. That symmetry is the pattern, and it is why nothing above a node ever needs to know what it is holding.</p>
-<h3>Prefixes belong to the parent</h3>
-<p>The one design decision worth thinking about is who builds the path. If the child built it, every child would need to know its parent, and moving a subtree would mean rewriting it. Passing the prefix down means a node only ever contributes its own name, and a subtree can be attached anywhere.</p>
-<h3>What the foreign node proves</h3>
-<p>The judge's node is a leaf that claims two files inside it and prints in brackets. Nothing you wrote can predict that, and nothing you wrote has to. If your directory only calls the four contract methods, it is already correct for a node type that does not exist yet, which is the actual promise of this pattern.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Does count include directories?</strong> No, files only, so an empty directory counts zero.</li>
+  <li><strong>Are names unique inside a directory?</strong> Yes, and a duplicate raises rather than overwrites.</li>
+  <li><strong>Is the ordering of children defined?</strong> Yes, by name ascending, and both render and listing use it.</li>
+  <li><strong>Are paths relative to the node you called, or absolute?</strong> Relative, and the directory you called does not appear in them.</li>
+  <li><strong>What happens if a path tries to descend through a file?</strong> It is a miss, not an error.</li>
+  <li><strong>Can the tree contain a cycle?</strong> No. Say it out loud, because the recursion assumes it.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>A structure where a container and a leaf must be treated the same is <strong>Composite</strong>, and a file tree is the canonical example.</li>
+  <li>The tell is that every question you can ask a file you can ask a folder, and the folder answer is an aggregate of the file answers.</li>
+  <li>Composite replaces a family of type checks with one base case and one recursive case, which is why the directory code ends up shorter than the description of it.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Node (contract)</td><td>a name</td><td>size, count, listing, render</td></tr>
+  <tr><td>FileNode (leaf)</td><td>its own byte size</td><td>the four questions, terminally</td></tr>
+  <tr><td>Directory (composite)</td><td>its children, keyed by name</td><td>the same four questions, by asking its children</td></tr>
+</table>
+<p>There is no third role. A tree of arbitrary depth is fully described by a leaf and a branch that share one interface.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Write the leaf first. Every method on it is one line, and those lines are your base cases.</li>
+  <li>Write the branch by pattern: for each contract method, ask the same method of every child and combine.</li>
+  <li>Decide who builds the path. Passing a prefix down keeps a child ignorant of its parent, so a subtree can be moved anywhere.</li>
+  <li>Put the child ordering in one helper and call it from both render and listing, so the two orderings cannot drift.</li>
+  <li>For find, hand the remainder of the path to the child. A leaf has no find, which is exactly the miss you want.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>class FileNode(Node):
+    def size(self):    return self._size
+    def count(self):   return 1
+    def listing(self, prefix): return [(prefix + self.name, self._size)]
+
+class Directory(Node):
+    def size(self):    return sum(c.size() for c in self._children.values())
+    def count(self):   return sum(c.count() for c in self._children.values())
+    def listing(self, prefix):
+        here = prefix + self.name + '/'
+        return [entry for c in self._ordered() for entry in c.listing(here)]</code></pre>
+<ul>
+  <li>Read the two classes side by side. Each pair is a value and a fold over the same value, which is the entire pattern.</li>
+  <li>Nothing in the directory asks what a child is. That is why the judge can drop a node type you have never seen into your tree and every total still comes out right.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>size</code> and <code>count</code>: O(n) over the subtree, every call. Cache them only if you are prepared to invalidate upward on every add and remove.</li>
+  <li><code>listing</code>: O(n log k) where k is the branching factor, because each directory sorts its own children.</li>
+  <li><code>find</code>: O(p) in the path depth, since each step is a dict lookup.</li>
+  <li><code>largest</code>: O(n log n) for the sort on top of the O(n) traversal. A heap of size n makes it O(n log n) with less memory.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
-  <li>Caching a directory size and forgetting to invalidate it after a remove.</li>
+  <li>Caching a directory size and forgetting to invalidate after a remove.</li>
   <li>Checking whether a child is a directory before recursing, which breaks on anything unfamiliar.</li>
   <li>Sorting only in render, so listing comes back in insertion order and the tie breaking in largest goes wrong.</li>
-  <li>Letting find descend through a file, which should be a miss rather than an error.</li>
-  <li>Counting directories in count. The spec counts files only, and an empty directory is 0.</li>
+  <li>Letting find descend through a file, which should be a miss rather than an exception.</li>
+  <li>Counting directories in count, which makes an empty folder weigh one.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Move a subtree.</strong> Detach and attach. Because paths are built by parents, nothing inside the subtree needs touching, which is the payoff of that design choice.</li>
+  <li><strong>Cached sizes.</strong> Store a size on the directory and push a delta to the parent on every change. Now every node needs a parent pointer, which is a real cost.</li>
+  <li><strong>Symlinks and cycles.</strong> The recursion has no cycle guard. A visited set turns it into a graph traversal.</li>
+  <li><strong>Visitor.</strong> Once you want five different traversals, adding a fifth method to the contract stops scaling and Visitor takes over.</li>
+  <li><strong>Very deep trees.</strong> Python recursion runs out around a thousand frames, so an explicit stack is the production answer.</li>
 </ul>
 `,
   starter: { python: starterPython },

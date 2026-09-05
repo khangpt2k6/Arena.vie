@@ -256,10 +256,23 @@ export function DescriptionPanel({
 
         {tab === 'editorial' &&
           (editorialShown ? (
-            <div
-              className="prose-problem animate-fade-up"
-              dangerouslySetInnerHTML={{ __html: problem.editorial }}
-            />
+            <div className="animate-fade-up">
+              <div
+                className="prose-problem"
+                dangerouslySetInnerHTML={{ __html: problem.editorial }}
+              />
+              {problem.reference.python && (
+                <div className="prose-problem">
+                  <h3>The full reference implementation</h3>
+                  <p className="text-[13px] text-muted">
+                    This is the exact source the judge runs to produce every expected output.
+                  </p>
+                  <pre>
+                    <code>{problem.reference.python}</code>
+                  </pre>
+                </div>
+              )}
+            </div>
           ) : (
             <div className="rounded-lg border border-line px-5 py-8 text-center">
               <p className="text-sm text-ink-soft">

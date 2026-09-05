@@ -68,20 +68,90 @@ export const elevatorSystem: Problem = {
     'Reassignment on out of service is a different rule from dispatch. It is nearest cabin by absolute distance, with no direction term at all.',
   ],
   editorial: `
-<p>Two objects, and the split between them is the entire answer.</p>
-<h3>The cabin is a state machine</h3>
-<p><code>Elevator</code> knows its floor, direction and stops, and knows how to take one step. It has no idea how many cabins exist or how calls are scored. Once the direction rule lives in a single <code>retarget</code> method, the sweep behaviour falls out for free: keep going while there is work ahead, turn when there is not.</p>
-<h3>The system is a dispatcher</h3>
-<p><code>ElevatorSystem</code> scores, assigns, and steps everyone in order. It never sets a floor or a direction directly. That is why the out of service rule is only a few lines: pull the stops off one cabin and hand them to others through the same <code>add_stop</code> the dispatcher already uses.</p>
-<h3>Why the door costs a tick</h3>
-<p>Modelling arrival and opening as two ticks is not fussiness, it is what makes the timeline testable and it matches every real controller. It also forces the stop to be removed at the moment the door opens rather than at the moment the cabin arrives, which keeps the status line honest for anyone watching.</p>
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Do we model passengers or only stops?</strong> Only stops. Say this, because passenger weight and capacity is a much larger problem.</li>
+  <li><strong>Does a door cycle take time?</strong> Yes, one tick, and arriving is a separate tick from opening. This makes the timeline testable.</li>
+  <li><strong>Is the dispatch rule mine to invent?</strong> Here it is given. In a real interview, propose one and state its failure mode.</li>
+  <li><strong>Is a hall call different from a cabin button?</strong> Yes. A hall call is dispatched, a cabin button is not.</li>
+  <li><strong>What happens to pending stops when a cabin goes out of service?</strong> They are reassigned, and by a different rule than dispatch.</li>
+  <li><strong>Are cabins stepped in a defined order?</strong> Yes, by id, so the event list is deterministic.</li>
+</ul>
+
+<h3>What kind of problem is this</h3>
+<ul>
+  <li>A simulation with a per entity <strong>state machine</strong> plus a central dispatcher. Those are two responsibilities and they want two classes.</li>
+  <li>The elevator is the design interview people fail for the wrong reason. The scoring rule is arithmetic. What is being judged is whether the cabin drives itself.</li>
+  <li>The sweep behaviour, keep going while there is work ahead, is the classic SCAN policy. Naming it shows you recognise it from disk scheduling.</li>
+</ul>
+
+<h3>Entities and who owns what</h3>
+<table>
+  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>Elevator</td><td>floor, direction, the stop set, service flag</td><td>which way am I going, what is my next action</td></tr>
+  <tr><td>ElevatorSystem</td><td>the cabins and the floor count</td><td>who takes this call, step everyone, report status</td></tr>
+</table>
+<p>The system never sets a floor or a direction directly. It only adds stops and asks each cabin to step. That is why the out of service rule is a few lines: pull the stops off one cabin and hand them to others through the same add_stop the dispatcher already uses.</p>
+
+<h3>The thinking process, in order</h3>
+<ol>
+  <li>Decide what a cabin has to remember. Floor, direction, and a set of owed stops is enough. Anything more is derived.</li>
+  <li>Write the direction rule as one method and call it after every change to the stops. Scattering it is what makes this problem go wrong.</li>
+  <li>Write step as a three way choice in a fixed order: open, move, or idle. One action per tick, no exceptions.</li>
+  <li>Write the score function exactly as specified, four cases, and resist inventing a heuristic.</li>
+  <li>Treat reassignment as a separate rule, because there is no call direction to compare against there.</li>
+</ol>
+
+<h3>The code that carries the idea</h3>
+<pre><code>def retarget(self):
+    above = any(stop &gt; self.floor for stop in self.stops)
+    below = any(stop &lt; self.floor for stop in self.stops)
+    if self.direction == 'up' and above:   return      # keep sweeping
+    if self.direction == 'down' and below: return
+    self.direction = 'up' if above else ('down' if below else 'idle')
+
+def step(self):
+    if self.floor in self.stops:            # 1. open, and that costs the tick
+        self.stops.discard(self.floor)
+        self.retarget()
+        return 'E%d open %d' % (self.id, self.floor)
+    if not self.stops:                      # 3. nothing owed
+        self.direction = 'idle'
+        return None
+    self.retarget()                         # 2. move one floor
+    self.floor += 1 if self.direction == 'up' else -1
+    return 'E%d move %d %s' % (self.id, self.floor, self.direction)</code></pre>
+<ul>
+  <li>A stop set plus <code>retarget</code> is the whole sweep. There is no queue and no sorting anywhere.</li>
+  <li>Removing the stop at the moment the door opens, not the moment the cabin arrives, is what keeps the status line honest for anyone watching.</li>
+  <li>The dispatcher's score is four cases and a tie break: <code>min(available, key=lambda e: (score(e), e.id))</code>.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li><code>step</code>: O(c * s) where c is cabins and s is the stops on each, because retarget scans the stop set. Keeping two sorted structures per cabin would make it O(log s).</li>
+  <li><code>request_external</code>: O(c * s) for the same reason, dominated by the score computation.</li>
+  <li><code>set_service</code>: O(s * c) since each orphaned stop is rehomed independently.</li>
+  <li>Memory: O(c * s). At realistic building sizes s is under twenty, so the scan is not worth optimising away.</li>
+</ul>
+
 <h3>Common traps</h3>
 <ul>
   <li>Recomputing the direction only when a stop is added, so a cabin sails past the top of its sweep.</li>
   <li>Treating the stop set as a queue in insertion order, which produces a lift that yo yos.</li>
+  <li>Arriving and opening in the same tick, which passes half the suite and fails the other half.</li>
   <li>Dispatching an internal button press, which sends another cabin to a floor nobody called from.</li>
   <li>Leaving stops on a cabin that goes out of service, so those calls are never answered.</li>
-  <li>Reusing the dispatch score for reassignment. There is no call direction to compare against there.</li>
+  <li>Reusing the dispatch score for reassignment, where there is no call direction to compare against.</li>
+</ul>
+
+<h3>Follow ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Starvation.</strong> Pure SCAN can leave a call waiting while a cabin sweeps forever. Aging or a deadline term in the score fixes it and costs throughput.</li>
+  <li><strong>Capacity.</strong> Once cabins hold people, a full cabin must skip a hall call, and the score needs a load term.</li>
+  <li><strong>Express zones.</strong> Restricting cabins to floor ranges is a filter in the candidate list, not a change to the cabin.</li>
+  <li><strong>Better dispatch.</strong> Estimated time to arrival beats distance. Ask what it costs to compute for every cabin on every call.</li>
+  <li><strong>Peak patterns.</strong> Morning up peak and evening down peak are different policies, which is Strategy over the dispatcher.</li>
 </ul>
 `,
   starter: { python: starterPython },
