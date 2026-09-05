@@ -1,3 +1,7 @@
+import { lruCache } from './classic/lru-cache'
+import { parkingLot } from './classic/parking-lot'
+import { textEditorUndo } from './classic/text-editor-undo'
+import { fileHostingService } from './icf/file-hosting-service'
 import { overheatController } from './icf/overheat-controller'
 import { factoryNotificationChannels } from './patterns/factory-notification-channels'
 import { observerStockTicker } from './patterns/observer-stock-ticker'
@@ -5,12 +9,17 @@ import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
 import type { Category, Difficulty, Problem } from './types'
 
+/** Display order on the problem list. Keep easier entry points near the top. */
 export const problems: Problem[] = [
-  overheatController,
   observerStockTicker,
   strategyShippingQuotes,
   factoryNotificationChannels,
+  lruCache,
+  parkingLot,
+  textEditorUndo,
   stateVendingMachine,
+  fileHostingService,
+  overheatController,
 ]
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))

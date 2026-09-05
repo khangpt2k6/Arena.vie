@@ -1,0 +1,98 @@
+SIZES = ("small", "medium", "large")
+RANK = {"small": 0, "medium": 1, "large": 2}
+HOURLY_RATE = {"small": 5, "medium": 10, "large": 20}
+
+
+class Spot:
+    """Mot cho do. No biet co dang trong khong va xe nao dang dau."""
+
+    def __init__(self, label, size):
+        self.label = label
+        self.size = size
+        self.plate = None
+
+    @property
+    def is_free(self):
+        return self.plate is None
+
+    def fits(self, vehicle_size):
+        return RANK[self.size] >= RANK[vehicle_size]
+
+    def take(self, plate):
+        self.plate = plate
+
+    def release(self):
+        self.plate = None
+
+
+class Level:
+    """Mot tang gom nhieu cho do cung kich thuoc."""
+
+    def __init__(self, size, count):
+        self.size = size
+        prefix = size[0].upper()
+        self.spots = [Spot("%s%d" % (prefix, i + 1), size) for i in range(count)]
+
+    def first_free(self):
+        for spot in self.spots:
+            if spot.is_free:
+                return spot
+        return None
+
+    def free_count(self):
+        return sum(1 for spot in self.spots if spot.is_free)
+
+
+class ParkingLot:
+    def __init__(self, small, medium, large):
+        counts = {"small": small, "medium": medium, "large": large}
+        self._levels = {size: Level(size, counts[size]) for size in SIZES}
+        self._parked = {}
+
+    def park(self, plate, size):
+        if plate in self._parked:
+            return "already parked"
+        spot = self._choose_spot(size)
+        if spot is None:
+            return "full"
+        spot.take(plate)
+        self._parked[plate] = spot
+        return spot.label
+
+    def _choose_spot(self, vehicle_size):
+        """Cho vua nho nhat truoc, de danh cho lon cho xe lon."""
+        for size in SIZES:
+            if RANK[size] < RANK[vehicle_size]:
+                continue
+            spot = self._levels[size].first_free()
+            if spot is not None:
+                return spot
+        return None
+
+    def leave(self, plate, hours):
+        spot = self._parked.pop(plate, None)
+        if spot is None:
+            return "not found"
+        label = spot.label
+        fee = HOURLY_RATE[spot.size] * max(1, int(hours))
+        spot.release()
+        return "%s %d" % (label, fee)
+
+    def find(self, plate):
+        spot = self._parked.get(plate)
+        return spot.label if spot else "not found"
+
+    def available(self, vehicle_size):
+        return sum(
+            self._levels[size].free_count()
+            for size in SIZES
+            if RANK[size] >= RANK[vehicle_size]
+        )
+
+    def occupancy(self):
+        parts = []
+        for size in SIZES:
+            level = self._levels[size]
+            used = len(level.spots) - level.free_count()
+            parts.append("%s %d/%d" % (size[0].upper(), used, len(level.spots)))
+        return " ".join(parts)

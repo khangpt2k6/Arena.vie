@@ -1,0 +1,106 @@
+class Document:
+    """Giu noi dung va vi tri con tro. Khong biet gi ve undo."""
+
+    def __init__(self):
+        self.text = ""
+        self.cursor = 0
+
+    def clamp(self, position):
+        return max(0, min(int(position), len(self.text)))
+
+    def insert(self, position, chunk):
+        self.text = self.text[:position] + chunk + self.text[position:]
+
+    def remove(self, position, length):
+        cut = self.text[position:position + length]
+        self.text = self.text[:position] + self.text[position + length:]
+        return cut
+
+
+class Command:
+    """Mot thay doi co the lam va co the go lai."""
+
+    def apply(self, document):
+        raise NotImplementedError
+
+    def revert(self, document):
+        raise NotImplementedError
+
+
+class TypeCommand(Command):
+    def __init__(self, chunk, cursor_before):
+        self.chunk = chunk
+        self.cursor_before = cursor_before
+
+    def apply(self, document):
+        document.insert(self.cursor_before, self.chunk)
+        document.cursor = self.cursor_before + len(self.chunk)
+
+    def revert(self, document):
+        document.remove(self.cursor_before, len(self.chunk))
+        document.cursor = self.cursor_before
+
+
+class DeleteCommand(Command):
+    """Xoa lui tu con tro. Giu lai doan da xoa de con dan nguoc lai."""
+
+    def __init__(self, cursor_before, count):
+        self.cursor_before = cursor_before
+        self.count = min(count, cursor_before)
+        self.removed = ""
+
+    @property
+    def start(self):
+        return self.cursor_before - self.count
+
+    def apply(self, document):
+        self.removed = document.remove(self.start, self.count)
+        document.cursor = self.start
+
+    def revert(self, document):
+        document.insert(self.start, self.removed)
+        document.cursor = self.cursor_before
+
+
+class TextEditor:
+    def __init__(self):
+        self._document = Document()
+        self._done = []
+        self._undone = []
+
+    def text(self):
+        return self._document.text
+
+    def cursor(self):
+        return self._document.cursor
+
+    def move(self, position):
+        # Di chuyen con tro khong phai mot thay doi noi dung nen khong vao lich su.
+        self._document.cursor = self._document.clamp(position)
+        return self.text()
+
+    def type(self, chunk):
+        return self._run(TypeCommand(chunk, self._document.cursor))
+
+    def delete(self, count):
+        return self._run(DeleteCommand(self._document.cursor, int(count)))
+
+    def _run(self, command):
+        command.apply(self._document)
+        self._done.append(command)
+        self._undone.clear()
+        return self.text()
+
+    def undo(self):
+        if self._done:
+            command = self._done.pop()
+            command.revert(self._document)
+            self._undone.append(command)
+        return self.text()
+
+    def redo(self):
+        if self._undone:
+            command = self._undone.pop()
+            command.apply(self._document)
+            self._done.append(command)
+        return self.text()

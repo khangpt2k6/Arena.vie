@@ -1,0 +1,90 @@
+[
+  {
+    "id": "l1-add-get-delete",
+    "level": 1,
+    "name": "Them, doc kich thuoc, xoa",
+    "sample": true,
+    "input": "New\nAddFile /a/b.txt 100\nAddFile /a/c.txt 250\nAddFile /a/b.txt 999\nGetSize /a/b.txt\nGetSize /a/zzz.txt\nDelete /a/c.txt\nDelete /a/c.txt\nGetSize /a/c.txt",
+    "expected": "add /a/b.txt True\nadd /a/c.txt True\nadd /a/b.txt False\nsize /a/b.txt 100\nsize /a/zzz.txt none\ndelete /a/c.txt 250\ndelete /a/c.txt none\nsize /a/c.txt none"
+  },
+  {
+    "id": "l1-many-files",
+    "level": 1,
+    "name": "Nhieu tep",
+    "sample": false,
+    "input": "New\nAddFile f1 10\nAddFile f2 20\nAddFile f3 30\nGetSize f2\nDelete f1\nDelete f3\nGetSize f1\nGetSize f2\nGetSize f3",
+    "expected": "add f1 True\nadd f2 True\nadd f3 True\nsize f2 20\ndelete f1 10\ndelete f3 30\nsize f1 none\nsize f2 20\nsize f3 none"
+  },
+  {
+    "id": "l2-find-sort",
+    "level": 2,
+    "name": "Tim theo tien to va hau to",
+    "sample": true,
+    "input": "New\nAddFile /data/a.txt 300\nAddFile /data/b.txt 100\nAddFile /data/c.txt 300\nAddFile /data/d.log 900\nAddFile /other/e.txt 50\nFind /data .txt\nFind /data -\nFind - .log\nFind /nope .txt",
+    "expected": "add /data/a.txt True\nadd /data/b.txt True\nadd /data/c.txt True\nadd /data/d.log True\nadd /other/e.txt True\nfind 3\n  /data/a.txt(300)\n  /data/c.txt(300)\n  /data/b.txt(100)\nfind 4\n  /data/d.log(900)\n  /data/a.txt(300)\n  /data/c.txt(300)\n  /data/b.txt(100)\nfind 1\n  /data/d.log(900)\nfind 0"
+  },
+  {
+    "id": "l2-find-top-ten",
+    "level": 2,
+    "name": "Chi lay muoi ket qua dau",
+    "sample": false,
+    "input": "New\nAddFile p01 1\nAddFile p02 2\nAddFile p03 3\nAddFile p04 4\nAddFile p05 5\nAddFile p06 6\nAddFile p07 7\nAddFile p08 8\nAddFile p09 9\nAddFile p10 10\nAddFile p11 11\nAddFile p12 12\nFind p -",
+    "expected": "add p01 True\nadd p02 True\nadd p03 True\nadd p04 True\nadd p05 True\nadd p06 True\nadd p07 True\nadd p08 True\nadd p09 True\nadd p10 True\nadd p11 True\nadd p12 True\nfind 10\n  p12(12)\n  p11(11)\n  p10(10)\n  p09(9)\n  p08(8)\n  p07(7)\n  p06(6)\n  p05(5)\n  p04(4)\n  p03(3)"
+  },
+  {
+    "id": "l2-find-ties-by-name",
+    "level": 2,
+    "name": "Cung kich thuoc thi sap theo ten",
+    "sample": false,
+    "input": "New\nAddFile beta 50\nAddFile alpha 50\nAddFile gamma 50\nAddFile delta 90\nFind - -\nDelete alpha\nFind - -",
+    "expected": "add beta True\nadd alpha True\nadd gamma True\nadd delta True\nfind 4\n  delta(90)\n  alpha(50)\n  beta(50)\n  gamma(50)\ndelete alpha 50\nfind 3\n  delta(90)\n  beta(50)\n  gamma(50)"
+  },
+  {
+    "id": "l3-user-capacity",
+    "level": 3,
+    "name": "Han muc nguoi dung",
+    "sample": true,
+    "input": "New\nAddUser an 500\nAddUser an 900\nAddFileBy an /an/1.txt 200\nAddFileBy an /an/2.txt 200\nAddFileBy an /an/3.txt 200\nAddFileBy ai-do /x 10\nAddFileBy an /an/1.txt 10\nGetSize /an/3.txt",
+    "expected": "user an 500\nuser an none\naddby an /an/1.txt 300\naddby an /an/2.txt 100\naddby an /an/3.txt none\naddby ai-do /x none\naddby an /an/1.txt none\nsize /an/3.txt none"
+  },
+  {
+    "id": "l3-delete-frees-quota",
+    "level": 3,
+    "name": "Xoa tep thi tra lai han muc",
+    "sample": false,
+    "input": "New\nAddUser an 300\nAddFileBy an f1 200\nAddFileBy an f2 200\nDelete f1\nAddFileBy an f2 200\nAddFileBy an f3 150\nDelete f9",
+    "expected": "user an 300\naddby an f1 100\naddby an f2 none\ndelete f1 200\naddby an f2 100\naddby an f3 none\ndelete f9 none"
+  },
+  {
+    "id": "l3-merge-users",
+    "level": 3,
+    "name": "Gop hai nguoi dung",
+    "sample": true,
+    "input": "New\nAddUser an 400\nAddUser binh 600\nAddFileBy an a1 100\nAddFileBy binh b1 200\nAddFileBy binh b2 100\nMerge an binh\nMerge an binh\nMerge an an\nAddFileBy an a2 600\nAddFileBy an a3 601",
+    "expected": "user an 400\nuser binh 600\naddby an a1 300\naddby binh b1 400\naddby binh b2 300\nmerge an binh 600\nmerge an binh none\nmerge an an none\naddby an a2 0\naddby an a3 none"
+  },
+  {
+    "id": "l4-backup-restore",
+    "level": 4,
+    "name": "Sao luu va khoi phuc",
+    "sample": true,
+    "input": "New\nAddUser an 500\nAddFileBy an f1 100\nAddFileBy an f2 100\nBackup an\nAddFileBy an f3 100\nDelete f1\nRestore an\nGetSize f1\nGetSize f2\nGetSize f3\nAddFileBy an f4 200",
+    "expected": "user an 500\naddby an f1 400\naddby an f2 300\nbackup an 2\naddby an f3 200\ndelete f1 100\nrestore an 2\nsize f1 100\nsize f2 100\nsize f3 none\naddby an f4 100"
+  },
+  {
+    "id": "l4-restore-without-backup",
+    "level": 4,
+    "name": "Khoi phuc khi chua sao luu",
+    "sample": false,
+    "input": "New\nAddUser an 500\nAddFileBy an f1 100\nRestore an\nRestore ai-do\nBackup ai-do\nBackup an\nRestore an\nGetSize f1",
+    "expected": "user an 500\naddby an f1 400\nrestore an none\nrestore ai-do none\nbackup ai-do none\nbackup an 1\nrestore an 1\nsize f1 100"
+  },
+  {
+    "id": "l4-restore-skips-taken-name",
+    "level": 4,
+    "name": "Bo qua ten da bi nguoi khac chiem",
+    "sample": false,
+    "input": "New\nAddUser an 500\nAddUser binh 500\nAddFileBy an f1 100\nAddFileBy an f2 100\nBackup an\nDelete f1\nAddFileBy binh f1 50\nRestore an\nGetSize f1\nGetSize f2\nAddFileBy an f9 400",
+    "expected": "user an 500\nuser binh 500\naddby an f1 400\naddby an f2 300\nbackup an 2\ndelete f1 100\naddby binh f1 450\nrestore an 1\nsize f1 50\nsize f2 100\naddby an f9 0"
+  }
+]
