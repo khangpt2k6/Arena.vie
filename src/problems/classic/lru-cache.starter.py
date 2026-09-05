@@ -23,5 +23,5 @@ class LRUCache:
         raise NotImplementedError
 
     def stats(self) -> dict[str, int]:
-        """Keys hits, misses and evictions."""
+        """Event counts so far: {'hits': int, 'misses': int, 'evictions': int}."""
         raise NotImplementedError

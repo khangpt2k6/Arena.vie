@@ -9,11 +9,11 @@ const description = `
 
 <h3>The Stock class, your subject</h3>
 <ul>
-  <li><code>Stock(symbol, price)</code> creates a symbol at a starting price.</li>
-  <li><code>subscribe(observer)</code> adds a listener. Subscribing the same object twice is a no op, never a duplicate.</li>
-  <li><code>unsubscribe(observer)</code> removes a listener. Removing an object that is not subscribed does nothing.</li>
-  <li><code>set_price(price)</code> changes the price. If the new price equals the old one, nobody is notified. Otherwise call <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
-  <li><code>price</code> is a read only property returning the current price.</li>
+  <li><code>Stock(symbol, price)</code> creates a symbol at a starting price. Prices are floats throughout.</li>
+  <li><code>subscribe(observer)</code> adds a listener and returns nothing. Subscribing the same object twice is a no op, never a duplicate.</li>
+  <li><code>unsubscribe(observer)</code> removes a listener and returns nothing. Removing an object that is not subscribed does nothing.</li>
+  <li><code>set_price(price)</code> changes the price and returns nothing. If the new price equals the old one, nobody is notified. Otherwise call <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
+  <li><code>price</code> is a read only property returning the current price as a float. It is an attribute, not a method, so the judge reads <code>stock.price</code> with no brackets.</li>
 </ul>
 
 <h3>Two concrete listeners</h3>

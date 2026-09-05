@@ -10,7 +10,7 @@ const description = `
 <p>Every limiter answers two questions about a key at a timestamp. Timestamps are seconds as floats and never go backwards. A key is any string, and two keys never share a budget.</p>
 <ul>
   <li><code>allow(key, timestamp)</code> returns True and records the request, or returns False and records nothing.</li>
-  <li><code>remaining(key, timestamp)</code> returns how many requests would be allowed right now. It never consumes anything.</li>
+  <li><code>remaining(key, timestamp)</code> returns an integer, how many requests would be allowed right now. It never consumes anything and it never goes below 0.</li>
 </ul>
 
 <h3>FixedWindow(limit, window)</h3>
@@ -24,9 +24,9 @@ const description = `
 
 <h3>Gateway</h3>
 <ul>
-  <li><code>add_rule(route, limiter)</code> attaches a limiter to a route. A second rule for the same route replaces the first.</li>
-  <li><code>request(timestamp, client, route)</code> returns <code>allow</code> or <code>reject</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
-  <li><code>stats()</code> returns <code>allowed=4 rejected=1</code>, counting every request the gateway has ever seen.</li>
+  <li><code>add_rule(route, limiter)</code> attaches a limiter to a route and returns nothing. A second rule for the same route replaces the first.</li>
+  <li><code>request(timestamp, client, route)</code> returns one of the two strings <code>allow</code> or <code>reject</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
+  <li><code>stats()</code> returns one string shaped <code>allowed=4 rejected=1</code>. Both numbers count requests the gateway has seen since it was created, including requests to routes with no rule, which always count as allowed.</li>
 </ul>
 
 <h3>The deciding requirement</h3>

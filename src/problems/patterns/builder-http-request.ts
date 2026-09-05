@@ -16,7 +16,7 @@ const description = `
   <li><code>header(name, value)</code> stores the value under the canonical name, so <code>content-type</code> and <code>CONTENT-TYPE</code> both become <code>Content-Type</code>. The last write for a name wins.</li>
   <li><code>body(text)</code> sets the body.</li>
   <li>Every one of those returns the builder, so calls chain.</li>
-  <li><code>build()</code> validates and returns a <code>Request</code>.</li>
+  <li><code>build()</code> validates and returns a new <code>Request</code>. It may be called any number of times, and it does not reset or consume the builder.</li>
 </ul>
 
 <h3>The url</h3>

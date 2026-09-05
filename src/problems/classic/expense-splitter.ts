@@ -18,12 +18,12 @@ const description = `
 
 <h3>ExpenseSharing</h3>
 <ul>
-  <li><code>add_user(user_id)</code> registers someone. A repeat raises <code>ValueError('duplicate user: alice')</code>.</li>
-  <li><code>add_expense(paid_by, amount, participants, strategy)</code> asks the strategy for the shares and moves the ledger. The payer does not owe their own share. The payer does not have to be one of the participants.</li>
-  <li><code>settle(payer, payee, amount)</code> records a real payment. It may clear a debt exactly, leave part of it, or overshoot and turn it around.</li>
-  <li><code>balances(user_id)</code> returns <code>bob=1000 carol=-250</code>, sorted by the other user id, skipping anyone at zero, and <code>-</code> when nothing is outstanding. A positive number means that person owes the user.</li>
-  <li><code>net(user_id)</code> is the sum of those numbers.</li>
-  <li><code>simplify()</code> returns the transfers that clear every debt in the fewest payments, each shaped <code>carol pays alice 1000</code>.</li>
+  <li><code>add_user(user_id)</code> registers someone and returns nothing. A repeat raises <code>ValueError('duplicate user: alice')</code>.</li>
+  <li><code>add_expense(paid_by, amount, participants, strategy)</code> asks the strategy for the shares, moves the ledger and returns nothing. The payer does not owe their own share, and the payer does not have to be one of the participants.</li>
+  <li><code>settle(payer, payee, amount)</code> records a real payment and returns nothing. It may clear a debt exactly, leave part of it, or overshoot and turn it around. An unknown user raises <code>ValueError('unknown user: dave')</code> and an amount of zero or less raises <code>ValueError('amount must be positive')</code>.</li>
+  <li><code>balances(user_id)</code> returns one string, the pairs joined by a space, as in <code>bob=1000 carol=-250</code>. Pairs are sorted by the other user id, anyone at zero is left out, and a user who owes nothing and is owed nothing returns <code>-</code>. A positive number means that person owes the user, a negative one means the user owes them.</li>
+  <li><code>net(user_id)</code> returns one integer, the sum of those numbers. Positive means the group owes the user.</li>
+  <li><code>simplify()</code> returns a list of strings, the transfers that clear every debt in the fewest payments, each shaped <code>carol pays alice 1000</code>. A group that is already settled returns an empty list. It reports the transfers without performing them, so the ledger is unchanged.</li>
 </ul>
 
 <h3>What add_expense must reject</h3>

@@ -29,7 +29,7 @@ const description = `
   <li>Not enough money returns <code>need SHORTFALL more</code>, leaving the state and any existing selection untouched.</li>
   <li>Enough money records the selection, moves to <code>ready</code> and returns <code>ready NAME</code>.</li>
 </ul>
-<p><code>dispense()</code>: only works in <code>ready</code>, otherwise it returns <code>nothing selected</code>. When it works, decrement the stock, compute change as balance minus price, zero the balance, clear the selection, return to <code>idle</code> and return <code>dispensed NAME change CHANGE</code>.</p>
+<p><code>dispense()</code>: only works in <code>ready</code>, and in both other states it returns <code>nothing selected</code>. When it works, decrement the stock, compute change as balance minus price, zero the balance, clear the selection, return to <code>idle</code> and return <code>dispensed NAME change CHANGE</code>.</p>
 <p><code>refund()</code>: works in any state. Returns the whole balance, clears the selection, returns to <code>idle</code> and returns <code>refunded AMOUNT</code>. With a zero balance it still returns <code>refunded 0</code>.</p>
 <p>You also need <code>state_name()</code> returning the current state name, and <code>stock(item)</code> returning the remaining count, or 0 when the machine has no such item.</p>
 `

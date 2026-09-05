@@ -14,10 +14,10 @@ const description = `
 <ul>
   <li><code>add_room(room_id, capacity)</code> returns <code>True</code>, or <code>False</code> when that id already exists.</li>
   <li><code>book(meeting_id, start, end, attendees)</code> returns the id of the room that took it, or <code>None</code>.</li>
-  <li><code>cancel(meeting_id)</code> frees the slot and returns whether there was anything to cancel.</li>
-  <li><code>move(meeting_id, start, end)</code> puts an existing meeting at a new time, keeping its attendee count, and returns the room it landed in. The room may change.</li>
-  <li><code>availability(start, end, attendees)</code> returns the sorted ids of every room that could host such a meeting right now.</li>
-  <li><code>schedule(room_id)</code> returns <code>meeting_id start-end</code> for that room, earliest first. An unknown room returns an empty list.</li>
+  <li><code>cancel(meeting_id)</code> frees the slot and returns <code>True</code>, or <code>False</code> when there was no such meeting.</li>
+  <li><code>move(meeting_id, start, end)</code> puts an existing meeting at a new time, keeping its attendee count, and returns the id of the room it landed in. The room may change. It returns <code>None</code> for an unknown meeting id, for an end at or before the start, or when no room can take the new interval.</li>
+  <li><code>availability(start, end, attendees)</code> returns a list of room ids, sorted ascending, for every room that could host such a meeting right now. An invalid interval or an attendee count of zero or less returns an empty list.</li>
+  <li><code>schedule(room_id)</code> returns a list of strings, one per booking on that room, each shaped <code>m1 9-10</code>, earliest start first. A room with nothing booked and an unknown room both return an empty list.</li>
 </ul>
 
 <h3>Choosing a room</h3>

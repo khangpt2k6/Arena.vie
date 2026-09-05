@@ -16,11 +16,11 @@ const description = `
 
 <h3>The NotificationFactory class</h3>
 <ul>
-  <li><code>register(kind, builder)</code> binds a kind to a builder. The builder takes exactly one argument, a config dict, and returns a notification object.</li>
-  <li><code>unregister(kind)</code> drops a kind. Dropping a missing kind does nothing.</li>
-  <li><code>kinds()</code> returns the kinds in registration order.</li>
-  <li><code>create(kind, config)</code> calls the matching builder and returns a fresh object. Two calls must never return the same object. An unregistered kind raises <code>KeyError</code>.</li>
-  <li><code>send(kind, recipient, message, config)</code> creates then sends, returning the result string.</li>
+  <li><code>register(kind, builder)</code> binds a kind to a builder and returns nothing. The builder takes exactly one argument, a config dict, and returns a notification object. Registering a kind that already exists replaces its builder.</li>
+  <li><code>unregister(kind)</code> drops a kind and returns nothing. Dropping a missing kind does nothing.</li>
+  <li><code>kinds()</code> returns a list of the registered kind names, in registration order.</li>
+  <li><code>create(kind, config)</code> calls the matching builder and returns a fresh notification object. Two calls must never return the same object. <code>config</code> may be omitted or <code>None</code>, which means an empty config. An unregistered kind raises <code>KeyError</code>.</li>
+  <li><code>send(kind, recipient, message, config)</code> creates one object then sends through it, returning the channel's result string. An unregistered kind raises <code>KeyError</code> here too, since it goes through <code>create</code>.</li>
 </ul>
 
 <h3>The default_factory function</h3>

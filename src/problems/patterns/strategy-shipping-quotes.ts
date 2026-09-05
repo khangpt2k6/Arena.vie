@@ -18,12 +18,12 @@ const description = `
 
 <h3>The ShippingCalculator class</h3>
 <ul>
-  <li><code>register(name, strategy)</code> binds a scheme to a name. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
-  <li><code>unregister(name)</code> drops that name. Dropping a name that is not there does nothing.</li>
-  <li><code>names()</code> returns the names in registration order.</li>
-  <li><code>quote(name, weight, distance)</code> returns the price. An unregistered name raises <code>KeyError</code>.</li>
-  <li><code>quote_all(weight, distance)</code> returns a list of name and price pairs in registration order.</li>
-  <li><code>cheapest(weight, distance)</code> returns the name and price of the cheapest option. On a tie the earlier registration wins. With nothing registered it returns <code>None</code>.</li>
+  <li><code>register(name, strategy)</code> binds a scheme to a name and returns nothing. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
+  <li><code>unregister(name)</code> drops that name and returns nothing. Dropping a name that is not there does nothing.</li>
+  <li><code>names()</code> returns a list of the registered names, in registration order.</li>
+  <li><code>quote(name, weight, distance)</code> returns the price as a float. An unregistered name raises <code>KeyError</code>.</li>
+  <li><code>quote_all(weight, distance)</code> returns a list of <code>(name, price)</code> tuples, in registration order, one per registered scheme.</li>
+  <li><code>cheapest(weight, distance)</code> returns a single <code>(name, price)</code> tuple for the cheapest option. On a tie the earlier registration wins. With nothing registered it returns <code>None</code> rather than a tuple.</li>
 </ul>
 
 <h3>The deciding requirement</h3>

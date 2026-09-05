@@ -14,7 +14,8 @@ const description = `
   <li><code>move(position)</code> moves the cursor to an absolute position, clamped between 0 and the length of the text.</li>
   <li><code>undo()</code> reverses the most recent change. With nothing to reverse it does nothing.</li>
   <li><code>redo()</code> replays the change that was just undone. With nothing to replay it does nothing.</li>
-  <li><code>text()</code> returns the contents, <code>cursor()</code> returns the cursor position.</li>
+  <li><code>text()</code> returns the contents as a string. <code>cursor()</code> returns the cursor position as an integer, counted in characters from 0.</li>
+  <li>Every one of the five operations above returns the text after the change. The judge does not read that value, it calls <code>text()</code> and <code>cursor()</code>, so returning the text is a convenience rather than a requirement.</li>
 </ul>
 
 <h3>History rules</h3>

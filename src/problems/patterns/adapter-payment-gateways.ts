@@ -28,8 +28,8 @@ const description = `
 
 <h3>PaymentRouter</h3>
 <ul>
-  <li><code>add(processor)</code> appends a processor. A name that is already present raises <code>ValueError('duplicate processor: stripe')</code>.</li>
-  <li><code>names()</code> returns the names in order, space separated, or <code>-</code> when empty.</li>
+  <li><code>add(processor)</code> appends a processor and returns nothing. The order they are added in is the order <code>pay</code> tries them. A name that is already present raises <code>ValueError('duplicate processor: stripe')</code>.</li>
+  <li><code>names()</code> returns one string, the names in order joined by a space, or <code>-</code> when no processor has been added.</li>
   <li><code>pay(amount_cents, currency)</code> tries each processor in order and returns <code>NAME ok TXN</code> for the first that succeeds, or <code>declined</code> when none do.</li>
   <li><code>refund(txn_id)</code> sends the refund back to the processor that took the money and returns <code>NAME ok REFUND_ID</code> or <code>NAME failed REASON</code>. A reference the router never issued returns <code>unknown txn</code>.</li>
 </ul>

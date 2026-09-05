@@ -8,7 +8,8 @@ const description = `
 <p>The elevator bank is the design interview people fail for the wrong reason. The dispatch rule is written out for you here, so nothing is left to taste. What is being judged is where you put the logic: a cabin that drives itself, and a system that only decides who goes.</p>
 
 <h3>Setup</h3>
-<p><code>ElevatorSystem(elevators, floors)</code> builds cabins numbered from 0, all parked on floor 1, all idle and in service. Floors run from 1 to <code>floors</code>. A floor outside that range raises <code>ValueError('bad floor: 6')</code> and a direction other than <code>up</code> or <code>down</code> raises <code>ValueError('bad direction: sideways')</code>.</p>
+<p><code>ElevatorSystem(elevators, floors)</code> builds cabins numbered from 0, all parked on floor 1, all idle and in service. Floors run from 1 to <code>floors</code>, and elevator ids are always valid.</p>
+<p>Both request methods validate their floor and raise <code>ValueError('bad floor: 6')</code> when it falls outside that range. <code>request_external</code> also raises <code>ValueError('bad direction: sideways')</code> for anything other than <code>up</code> or <code>down</code>. The constructor itself validates nothing.</p>
 
 <h3>A cabin owns three things</h3>
 <p>Its floor, its direction, and the set of floors it still owes a stop. Direction is <code>up</code>, <code>down</code> or <code>idle</code>. After any change to the stops, the direction is recomputed by this rule, and only this rule:</p>
@@ -19,7 +20,7 @@ const description = `
 </ul>
 
 <h3>A tick</h3>
-<p><code>step()</code> walks the cabins in id order and gives each one exactly one action, collecting the events it produced.</p>
+<p><code>step()</code> walks the cabins in id order, gives each one exactly one action, and returns the list of event strings those actions produced, in that same order. A tick where nothing happened returns an empty list.</p>
 <ol>
   <li>The current floor is a stop: drop it, recompute the direction, and report <code>E0 open 3</code>. The cabin does not move this tick.</li>
   <li>Otherwise, with stops outstanding: recompute the direction, move one floor, and report <code>E0 move 4 up</code> with the floor it arrived at.</li>
@@ -36,10 +37,10 @@ const description = `
   <li>Anything else: the score is <code>d + floors</code>, because the cabin has to finish its sweep first.</li>
 </ul>
 <p>Lowest score wins, and a tie goes to the lowest id.</p>
-<p><code>request_internal(elevator_id, floor)</code> is a button pressed inside one cabin. It is never dispatched anywhere, and it is ignored when that cabin is out of service.</p>
+<p><code>request_internal(elevator_id, floor)</code> is a button pressed inside one cabin. It returns nothing. The stop is never dispatched anywhere, and the call is ignored when that cabin is out of service.</p>
 
 <h3>Service</h3>
-<p><code>set_service(elevator_id, in_service)</code> toggles a cabin. Taking one out empties its stops and hands each of them, in ascending floor order, to the in service cabin with the smallest absolute distance, ties by lowest id. With nothing left in service those stops are lost. Putting a cabin back returns it idle and empty. Its direction reads <code>oos</code> in the status line while it is out.</p>
+<p><code>set_service(elevator_id, in_service)</code> toggles a cabin and returns nothing. Taking one out empties its stops and hands each of them, in ascending floor order, to the in service cabin with the smallest absolute distance, ties by lowest id. With nothing left in service those stops are lost. Putting a cabin back returns it idle and empty. Its direction reads <code>oos</code> in the status line while it is out.</p>
 
 <h3>Status</h3>
 <p><code>status()</code> joins one segment per cabin with <code> | </code>, each shaped <code>E0 3 up 5,7</code>, stops sorted ascending, or <code>-</code> when there are none.</p>

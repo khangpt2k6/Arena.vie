@@ -16,11 +16,11 @@ const description = `
 
 <h3>Interface to implement</h3>
 <ul>
-  <li><code>ParkingLot(small, medium, large)</code> builds a lot with that many spots of each size.</li>
+  <li><code>ParkingLot(small, medium, large)</code> builds a lot with that many spots of each size. Any of the three may be 0. Plates and sizes are strings, hours and fees are whole numbers.</li>
   <li><code>park(plate, size)</code> picks the smallest free spot that fits, preferring the lowest index inside that group. Returns the spot label. With nothing that fits it returns <code>full</code>. A plate that is already parked returns <code>already parked</code>.</li>
-  <li><code>leave(plate, hours)</code> frees the spot and returns <code>LABEL FEE</code>. A plate that is not in the lot returns <code>not found</code>.</li>
+  <li><code>leave(plate, hours)</code> frees the spot and returns one string shaped <code>M2 20</code>, the label and the fee separated by a space. A plate that is not in the lot returns <code>not found</code>.</li>
   <li><code>find(plate)</code> returns the label of the occupied spot, or <code>not found</code>.</li>
-  <li><code>available(size)</code> counts every free spot a vehicle of that size could use, including larger ones.</li>
+  <li><code>available(size)</code> returns an integer, counting every free spot a vehicle of that size could use, including the larger ones.</li>
   <li><code>occupancy()</code> returns a string shaped like <code>S 1/2 M 0/2 L 1/1</code>, always all three groups in that order.</li>
 </ul>
 

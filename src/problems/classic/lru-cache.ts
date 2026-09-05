@@ -10,11 +10,11 @@ const description = `
 <h3>Interface to implement</h3>
 <ul>
   <li><code>LRUCache(capacity)</code> creates a cache with the given capacity. Capacity may be 0.</li>
-  <li><code>get(key)</code> returns the value and marks the key as most recently used. Missing keys return <code>-1</code>.</li>
-  <li><code>put(key, value)</code> stores the value and marks it most recently used. An existing key is updated. A new key on a full cache evicts the least recently used entry first.</li>
-  <li><code>size()</code> returns how many keys are held.</li>
-  <li><code>keys()</code> returns the keys from most recently used to least recently used.</li>
-  <li><code>stats()</code> returns a dict with the keys <code>hits</code>, <code>misses</code> and <code>evictions</code>.</li>
+  <li><code>get(key)</code> returns the stored integer and marks that key as most recently used. A key that is not held returns <code>-1</code>.</li>
+  <li><code>put(key, value)</code> stores an integer value, marks that key most recently used, and returns nothing. An existing key is updated in place. A new key on a full cache evicts the least recently used entry first.</li>
+  <li><code>size()</code> returns an integer, how many entries the cache currently holds.</li>
+  <li><code>keys()</code> returns a list of the keys held, ordered from most recently used to least recently used.</li>
+  <li><code>stats()</code> returns three running counters, shaped <code>{'hits': int, 'misses': int, 'evictions': int}</code>. Each value is a number of events since the cache was created, counted by the rules below.</li>
 </ul>
 
 <h3>Required complexity</h3>
@@ -25,7 +25,8 @@ const description = `
   <tr><td><code>keys</code></td><td>O(n)</td><td>It builds a list of every key held, and no method that returns n items can be faster than n. This is a reporting method, not part of the cache hot path.</td></tr>
 </table>
 
-<h3>Counting rules</h3>
+<h3>What the three counters count</h3>
+<p>All three start at 0 and only ever go up. Nothing resets them.</p>
 <ul>
   <li>Every <code>get</code> that finds something increments <code>hits</code>. Every one that does not increments <code>misses</code>.</li>
   <li><code>put</code> never touches <code>hits</code> or <code>misses</code>.</li>

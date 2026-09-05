@@ -9,7 +9,7 @@ const description = `
 
 <h3>Starting state</h3>
 <ul>
-  <li>Construction takes the passive cooling capacity in watts, the active cooling capacity per core in watts, and a list of core ids.</li>
+  <li>Construction takes the passive cooling capacity in watts, the active cooling capacity per core in watts, and a list of core ids. Watts, loads and temperatures are all floats. Core ids are opaque strings and the list order is the order every report uses.</li>
   <li>Every core starts at 20.0 degrees and can never fall below that floor.</li>
   <li>Every core starts running, with load 0.0, active cooling off, and status <code>idle</code>.</li>
 </ul>
@@ -26,7 +26,7 @@ const description = `
 <ol>
   <li>Advance the thermal state over <code>dt = timestamp - last_timestamp</code>.</li>
   <li>Apply any pending loads, then clear them.</li>
-  <li>Return a list of <code>core_id=status</code> strings for cores whose status differs from the last reported one, in the original core order.</li>
+  <li>Return a list of <code>core_id=status</code> strings for cores whose status differs from the last reported one, in the original core order. A tick where no status moved returns an empty list.</li>
 </ol>
 <p>Every core starts with a reported status of <code>idle</code>, so a tick only lists cores whose status actually moved. Later levels insert more work into this sequence and the description will say exactly where.</p>
 
@@ -66,7 +66,7 @@ dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
 <p>Apply that rate across the tick interval, then clamp at the 20.0 degree floor.</p>
 
 <h4>Queries</h4>
-<p><code>get_core_temperature</code> returns the current temperature. <code>get_core_status</code> returns the status, which at this level is always <code>idle</code>.</p>
+<p><code>get_core_temperature</code> returns the current temperature as a float. <code>get_core_status</code> returns one of the strings <code>idle</code>, <code>cooling</code> or <code>shutdown</code>, which at this level is always <code>idle</code>. <code>set_core_load</code> returns nothing, it only queues.</p>
 <p>Level 1 tests keep every load low enough that nothing else is needed yet.</p>
 `,
     },

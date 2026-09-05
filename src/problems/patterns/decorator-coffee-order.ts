@@ -8,7 +8,7 @@ const description = `
 <p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. Modelling that with one class per combination explodes immediately. The Decorator pattern solves it by making an add on the same shape as a drink, so an add on can wrap a drink or another add on without noticing the difference.</p>
 
 <h3>The contract</h3>
-<p>Everything in this problem answers two questions, <code>cost()</code> and <code>description()</code>. That is the whole interface.</p>
+<p>Everything in this problem answers two questions. <code>cost()</code> returns a float and <code>description()</code> returns a string. That is the whole interface, and neither takes an argument.</p>
 
 <h3>Three base drinks</h3>
 <ul>
@@ -23,7 +23,7 @@ const description = `
   <li><code>Milk(beverage)</code> adds 0.30, label <code>Milk</code>.</li>
   <li><code>Mocha(beverage)</code> adds 0.45, label <code>Mocha</code>.</li>
   <li><code>Whip(beverage)</code> adds 0.35, label <code>Whip</code>.</li>
-  <li><code>Discount(beverage, percent)</code> multiplies the cost by <code>1 - percent / 100</code> and appends <code>, -10%</code> for a percent of 10.</li>
+  <li><code>Discount(beverage, percent)</code> takes a whole number percent, multiplies the cost by <code>1 - percent / 100</code>, and appends <code>, -10%</code> for a percent of 10.</li>
 </ul>
 <p>The same add on may be applied more than once, and every wrapper must leave the object underneath it untouched.</p>
 

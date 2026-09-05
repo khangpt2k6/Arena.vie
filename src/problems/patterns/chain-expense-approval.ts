@@ -12,9 +12,9 @@ const description = `
 
 <h3>The link</h3>
 <ul>
-  <li><code>Handler(name)</code> starts with no successor.</li>
+  <li><code>Handler(name)</code> starts with no successor. Every concrete handler below takes that name as its first argument.</li>
   <li><code>set_next(handler)</code> stores the successor and <strong>returns the handler that was passed in</strong>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</li>
-  <li><code>handle(request)</code> records the visit, applies this handler's own rule, and passes the request on when the rule does not apply.</li>
+  <li><code>handle(request)</code> records the visit, applies this handler's own rule, and passes the request on when the rule does not apply. It returns one string, which is <code>APPROVED by NAME</code>, <code>REJECTED by NAME</code> or <code>DENIED</code>.</li>
   <li>A handler with no successor and no decision of its own returns <code>DENIED</code>.</li>
 </ul>
 

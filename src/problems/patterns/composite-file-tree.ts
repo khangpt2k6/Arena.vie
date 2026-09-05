@@ -13,7 +13,7 @@ const description = `
   <li><code>size()</code> returns bytes. A file returns its own, a directory returns the sum of its children.</li>
   <li><code>count()</code> returns how many files are at or below the node. A file is 1, a directory is the sum of its children.</li>
   <li><code>listing(prefix)</code> returns <code>(path, size)</code> pairs for every file at or below the node. A file returns one pair, <code>prefix + name</code>. A directory prefixes its own name and a slash, then concatenates what its children return, in name order.</li>
-  <li><code>render(depth)</code> returns one string per line, indented two spaces per level. A file is <code>name (size)</code>, a directory is <code>name/</code> followed by its children rendered one level deeper, in name order.</li>
+  <li><code>render(depth)</code> returns a list of strings, one per line, indented two spaces per level of <code>depth</code>. A file is one line, <code>name (size)</code>. A directory is <code>name/</code> followed by its children rendered at <code>depth + 1</code>, in name order.</li>
 </ul>
 
 <h3>FileNode</h3>
@@ -22,9 +22,9 @@ const description = `
 <h3>Directory</h3>
 <ul>
   <li><code>Directory(name)</code> starts empty.</li>
-  <li><code>add(node)</code> attaches a child and returns it. A name that is already present raises <code>ValueError('duplicate name: main.py')</code>.</li>
-  <li><code>remove(name)</code> detaches a child by name and returns whether anything was there.</li>
-  <li><code>find(path)</code> walks a slash separated path down from this directory and returns the node, or <code>None</code> when any step is missing. A path that tries to descend through a file is missing.</li>
+  <li><code>add(node)</code> attaches a child and returns that same node, so calls can be nested. A name that is already present raises <code>ValueError('duplicate name: main.py')</code>.</li>
+  <li><code>remove(name)</code> detaches a child by name and returns <code>True</code>, or <code>False</code> when there was no such child. It removes the whole subtree, not just one file.</li>
+  <li><code>find(path)</code> walks a slash separated path down from this directory and returns the node it lands on, or <code>None</code> when any step is missing. A path that tries to descend through a file is missing. An empty path returns the directory itself.</li>
   <li><code>largest(n)</code> returns at most <code>n</code> strings shaped <code>path(size)</code> for the biggest files below this directory, sorted by size descending then path ascending. Paths are relative to this directory and do not include its own name.</li>
 </ul>
 
