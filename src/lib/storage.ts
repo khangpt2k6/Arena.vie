@@ -13,6 +13,8 @@ export interface SubmissionRecord {
   total: number
   timeMs: number
   levelsCleared: number
+  /** A problem counts as solved only once every level is cleared. */
+  totalLevels: number
 }
 
 export interface ProblemProgress {
@@ -86,11 +88,12 @@ export function recordSubmission(slug: string, record: SubmissionRecord): void {
     history: [],
   }
 
-  const solved = record.status === 'accepted'
+  const clearedNow = Math.max(current.levelsCleared, record.levelsCleared)
+  const solved = record.status === 'accepted' && clearedNow >= record.totalLevels
   const next: ProblemProgress = {
     ...current,
     status: solved ? 'solved' : current.status === 'solved' ? 'solved' : 'attempted',
-    levelsCleared: Math.max(current.levelsCleared, record.levelsCleared),
+    levelsCleared: clearedNow,
     attempts: current.attempts + 1,
     solvedAt: solved ? (current.solvedAt ?? record.at) : current.solvedAt,
     bestTimeMs: solved

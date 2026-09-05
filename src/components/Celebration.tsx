@@ -47,6 +47,8 @@ export interface CelebrationDetails {
   levelsCleared: number
   totalLevels: number
   firstSolve: boolean
+  /** Set when there is still a level to go, so this is a checkpoint not a finish. */
+  unlockedLevel?: number
 }
 
 export function Celebration({
@@ -103,17 +105,29 @@ export function Celebration({
         </div>
 
         <h2 className="relative mt-5 text-xl font-semibold tracking-tight text-ink">
-          {details.firstSolve ? 'Solved for the first time' : 'All tests passed'}
+          {details.unlockedLevel
+            ? `Level ${details.levelsCleared} cleared`
+            : details.firstSolve
+              ? 'Solved for the first time'
+              : 'All levels passed'}
         </h2>
         <p className="relative mt-1 text-sm text-ink-soft">{details.title}</p>
 
-        <div className="relative mt-6 grid grid-cols-3 gap-2">
+        <div
+          className={`relative mt-6 grid gap-2 ${
+            details.totalLevels > 1 ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
+        >
           {[
             { label: 'Tests', value: `${details.passed}/${details.total}` },
-            {
-              label: 'Levels',
-              value: `${details.levelsCleared}/${details.totalLevels}`,
-            },
+            ...(details.totalLevels > 1
+              ? [
+                  {
+                    label: 'Levels',
+                    value: `${details.levelsCleared}/${details.totalLevels}`,
+                  },
+                ]
+              : []),
             { label: 'Runtime', value: `${details.timeMs} ms` },
           ].map((stat) => (
             <div key={stat.label} className="rounded-xl bg-surface-alt px-3 py-2.5">
@@ -124,17 +138,25 @@ export function Celebration({
         </div>
 
         <p className="relative mt-5 text-[13px] leading-6 text-muted">
-          Passing is only half of it. Open the Analysis tab to see how your class design holds up.
+          {details.unlockedLevel
+            ? `Level ${details.unlockedLevel} just unlocked. Its requirements are now in the Description tab, and they build on what you already wrote.`
+            : 'Passing is only half of it. Open the Analysis tab to see how your class design holds up.'}
         </p>
 
         <div className="relative mt-6 flex justify-center gap-2">
           <button type="button" onClick={onClose} className="btn-outline press">
             Keep editing
           </button>
-          {onNext && (
-            <button type="button" onClick={onNext} className="btn-brand press">
-              Next problem
+          {details.unlockedLevel ? (
+            <button type="button" onClick={onClose} className="btn-brand press">
+              Start level {details.unlockedLevel}
             </button>
+          ) : (
+            onNext && (
+              <button type="button" onClick={onNext} className="btn-brand press">
+                Next problem
+              </button>
+            )
           )}
         </div>
       </div>

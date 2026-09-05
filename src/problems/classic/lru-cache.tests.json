@@ -25,7 +25,7 @@
   },
   {
     "id": "update-existing-key",
-    "level": 2,
+    "level": 1,
     "name": "Overwrites an existing key",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nPut a 10\nKeys\nGet a\nPut c 3\nKeys\nGet b\nSize",
@@ -33,7 +33,7 @@
   },
   {
     "id": "capacity-one",
-    "level": 2,
+    "level": 1,
     "name": "Capacity of one",
     "sample": false,
     "input": "New 1\nPut a 1\nGet a\nPut b 2\nGet a\nGet b\nKeys\nSize",
@@ -41,7 +41,7 @@
   },
   {
     "id": "capacity-zero",
-    "level": 2,
+    "level": 1,
     "name": "Capacity of zero",
     "sample": false,
     "input": "New 0\nPut a 1\nGet a\nKeys\nSize\nPut b 2\nSize",
@@ -49,7 +49,7 @@
   },
   {
     "id": "stats-counters",
-    "level": 3,
+    "level": 1,
     "name": "Hit, miss and eviction counters",
     "sample": true,
     "input": "New 2\nStats\nPut a 1\nGet a\nGet z\nPut b 2\nPut c 3\nGet a\nGet c\nStats\nKeys",
@@ -57,7 +57,7 @@
   },
   {
     "id": "long-mixed-workload",
-    "level": 3,
+    "level": 1,
     "name": "Long mixed workload",
     "sample": false,
     "input": "New 3\nPut a 1\nPut b 2\nPut c 3\nGet a\nPut d 4\nKeys\nGet b\nPut e 5\nKeys\nGet c\nGet a\nGet d\nGet e\nPut a 9\nKeys\nStats\nSize",

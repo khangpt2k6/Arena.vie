@@ -42,29 +42,7 @@ export const parkingLot: Problem = {
   summary:
     'Design a three size parking lot with a smallest fitting spot rule, plate lookup and hourly billing.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'Assigning spots',
-      goal: 'The smallest fitting spot rule',
-      description:
-        'Build the spot class and the group of same size spots. Implement the smallest fitting spot rule, and the rule that a larger vehicle never squeezes into a smaller spot.',
-    },
-    {
-      level: 2,
-      title: 'Coming and going',
-      goal: 'Leaving, duplicate plates, counting free spots',
-      description:
-        'Leaving has to return the spot for the next arrival. Counting free spots has to include every spot larger than the vehicle.',
-    },
-    {
-      level: 3,
-      title: 'Billing',
-      goal: 'Rates by spot size',
-      description:
-        'The fee follows the spot, not the vehicle, so a small car that overflowed into a large spot pays the large rate. Hours are billed at a minimum of 1.',
-    },
-  ],
+  levels: [],
   hints: [
     'Every noun in the spec wants to be a class. A spot, a group of same size spots, and the lot are three different things.',
     'Let the spot answer whether it is free and whether it fits a given vehicle size. The lot does not need those details.',

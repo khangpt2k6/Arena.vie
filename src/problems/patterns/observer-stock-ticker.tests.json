@@ -33,7 +33,7 @@
   },
   {
     "id": "threshold-crossing",
-    "level": 2,
+    "level": 1,
     "name": "Alert on an upward crossing",
     "sample": true,
     "input": "Stock ACME 90.0\nAlert hi 100.0\nSub ACME hi\nSetPrice ACME 95.0\nSetPrice ACME 100.0\nSetPrice ACME 100.5\nSetPrice ACME 120.0\nSetPrice ACME 80.0\nSetPrice ACME 130.0\nDump hi",
@@ -41,7 +41,7 @@
   },
   {
     "id": "many-observers-one-stock",
-    "level": 2,
+    "level": 1,
     "name": "Many listeners on one symbol",
     "sample": false,
     "input": "Stock ACME 10.0\nLogger log1\nAlert hi 15.0\nAlert low 5.0\nSub ACME log1\nSub ACME hi\nSub ACME low\nSetPrice ACME 16.0\nSetPrice ACME 4.0\nSetPrice ACME 6.0\nDump log1\nDump hi\nDump low",
@@ -49,7 +49,7 @@
   },
   {
     "id": "custom-observer-accepted",
-    "level": 3,
+    "level": 1,
     "name": "Accepts a foreign listener",
     "sample": true,
     "input": "Stock ACME 20.0\nSpy spy1\nLogger log1\nSub ACME spy1\nSub ACME log1\nSetPrice ACME 21.0\nSetPrice ACME 19.0\nDump spy1\nDump log1",
@@ -57,7 +57,7 @@
   },
   {
     "id": "custom-observer-multi-stock",
-    "level": 3,
+    "level": 1,
     "name": "One listener across two symbols",
     "sample": false,
     "input": "Stock AAA 1.0\nStock BBB 2.0\nSpy spy1\nSub AAA spy1\nSub BBB spy1\nSetPrice AAA 1.5\nSetPrice BBB 2.5\nUnsub AAA spy1\nSetPrice AAA 9.0\nSetPrice BBB 3.0\nDump spy1\nPrice AAA\nPrice BBB",

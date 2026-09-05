@@ -25,7 +25,10 @@ export interface LevelSpec {
   level: number
   title: string
   goal: string
+  /** One line for the roadmap. Safe to show before the level unlocks. */
   description: string
+  /** Full requirements, as HTML. Hidden until the level is unlocked. */
+  statement: string
 }
 
 export interface Problem {

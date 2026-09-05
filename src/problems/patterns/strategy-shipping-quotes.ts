@@ -27,7 +27,7 @@ const description = `
 </ul>
 
 <h3>The deciding requirement</h3>
-<p>The judge registers classes it wrote itself, which inherit from nothing you wrote. If <code>ShippingCalculator</code> branches on a name or on a type anywhere, level 3 fails.</p>
+<p>The judge registers classes it wrote itself, which inherit from nothing you wrote. If <code>ShippingCalculator</code> branches on a name or on a type anywhere, those cases fail.</p>
 `
 
 export const strategyShippingQuotes: Problem = {
@@ -44,29 +44,7 @@ export const strategyShippingQuotes: Problem = {
   summary:
     'Implement the Strategy pattern for shipping quotes. Adding a new pricing scheme should mean adding a class, not editing the calculator.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'Three schemes and a registry',
-      goal: 'Register, drop, quote one name',
-      description:
-        'Implement the three pricing classes and the registry inside ShippingCalculator. An unregistered name raises KeyError rather than returning a default value.',
-    },
-    {
-      level: 2,
-      title: 'Bulk quoting',
-      goal: 'quote_all and cheapest',
-      description:
-        'Return every quote in registration order, then pick the cheapest. Two edge cases matter: nothing registered, and two schemes tied on price.',
-    },
-    {
-      level: 3,
-      title: 'A foreign scheme',
-      goal: 'Prove the calculator is not type bound',
-      description:
-        'The judge registers its own class. Your calculator has to use it immediately, without knowing anything about what that class is.',
-    },
-  ],
+  levels: [],
   hints: [
     'A Python dict preserves insertion order, so one dict covers both the registry and the ordering.',
     'Reassigning an existing dict key keeps its original position. That is exactly the replace behaviour the spec asks for.',

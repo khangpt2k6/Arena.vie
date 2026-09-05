@@ -44,29 +44,7 @@ export const factoryNotificationChannels: Problem = {
   summary:
     'Build a factory with a registry of notification channels. Adding a channel must not touch the factory.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'Three channels and a default factory',
-      goal: 'Build objects from a kind and a config',
-      description:
-        'Implement the three sender classes and default_factory. Pay attention to the sms truncation rule and to config overriding class defaults.',
-    },
-    {
-      level: 2,
-      title: 'A complete registry',
-      goal: 'Drop kinds, report errors, build fresh objects',
-      description:
-        'An unregistered kind raises KeyError. Two create calls for the same kind must produce two distinct objects, never a shared instance.',
-    },
-    {
-      level: 3,
-      title: 'A foreign channel',
-      goal: 'Register alongside and register over',
-      description:
-        'The judge registers a class of its own, and in one case registers over the built in email kind. The factory should take both without complaint.',
-    },
-  ],
+  levels: [],
   hints: [
     'Store builders, not classes. That way a kind with unusual construction arguments stays self contained inside its own builder.',
     'Copy the config dict inside create before passing it along, so the caller cannot mutate your internal state.',

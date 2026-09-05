@@ -5,7 +5,7 @@ import runnerPython from './overheat-controller.runner.py?raw'
 import starterPython from './overheat-controller.starter.py?raw'
 
 const description = `
-<p>You are building an overheat prevention controller for a multi core processor. The system manages one shared passive cooling budget plus per core active cooling.</p>
+<p>You are building an overheat prevention controller for a multi core processor. It manages one shared passive cooling budget across every core.</p>
 
 <h3>Starting state</h3>
 <ul>
@@ -14,44 +14,6 @@ const description = `
   <li>Every core starts running, with load 0.0, active cooling off, and status <code>idle</code>.</li>
 </ul>
 
-<h3>The three statuses</h3>
-<ul>
-  <li><code>shutdown</code>: the core was shut down after reaching 80.0 degrees.</li>
-  <li><code>cooling</code>: the core is running with active cooling engaged.</li>
-  <li><code>idle</code>: the core is running without active cooling.</li>
-</ul>
-
-<h3>Vibration penalty</h3>
-<p>Active cooling vibrates the chassis and degrades passive cooling. With k cores actively cooled, the penalty percentage is the sum of 10 divided by the i-th Fibonacci number, for i from 1 to k. The Fibonacci sequence used here is 1, 2, 3, 5, 8 and onward.</p>
-<pre><code>k = 1  ->  10%
-k = 2  ->  10% + 5% = 15%
-k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
-<p>Effective passive capacity is <code>max(0.0, passive_capacity * (1.0 - penalty / 100))</code>.</p>
-
-<h3>Passive allocation</h3>
-<ul>
-  <li>Every core demands <code>load + 2.0</code> watts. That includes shut down cores, which still demand their 2.0 even with zero load.</li>
-  <li>If total demand fits inside the effective capacity, every core gets exactly what it asked for.</li>
-  <li>Otherwise capacity is split proportionally: a core receives the effective capacity times its own demand divided by the total demand.</li>
-</ul>
-
-<h3>Net heat and temperature rate</h3>
-<pre><code>net_heat = load - passive_allocated - (active_capacity if actively cooled else 0)
-dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
-
-<h3>Choosing which cores cool actively</h3>
-<p>Walk the running cores repeatedly. A core engages active cooling when its temperature is above 60.0 degrees, or when its predicted rate of change under the current candidate set is above 0.5 degrees per second.</p>
-<p>Every core that engages raises the vibration penalty and changes the allocation, so recompute and keep looping until nothing new crosses a threshold.</p>
-
-<h3>Order of work inside one tick</h3>
-<ol>
-  <li>Advance the thermal state over <code>dt = timestamp - last_timestamp</code>, using the active cooling set from the interval that just ended.</li>
-  <li>Trip overheated cores. A running core at 80.0 degrees or above shuts down immediately: mark it shut down, set load to 0.0, turn active cooling off.</li>
-  <li>Apply pending loads and restarts. A shut down core with a pending load restarts only if the temperature observed at this step is strictly below 50.0 degrees. A running core with a pending load just takes the new load. Then clear every pending load.</li>
-  <li>Decide active cooling for the interval ahead, across all currently running cores.</li>
-  <li>Return a list of <code>core_id=status</code> strings for cores whose status differs from the last reported one, in the original core order.</li>
-</ol>
-
 <h3>Interface to implement</h3>
 <pre><code>class Controller:
     def __init__(self, passive_capacity, active_capacity, core_ids)
@@ -59,7 +21,15 @@ dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
     def tick(self, timestamp) -> list[str]              # status changes
     def get_core_temperature(self, core_id) -> float
     def get_core_status(self, core_id) -> str</code></pre>
-<p>Every core starts with a reported status of <code>idle</code>, so the first tick only lists cores that leave <code>idle</code>.</p>
+
+<h3>What a tick does</h3>
+<ol>
+  <li>Advance the thermal state over <code>dt = timestamp - last_timestamp</code>.</li>
+  <li>Apply any pending loads, then clear them.</li>
+  <li>Return a list of <code>core_id=status</code> strings for cores whose status differs from the last reported one, in the original core order.</li>
+</ol>
+<p>Every core starts with a reported status of <code>idle</code>, so a tick only lists cores whose status actually moved. Later levels insert more work into this sequence and the description will say exactly where.</p>
+
 `
 
 export const overheatController: Problem = {
@@ -79,31 +49,70 @@ export const overheatController: Problem = {
   levels: [
     {
       level: 1,
-      title: 'Basic thermal model',
-      goal: 'Cores, load, passive cooling and the temperature floor',
-      description:
-        'Build the core and controller classes. Implement both allocation paths, net heat, temperature drift over time and the 20 degree floor. Level 1 tests keep loads low enough that no core ever needs active cooling.',
+      title: "Passive cooling",
+      goal: "Demand, allocation and the temperature floor",
+      description: "Model cores and split one shared cooling budget between them.",
+      statement: `
+<h4>Passive demand</h4>
+<ul>
+  <li>Every core demands <code>load + 2.0</code> watts.</li>
+  <li>If total demand fits inside the passive capacity, every core gets exactly what it asked for.</li>
+  <li>Otherwise the capacity is split proportionally: a core receives the capacity times its own demand divided by the total demand.</li>
+</ul>
+
+<h4>Heat</h4>
+<pre><code>net_heat = load - passive_allocated
+dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
+<p>Apply that rate across the tick interval, then clamp at the 20.0 degree floor.</p>
+
+<h4>Queries</h4>
+<p><code>get_core_temperature</code> returns the current temperature. <code>get_core_status</code> returns the status, which at this level is always <code>idle</code>.</p>
+<p>Level 1 tests keep every load low enough that nothing else is needed yet.</p>
+`,
     },
     {
       level: 2,
-      title: 'Active cooling and vibration',
-      goal: 'The iterative engagement loop',
-      description:
-        'Add the loop that picks which cores cool actively. Each core that engages raises the penalty and shrinks passive capacity, so you have to recompute and check again. Tick starts reporting the cooling status.',
+      title: "Active cooling and vibration",
+      goal: "The iterative engagement loop",
+      description: "Some cores switch on their own cooling, which degrades the shared budget.",
+      statement: `
+<h4>Vibration penalty</h4>
+<p>Active cooling vibrates the chassis and degrades passive cooling. With k cores actively cooled, the penalty percentage is the sum of 10 divided by the i-th Fibonacci number, for i from 1 to k. The sequence used here is 1, 2, 3, 5, 8 and onward.</p>
+<pre><code>k = 1  ->  10%
+k = 2  ->  10% + 5% = 15%
+k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
+<p>Effective passive capacity becomes <code>max(0.0, passive_capacity * (1.0 - penalty / 100))</code>, and the proportional split from level 1 now runs against that reduced number.</p>
+
+<h4>Net heat with cooling</h4>
+<pre><code>net_heat = load - passive_allocated - (active_capacity if actively cooled else 0)</code></pre>
+
+<h4>Which cores engage</h4>
+<p>Walk the running cores repeatedly. A core engages active cooling when its temperature is above 60.0 degrees, or when its predicted rate of change under the current candidate set is above 0.5 degrees per second.</p>
+<p>Every core that engages raises the penalty and changes the allocation, so recompute and keep looping until nothing new crosses a threshold. Start from an empty set on every tick.</p>
+<p>This selection is a new step in the tick, running after pending loads are applied. A core with cooling engaged reports status <code>cooling</code>.</p>
+`,
     },
     {
       level: 3,
-      title: 'Thermal shutdown',
-      goal: 'Trip cores that reach 80 degrees',
-      description:
-        'A core at 80.0 degrees shuts down in step 2 of the tick. It drops to zero load but still demands its 2.0 watts of passive cooling, so it keeps affecting everyone else share.',
+      title: "Thermal shutdown",
+      goal: "Trip cores that reach 80 degrees",
+      description: "Overheated cores drop out, and they still consume part of the budget.",
+      statement: `
+<p>A running core that reaches 80.0 degrees shuts down immediately: mark it shut down, set its load to 0.0, turn its active cooling off. Its status becomes <code>shutdown</code>.</p>
+<p>This check is a new step in the tick, placed after the thermal advance and before pending loads are applied.</p>
+<p>A shut down core is excluded from the active cooling selection, but it still demands its 2.0 watts of passive cooling, so it keeps affecting everyone else's share.</p>
+`,
     },
     {
       level: 4,
-      title: 'Restart',
-      goal: 'Bring a shut down core back to work',
-      description:
-        'A shut down core with a pending load restarts if its temperature at step 3 is strictly below 50.0 degrees. If it is still hot, the pending load is dropped and the core stays down.',
+      title: "Restart",
+      goal: "Bring a shut down core back to work",
+      description: "A cooled down core can pick up work again.",
+      statement: `
+<p>A shut down core with a pending load restarts if the temperature observed at the pending load step is strictly below 50.0 degrees. It stops being shut down and takes the new load.</p>
+<p>If it is still at or above 50.0 degrees, the pending load is dropped and the core stays down.</p>
+<p>A running core with a pending load simply takes the new load, as before.</p>
+`,
     },
   ],
   hints: [

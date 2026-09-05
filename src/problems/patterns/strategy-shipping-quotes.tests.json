@@ -25,7 +25,7 @@
   },
   {
     "id": "quote-all-and-cheapest",
-    "level": 2,
+    "level": 1,
     "name": "Quote everything and pick the cheapest",
     "sample": true,
     "input": "New\nReg std standard\nReg exp express\nReg frt freight\nAll 10 100\nCheapest 10 100\nAll 200 500\nCheapest 200 500",
@@ -33,7 +33,7 @@
   },
   {
     "id": "cheapest-empty",
-    "level": 2,
+    "level": 1,
     "name": "Nothing registered",
     "sample": false,
     "input": "New\nCheapest 10 10\nReg std standard\nCheapest 10 10\nUnreg std\nCheapest 10 10",
@@ -41,7 +41,7 @@
   },
   {
     "id": "cheapest-tie-goes-first",
-    "level": 2,
+    "level": 1,
     "name": "A tie goes to the earlier registration",
     "sample": false,
     "input": "New\nReg a flat 25\nReg b flat 25\nReg c flat 30\nCheapest 10 10\nUnreg a\nCheapest 10 10",
@@ -49,7 +49,7 @@
   },
   {
     "id": "custom-strategy",
-    "level": 3,
+    "level": 1,
     "name": "A scheme from the judge",
     "sample": true,
     "input": "New\nReg std standard\nReg flat flat 12.5\nReg kilo perkilo 0.9\nAll 20 50\nCheapest 20 50\nQuote flat 999 999",
@@ -57,7 +57,7 @@
   },
   {
     "id": "custom-strategy-replaces",
-    "level": 3,
+    "level": 1,
     "name": "Registering over an existing name",
     "sample": false,
     "input": "New\nReg ship standard\nQuote ship 10 100\nReg ship flat 3.0\nQuote ship 10 100\nNames\nCheapest 10 100",

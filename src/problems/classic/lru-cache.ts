@@ -42,29 +42,7 @@ export const lruCache: Problem = {
   summary:
     'Build a constant time LRU cache. Pull the recency list into its own class so pointer handling never leaks out.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'Read, write and evict',
-      goal: 'The main cache flow',
-      description:
-        'Implement the doubly linked list and the key to node map. Reading a key has to move it to the front, and inserting into a full cache has to drop the node at the back.',
-    },
-    {
-      level: 2,
-      title: 'Edge cases',
-      goal: 'Overwrite, capacity one, capacity zero',
-      description:
-        'Overwriting an existing key must not change the element count. Capacity zero must hold nothing and must not raise.',
-    },
-    {
-      level: 3,
-      title: 'Statistics',
-      goal: 'Count hits, misses and evictions',
-      description:
-        'Add the three counters. They have to match the definitions exactly, in particular that put never counts as a hit or a miss.',
-    },
-  ],
+  levels: [],
   hints: [
     'Use sentinel nodes at both ends. Then insert and remove never need to check for an empty list or for being at an end.',
     'Let the list class handle only pointer wiring and the cache class handle only policy. Mixing the two is where this problem goes wrong.',

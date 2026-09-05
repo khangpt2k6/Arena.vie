@@ -25,7 +25,7 @@
   },
   {
     "id": "unknown-kind",
-    "level": 2,
+    "level": 1,
     "name": "Unregistered channel",
     "sample": true,
     "input": "New\nSend fax A - xin chao\nUnreg sms\nKinds\nSend sms A - xin chao\nSend email A - xin chao",
@@ -33,7 +33,7 @@
   },
   {
     "id": "fresh-object-each-time",
-    "level": 2,
+    "level": 1,
     "name": "A fresh object every time",
     "sample": false,
     "input": "New\nDistinct email\nDistinct sms\nDistinct push",
@@ -41,7 +41,7 @@
   },
   {
     "id": "custom-kind",
-    "level": 3,
+    "level": 1,
     "name": "A channel from the judge",
     "sample": true,
     "input": "New\nRegWebhook hook https://vidu.com/hook\nKinds\nSend hook doi-truc - trien khai xong\nSend hook doi-truc url=https://khac.com/x trien khai xong\nDistinct hook",
@@ -49,7 +49,7 @@
   },
   {
     "id": "custom-kind-overrides-builtin",
-    "level": 3,
+    "level": 1,
     "name": "Registering over a built in channel",
     "sample": false,
     "input": "New\nRegWebhook email https://vidu.com/mail\nKinds\nSend email ai-do - noi dung\nSend push ai-do - noi dung",

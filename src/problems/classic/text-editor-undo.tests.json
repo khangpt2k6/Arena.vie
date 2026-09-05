@@ -25,7 +25,7 @@
   },
   {
     "id": "undo-basic",
-    "level": 2,
+    "level": 1,
     "name": "Undo step by step",
     "sample": true,
     "input": "New\nType hello\nType  world\nUndo\nUndo\nUndo\nText\nCursor",
@@ -33,7 +33,7 @@
   },
   {
     "id": "undo-restores-cursor",
-    "level": 2,
+    "level": 1,
     "name": "Undo restores the cursor",
     "sample": false,
     "input": "New\nType abcdef\nMove 3\nType XY\nCursor\nUndo\nCursor\nType Q\nText",
@@ -41,7 +41,7 @@
   },
   {
     "id": "undo-delete",
-    "level": 2,
+    "level": 1,
     "name": "Undo a delete",
     "sample": false,
     "input": "New\nType abcdef\nDelete 3\nUndo\nCursor\nMove 2\nDelete 10\nUndo\nText\nCursor",
@@ -49,7 +49,7 @@
   },
   {
     "id": "redo-basic",
-    "level": 3,
+    "level": 1,
     "name": "Redo after undo",
     "sample": true,
     "input": "New\nType abc\nType def\nUndo\nUndo\nRedo\nRedo\nRedo\nText",
@@ -57,7 +57,7 @@
   },
   {
     "id": "new-edit-clears-redo",
-    "level": 3,
+    "level": 1,
     "name": "A new edit clears the redo queue",
     "sample": false,
     "input": "New\nType abc\nType def\nUndo\nType ZZ\nRedo\nText\nUndo\nUndo\nRedo\nText",

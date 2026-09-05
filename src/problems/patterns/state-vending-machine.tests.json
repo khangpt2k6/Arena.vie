@@ -25,7 +25,7 @@
   },
   {
     "id": "refund-anytime",
-    "level": 2,
+    "level": 1,
     "name": "Refund from any state",
     "sample": true,
     "input": "New\nRestock cola 2 60\nRefund\nCoin 100\nRefund\nState\nCoin 60\nSelect cola\nState\nRefund\nState\nStock cola",
@@ -33,7 +33,7 @@
   },
   {
     "id": "unknown-and-sold-out",
-    "level": 2,
+    "level": 1,
     "name": "Unknown item and sold out",
     "sample": false,
     "input": "New\nRestock cola 1 30\nCoin 100\nSelect nuoc\nSelect cola\nDispense\nCoin 100\nSelect cola\nState\nRefund",
@@ -41,7 +41,7 @@
   },
   {
     "id": "exact-change-and-leftover",
-    "level": 2,
+    "level": 1,
     "name": "Exact payment and leftover change",
     "sample": false,
     "input": "New\nRestock cola 2 75\nCoin 75\nSelect cola\nDispense\nCoin 100\nSelect cola\nDispense\nState",
@@ -49,7 +49,7 @@
   },
   {
     "id": "reselect-and-topup",
-    "level": 3,
+    "level": 1,
     "name": "Reselect and add more coins",
     "sample": true,
     "input": "New\nRestock cola 2 75\nRestock keo 2 40\nCoin 50\nSelect cola\nSelect keo\nState\nCoin 25\nState\nSelect cola\nState\nDispense\nStock cola\nStock keo",
@@ -57,7 +57,7 @@
   },
   {
     "id": "restock-changes-price",
-    "level": 3,
+    "level": 1,
     "name": "Restocking also updates the price",
     "sample": false,
     "input": "New\nRestock cola 1 50\nRestock cola 2 80\nStock cola\nCoin 50\nSelect cola\nCoin 40\nSelect cola\nDispense\nStock cola\nState",

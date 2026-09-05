@@ -70,9 +70,23 @@ export function ProblemPage() {
     return () => window.clearTimeout(saveTimer.current)
   }, [code, language, problem])
 
+  // An empty levels array means a plain single stage problem.
+  const totalLevels = Math.max(problem?.levels.length ?? 0, 1)
+  const levelsCleared = progress?.levelsCleared ?? 0
+  const activeLevel = Math.min(levelsCleared + 1, totalLevels)
+
   const samples = useMemo(
-    () => (problem ? selectTests({ problem, language, userCode: '', sampleOnly: true }) : []),
-    [language, problem],
+    () =>
+      problem
+        ? selectTests({
+            problem,
+            language,
+            userCode: '',
+            sampleOnly: true,
+            maxLevel: activeLevel,
+          })
+        : [],
+    [activeLevel, language, problem],
   )
 
   const execute = useCallback(
@@ -93,6 +107,7 @@ export function ProblemPage() {
           language,
           userCode: code,
           sampleOnly,
+          maxLevel: activeLevel,
           onProgress: (done, total) => setProgressLabel(`Running test ${done}/${total}`),
         })
         setResult(outcome)
@@ -105,6 +120,7 @@ export function ProblemPage() {
             total: outcome.total,
             timeMs: outcome.totalTimeMs,
             levelsCleared: outcome.levelsCleared,
+            totalLevels,
           })
           if (outcome.status === 'accepted') {
             setCelebration({
@@ -113,8 +129,10 @@ export function ProblemPage() {
               total: outcome.total,
               timeMs: outcome.totalTimeMs,
               levelsCleared: outcome.levelsCleared,
-              totalLevels: problem.levels.length,
+              totalLevels,
               firstSolve: !wasSolved,
+              unlockedLevel:
+                outcome.levelsCleared < totalLevels ? outcome.levelsCleared + 1 : undefined,
             })
           }
         }
@@ -125,7 +143,7 @@ export function ProblemPage() {
         setProgressLabel('')
       }
     },
-    [code, language, problem, running, runtime, supported],
+    [activeLevel, code, language, problem, running, runtime, supported, totalLevels],
   )
 
   const analyze = useCallback(async () => {
@@ -260,6 +278,7 @@ export function ProblemPage() {
   const consolePane = (
     <ConsolePanel
       samples={samples}
+      tiered={totalLevels > 1}
       result={result}
       running={running}
       progressLabel={progressLabel}
@@ -278,7 +297,11 @@ export function ProblemPage() {
         max={65}
         first={
           <div className="h-full border-r border-line">
-            <DescriptionPanel problem={problem} levelsCleared={progress?.levelsCleared ?? 0} />
+            <DescriptionPanel
+              problem={problem}
+              levelsCleared={levelsCleared}
+              activeLevel={activeLevel}
+            />
           </div>
         }
         second={

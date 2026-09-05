@@ -86,7 +86,34 @@ Same shape as the reference, with method bodies replaced by `raise NotImplemente
 class skeletons and any constants in place. That is where you communicate the intended decomposition
 without giving away the logic.
 
-## 4. The test cases
+## 4. Levels, and when not to use them
+
+Most problems are a single stage: one description, one set of tests, `levels: []` in the metadata
+and `"level": 1` on every test. That is the right shape for LRU Cache, the parking lot, and every
+design pattern drill. Do not invent levels for them.
+
+Levels are for the multi-level simulation track only, the format industry coding assessments use.
+There a single scenario grows across four stages, each one adding methods and changing the rules
+underneath, and each stage carries a lot of tests because the shape keeps moving.
+
+If you do build a tiered problem:
+
+- `Problem.description` holds only the shared context: the entities, the conventions, the parts that
+  never change. It must not mention anything a later level introduces.
+- Each `LevelSpec` carries a `statement`, the full requirements for that level. The app hides it
+  until the solver clears the previous level, so a level 3 rule must not leak into the level 1 text.
+- Give every level at least five test cases and at least one sample. `npm run verify` enforces both.
+
+**The rule that makes levels work.** Levels are cumulative, so a complete solution has to produce the
+same output as a level 1 solution on every level 1 test. Design the early inputs so they never reach
+the later features. In the overheat problem, level 1 tests keep every load low enough that no core
+ever needs active cooling, which means a partial and a complete solution agree.
+
+`scripts/check_levels.py` enforces that mechanically. Add a rule there for any new tiered problem: a
+phrase that must not appear in the output at or below a level, and a phrase that must appear at the
+level that introduces it.
+
+## 5. The test cases
 
 Write `tests.json` with no `expected` field. The generator fills it in.
 
@@ -105,19 +132,14 @@ Write `tests.json` with no `expected` field. The generator fills it in.
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique within the problem, used as a React key |
-| `level` | 1 for single level problems, otherwise 1 through 4 |
+| `level` | 1 for a single stage problem, otherwise 1 through 4 |
 | `name` | Shown above the input in the console |
 | `sample` | Visible to the user, and the only cases Run executes |
 | `input` | The string handed to the runner as `TEST_INPUT` |
 
 Aim for at least four samples spread across levels, and roughly two to four hidden cases per level.
 
-**The rule that makes levels work.** Levels are cumulative, so a complete solution has to produce the
-same output as a level 1 solution on every level 1 test. Design the early inputs so they never reach
-the later features. In the overheat problem, level 1 tests keep every load low enough that no core
-ever needs active cooling, which means both a partial and a complete solution agree.
-
-## 5. The metadata file
+## 6. The metadata file
 
 ```ts
 import type { Problem, TestCase } from '../types'
@@ -147,13 +169,13 @@ export const elevatorController: Problem = {
 }
 ```
 
-`levels` must have exactly one entry per distinct `level` value in the test file. `npm run verify`
-fails if they disagree.
+`levels` is `[]` for a single stage problem. For a tiered one it needs exactly one entry per distinct
+`level` value in the test file. `npm run verify` fails if they disagree.
 
 The Python sources are imported with `?raw`, so the file on disk is the single source of truth. The
 generator and the app read the same bytes.
 
-## 6. Register and generate
+## 7. Register and generate
 
 Add the export to `src/problems/index.ts`, both to the imports and to the `problems` array. Order in
 that array is the display order, so put gentler problems near the top.
@@ -173,6 +195,7 @@ one problem, or no argument at all to do every problem.
 - Runner locals are underscore prefixed
 - Level 1 tests never exercise a later level's behaviour
 - At least four sample cases, spread across levels
-- `levels` in the metadata matches the distinct levels in the tests
+- `levels` is `[]` unless this really is a multi-level simulation
+- For a tiered problem, no level statement leaks a later level's rules
 - `npm run verify` is green
 - The generated expected outputs actually look right

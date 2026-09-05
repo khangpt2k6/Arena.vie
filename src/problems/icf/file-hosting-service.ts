@@ -5,31 +5,16 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>Build an in memory file hosting service. The spec grows across four levels, each one adding a new concept on top of the last, the way industry coding assessments are structured.</p>
+<p>Build an in memory file hosting service. Every file has a unique name and an integer size.</p>
 
-<h3>Level 1: files</h3>
+<h3>Conventions</h3>
 <ul>
-  <li><code>add_file(name, size)</code> returns <code>True</code> when the file is added, <code>False</code> when the name is already taken.</li>
-  <li><code>get_file_size(name)</code> returns the size, or <code>None</code> when there is no such file.</li>
-  <li><code>delete_file(name)</code> removes it and returns the size that was deleted, or <code>None</code> when there is no such file.</li>
+  <li>A method that cannot do what was asked returns <code>None</code> rather than raising.</li>
+  <li>Names are opaque strings. Nothing here parses them as paths.</li>
 </ul>
 
-<h3>Level 2: search</h3>
-<p><code>find_files(prefix, suffix)</code> returns a list of <code>name(size)</code> strings for every file whose name starts with the prefix and ends with the suffix. Sort by size descending, and by name ascending when sizes tie. Return at most the top 10.</p>
+<p>The service grows across four levels, each one adding a concept on top of the last. What you build first has to survive what comes later, which is the whole point of the format.</p>
 
-<h3>Level 3: users and quotas</h3>
-<ul>
-  <li><code>add_user(user_id, capacity)</code> returns the capacity, or <code>None</code> when the user id already exists.</li>
-  <li><code>add_file_by(user_id, name, size)</code> returns the remaining capacity after the write. Returns <code>None</code> when the user does not exist, the file name is taken, or the remaining capacity is too small.</li>
-  <li><code>merge_users(target_id, source_id)</code> moves every file from the source to the target, adds the source capacity to the target, then deletes the source. Returns the target remaining capacity. Returns <code>None</code> when either user is missing or the two ids are the same.</li>
-  <li>Files added with <code>add_file</code> at level 1 belong to nobody and count against nobody quota.</li>
-</ul>
-
-<h3>Level 4: backup and restore</h3>
-<ul>
-  <li><code>backup_user(user_id)</code> snapshots the user current file list and returns how many files were captured. Returns <code>None</code> when the user does not exist. A new snapshot replaces the previous one.</li>
-  <li><code>restore_user(user_id)</code> deletes the user current files and rebuilds them from the snapshot. Any name that someone else has claimed in the meantime is skipped. Returns how many files were actually restored. Returns <code>None</code> when the user does not exist or has never been backed up.</li>
-</ul>
 `
 
 export const fileHostingService: Problem = {
@@ -49,31 +34,60 @@ export const fileHostingService: Problem = {
   levels: [
     {
       level: 1,
-      title: 'File operations',
-      goal: 'Add, size, delete',
-      description:
-        'Build the file class and a lookup by name. This is the easy part, and also the part that decides whether the next three levels stay clean.',
+      title: "File operations",
+      goal: "Add, size, delete",
+      description: "The storage layer every later level builds on.",
+      statement: `
+<ul>
+  <li><code>add_file(name, size)</code> returns <code>True</code> when the file is added, <code>False</code> when the name is already taken.</li>
+  <li><code>get_file_size(name)</code> returns the size, or <code>None</code> when there is no such file.</li>
+  <li><code>delete_file(name)</code> removes it and returns the size that was deleted, or <code>None</code> when there is no such file.</li>
+</ul>
+<p>This looks trivial. Decide now whether a file is a plain integer in a dictionary or an object, because level 3 gives every file an owner.</p>
+`,
     },
     {
       level: 2,
-      title: 'Ordered search',
-      goal: 'Filter by prefix and suffix',
-      description:
-        'Add search with a two key sort and a limit of ten results. Watch the case where either the prefix or the suffix is empty.',
+      title: "Ordered search",
+      goal: "Filter by prefix and suffix",
+      description: "Query the store with a two key ordering and a result cap.",
+      statement: `
+<p><code>find_files(prefix, suffix)</code> returns a list of <code>name(size)</code> strings for every file whose name starts with the prefix and ends with the suffix.</p>
+<ul>
+  <li>Sort by size descending.</li>
+  <li>Break ties by name ascending.</li>
+  <li>Return at most the top 10.</li>
+</ul>
+<p>An empty prefix or an empty suffix matches everything on that side.</p>
+`,
     },
     {
       level: 3,
-      title: 'Users and quotas',
-      goal: 'Capacity accounting and account merges',
-      description:
-        'Each user has their own quota. Deleting a file has to return the space to whoever owned it. Merging an account moves both the files and the capacity.',
+      title: "Users and quotas",
+      goal: "Capacity accounting and account merges",
+      description: "Files gain owners, and owners have a budget.",
+      statement: `
+<ul>
+  <li><code>add_user(user_id, capacity)</code> returns the capacity, or <code>None</code> when the user id already exists.</li>
+  <li><code>add_file_by(user_id, name, size)</code> returns the remaining capacity after the write. Returns <code>None</code> when the user does not exist, the file name is taken, or the remaining capacity is too small.</li>
+  <li><code>merge_users(target_id, source_id)</code> moves every file from the source to the target, adds the source capacity to the target, then deletes the source. Returns the target's remaining capacity. Returns <code>None</code> when either user is missing or the two ids are the same.</li>
+</ul>
+<p>Files added with <code>add_file</code> at level 1 belong to nobody and count against nobody's quota. Deleting a file has to return its space to whoever owned it.</p>
+`,
     },
     {
       level: 4,
-      title: 'Backup and restore',
-      goal: 'Snapshot state and rebuild it',
-      description:
-        'A backup captures the user file list. A restore rebuilds from that snapshot and skips any name that someone else has claimed since.',
+      title: "Backup and restore",
+      goal: "Snapshot state and rebuild it",
+      description: "Capture a user's files and put them back later.",
+      statement: `
+<ul>
+  <li><code>backup_user(user_id)</code> snapshots the user's current file list and returns how many files were captured. Returns <code>None</code> when the user does not exist. A new snapshot replaces the previous one.</li>
+  <li><code>restore_user(user_id)</code> deletes the user's current files and rebuilds them from the snapshot. Returns how many files were actually restored. Returns <code>None</code> when the user does not exist or has never been backed up.</li>
+</ul>
+<p>Any name that someone else has claimed since the snapshot is skipped rather than overwritten, so a restore can bring back fewer files than it saved.</p>
+<p>Note the difference between never backed up and backed up an empty list. They return different things.</p>
+`,
     },
   ],
   hints: [

@@ -48,6 +48,8 @@ function Block({ label, body }: { label: string; body: string }) {
 
 interface Props {
   samples: TestCase[]
+  /** Multi level problems label each case with its level. */
+  tiered: boolean
   result: JudgeResult | null
   running: boolean
   progressLabel: string
@@ -58,6 +60,7 @@ interface Props {
 
 export function ConsolePanel({
   samples,
+  tiered,
   result,
   running,
   progressLabel,
@@ -146,7 +149,7 @@ export function ConsolePanel({
             {sample && (
               <div key={sample.id} className="animate-fade-up space-y-3">
                 <div className="text-[12px] text-muted">
-                  Level {sample.level} · {sample.name}
+                  {tiered ? `Level ${sample.level} · ${sample.name}` : sample.name}
                 </div>
                 <Block label="Input" body={sample.input} />
                 <Block label="Expected output" body={sample.expected} />
@@ -218,7 +221,8 @@ export function ConsolePanel({
                 {selected && (
                   <div key={selected.test.id} className="animate-fade-up space-y-3">
                     <div className="text-[12px] text-muted">
-                      Level {selected.test.level} · {selected.test.name} · {selected.timeMs} ms
+                      {tiered ? `Level ${selected.test.level} · ` : ''}
+                      {selected.test.name} · {selected.timeMs} ms
                     </div>
                     {selected.stderr && <Block label="Error" body={selected.stderr} />}
                     {selected.debug && (

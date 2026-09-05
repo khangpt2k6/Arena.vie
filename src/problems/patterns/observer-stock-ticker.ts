@@ -24,7 +24,7 @@ const description = `
 <p>Both must expose a <code>messages</code> list of strings, because the judge reads that list directly.</p>
 
 <h3>The deciding requirement</h3>
-<p>The judge brings its own listener class. It inherits from nothing you wrote and has exactly one method, <code>on_price_change</code>. If <code>Stock</code> checks types or calls into a concrete class, level 3 fails.</p>
+<p>The judge brings its own listener class. It inherits from nothing you wrote and has exactly one method, <code>on_price_change</code>, plus a <code>messages</code> list. If <code>Stock</code> checks types or calls into a concrete class, those cases fail.</p>
 `
 
 export const observerStockTicker: Problem = {
@@ -41,29 +41,7 @@ export const observerStockTicker: Problem = {
   summary:
     'Implement the Observer pattern for a price feed. The subject has to accept any object that exposes the right method.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'Subject and logger',
-      goal: 'Subscribe, unsubscribe, publish',
-      description:
-        'Implement Stock with its subscriber list, plus PriceLogger. Three small rules matter: no duplicates on repeat subscribe, no notification when the price is unchanged, and unsubscribe takes effect immediately.',
-    },
-    {
-      level: 2,
-      title: 'A second listener',
-      goal: 'Add behaviour without touching Stock',
-      description:
-        'Add ThresholdAlert. If Stock needs a single line changed to accommodate the new class, the design is wrong. You should only be adding a class.',
-    },
-    {
-      level: 3,
-      title: 'A foreign listener',
-      goal: 'Prove the subject is not type bound',
-      description:
-        'The judge passes in an object it wrote itself. Stock has to accept it because it has the right method name, with no inheritance involved.',
-    },
-  ],
+  levels: [],
   hints: [
     'Keep subscribers in a list so notification order matches subscription order.',
     'Iterate over a copy of the list when publishing. A listener may unsubscribe itself from inside its own callback.',

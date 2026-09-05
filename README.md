@@ -32,7 +32,7 @@ Open the printed URL. The first run downloads the Python runtime, roughly 10MB, 
 | `npm run dev` | Dev server |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm run verify` | Run every reference solution against every test with local CPython |
+| `npm run verify` | Run every reference solution against every test, then check level isolation |
 | `npm run gen` | Recompute expected outputs from the reference solutions |
 
 `npm run verify` and `npm run gen` need a local Python 3 on `PATH` as `py`. They are authoring tools,
@@ -42,19 +42,23 @@ not part of the app.
 
 Nine problems across three tracks.
 
-**Multi-level simulation.** The format used by industry coding assessments: one scenario that grows
-across four levels, where each level assumes everything before it.
+**Multi-level simulation.** The format industry coding assessments use: one scenario that grows
+across four levels, each adding methods and changing the rules underneath. You only see the
+requirements for the level you are on. The next one unlocks when every test up to here passes, so
+the design you commit to at level 1 is the design you live with at level 4.
 
-- Overheat Prevention Controller (Hard, 4 levels)
-- File Hosting Service (Medium, 4 levels)
+- Overheat Prevention Controller (Hard, 4 levels, 28 tests)
+- File Hosting Service (Medium, 4 levels, 23 tests)
 
-**Classic OOP design.** The interview standards, sized to finish in one sitting.
+**Classic OOP design.** The interview standards, sized to finish in one sitting. Single stage, one
+description, no level gating.
 
 - LRU Cache (Medium)
 - Multi Size Parking Lot (Medium)
 - Text Editor With Undo (Medium)
 
-**Design pattern drills.** Short problems where the last level checks the pattern, not the output.
+**Design pattern drills.** Single stage. Some of the tests hand your code a class the judge wrote,
+which checks the pattern rather than the output.
 
 - Observer: Stock Ticker (Easy)
 - Strategy: Shipping Quotes (Easy)

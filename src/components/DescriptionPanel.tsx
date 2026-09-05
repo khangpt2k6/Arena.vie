@@ -6,26 +6,43 @@ type Tab = 'statement' | 'levels' | 'hints' | 'editorial'
 
 const TAB_LABEL: Record<Tab, string> = {
   statement: 'Description',
-  levels: 'Levels',
+  levels: 'Roadmap',
   hints: 'Hints',
   editorial: 'Solution',
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+      <path d="M6 8V6a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 16 9.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15.5v-6A1.5 1.5 0 0 1 5.5 8H6Zm2 0h4V6a2 2 0 1 0-4 0v2Z" />
+    </svg>
+  )
 }
 
 export function DescriptionPanel({
   problem,
   levelsCleared,
+  activeLevel,
 }: {
   problem: Problem
   levelsCleared: number
+  activeLevel: number
 }) {
   const [tab, setTab] = useState<Tab>('statement')
   const [revealed, setRevealed] = useState(0)
   const [editorialShown, setEditorialShown] = useState(false)
 
+  const tiered = problem.levels.length > 1
+  const unlocked = problem.levels.filter((level) => level.level <= activeLevel)
+  const locked = problem.levels.filter((level) => level.level > activeLevel)
+  const tabs = (Object.keys(TAB_LABEL) as Tab[]).filter(
+    (key) => key !== 'levels' || tiered,
+  )
+
   return (
     <div className="flex h-full flex-col bg-surface">
       <div className="flex shrink-0 items-center gap-1 border-b border-line px-3">
-        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
+        {tabs.map((key) => (
           <button
             key={key}
             type="button"
@@ -36,7 +53,7 @@ export function DescriptionPanel({
           </button>
         ))}
 
-        {problem.levels.length > 1 && (
+        {tiered && (
           <button
             type="button"
             onClick={() => setTab('levels')}
@@ -49,7 +66,9 @@ export function DescriptionPanel({
                 className={`grid h-4 w-4 place-items-center rounded text-[10px] font-semibold transition-colors duration-500 ${
                   level.level <= levelsCleared
                     ? 'bg-brand text-white'
-                    : 'bg-surface-alt text-muted'
+                    : level.level === activeLevel
+                      ? 'bg-brand-soft text-brand-dark ring-1 ring-brand-ring'
+                      : 'bg-surface-alt text-muted'
                 }`}
               >
                 {level.level}
@@ -89,37 +108,106 @@ export function DescriptionPanel({
               className="prose-problem mt-4"
               dangerouslySetInnerHTML={{ __html: problem.description }}
             />
+
+            {tiered &&
+              unlocked.map((level) => {
+                const done = level.level <= levelsCleared
+                const current = level.level === activeLevel
+                return (
+                  <section
+                    key={level.level}
+                    className={`animate-fade-up mt-5 rounded-xl border ${
+                      current ? 'border-brand-ring bg-brand-soft/30' : 'border-line'
+                    }`}
+                  >
+                    <header className="flex items-center gap-2 border-b border-line/70 px-4 py-2.5">
+                      <span
+                        className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold ${
+                          done ? 'bg-easy text-white' : 'bg-brand text-white'
+                        }`}
+                      >
+                        {level.level}
+                      </span>
+                      <span className="text-sm font-semibold text-ink">{level.title}</span>
+                      {done ? (
+                        <span className="animate-pop-in text-xs text-easy">cleared</span>
+                      ) : (
+                        <span className="text-xs text-brand-dark">working on this</span>
+                      )}
+                    </header>
+                    <div
+                      className="prose-problem px-4 pb-4"
+                      dangerouslySetInnerHTML={{ __html: level.statement }}
+                    />
+                  </section>
+                )
+              })}
+
+            {tiered && locked.length > 0 && (
+              <div className="mt-5 rounded-xl border border-dashed border-line px-4 py-4 text-center">
+                <div className="flex items-center justify-center gap-2 text-muted">
+                  <LockIcon />
+                  <span className="text-[13px]">
+                    {locked.length === 1
+                      ? '1 more level is locked'
+                      : `${locked.length} more levels are locked`}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Clear level {activeLevel} and the next set of requirements appears here.
+                </p>
+              </div>
+            )}
           </>
         )}
 
         {tab === 'levels' && (
           <div className="stagger space-y-3">
             <p className="text-[13px] text-muted">
-              Levels stack. Tests for a later level still exercise everything before it, so work
-              top to bottom.
+              Levels stack. You only see the requirements for the level you are on, and the next one
+              unlocks when every test up to here passes.
             </p>
             {problem.levels.map((level) => {
               const done = level.level <= levelsCleared
+              const current = level.level === activeLevel
+              const hidden = level.level > activeLevel
               return (
                 <div
                   key={level.level}
                   className={`rounded-lg border px-4 py-3 transition-colors duration-300 ${
-                    done ? 'border-easy/40 bg-easy/5' : 'border-line bg-surface'
+                    done
+                      ? 'border-easy/40 bg-easy/5'
+                      : current
+                        ? 'border-brand-ring bg-brand-soft/30'
+                        : 'border-line bg-surface'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span
                       className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold transition-colors duration-300 ${
-                        done ? 'bg-easy text-white' : 'bg-surface-alt text-muted'
+                        done
+                          ? 'bg-easy text-white'
+                          : current
+                            ? 'bg-brand text-white'
+                            : 'bg-surface-alt text-muted'
                       }`}
                     >
                       {level.level}
                     </span>
-                    <span className="text-sm font-medium text-ink">{level.title}</span>
+                    <span className={`text-sm font-medium ${hidden ? 'text-muted' : 'text-ink'}`}>
+                      {level.title}
+                    </span>
                     {done && <span className="animate-pop-in text-xs text-easy">cleared</span>}
+                    {hidden && (
+                      <span className="ml-auto text-muted">
+                        <LockIcon />
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-xs font-medium text-muted">{level.goal}</p>
-                  <p className="mt-2 text-[13px] leading-6 text-ink-soft">{level.description}</p>
+                  {!hidden && (
+                    <p className="mt-2 text-[13px] leading-6 text-ink-soft">{level.description}</p>
+                  )}
                 </div>
               )
             })}
@@ -162,7 +250,8 @@ export function DescriptionPanel({
           ) : (
             <div className="rounded-lg border border-line px-5 py-8 text-center">
               <p className="text-sm text-ink-soft">
-                The solution walks through how to split the classes and where the traps are.
+                The solution walks through how to split the classes and where the traps are. It
+                covers every level, including ones you have not unlocked.
               </p>
               <p className="mt-1 text-xs text-muted">
                 Reading it early gives up most of the value of the exercise.

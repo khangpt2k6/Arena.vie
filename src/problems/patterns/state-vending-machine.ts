@@ -48,29 +48,7 @@ export const stateVendingMachine: Problem = {
   summary:
     'Build a vending machine with the State pattern. The same call behaves differently per state, and each state is its own class.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'The happy path',
-      goal: 'Insert, select, dispense',
-      description:
-        'Build the three state classes and have the machine delegate every operation to the current state. An operation that is invalid in a state must return the refusal string, not raise.',
-    },
-    {
-      level: 2,
-      title: 'Refunds and edge cases',
-      goal: 'Unknown items, sold out, change',
-      description:
-        'Refund works in every state, so it belongs on the base class. Add the unknown item and sold out branches, plus the change calculation.',
-    },
-    {
-      level: 3,
-      title: 'Reselect and top up',
-      goal: 'Repeat operations from the ready state',
-      description:
-        'From ready a customer can still add coins and pick a different item. Reselecting without enough money leaves the previous selection in place.',
-    },
-  ],
+  levels: [],
   hints: [
     'Put the refusal behaviour on the base State class as the default. Child states only override what they actually allow.',
     'Give the machine small methods like add_balance, take_balance and go_to. States call those instead of poking at fields.',

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "gen": "py scripts/fill_expected.py",
-    "verify": "tsx --import ./scripts/register-hooks.mjs scripts/verify.ts"
+    "verify": "tsx --import ./scripts/register-hooks.mjs scripts/verify.ts && py scripts/check_levels.py",
+    "check-levels": "py scripts/check_levels.py"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",

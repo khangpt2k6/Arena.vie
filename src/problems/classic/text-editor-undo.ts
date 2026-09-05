@@ -39,29 +39,7 @@ export const textEditorUndo: Problem = {
   summary:
     'Build a small editor with undo and redo using the Command pattern. Each change is an object that can reverse itself.',
   description,
-  levels: [
-    {
-      level: 1,
-      title: 'Document and cursor',
-      goal: 'Type, backspace, move',
-      description:
-        'Build the document class holding the contents and the cursor. Watch backspace when there are not enough characters in front of the cursor, and clamp the cursor to a valid range.',
-    },
-    {
-      level: 2,
-      title: 'Undo',
-      goal: 'Each command reverses itself',
-      description:
-        'Turn every change into a command object. The delete command has to keep the removed span, otherwise there is no way to paste it back.',
-    },
-    {
-      level: 3,
-      title: 'Redo',
-      goal: 'Two stacks and the clearing rule',
-      description:
-        'Add the redo stack. A new change after an undo has to clear the redo queue completely, exactly like every real editor.',
-    },
-  ],
+  levels: [],
   hints: [
     'A command needs to remember the cursor position from before it ran. That is the only thing that lets undo restore the cursor correctly.',
     'The delete command must capture the removed string at run time. Reading it back from the document during undo is too late.',

@@ -122,18 +122,21 @@ for (const problem of selected) {
   if (samples === 0) {
     failures.push({ problem: problem.slug, test: '-', detail: 'No sample test cases' })
   }
-  if (problem.levels.length !== levels.size) {
+  // An empty levels array means a single stage problem, so every test is level 1.
+  const declared = problem.levels.length
+  const levelsOk = declared === 0 ? levels.size === 1 && levels.has(1) : declared === levels.size
+  if (!levelsOk) {
     failures.push({
       problem: problem.slug,
       test: '-',
-      detail: `Describes ${problem.levels.length} levels but tests cover only ${levels.size}`,
+      detail: `Declares ${declared} levels but tests cover ${levels.size}`,
     })
   }
 
   const mark = passed === problem.tests.length ? 'OK ' : 'FAIL'
   console.log(
     `${mark} ${problem.slug.padEnd(34)} ${passed}/${problem.tests.length} cases, ` +
-      `${levels.size} levels, ${samples} samples`,
+      `${declared || 1} stage(s), ${samples} samples`,
   )
 }
 

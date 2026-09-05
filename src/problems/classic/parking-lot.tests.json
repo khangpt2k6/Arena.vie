@@ -25,7 +25,7 @@
   },
   {
     "id": "leave-frees-spot",
-    "level": 2,
+    "level": 1,
     "name": "Leaving frees the spot",
     "sample": true,
     "input": "New 1 1 0\nPark a small\nPark b small\nOcc\nLeave a 3\nOcc\nPark c small\nFind c\nLeave zz 1",
@@ -33,7 +33,7 @@
   },
   {
     "id": "duplicate-plate",
-    "level": 2,
+    "level": 1,
     "name": "Same plate parked twice",
     "sample": false,
     "input": "New 2 0 0\nPark a small\nPark a small\nPark a medium\nOcc\nLeave a 1\nPark a small\nFind a",
@@ -41,7 +41,7 @@
   },
   {
     "id": "available-counts-bigger-spots",
-    "level": 2,
+    "level": 1,
     "name": "Free count includes larger spots",
     "sample": false,
     "input": "New 2 1 1\nAvail small\nAvail medium\nAvail large\nPark a small\nAvail small\nAvail large\nPark b large\nAvail large\nAvail medium",
@@ -49,7 +49,7 @@
   },
   {
     "id": "fee-by-spot-size",
-    "level": 3,
+    "level": 1,
     "name": "Fee follows the spot size",
     "sample": true,
     "input": "New 1 1 1\nPark a small\nPark b small\nPark c small\nLeave a 2\nLeave b 4\nLeave c 1",
@@ -57,7 +57,7 @@
   },
   {
     "id": "fee-minimum-one-hour",
-    "level": 3,
+    "level": 1,
     "name": "Minimum of one hour",
     "sample": false,
     "input": "New 1 1 1\nPark a small\nLeave a 0\nPark b medium\nLeave b 0\nPark c large\nLeave c 10\nOcc",
