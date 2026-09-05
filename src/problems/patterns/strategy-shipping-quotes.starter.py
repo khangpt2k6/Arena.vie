@@ -1,28 +1,21 @@
-class ShippingStrategy:
-    """The quoting contract every pricing scheme has to follow."""
-
+class StandardShipping:
     def quote(self, weight, distance):
         raise NotImplementedError
 
 
-class StandardShipping(ShippingStrategy):
+class ExpressShipping:
     def quote(self, weight, distance):
         raise NotImplementedError
 
 
-class ExpressShipping(ShippingStrategy):
-    def quote(self, weight, distance):
-        raise NotImplementedError
-
-
-class FreightShipping(ShippingStrategy):
+class FreightShipping:
     def quote(self, weight, distance):
         raise NotImplementedError
 
 
 class ShippingCalculator:
     def __init__(self):
-        self._strategies = {}
+        raise NotImplementedError
 
     def register(self, name, strategy):
         raise NotImplementedError

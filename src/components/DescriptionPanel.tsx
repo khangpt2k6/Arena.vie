@@ -35,6 +35,28 @@ export function DescriptionPanel({
             {TAB_LABEL[key]}
           </button>
         ))}
+
+        {problem.levels.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setTab('levels')}
+            title={`${levelsCleared} of ${problem.levels.length} levels cleared`}
+            className="press ml-auto mr-1 flex items-center gap-1.5 rounded-lg px-2 py-1 hover:bg-surface-alt"
+          >
+            {problem.levels.map((level) => (
+              <span
+                key={level.level}
+                className={`grid h-4 w-4 place-items-center rounded text-[10px] font-semibold transition-colors duration-500 ${
+                  level.level <= levelsCleared
+                    ? 'bg-brand text-white'
+                    : 'bg-surface-alt text-muted'
+                }`}
+              >
+                {level.level}
+              </span>
+            ))}
+          </button>
+        )}
       </div>
 
       <div key={tab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto px-6 py-5">

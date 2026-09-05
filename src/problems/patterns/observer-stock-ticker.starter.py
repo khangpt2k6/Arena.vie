@@ -1,19 +1,10 @@
-class Observer:
-    """The contract every listener has to follow."""
-
-    def on_price_change(self, symbol, old_price, new_price):
-        raise NotImplementedError
-
-
 class Stock:
     def __init__(self, symbol, price):
-        self.symbol = symbol
-        self._price = float(price)
-        self._observers = []
+        raise NotImplementedError
 
     @property
     def price(self):
-        return self._price
+        raise NotImplementedError
 
     def subscribe(self, observer):
         raise NotImplementedError
@@ -25,7 +16,9 @@ class Stock:
         raise NotImplementedError
 
 
-class PriceLogger(Observer):
+class PriceLogger:
+    """The judge reads self.messages directly, so that name is part of the contract."""
+
     def __init__(self):
         self.messages = []
 
@@ -33,7 +26,7 @@ class PriceLogger(Observer):
         raise NotImplementedError
 
 
-class ThresholdAlert(Observer):
+class ThresholdAlert:
     def __init__(self, threshold):
         self.threshold = float(threshold)
         self.messages = []

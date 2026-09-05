@@ -58,15 +58,23 @@ export function StatusDot({ value }: { value: ProblemStatus }) {
 export function LevelPips({ cleared, total }: { cleared: number; total: number }) {
   if (total <= 1) return <span className="text-xs text-muted">single</span>
   return (
-    <span className="flex items-center gap-1" title={`${cleared} of ${total} levels cleared`}>
-      {Array.from({ length: total }, (_, index) => (
-        <span
-          key={index}
-          className={`h-1.5 w-4 rounded-full transition-colors duration-500 ${
-            index < cleared ? 'bg-brand' : 'bg-line'
-          }`}
-        />
-      ))}
+    <span
+      className="flex items-center gap-1.5"
+      title={`${cleared} of ${total} levels cleared`}
+    >
+      <span className="flex items-center gap-1">
+        {Array.from({ length: total }, (_, index) => (
+          <span
+            key={index}
+            className={`h-1.5 w-3.5 rounded-full transition-colors duration-500 ${
+              index < cleared ? 'bg-brand' : 'bg-line'
+            }`}
+          />
+        ))}
+      </span>
+      <span className="text-[11px] tabular-nums text-muted">
+        {cleared}/{total}
+      </span>
     </span>
   )
 }

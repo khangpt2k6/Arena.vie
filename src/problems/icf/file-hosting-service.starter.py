@@ -1,38 +1,8 @@
-TOP_RESULTS = 10
-
-
-class File:
-    def __init__(self, name, size, owner=None):
-        self.name = name
-        self.size = int(size)
-        self.owner = owner
-
-
-class User:
-    """A user with their own quota."""
-
-    def __init__(self, user_id, capacity):
-        self.user_id = user_id
-        self.capacity = int(capacity)
-        self.used = 0
-        self.file_names = set()
-
-    @property
-    def remaining(self):
-        raise NotImplementedError
-
-    def attach(self, file):
-        raise NotImplementedError
-
-    def detach(self, file):
-        raise NotImplementedError
-
-
 class FileHostingService:
     def __init__(self):
-        self._files = {}
-        self._users = {}
+        raise NotImplementedError
 
+    # ---- level 1 ----------------------------------------------------------
     def add_file(self, name, size):
         raise NotImplementedError
 
@@ -42,9 +12,12 @@ class FileHostingService:
     def delete_file(self, name):
         raise NotImplementedError
 
+    # ---- level 2 ----------------------------------------------------------
     def find_files(self, prefix, suffix):
+        """Up to ten strings shaped like 'name(size)'."""
         raise NotImplementedError
 
+    # ---- level 3 ----------------------------------------------------------
     def add_user(self, user_id, capacity):
         raise NotImplementedError
 
@@ -54,6 +27,7 @@ class FileHostingService:
     def merge_users(self, target_id, source_id):
         raise NotImplementedError
 
+    # ---- level 4 ----------------------------------------------------------
     def backup_user(self, user_id):
         raise NotImplementedError
 

@@ -1,29 +1,22 @@
-class Notification:
-    """The send contract every channel has to follow."""
-
-    def send(self, recipient, message):
-        raise NotImplementedError
-
-
-class EmailNotification(Notification):
+class EmailNotification:
     def __init__(self, sender="no-reply"):
-        self.sender = sender
+        raise NotImplementedError
 
     def send(self, recipient, message):
         raise NotImplementedError
 
 
-class SmsNotification(Notification):
+class SmsNotification:
     def __init__(self, max_length=20):
-        self.max_length = int(max_length)
+        raise NotImplementedError
 
     def send(self, recipient, message):
         raise NotImplementedError
 
 
-class PushNotification(Notification):
+class PushNotification:
     def __init__(self, priority="normal"):
-        self.priority = priority
+        raise NotImplementedError
 
     def send(self, recipient, message):
         raise NotImplementedError
@@ -31,9 +24,10 @@ class PushNotification(Notification):
 
 class NotificationFactory:
     def __init__(self):
-        self._builders = {}
+        raise NotImplementedError
 
     def register(self, kind, builder):
+        """A builder takes one config dict and returns a notification object."""
         raise NotImplementedError
 
     def unregister(self, kind):
@@ -50,5 +44,5 @@ class NotificationFactory:
 
 
 def default_factory():
-    """Return a factory with email, sms and push already registered."""
+    """A factory with email, sms and push registered, in that order."""
     raise NotImplementedError
