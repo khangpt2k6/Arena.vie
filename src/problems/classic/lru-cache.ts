@@ -5,7 +5,7 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Implement a cache that evicts the least recently used entry. Every operation has to run in constant time, so this is not really an algorithms problem, it is a question of drawing the class boundaries in the right place.</p>
+<p>Implement a cache that evicts the least recently used entry. The lookup path has to run in constant time, so this is not really an algorithms problem, it is a question of drawing the class boundaries in the right place.</p>
 
 <h3>Interface to implement</h3>
 <ul>
@@ -16,6 +16,14 @@ const description = `
   <li><code>keys()</code> returns the keys from most recently used to least recently used.</li>
   <li><code>stats()</code> returns a dict with the keys <code>hits</code>, <code>misses</code> and <code>evictions</code>.</li>
 </ul>
+
+<h3>Required complexity</h3>
+<table>
+  <tr><th>Method</th><th>Time</th><th>Why</th></tr>
+  <tr><td><code>get</code>, <code>put</code></td><td>O(1)</td><td>A dictionary lookup plus a fixed number of pointer moves. This is the requirement that rules out scanning for the least recently used key.</td></tr>
+  <tr><td><code>size</code>, <code>stats</code></td><td>O(1)</td><td>Both read counters you already maintain.</td></tr>
+  <tr><td><code>keys</code></td><td>O(n)</td><td>It builds a list of every key held, and no method that returns n items can be faster than n. This is a reporting method, not part of the cache hot path.</td></tr>
+</table>
 
 <h3>Counting rules</h3>
 <ul>
@@ -40,7 +48,7 @@ export const lruCache: Problem = {
     'Keep an invariant across two parallel structures',
   ],
   summary:
-    'Build a constant time LRU cache. Pull the recency list into its own class so pointer handling never leaks out.',
+    'Build an LRU cache with constant time reads and writes. Pull the recency list into its own class so pointer handling never leaks out.',
   description,
   levels: [],
   hints: [

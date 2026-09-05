@@ -1,5 +1,9 @@
 class LRUCache:
-    """Evicts the least recently used entry. Every operation has to be O(1)."""
+    """Evicts the least recently used entry.
+
+    get and put must be O(1). size and stats are O(1). keys is O(n), since it
+    returns every key held.
+    """
 
     def __init__(self, capacity: int) -> None:
         raise NotImplementedError

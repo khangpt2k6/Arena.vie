@@ -54,7 +54,11 @@ class RecencyList:
 
 
 class LRUCache:
-    """A key to node map plus a recency list. Every operation is O(1)."""
+    """A key to node map plus a recency list.
+
+    get and put are O(1). keys is O(n) because it walks the list, which is the
+    floor for anything that returns n items.
+    """
 
     def __init__(self, capacity):
         self.capacity = int(capacity)
