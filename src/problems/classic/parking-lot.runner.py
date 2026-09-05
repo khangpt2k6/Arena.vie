@@ -18,4 +18,4 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Occ':
         print('occ ' + lot.occupancy())
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

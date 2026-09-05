@@ -1,5 +1,5 @@
 class Notification:
-    """Hop dong gui tin. Moi kenh gui la mot lop rieng."""
+    """The send contract. Every channel is its own class."""
 
     def send(self, recipient, message):
         raise NotImplementedError
@@ -33,7 +33,7 @@ class PushNotification(Notification):
 
 
 class NotificationFactory:
-    """So dang ky kenh gui. Khong biet ten lop nao, chi biet cac ham dung."""
+    """A registry of channels. It knows builders, never class names."""
 
     def __init__(self):
         self._builders = {}

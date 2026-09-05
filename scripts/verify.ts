@@ -75,7 +75,7 @@ const selected: Problem[] = wanted
   : problems
 
 if (wanted && selected.length === 0) {
-  console.error(`Khong tim thay bai co slug "${wanted}"`)
+  console.error(`No problem with slug "${wanted}"`)
   process.exit(1)
 }
 
@@ -86,7 +86,7 @@ for (const problem of selected) {
     failures.push({
       problem: problem.slug,
       test: '-',
-      detail: 'Thieu loi giai tham chieu hoac runner cho Python',
+      detail: 'Missing a Python reference solution or runner',
     })
     continue
   }
@@ -106,7 +106,7 @@ for (const problem of selected) {
       failures.push({
         problem: problem.slug,
         test: test.id,
-        detail: `mong doi:\n${test.expected}\nnhan duoc:\n${result.stdout}`,
+        detail: `expected:\n${test.expected}\ngot:\n${result.stdout}`,
       })
       continue
     }
@@ -114,31 +114,31 @@ for (const problem of selected) {
   }
 
   if (samples === 0) {
-    failures.push({ problem: problem.slug, test: '-', detail: 'Khong co test mau nao' })
+    failures.push({ problem: problem.slug, test: '-', detail: 'No sample test cases' })
   }
   if (problem.levels.length !== levels.size) {
     failures.push({
       problem: problem.slug,
       test: '-',
-      detail: `Mo ta ${problem.levels.length} tang nhung test chi phu ${levels.size} tang`,
+      detail: `Describes ${problem.levels.length} levels but tests cover only ${levels.size}`,
     })
   }
 
   const mark = passed === problem.tests.length ? 'OK ' : 'FAIL'
   console.log(
-    `${mark} ${problem.slug.padEnd(34)} ${passed}/${problem.tests.length} case, ` +
-      `${levels.size} tang, ${samples} mau`,
+    `${mark} ${problem.slug.padEnd(34)} ${passed}/${problem.tests.length} cases, ` +
+      `${levels.size} levels, ${samples} samples`,
   )
 }
 
 rmSync(workDir, { recursive: true, force: true })
 
 if (failures.length > 0) {
-  console.log(`\n${failures.length} loi:\n`)
+  console.log(`\n${failures.length} failures:\n`)
   for (const failure of failures) {
     console.log(`- [${failure.problem}] ${failure.test}\n${failure.detail}\n`)
   }
   process.exit(1)
 }
 
-console.log(`\nTat ca ${checked} case deu dat tren ${selected.length} bai.`)
+console.log(`\nAll ${checked} cases pass across ${selected.length} problems.`)

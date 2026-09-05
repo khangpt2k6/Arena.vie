@@ -56,7 +56,7 @@ def process(folder, slug):
     for test in tests:
         output = execute(reference, runner, test["input"])
         if not output.strip():
-            raise SystemExit("Case {} cua {} khong in ra gi".format(test["id"], slug))
+            raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
         test["expected"] = output
 
     with open(tests_path, "w", encoding="utf-8") as handle:
@@ -65,14 +65,14 @@ def process(folder, slug):
 
     levels = sorted({t["level"] for t in tests})
     samples = sum(1 for t in tests if t["sample"])
-    print("{:<34} {} case, tang {}, {} mau".format(slug, len(tests), levels, samples))
+    print("{:<34} {} cases, levels {}, {} samples".format(slug, len(tests), levels, samples))
 
 
 def main():
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
     targets = [(f, s) for f, s in discover() if wanted is None or s == wanted]
     if not targets:
-        raise SystemExit("Khong tim thay bai nao khop")
+        raise SystemExit("No problem matched")
     for folder, slug in targets:
         process(folder, slug)
 

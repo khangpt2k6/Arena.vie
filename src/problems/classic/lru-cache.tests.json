@@ -2,7 +2,7 @@
   {
     "id": "basic-put-get",
     "level": 1,
-    "name": "Ghi va doc co ban",
+    "name": "Basic read and write",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nGet a\nKeys\nGet c\nSize",
     "expected": "get a 1\nkeys a,b\nget c -1\nsize 2"
@@ -10,7 +10,7 @@
   {
     "id": "evict-least-recent",
     "level": 1,
-    "name": "Loai o lau khong dung nhat",
+    "name": "Evicts the least recently used entry",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nPut c 3\nGet a\nGet b\nGet c\nKeys\nSize",
     "expected": "get a -1\nget b 2\nget c 3\nkeys c,b\nsize 2"
@@ -18,7 +18,7 @@
   {
     "id": "get-refreshes-order",
     "level": 1,
-    "name": "Doc lam moi thu tu",
+    "name": "Reading refreshes recency",
     "sample": false,
     "input": "New 2\nPut a 1\nPut b 2\nGet a\nPut c 3\nKeys\nGet b\nGet a\nGet c",
     "expected": "get a 1\nkeys c,a\nget b -1\nget a 1\nget c 3"
@@ -26,7 +26,7 @@
   {
     "id": "update-existing-key",
     "level": 2,
-    "name": "Ghi de khoa da co",
+    "name": "Overwrites an existing key",
     "sample": true,
     "input": "New 2\nPut a 1\nPut b 2\nPut a 10\nKeys\nGet a\nPut c 3\nKeys\nGet b\nSize",
     "expected": "keys a,b\nget a 10\nkeys c,a\nget b -1\nsize 2"
@@ -34,7 +34,7 @@
   {
     "id": "capacity-one",
     "level": 2,
-    "name": "Suc chua bang mot",
+    "name": "Capacity of one",
     "sample": false,
     "input": "New 1\nPut a 1\nGet a\nPut b 2\nGet a\nGet b\nKeys\nSize",
     "expected": "get a 1\nget a -1\nget b 2\nkeys b\nsize 1"
@@ -42,7 +42,7 @@
   {
     "id": "capacity-zero",
     "level": 2,
-    "name": "Suc chua bang khong",
+    "name": "Capacity of zero",
     "sample": false,
     "input": "New 0\nPut a 1\nGet a\nKeys\nSize\nPut b 2\nSize",
     "expected": "get a -1\nkeys \nsize 0\nsize 0"
@@ -50,7 +50,7 @@
   {
     "id": "stats-counters",
     "level": 3,
-    "name": "Dem truot trung va loai bo",
+    "name": "Hit, miss and eviction counters",
     "sample": true,
     "input": "New 2\nStats\nPut a 1\nGet a\nGet z\nPut b 2\nPut c 3\nGet a\nGet c\nStats\nKeys",
     "expected": "stats hits=0 misses=0 evictions=0\nget a 1\nget z -1\nget a -1\nget c 3\nstats hits=2 misses=2 evictions=1\nkeys c,b"
@@ -58,7 +58,7 @@
   {
     "id": "long-mixed-workload",
     "level": 3,
-    "name": "Chuoi thao tac dai",
+    "name": "Long mixed workload",
     "sample": false,
     "input": "New 3\nPut a 1\nPut b 2\nPut c 3\nGet a\nPut d 4\nKeys\nGet b\nPut e 5\nKeys\nGet c\nGet a\nGet d\nGet e\nPut a 9\nKeys\nStats\nSize",
     "expected": "get a 1\nkeys d,a,c\nget b -1\nkeys e,d,a\nget c -1\nget a 1\nget d 4\nget e 5\nkeys a,e,d\nstats hits=4 misses=2 evictions=2\nsize 3"

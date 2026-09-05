@@ -1,5 +1,5 @@
 class Document:
-    """Giu noi dung va vi tri con tro. Khong biet gi ve undo."""
+    """Holds the contents and the cursor. It knows nothing about undo."""
 
     def __init__(self):
         self.text = ""
@@ -12,12 +12,12 @@ class Document:
         raise NotImplementedError
 
     def remove(self, position, length):
-        """Xoa va tra ve doan vua bi xoa."""
+        """Remove and return the span that was cut."""
         raise NotImplementedError
 
 
 class Command:
-    """Mot thay doi co the lam va co the go lai."""
+    """A change that can be applied and reversed."""
 
     def apply(self, document):
         raise NotImplementedError

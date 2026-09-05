@@ -1,8 +1,8 @@
 class SpyObserver:
-    """Ben quan sat do bo cham tu viet.
+    """A listener written by the judge.
 
-    No khong ke thua lop nao cua ban. Neu Stock chi chap nhan PriceLogger hay
-    ThresholdAlert thi case dung SpyObserver se truot.
+    It inherits from nothing you wrote. If Stock only accepts PriceLogger or
+    ThresholdAlert, every case using SpyObserver will fail.
     """
 
     def __init__(self, name):
@@ -43,4 +43,4 @@ for _raw in TEST_INPUT.strip().splitlines():
         for _message in _messages:
             print('  ' + _message)
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

@@ -1,5 +1,5 @@
 class Document:
-    """Giu noi dung va vi tri con tro. Khong biet gi ve undo."""
+    """Holds the contents and the cursor. It knows nothing about undo."""
 
     def __init__(self):
         self.text = ""
@@ -18,7 +18,7 @@ class Document:
 
 
 class Command:
-    """Mot thay doi co the lam va co the go lai."""
+    """A change that can be applied and reversed."""
 
     def apply(self, document):
         raise NotImplementedError
@@ -42,7 +42,7 @@ class TypeCommand(Command):
 
 
 class DeleteCommand(Command):
-    """Xoa lui tu con tro. Giu lai doan da xoa de con dan nguoc lai."""
+    """Backspace from the cursor. Keeps the removed span so it can restore it."""
 
     def __init__(self, cursor_before, count):
         self.cursor_before = cursor_before
@@ -75,7 +75,7 @@ class TextEditor:
         return self._document.cursor
 
     def move(self, position):
-        # Di chuyen con tro khong phai mot thay doi noi dung nen khong vao lich su.
+        # Moving the cursor is not a content change, so it stays out of history.
         self._document.cursor = self._document.clamp(position)
         return self.text()
 

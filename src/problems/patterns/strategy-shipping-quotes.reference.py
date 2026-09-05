@@ -1,5 +1,5 @@
 class ShippingStrategy:
-    """Hop dong bao gia. Moi cach tinh cuoc la mot lop rieng."""
+    """The quoting contract. Every pricing scheme is its own class."""
 
     def quote(self, weight, distance):
         raise NotImplementedError
@@ -26,7 +26,7 @@ class FreightShipping(ShippingStrategy):
 
 
 class ShippingCalculator:
-    """Chi biet goi quote tren mot doi tuong bat ky, khong biet lop nao."""
+    """It only calls quote on some object. It knows no class at all."""
 
     def __init__(self):
         self._strategies = {}

@@ -86,7 +86,7 @@ class PythonRuntime implements LanguageRuntime {
         ok: false,
         stdout: '',
         stderr: timedOut
-          ? `Quá thời gian sau ${request.timeoutMs} ms. Nhiều khả năng có vòng lặp không kết thúc.`
+          ? `Timed out after ${request.timeoutMs} ms. Most likely an endless loop.`
           : toMessage(error),
         timeMs: Math.round(performance.now() - started),
         timedOut,
@@ -100,14 +100,14 @@ class PythonRuntime implements LanguageRuntime {
   }
 
   reset(): void {
-    this.teardown(new Error('Runtime đã được khởi động lại'))
+    this.teardown(new Error('The runtime was restarted'))
   }
 
   private spawn(): Worker {
     const worker = new PythonWorker()
     worker.onmessage = (event: MessageEvent) => this.handle(event.data)
     worker.onerror = (event) => {
-      this.teardown(new Error(event.message || 'Worker gặp lỗi không xác định'))
+      this.teardown(new Error(event.message || 'The worker failed for an unknown reason'))
     }
     this.worker = worker
     return worker
@@ -128,7 +128,7 @@ class PythonRuntime implements LanguageRuntime {
     if (!pending) return
     this.pending.delete(data.id)
     if (data.type === 'failure') {
-      pending.reject(new Error(data.message ?? 'Chạy thất bại'))
+      pending.reject(new Error(data.message ?? 'The run failed'))
     } else {
       pending.resolve(data.payload ?? '')
     }
@@ -139,7 +139,7 @@ class PythonRuntime implements LanguageRuntime {
     timeoutMs: number,
   ): Promise<string> {
     const worker = this.worker
-    if (!worker) return Promise.reject(new Error('Runtime chưa sẵn sàng'))
+    if (!worker) return Promise.reject(new Error('The runtime is not ready'))
     const id = ++this.seq
 
     return new Promise<string>((resolve, reject) => {

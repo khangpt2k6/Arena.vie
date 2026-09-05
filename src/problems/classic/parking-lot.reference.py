@@ -4,7 +4,7 @@ HOURLY_RATE = {"small": 5, "medium": 10, "large": 20}
 
 
 class Spot:
-    """Mot cho do. No biet co dang trong khong va xe nao dang dau."""
+    """One parking spot. It knows whether it is free and who is parked."""
 
     def __init__(self, label, size):
         self.label = label
@@ -26,7 +26,7 @@ class Spot:
 
 
 class Level:
-    """Mot tang gom nhieu cho do cung kich thuoc."""
+    """A group of spots that all share one size."""
 
     def __init__(self, size, count):
         self.size = size
@@ -60,7 +60,7 @@ class ParkingLot:
         return spot.label
 
     def _choose_spot(self, vehicle_size):
-        """Cho vua nho nhat truoc, de danh cho lon cho xe lon."""
+        """Smallest fitting spot first, so big spots stay free for big vehicles."""
         for size in SIZES:
             if RANK[size] < RANK[vehicle_size]:
                 continue

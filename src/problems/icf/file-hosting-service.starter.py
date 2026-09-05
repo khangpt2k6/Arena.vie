@@ -9,7 +9,7 @@ class File:
 
 
 class User:
-    """Mot nguoi dung co han muc rieng."""
+    """A user with their own quota."""
 
     def __init__(self, user_id, capacity):
         self.user_id = user_id

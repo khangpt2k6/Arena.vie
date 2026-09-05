@@ -15,4 +15,4 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'GetStatus':
         print('Status=%s=%s' % (_parts[1], controller.get_core_status(_parts[1])))
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

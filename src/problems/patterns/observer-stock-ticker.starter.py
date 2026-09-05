@@ -1,5 +1,5 @@
 class Observer:
-    """Hop dong ma moi ben quan sat phai theo."""
+    """The contract every listener has to follow."""
 
     def on_price_change(self, symbol, old_price, new_price):
         raise NotImplementedError

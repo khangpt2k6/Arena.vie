@@ -1,0 +1,21 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navbar } from './components/Navbar'
+import { ProblemListPage } from './pages/ProblemListPage'
+import { ProblemPage } from './pages/ProblemPage'
+import { ProgressPage } from './pages/ProgressPage'
+
+export default function App() {
+  return (
+    <div className="flex h-full flex-col">
+      <Navbar />
+      <main className="min-h-0 flex-1">
+        <Routes>
+          <Route path="/" element={<ProblemListPage />} />
+          <Route path="/problem/:slug" element={<ProblemPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  )
+}

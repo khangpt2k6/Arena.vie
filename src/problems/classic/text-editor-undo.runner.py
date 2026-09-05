@@ -33,4 +33,4 @@ for _raw in TEST_INPUT.strip('\n').splitlines():
     elif _cmd == 'Cursor':
         print('cursor %d' % editor.cursor())
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

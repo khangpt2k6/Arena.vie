@@ -2,7 +2,7 @@
   {
     "id": "three-builtin-quotes",
     "level": 1,
-    "name": "Ba cach tinh cuoc co san",
+    "name": "Three built in schemes",
     "sample": true,
     "input": "New\nReg std standard\nReg exp express\nReg frt freight\nQuote std 10 100\nQuote exp 10 100\nQuote frt 10 100\nQuote frt 80 100",
     "expected": "Quote std 15.00\nQuote exp 42.00\nQuote frt 40.00\nQuote frt 29.00"
@@ -10,7 +10,7 @@
   {
     "id": "unknown-name",
     "level": 1,
-    "name": "Ten chua dang ky",
+    "name": "Unregistered name",
     "sample": true,
     "input": "New\nReg std standard\nQuote std 4 20\nQuote nope 4 20\nUnreg std\nQuote std 4 20\nNames",
     "expected": "Quote std 4.00\nQuote nope unknown\nQuote std unknown\nNames "
@@ -18,7 +18,7 @@
   {
     "id": "register-order-kept",
     "level": 1,
-    "name": "Giu thu tu dang ky",
+    "name": "Registration order is kept",
     "sample": false,
     "input": "New\nReg exp express\nReg std standard\nReg frt freight\nNames\nUnreg std\nNames\nReg std standard\nNames",
     "expected": "Names exp,std,frt\nNames exp,frt\nNames exp,frt,std"
@@ -26,7 +26,7 @@
   {
     "id": "quote-all-and-cheapest",
     "level": 2,
-    "name": "Bao gia tat ca va chon re nhat",
+    "name": "Quote everything and pick the cheapest",
     "sample": true,
     "input": "New\nReg std standard\nReg exp express\nReg frt freight\nAll 10 100\nCheapest 10 100\nAll 200 500\nCheapest 200 500",
     "expected": "  std 15.00\n  exp 42.00\n  frt 40.00\nCheapest std 15.00\n  std 150.00\n  exp 370.00\n  frt 85.00\nCheapest frt 85.00"
@@ -34,7 +34,7 @@
   {
     "id": "cheapest-empty",
     "level": 2,
-    "name": "Chua dang ky gi",
+    "name": "Nothing registered",
     "sample": false,
     "input": "New\nCheapest 10 10\nReg std standard\nCheapest 10 10\nUnreg std\nCheapest 10 10",
     "expected": "Cheapest none\nCheapest std 6.00\nCheapest none"
@@ -42,7 +42,7 @@
   {
     "id": "cheapest-tie-goes-first",
     "level": 2,
-    "name": "Bang gia thi lay cai dang ky truoc",
+    "name": "A tie goes to the earlier registration",
     "sample": false,
     "input": "New\nReg a flat 25\nReg b flat 25\nReg c flat 30\nCheapest 10 10\nUnreg a\nCheapest 10 10",
     "expected": "Cheapest a 25.00\nCheapest b 25.00"
@@ -50,7 +50,7 @@
   {
     "id": "custom-strategy",
     "level": 3,
-    "name": "Chien luoc la cua bo cham",
+    "name": "A scheme from the judge",
     "sample": true,
     "input": "New\nReg std standard\nReg flat flat 12.5\nReg kilo perkilo 0.9\nAll 20 50\nCheapest 20 50\nQuote flat 999 999",
     "expected": "  std 15.00\n  flat 12.50\n  kilo 18.00\nCheapest flat 12.50\nQuote flat 12.50"
@@ -58,7 +58,7 @@
   {
     "id": "custom-strategy-replaces",
     "level": 3,
-    "name": "Dang ky de len ten cu",
+    "name": "Registering over an existing name",
     "sample": false,
     "input": "New\nReg ship standard\nQuote ship 10 100\nReg ship flat 3.0\nQuote ship 10 100\nNames\nCheapest 10 100",
     "expected": "Quote ship 15.00\nQuote ship 3.00\nNames ship\nCheapest ship 3.00"

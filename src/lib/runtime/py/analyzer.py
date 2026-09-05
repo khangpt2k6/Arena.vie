@@ -120,8 +120,8 @@ def _review_method(issues, class_name, method):
             issues,
             "medium",
             "long-method",
-            "{} dai {} dong".format(label, method_lines),
-            "Tach thanh vai ham nho co ten noi ro y dinh.",
+            "{} runs {} lines".format(label, method_lines),
+            "Split it into smaller methods whose names state their intent.",
             method.lineno,
         )
 
@@ -132,8 +132,8 @@ def _review_method(issues, class_name, method):
             issues,
             "medium",
             "too-many-params",
-            "{} nhan {} tham so".format(label, len(params)),
-            "Gom cac tham so di chung thanh mot object tham so.",
+            "{} takes {} parameters".format(label, len(params)),
+            "Bundle the parameters that travel together into one object.",
             method.lineno,
         )
 
@@ -143,8 +143,8 @@ def _review_method(issues, class_name, method):
             issues,
             "medium",
             "deep-nesting",
-            "{} long {} tang".format(label, depth),
-            "Dung return som hoac tach ham de lam phang luong dieu khien.",
+            "{} nests {} levels deep".format(label, depth),
+            "Return early or extract a method to flatten the control flow.",
             method.lineno,
         )
 
@@ -153,8 +153,8 @@ def _review_method(issues, class_name, method):
             issues,
             "high",
             "type-switch",
-            "{} re nhanh theo kieu du lieu".format(label),
-            "Day la cho nen dung da hinh thay cho mot chuoi isinstance.",
+            "{} branches on runtime type".format(label),
+            "This is where polymorphism replaces a chain of isinstance checks.",
             method.lineno,
         )
 
@@ -163,8 +163,8 @@ def _review_method(issues, class_name, method):
             issues,
             "high",
             "mutable-default",
-            "{} co tham so mac dinh kha bien".format(label),
-            "List hay dict mac dinh bi chia se giua moi lan goi. Dung None.",
+            "{} has a mutable default argument".format(label),
+            "A default list or dict is shared by every call. Use None instead.",
             method.lineno,
         )
 
@@ -180,8 +180,8 @@ def _review_class(issues, node):
             issues,
             "high",
             "god-class",
-            "Class {} dang gom qua nhieu viec".format(node.name),
-            "{} method va {} dong. Tach bot trach nhiem sang class rieng.".format(
+            "Class {} is doing too much".format(node.name),
+            "{} methods across {} lines. Split a responsibility into its own class.".format(
                 len(methods), lines
             ),
             node.lineno,
@@ -192,8 +192,8 @@ def _review_class(issues, node):
             issues,
             "medium",
             "too-many-attributes",
-            "Class {} giu {} thuoc tinh".format(node.name, len(attributes)),
-            "Nhom cac thuoc tinh lien quan lai thanh mot value object.",
+            "Class {} holds {} attributes".format(node.name, len(attributes)),
+            "Group the related ones into a value object.",
             node.lineno,
         )
 
@@ -203,8 +203,8 @@ def _review_class(issues, node):
             issues,
             "medium",
             "anemic-class",
-            "Class {} chi chua du lieu".format(node.name),
-            "Chuyen phan logic dang xu ly du lieu nay vao trong class.",
+            "Class {} only holds data".format(node.name),
+            "Move the logic that works on this data into the class.",
             node.lineno,
         )
 
@@ -213,8 +213,8 @@ def _review_class(issues, node):
             issues,
             "low",
             "encapsulation",
-            "Class {} phoi bay toan bo trang thai".format(node.name),
-            "Dat tien to gach duoi cho truong noi bo de ro ranh gioi.",
+            "Class {} exposes all of its state".format(node.name),
+            "Prefix internal fields with an underscore to mark the boundary.",
             node.lineno,
         )
 
@@ -241,7 +241,7 @@ def analyze(source):
         return json.dumps(
             {
                 "ok": False,
-                "error": "Loi cu phap dong {}: {}".format(exc.lineno or 0, exc.msg),
+                "error": "Syntax error on line {}: {}".format(exc.lineno or 0, exc.msg),
             }
         )
 
@@ -263,8 +263,8 @@ def analyze(source):
                 issues,
                 "medium",
                 "deep-inheritance",
-                "Chuoi ke thua sau {} tang tinh tu {}".format(depth, name),
-                "Uu tien composition thay vi keo dai chuoi ke thua.",
+                "Inheritance runs {} levels deep starting at {}".format(depth, name),
+                "Prefer composition over a longer inheritance chain.",
                 1,
             )
 
@@ -274,8 +274,8 @@ def analyze(source):
                 issues,
                 "high",
                 "global-state",
-                "Co dung tu khoa global",
-                "Trang thai toan cuc pha vo dong goi. Giu state ben trong instance.",
+                "The global keyword is used",
+                "Global state breaks encapsulation. Keep state inside the instance.",
                 node.lineno,
             )
             break
@@ -285,8 +285,8 @@ def analyze(source):
             issues,
             "high",
             "no-class",
-            "Bai nay cham thiet ke huong doi tuong",
-            "Loi giai hien chua co class nao. Hay mo hinh hoa bang doi tuong truoc.",
+            "This problem grades object oriented design",
+            "There is no class here yet. Model the domain with objects first.",
             1,
         )
 
@@ -295,8 +295,8 @@ def analyze(source):
             issues,
             "low",
             "loose-functions",
-            "Co {} ham roi o cap module".format(len(module_functions)),
-            "Nhung ham nay nhieu kha nang thuoc ve mot class nao do.",
+            "{} loose functions at module level".format(len(module_functions)),
+            "These most likely belong to one of your classes.",
             module_functions[0].lineno,
         )
 

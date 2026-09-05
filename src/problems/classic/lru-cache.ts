@@ -5,83 +5,83 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Cài một bộ nhớ đệm loại bỏ theo nguyên tắc lâu không dùng nhất. Mọi thao tác phải chạy trong thời gian hằng số, nên bài này không phải chuyện thuật toán mà là chuyện chia lớp cho đúng.</p>
+<p>Implement a cache that evicts the least recently used entry. Every operation has to run in constant time, so this is not really an algorithms problem, it is a question of drawing the class boundaries in the right place.</p>
 
-<h3>Giao diện cần hiện thực</h3>
+<h3>Interface to implement</h3>
 <ul>
-  <li><code>LRUCache(capacity)</code> tạo bộ đệm với sức chứa cho trước. Sức chứa có thể bằng 0.</li>
-  <li><code>get(key)</code> trả về giá trị và đánh dấu khoá đó là mới dùng. Không có thì trả về <code>-1</code>.</li>
-  <li><code>put(key, value)</code> ghi giá trị và đánh dấu mới dùng. Khoá đã có thì cập nhật giá trị. Khoá mới mà đầy thì loại bỏ khoá lâu không dùng nhất trước khi thêm.</li>
-  <li><code>size()</code> trả về số khoá đang giữ.</li>
-  <li><code>keys()</code> trả về danh sách khoá theo thứ tự từ mới dùng nhất tới lâu không dùng nhất.</li>
-  <li><code>stats()</code> trả về dict có ba khoá <code>hits</code>, <code>misses</code>, <code>evictions</code>.</li>
+  <li><code>LRUCache(capacity)</code> creates a cache with the given capacity. Capacity may be 0.</li>
+  <li><code>get(key)</code> returns the value and marks the key as most recently used. Missing keys return <code>-1</code>.</li>
+  <li><code>put(key, value)</code> stores the value and marks it most recently used. An existing key is updated. A new key on a full cache evicts the least recently used entry first.</li>
+  <li><code>size()</code> returns how many keys are held.</li>
+  <li><code>keys()</code> returns the keys from most recently used to least recently used.</li>
+  <li><code>stats()</code> returns a dict with the keys <code>hits</code>, <code>misses</code> and <code>evictions</code>.</li>
 </ul>
 
-<h3>Luật đếm</h3>
+<h3>Counting rules</h3>
 <ul>
-  <li>Mỗi lần <code>get</code> tìm thấy thì <code>hits</code> tăng một. Không tìm thấy thì <code>misses</code> tăng một.</li>
-  <li><code>put</code> không đụng gì tới <code>hits</code> và <code>misses</code>.</li>
-  <li>Mỗi lần loại bỏ một khoá do hết chỗ thì <code>evictions</code> tăng một.</li>
+  <li>Every <code>get</code> that finds something increments <code>hits</code>. Every one that does not increments <code>misses</code>.</li>
+  <li><code>put</code> never touches <code>hits</code> or <code>misses</code>.</li>
+  <li>Every eviction caused by a full cache increments <code>evictions</code>.</li>
 </ul>
 
-<h3>Trường hợp sức chứa bằng 0</h3>
-<p>Bộ đệm không giữ gì cả. <code>put</code> không làm gì, <code>get</code> luôn trả về <code>-1</code> và tính là một lần trượt, còn <code>evictions</code> giữ nguyên 0.</p>
+<h3>Capacity zero</h3>
+<p>The cache holds nothing. <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts as a miss, and <code>evictions</code> stays at 0.</p>
 `
 
 export const lruCache: Problem = {
   slug: 'lru-cache',
-  title: 'Bộ nhớ đệm LRU',
+  title: 'LRU Cache',
   difficulty: 'Medium',
   category: 'classic',
-  topics: ['Cấu trúc dữ liệu', 'Danh sách liên kết', 'Bộ nhớ đệm'],
+  topics: ['Data structures', 'Linked list', 'Caching'],
   oopFocus: [
-    'Tách cấu trúc dữ liệu ra khỏi chính sách dùng nó',
-    'Ô canh gác để loại bỏ nhánh biên',
-    'Giữ bất biến giữa hai cấu trúc song song',
+    'Separate the data structure from the policy that uses it',
+    'Sentinel nodes to erase edge cases',
+    'Keep an invariant across two parallel structures',
   ],
   summary:
-    'Cài bộ đệm LRU với thao tác thời gian hằng số. Tách danh sách độ mới cũ thành lớp riêng để phần con trỏ không rò ra ngoài.',
+    'Build a constant time LRU cache. Pull the recency list into its own class so pointer handling never leaks out.',
   description,
   levels: [
     {
       level: 1,
-      title: 'Đọc, ghi và loại bỏ',
-      goal: 'Luồng chính của bộ đệm',
+      title: 'Read, write and evict',
+      goal: 'The main cache flow',
       description:
-        'Cài danh sách liên kết đôi và bản đồ khoá tới ô. Đọc một khoá phải đẩy nó lên đầu danh sách, và thêm khi đã đầy phải loại bỏ ô ở cuối.',
+        'Implement the doubly linked list and the key to node map. Reading a key has to move it to the front, and inserting into a full cache has to drop the node at the back.',
     },
     {
       level: 2,
-      title: 'Các trường hợp biên',
-      goal: 'Ghi đè, sức chứa một và sức chứa không',
+      title: 'Edge cases',
+      goal: 'Overwrite, capacity one, capacity zero',
       description:
-        'Ghi đè khoá đã có thì không được đổi số lượng phần tử. Sức chứa bằng 0 thì bộ đệm không giữ gì và cũng không được ném lỗi.',
+        'Overwriting an existing key must not change the element count. Capacity zero must hold nothing and must not raise.',
     },
     {
       level: 3,
-      title: 'Thống kê',
-      goal: 'Đếm trúng, trượt và loại bỏ',
+      title: 'Statistics',
+      goal: 'Count hits, misses and evictions',
       description:
-        'Thêm ba bộ đếm. Chúng phải phản ánh đúng định nghĩa ở đề, đặc biệt là put không được tính vào trúng hay trượt.',
+        'Add the three counters. They have to match the definitions exactly, in particular that put never counts as a hit or a miss.',
     },
   ],
   hints: [
-    'Dùng hai ô canh gác ở hai đầu danh sách. Khi đó thêm và xoá không cần kiểm tra danh sách rỗng hay đang đứng ở đầu cuối.',
-    'Cho lớp danh sách chỉ lo phần nối con trỏ, còn lớp cache lo chính sách. Hai việc này lẫn vào nhau là nguồn lỗi chính của bài.',
-    'Sau khi gỡ một ô ra khỏi danh sách, nhớ xoá luôn khoá tương ứng trong dict. Hai cấu trúc phải luôn khớp nhau.',
-    'Trường hợp sức chứa bằng 0 nên chặn ngay đầu hàm put, trước khi động tới phần loại bỏ.',
+    'Use sentinel nodes at both ends. Then insert and remove never need to check for an empty list or for being at an end.',
+    'Let the list class handle only pointer wiring and the cache class handle only policy. Mixing the two is where this problem goes wrong.',
+    'After unlinking a node, delete the matching key from the dict. The two structures must always agree.',
+    'Handle capacity zero at the top of put, before any eviction logic runs.',
   ],
   editorial: `
-<p>Ai cũng biết lời giải là dict cộng danh sách liên kết đôi. Điều bài này thật sự kiểm tra là bạn có tách được hai thứ đó ra không.</p>
-<h3>Vì sao tách RecencyList ra riêng</h3>
-<p>Phần nối con trỏ là nơi sinh lỗi nhiều nhất, và nó không liên quan gì tới khái niệm bộ đệm. Khi nó nằm trong một lớp riêng, bạn có thể đọc lớp cache mà không phải nghĩ về con trỏ, và ngược lại. Lớp cache khi đó chỉ còn ba ý: tra dict, đẩy lên đầu, loại bỏ ở cuối.</p>
-<h3>Bất biến phải giữ</h3>
-<p>Số ô trong danh sách luôn bằng số khoá trong dict. Mọi lỗi khó chịu của bài này đều là do một trong hai bên bị đổi mà bên kia thì không. Cách phòng tốt nhất là chỉ có đúng một chỗ thêm và đúng một chỗ xoá.</p>
-<h3>Bẫy hay gặp</h3>
+<p>Everyone knows the answer is a dict plus a doubly linked list. What this problem actually tests is whether you keep those two things apart.</p>
+<h3>Why the recency list gets its own class</h3>
+<p>Pointer wiring is where the bugs live, and it has nothing to do with the idea of a cache. Once it sits in its own class you can read the cache class without thinking about pointers, and the reverse too. The cache class then holds three ideas: look up the dict, move to the front, drop the back.</p>
+<h3>The invariant to protect</h3>
+<p>The number of nodes in the list always equals the number of keys in the dict. Every annoying bug in this problem comes from one side changing while the other did not. The best defense is exactly one insertion site and exactly one removal site.</p>
+<h3>Common traps</h3>
 <ul>
-  <li>Ghi đè khoá đã có nhưng vẫn chạy phần loại bỏ, làm mất oan một khoá khác.</li>
-  <li>Loại bỏ ô ở cuối mà quên xoá khoá trong dict, khiến lần get sau trả về một ô đã rời danh sách.</li>
-  <li>Tính put là một lần trúng hoặc trượt. Đề nói rõ là không.</li>
+  <li>Overwriting an existing key but still running the eviction path, which silently loses an unrelated entry.</li>
+  <li>Dropping the back node without removing its dict key, so a later get returns a node that has left the list.</li>
+  <li>Counting a put as a hit or a miss. The spec says it is neither.</li>
 </ul>
 `,
   starter: { python: starterPython },

@@ -5,89 +5,89 @@ import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
 
 const description = `
-<p>Bãi đỗ xe là bài phỏng vấn thiết kế hướng đối tượng cổ điển. Nó nhỏ vừa đủ để làm xong trong một lần ngồi, nhưng đủ chỗ để lộ ra ai đang gom hết mọi thứ vào một lớp.</p>
+<p>The parking lot is a classic object oriented design interview. It is small enough to finish in one sitting and roomy enough to expose anyone who is piling everything into a single class.</p>
 
-<h3>Kích thước và chỗ đỗ</h3>
+<h3>Sizes and spots</h3>
 <ul>
-  <li>Ba kích thước xếp theo thứ tự <code>small</code>, <code>medium</code>, <code>large</code>.</li>
-  <li>Xe kích thước nào cũng đỗ được vào chỗ bằng hoặc lớn hơn nó, nhưng không đỗ được vào chỗ nhỏ hơn.</li>
-  <li>Nhãn chỗ đỗ là chữ cái đầu viết hoa cộng số thứ tự tính từ 1, ví dụ <code>S1</code>, <code>M2</code>, <code>L1</code>.</li>
+  <li>Three sizes, ordered <code>small</code>, <code>medium</code>, <code>large</code>.</li>
+  <li>A vehicle fits any spot of its own size or larger, and never a smaller one.</li>
+  <li>Spot labels are the capitalized first letter plus a 1 based index, for example <code>S1</code>, <code>M2</code>, <code>L1</code>.</li>
 </ul>
 
-<h3>Giao diện cần hiện thực</h3>
+<h3>Interface to implement</h3>
 <ul>
-  <li><code>ParkingLot(small, medium, large)</code> tạo bãi với số chỗ mỗi loại.</li>
-  <li><code>park(plate, size)</code> chọn chỗ vừa nhỏ nhất còn trống, ưu tiên số thứ tự nhỏ nhất trong nhóm đó. Trả về nhãn chỗ. Không còn chỗ nào vừa thì trả về <code>full</code>. Biển số đang đỗ rồi thì trả về <code>already parked</code>.</li>
-  <li><code>leave(plate, hours)</code> trả chỗ và trả về chuỗi <code>NHÃN PHÍ</code>. Biển số không có trong bãi thì trả về <code>not found</code>.</li>
-  <li><code>find(plate)</code> trả về nhãn chỗ đang đỗ, hoặc <code>not found</code>.</li>
-  <li><code>available(size)</code> đếm số chỗ trống mà xe kích thước đó đỗ được, tính cả chỗ lớn hơn.</li>
-  <li><code>occupancy()</code> trả về chuỗi dạng <code>S 1/2 M 0/2 L 1/1</code>, luôn đủ ba nhóm theo thứ tự đó.</li>
+  <li><code>ParkingLot(small, medium, large)</code> builds a lot with that many spots of each size.</li>
+  <li><code>park(plate, size)</code> picks the smallest free spot that fits, preferring the lowest index inside that group. Returns the spot label. With nothing that fits it returns <code>full</code>. A plate that is already parked returns <code>already parked</code>.</li>
+  <li><code>leave(plate, hours)</code> frees the spot and returns <code>LABEL FEE</code>. A plate that is not in the lot returns <code>not found</code>.</li>
+  <li><code>find(plate)</code> returns the label of the occupied spot, or <code>not found</code>.</li>
+  <li><code>available(size)</code> counts every free spot a vehicle of that size could use, including larger ones.</li>
+  <li><code>occupancy()</code> returns a string shaped like <code>S 1/2 M 0/2 L 1/1</code>, always all three groups in that order.</li>
 </ul>
 
-<h3>Biểu phí</h3>
-<p>Tính theo kích thước của chỗ đỗ, không phải kích thước xe. Chỗ nhỏ 5 một giờ, chỗ vừa 10 một giờ, chỗ lớn 20 một giờ. Số giờ tính tối thiểu là 1, kể cả khi truyền vào 0.</p>
+<h3>Pricing</h3>
+<p>Priced by the size of the spot, not the size of the vehicle. Small is 5 per hour, medium is 10 per hour, large is 20 per hour. Hours are billed at a minimum of 1, even when 0 is passed in.</p>
 `
 
 export const parkingLot: Problem = {
   slug: 'parking-lot',
-  title: 'Bãi đỗ xe nhiều loại chỗ',
+  title: 'Multi Size Parking Lot',
   difficulty: 'Medium',
   category: 'classic',
-  topics: ['Mô hình hoá', 'Phân bổ tài nguyên', 'Tính phí'],
+  topics: ['Modelling', 'Resource allocation', 'Billing'],
   oopFocus: [
-    'Biến khái niệm trong đề thành lớp',
-    'Đặt hành vi cạnh dữ liệu mà nó dùng',
-    'Tránh gom mọi thứ vào một lớp điều phối',
+    'Turn every noun in the spec into a class',
+    'Put behaviour next to the data it uses',
+    'Avoid a single coordinator class that does everything',
   ],
   summary:
-    'Thiết kế bãi đỗ xe ba loại chỗ với luật chọn chỗ vừa nhỏ nhất, tra cứu theo biển số và tính phí theo giờ.',
+    'Design a three size parking lot with a smallest fitting spot rule, plate lookup and hourly billing.',
   description,
   levels: [
     {
       level: 1,
-      title: 'Xếp chỗ',
-      goal: 'Luật chọn chỗ vừa nhỏ nhất',
+      title: 'Assigning spots',
+      goal: 'The smallest fitting spot rule',
       description:
-        'Dựng lớp chỗ đỗ và lớp nhóm chỗ. Cài luật chọn chỗ vừa nhỏ nhất còn trống, và luật xe lớn không nhét vào chỗ nhỏ hơn.',
+        'Build the spot class and the group of same size spots. Implement the smallest fitting spot rule, and the rule that a larger vehicle never squeezes into a smaller spot.',
     },
     {
       level: 2,
-      title: 'Ra vào và tra cứu',
-      goal: 'Rời bãi, trùng biển số, đếm chỗ trống',
+      title: 'Coming and going',
+      goal: 'Leaving, duplicate plates, counting free spots',
       description:
-        'Rời bãi phải trả lại chỗ cho lần đỗ sau. Đếm chỗ trống phải cộng cả những chỗ lớn hơn kích thước xe.',
+        'Leaving has to return the spot for the next arrival. Counting free spots has to include every spot larger than the vehicle.',
     },
     {
       level: 3,
-      title: 'Tính phí',
-      goal: 'Biểu phí theo kích thước chỗ',
+      title: 'Billing',
+      goal: 'Rates by spot size',
       description:
-        'Phí tính theo chỗ đỗ chứ không theo xe, nên một xe nhỏ tràn lên chỗ lớn sẽ phải trả giá chỗ lớn. Số giờ tối thiểu là 1.',
+        'The fee follows the spot, not the vehicle, so a small car that overflowed into a large spot pays the large rate. Hours are billed at a minimum of 1.',
     },
   ],
   hints: [
-    'Mỗi khái niệm trong đề nên thành một lớp. Chỗ đỗ, nhóm chỗ cùng kích thước, và cả bãi là ba thứ khác nhau.',
-    'Cho lớp chỗ đỗ tự trả lời câu hỏi nó có trống không và có vừa một kích thước xe không. Bãi không cần biết chi tiết đó.',
-    'Giữ một dict từ biển số tới chỗ đỗ. Nếu không có nó thì mọi lần tra cứu sẽ phải quét toàn bộ bãi.',
-    'Khi rời bãi hãy lấy kích thước từ chỗ đỗ chứ đừng lưu kích thước xe. Biểu phí tính theo chỗ.',
+    'Every noun in the spec wants to be a class. A spot, a group of same size spots, and the lot are three different things.',
+    'Let the spot answer whether it is free and whether it fits a given vehicle size. The lot does not need those details.',
+    'Keep a dict from plate to spot. Without it every lookup turns into a scan of the whole lot.',
+    'On departure read the size off the spot rather than storing the vehicle size. The rate table is keyed by spot.',
   ],
   editorial: `
-<p>Bài này ai cũng làm chạy được. Điểm khác nhau nằm ở chỗ mã của bạn đọc lên có giống mô tả bài toán không.</p>
-<h3>Ba lớp, ba câu hỏi</h3>
+<p>Everyone can make this one work. What separates the answers is whether the code reads like the problem statement.</p>
+<h3>Three classes, three questions</h3>
 <ul>
-  <li><strong>Spot</strong> trả lời: tôi có trống không, tôi có chứa được kích thước này không.</li>
-  <li><strong>Level</strong> trả lời: nhóm này còn chỗ nào trống, còn bao nhiêu chỗ.</li>
-  <li><strong>ParkingLot</strong> trả lời: xe này nên vào chỗ nào, ai đang đỗ ở đâu, phí bao nhiêu.</li>
+  <li><strong>Spot</strong> answers: am I free, and do I fit this size.</li>
+  <li><strong>Level</strong> answers: does this group have a free spot, and how many are left.</li>
+  <li><strong>ParkingLot</strong> answers: where should this vehicle go, who is parked where, and what does it cost.</li>
 </ul>
-<p>Nếu bạn thấy mình viết vòng lặp lồng nhau duyệt từng chỗ ngay trong <code>ParkingLot</code>, đó là dấu hiệu hai lớp dưới đang bị bỏ trống.</p>
-<h3>Luật chọn chỗ</h3>
-<p>Duyệt các nhóm theo thứ tự kích thước tăng dần và bỏ qua nhóm nhỏ hơn xe. Nhóm đầu tiên còn chỗ chính là nhóm cần dùng. Cách này diễn đạt đúng câu vừa nhỏ nhất trong đề mà không cần sắp xếp gì cả.</p>
-<h3>Bẫy hay gặp</h3>
+<p>If you find yourself writing nested loops over individual spots inside <code>ParkingLot</code>, the two lower classes are missing.</p>
+<h3>The assignment rule</h3>
+<p>Walk the groups in ascending size order and skip any group smaller than the vehicle. The first group with a free spot is the one you want. That expresses the smallest fitting phrase from the spec directly, with no sorting at all.</p>
+<h3>Common traps</h3>
 <ul>
-  <li>Tính phí theo kích thước xe thay vì kích thước chỗ.</li>
-  <li>Quên trả lại chỗ khi xe rời bãi, làm bãi đầy dần một cách vô lý.</li>
-  <li>Cho phép cùng một biển số đỗ hai lần, khiến bản đồ tra cứu mất đồng bộ với thực tế.</li>
-  <li>Đếm chỗ trống chỉ trong đúng nhóm cùng kích thước, bỏ sót các chỗ lớn hơn.</li>
+  <li>Charging by vehicle size instead of spot size.</li>
+  <li>Forgetting to release the spot on departure, so the lot fills up for no reason.</li>
+  <li>Letting the same plate park twice, which desynchronizes the lookup map from reality.</li>
+  <li>Counting free spots only in the matching size group and missing every larger one.</li>
 </ul>
 `,
   starter: { python: starterPython },

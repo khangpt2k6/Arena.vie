@@ -2,7 +2,7 @@
   {
     "id": "happy-path",
     "level": 1,
-    "name": "Luong mua binh thuong",
+    "name": "The normal purchase flow",
     "sample": true,
     "input": "New\nRestock cola 3 75\nState\nCoin 50\nState\nCoin 50\nSelect cola\nState\nDispense\nState\nStock cola",
     "expected": "stocked cola 3 @ 75\nstate idle\nbalance 50\nstate has_money\nbalance 100\nready cola\nstate ready\ndispensed cola change 25\nstate idle\nstock cola 2"
@@ -10,7 +10,7 @@
   {
     "id": "must-pay-first",
     "level": 1,
-    "name": "Chua bo tien thi khong chon duoc",
+    "name": "Cannot select before paying",
     "sample": true,
     "input": "New\nRestock cola 1 75\nSelect cola\nDispense\nState\nCoin 25\nSelect cola\nDispense\nState",
     "expected": "stocked cola 1 @ 75\ninsert coin first\nnothing selected\nstate idle\nbalance 25\nneed 50 more\nnothing selected\nstate has_money"
@@ -18,7 +18,7 @@
   {
     "id": "reject-bad-coin",
     "level": 1,
-    "name": "Tu choi menh gia khong hop le",
+    "name": "Rejects an invalid coin",
     "sample": false,
     "input": "New\nRestock cola 1 50\nCoin 0\nState\nCoin -10\nState\nCoin 50\nState\nCoin 0\nState",
     "expected": "stocked cola 1 @ 50\nrejected\nstate idle\nrejected\nstate idle\nbalance 50\nstate has_money\nrejected\nstate has_money"
@@ -26,7 +26,7 @@
   {
     "id": "refund-anytime",
     "level": 2,
-    "name": "Hoan tien o moi trang thai",
+    "name": "Refund from any state",
     "sample": true,
     "input": "New\nRestock cola 2 60\nRefund\nCoin 100\nRefund\nState\nCoin 60\nSelect cola\nState\nRefund\nState\nStock cola",
     "expected": "stocked cola 2 @ 60\nrefunded 0\nbalance 100\nrefunded 100\nstate idle\nbalance 60\nready cola\nstate ready\nrefunded 60\nstate idle\nstock cola 2"
@@ -34,7 +34,7 @@
   {
     "id": "unknown-and-sold-out",
     "level": 2,
-    "name": "Hang la va hang het",
+    "name": "Unknown item and sold out",
     "sample": false,
     "input": "New\nRestock cola 1 30\nCoin 100\nSelect nuoc\nSelect cola\nDispense\nCoin 100\nSelect cola\nState\nRefund",
     "expected": "stocked cola 1 @ 30\nbalance 100\nunknown item\nready cola\ndispensed cola change 70\nbalance 100\nsold out\nstate has_money\nrefunded 100"
@@ -42,7 +42,7 @@
   {
     "id": "exact-change-and-leftover",
     "level": 2,
-    "name": "Dung tien va con thua",
+    "name": "Exact payment and leftover change",
     "sample": false,
     "input": "New\nRestock cola 2 75\nCoin 75\nSelect cola\nDispense\nCoin 100\nSelect cola\nDispense\nState",
     "expected": "stocked cola 2 @ 75\nbalance 75\nready cola\ndispensed cola change 0\nbalance 100\nready cola\ndispensed cola change 25\nstate idle"
@@ -50,7 +50,7 @@
   {
     "id": "reselect-and-topup",
     "level": 3,
-    "name": "Chon lai va bo them tien",
+    "name": "Reselect and add more coins",
     "sample": true,
     "input": "New\nRestock cola 2 75\nRestock keo 2 40\nCoin 50\nSelect cola\nSelect keo\nState\nCoin 25\nState\nSelect cola\nState\nDispense\nStock cola\nStock keo",
     "expected": "stocked cola 2 @ 75\nstocked keo 2 @ 40\nbalance 50\nneed 25 more\nready keo\nstate ready\nbalance 75\nstate ready\nready cola\nstate ready\ndispensed cola change 0\nstock cola 1\nstock keo 2"
@@ -58,7 +58,7 @@
   {
     "id": "restock-changes-price",
     "level": 3,
-    "name": "Nap them hang doi luon gia",
+    "name": "Restocking also updates the price",
     "sample": false,
     "input": "New\nRestock cola 1 50\nRestock cola 2 80\nStock cola\nCoin 50\nSelect cola\nCoin 40\nSelect cola\nDispense\nStock cola\nState",
     "expected": "stocked cola 1 @ 50\nstocked cola 3 @ 80\nstock cola 3\nbalance 50\nneed 30 more\nbalance 90\nready cola\ndispensed cola change 10\nstock cola 2\nstate idle"

@@ -49,9 +49,9 @@ export interface Problem {
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  icf: 'Mô phỏng nhiều tầng',
-  classic: 'Thiết kế OOP kinh điển',
-  pattern: 'Luyện design pattern',
+  icf: 'Multi-level simulation',
+  classic: 'Classic OOP design',
+  pattern: 'Design pattern drill',
 }
 
 export const DIFFICULTY_ORDER: Record<Difficulty, number> = {

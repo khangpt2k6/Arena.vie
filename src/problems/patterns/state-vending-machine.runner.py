@@ -22,4 +22,4 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Stock':
         print('stock %s %d' % (_parts[1], machine.stock(_parts[1])))
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

@@ -5,90 +5,90 @@ import runnerPython from './state-vending-machine.runner.py?raw'
 import starterPython from './state-vending-machine.starter.py?raw'
 
 const description = `
-<p>Máy bán hàng tự động là ví dụ kinh điển của mẫu State. Cùng một thao tác cho ra kết quả khác nhau tuỳ máy đang ở trạng thái nào, nên mỗi trạng thái nên là một lớp riêng thay vì một chuỗi if.</p>
+<p>A vending machine is the classic example of the State pattern. The same operation does different things depending on which state the machine is in, so each state deserves its own class instead of another branch in an if chain.</p>
 
-<h3>Ba trạng thái</h3>
+<h3>Three states</h3>
 <ul>
-  <li><code>idle</code>: chưa có tiền trong máy.</li>
-  <li><code>has_money</code>: đã có tiền nhưng chưa chọn được hàng.</li>
-  <li><code>ready</code>: đã chọn hàng và đủ tiền, chờ nhả hàng.</li>
+  <li><code>idle</code>: no money in the machine.</li>
+  <li><code>has_money</code>: money is in but no item is selected yet.</li>
+  <li><code>ready</code>: an item is selected and paid for, waiting to be dispensed.</li>
 </ul>
 
-<h3>Các thao tác</h3>
-<p><code>restock(item, count, price)</code> nạp thêm hàng. Nếu ô hàng đã có thì cộng dồn số lượng và đặt lại giá theo giá mới. Trả về <code>stocked TÊN SỐ_LƯỢNG @ GIÁ</code>. Thao tác này chạy được ở mọi trạng thái và không đổi trạng thái.</p>
+<h3>Operations</h3>
+<p><code>restock(item, count, price)</code> adds stock. If the slot already exists, add to the count and set the price to the new one. Returns <code>stocked NAME COUNT @ PRICE</code>. It works in any state and never changes the state.</p>
 <p><code>insert_coin(amount)</code>:</p>
 <ul>
-  <li>Mệnh giá không dương thì trả về <code>rejected</code> và không đổi gì cả.</li>
-  <li>Ngược lại cộng vào số dư và trả về <code>balance SỐ_DƯ</code>. Từ <code>idle</code> thì chuyển sang <code>has_money</code>. Đang ở <code>ready</code> thì vẫn ở <code>ready</code>.</li>
+  <li>A non positive amount returns <code>rejected</code> and changes nothing.</li>
+  <li>Otherwise add to the balance and return <code>balance AMOUNT</code>. From <code>idle</code> the machine moves to <code>has_money</code>. From <code>ready</code> it stays in <code>ready</code>.</li>
 </ul>
 <p><code>select(item)</code>:</p>
 <ul>
-  <li>Ở <code>idle</code> thì trả về <code>insert coin first</code>.</li>
-  <li>Hàng không có trong máy thì <code>unknown item</code>.</li>
-  <li>Hàng đã hết thì <code>sold out</code>.</li>
-  <li>Không đủ tiền thì <code>need THIẾU more</code>, giữ nguyên trạng thái và giữ nguyên lựa chọn cũ nếu có.</li>
-  <li>Đủ tiền thì ghi nhận lựa chọn, chuyển sang <code>ready</code>, trả về <code>ready TÊN</code>.</li>
+  <li>In <code>idle</code> it returns <code>insert coin first</code>.</li>
+  <li>An unknown item returns <code>unknown item</code>.</li>
+  <li>An item with no stock returns <code>sold out</code>.</li>
+  <li>Not enough money returns <code>need SHORTFALL more</code>, leaving the state and any existing selection untouched.</li>
+  <li>Enough money records the selection, moves to <code>ready</code> and returns <code>ready NAME</code>.</li>
 </ul>
-<p><code>dispense()</code>: chỉ chạy được ở <code>ready</code>, ngược lại trả về <code>nothing selected</code>. Khi chạy được thì trừ một đơn vị hàng, tính tiền thừa bằng số dư trừ giá, đưa số dư về 0, xoá lựa chọn, quay về <code>idle</code> và trả về <code>dispensed TÊN change TIỀN_THỪA</code>.</p>
-<p><code>refund()</code>: chạy được ở mọi trạng thái. Trả lại toàn bộ số dư, xoá lựa chọn, quay về <code>idle</code> và trả về <code>refunded SỐ_TIỀN</code>. Số dư đang là 0 thì vẫn trả về <code>refunded 0</code>.</p>
-<p>Ngoài ra cần <code>state_name()</code> trả về tên trạng thái hiện tại, và <code>stock(item)</code> trả về số lượng còn lại, bằng 0 nếu máy không có mặt hàng đó.</p>
+<p><code>dispense()</code>: only works in <code>ready</code>, otherwise it returns <code>nothing selected</code>. When it works, decrement the stock, compute change as balance minus price, zero the balance, clear the selection, return to <code>idle</code> and return <code>dispensed NAME change CHANGE</code>.</p>
+<p><code>refund()</code>: works in any state. Returns the whole balance, clears the selection, returns to <code>idle</code> and returns <code>refunded AMOUNT</code>. With a zero balance it still returns <code>refunded 0</code>.</p>
+<p>You also need <code>state_name()</code> returning the current state name, and <code>stock(item)</code> returning the remaining count, or 0 when the machine has no such item.</p>
 `
 
 export const stateVendingMachine: Problem = {
   slug: 'state-vending-machine',
-  title: 'State: máy bán hàng tự động',
+  title: 'State: Vending Machine',
   difficulty: 'Medium',
   category: 'pattern',
-  topics: ['State', 'Máy trạng thái', 'Uỷ quyền'],
+  topics: ['State', 'State machine', 'Delegation'],
   oopFocus: [
-    'Mỗi trạng thái là một lớp, không phải một nhánh if',
-    'Uỷ quyền thao tác cho đối tượng trạng thái',
-    'Đặt hành vi mặc định ở lớp cơ sở',
+    'Each state is a class, not an if branch',
+    'Delegate operations to the current state object',
+    'Put default behaviour on the base state',
   ],
   summary:
-    'Cài máy bán hàng theo mẫu State. Cùng một thao tác cho kết quả khác nhau tuỳ trạng thái, và mỗi trạng thái là một lớp riêng.',
+    'Build a vending machine with the State pattern. The same call behaves differently per state, and each state is its own class.',
   description,
   levels: [
     {
       level: 1,
-      title: 'Luồng mua cơ bản',
-      goal: 'Bỏ tiền, chọn hàng, nhả hàng',
+      title: 'The happy path',
+      goal: 'Insert, select, dispense',
       description:
-        'Dựng ba lớp trạng thái và cho máy uỷ quyền mọi thao tác cho trạng thái hiện tại. Thao tác không hợp lệ ở một trạng thái phải trả về đúng câu từ chối, không được ném lỗi.',
+        'Build the three state classes and have the machine delegate every operation to the current state. An operation that is invalid in a state must return the refusal string, not raise.',
     },
     {
       level: 2,
-      title: 'Hoàn tiền và các trường hợp biên',
-      goal: 'Hàng lạ, hàng hết, tiền thừa',
+      title: 'Refunds and edge cases',
+      goal: 'Unknown items, sold out, change',
       description:
-        'Hoàn tiền chạy được ở mọi trạng thái nên nó thuộc về lớp cơ sở. Thêm nhánh hàng không tồn tại và hàng đã hết, cùng phép tính tiền thừa.',
+        'Refund works in every state, so it belongs on the base class. Add the unknown item and sold out branches, plus the change calculation.',
     },
     {
       level: 3,
-      title: 'Chọn lại và bỏ thêm tiền',
-      goal: 'Thao tác lặp khi đã ở trạng thái ready',
+      title: 'Reselect and top up',
+      goal: 'Repeat operations from the ready state',
       description:
-        'Ở trạng thái ready người dùng vẫn có thể bỏ thêm tiền và chọn lại món khác. Chọn lại mà không đủ tiền thì lựa chọn cũ được giữ nguyên.',
+        'From ready a customer can still add coins and pick a different item. Reselecting without enough money leaves the previous selection in place.',
     },
   ],
   hints: [
-    'Đặt hành vi từ chối làm mặc định trên lớp State cơ sở. Trạng thái con chỉ đè lên những gì nó thực sự cho phép.',
-    'Cho máy các phương thức nhỏ như add_balance, take_balance, go_to. Lớp trạng thái gọi chúng thay vì thọc thẳng vào biến.',
-    'Trạng thái ready giống has_money ở phần bỏ tiền và chọn hàng. Cho ready kế thừa has_money rồi chỉ đè lại phần nhả hàng.',
-    'Đừng lưu trạng thái bằng một chuỗi rồi so sánh chuỗi đó ở mọi phương thức. Đó chính là chuỗi if mà mẫu này sinh ra để xoá.',
+    'Put the refusal behaviour on the base State class as the default. Child states only override what they actually allow.',
+    'Give the machine small methods like add_balance, take_balance and go_to. States call those instead of poking at fields.',
+    'The ready state behaves like has_money for coins and selection. Let ready inherit from has_money and override only dispensing.',
+    'Do not store the state as a string and compare that string in every method. That is the if chain this pattern exists to delete.',
   ],
   editorial: `
-<p>Dấu hiệu để dùng mẫu State rất rõ: mỗi phương thức công khai đều bắt đầu bằng một chuỗi kiểm tra xem đối tượng đang ở tình trạng nào.</p>
-<h3>Cách chia</h3>
-<p>Máy giữ dữ liệu, tức các ô hàng, số dư và lựa chọn hiện tại. Lớp trạng thái giữ luật, tức thao tác nào được phép và sau đó chuyển sang trạng thái nào. Máy chỉ có một dòng cho mỗi thao tác, đó là gọi lại đúng thao tác đó trên trạng thái hiện tại.</p>
-<h3>Lớp cơ sở làm gì</h3>
-<p>Phần lớn thao tác ở phần lớn trạng thái đều là từ chối. Đặt các câu từ chối ở lớp cơ sở thì mỗi trạng thái con chỉ còn vài dòng, và ai đọc cũng thấy ngay trạng thái đó cho phép làm gì.</p>
-<h3>Bẫy hay gặp</h3>
+<p>The tell for the State pattern is obvious once you look for it: every public method opens with a check of what condition the object is currently in.</p>
+<h3>How to divide it</h3>
+<p>The machine holds the data, meaning the slots, the balance and the current selection. The state classes hold the rules, meaning which operation is allowed and where it leads next. The machine ends up with one line per operation: call the same operation on the current state.</p>
+<h3>What the base class is for</h3>
+<p>Most operations in most states are refusals. Putting those refusals on the base class leaves each child state a few lines long, and a reader can see at a glance what that state permits.</p>
+<h3>Common traps</h3>
 <ul>
-  <li>Cho trạng thái tự sửa thẳng biến của máy. Nên đi qua phương thức nhỏ của máy để giữ ranh giới rõ ràng.</li>
-  <li>Quên rằng bỏ thêm tiền khi đang ở ready thì không được rơi ngược về has_money.</li>
-  <li>Nhả hàng xong quên xoá lựa chọn, khiến lần nhả tiếp theo lấy nhầm món cũ.</li>
-  <li>Hoàn tiền khi số dư đang bằng 0 lại báo lỗi. Đề nói rõ là vẫn trả về refunded 0.</li>
+  <li>Letting states mutate machine fields directly. Going through small machine methods keeps the boundary clear.</li>
+  <li>Forgetting that adding coins while in ready must not fall back to has_money.</li>
+  <li>Dispensing without clearing the selection, so the next dispense grabs the stale item.</li>
+  <li>Erroring on a refund when the balance is zero. The spec says it still returns refunded 0.</li>
 </ul>
 `,
   starter: { python: starterPython },

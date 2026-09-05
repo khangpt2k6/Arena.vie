@@ -1,5 +1,5 @@
 class Node:
-    """Mot o trong danh sach lien ket doi."""
+    """One node in the doubly linked list."""
 
     def __init__(self, key=None, value=None):
         self.key = key
@@ -9,7 +9,7 @@ class Node:
 
 
 class RecencyList:
-    """Danh sach do moi cu. Tach rieng de phan xu ly con tro nam gon mot cho."""
+    """The recency list. Kept apart so pointer wiring lives in one place."""
 
     def __init__(self):
         self.head = Node()

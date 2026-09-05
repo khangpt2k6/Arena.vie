@@ -8,7 +8,7 @@ HEAT_FACTOR = 0.02
 
 
 class Core:
-    """Trang thai cua mot nhan. Cho nhan tu giu du lieu va hanh vi cua no."""
+    """State of one core. Let the core own its own data and behaviour."""
 
     def __init__(self, core_id):
         self.core_id = core_id

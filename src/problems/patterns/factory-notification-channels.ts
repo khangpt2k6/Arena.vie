@@ -5,85 +5,85 @@ import runnerPython from './factory-notification-channels.runner.py?raw'
 import starterPython from './factory-notification-channels.starter.py?raw'
 
 const description = `
-<p>Một dịch vụ cần gửi thông báo qua nhiều kênh, và số kênh sẽ còn tăng. Bài này luyện mẫu Factory: nơi tạo đối tượng được gom về một chỗ và mở rộng bằng cách đăng ký thêm, không phải bằng cách sửa mã cũ.</p>
+<p>A service sends notifications over several channels, and the number of channels keeps growing. This problem drills the Factory pattern: object creation lives in one place and grows by registration, not by editing old code.</p>
 
-<h3>Ba kênh gửi</h3>
+<h3>Three channels</h3>
 <ul>
-  <li><code>EmailNotification(sender)</code> với <code>sender</code> mặc định là <code>no-reply</code>. Trả về <code>email NGƯỜI_GỬI -&gt; NGƯỜI_NHẬN: NỘI_DUNG</code>.</li>
-  <li><code>SmsNotification(max_length)</code> với mặc định là 20. Nếu nội dung dài hơn giới hạn thì cắt còn <code>max_length - 3</code> ký tự rồi nối thêm ba dấu chấm. Trả về <code>sms -&gt; NGƯỜI_NHẬN: NỘI_DUNG</code>.</li>
-  <li><code>PushNotification(priority)</code> với mặc định là <code>normal</code>. Trả về <code>push[MỨC] -&gt; NGƯỜI_NHẬN: NỘI_DUNG</code>.</li>
+  <li><code>EmailNotification(sender)</code> where <code>sender</code> defaults to <code>no-reply</code>. Returns <code>email SENDER -&gt; RECIPIENT: MESSAGE</code>.</li>
+  <li><code>SmsNotification(max_length)</code> defaulting to 20. When the message is longer than the limit, cut it to <code>max_length - 3</code> characters and append three dots. Returns <code>sms -&gt; RECIPIENT: MESSAGE</code>.</li>
+  <li><code>PushNotification(priority)</code> defaulting to <code>normal</code>. Returns <code>push[PRIORITY] -&gt; RECIPIENT: MESSAGE</code>.</li>
 </ul>
 
-<h3>Lớp NotificationFactory</h3>
+<h3>The NotificationFactory class</h3>
 <ul>
-  <li><code>register(kind, builder)</code> gắn một loại vào một hàm dựng. Hàm dựng nhận đúng một tham số là dict cấu hình và trả về đối tượng gửi tin.</li>
-  <li><code>unregister(kind)</code> gỡ một loại. Gỡ loại không có thì không làm gì.</li>
-  <li><code>kinds()</code> trả về danh sách loại theo thứ tự đăng ký.</li>
-  <li><code>create(kind, config)</code> gọi hàm dựng tương ứng và trả về đối tượng mới. Mỗi lần gọi phải trả về một đối tượng khác nhau. Loại chưa đăng ký thì ném <code>KeyError</code>.</li>
-  <li><code>send(kind, recipient, message, config)</code> tạo rồi gửi luôn, trả về chuỗi kết quả.</li>
+  <li><code>register(kind, builder)</code> binds a kind to a builder. The builder takes exactly one argument, a config dict, and returns a notification object.</li>
+  <li><code>unregister(kind)</code> drops a kind. Dropping a missing kind does nothing.</li>
+  <li><code>kinds()</code> returns the kinds in registration order.</li>
+  <li><code>create(kind, config)</code> calls the matching builder and returns a fresh object. Two calls must never return the same object. An unregistered kind raises <code>KeyError</code>.</li>
+  <li><code>send(kind, recipient, message, config)</code> creates then sends, returning the result string.</li>
 </ul>
 
-<h3>Hàm default_factory</h3>
-<p>Trả về một factory đã đăng ký sẵn ba loại theo đúng thứ tự <code>email</code>, <code>sms</code>, <code>push</code>. Cấu hình truyền vào phải đè lên giá trị mặc định của lớp tương ứng.</p>
+<h3>The default_factory function</h3>
+<p>Returns a factory with three kinds already registered, in the order <code>email</code>, <code>sms</code>, <code>push</code>. Any config passed in must override the corresponding class default.</p>
 
-<h3>Điều kiện quyết định</h3>
-<p>Bộ chấm đăng ký thêm một loại do chính nó viết, và ở một case nó đăng ký đè lên loại <code>email</code>. Factory phải xử lý được cả hai mà không cần biết lớp đó là gì.</p>
+<h3>The deciding requirement</h3>
+<p>The judge registers a kind it wrote itself, and in one case it registers over the built in <code>email</code> kind. The factory has to handle both without knowing what that class is.</p>
 `
 
 export const factoryNotificationChannels: Problem = {
   slug: 'factory-notification-channels',
-  title: 'Factory: kênh gửi thông báo',
+  title: 'Factory: Notification Channels',
   difficulty: 'Easy',
   category: 'pattern',
-  topics: ['Factory', 'Sổ đăng ký', 'Cấu hình'],
+  topics: ['Factory', 'Registry', 'Configuration'],
   oopFocus: [
-    'Gom việc tạo đối tượng về một chỗ',
-    'Mở rộng bằng đăng ký thay vì sửa mã cũ',
-    'Tách cấu hình khỏi lớp dùng nó',
+    'Centralize object creation',
+    'Extend by registration rather than by editing',
+    'Keep configuration out of the consuming class',
   ],
   summary:
-    'Cài một factory có sổ đăng ký cho các kênh gửi thông báo. Thêm kênh mới không được đụng vào factory.',
+    'Build a factory with a registry of notification channels. Adding a channel must not touch the factory.',
   description,
   levels: [
     {
       level: 1,
-      title: 'Ba kênh và factory mặc định',
-      goal: 'Dựng đối tượng theo loại và cấu hình',
+      title: 'Three channels and a default factory',
+      goal: 'Build objects from a kind and a config',
       description:
-        'Cài ba lớp gửi tin và hàm default_factory. Chú ý luật cắt chuỗi của sms và luật cấu hình đè lên mặc định.',
+        'Implement the three sender classes and default_factory. Pay attention to the sms truncation rule and to config overriding class defaults.',
     },
     {
       level: 2,
-      title: 'Sổ đăng ký đầy đủ',
-      goal: 'Gỡ loại, báo lỗi, tạo đối tượng mới mỗi lần',
+      title: 'A complete registry',
+      goal: 'Drop kinds, report errors, build fresh objects',
       description:
-        'Loại chưa đăng ký thì ném KeyError. Hai lần gọi create cùng một loại phải cho ra hai đối tượng khác nhau, không được dùng lại một thể hiện dùng chung.',
+        'An unregistered kind raises KeyError. Two create calls for the same kind must produce two distinct objects, never a shared instance.',
     },
     {
       level: 3,
-      title: 'Kênh lạ',
-      goal: 'Đăng ký thêm và đăng ký đè',
+      title: 'A foreign channel',
+      goal: 'Register alongside and register over',
       description:
-        'Bộ chấm đăng ký một lớp của riêng nó, và ở một case nó đè lên loại email có sẵn. Factory phải nhận cả hai một cách tự nhiên.',
+        'The judge registers a class of its own, and in one case registers over the built in email kind. The factory should take both without complaint.',
     },
   ],
   hints: [
-    'Lưu hàm dựng chứ đừng lưu lớp. Như vậy loại nào cần cấu hình riêng vẫn gói gọn được trong hàm dựng của nó.',
-    'Trong create hãy sao chép dict cấu hình trước khi truyền đi, tránh việc người gọi sửa được trạng thái bên trong.',
-    'Đừng cache đối tượng đã tạo. Đề yêu cầu mỗi lần create là một đối tượng mới.',
-    'Luật cắt sms là cắt còn max_length trừ 3 ký tự rồi nối ba dấu chấm, chỉ khi nội dung dài hơn max_length.',
+    'Store builders, not classes. That way a kind with unusual construction arguments stays self contained inside its own builder.',
+    'Copy the config dict inside create before passing it along, so the caller cannot mutate your internal state.',
+    'Do not cache created objects. The spec requires a fresh object from every create call.',
+    'The sms rule is cut to max_length minus 3 then append three dots, and only when the message is longer than max_length.',
   ],
   editorial: `
-<p>Factory có ích khi phần quyết định tạo cái gì bị lặp lại ở nhiều nơi, hoặc khi danh sách loại còn dài ra theo thời gian.</p>
-<h3>Vì sao lưu hàm dựng chứ không lưu lớp</h3>
-<p>Nếu sổ đăng ký chỉ lưu lớp thì factory phải biết mỗi lớp nhận tham số gì để dựng nó. Lưu một hàm nhận dict cấu hình thì mỗi loại tự lo phần đọc cấu hình của mình, và factory không cần biết gì thêm.</p>
-<h3>Vì sao mỗi lần tạo một đối tượng mới</h3>
-<p>Đối tượng gửi tin ở đây giữ cấu hình riêng. Nếu dùng chung một thể hiện thì cấu hình của lần gửi này rò sang lần gửi khác. Đây là nhóm lỗi rất khó truy vết trong hệ thực.</p>
-<h3>Bẫy hay gặp</h3>
+<p>A factory earns its place when the decision of what to build is repeated in several places, or when the list of kinds grows over time.</p>
+<h3>Why store builders instead of classes</h3>
+<p>If the registry only stores classes, the factory has to know what arguments each class takes. Storing a callable that accepts a config dict lets each kind read its own configuration, and the factory needs to know nothing more.</p>
+<h3>Why a fresh object each time</h3>
+<p>These sender objects carry their own configuration. Share a single instance and one call configuration leaks into the next. That is a very hard class of bug to trace in a real system.</p>
+<h3>Common traps</h3>
 <ul>
-  <li>Viết một chuỗi if theo tên loại ngay trong create. Nó chạy được nhưng phá đúng mục đích của bài.</li>
-  <li>Dùng thẳng dict cấu hình mà người gọi truyền vào, để họ sửa được từ bên ngoài.</li>
-  <li>Quên rằng đăng ký đè phải thay hẳn hành vi cũ của loại đó.</li>
+  <li>Writing an if chain over the kind name right inside create. It runs, but it defeats the purpose of the exercise.</li>
+  <li>Using the caller config dict directly, leaving your internals open to outside mutation.</li>
+  <li>Forgetting that registering over an existing kind must fully replace its behaviour.</li>
 </ul>
 `,
   starter: { python: starterPython },

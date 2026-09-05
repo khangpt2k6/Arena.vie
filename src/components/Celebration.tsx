@@ -1,0 +1,143 @@
+import { useEffect, useMemo, useState } from 'react'
+
+const COLORS = ['#ffa116', '#14b8a6', '#f0a500', '#ef4743', '#6366f1', '#22c55e']
+
+function Confetti({ pieces = 40 }: { pieces?: number }) {
+  const items = useMemo(
+    () =>
+      Array.from({ length: pieces }, (_, index) => ({
+        id: index,
+        left: Math.random() * 100,
+        drift: `${(Math.random() - 0.5) * 220}px`,
+        spin: `${360 + Math.random() * 720}deg`,
+        delay: `${Math.random() * 450}ms`,
+        duration: `${1300 + Math.random() * 900}ms`,
+        color: COLORS[index % COLORS.length],
+      })),
+    [pieces],
+  )
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      {items.map((piece) => (
+        <span
+          key={piece.id}
+          className="confetti-piece"
+          style={
+            {
+              left: `${piece.left}%`,
+              background: piece.color,
+              '--drift': piece.drift,
+              '--spin': piece.spin,
+              '--delay': piece.delay,
+              '--duration': piece.duration,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+}
+
+export interface CelebrationDetails {
+  title: string
+  passed: number
+  total: number
+  timeMs: number
+  levelsCleared: number
+  totalLevels: number
+  firstSolve: boolean
+}
+
+export function Celebration({
+  details,
+  onClose,
+  onNext,
+}: {
+  details: CelebrationDetails | null
+  onClose: () => void
+  onNext?: () => void
+}) {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    setVisible(Boolean(details))
+  }, [details])
+
+  useEffect(() => {
+    if (!details) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [details, onClose])
+
+  if (!details || !visible) return null
+
+  return (
+    <div
+      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-ink/25 px-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-2xl border border-line bg-surface p-8 text-center shadow-xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <Confetti />
+
+        <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-easy/10">
+          <svg viewBox="0 0 32 32" className="h-9 w-9 text-easy" aria-hidden>
+            <path
+              className="draw-check"
+              d="M8 16.5l5.5 5.5L24 11"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+
+        <h2 className="relative mt-5 text-xl font-semibold tracking-tight text-ink">
+          {details.firstSolve ? 'Solved for the first time' : 'All tests passed'}
+        </h2>
+        <p className="relative mt-1 text-sm text-ink-soft">{details.title}</p>
+
+        <div className="relative mt-6 grid grid-cols-3 gap-2">
+          {[
+            { label: 'Tests', value: `${details.passed}/${details.total}` },
+            {
+              label: 'Levels',
+              value: `${details.levelsCleared}/${details.totalLevels}`,
+            },
+            { label: 'Runtime', value: `${details.timeMs} ms` },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-xl bg-surface-alt px-3 py-2.5">
+              <div className="text-[11px] text-muted">{stat.label}</div>
+              <div className="mt-0.5 text-base font-semibold text-ink">{stat.value}</div>
+            </div>
+          ))}
+        </div>
+
+        <p className="relative mt-5 text-[13px] leading-6 text-muted">
+          Passing is only half of it. Open the Analysis tab to see how your class design holds up.
+        </p>
+
+        <div className="relative mt-6 flex justify-center gap-2">
+          <button type="button" onClick={onClose} className="btn-outline press">
+            Keep editing
+          </button>
+          {onNext && (
+            <button type="button" onClick={onNext} className="btn-brand press">
+              Next problem
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

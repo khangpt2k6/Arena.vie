@@ -2,7 +2,7 @@
   {
     "id": "three-default-kinds",
     "level": 1,
-    "name": "Ba kenh mac dinh",
+    "name": "Three default channels",
     "sample": true,
     "input": "New\nKinds\nSend email an@vidu.com - chao ban\nSend sms 0900111222 - chao ban\nSend push thiet-bi-1 - chao ban",
     "expected": "Kinds email,sms,push\nemail no-reply -> an@vidu.com: chao ban\nsms -> 0900111222: chao ban\npush[normal] -> thiet-bi-1: chao ban"
@@ -10,7 +10,7 @@
   {
     "id": "config-overrides",
     "level": 1,
-    "name": "Cau hinh de len mac dinh",
+    "name": "Config overrides the defaults",
     "sample": true,
     "input": "New\nSend email an@vidu.com sender=bot@vidu.com xin chao\nSend push may-2 priority=high canh bao\nSend sms 0900111222 max_length=30 mot tin nhan kha dai o day",
     "expected": "email bot@vidu.com -> an@vidu.com: xin chao\npush[high] -> may-2: canh bao\nsms -> 0900111222: mot tin nhan kha dai o day"
@@ -18,7 +18,7 @@
   {
     "id": "sms-truncation",
     "level": 1,
-    "name": "Sms cat bot tin dai",
+    "name": "Sms truncates long messages",
     "sample": false,
     "input": "New\nSend sms A - 12345678901234567890\nSend sms A - 123456789012345678901\nSend sms A - abcdefghijklmnopqrstuvwxyz\nSend sms A max_length=10 abcdefghijklmno",
     "expected": "sms -> A: 12345678901234567890\nsms -> A: 12345678901234567...\nsms -> A: abcdefghijklmnopq...\nsms -> A: abcdefg..."
@@ -26,7 +26,7 @@
   {
     "id": "unknown-kind",
     "level": 2,
-    "name": "Kenh chua dang ky",
+    "name": "Unregistered channel",
     "sample": true,
     "input": "New\nSend fax A - xin chao\nUnreg sms\nKinds\nSend sms A - xin chao\nSend email A - xin chao",
     "expected": "unknown fax\nKinds email,push\nunknown sms\nemail no-reply -> A: xin chao"
@@ -34,7 +34,7 @@
   {
     "id": "fresh-object-each-time",
     "level": 2,
-    "name": "Moi lan tao ra doi tuong moi",
+    "name": "A fresh object every time",
     "sample": false,
     "input": "New\nDistinct email\nDistinct sms\nDistinct push",
     "expected": "Distinct email True\nDistinct sms True\nDistinct push True"
@@ -42,7 +42,7 @@
   {
     "id": "custom-kind",
     "level": 3,
-    "name": "Kenh la cua bo cham",
+    "name": "A channel from the judge",
     "sample": true,
     "input": "New\nRegWebhook hook https://vidu.com/hook\nKinds\nSend hook doi-truc - trien khai xong\nSend hook doi-truc url=https://khac.com/x trien khai xong\nDistinct hook",
     "expected": "Kinds email,sms,push,hook\nwebhook https://vidu.com/hook -> doi-truc: trien khai xong\nwebhook https://khac.com/x -> doi-truc: trien khai xong\nDistinct hook True"
@@ -50,7 +50,7 @@
   {
     "id": "custom-kind-overrides-builtin",
     "level": 3,
-    "name": "Dang ky de len kenh co san",
+    "name": "Registering over a built in channel",
     "sample": false,
     "input": "New\nRegWebhook email https://vidu.com/mail\nKinds\nSend email ai-do - noi dung\nSend push ai-do - noi dung",
     "expected": "Kinds email,sms,push\nwebhook https://vidu.com/mail -> ai-do: noi dung\npush[normal] -> ai-do: noi dung"

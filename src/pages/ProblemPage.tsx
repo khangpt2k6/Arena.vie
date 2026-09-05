@@ -1,0 +1,310 @@
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { problems, getProblem } from '../problems'
+import type { LanguageId } from '../lib/runtime/types'
+import { LANGUAGES, getRuntime } from '../lib/runtime'
+import { judge, selectTests } from '../lib/judge'
+import type { JudgeResult } from '../lib/judge'
+import type { AnalysisResult } from '../lib/analysis'
+import {
+  clearDraft,
+  getDraft,
+  getPreferredLanguage,
+  getProgress,
+  recordDesignScore,
+  recordSubmission,
+  saveDraft,
+  setPreferredLanguage,
+} from '../lib/storage'
+import { useProblemProgress } from '../hooks/useProgress'
+import { Celebration } from '../components/Celebration'
+import type { CelebrationDetails } from '../components/Celebration'
+import { ConsolePanel } from '../components/ConsolePanel'
+import { DescriptionPanel } from '../components/DescriptionPanel'
+import { SplitPane } from '../components/SplitPane'
+
+// Monaco is a few megabytes, so it only loads once someone opens a problem.
+const CodeEditor = lazy(() => import('../components/CodeEditor'))
+
+export function ProblemPage() {
+  const { slug = '' } = useParams()
+  const navigate = useNavigate()
+  const problem = getProblem(slug)
+  const progress = useProblemProgress(slug)
+
+  const [language, setLanguage] = useState<LanguageId>(() => getPreferredLanguage())
+  const [code, setCode] = useState('')
+  const [running, setRunning] = useState(false)
+  const [progressLabel, setProgressLabel] = useState('')
+  const [result, setResult] = useState<JudgeResult | null>(null)
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
+  const [analysisRunning, setAnalysisRunning] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
+  const saveTimer = useRef<number | undefined>(undefined)
+
+  const runtime = getRuntime(language)
+  const starter = problem?.starter[language] ?? ''
+  const supported = runtime.status !== 'unavailable' && Boolean(problem?.runner[language])
+
+  const nextProblem = useMemo(() => {
+    if (!problem) return undefined
+    const index = problems.findIndex((entry) => entry.slug === problem.slug)
+    return problems[index + 1]
+  }, [problem])
+
+  // Load the saved draft whenever the problem or the language changes.
+  useEffect(() => {
+    if (!problem) return
+    setCode(getDraft(problem.slug, language) ?? problem.starter[language] ?? '')
+    setResult(null)
+    setAnalysis(null)
+    setNotice('')
+  }, [language, problem])
+
+  // Debounce drafts so typing does not hit storage on every keystroke.
+  useEffect(() => {
+    if (!problem || !code) return
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => saveDraft(problem.slug, language, code), 400)
+    return () => window.clearTimeout(saveTimer.current)
+  }, [code, language, problem])
+
+  const samples = useMemo(
+    () => (problem ? selectTests({ problem, language, userCode: '', sampleOnly: true }) : []),
+    [language, problem],
+  )
+
+  const execute = useCallback(
+    async (sampleOnly: boolean) => {
+      if (!problem || running) return
+      if (!supported) {
+        setNotice(runtime.note ?? 'This language cannot run yet.')
+        return
+      }
+      setNotice('')
+      setRunning(true)
+      setProgressLabel('Booting Python')
+      try {
+        const wasSolved = getProgress(problem.slug)?.status === 'solved'
+        await runtime.ensureReady((message) => setProgressLabel(message))
+        const outcome = await judge({
+          problem,
+          language,
+          userCode: code,
+          sampleOnly,
+          onProgress: (done, total) => setProgressLabel(`Running test ${done}/${total}`),
+        })
+        setResult(outcome)
+        if (!sampleOnly) {
+          recordSubmission(problem.slug, {
+            at: Date.now(),
+            language,
+            status: outcome.status,
+            passed: outcome.passed,
+            total: outcome.total,
+            timeMs: outcome.totalTimeMs,
+            levelsCleared: outcome.levelsCleared,
+          })
+          if (outcome.status === 'accepted') {
+            setCelebration({
+              title: problem.title,
+              passed: outcome.passed,
+              total: outcome.total,
+              timeMs: outcome.totalTimeMs,
+              levelsCleared: outcome.levelsCleared,
+              totalLevels: problem.levels.length,
+              firstSolve: !wasSolved,
+            })
+          }
+        }
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : String(error))
+      } finally {
+        setRunning(false)
+        setProgressLabel('')
+      }
+    },
+    [code, language, problem, running, runtime, supported],
+  )
+
+  const analyze = useCallback(async () => {
+    if (!problem || analysisRunning) return
+    if (language !== 'python') {
+      setAnalysis({ ok: false, error: 'The design analyzer currently reads Python only.' })
+      return
+    }
+    setAnalysisRunning(true)
+    try {
+      const raw = await runtime.analyze(code)
+      if (!raw) {
+        setAnalysis({ ok: false, error: 'This runtime cannot analyze code.' })
+        return
+      }
+      const parsed = JSON.parse(raw) as AnalysisResult
+      setAnalysis(parsed)
+      if (parsed.ok) recordDesignScore(problem.slug, parsed.score)
+    } catch (error) {
+      setAnalysis({ ok: false, error: error instanceof Error ? error.message : String(error) })
+    } finally {
+      setAnalysisRunning(false)
+    }
+  }, [analysisRunning, code, language, problem, runtime])
+
+  // Ctrl or Cmd plus Enter runs, adding Shift submits.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key !== 'Enter') return
+      event.preventDefault()
+      void execute(!event.shiftKey)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [execute])
+
+  if (!problem) {
+    return (
+      <div className="grid h-full place-items-center">
+        <div className="animate-fade-up text-center">
+          <p className="text-sm text-ink-soft">That problem does not exist.</p>
+          <Link to="/" className="btn-brand press mt-4">
+            Back to problems
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const editorPane = (
+    <div className="flex h-full flex-col bg-surface">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+        <select
+          value={language}
+          onChange={(event) => {
+            const next = event.target.value as LanguageId
+            setLanguage(next)
+            setPreferredLanguage(next)
+          }}
+          className="press cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft outline-none hover:bg-surface-alt focus:border-brand"
+        >
+          {LANGUAGES.map((id) => {
+            const entry = getRuntime(id)
+            const usable = entry.status !== 'unavailable' && Boolean(problem.runner[id])
+            return (
+              <option key={id} value={id}>
+                {entry.label}
+                {usable ? '' : ' (coming soon)'}
+              </option>
+            )
+          })}
+        </select>
+
+        <button
+          type="button"
+          onClick={() => {
+            clearDraft(problem.slug, language)
+            setCode(starter)
+            setResult(null)
+          }}
+          className="btn-ghost press px-2.5 py-1.5 text-xs"
+        >
+          Reset to starter
+        </button>
+
+        <div className="ml-auto flex items-center gap-2">
+          <span className="hidden text-[11px] text-muted xl:block">Ctrl + Enter to run</span>
+          <button
+            type="button"
+            onClick={() => execute(true)}
+            disabled={running}
+            className="btn-outline press px-3 py-1.5 text-xs"
+          >
+            {running ? 'Working' : 'Run'}
+          </button>
+          <button
+            type="button"
+            onClick={() => execute(false)}
+            disabled={running}
+            className={`btn-brand press px-4 py-1.5 text-xs ${running ? 'animate-ring-pulse' : ''}`}
+          >
+            Submit
+          </button>
+        </div>
+      </div>
+
+      {notice && (
+        <div className="animate-slide-in shrink-0 border-b border-line bg-brand-soft px-3 py-2 text-xs text-brand-dark">
+          {notice}
+        </div>
+      )}
+
+      <div className="grid min-h-0 flex-1 place-items-stretch">
+        <Suspense
+          fallback={
+            <div className="grid h-full place-items-center text-xs text-muted">
+              Loading the editor
+            </div>
+          }
+        >
+          <CodeEditor
+            value={code}
+            language={runtime.monacoLanguage}
+            onChange={setCode}
+            readOnly={running}
+          />
+        </Suspense>
+      </div>
+    </div>
+  )
+
+  const consolePane = (
+    <ConsolePanel
+      samples={samples}
+      result={result}
+      running={running}
+      progressLabel={progressLabel}
+      analysis={analysis}
+      analysisRunning={analysisRunning}
+      onAnalyze={analyze}
+    />
+  )
+
+  return (
+    <div className="h-full">
+      <SplitPane
+        direction="horizontal"
+        initial={42}
+        min={25}
+        max={65}
+        first={
+          <div className="h-full border-r border-line">
+            <DescriptionPanel problem={problem} levelsCleared={progress?.levelsCleared ?? 0} />
+          </div>
+        }
+        second={
+          <SplitPane
+            direction="vertical"
+            initial={58}
+            min={25}
+            max={80}
+            first={editorPane}
+            second={consolePane}
+          />
+        }
+      />
+
+      <Celebration
+        details={celebration}
+        onClose={() => setCelebration(null)}
+        onNext={
+          nextProblem
+            ? () => {
+                setCelebration(null)
+                navigate(`/problem/${nextProblem.slug}`)
+              }
+            : undefined
+        }
+      />
+    </div>
+  )
+}

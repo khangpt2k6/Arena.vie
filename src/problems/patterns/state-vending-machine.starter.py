@@ -1,5 +1,5 @@
 class Slot:
-    """Mot o hang. Giu so luong va gia."""
+    """One product slot holding a count and a price."""
 
     def __init__(self, item, count, price):
         self.item = item
@@ -8,7 +8,7 @@ class Slot:
 
 
 class State:
-    """Trang thai co so. Moi trang thai con se de len nhung gi no cho phep."""
+    """The base state. Each child overrides only what it allows."""
 
     name = "?"
 

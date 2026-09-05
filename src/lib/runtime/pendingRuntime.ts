@@ -40,12 +40,12 @@ export const javaRuntime = new PendingRuntime(
   'java',
   'Java 17',
   'java',
-  'Java chưa chạy được trong bản này. Cần nạp JVM WebAssembly cùng trình biên dịch vào trình duyệt, xem lộ trình trong README. Hãy dùng Python để làm bài.',
+  'Java does not run in this build yet. It needs a WebAssembly JVM plus a compiler loaded into the browser; the README has the plan. Use Python for now.',
 )
 
 export const cppRuntime = new PendingRuntime(
   'cpp',
   'C++ 20',
   'cpp',
-  'C++ chưa chạy được trong bản này. Cần nạp toolchain clang biên dịch sang WebAssembly, xem lộ trình trong README. Hãy dùng Python để làm bài.',
+  'C++ does not run in this build yet. It needs a clang toolchain compiled to WebAssembly; the README has the plan. Use Python for now.',
 )

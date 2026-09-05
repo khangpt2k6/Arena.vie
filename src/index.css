@@ -37,17 +37,48 @@ body {
 *::-webkit-scrollbar-thumb:hover { background: #b9bdc2; background-clip: content-box; }
 
 @layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  .btn,
+  .btn-brand,
+  .btn-ghost,
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
   }
-  .btn-brand { @apply btn bg-brand text-white hover:bg-brand-dark; }
-  .btn-ghost { @apply btn bg-surface-alt text-ink-soft hover:bg-line; }
-  .btn-outline { @apply btn border border-line bg-surface text-ink-soft hover:bg-surface-alt; }
+
+  .btn:disabled,
+  .btn-brand:disabled,
+  .btn-ghost:disabled,
+  .btn-outline:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-brand { @apply bg-brand text-white; }
+  .btn-brand:hover:not(:disabled) { @apply bg-brand-dark; }
+
+  .btn-ghost { @apply bg-surface-alt text-ink-soft; }
+  .btn-ghost:hover:not(:disabled) { @apply bg-line; }
+
+  .btn-outline { @apply border border-line bg-surface text-ink-soft; }
+  .btn-outline:hover:not(:disabled) { @apply bg-surface-alt; }
+
   .card { @apply rounded-xl border border-line bg-surface; }
+
   .tab {
-    @apply cursor-pointer border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink;
+    @apply cursor-pointer border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors;
   }
+  .tab:hover { @apply text-ink; }
   .tab-active { @apply border-brand text-ink; }
+
   .chip {
     @apply inline-flex items-center gap-1 rounded-full bg-surface-alt px-2.5 py-0.5 text-xs font-medium text-ink-soft;
   }
@@ -66,3 +97,99 @@ body {
 .prose-problem table { @apply my-3 w-full border-collapse text-sm; }
 .prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left; }
 .prose-problem th { @apply bg-surface-alt font-semibold text-ink; }
+
+/* ---------- motion ---------- */
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes pop-in {
+  0%   { opacity: 0; transform: scale(0.92); }
+  60%  { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes draw-check {
+  from { stroke-dashoffset: 28; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes confetti-fall {
+  0%   { opacity: 0; transform: translate3d(0, -10px, 0) rotate(0deg); }
+  10%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 320px, 0) rotate(var(--spin, 540deg)); }
+}
+
+@keyframes ring-pulse {
+  0%   { box-shadow: 0 0 0 0 rgb(255 161 22 / 0.45); }
+  70%  { box-shadow: 0 0 0 10px rgb(255 161 22 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(255 161 22 / 0); }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-fade-up { animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-pop-in { animation: pop-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-slide-in { animation: slide-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-ring-pulse { animation: ring-pulse 1.4s ease-out 2; }
+.animate-backdrop-in { animation: backdrop-in 180ms ease-out both; }
+
+.animate-bar-grow {
+  transform-origin: left;
+  animation: bar-grow 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.draw-check {
+  stroke-dasharray: 28;
+  animation: draw-check 420ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: confetti-fall var(--duration, 1600ms) cubic-bezier(0.3, 0.6, 0.5, 1) var(--delay, 0ms) both;
+}
+
+.stagger > * { animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 35ms; }
+.stagger > *:nth-child(3) { animation-delay: 70ms; }
+.stagger > *:nth-child(4) { animation-delay: 105ms; }
+.stagger > *:nth-child(5) { animation-delay: 140ms; }
+.stagger > *:nth-child(6) { animation-delay: 175ms; }
+.stagger > *:nth-child(7) { animation-delay: 210ms; }
+.stagger > *:nth-child(8) { animation-delay: 245ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 280ms; }
+
+.press { transition: transform 120ms ease, background-color 150ms ease, color 150ms ease; }
+.press:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+
+.row-hover { transition: background-color 140ms ease, box-shadow 140ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

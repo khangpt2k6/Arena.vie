@@ -5,85 +5,85 @@ import runnerPython from './strategy-shipping-quotes.runner.py?raw'
 import starterPython from './strategy-shipping-quotes.starter.py?raw'
 
 const description = `
-<p>Một cửa hàng cần báo giá vận chuyển theo nhiều cách tính khác nhau, và danh sách cách tính sẽ còn dài ra. Bài này luyện mẫu Strategy: mỗi cách tính là một lớp riêng, còn bộ báo giá chỉ gọi chung một phương thức.</p>
+<p>A shop needs shipping quotes from several different pricing schemes, and the list of schemes will keep growing. This problem drills the Strategy pattern: each scheme is its own class, and the quoting service just calls one shared method.</p>
 
-<h3>Ba cách tính có sẵn</h3>
+<h3>Three built in schemes</h3>
 <table>
-  <tr><th>Lớp</th><th>Công thức</th></tr>
+  <tr><th>Class</th><th>Formula</th></tr>
   <tr><td><code>StandardShipping</code></td><td><code>0.5 * weight + 0.1 * distance</code></td></tr>
   <tr><td><code>ExpressShipping</code></td><td><code>1.2 * weight + 0.25 * distance + 5.0</code></td></tr>
-  <tr><td><code>FreightShipping</code></td><td>Dưới 50 kg thì cố định <code>40.0</code>. Từ 50 kg trở lên thì <code>0.3 * weight + 0.05 * distance</code>.</td></tr>
+  <tr><td><code>FreightShipping</code></td><td>Below 50 kg it is a flat <code>40.0</code>. At 50 kg and above it is <code>0.3 * weight + 0.05 * distance</code>.</td></tr>
 </table>
-<p>Mỗi lớp chỉ cần một phương thức <code>quote(weight, distance)</code> trả về số thực.</p>
+<p>Each class needs exactly one method, <code>quote(weight, distance)</code>, returning a float.</p>
 
-<h3>Lớp ShippingCalculator</h3>
+<h3>The ShippingCalculator class</h3>
 <ul>
-  <li><code>register(name, strategy)</code> gắn một cách tính vào một tên. Đăng ký lại cùng tên thì đè lên cái cũ và giữ nguyên vị trí cũ trong thứ tự.</li>
-  <li><code>unregister(name)</code> gỡ tên đó. Gỡ tên không tồn tại thì không làm gì.</li>
-  <li><code>names()</code> trả về danh sách tên theo thứ tự đăng ký.</li>
-  <li><code>quote(name, weight, distance)</code> trả về giá. Nếu tên chưa đăng ký thì ném <code>KeyError</code>.</li>
-  <li><code>quote_all(weight, distance)</code> trả về danh sách cặp tên và giá, theo thứ tự đăng ký.</li>
-  <li><code>cheapest(weight, distance)</code> trả về cặp tên và giá rẻ nhất. Bằng giá thì lấy cái đăng ký trước. Chưa có cách tính nào thì trả về <code>None</code>.</li>
+  <li><code>register(name, strategy)</code> binds a scheme to a name. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
+  <li><code>unregister(name)</code> drops that name. Dropping a name that is not there does nothing.</li>
+  <li><code>names()</code> returns the names in registration order.</li>
+  <li><code>quote(name, weight, distance)</code> returns the price. An unregistered name raises <code>KeyError</code>.</li>
+  <li><code>quote_all(weight, distance)</code> returns a list of name and price pairs in registration order.</li>
+  <li><code>cheapest(weight, distance)</code> returns the name and price of the cheapest option. On a tie the earlier registration wins. With nothing registered it returns <code>None</code>.</li>
 </ul>
 
-<h3>Điều kiện quyết định</h3>
-<p>Bộ chấm đăng ký thêm những lớp do chính nó viết, không kế thừa lớp nào của bạn. Nếu <code>ShippingCalculator</code> có bất kỳ chỗ nào rẽ nhánh theo tên hay theo kiểu thì tầng 3 sẽ trượt.</p>
+<h3>The deciding requirement</h3>
+<p>The judge registers classes it wrote itself, which inherit from nothing you wrote. If <code>ShippingCalculator</code> branches on a name or on a type anywhere, level 3 fails.</p>
 `
 
 export const strategyShippingQuotes: Problem = {
   slug: 'strategy-shipping-quotes',
-  title: 'Strategy: báo giá vận chuyển',
+  title: 'Strategy: Shipping Quotes',
   difficulty: 'Easy',
   category: 'pattern',
-  topics: ['Strategy', 'Đa hình', 'Nguyên tắc mở đóng'],
+  topics: ['Strategy', 'Polymorphism', 'Open closed principle'],
   oopFocus: [
-    'Thay chuỗi if else bằng đa hình',
-    'Thêm hành vi bằng cách thêm lớp, không sửa lớp cũ',
-    'Giữ thứ tự đăng ký ổn định',
+    'Replace an if else chain with polymorphism',
+    'Extend by adding a class, not by editing one',
+    'Keep registration order stable',
   ],
   summary:
-    'Cài mẫu Strategy cho báo giá vận chuyển. Thêm cách tính mới phải là thêm một lớp, không phải sửa bộ báo giá.',
+    'Implement the Strategy pattern for shipping quotes. Adding a new pricing scheme should mean adding a class, not editing the calculator.',
   description,
   levels: [
     {
       level: 1,
-      title: 'Ba cách tính và một sổ đăng ký',
-      goal: 'Đăng ký, gỡ, báo giá một tên',
+      title: 'Three schemes and a registry',
+      goal: 'Register, drop, quote one name',
       description:
-        'Cài ba lớp tính cuoc và sổ đăng ký trong ShippingCalculator. Tên chưa đăng ký thì ném KeyError chứ không trả về giá trị mặc định.',
+        'Implement the three pricing classes and the registry inside ShippingCalculator. An unregistered name raises KeyError rather than returning a default value.',
     },
     {
       level: 2,
-      title: 'Báo giá hàng loạt',
-      goal: 'quote_all và cheapest',
+      title: 'Bulk quoting',
+      goal: 'quote_all and cheapest',
       description:
-        'Trả về mọi báo giá theo thứ tự đăng ký, và chọn cái rẻ nhất. Chú ý hai trường hợp biên: chưa có cách tính nào, và hai cách tính bằng giá nhau.',
+        'Return every quote in registration order, then pick the cheapest. Two edge cases matter: nothing registered, and two schemes tied on price.',
     },
     {
       level: 3,
-      title: 'Cách tính lạ',
-      goal: 'Chứng minh bộ báo giá không gắn cứng kiểu',
+      title: 'A foreign scheme',
+      goal: 'Prove the calculator is not type bound',
       description:
-        'Bộ chấm đăng ký lớp của riêng nó. Bộ báo giá của bạn phải dùng được ngay mà không cần biết lớp đó là gì.',
+        'The judge registers its own class. Your calculator has to use it immediately, without knowing anything about what that class is.',
     },
   ],
   hints: [
-    'Dict trong Python giữ nguyên thứ tự chèn, nên chỉ cần một dict là đủ cho cả sổ đăng ký lẫn thứ tự.',
-    'Gán lại một khoá đã có trong dict thì giữ nguyên vị trí cũ. Đó đúng là hành vi đề yêu cầu khi đăng ký đè.',
-    'Viết cheapest dựa trên quote_all thay vì lặp lại phép tính. Ít chỗ để sai hơn.',
-    'So sánh bằng dấu nhỏ hơn hẳn khi tìm giá rẻ nhất. Dùng nhỏ hơn hoặc bằng sẽ lấy nhầm cái đăng ký sau khi bằng giá.',
+    'A Python dict preserves insertion order, so one dict covers both the registry and the ordering.',
+    'Reassigning an existing dict key keeps its original position. That is exactly the replace behaviour the spec asks for.',
+    'Build cheapest on top of quote_all instead of repeating the computation. Fewer places to get it wrong.',
+    'Use a strict less than when hunting for the cheapest. Less than or equal picks the later registration on a tie.',
   ],
   editorial: `
-<p>Mẫu Strategy giải quyết đúng một thứ: một phép tính có nhiều biến thể và danh sách biến thể sẽ còn dài ra.</p>
-<h3>Dấu hiệu nhận ra chỗ cần Strategy</h3>
-<p>Khi bạn thấy một hàm có dạng nếu kiểu là A thì tính thế này, nếu là B thì tính thế kia, và mỗi lần thêm loại mới lại phải mở đúng hàm đó ra sửa, thì đó là chỗ dành cho Strategy.</p>
-<h3>Trong Python thì nhẹ hơn nhiều</h3>
-<p>Bạn không cần lớp cơ sở trừu tượng. Bất kỳ đối tượng nào có <code>quote(weight, distance)</code> đều dùng được, kể cả một hàm bọc trong lớp nhỏ. Lớp <code>ShippingStrategy</code> chỉ để nói rõ hợp đồng cho người đọc.</p>
-<h3>Bẫy hay gặp</h3>
+<p>Strategy solves exactly one thing: a computation with many variants, where the list of variants keeps growing.</p>
+<h3>How to spot where Strategy belongs</h3>
+<p>When you see a function shaped like if the kind is A compute this way, if it is B compute that way, and every new kind means opening that same function again, you are looking at a Strategy.</p>
+<h3>Python makes it lighter</h3>
+<p>You do not need an abstract base class. Any object with <code>quote(weight, distance)</code> works, even a small wrapper around a function. The <code>ShippingStrategy</code> class exists to state the contract for a reader.</p>
+<h3>Common traps</h3>
 <ul>
-  <li>Trả về 0.0 hoặc None khi tên chưa đăng ký. Đề nói rõ là ném KeyError, và im lặng nuốt lỗi luôn khó gỡ hơn.</li>
-  <li>Dùng nhỏ hơn hoặc bằng khi tìm giá rẻ nhất, làm hỏng luật ưu tiên cái đăng ký trước.</li>
-  <li>Xoá rồi thêm lại khi đăng ký đè, làm mục đó nhảy xuống cuối thứ tự.</li>
+  <li>Returning 0.0 or None for an unregistered name. The spec says raise KeyError, and silently swallowing the error is harder to debug.</li>
+  <li>Using less than or equal when finding the cheapest, which breaks the earlier registration wins rule.</li>
+  <li>Deleting then reinserting on replace, which pushes the entry to the end of the ordering.</li>
 </ul>
 `,
   starter: { python: starterPython },

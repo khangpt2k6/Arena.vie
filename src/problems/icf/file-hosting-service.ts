@@ -5,98 +5,98 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>Dựng một dịch vụ lưu trữ tệp trong bộ nhớ. Đề mở rộng qua bốn tầng, mỗi tầng thêm một khái niệm mới, đúng kiểu bài mô phỏng của các bài kiểm tra kỹ năng ngành.</p>
+<p>Build an in memory file hosting service. The spec grows across four levels, each one adding a new concept on top of the last, the way industry coding assessments are structured.</p>
 
-<h3>Tầng 1: tệp</h3>
+<h3>Level 1: files</h3>
 <ul>
-  <li><code>add_file(name, size)</code> trả về <code>True</code> nếu thêm được, <code>False</code> nếu tên đã tồn tại.</li>
-  <li><code>get_file_size(name)</code> trả về kích thước, hoặc <code>None</code> nếu không có.</li>
-  <li><code>delete_file(name)</code> xoá và trả về kích thước vừa xoá, hoặc <code>None</code> nếu không có.</li>
+  <li><code>add_file(name, size)</code> returns <code>True</code> when the file is added, <code>False</code> when the name is already taken.</li>
+  <li><code>get_file_size(name)</code> returns the size, or <code>None</code> when there is no such file.</li>
+  <li><code>delete_file(name)</code> removes it and returns the size that was deleted, or <code>None</code> when there is no such file.</li>
 </ul>
 
-<h3>Tầng 2: tìm kiếm</h3>
-<p><code>find_files(prefix, suffix)</code> trả về danh sách chuỗi dạng <code>tên(kích_thước)</code> cho mọi tệp có tên bắt đầu bằng tiền tố và kết thúc bằng hậu tố. Sắp xếp theo kích thước giảm dần, kích thước bằng nhau thì theo tên tăng dần. Chỉ lấy tối đa 10 kết quả đầu.</p>
+<h3>Level 2: search</h3>
+<p><code>find_files(prefix, suffix)</code> returns a list of <code>name(size)</code> strings for every file whose name starts with the prefix and ends with the suffix. Sort by size descending, and by name ascending when sizes tie. Return at most the top 10.</p>
 
-<h3>Tầng 3: người dùng và hạn mức</h3>
+<h3>Level 3: users and quotas</h3>
 <ul>
-  <li><code>add_user(user_id, capacity)</code> trả về hạn mức, hoặc <code>None</code> nếu mã người dùng đã tồn tại.</li>
-  <li><code>add_file_by(user_id, name, size)</code> trả về hạn mức còn lại sau khi thêm. Trả về <code>None</code> nếu người dùng không tồn tại, tên tệp đã có, hoặc hạn mức còn lại không đủ.</li>
-  <li><code>merge_users(target_id, source_id)</code> chuyển toàn bộ tệp của nguồn sang đích, cộng hạn mức của nguồn vào đích rồi xoá nguồn. Trả về hạn mức còn lại của đích. Trả về <code>None</code> nếu một trong hai không tồn tại hoặc hai mã trùng nhau.</li>
-  <li>Tệp thêm bằng <code>add_file</code> ở tầng 1 không thuộc về người dùng nào và không tính vào hạn mức của ai.</li>
+  <li><code>add_user(user_id, capacity)</code> returns the capacity, or <code>None</code> when the user id already exists.</li>
+  <li><code>add_file_by(user_id, name, size)</code> returns the remaining capacity after the write. Returns <code>None</code> when the user does not exist, the file name is taken, or the remaining capacity is too small.</li>
+  <li><code>merge_users(target_id, source_id)</code> moves every file from the source to the target, adds the source capacity to the target, then deletes the source. Returns the target remaining capacity. Returns <code>None</code> when either user is missing or the two ids are the same.</li>
+  <li>Files added with <code>add_file</code> at level 1 belong to nobody and count against nobody quota.</li>
 </ul>
 
-<h3>Tầng 4: sao lưu và khôi phục</h3>
+<h3>Level 4: backup and restore</h3>
 <ul>
-  <li><code>backup_user(user_id)</code> chụp lại danh sách tệp hiện tại của người dùng và trả về số tệp đã chụp. Trả về <code>None</code> nếu người dùng không tồn tại. Chụp mới đè lên bản chụp cũ.</li>
-  <li><code>restore_user(user_id)</code> xoá mọi tệp hiện tại của người dùng rồi dựng lại từ bản chụp. Tên nào đã bị người khác chiếm trong lúc đó thì bỏ qua. Trả về số tệp thực sự dựng lại được. Trả về <code>None</code> nếu người dùng không tồn tại hoặc chưa từng sao lưu.</li>
+  <li><code>backup_user(user_id)</code> snapshots the user current file list and returns how many files were captured. Returns <code>None</code> when the user does not exist. A new snapshot replaces the previous one.</li>
+  <li><code>restore_user(user_id)</code> deletes the user current files and rebuilds them from the snapshot. Any name that someone else has claimed in the meantime is skipped. Returns how many files were actually restored. Returns <code>None</code> when the user does not exist or has never been backed up.</li>
 </ul>
 `
 
 export const fileHostingService: Problem = {
   slug: 'file-hosting-service',
-  title: 'Dịch vụ lưu trữ tệp',
+  title: 'File Hosting Service',
   difficulty: 'Medium',
   category: 'icf',
-  topics: ['Mô phỏng', 'Hạn mức', 'Sắp xếp'],
+  topics: ['Simulation', 'Quotas', 'Sorting'],
   oopFocus: [
-    'Thêm khái niệm mới mà không viết lại tầng cũ',
-    'Giữ hai chỉ mục luôn đồng bộ',
-    'Đặt kế toán hạn mức vào lớp người dùng',
+    'Add new concepts without rewriting earlier levels',
+    'Keep two indexes in sync',
+    'Put quota accounting inside the user class',
   ],
   summary:
-    'Dịch vụ lưu trữ tệp mở rộng qua bốn tầng, từ thao tác tệp cơ bản tới hạn mức người dùng, gộp tài khoản và sao lưu.',
+    'A file hosting service that grows across four levels, from basic file operations to user quotas, account merges and snapshots.',
   description,
   levels: [
     {
       level: 1,
-      title: 'Thao tác tệp',
-      goal: 'Thêm, đọc kích thước, xoá',
+      title: 'File operations',
+      goal: 'Add, size, delete',
       description:
-        'Dựng lớp tệp và bảng tra theo tên. Đây là phần dễ nhất nhưng cũng là phần quyết định ba tầng sau có thêm được gọn hay không.',
+        'Build the file class and a lookup by name. This is the easy part, and also the part that decides whether the next three levels stay clean.',
     },
     {
       level: 2,
-      title: 'Tìm kiếm có thứ tự',
-      goal: 'Lọc theo tiền tố và hậu tố',
+      title: 'Ordered search',
+      goal: 'Filter by prefix and suffix',
       description:
-        'Thêm tìm kiếm với thứ tự sắp xếp hai mức và giới hạn mười kết quả. Chú ý trường hợp tiền tố hoặc hậu tố rỗng.',
+        'Add search with a two key sort and a limit of ten results. Watch the case where either the prefix or the suffix is empty.',
     },
     {
       level: 3,
-      title: 'Người dùng và hạn mức',
-      goal: 'Kế toán dung lượng, gộp tài khoản',
+      title: 'Users and quotas',
+      goal: 'Capacity accounting and account merges',
       description:
-        'Mỗi người dùng có hạn mức riêng. Xoá tệp phải trả lại dung lượng cho chủ của nó. Gộp tài khoản chuyển cả tệp lẫn hạn mức.',
+        'Each user has their own quota. Deleting a file has to return the space to whoever owned it. Merging an account moves both the files and the capacity.',
     },
     {
       level: 4,
-      title: 'Sao lưu và khôi phục',
-      goal: 'Chụp trạng thái và dựng lại',
+      title: 'Backup and restore',
+      goal: 'Snapshot state and rebuild it',
       description:
-        'Sao lưu chụp lại danh sách tệp của người dùng. Khôi phục dựng lại từ bản chụp và bỏ qua những tên đã bị người khác chiếm trong thời gian đó.',
+        'A backup captures the user file list. A restore rebuilds from that snapshot and skips any name that someone else has claimed since.',
     },
   ],
   hints: [
-    'Cho lớp người dùng tự giữ phần đã dùng và tự cộng trừ khi gắn hay gỡ tệp. Dịch vụ không nên tự tính lại tổng mỗi lần.',
-    'Mỗi tệp nên nhớ chủ của nó. Nhờ vậy xoá tệp là trả lại hạn mức đúng người mà không phải quét mọi người dùng.',
-    'Khoá sắp xếp cho tìm kiếm là cặp âm kích thước và tên. Một lần sort là đủ cho cả hai mức.',
-    'Khi khôi phục, hãy xoá tệp cũ qua chính hàm xoá của bạn. Như vậy phần kế toán hạn mức tự đúng.',
-    'Phân biệt rõ chưa từng sao lưu với đã sao lưu một danh sách rỗng. Hai trường hợp này trả về khác nhau.',
+    'Let the user class track its own used space and adjust it when files are attached or detached. The service should not recompute a total on every call.',
+    'Have each file remember its owner. Then deleting a file returns quota to the right user without scanning every account.',
+    'The sort key for search is the pair of negative size and name. One sort handles both levels of ordering.',
+    'When restoring, delete the old files through your own delete method. The quota accounting then takes care of itself.',
+    'Distinguish never backed up from backed up an empty list. The two cases return different things.',
   ],
   editorial: `
-<p>Bài mô phỏng nhiều tầng không kiểm tra thuật toán. Nó kiểm tra xem tầng 1 của bạn có chịu nổi tầng 4 hay không.</p>
-<h3>Quyết định quan trọng nhất nằm ở tầng 1</h3>
-<p>Nếu tầng 1 chỉ là một dict từ tên sang số nguyên thì tới tầng 3 bạn phải sửa lại toàn bộ, vì tệp giờ cần biết chủ của nó. Tạo một lớp <code>File</code> ngay từ đầu, dù nó chỉ có hai trường, khiến tầng 3 chỉ là thêm một trường nữa.</p>
-<h3>Kế toán hạn mức</h3>
-<p>Có hai cách: tính lại tổng mỗi lần, hoặc cộng trừ dần. Cách thứ hai nhanh hơn nhưng dễ lệch nếu có nhiều chỗ sửa. Cách phòng là chỉ có đúng hai phương thức được đụng vào con số đó, là gắn tệp và gỡ tệp.</p>
-<h3>Vì sao khôi phục phải bỏ qua tên đã bị chiếm</h3>
-<p>Giữa lúc sao lưu và lúc khôi phục, một người khác có thể đã tạo tệp trùng tên. Ghi đè lên tệp của người khác là mất dữ liệu, nên đề chọn bỏ qua. Đây là loại quyết định mà bài mô phỏng hay đưa vào để xem bạn có đọc kỹ đề không.</p>
-<h3>Bẫy hay gặp</h3>
+<p>A multi level simulation is not testing algorithms. It is testing whether your level 1 can survive level 4.</p>
+<h3>The most important decision is at level 1</h3>
+<p>If level 1 is a plain dict from name to integer, level 3 forces you to rewrite all of it, because a file now needs an owner. Creating a <code>File</code> class up front, even with only two fields, turns level 3 into adding one more field.</p>
+<h3>Quota accounting</h3>
+<p>There are two ways: recompute the total each time, or adjust incrementally. The second is faster but drifts if many places touch the number. The defense is to allow exactly two methods to change it, attach and detach.</p>
+<h3>Why restore skips claimed names</h3>
+<p>Between the snapshot and the restore, another user may have created a file with the same name. Overwriting it would destroy their data, so the spec skips it instead. This is exactly the kind of decision these problems slip in to see whether you read carefully.</p>
+<h3>Common traps</h3>
 <ul>
-  <li>Xoá tệp mà quên trả lại hạn mức cho chủ, làm người dùng dần hết chỗ một cách vô lý.</li>
-  <li>Gộp tài khoản chỉ chuyển tệp mà quên cộng hạn mức, hoặc quên đổi chủ của từng tệp.</li>
-  <li>Cho phép gộp một tài khoản với chính nó, làm mất sạch tệp của nó.</li>
-  <li>Trả về 0 thay vì None khi chưa từng sao lưu.</li>
+  <li>Deleting a file without returning quota to the owner, so users slowly run out of space for no reason.</li>
+  <li>Merging accounts and moving files but forgetting the capacity, or forgetting to reassign each file owner.</li>
+  <li>Allowing an account to merge with itself, which wipes out all of its files.</li>
+  <li>Returning 0 instead of None when there has never been a backup.</li>
 </ul>
 `,
   starter: { python: starterPython },

@@ -2,7 +2,7 @@
   {
     "id": "smallest-fitting-spot",
     "level": 1,
-    "name": "Chon cho vua nho nhat",
+    "name": "Picks the smallest fitting spot",
     "sample": true,
     "input": "New 2 2 1\nPark 51A small\nPark 51B medium\nPark 51C large\nOcc\nFind 51B",
     "expected": "park 51A S1\npark 51B M1\npark 51C L1\nocc S 1/2 M 1/2 L 1/1\nfind 51B M1"
@@ -10,7 +10,7 @@
   {
     "id": "overflow-to-bigger",
     "level": 1,
-    "name": "Het cho nho thi tran len cho lon",
+    "name": "Overflows into larger spots",
     "sample": true,
     "input": "New 1 1 1\nPark x1 small\nPark x2 small\nPark x3 small\nPark x4 small\nOcc",
     "expected": "park x1 S1\npark x2 M1\npark x3 L1\npark x4 full\nocc S 1/1 M 1/1 L 1/1"
@@ -18,7 +18,7 @@
   {
     "id": "large-cannot-fit-small",
     "level": 1,
-    "name": "Xe lon khong nhet vao cho nho",
+    "name": "A large vehicle never fits a small spot",
     "sample": false,
     "input": "New 3 0 1\nPark big1 large\nPark big2 large\nAvail large\nAvail small\nOcc",
     "expected": "park big1 L1\npark big2 full\navail large 0\navail small 3\nocc S 0/3 M 0/0 L 1/1"
@@ -26,7 +26,7 @@
   {
     "id": "leave-frees-spot",
     "level": 2,
-    "name": "Roi bai thi tra lai cho",
+    "name": "Leaving frees the spot",
     "sample": true,
     "input": "New 1 1 0\nPark a small\nPark b small\nOcc\nLeave a 3\nOcc\nPark c small\nFind c\nLeave zz 1",
     "expected": "park a S1\npark b M1\nocc S 1/1 M 1/1 L 0/0\nleave a S1 15\nocc S 0/1 M 1/1 L 0/0\npark c S1\nfind c S1\nleave zz not found"
@@ -34,7 +34,7 @@
   {
     "id": "duplicate-plate",
     "level": 2,
-    "name": "Cung bien so vao hai lan",
+    "name": "Same plate parked twice",
     "sample": false,
     "input": "New 2 0 0\nPark a small\nPark a small\nPark a medium\nOcc\nLeave a 1\nPark a small\nFind a",
     "expected": "park a S1\npark a already parked\npark a already parked\nocc S 1/2 M 0/0 L 0/0\nleave a S1 5\npark a S1\nfind a S1"
@@ -42,7 +42,7 @@
   {
     "id": "available-counts-bigger-spots",
     "level": 2,
-    "name": "Dem cho trong tinh ca cho to hon",
+    "name": "Free count includes larger spots",
     "sample": false,
     "input": "New 2 1 1\nAvail small\nAvail medium\nAvail large\nPark a small\nAvail small\nAvail large\nPark b large\nAvail large\nAvail medium",
     "expected": "avail small 4\navail medium 2\navail large 1\npark a S1\navail small 3\navail large 1\npark b L1\navail large 0\navail medium 1"
@@ -50,7 +50,7 @@
   {
     "id": "fee-by-spot-size",
     "level": 3,
-    "name": "Tinh tien theo kich thuoc cho",
+    "name": "Fee follows the spot size",
     "sample": true,
     "input": "New 1 1 1\nPark a small\nPark b small\nPark c small\nLeave a 2\nLeave b 4\nLeave c 1",
     "expected": "park a S1\npark b M1\npark c L1\nleave a S1 10\nleave b M1 40\nleave c L1 20"
@@ -58,7 +58,7 @@
   {
     "id": "fee-minimum-one-hour",
     "level": 3,
-    "name": "Toi thieu mot gio",
+    "name": "Minimum of one hour",
     "sample": false,
     "input": "New 1 1 1\nPark a small\nLeave a 0\nPark b medium\nLeave b 0\nPark c large\nLeave c 10\nOcc",
     "expected": "park a S1\nleave a S1 5\npark b M1\nleave b M1 10\npark c L1\nleave c L1 200\nocc S 0/1 M 0/1 L 0/1"

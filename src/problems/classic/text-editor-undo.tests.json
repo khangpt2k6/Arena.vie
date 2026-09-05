@@ -2,7 +2,7 @@
   {
     "id": "type-and-move",
     "level": 1,
-    "name": "Go chu va di con tro",
+    "name": "Typing and moving the cursor",
     "sample": true,
     "input": "New\nType xin chao\nMove 3\nType  ban\nMove 0\nType A\nText\nCursor",
     "expected": "> xin chao|\n> xin| chao\n> xin ban| chao\n> |xin ban chao\n> A|xin ban chao\ntext [Axin ban chao]\ncursor 1"
@@ -10,7 +10,7 @@
   {
     "id": "delete-backwards",
     "level": 1,
-    "name": "Xoa lui tu con tro",
+    "name": "Backspace from the cursor",
     "sample": true,
     "input": "New\nType abcdef\nDelete 2\nMove 2\nDelete 1\nDelete 5\nText\nCursor",
     "expected": "> abcdef|\n> abcd|\n> ab|cd\n> a|cd\n> |cd\ntext [cd]\ncursor 0"
@@ -18,7 +18,7 @@
   {
     "id": "move-is-clamped",
     "level": 1,
-    "name": "Vi tri con tro bi ep vao khoang hop le",
+    "name": "Cursor position is clamped",
     "sample": false,
     "input": "New\nType abc\nMove 99\nCursor\nMove -5\nCursor\nType z\nText",
     "expected": "> abc|\n> abc|\ncursor 3\n> |abc\ncursor 0\n> z|abc\ntext [zabc]"
@@ -26,7 +26,7 @@
   {
     "id": "undo-basic",
     "level": 2,
-    "name": "Go lai tung buoc",
+    "name": "Undo step by step",
     "sample": true,
     "input": "New\nType hello\nType  world\nUndo\nUndo\nUndo\nText\nCursor",
     "expected": "> hello|\n> hello world|\nundo hello|\nundo |\nundo |\ntext []\ncursor 0"
@@ -34,7 +34,7 @@
   {
     "id": "undo-restores-cursor",
     "level": 2,
-    "name": "Go lai tra con tro ve cho cu",
+    "name": "Undo restores the cursor",
     "sample": false,
     "input": "New\nType abcdef\nMove 3\nType XY\nCursor\nUndo\nCursor\nType Q\nText",
     "expected": "> abcdef|\n> abc|def\n> abcXY|def\ncursor 5\nundo abc|def\ncursor 3\n> abcQ|def\ntext [abcQdef]"
@@ -42,7 +42,7 @@
   {
     "id": "undo-delete",
     "level": 2,
-    "name": "Go lai mot lenh xoa",
+    "name": "Undo a delete",
     "sample": false,
     "input": "New\nType abcdef\nDelete 3\nUndo\nCursor\nMove 2\nDelete 10\nUndo\nText\nCursor",
     "expected": "> abcdef|\n> abc|\nundo abcdef|\ncursor 6\n> ab|cdef\n> |cdef\nundo ab|cdef\ntext [abcdef]\ncursor 2"
@@ -50,7 +50,7 @@
   {
     "id": "redo-basic",
     "level": 3,
-    "name": "Lam lai sau khi go lai",
+    "name": "Redo after undo",
     "sample": true,
     "input": "New\nType abc\nType def\nUndo\nUndo\nRedo\nRedo\nRedo\nText",
     "expected": "> abc|\n> abcdef|\nundo abc|\nundo |\nredo abc|\nredo abcdef|\nredo abcdef|\ntext [abcdef]"
@@ -58,7 +58,7 @@
   {
     "id": "new-edit-clears-redo",
     "level": 3,
-    "name": "Go them thi xoa hang lam lai",
+    "name": "A new edit clears the redo queue",
     "sample": false,
     "input": "New\nType abc\nType def\nUndo\nType ZZ\nRedo\nText\nUndo\nUndo\nRedo\nText",
     "expected": "> abc|\n> abcdef|\nundo abc|\n> abcZZ|\nredo abcZZ|\ntext [abcZZ]\nundo abc|\nundo |\nredo abc|\ntext [abc]"

@@ -20,4 +20,4 @@ for _raw in TEST_INPUT.strip().splitlines():
         print('stats hits=%d misses=%d evictions=%d' % (
             _stats['hits'], _stats['misses'], _stats['evictions']))
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

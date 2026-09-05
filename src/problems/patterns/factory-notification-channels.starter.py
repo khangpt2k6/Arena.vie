@@ -1,5 +1,5 @@
 class Notification:
-    """Hop dong gui tin ma moi kenh phai theo."""
+    """The send contract every channel has to follow."""
 
     def send(self, recipient, message):
         raise NotImplementedError
@@ -50,5 +50,5 @@ class NotificationFactory:
 
 
 def default_factory():
-    """Tra ve mot factory da dang ky san ba kenh email, sms va push."""
+    """Return a factory with email, sms and push already registered."""
     raise NotImplementedError

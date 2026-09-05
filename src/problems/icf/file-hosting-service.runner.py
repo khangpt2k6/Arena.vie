@@ -39,4 +39,4 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Restore':
         print('restore %s %s' % (_parts[1], _show(service.restore_user(_parts[1]))))
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

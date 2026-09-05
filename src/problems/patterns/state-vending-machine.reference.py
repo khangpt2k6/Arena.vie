@@ -1,5 +1,5 @@
 class Slot:
-    """Mot o hang. Giu so luong va gia cua rieng no."""
+    """One product slot. It owns its own count and price."""
 
     def __init__(self, item, count, price):
         self.item = item
@@ -15,7 +15,7 @@ class Slot:
 
 
 class State:
-    """Trang thai co so. Hanh vi mac dinh la tu choi."""
+    """The base state. Refusing is the default behaviour."""
 
     name = "?"
 
@@ -69,7 +69,7 @@ class HasMoneyState(State):
 
 
 class ReadyState(HasMoneyState):
-    """Da chon xong hang. Chi khac o cho da co the nha hang."""
+    """An item is selected. The only difference is that dispensing now works."""
 
     name = "ready"
 
@@ -84,7 +84,7 @@ class ReadyState(HasMoneyState):
 
 
 class VendingMachine:
-    """Uy quyen moi thao tac cho trang thai hien tai."""
+    """Delegates every operation to the current state."""
 
     def __init__(self):
         self._slots = {}

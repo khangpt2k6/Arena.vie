@@ -9,7 +9,7 @@ class File:
 
 
 class User:
-    """Mot nguoi dung co han muc rieng. No tu theo doi phan da dung."""
+    """A user with their own quota. It tracks its own used space."""
 
     def __init__(self, user_id, capacity):
         self.user_id = user_id
@@ -50,7 +50,7 @@ class FileHostingService:
         self._files = {}
         self._users = {}
 
-    # ---- tang 1 -----------------------------------------------------------
+    # ---- level 1 ----------------------------------------------------------
     def add_file(self, name, size):
         if name in self._files:
             return False
@@ -69,7 +69,7 @@ class FileHostingService:
             self._users[file.owner].detach(file)
         return file.size
 
-    # ---- tang 2 -----------------------------------------------------------
+    # ---- level 2 ----------------------------------------------------------
     def find_files(self, prefix, suffix):
         matches = [
             file
@@ -79,7 +79,7 @@ class FileHostingService:
         matches.sort(key=lambda file: (-file.size, file.name))
         return ["%s(%d)" % (f.name, f.size) for f in matches[:TOP_RESULTS]]
 
-    # ---- tang 3 -----------------------------------------------------------
+    # ---- level 3 ----------------------------------------------------------
     def add_user(self, user_id, capacity):
         if user_id in self._users:
             return None
@@ -114,7 +114,7 @@ class FileHostingService:
         del self._users[source_id]
         return target.remaining
 
-    # ---- tang 4 -----------------------------------------------------------
+    # ---- level 4 ----------------------------------------------------------
     def backup_user(self, user_id):
         user = self._users.get(user_id)
         if user is None:
@@ -132,7 +132,7 @@ class FileHostingService:
         restored = 0
         for name in sorted(saved):
             if name in self._files:
-                # Ten nay da bi nguoi khac chiem sau lan sao luu.
+                # Someone else claimed this name after the backup was taken.
                 continue
             file = File(name, saved[name], user_id)
             self._files[name] = file

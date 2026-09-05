@@ -1,5 +1,5 @@
 class WebhookNotification:
-    """Kenh gui do bo cham tu viet, khong ke thua lop nao cua ban."""
+    """A channel written by the judge. It inherits from nothing you wrote."""
 
     def __init__(self, url):
         self.url = url
@@ -48,4 +48,4 @@ for _raw in TEST_INPUT.strip().splitlines():
         _second = factory.create(_parts[1], {})
         print('Distinct %s %s' % (_parts[1], _first is not _second))
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

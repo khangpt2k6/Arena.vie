@@ -4,7 +4,7 @@ HOURLY_RATE = {"small": 5, "medium": 10, "large": 20}
 
 
 class Spot:
-    """Mot cho do."""
+    """One parking spot."""
 
     def __init__(self, label, size):
         self.label = label
@@ -20,7 +20,7 @@ class Spot:
 
 
 class Level:
-    """Mot nhom cho do cung kich thuoc."""
+    """A group of spots that all share one size."""
 
     def __init__(self, size, count):
         self.size = size

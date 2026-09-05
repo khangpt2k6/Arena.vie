@@ -1,0 +1,55 @@
+import Editor, { loader } from '@monaco-editor/react'
+// Only the editor core plus the three grammars this app offers. Importing the
+// `monaco-editor` barrel would also bundle every other language and the
+// TypeScript, JSON, HTML and CSS language services.
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
+import 'monaco-editor/esm/vs/editor/editor.all.js'
+import 'monaco-editor/esm/vs/basic-languages/python/python.contribution.js'
+import 'monaco-editor/esm/vs/basic-languages/java/java.contribution.js'
+import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
+import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
+
+self.MonacoEnvironment = { getWorker: () => new editorWorker() }
+loader.config({ monaco })
+
+// Dev only handle so browser automation can drive the editor.
+if (import.meta.env.DEV) {
+  ;(window as unknown as { monaco?: typeof monaco }).monaco = monaco
+}
+
+interface Props {
+  value: string
+  language: string
+  onChange: (value: string) => void
+  readOnly?: boolean
+}
+
+export default function CodeEditor({ value, language, onChange, readOnly }: Props) {
+  return (
+    <Editor
+      height="100%"
+      language={language}
+      value={value}
+      onChange={(next) => onChange(next ?? '')}
+      theme="vs"
+      loading={<span className="text-xs text-muted">Loading the editor</span>}
+      options={{
+        readOnly,
+        fontSize: 13,
+        lineHeight: 21,
+        fontFamily: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        padding: { top: 12, bottom: 12 },
+        renderLineHighlight: 'line',
+        tabSize: 4,
+        insertSpaces: true,
+        automaticLayout: true,
+        smoothScrolling: true,
+        scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
+        overviewRulerLanes: 0,
+        bracketPairColorization: { enabled: true },
+      }}
+    />
+  )
+}

@@ -1,5 +1,5 @@
 class Node:
-    """Mot o trong danh sach lien ket doi. No chi biet hang xom cua no."""
+    """One node in the doubly linked list. It only knows its neighbours."""
 
     def __init__(self, key=None, value=None):
         self.key = key
@@ -9,10 +9,10 @@ class Node:
 
 
 class RecencyList:
-    """Danh sach lien ket doi co hai o canh gac.
+    """A doubly linked list with a sentinel at each end.
 
-    Tach rieng khoi cache de phan xu ly con tro nam gon mot cho va co the
-    kiem thu doc lap.
+    Kept apart from the cache so all pointer wiring lives in one place and can
+    be reasoned about on its own.
     """
 
     def __init__(self):
@@ -54,7 +54,7 @@ class RecencyList:
 
 
 class LRUCache:
-    """Ban do khoa toi o, cong mot danh sach do moi cu. Moi thao tac la O(1)."""
+    """A key to node map plus a recency list. Every operation is O(1)."""
 
     def __init__(self, capacity):
         self.capacity = int(capacity)

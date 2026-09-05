@@ -1,12 +1,12 @@
 class Observer:
-    """Giao dien quan sat. Stock chi biet toi hop dong nay, khong biet lop cu the."""
+    """The listener interface. Stock knows this contract, never a concrete class."""
 
     def on_price_change(self, symbol, old_price, new_price):
         raise NotImplementedError
 
 
 class Stock:
-    """Chu the phat tin. No khong duoc biet ten lop nao cua ben quan sat."""
+    """The publishing subject. It must not know any listener class name."""
 
     def __init__(self, symbol, price):
         self.symbol = symbol
@@ -31,7 +31,7 @@ class Stock:
         if new == old:
             return
         self._price = new
-        # Duyet ban sao de mot ben quan sat co the tu huy dang ky trong callback.
+        # Iterate a copy so a listener may unsubscribe from inside its callback.
         for observer in list(self._observers):
             observer.on_price_change(self.symbol, old, new)
 

@@ -1,5 +1,5 @@
 class ShippingStrategy:
-    """Hop dong bao gia ma moi cach tinh cuoc phai theo."""
+    """The quoting contract every pricing scheme has to follow."""
 
     def quote(self, weight, distance):
         raise NotImplementedError

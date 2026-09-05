@@ -8,7 +8,7 @@ HEAT_FACTOR = 0.02
 
 
 def vibration_penalty(count):
-    """Tong 10 / F_i phan tram, voi F la day 1, 2, 3, 5, 8 va tiep tuc."""
+    """Sum of 10 / F_i percent, where F is 1, 2, 3, 5, 8 and onward."""
     a, b = 1, 2
     total = 0.0
     for _ in range(count):
@@ -18,7 +18,7 @@ def vibration_penalty(count):
 
 
 class Core:
-    """Mot nhan xu ly. No tu giu trang thai va tu bao trang thai da doi."""
+    """One processing core. It owns its state and reports its own changes."""
 
     def __init__(self, core_id):
         self.core_id = core_id
@@ -54,7 +54,7 @@ class Core:
         return pending
 
     def report(self):
-        """Chuoi bao cao neu trang thai da doi, nguoc lai None."""
+        """A report string when the status changed, otherwise None."""
         if self.status == self._reported_status:
             return None
         self._reported_status = self.status
@@ -62,7 +62,7 @@ class Core:
 
 
 class Controller:
-    """Dieu phoi cac nhan. Khong dung thang vao bien noi bo cua nhan."""
+    """Coordinates the cores. It never reaches into their internals."""
 
     def __init__(self, passive_capacity, active_capacity, core_ids):
         self.passive_capacity = float(passive_capacity)
@@ -145,7 +145,7 @@ class Controller:
             self.cores[cid].active_cooling = True
 
     def _next_to_engage(self, allocation, active_ids):
-        """Nhan dau tien vuot nguong duoi tap dang bat hien tai."""
+        """The first core over a threshold given the current active set."""
         for cid in self.order:
             core = self.cores[cid]
             if core.is_shutdown or cid in active_ids:

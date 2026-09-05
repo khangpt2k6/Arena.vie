@@ -1,5 +1,5 @@
 class FlatRateShipping:
-    """Chien luoc do bo cham tu viet, khong ke thua lop nao cua ban."""
+    """A scheme written by the judge. It inherits from nothing you wrote."""
 
     def __init__(self, amount):
         self.amount = float(amount)
@@ -9,7 +9,7 @@ class FlatRateShipping:
 
 
 class PerKiloShipping:
-    """Mot chien luoc la nua, de kiem tra ban khong gan cung danh sach lop."""
+    """A second foreign scheme, to check you did not hard code a class list."""
 
     def __init__(self, rate):
         self.rate = float(rate)
@@ -29,7 +29,7 @@ def _build(kind, args):
         return FlatRateShipping(float(args[0]))
     if kind == 'perkilo':
         return PerKiloShipping(float(args[0]))
-    raise ValueError('Kieu chien luoc khong hop le: ' + kind)
+    raise ValueError('Unknown strategy kind: ' + kind)
 
 
 calculator = None
@@ -63,4 +63,4 @@ for _raw in TEST_INPUT.strip().splitlines():
         else:
             print('Cheapest %s %.2f' % (_best[0], _best[1]))
     else:
-        raise ValueError('Lenh khong hop le: ' + _cmd)
+        raise ValueError('Unknown command: ' + _cmd)

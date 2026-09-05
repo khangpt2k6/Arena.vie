@@ -30,10 +30,10 @@ async function boot(): Promise<void> {
   if (harness && analyzer) return
   if (!booting) {
     booting = (async () => {
-      post({ type: 'progress', message: 'Đang tải Python runtime, lần đầu mất khoảng 10MB' })
+      post({ type: 'progress', message: 'Downloading the Python runtime, about 10MB on first load' })
       const mod = await import(/* @vite-ignore */ `${INDEX_URL}pyodide.mjs`)
       const py = await mod.loadPyodide({ indexURL: INDEX_URL })
-      post({ type: 'progress', message: 'Đang chuẩn bị bộ chấm' })
+      post({ type: 'progress', message: 'Preparing the judge' })
       py.FS.mkdirTree(MODULE_DIR)
       py.FS.writeFile(`${MODULE_DIR}/oop_harness.py`, harnessSource, { encoding: 'utf8' })
       py.FS.writeFile(`${MODULE_DIR}/oop_analyzer.py`, analyzerSource, { encoding: 'utf8' })
