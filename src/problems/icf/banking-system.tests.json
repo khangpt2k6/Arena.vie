@@ -1,0 +1,186 @@
+[
+  {
+    "id": "l1-create-and-deposit",
+    "level": 1,
+    "name": "Create accounts and put money in",
+    "sample": true,
+    "input": "New\nCreate 1 alice\nCreate 2 bob\nDeposit 3 alice 500\nDeposit 4 alice 200\nDeposit 5 bob 100",
+    "expected": "create alice true\ncreate bob true\ndeposit alice 500\ndeposit alice 700\ndeposit bob 100"
+  },
+  {
+    "id": "l1-duplicate-and-unknown",
+    "level": 1,
+    "name": "A repeated id and a deposit into nothing",
+    "sample": true,
+    "input": "New\nCreate 1 alice\nCreate 2 alice\nDeposit 3 alice 100\nDeposit 4 carol 100",
+    "expected": "create alice true\ncreate alice false\ndeposit alice 100\ndeposit carol none"
+  },
+  {
+    "id": "l1-transfer-basics",
+    "level": 1,
+    "name": "Money moves and both sides change",
+    "sample": true,
+    "input": "New\nCreate 1 alice\nCreate 2 bob\nDeposit 3 alice 1000\nTransfer 4 alice bob 300\nDeposit 5 alice 0\nDeposit 5 bob 0",
+    "expected": "create alice true\ncreate bob true\ndeposit alice 1000\ntransfer alice 700\ndeposit alice 700\ndeposit bob 300"
+  },
+  {
+    "id": "l1-transfer-rejections",
+    "level": 1,
+    "name": "Every way a transfer can be refused",
+    "sample": false,
+    "input": "New\nCreate 1 alice\nCreate 2 bob\nDeposit 3 alice 100\nTransfer 4 alice bob 101\nTransfer 5 alice carol 10\nTransfer 6 alice alice 10\nTransfer 7 dave bob 10\nTransfer 8 alice bob 100\nDeposit 9 alice 0\nDeposit 10 bob 0",
+    "expected": "create alice true\ncreate bob true\ndeposit alice 100\ntransfer alice none\ntransfer alice none\ntransfer alice none\ntransfer dave none\ntransfer alice 0\ndeposit alice 0\ndeposit bob 100"
+  },
+  {
+    "id": "l1-chain-of-transfers",
+    "level": 1,
+    "name": "Money going round a circle",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nCreate 1 c\nDeposit 2 a 1000\nTransfer 3 a b 400\nTransfer 4 b c 150\nTransfer 5 c a 50\nDeposit 6 a 0\nDeposit 6 b 0\nDeposit 6 c 0",
+    "expected": "create a true\ncreate b true\ncreate c true\ndeposit a 1000\ntransfer a 600\ntransfer b 250\ntransfer c 100\ndeposit a 650\ndeposit b 250\ndeposit c 100"
+  },
+  {
+    "id": "l1-exact-balance",
+    "level": 1,
+    "name": "Sending the whole balance, then one cent more",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 2 b\nDeposit 3 a 500\nTransfer 4 a b 500\nDeposit 5 a 0\nTransfer 6 a b 1",
+    "expected": "create a true\ncreate b true\ndeposit a 500\ntransfer a 0\ndeposit a 0\ntransfer a none"
+  },
+  {
+    "id": "l2-top-spenders",
+    "level": 2,
+    "name": "Ranked by what went out",
+    "sample": true,
+    "input": "New\nCreate 1 a\nCreate 1 b\nCreate 1 c\nDeposit 2 a 1000\nDeposit 2 b 1000\nDeposit 2 c 1000\nTransfer 3 a b 300\nTransfer 4 b c 100\nTransfer 5 c a 500\nTop 6 3",
+    "expected": "create a true\ncreate b true\ncreate c true\ndeposit a 1000\ndeposit b 1000\ndeposit c 1000\ntransfer a 700\ntransfer b 1200\ntransfer c 600\ntop c(500) a(300) b(100)"
+  },
+  {
+    "id": "l2-ties-break-on-id",
+    "level": 2,
+    "name": "Equal spending sorts by account id",
+    "sample": true,
+    "input": "New\nCreate 1 zeta\nCreate 1 alpha\nCreate 1 mid\nDeposit 2 zeta 500\nDeposit 2 alpha 500\nDeposit 2 mid 500\nTransfer 3 zeta mid 100\nTransfer 4 alpha mid 100\nTop 5 3",
+    "expected": "create zeta true\ncreate alpha true\ncreate mid true\ndeposit zeta 500\ndeposit alpha 500\ndeposit mid 500\ntransfer zeta 400\ntransfer alpha 400\ntop alpha(100) zeta(100) mid(0)"
+  },
+  {
+    "id": "l2-asking-for-more-than-exists",
+    "level": 2,
+    "name": "Everyone shows up, including the accounts at zero",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nTop 2 5",
+    "expected": "create a true\ncreate b true\ntop a(0) b(0)"
+  },
+  {
+    "id": "l2-incoming-does-not-count",
+    "level": 2,
+    "name": "Deposits and money received are not spending",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 a 9000\nDeposit 3 b 5\nTransfer 4 b a 5\nTop 5 2",
+    "expected": "create a true\ncreate b true\ndeposit a 9000\ndeposit b 5\ntransfer b 0\ntop b(5) a(0)"
+  },
+  {
+    "id": "l2-only-the-leader",
+    "level": 2,
+    "name": "A cut of one",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nCreate 1 c\nDeposit 2 a 100\nDeposit 2 b 200\nDeposit 2 c 300\nTransfer 3 c b 250\nTransfer 4 b a 100\nTop 5 1",
+    "expected": "create a true\ncreate b true\ncreate c true\ndeposit a 100\ndeposit b 200\ndeposit c 300\ntransfer c 50\ntransfer b 350\ntop c(250)"
+  },
+  {
+    "id": "l3-pay-and-status",
+    "level": 3,
+    "name": "A payment leaves immediately and owes cashback",
+    "sample": true,
+    "input": "New\nCreate 1 a\nDeposit 2 a 10000\nPay 3 a 5000\nDeposit 4 a 0\nStatus 5 a payment1",
+    "expected": "create a true\ndeposit a 10000\npay a payment1\ndeposit a 5000\nstatus payment1 IN_PROGRESS"
+  },
+  {
+    "id": "l3-cashback-lands-on-time",
+    "level": 3,
+    "name": "One second early is still in progress",
+    "sample": true,
+    "input": "New\nCreate 1 a\nDeposit 1 a 10000\nPay 100 a 5000\nStatus 86499 a payment1\nDeposit 86499 a 0\nStatus 86500 a payment1\nDeposit 86500 a 0",
+    "expected": "create a true\ndeposit a 10000\npay a payment1\nstatus payment1 IN_PROGRESS\ndeposit a 5000\nstatus payment1 CASHBACK_RECEIVED\ndeposit a 5100"
+  },
+  {
+    "id": "l3-pay-rejections",
+    "level": 3,
+    "name": "Too much, and an account that is not there",
+    "sample": false,
+    "input": "New\nCreate 1 a\nDeposit 2 a 100\nPay 3 a 101\nPay 4 b 10\nPay 5 a 100\nDeposit 6 a 0",
+    "expected": "create a true\ndeposit a 100\npay a none\npay b none\npay a payment1\ndeposit a 0"
+  },
+  {
+    "id": "l3-status-lookups",
+    "level": 3,
+    "name": "A payment belongs to exactly one account",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 a 1000\nDeposit 2 b 1000\nPay 3 a 100\nPay 4 b 200\nStatus 5 a payment1\nStatus 5 a payment2\nStatus 5 b payment2\nStatus 5 c payment1\nStatus 5 a payment9",
+    "expected": "create a true\ncreate b true\ndeposit a 1000\ndeposit b 1000\npay a payment1\npay b payment2\nstatus payment1 IN_PROGRESS\nstatus payment2 none\nstatus payment2 IN_PROGRESS\nstatus payment1 none\nstatus payment9 none"
+  },
+  {
+    "id": "l3-payments-are-spending",
+    "level": 3,
+    "name": "A payment counts toward the ranking",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 a 1000\nDeposit 2 b 1000\nPay 3 a 700\nTransfer 4 b a 300\nTop 5 2",
+    "expected": "create a true\ncreate b true\ndeposit a 1000\ndeposit b 1000\npay a payment1\ntransfer b 700\ntop a(700) b(300)"
+  },
+  {
+    "id": "l3-cashback-rounds-down",
+    "level": 3,
+    "name": "Two percent of a small payment is nothing",
+    "sample": false,
+    "input": "New\nCreate 1 a\nDeposit 1 a 1000\nPay 10 a 49\nPay 20 a 149\nDeposit 30 a 0\nStatus 86409 a payment1\nDeposit 86410 a 0\nStatus 86410 a payment1\nStatus 86410 a payment2\nDeposit 86420 a 0\nStatus 86420 a payment2",
+    "expected": "create a true\ndeposit a 1000\npay a payment1\npay a payment2\ndeposit a 802\nstatus payment1 IN_PROGRESS\ndeposit a 802\nstatus payment1 CASHBACK_RECEIVED\nstatus payment2 IN_PROGRESS\ndeposit a 804\nstatus payment2 CASHBACK_RECEIVED"
+  },
+  {
+    "id": "l4-merge-adds-both-sides",
+    "level": 4,
+    "name": "A merge carries the balance and the spending",
+    "sample": true,
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 a 1000\nDeposit 2 b 500\nTransfer 3 a b 100\nTransfer 4 b a 50\nMerge 5 a b\nDeposit 6 a 0\nDeposit 6 b 0\nTop 7 5",
+    "expected": "create a true\ncreate b true\ndeposit a 1000\ndeposit b 500\ntransfer a 900\ntransfer b 550\nmerge a b true\ndeposit a 1500\ndeposit b none\ntop a(150)"
+  },
+  {
+    "id": "l4-merge-moves-pending-cashback",
+    "level": 4,
+    "name": "Cashback owed to the source lands on the target",
+    "sample": true,
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 1 a 1000\nDeposit 1 b 1000\nPay 100 b 500\nMerge 200 a b\nDeposit 200 a 0\nStatus 200 a payment1\nStatus 200 b payment1\nDeposit 86500 a 0\nStatus 86500 a payment1",
+    "expected": "create a true\ncreate b true\ndeposit a 1000\ndeposit b 1000\npay b payment1\nmerge a b true\ndeposit a 1500\nstatus payment1 IN_PROGRESS\nstatus payment1 none\ndeposit a 1510\nstatus payment1 CASHBACK_RECEIVED"
+  },
+  {
+    "id": "l4-merge-rejections",
+    "level": 4,
+    "name": "A merged id is gone and stays taken",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nMerge 2 a a\nMerge 3 a zzz\nMerge 4 zzz a\nMerge 5 a b\nMerge 6 a b\nCreate 7 b",
+    "expected": "create a true\ncreate b true\nmerge a a false\nmerge a zzz false\nmerge zzz a false\nmerge a b true\nmerge a b false\ncreate b false"
+  },
+  {
+    "id": "l4-balance-history",
+    "level": 4,
+    "name": "Reading a balance as it was",
+    "sample": false,
+    "input": "New\nCreate 10 a\nDeposit 20 a 100\nDeposit 30 a 50\nBalance 50 a 5\nBalance 50 a 10\nBalance 50 a 25\nBalance 50 a 30\nBalance 50 a 50",
+    "expected": "create a true\ndeposit a 100\ndeposit a 150\nbalance a 5 none\nbalance a 10 0\nbalance a 25 100\nbalance a 30 150\nbalance a 50 150"
+  },
+  {
+    "id": "l4-history-of-a-merged-account",
+    "level": 4,
+    "name": "History survives the merge, the account does not",
+    "sample": false,
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 b 300\nDeposit 3 b 200\nMerge 10 a b\nBalance 20 b 2\nBalance 20 b 5\nBalance 20 b 10\nBalance 20 b 20\nBalance 20 a 10\nBalance 20 zzz 5",
+    "expected": "create a true\ncreate b true\ndeposit b 300\ndeposit b 500\nmerge a b true\nbalance b 2 300\nbalance b 5 500\nbalance b 10 none\nbalance b 20 none\nbalance a 10 500\nbalance zzz 5 none"
+  },
+  {
+    "id": "l4-history-includes-cashback",
+    "level": 4,
+    "name": "A cashback shows up at the moment it was due",
+    "sample": false,
+    "input": "New\nCreate 1 a\nDeposit 1 a 1000\nPay 100 a 500\nBalance 200 a 1\nBalance 200 a 100\nBalance 200 a 150\nBalance 90000 a 86499\nBalance 90000 a 86500\nDeposit 90000 a 0",
+    "expected": "create a true\ndeposit a 1000\npay a payment1\nbalance a 1 1000\nbalance a 100 500\nbalance a 150 500\nbalance a 86499 500\nbalance a 86500 510\ndeposit a 510"
+  }
+]

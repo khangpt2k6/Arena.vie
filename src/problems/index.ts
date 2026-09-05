@@ -4,7 +4,9 @@ import { lruCache } from './classic/lru-cache'
 import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
 import { textEditorUndo } from './classic/text-editor-undo'
+import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
+import { inMemoryDatabase } from './icf/in-memory-database'
 import { overheatController } from './icf/overheat-controller'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
@@ -32,7 +34,9 @@ export const problems: Problem[] = [
   textEditorUndo,
   elevatorSystem,
   stateVendingMachine,
+  inMemoryDatabase,
   fileHostingService,
+  bankingSystem,
   overheatController,
 ]
 

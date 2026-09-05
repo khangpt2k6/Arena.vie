@@ -1,0 +1,194 @@
+[
+  {
+    "id": "l1-set-and-get",
+    "level": 1,
+    "name": "Two fields on one key",
+    "sample": true,
+    "input": "New\nSet 1 k a 1\nSet 2 k b 2\nGet 3 k a\nGet 3 k b",
+    "expected": "get k a 1\nget k b 2"
+  },
+  {
+    "id": "l1-overwrite",
+    "level": 1,
+    "name": "Writing a field again replaces it",
+    "sample": true,
+    "input": "New\nSet 1 k a 1\nSet 2 k a 2\nGet 3 k a",
+    "expected": "get k a 2"
+  },
+  {
+    "id": "l1-missing-field-and-key",
+    "level": 1,
+    "name": "Nothing there returns nothing",
+    "sample": false,
+    "input": "New\nSet 1 k a 1\nGet 2 k b\nGet 2 j a",
+    "expected": "get k b none\nget j a none"
+  },
+  {
+    "id": "l1-delete",
+    "level": 1,
+    "name": "Delete once succeeds, twice does not",
+    "sample": true,
+    "input": "New\nSet 1 k a 1\nDel 2 k a\nDel 3 k a\nGet 4 k a\nDel 5 j a",
+    "expected": "del k a true\ndel k a false\nget k a none\ndel j a false"
+  },
+  {
+    "id": "l1-keys-are-independent",
+    "level": 1,
+    "name": "The same field name on two keys",
+    "sample": false,
+    "input": "New\nSet 1 k a 1\nSet 1 j a 9\nGet 2 k a\nGet 2 j a\nDel 3 k a\nGet 4 j a\nGet 4 k a",
+    "expected": "get k a 1\nget j a 9\ndel k a true\nget j a 9\nget k a none"
+  },
+  {
+    "id": "l1-values-are-opaque",
+    "level": 1,
+    "name": "Values come back exactly as written",
+    "sample": false,
+    "input": "New\nSet 1 k a hello\nSet 2 k b 00042\nGet 3 k a\nGet 3 k b",
+    "expected": "get k a hello\nget k b 00042"
+  },
+  {
+    "id": "l2-scan-is-sorted",
+    "level": 2,
+    "name": "A scan is ordered by field name",
+    "sample": true,
+    "input": "New\nSet 1 k zeta 3\nSet 1 k alpha 1\nSet 1 k mid 2\nScan 2 k",
+    "expected": "scan k alpha(1) mid(2) zeta(3)"
+  },
+  {
+    "id": "l2-scan-by-prefix",
+    "level": 2,
+    "name": "Only the fields under a prefix",
+    "sample": true,
+    "input": "New\nSet 1 k user_name ann\nSet 1 k user_age 30\nSet 1 k city rome\nScan 2 k\nScanP 2 k user_\nScanP 2 k city",
+    "expected": "scan k city(rome) user_age(30) user_name(ann)\nscanp k user_ user_age(30) user_name(ann)\nscanp k city city(rome)"
+  },
+  {
+    "id": "l2-missing-key-scans-empty",
+    "level": 2,
+    "name": "A key that was never written",
+    "sample": false,
+    "input": "New\nSet 1 k a 1\nScan 2 j\nScanP 2 j x",
+    "expected": "scan j -\nscanp j x -"
+  },
+  {
+    "id": "l2-prefix-edges",
+    "level": 2,
+    "name": "A prefix that matches nothing, and one that matches exactly",
+    "sample": false,
+    "input": "New\nSet 1 k alpha 1\nScanP 2 k zz\nScanP 2 k alpha\nScanP 2 k alphax",
+    "expected": "scanp k zz -\nscanp k alpha alpha(1)\nscanp k alphax -"
+  },
+  {
+    "id": "l2-scan-after-delete",
+    "level": 2,
+    "name": "A key can empty out completely",
+    "sample": false,
+    "input": "New\nSet 1 k a 1\nSet 1 k b 2\nSet 1 k c 3\nDel 2 k b\nScan 3 k\nDel 3 k a\nDel 3 k c\nScan 4 k",
+    "expected": "del k b true\nscan k a(1) c(3)\ndel k a true\ndel k c true\nscan k -"
+  },
+  {
+    "id": "l2-sorting-is-lexical",
+    "level": 2,
+    "name": "Field names sort as text, not as numbers",
+    "sample": false,
+    "input": "New\nSet 1 k f10 x\nSet 1 k f2 y\nSet 1 k f1 z\nScan 2 k",
+    "expected": "scan k f1(z) f10(x) f2(y)"
+  },
+  {
+    "id": "l3-ttl-expires",
+    "level": 3,
+    "name": "A field with a lifespan",
+    "sample": true,
+    "input": "New\nSetTtl 1 k a v 10\nGet 5 k a\nGet 11 k a\nGet 20 k a",
+    "expected": "get k a v\nget k a none\nget k a none"
+  },
+  {
+    "id": "l3-exact-expiry-second",
+    "level": 3,
+    "name": "The last living second",
+    "sample": true,
+    "input": "New\nSetTtl 10 k a v 5\nGet 14 k a\nGet 15 k a\nScan 15 k",
+    "expected": "get k a v\nget k a none\nscan k -"
+  },
+  {
+    "id": "l3-ttl-replaced-by-permanent",
+    "level": 3,
+    "name": "A plain write clears the lifespan",
+    "sample": false,
+    "input": "New\nSetTtl 10 k a v1 5\nSet 12 k a v2\nGet 20 k a\nGet 200 k a",
+    "expected": "get k a v2\nget k a v2"
+  },
+  {
+    "id": "l3-permanent-replaced-by-ttl",
+    "level": 3,
+    "name": "A timed write puts a lifespan on a permanent field",
+    "sample": false,
+    "input": "New\nSet 10 k a v1\nSetTtl 12 k a v2 5\nGet 16 k a\nGet 17 k a",
+    "expected": "get k a v2\nget k a none"
+  },
+  {
+    "id": "l3-scan-skips-expired",
+    "level": 3,
+    "name": "An expired field is invisible to a scan",
+    "sample": false,
+    "input": "New\nSet 1 k alpha 1\nSetTtl 1 k beta 2 5\nSet 1 k gamma 3\nScan 3 k\nScan 6 k\nScanP 6 k g",
+    "expected": "scan k alpha(1) beta(2) gamma(3)\nscan k alpha(1) gamma(3)\nscanp k g gamma(3)"
+  },
+  {
+    "id": "l3-delete-expired",
+    "level": 3,
+    "name": "You cannot delete what has already gone",
+    "sample": false,
+    "input": "New\nSetTtl 1 k a v 5\nDel 3 k a\nSetTtl 4 k b w 5\nDel 20 k b\nGet 20 k b",
+    "expected": "del k a true\ndel k b false\nget k b none"
+  },
+  {
+    "id": "l4-backup-and-restore",
+    "level": 4,
+    "name": "Save the world and put it back",
+    "sample": true,
+    "input": "New\nSet 1 k a 1\nSet 1 k b 2\nBackup 2\nSet 3 k c 3\nScan 4 k\nRestore 5 2\nScan 5 k",
+    "expected": "backup 2 1\nscan k a(1) b(2) c(3)\nrestore 2 1\nscan k a(1) b(2)"
+  },
+  {
+    "id": "l4-restore-discards-everything-else",
+    "level": 4,
+    "name": "A restore is a replacement, not a merge",
+    "sample": true,
+    "input": "New\nSet 1 k a 1\nBackup 2\nSet 3 k b 2\nSet 3 j c 3\nScan 4 k\nScan 4 j\nRestore 5 2\nScan 5 k\nScan 5 j",
+    "expected": "backup 2 1\nscan k a(1) b(2)\nscan j c(3)\nrestore 2 1\nscan k a(1)\nscan j -"
+  },
+  {
+    "id": "l4-latest-backup-at-or-before",
+    "level": 4,
+    "name": "The newest snapshot that is not too new",
+    "sample": false,
+    "input": "New\nSet 10 k a 1\nBackup 20\nSet 30 k b 2\nBackup 40\nSet 50 k c 3\nBackup 60\nRestore 100 45\nScan 100 k\nRestore 110 20\nScan 110 k",
+    "expected": "backup 20 1\nbackup 40 1\nbackup 60 1\nrestore 45 1\nscan k a(1) b(2)\nrestore 20 1\nscan k a(1)"
+  },
+  {
+    "id": "l4-ttl-is-rebased",
+    "level": 4,
+    "name": "A restored field keeps the time it had left",
+    "sample": false,
+    "input": "New\nSetTtl 10 k a v1 100\nBackup 60\nSet 70 other f x\nRestore 200 60\nGet 200 k a\nGet 249 k a\nGet 250 k a\nScan 200 other",
+    "expected": "backup 60 1\nrestore 60 1\nget k a v1\nget k a v1\nget k a none\nscan other -"
+  },
+  {
+    "id": "l4-backup-counts-live-keys",
+    "level": 4,
+    "name": "Empty and expired keys are not saved",
+    "sample": false,
+    "input": "New\nSet 1 k1 f v\nSetTtl 1 k2 f v 5\nSet 1 k3 f v\nDel 2 k3 f\nBackup 3\nBackup 10\nRestore 11 10\nScan 11 k1\nScan 11 k2",
+    "expected": "del k3 f true\nbackup 3 2\nbackup 10 1\nrestore 10 1\nscan k1 f(v)\nscan k2 -"
+  },
+  {
+    "id": "l4-restore-with-no-snapshot",
+    "level": 4,
+    "name": "Nothing to restore leaves the database alone",
+    "sample": false,
+    "input": "New\nSet 10 k a 1\nRestore 20 15\nScan 20 k\nBackup 30\nRestore 40 25\nScan 40 k",
+    "expected": "restore 15 0\nscan k a(1)\nbackup 30 1\nrestore 25 0\nscan k a(1)"
+  }
+]

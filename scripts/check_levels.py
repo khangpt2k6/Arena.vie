@@ -27,6 +27,14 @@ RULES = {
         "forbidden": {},
         "required": {},
     },
+    "banking-system": {
+        "forbidden": {1: ["top "], 2: ["IN_PROGRESS", "CASHBACK"], 3: ["merge ", "balance "]},
+        "required": {2: "top ", 3: "IN_PROGRESS", 4: "merge "},
+    },
+    "in-memory-database": {
+        "forbidden": {1: ["scan"], 3: ["backup ", "restore "]},
+        "required": {2: "scan ", 4: "restore "},
+    },
 }
 
 MIN_CASES_PER_LEVEL = 5
