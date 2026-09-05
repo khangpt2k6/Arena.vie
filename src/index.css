@@ -95,6 +95,7 @@ body {
 .prose-problem pre code { @apply bg-transparent p-0; }
 .prose-problem strong { @apply font-semibold text-ink; }
 .prose-problem table { @apply my-3 w-full border-collapse text-sm; }
+.prose-problem p.note { @apply my-3 rounded-lg bg-surface-alt px-3 py-2 text-[13px] text-muted; }
 .prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left; }
 .prose-problem th { @apply bg-surface-alt font-semibold text-ink; }
 

@@ -11,6 +11,7 @@ somewhere at that level so the level is actually exercised.
     py scripts/check_levels.py
 """
 
+import ast
 import json
 import os
 import sys
@@ -29,6 +30,33 @@ RULES = {
 }
 
 MIN_CASES_PER_LEVEL = 5
+
+
+def check_starter(folder, slug):
+    """The starter may only expose what level 1 has already explained."""
+    starter_path = os.path.join(folder, slug + ".starter.py")
+    meta_path = os.path.join(folder, slug + ".ts")
+    if not (os.path.exists(starter_path) and os.path.exists(meta_path)):
+        return []
+
+    meta = open(meta_path, encoding="utf-8").read()
+    marker = "      level: 2,"
+    visible = meta.split(marker)[0] if marker in meta else meta
+
+    tree = ast.parse(open(starter_path, encoding="utf-8").read())
+    problems = []
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if node.name.startswith("__"):
+            continue
+        if node.name not in visible:
+            problems.append(
+                "{}: starter exposes {} but level 1 never mentions it".format(
+                    slug, node.name
+                )
+            )
+    return problems
 
 
 def main():
@@ -56,6 +84,9 @@ def main():
                     failures.append(
                         "{}: level {} has no sample case".format(slug, level)
                     )
+
+            starter_leaks = check_starter(folder, slug)
+            failures.extend(starter_leaks)
 
             if not rules:
                 continue

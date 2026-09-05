@@ -1,0 +1,98 @@
+[
+  {
+    "id": "first-link-approves",
+    "level": 1,
+    "name": "The first approver with enough authority takes it",
+    "sample": true,
+    "input": "Amount a lead 1000\nAmount b manager 5000\nChain a b\nReq r1 alice 400 travel\nHandle a r1",
+    "expected": "handle r1 APPROVED by lead\n  trail lead"
+  },
+  {
+    "id": "escalates-once",
+    "level": 1,
+    "name": "Too large for the first link, fine for the second",
+    "sample": true,
+    "input": "Amount a lead 1000\nAmount b manager 5000\nChain a b\nReq r1 alice 4200 travel\nHandle a r1",
+    "expected": "handle r1 APPROVED by manager\n  trail lead manager"
+  },
+  {
+    "id": "falls-off-the-end",
+    "level": 1,
+    "name": "Nobody in the chain can approve it",
+    "sample": true,
+    "input": "Amount a lead 1000\nAmount b manager 5000\nAmount c director 20000\nChain a b c\nReq r1 alice 90000 hardware\nHandle a r1",
+    "expected": "handle r1 DENIED\n  trail lead manager director"
+  },
+  {
+    "id": "compliance-vetoes",
+    "level": 1,
+    "name": "A gate can reject without approving anything",
+    "sample": true,
+    "input": "Compliance g gate alcohol,gifts\nAmount a lead 1000\nChain g a\nReq r1 bob 50 alcohol\nHandle g r1\nReq r2 bob 50 travel\nHandle g r2",
+    "expected": "handle r1 REJECTED by gate\n  trail gate\nhandle r2 APPROVED by lead\n  trail gate lead"
+  },
+  {
+    "id": "gate-position-matters",
+    "level": 1,
+    "name": "A gate placed after the approver never runs",
+    "sample": false,
+    "input": "Amount a lead 1000\nCompliance g gate alcohol\nChain a g\nReq r1 bob 50 alcohol\nHandle a r1",
+    "expected": "handle r1 APPROVED by lead\n  trail lead"
+  },
+  {
+    "id": "budget-drains",
+    "level": 1,
+    "name": "A pool approves until it runs dry",
+    "sample": true,
+    "input": "Budget p pool 1000\nAmount a director 20000\nChain p a\nReq r1 alice 600 travel\nHandle p r1\nRemaining p\nReq r2 alice 600 travel\nHandle p r2\nRemaining p\nReq r3 alice 400 travel\nHandle p r3\nRemaining p",
+    "expected": "handle r1 APPROVED by pool\n  trail pool\nremaining p 400\nhandle r2 APPROVED by director\n  trail pool director\nremaining p 400\nhandle r3 APPROVED by pool\n  trail pool\nremaining p 0"
+  },
+  {
+    "id": "exact-limit-is-approved",
+    "level": 1,
+    "name": "An amount equal to the limit is inside it",
+    "sample": false,
+    "input": "Amount a lead 1000\nAmount b manager 5000\nChain a b\nReq r1 alice 1000 travel\nHandle a r1\nReq r2 alice 1001 travel\nHandle a r2",
+    "expected": "handle r1 APPROVED by lead\n  trail lead\nhandle r2 APPROVED by manager\n  trail lead manager"
+  },
+  {
+    "id": "single-handler-no-next",
+    "level": 1,
+    "name": "A chain of one",
+    "sample": false,
+    "input": "Amount a lead 1000\nReq r1 alice 20 travel\nHandle a r1\nReq r2 alice 2000 travel\nHandle a r2",
+    "expected": "handle r1 APPROVED by lead\n  trail lead\nhandle r2 DENIED\n  trail lead"
+  },
+  {
+    "id": "judge-tap-in-the-middle",
+    "level": 1,
+    "name": "A handler written by the judge sits inside your chain",
+    "sample": false,
+    "input": "Amount a lead 1000\nTap t audit\nAmount b manager 5000\nChain a t b\nReq r1 alice 3000 travel\nHandle a r1",
+    "expected": "handle r1 APPROVED by manager\n  trail lead audit* manager"
+  },
+  {
+    "id": "judge-tap-at-the-head",
+    "level": 1,
+    "name": "Your handlers sit inside a chain the judge starts",
+    "sample": false,
+    "input": "Tap t audit\nCompliance g gate gifts\nAmount a lead 1000\nChain t g a\nReq r1 carol 900 gifts\nHandle t r1\nReq r2 carol 900 travel\nHandle t r2",
+    "expected": "handle r1 REJECTED by gate\n  trail audit* gate\nhandle r2 APPROVED by lead\n  trail audit* gate lead"
+  },
+  {
+    "id": "relink-replaces-successor",
+    "level": 1,
+    "name": "Setting the next handler again replaces the old one",
+    "sample": false,
+    "input": "Amount a lead 100\nAmount b manager 5000\nAmount c director 20000\nLink a b\nLink a c\nReq r1 alice 8000 travel\nHandle a r1",
+    "expected": "handle r1 APPROVED by director\n  trail lead director"
+  },
+  {
+    "id": "start-in-the-middle",
+    "level": 1,
+    "name": "Any handler can be the entry point",
+    "sample": false,
+    "input": "Amount a lead 1000\nAmount b manager 5000\nAmount c director 20000\nChain a b c\nReq r1 alice 900 travel\nHandle b r1",
+    "expected": "handle r1 APPROVED by manager\n  trail manager"
+  }
+]

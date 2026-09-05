@@ -3,6 +3,9 @@ import { parkingLot } from './classic/parking-lot'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { fileHostingService } from './icf/file-hosting-service'
 import { overheatController } from './icf/overheat-controller'
+import { builderHttpRequest } from './patterns/builder-http-request'
+import { chainExpenseApproval } from './patterns/chain-expense-approval'
+import { decoratorCoffeeOrder } from './patterns/decorator-coffee-order'
 import { factoryNotificationChannels } from './patterns/factory-notification-channels'
 import { observerStockTicker } from './patterns/observer-stock-ticker'
 import { stateVendingMachine } from './patterns/state-vending-machine'
@@ -13,7 +16,10 @@ import type { Category, Difficulty, Problem } from './types'
 export const problems: Problem[] = [
   observerStockTicker,
   strategyShippingQuotes,
+  decoratorCoffeeOrder,
+  builderHttpRequest,
   factoryNotificationChannels,
+  chainExpenseApproval,
   lruCache,
   parkingLot,
   textEditorUndo,

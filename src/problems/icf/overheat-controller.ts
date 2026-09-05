@@ -76,6 +76,7 @@ dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
       goal: "The iterative engagement loop",
       description: "Some cores switch on their own cooling, which degrades the shared budget.",
       statement: `
+<p class="note">No new methods this level. What changes is what happens inside a tick.</p>
 <h4>Vibration penalty</h4>
 <p>Active cooling vibrates the chassis and degrades passive cooling. With k cores actively cooled, the penalty percentage is the sum of 10 divided by the i-th Fibonacci number, for i from 1 to k. The sequence used here is 1, 2, 3, 5, 8 and onward.</p>
 <pre><code>k = 1  ->  10%
@@ -98,6 +99,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       goal: "Trip cores that reach 80 degrees",
       description: "Overheated cores drop out, and they still consume part of the budget.",
       statement: `
+<p class="note">No new methods this level. What changes is what happens inside a tick.</p>
 <p>A running core that reaches 80.0 degrees shuts down immediately: mark it shut down, set its load to 0.0, turn its active cooling off. Its status becomes <code>shutdown</code>.</p>
 <p>This check is a new step in the tick, placed after the thermal advance and before pending loads are applied.</p>
 <p>A shut down core is excluded from the active cooling selection, but it still demands its 2.0 watts of passive cooling, so it keeps affecting everyone else's share.</p>
@@ -109,6 +111,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       goal: "Bring a shut down core back to work",
       description: "A cooled down core can pick up work again.",
       statement: `
+<p class="note">No new methods this level. What changes is what happens inside a tick.</p>
 <p>A shut down core with a pending load restarts if the temperature observed at the pending load step is strictly below 50.0 degrees. It stops being shut down and takes the new load.</p>
 <p>If it is still at or above 50.0 degrees, the pending load is dropped and the core stays down.</p>
 <p>A running core with a pending load simply takes the new load, as before.</p>

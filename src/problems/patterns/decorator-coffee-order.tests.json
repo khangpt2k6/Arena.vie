@@ -1,0 +1,90 @@
+[
+  {
+    "id": "plain-espresso",
+    "level": 1,
+    "name": "A drink with nothing on it",
+    "sample": true,
+    "input": "Base a Espresso\nCost a\nDesc a",
+    "expected": "cost a 1.99\ndesc a Espresso"
+  },
+  {
+    "id": "dark-roast-two-add-ons",
+    "level": 1,
+    "name": "Dark roast with mocha and whip",
+    "sample": true,
+    "input": "Base a DarkRoast\nWrap b Mocha a\nWrap c Whip b\nCost c\nDesc c",
+    "expected": "cost c 1.85\ndesc c Dark Roast, Mocha, Whip"
+  },
+  {
+    "id": "double-mocha",
+    "level": 1,
+    "name": "The same add on twice",
+    "sample": true,
+    "input": "Base a HouseBlend\nWrap b Mocha a\nWrap c Mocha b\nCost c\nDesc c",
+    "expected": "cost c 1.79\ndesc c House Blend, Mocha, Mocha"
+  },
+  {
+    "id": "inner-drink-untouched",
+    "level": 1,
+    "name": "Wrapping does not change the drink underneath",
+    "sample": false,
+    "input": "Base a Espresso\nWrap b Milk a\nWrap c Whip b\nCost a\nCost b\nCost c\nDesc a\nDesc c",
+    "expected": "cost a 1.99\ncost b 2.29\ncost c 2.64\ndesc a Espresso\ndesc c Espresso, Milk, Whip"
+  },
+  {
+    "id": "discount-on-top",
+    "level": 1,
+    "name": "Discount applied last",
+    "sample": true,
+    "input": "Base a DarkRoast\nWrap b Mocha a\nWrap c Whip b\nDiscount d 10 c\nCost d\nDesc d",
+    "expected": "cost d 1.67\ndesc d Dark Roast, Mocha, Whip, -10%"
+  },
+  {
+    "id": "discount-order-matters",
+    "level": 1,
+    "name": "Add on after the discount is not discounted",
+    "sample": false,
+    "input": "Base a DarkRoast\nWrap b Mocha a\nDiscount c 10 b\nWrap d Whip c\nCost d\nDesc d",
+    "expected": "cost d 1.70\ndesc d Dark Roast, Mocha, -10%, Whip"
+  },
+  {
+    "id": "stacked-discounts",
+    "level": 1,
+    "name": "Two discounts compound",
+    "sample": false,
+    "input": "Base a Espresso\nDiscount b 50 a\nDiscount c 50 b\nCost c\nDesc c",
+    "expected": "cost c 0.50\ndesc c Espresso, -50%, -50%"
+  },
+  {
+    "id": "wrap-a-foreign-drink",
+    "level": 1,
+    "name": "Your add ons wrap a drink written by the judge",
+    "sample": true,
+    "input": "Foreign a\nWrap b Milk a\nWrap c Whip b\nCost c\nDesc c",
+    "expected": "cost c 2.65\ndesc c Judge Brew, Milk, Whip"
+  },
+  {
+    "id": "foreign-add-on-wraps-you",
+    "level": 1,
+    "name": "A judge add on wraps your drink",
+    "sample": false,
+    "input": "Base a Espresso\nWrap b Caramel a\nWrap c Milk b\nCost c\nDesc c",
+    "expected": "cost c 2.54\ndesc c Espresso, Caramel, Milk"
+  },
+  {
+    "id": "mixed-deep-stack",
+    "level": 1,
+    "name": "Foreign and local add ons interleaved",
+    "sample": false,
+    "input": "Foreign a\nWrap b Caramel a\nWrap c Mocha b\nWrap d Caramel c\nDiscount e 25 d\nWrap f Whip e\nCost f\nDesc f",
+    "expected": "cost f 2.56\ndesc f Judge Brew, Caramel, Mocha, Caramel, -25%, Whip"
+  },
+  {
+    "id": "zero-percent-discount",
+    "level": 1,
+    "name": "A zero percent discount changes only the label",
+    "sample": false,
+    "input": "Base a HouseBlend\nWrap b Milk a\nDiscount c 0 b\nCost c\nDesc c",
+    "expected": "cost c 1.19\ndesc c House Blend, Milk, -0%"
+  }
+]

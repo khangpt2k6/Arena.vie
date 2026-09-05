@@ -1,0 +1,98 @@
+[
+  {
+    "id": "defaults-to-get",
+    "level": 1,
+    "name": "A bare builder produces a GET",
+    "sample": true,
+    "input": "New b https://api.test\nPath b v1\nPath b users\nBuild r b\nMeth r\nUrl r\nHeaders r\nBodyof r",
+    "expected": "meth r GET\nurl r https://api.test/v1/users\nheaders r -\nbody r -"
+  },
+  {
+    "id": "query-order-and-repeats",
+    "level": 1,
+    "name": "Query parameters keep their order and may repeat",
+    "sample": true,
+    "input": "New b https://api.test\nPath b search\nQuery b tag red\nQuery b page 2\nQuery b tag blue\nBuild r b\nUrl r",
+    "expected": "url r https://api.test/search?tag=red&page=2&tag=blue"
+  },
+  {
+    "id": "trailing-and-leading-slashes",
+    "level": 1,
+    "name": "Slashes never double up",
+    "sample": true,
+    "input": "New b https://api.test/\nPath b /v1/\nPath b /users\nPath b /\nBuild r b\nUrl r",
+    "expected": "url r https://api.test/v1/users"
+  },
+  {
+    "id": "header-canonical-last-wins",
+    "level": 1,
+    "name": "Header names are canonical and the last value wins",
+    "sample": true,
+    "input": "New b https://api.test\nHeader b content-type text/plain\nHeader b CONTENT-TYPE application/json\nHeader b x-trace-id abc123\nBuild r b\nHeaders r",
+    "expected": "headers r Content-Type=application/json X-Trace-Id=abc123"
+  },
+  {
+    "id": "render-with-body",
+    "level": 1,
+    "name": "Render a POST with headers and a body",
+    "sample": true,
+    "input": "New b https://api.test\nMethod b post\nPath b v1\nPath b orders\nQuery b dry_run true\nHeader b accept application/json\nHeader b content-type application/json\nBody b {\"item\": 7}\nBuild r b\nRender r",
+    "expected": "render r\n  POST https://api.test/v1/orders?dry_run=true\n  Accept: application/json\n  Content-Type: application/json\n  \n  {\"item\": 7}"
+  },
+  {
+    "id": "render-without-body",
+    "level": 1,
+    "name": "Render leaves out the blank line when there is no body",
+    "sample": false,
+    "input": "New b https://api.test\nPath b ping\nHeader b accept text/plain\nBuild r b\nRender r",
+    "expected": "render r\n  GET https://api.test/ping\n  Accept: text/plain"
+  },
+  {
+    "id": "snapshot-on-build",
+    "level": 1,
+    "name": "Changing the builder does not change a built request",
+    "sample": true,
+    "input": "New b https://api.test\nMethod b POST\nPath b v1\nHeader b accept application/json\nBuild r1 b\nPath b extra\nHeader b accept text/plain\nMethod b PUT\nBuild r2 b\nMeth r1\nUrl r1\nHeaders r1\nMeth r2\nUrl r2\nHeaders r2",
+    "expected": "meth r1 POST\nurl r1 https://api.test/v1\nheaders r1 Accept=application/json\nmeth r2 PUT\nurl r2 https://api.test/v1/extra\nheaders r2 Accept=text/plain"
+  },
+  {
+    "id": "headers-hand-back-a-copy",
+    "level": 1,
+    "name": "The headers dict handed out is a copy",
+    "sample": false,
+    "input": "New b https://api.test\nHeader b accept application/json\nBuild r b\nPoke r\nHeaders r",
+    "expected": "headers r Accept=application/json"
+  },
+  {
+    "id": "fluent-chaining",
+    "level": 1,
+    "name": "Every setter returns the builder",
+    "sample": false,
+    "input": "New b https://api.test\nChain b PUT inventory sort name\nBuild r b\nMeth r\nUrl r\nHeaders r",
+    "expected": "meth r PUT\nurl r https://api.test/inventory?sort=name\nheaders r X-Chained=yes"
+  },
+  {
+    "id": "unsupported-method",
+    "level": 1,
+    "name": "An unknown verb fails at build time",
+    "sample": false,
+    "input": "New b https://api.test\nMethod b fetch\nPath b v1\nTryBuild b\nMethod b GET\nTryBuild b",
+    "expected": "trybuild b error unsupported method: FETCH\ntrybuild b ok"
+  },
+  {
+    "id": "body-on-bodyless-method",
+    "level": 1,
+    "name": "GET and DELETE reject a body",
+    "sample": false,
+    "input": "New b https://api.test\nPath b v1\nBody b hello\nTryBuild b\nMethod b DELETE\nTryBuild b\nMethod b POST\nTryBuild b",
+    "expected": "trybuild b error body not allowed on GET\ntrybuild b error body not allowed on DELETE\ntrybuild b ok"
+  },
+  {
+    "id": "no-path-no-query",
+    "level": 1,
+    "name": "Base url only",
+    "sample": false,
+    "input": "New b https://api.test/v9\nBuild r b\nUrl r\nHeaders r\nRender r",
+    "expected": "url r https://api.test/v9\nheaders r -\nrender r\n  GET https://api.test/v9"
+  }
+]

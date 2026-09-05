@@ -19,5 +19,4 @@ class Controller:
         raise NotImplementedError
 
     def get_core_status(self, core_id: str) -> str:
-        """One of 'idle', 'cooling', 'shutdown'."""
         raise NotImplementedError

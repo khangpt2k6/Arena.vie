@@ -52,6 +52,8 @@ export const fileHostingService: Problem = {
       goal: "Filter by prefix and suffix",
       description: "Query the store with a two key ordering and a result cap.",
       statement: `
+<h4>New method this level</h4>
+<pre><code>def find_files(self, prefix: str, suffix: str) -> list[str]</code></pre>
 <p><code>find_files(prefix, suffix)</code> returns a list of <code>name(size)</code> strings for every file whose name starts with the prefix and ends with the suffix.</p>
 <ul>
   <li>Sort by size descending.</li>
@@ -67,6 +69,10 @@ export const fileHostingService: Problem = {
       goal: "Capacity accounting and account merges",
       description: "Files gain owners, and owners have a budget.",
       statement: `
+<h4>New methods this level</h4>
+<pre><code>def add_user(self, user_id: str, capacity: int) -> int | None
+def add_file_by(self, user_id: str, name: str, size: int) -> int | None
+def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
 <ul>
   <li><code>add_user(user_id, capacity)</code> returns the capacity, or <code>None</code> when the user id already exists.</li>
   <li><code>add_file_by(user_id, name, size)</code> returns the remaining capacity after the write. Returns <code>None</code> when the user does not exist, the file name is taken, or the remaining capacity is too small.</li>
@@ -81,6 +87,9 @@ export const fileHostingService: Problem = {
       goal: "Snapshot state and rebuild it",
       description: "Capture a user's files and put them back later.",
       statement: `
+<h4>New methods this level</h4>
+<pre><code>def backup_user(self, user_id: str) -> int | None
+def restore_user(self, user_id: str) -> int | None</code></pre>
 <ul>
   <li><code>backup_user(user_id)</code> snapshots the user's current file list and returns how many files were captured. Returns <code>None</code> when the user does not exist. A new snapshot replaces the previous one.</li>
   <li><code>restore_user(user_id)</code> deletes the user's current files and rebuilds them from the snapshot. Returns how many files were actually restored. Returns <code>None</code> when the user does not exist or has never been backed up.</li>
