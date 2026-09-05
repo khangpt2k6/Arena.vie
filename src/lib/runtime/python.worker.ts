@@ -1,0 +1,88 @@
+/// <reference lib="webworker" />
+import harnessSource from './py/harness.py?raw'
+import analyzerSource from './py/analyzer.py?raw'
+
+const PYODIDE_VERSION = 'v0.28.3'
+const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`
+const MODULE_DIR = '/oop_arena'
+
+type Incoming =
+  | { type: 'init' }
+  | { type: 'run'; id: number; userCode: string; runnerCode: string; input: string }
+  | { type: 'analyze'; id: number; userCode: string }
+
+interface PyModule {
+  oop_arena_run?: (a: string, b: string, c: string) => string
+  analyze?: (a: string) => string
+}
+
+let harness: PyModule | null = null
+let analyzer: PyModule | null = null
+let booting: Promise<void> | null = null
+
+const ctx = self as unknown as DedicatedWorkerGlobalScope
+
+function post(message: unknown) {
+  ctx.postMessage(message)
+}
+
+async function boot(): Promise<void> {
+  if (harness && analyzer) return
+  if (!booting) {
+    booting = (async () => {
+      post({ type: 'progress', message: 'Đang tải Python runtime, lần đầu mất khoảng 10MB' })
+      const mod = await import(/* @vite-ignore */ `${INDEX_URL}pyodide.mjs`)
+      const py = await mod.loadPyodide({ indexURL: INDEX_URL })
+      post({ type: 'progress', message: 'Đang chuẩn bị bộ chấm' })
+      py.FS.mkdirTree(MODULE_DIR)
+      py.FS.writeFile(`${MODULE_DIR}/oop_harness.py`, harnessSource, { encoding: 'utf8' })
+      py.FS.writeFile(`${MODULE_DIR}/oop_analyzer.py`, analyzerSource, { encoding: 'utf8' })
+      py.runPython(`import sys\nsys.path.insert(0, ${JSON.stringify(MODULE_DIR)})`)
+      harness = py.pyimport('oop_harness')
+      analyzer = py.pyimport('oop_analyzer')
+    })().catch((error) => {
+      booting = null
+      throw error
+    })
+  }
+  await booting
+}
+
+ctx.onmessage = async (event: MessageEvent<Incoming>) => {
+  const message = event.data
+
+  if (message.type === 'init') {
+    try {
+      await boot()
+      post({ type: 'ready' })
+    } catch (error) {
+      post({ type: 'bootError', message: describe(error) })
+    }
+    return
+  }
+
+  const { id } = message
+  try {
+    await boot()
+  } catch (error) {
+    post({ type: 'failure', id, message: describe(error) })
+    return
+  }
+
+  try {
+    if (message.type === 'run') {
+      const raw = harness!.oop_arena_run!(message.userCode, message.runnerCode, message.input)
+      post({ type: 'runResult', id, payload: raw })
+    } else {
+      const raw = analyzer!.analyze!(message.userCode)
+      post({ type: 'analyzeResult', id, payload: raw })
+    }
+  } catch (error) {
+    post({ type: 'failure', id, message: describe(error) })
+  }
+}
+
+function describe(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return String(error)
+}

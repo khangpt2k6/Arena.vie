@@ -1,0 +1,80 @@
+"""Fill the expected output of every test case from the reference solution.
+
+Each problem folder holds <slug>.reference.py, <slug>.runner.py and
+<slug>.tests.json. Author the json without "expected", run this, and the
+outputs are computed once, by the reference, and written back in place.
+
+    py scripts/fill_expected.py [slug]
+"""
+
+import io
+import json
+import os
+import sys
+import traceback
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
+
+
+def discover():
+    found = []
+    for folder, _dirs, files in os.walk(ROOT):
+        for name in files:
+            if name.endswith(".tests.json"):
+                found.append((folder, name[: -len(".tests.json")]))
+    return sorted(found, key=lambda item: item[1])
+
+
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
+def execute(reference, runner, test_input):
+    namespace = {"__name__": "solution"}
+    buffer = io.StringIO()
+    saved = sys.stdout
+    sys.stdout = buffer
+    try:
+        exec(compile(reference, "<solution>", "exec"), namespace)
+        namespace["TEST_INPUT"] = test_input
+        exec(compile(runner, "<runner>", "exec"), namespace)
+    except BaseException:
+        sys.stdout = saved
+        raise RuntimeError(traceback.format_exc())
+    finally:
+        sys.stdout = saved
+    return buffer.getvalue().rstrip("\n")
+
+
+def process(folder, slug):
+    reference = read(os.path.join(folder, slug + ".reference.py"))
+    runner = read(os.path.join(folder, slug + ".runner.py"))
+    tests_path = os.path.join(folder, slug + ".tests.json")
+    tests = json.loads(read(tests_path))
+
+    for test in tests:
+        output = execute(reference, runner, test["input"])
+        if not output.strip():
+            raise SystemExit("Case {} cua {} khong in ra gi".format(test["id"], slug))
+        test["expected"] = output
+
+    with open(tests_path, "w", encoding="utf-8") as handle:
+        json.dump(tests, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+
+    levels = sorted({t["level"] for t in tests})
+    samples = sum(1 for t in tests if t["sample"])
+    print("{:<34} {} case, tang {}, {} mau".format(slug, len(tests), levels, samples))
+
+
+def main():
+    wanted = sys.argv[1] if len(sys.argv) > 1 else None
+    targets = [(f, s) for f, s in discover() if wanted is None or s == wanted]
+    if not targets:
+        raise SystemExit("Khong tim thay bai nao khop")
+    for folder, slug in targets:
+        process(folder, slug)
+
+
+main()

@@ -1,0 +1,187 @@
+import PythonWorker from './python.worker.ts?worker'
+import type { LanguageRuntime, RunRequest, RunResult } from './types'
+
+interface Pending {
+  resolve: (payload: string) => void
+  reject: (error: Error) => void
+}
+
+/**
+ * Drives Pyodide inside a dedicated worker. A run that overruns its budget is
+ * killed by discarding the whole worker, which is the only reliable way to
+ * interrupt a tight loop in WebAssembly.
+ */
+class PythonRuntime implements LanguageRuntime {
+  readonly id = 'python' as const
+  readonly label = 'Python 3'
+  readonly monacoLanguage = 'python'
+  readonly status = 'stable' as const
+
+  private worker: Worker | null = null
+  private booting: Promise<void> | null = null
+  private pending = new Map<number, Pending>()
+  private progressListeners = new Set<(message: string) => void>()
+  private seq = 0
+
+  ensureReady(onProgress?: (message: string) => void): Promise<void> {
+    if (onProgress) this.progressListeners.add(onProgress)
+    if (!this.booting) {
+      this.booting = new Promise<void>((resolve, reject) => {
+        const worker = this.spawn()
+        const settle = (event: MessageEvent) => {
+          const data = event.data
+          if (data?.type === 'ready') {
+            worker.removeEventListener('message', settle)
+            resolve()
+          } else if (data?.type === 'bootError') {
+            worker.removeEventListener('message', settle)
+            this.booting = null
+            reject(new Error(data.message))
+          }
+        }
+        worker.addEventListener('message', settle)
+        worker.postMessage({ type: 'init' })
+      })
+    }
+    return this.booting.finally(() => {
+      if (onProgress) this.progressListeners.delete(onProgress)
+    })
+  }
+
+  async run(request: RunRequest): Promise<RunResult> {
+    const started = performance.now()
+    try {
+      await this.ensureReady()
+    } catch (error) {
+      return {
+        ok: false,
+        stdout: '',
+        stderr: toMessage(error),
+        timeMs: 0,
+        timedOut: false,
+      }
+    }
+
+    try {
+      const raw = await this.dispatch(
+        {
+          type: 'run',
+          userCode: request.userCode,
+          runnerCode: request.runnerCode,
+          input: request.input,
+        },
+        request.timeoutMs,
+      )
+      const parsed = JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string }
+      return {
+        ok: parsed.ok,
+        stdout: parsed.stdout,
+        stderr: parsed.stderr,
+        timeMs: Math.round(performance.now() - started),
+        timedOut: false,
+      }
+    } catch (error) {
+      const timedOut = error instanceof TimeoutError
+      return {
+        ok: false,
+        stdout: '',
+        stderr: timedOut
+          ? `Quá thời gian sau ${request.timeoutMs} ms. Nhiều khả năng có vòng lặp không kết thúc.`
+          : toMessage(error),
+        timeMs: Math.round(performance.now() - started),
+        timedOut,
+      }
+    }
+  }
+
+  async analyze(userCode: string): Promise<string | null> {
+    await this.ensureReady()
+    return this.dispatch({ type: 'analyze', userCode }, 15000)
+  }
+
+  reset(): void {
+    this.teardown(new Error('Runtime đã được khởi động lại'))
+  }
+
+  private spawn(): Worker {
+    const worker = new PythonWorker()
+    worker.onmessage = (event: MessageEvent) => this.handle(event.data)
+    worker.onerror = (event) => {
+      this.teardown(new Error(event.message || 'Worker gặp lỗi không xác định'))
+    }
+    this.worker = worker
+    return worker
+  }
+
+  private handle(data: {
+    type: string
+    id?: number
+    payload?: string
+    message?: string
+  }) {
+    if (data.type === 'progress' && data.message) {
+      for (const listener of this.progressListeners) listener(data.message)
+      return
+    }
+    if (data.id === undefined) return
+    const pending = this.pending.get(data.id)
+    if (!pending) return
+    this.pending.delete(data.id)
+    if (data.type === 'failure') {
+      pending.reject(new Error(data.message ?? 'Chạy thất bại'))
+    } else {
+      pending.resolve(data.payload ?? '')
+    }
+  }
+
+  private dispatch(
+    message: Record<string, unknown>,
+    timeoutMs: number,
+  ): Promise<string> {
+    const worker = this.worker
+    if (!worker) return Promise.reject(new Error('Runtime chưa sẵn sàng'))
+    const id = ++this.seq
+
+    return new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.teardown(new TimeoutError())
+      }, timeoutMs)
+
+      this.pending.set(id, {
+        resolve: (payload) => {
+          clearTimeout(timer)
+          resolve(payload)
+        },
+        reject: (error) => {
+          clearTimeout(timer)
+          reject(error)
+        },
+      })
+
+      worker.postMessage({ ...message, id })
+    })
+  }
+
+  /** Kills the worker and fails every in-flight request. */
+  private teardown(reason: Error) {
+    this.worker?.terminate()
+    this.worker = null
+    this.booting = null
+    const inflight = [...this.pending.values()]
+    this.pending.clear()
+    for (const pending of inflight) pending.reject(reason)
+  }
+}
+
+class TimeoutError extends Error {
+  constructor() {
+    super('timeout')
+    this.name = 'TimeoutError'
+  }
+}
+
+function toMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+export const pythonRuntime = new PythonRuntime()
