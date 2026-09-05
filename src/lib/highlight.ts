@@ -1,0 +1,136 @@
+/**
+ * A small Python highlighter for the read only code the panels render.
+ *
+ * The editor already colours what you type, through Monaco's `vs` theme. This
+ * exists so the reference solution and every snippet in a statement look the
+ * same as the editor rather than a wall of black text. The token classes are
+ * styled in index.css against the same palette Monaco uses.
+ */
+
+const KEYWORDS = new Set([
+  'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def',
+  'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if',
+  'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise',
+  'return', 'try', 'while', 'with', 'yield',
+])
+
+const CONSTANTS = new Set(['True', 'False', 'None'])
+
+const BUILTINS = new Set([
+  'abs', 'all', 'any', 'bool', 'dict', 'enumerate', 'filter', 'float',
+  'getattr', 'hasattr', 'int', 'isinstance', 'len', 'list', 'map', 'max',
+  'min', 'print', 'property', 'range', 'reversed', 'round', 'set', 'setattr',
+  'sorted', 'str', 'sum', 'super', 'tuple', 'zip',
+])
+
+/** Exception types read as classes, which is what Monaco does too. */
+const TYPES = new Set([
+  'Exception', 'IndexError', 'KeyError', 'NotImplementedError', 'RuntimeError',
+  'TypeError', 'ValueError', 'ZeroDivisionError',
+])
+
+const TOKEN = new RegExp(
+  [
+    '(#[^\\n]*)', // 1 comment
+    '("""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\')', // 2 triple quoted string
+    '([rbfuRBFU]{0,2}"(?:\\\\.|[^"\\\\\\n])*"|[rbfuRBFU]{0,2}\'(?:\\\\.|[^\'\\\\\\n])*\')', // 3 string
+    '(@[A-Za-z_]\\w*)', // 4 decorator
+    '(\\b\\d[\\d_]*\\.?\\d*(?:[eE][+-]?\\d+)?\\b)', // 5 number
+    '([A-Za-z_]\\w*)', // 6 identifier
+  ].join('|'),
+  'g',
+)
+
+const ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+}
+
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (character) => ENTITIES[character])
+}
+
+function unescapeHtml(text: string): string {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+}
+
+function span(className: string, text: string): string {
+  return '<span class="' + className + '">' + escapeHtml(text) + '</span>'
+}
+
+function classifyWord(word: string, previous: string, after: string): string | null {
+  if (KEYWORDS.has(word)) return 'hl-kw'
+  if (CONSTANTS.has(word)) return 'hl-const'
+  if (word === 'self' || word === 'cls') return 'hl-self'
+  if (previous === 'def') return 'hl-fn'
+  if (previous === 'class') return 'hl-cls'
+  if (TYPES.has(word)) return 'hl-cls'
+  if (BUILTINS.has(word)) return 'hl-bi'
+  // A bare Capitalised name is a class in practice, and colouring it reads well.
+  if (/^[A-Z][A-Za-z0-9]*$/.test(word) && word.length > 1) return 'hl-cls'
+  if (after === '(') return 'hl-call'
+  return null
+}
+
+/** Turns raw Python source into HTML. The result is already escaped. */
+export function highlightPython(source: string): string {
+  let output = ''
+  let index = 0
+  let previousWord = ''
+
+  TOKEN.lastIndex = 0
+  let match = TOKEN.exec(source)
+  while (match !== null) {
+    output += escapeHtml(source.slice(index, match.index))
+    const [text, comment, tripleString, string, decorator, number, word] = match
+
+    if (comment !== undefined) {
+      output += span('hl-com', text)
+    } else if (tripleString !== undefined || string !== undefined) {
+      output += span('hl-str', text)
+    } else if (decorator !== undefined) {
+      output += span('hl-dec', text)
+    } else if (number !== undefined) {
+      output += span('hl-num', text)
+    } else if (word !== undefined) {
+      // Immediately adjacent only. A gap before the bracket is prose, not a call.
+      const after = source.charAt(match.index + text.length)
+      const className = classifyWord(word, previousWord, after)
+      output += className === null ? escapeHtml(text) : span(className, text)
+      previousWord = word
+    }
+
+    if (comment === undefined && word === undefined) {
+      // Strings, numbers and decorators end a def or class run.
+      previousWord = ''
+    }
+
+    index = match.index + text.length
+    TOKEN.lastIndex = index
+    match = TOKEN.exec(source)
+  }
+
+  return output + escapeHtml(source.slice(index))
+}
+
+const CODE_BLOCK = /<pre><code>([\s\S]*?)<\/code><\/pre>/g
+
+/**
+ * Highlights every fenced block inside an authored HTML string, leaving inline
+ * <code> spans alone because those are prose, not source.
+ */
+export function highlightCodeBlocks(html: string): string {
+  return html.replace(
+    CODE_BLOCK,
+    (_full, body: string) => '<pre><code>' + highlightPython(unescapeHtml(body)) + '</code></pre>',
+  )
+}

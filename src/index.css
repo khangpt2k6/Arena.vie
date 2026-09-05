@@ -93,6 +93,20 @@ body {
 .prose-problem code { @apply rounded bg-surface-alt px-1.5 py-0.5 font-mono text-[13px] text-ink; }
 .prose-problem pre { @apply my-3 overflow-x-auto rounded-lg bg-surface-alt p-3 font-mono text-[13px] leading-6 text-ink; }
 .prose-problem pre code { @apply bg-transparent p-0; }
+
+/* Python token colours, taken from Monaco's vs theme so read only code in the
+   panels matches what the editor shows for the same source. */
+.prose-problem pre code .hl-com   { color: #008000; font-style: italic; }
+.prose-problem pre code .hl-str   { color: #a31515; }
+.prose-problem pre code .hl-kw    { color: #0000ff; }
+.prose-problem pre code .hl-const { color: #0000ff; }
+.prose-problem pre code .hl-num   { color: #098658; }
+.prose-problem pre code .hl-fn    { color: #795e26; font-weight: 500; }
+.prose-problem pre code .hl-call  { color: #795e26; }
+.prose-problem pre code .hl-bi    { color: #795e26; }
+.prose-problem pre code .hl-cls   { color: #267f99; }
+.prose-problem pre code .hl-dec   { color: #af00db; }
+.prose-problem pre code .hl-self  { color: #001080; }
 .prose-problem strong { @apply font-semibold text-ink; }
 .prose-problem table { @apply my-3 w-full border-collapse text-sm; }
 .prose-problem p.note { @apply my-3 rounded-lg bg-surface-alt px-3 py-2 text-[13px] text-muted; }
@@ -193,4 +207,20 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+@keyframes judging-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+
+/* Indeterminate bar: we know how many cases remain but not how long each takes. */
+.judging-bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 25%;
+  border-radius: 9999px;
+  background: var(--color-brand);
+  animation: judging-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }

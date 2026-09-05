@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
+import { highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem } from '../problems/types'
 import { CategoryBadge, DifficultyBadge } from './badges'
 import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon } from './icons'
@@ -40,6 +41,21 @@ export function DescriptionPanel({
   const [tab, setTab] = useState<Tab>('statement')
   const [revealed, setRevealed] = useState(0)
   const [editorialShown, setEditorialShown] = useState(false)
+
+  // Authored HTML is static per problem, so colour it once rather than per render.
+  const description = useMemo(() => highlightCodeBlocks(problem.description), [problem])
+  const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
+  const reference = useMemo(
+    () => (problem.reference.python ? highlightPython(problem.reference.python) : ''),
+    [problem],
+  )
+  const statements = useMemo(
+    () =>
+      new Map(
+        problem.levels.map((level) => [level.level, highlightCodeBlocks(level.statement)]),
+      ),
+    [problem],
+  )
 
   const tiered = problem.levels.length > 1
   const unlocked = problem.levels.filter((level) => level.level <= activeLevel)
@@ -119,7 +135,7 @@ export function DescriptionPanel({
 
             <div
               className="prose-problem mt-4"
-              dangerouslySetInnerHTML={{ __html: problem.description }}
+              dangerouslySetInnerHTML={{ __html: description }}
             />
 
             {tiered &&
@@ -150,7 +166,7 @@ export function DescriptionPanel({
                     </header>
                     <div
                       className="prose-problem px-4 pb-4"
-                      dangerouslySetInnerHTML={{ __html: level.statement }}
+                      dangerouslySetInnerHTML={{ __html: statements.get(level.level) ?? '' }}
                     />
                   </section>
                 )
@@ -259,16 +275,16 @@ export function DescriptionPanel({
             <div className="animate-fade-up">
               <div
                 className="prose-problem"
-                dangerouslySetInnerHTML={{ __html: problem.editorial }}
+                dangerouslySetInnerHTML={{ __html: editorial }}
               />
-              {problem.reference.python && (
+              {reference && (
                 <div className="prose-problem">
                   <h3>The full reference implementation</h3>
                   <p className="text-[13px] text-muted">
                     This is the exact source the judge runs to produce every expected output.
                   </p>
                   <pre>
-                    <code>{problem.reference.python}</code>
+                    <code dangerouslySetInnerHTML={{ __html: reference }} />
                   </pre>
                 </div>
               )}
