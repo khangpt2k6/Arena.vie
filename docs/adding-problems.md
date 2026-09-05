@@ -102,6 +102,8 @@ If you do build a tiered problem:
   never change. It must not mention anything a later level introduces.
 - Each `LevelSpec` carries a `statement`, the full requirements for that level. The app hides it
   until the solver clears the previous level, so a level 3 rule must not leak into the level 1 text.
+- The starter carries only the methods level 1 needs. A level that adds methods opens its statement
+  with a code block giving their exact signatures, since the starter no longer shows them.
 - Give every level at least five test cases and at least one sample. `npm run verify` enforces both.
 
 **The rule that makes levels work.** Levels are cumulative, so a complete solution has to produce the
@@ -197,5 +199,6 @@ one problem, or no argument at all to do every problem.
 - At least four sample cases, spread across levels
 - `levels` is `[]` unless this really is a multi-level simulation
 - For a tiered problem, no level statement leaks a later level's rules
+- For a tiered problem, the starter stops at level 1 and later levels state their own signatures
 - `npm run verify` is green
 - The generated expected outputs actually look right
