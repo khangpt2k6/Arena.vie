@@ -9,18 +9,35 @@
     "steps": [
       {
         "cmd": "Base a Espresso",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost a",
         "out": [
           "cost a 1.99"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "cost",
+            "args": [],
+            "returns": "1.99"
+          }
         ]
       },
       {
         "cmd": "Desc a",
         "out": [
           "desc a Espresso"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "description",
+            "args": [],
+            "returns": "'Espresso'"
+          }
         ]
       }
     ]
@@ -35,26 +52,45 @@
     "steps": [
       {
         "cmd": "Base a DarkRoast",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Mocha a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Whip b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 1.85"
+        ],
+        "calls": [
+          {
+            "target": "DarkRoast",
+            "method": "cost",
+            "args": [],
+            "returns": "1.05"
+          }
         ]
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c Dark Roast, Mocha, Whip"
+        ],
+        "calls": [
+          {
+            "target": "DarkRoast",
+            "method": "description",
+            "args": [],
+            "returns": "'Dark Roast'"
+          }
         ]
       }
     ]
@@ -69,26 +105,45 @@
     "steps": [
       {
         "cmd": "Base a HouseBlend",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Mocha a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Mocha b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 1.79"
+        ],
+        "calls": [
+          {
+            "target": "HouseBlend",
+            "method": "cost",
+            "args": [],
+            "returns": "0.89"
+          }
         ]
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c House Blend, Mocha, Mocha"
+        ],
+        "calls": [
+          {
+            "target": "HouseBlend",
+            "method": "description",
+            "args": [],
+            "returns": "'House Blend'"
+          }
         ]
       }
     ]
@@ -103,44 +158,87 @@
     "steps": [
       {
         "cmd": "Base a Espresso",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Milk a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Whip b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost a",
         "out": [
           "cost a 1.99"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "cost",
+            "args": [],
+            "returns": "1.99"
+          }
         ]
       },
       {
         "cmd": "Cost b",
         "out": [
           "cost b 2.29"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "cost",
+            "args": [],
+            "returns": "1.99"
+          }
         ]
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 2.64"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "cost",
+            "args": [],
+            "returns": "1.99"
+          }
         ]
       },
       {
         "cmd": "Desc a",
         "out": [
           "desc a Espresso"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "description",
+            "args": [],
+            "returns": "'Espresso'"
+          }
         ]
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c Espresso, Milk, Whip"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "description",
+            "args": [],
+            "returns": "'Espresso'"
+          }
         ]
       }
     ]
@@ -155,30 +253,60 @@
     "steps": [
       {
         "cmd": "Base a DarkRoast",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Mocha a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Whip b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Discount d 10 c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "__init__",
+            "args": [
+              "<Whip>",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cost d",
         "out": [
           "cost d 1.67"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "cost",
+            "args": [],
+            "returns": "1.665"
+          }
         ]
       },
       {
         "cmd": "Desc d",
         "out": [
           "desc d Dark Roast, Mocha, Whip, -10%"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "description",
+            "args": [],
+            "returns": "'Dark Roast, Mocha, Whip, -10%'"
+          }
         ]
       }
     ]
@@ -193,30 +321,60 @@
     "steps": [
       {
         "cmd": "Base a DarkRoast",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Mocha a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Discount c 10 b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "__init__",
+            "args": [
+              "<Mocha>",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Wrap d Whip c",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost d",
         "out": [
           "cost d 1.70"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "cost",
+            "args": [],
+            "returns": "1.35"
+          }
         ]
       },
       {
         "cmd": "Desc d",
         "out": [
           "desc d Dark Roast, Mocha, -10%, Whip"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "description",
+            "args": [],
+            "returns": "'Dark Roast, Mocha, -10%'"
+          }
         ]
       }
     ]
@@ -231,26 +389,65 @@
     "steps": [
       {
         "cmd": "Base a Espresso",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Discount b 50 a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "__init__",
+            "args": [
+              "<Espresso>",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Discount c 50 b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "__init__",
+            "args": [
+              "<Discount>",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 0.50"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "cost",
+            "args": [],
+            "returns": "0.4975"
+          }
         ]
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c Espresso, -50%, -50%"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "description",
+            "args": [],
+            "returns": "'Espresso, -50%, -50%'"
+          }
         ]
       }
     ]
@@ -265,27 +462,32 @@
     "steps": [
       {
         "cmd": "Foreign a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Milk a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Whip b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 2.65"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c Judge Brew, Milk, Whip"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -299,26 +501,45 @@
     "steps": [
       {
         "cmd": "Base a Espresso",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Caramel a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Milk b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 2.54"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "cost",
+            "args": [],
+            "returns": "1.99"
+          }
         ]
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c Espresso, Caramel, Milk"
+        ],
+        "calls": [
+          {
+            "target": "Espresso",
+            "method": "description",
+            "args": [],
+            "returns": "'Espresso'"
+          }
         ]
       }
     ]
@@ -333,38 +554,70 @@
     "steps": [
       {
         "cmd": "Foreign a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Caramel a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap c Mocha b",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap d Caramel c",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Discount e 25 d",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "__init__",
+            "args": [
+              "<JudgeCaramel>",
+              "25"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Wrap f Whip e",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Cost f",
         "out": [
           "cost f 2.56"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "cost",
+            "args": [],
+            "returns": "2.2125"
+          }
         ]
       },
       {
         "cmd": "Desc f",
         "out": [
           "desc f Judge Brew, Caramel, Mocha, Caramel, -25%, Whip"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "description",
+            "args": [],
+            "returns": "'Judge Brew, Caramel, Mocha, Caramel, -25%'"
+          }
         ]
       }
     ]
@@ -379,26 +632,55 @@
     "steps": [
       {
         "cmd": "Base a HouseBlend",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Wrap b Milk a",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Discount c 0 b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "__init__",
+            "args": [
+              "<Milk>",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cost c",
         "out": [
           "cost c 1.19"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "cost",
+            "args": [],
+            "returns": "1.19"
+          }
         ]
       },
       {
         "cmd": "Desc c",
         "out": [
           "desc c House Blend, Milk, -0%"
+        ],
+        "calls": [
+          {
+            "target": "Discount",
+            "method": "description",
+            "args": [],
+            "returns": "'House Blend, Milk, -0%'"
+          }
         ]
       }
     ]

@@ -13,6 +13,10 @@ import os
 import sys
 import traceback
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import record_calls  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
 
@@ -54,30 +58,40 @@ def execute(reference, runner, test_input):
     return judged.getvalue().rstrip("\n")
 
 
-def trace(reference, runner, test_input):
-    """Attribute each output line to the command that produced it.
+def trace(reference, runner, starter, test_input):
+    """Attribute output lines and real method calls to the command that caused them.
 
     Every runner rebuilds its state from the first command, so running the
     first N commands always begins with exactly the output of the first N-1.
-    The difference is what command N emitted. scripts/check_levels.py is not
-    involved here; this is display data only.
+    The difference is what command N did. Display data only, never judged.
     """
     lines = [line for line in test_input.strip().splitlines() if line.strip()]
     steps = []
-    previous = []
+    seen_out = []
+    seen_calls = []
     for index in range(1, len(lines) + 1):
-        current = execute(reference, runner, chr(10).join(lines[:index])).splitlines()
-        if current[: len(previous)] != previous:
+        out, calls = record_calls.run(
+            reference, runner, chr(10).join(lines[:index]), starter
+        )
+        if out[: len(seen_out)] != seen_out:
             raise SystemExit(
                 "command {} is not a pure continuation, cannot trace".format(index)
             )
-        steps.append({"cmd": lines[index - 1], "out": current[len(previous) :]})
-        previous = current
+        steps.append(
+            {
+                "cmd": lines[index - 1],
+                "out": out[len(seen_out) :],
+                "calls": calls[len(seen_calls) :],
+            }
+        )
+        seen_out = out
+        seen_calls = calls
     return steps
 
 
 def process(folder, slug):
     reference = read(os.path.join(folder, slug + ".reference.py"))
+    starter = read(os.path.join(folder, slug + ".starter.py"))
     runner = read(os.path.join(folder, slug + ".runner.py"))
     tests_path = os.path.join(folder, slug + ".tests.json")
     tests = json.loads(read(tests_path))
@@ -87,7 +101,7 @@ def process(folder, slug):
         if not output.strip():
             raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
         test["expected"] = output
-        test["steps"] = trace(reference, runner, test["input"])
+        test["steps"] = trace(reference, runner, starter, test["input"])
 
     with open(tests_path, "w", encoding="utf-8") as handle:
         json.dump(tests, handle, indent=2, ensure_ascii=False)

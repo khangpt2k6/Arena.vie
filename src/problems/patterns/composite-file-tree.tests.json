@@ -9,35 +9,89 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File f1 notes.txt 120",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'notes.txt'",
+              "120"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File f2 todo.txt 30",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'todo.txt'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root f1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add root f2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Size root",
         "out": [
           "size root 150"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Render root",
@@ -46,7 +100,8 @@
           "  root/",
           "    notes.txt (120)",
           "    todo.txt (30)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -60,63 +115,160 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir src src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'src'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File a main.py 500",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'main.py'",
+              "500"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File b util.py 250",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'util.py'",
+              "250"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File c readme.md 40",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'readme.md'",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add src a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add src b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add root c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Size root",
         "out": [
           "size root 790"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Size src",
         "out": [
           "size src 750"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 3"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count src",
         "out": [
           "count src 2"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -130,27 +282,59 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir empty empty",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'empty'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root empty",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Size root",
         "out": [
           "size root 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Render root",
@@ -158,12 +342,23 @@
           "render root",
           "  root/",
           "    empty/"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Largest root 3",
         "out": [
           "largest -"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "3"
+            ],
+            "returns": "[]"
+          }
         ]
       }
     ]
@@ -178,39 +373,131 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir z zeta",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'zeta'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir a alpha",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'alpha'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File m mid.txt 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'mid.txt'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File deep inner.txt 5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'inner.txt'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root z",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add root a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add root m",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add a deep",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Render root",
@@ -221,7 +508,8 @@
           "      inner.txt (5)",
           "    mid.txt (10)",
           "    zeta/"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -235,60 +523,181 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir src src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'src'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir sub nested",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'nested'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File a main.py 500",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'main.py'",
+              "500"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add src sub",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add sub a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Find root src",
         "out": [
           "find src src 500"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'src'"
+            ],
+            "returns": "<Directory>"
+          }
         ]
       },
       {
         "cmd": "Find root src/nested",
         "out": [
           "find src/nested nested 500"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'src/nested'"
+            ],
+            "returns": "<Directory>"
+          }
         ]
       },
       {
         "cmd": "Find root src/nested/main.py",
         "out": [
           "find src/nested/main.py main.py 500"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'src/nested/main.py'"
+            ],
+            "returns": "<FileNode>"
+          }
         ]
       },
       {
         "cmd": "Find root src/missing",
         "out": [
           "find src/missing none"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'src/missing'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Find root src/nested/main.py/deeper",
         "out": [
           "find src/nested/main.py/deeper none"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'src/nested/main.py/deeper'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -303,63 +712,149 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir src src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'src'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File a main.py 500",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'main.py'",
+              "500"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File b main.py 700",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'main.py'",
+              "700"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add src a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Size root",
         "out": [
           "size root 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "TryAdd src b",
         "out": [
           "tryadd error duplicate name: main.py"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Remove root src",
         "out": [
           "remove src true"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "remove",
+            "args": [
+              "'src'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Remove root src",
         "out": [
           "remove src false"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "remove",
+            "args": [
+              "'src'"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Size root",
         "out": [
           "size root 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 0"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -373,72 +868,236 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir src src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'src'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir docs docs",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'docs'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File a main.py 500",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'main.py'",
+              "500"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File b util.py 900",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'util.py'",
+              "900"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File c guide.md 900",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'guide.md'",
+              "900"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File d readme.md 40",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'readme.md'",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add root docs",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add src a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add src b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add docs c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add root d",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Largest root 3",
         "out": [
           "largest docs/guide.md(900) src/util.py(900) src/main.py(500)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "3"
+            ],
+            "returns": "['docs/guide.md(900)', 'src/util.py(900)', 'src/main.py(500)']"
+          }
         ]
       },
       {
         "cmd": "Largest root 10",
         "out": [
           "largest docs/guide.md(900) src/util.py(900) src/main.py(500) readme.md(40)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "10"
+            ],
+            "returns": "['docs/guide.md(900)', 'src/util.py(900)', 'src/main.py(500)', 'readme.md(40)']"
+          }
         ]
       },
       {
         "cmd": "Largest src 1",
         "out": [
           "largest util.py(900)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "1"
+            ],
+            "returns": "['util.py(900)']"
+          }
         ]
       }
     ]
@@ -453,43 +1112,107 @@
     "steps": [
       {
         "cmd": "Dir root root",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir src src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'src'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Archive z backup 1001",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "File a main.py 500",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'main.py'",
+              "500"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add root src",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add src a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Add root z",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<ArchiveNode>"
+            ],
+            "returns": "<ArchiveNode>"
+          }
+        ]
       },
       {
         "cmd": "Size root",
         "out": [
           "size root 1501"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 3"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Render root",
@@ -499,12 +1222,23 @@
           "    backup [1001]",
           "    src/",
           "      main.py (500)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Largest root 4",
         "out": [
           "largest backup!/two(501) backup!/one(500) src/main.py(500)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "4"
+            ],
+            "returns": "['backup!/two(501)', 'backup!/one(500)', 'src/main.py(500)']"
+          }
         ]
       }
     ]
@@ -519,62 +1253,175 @@
     "steps": [
       {
         "cmd": "Dir d0 a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'a'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir d1 b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'b'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir d2 c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'c'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dir d3 d",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'d'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "File f leaf.txt 7",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'leaf.txt'",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add d0 d1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add d1 d2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add d2 d3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<Directory>"
+            ],
+            "returns": "<Directory>"
+          }
+        ]
       },
       {
         "cmd": "Add d3 f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
       },
       {
         "cmd": "Size d0",
         "out": [
           "size d0 7"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count d0",
         "out": [
           "count d0 1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find d0 b/c/d/leaf.txt",
         "out": [
           "find b/c/d/leaf.txt leaf.txt 7"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'b/c/d/leaf.txt'"
+            ],
+            "returns": "<FileNode>"
+          }
         ]
       },
       {
         "cmd": "Largest d0 2",
         "out": [
           "largest b/c/d/leaf.txt(7)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "2"
+            ],
+            "returns": "['b/c/d/leaf.txt(7)']"
+          }
         ]
       },
       {
@@ -586,7 +1433,8 @@
           "      c/",
           "        d/",
           "          leaf.txt (7)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -600,26 +1448,40 @@
     "steps": [
       {
         "cmd": "File f notes.txt 120",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'notes.txt'",
+              "120"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Size f",
         "out": [
           "size f 120"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Count f",
         "out": [
           "count f 1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Render f",
         "out": [
           "render f",
           "  notes.txt (120)"
-        ]
+        ],
+        "calls": []
       }
     ]
   }

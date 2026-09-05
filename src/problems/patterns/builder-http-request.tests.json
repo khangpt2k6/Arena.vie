@@ -9,42 +9,116 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Path b v1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b users",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'users'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Meth r",
         "out": [
           "meth r GET"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "method",
+            "args": [],
+            "property": true,
+            "returns": "'GET'"
+          }
         ]
       },
       {
         "cmd": "Url r",
         "out": [
           "url r https://api.test/v1/users"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/v1/users'"
+          }
         ]
       },
       {
         "cmd": "Headers r",
         "out": [
           "headers r -"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{}"
+          }
         ]
       },
       {
         "cmd": "Bodyof r",
         "out": [
           "body r -"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "body",
+            "args": [],
+            "property": true,
+            "returns": "None"
+          }
         ]
       }
     ]
@@ -59,32 +133,102 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Path b search",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'search'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Query b tag red",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "query",
+            "args": [
+              "'tag'",
+              "'red'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Query b page 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "query",
+            "args": [
+              "'page'",
+              "'2'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Query b tag blue",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "query",
+            "args": [
+              "'tag'",
+              "'blue'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Url r",
         "out": [
           "url r https://api.test/search?tag=red&page=2&tag=blue"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/search?tag=red&page=2&tag=blue'"
+          }
         ]
       }
     ]
@@ -99,28 +243,85 @@
     "steps": [
       {
         "cmd": "New b https://api.test/",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test/'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Path b /v1/",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'/v1/'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b /users",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'/users'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b /",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'/'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Url r",
         "out": [
           "url r https://api.test/v1/users"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/v1/users'"
+          }
         ]
       }
     ]
@@ -135,28 +336,88 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Header b content-type text/plain",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'content-type'",
+              "'text/plain'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b CONTENT-TYPE application/json",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'CONTENT-TYPE'",
+              "'application/json'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b x-trace-id abc123",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'x-trace-id'",
+              "'abc123'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Headers r",
         "out": [
           "headers r Content-Type=application/json X-Trace-Id=abc123"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'Content-Type': 'application/json', 'X-Trace-Id': 'abc123'}"
+          }
         ]
       }
     ]
@@ -171,39 +432,130 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Method b post",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'post'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b v1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b orders",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'orders'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Query b dry_run true",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "query",
+            "args": [
+              "'dry_run'",
+              "'true'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b accept application/json",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'accept'",
+              "'application/json'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b content-type application/json",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'content-type'",
+              "'application/json'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Body b {\"item\": 7}",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "body",
+            "args": [
+              "'{\"item\": 7}'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Render r",
@@ -214,6 +566,14 @@
           "  Content-Type: application/json",
           "  ",
           "  {\"item\": 7}"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "render",
+            "args": [],
+            "returns": "'POST https://api.test/v1/orders?dry_run=true\\nAccept: application/json\\nContent-Type: application/json\\n\\n{\"item\": 7}'"
+          }
         ]
       }
     ]
@@ -228,19 +588,58 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Path b ping",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'ping'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b accept text/plain",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'accept'",
+              "'text/plain'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Render r",
@@ -248,6 +647,14 @@
           "render r",
           "  GET https://api.test/ping",
           "  Accept: text/plain"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "render",
+            "args": [],
+            "returns": "'GET https://api.test/ping\\nAccept: text/plain'"
+          }
         ]
       }
     ]
@@ -262,74 +669,216 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Method b POST",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'POST'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b v1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b accept application/json",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'accept'",
+              "'application/json'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r1 b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Path b extra",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'extra'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Header b accept text/plain",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'accept'",
+              "'text/plain'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Method b PUT",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'PUT'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r2 b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Meth r1",
         "out": [
           "meth r1 POST"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "method",
+            "args": [],
+            "property": true,
+            "returns": "'POST'"
+          }
         ]
       },
       {
         "cmd": "Url r1",
         "out": [
           "url r1 https://api.test/v1"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/v1'"
+          }
         ]
       },
       {
         "cmd": "Headers r1",
         "out": [
           "headers r1 Accept=application/json"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'Accept': 'application/json'}"
+          }
         ]
       },
       {
         "cmd": "Meth r2",
         "out": [
           "meth r2 PUT"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "method",
+            "args": [],
+            "property": true,
+            "returns": "'PUT'"
+          }
         ]
       },
       {
         "cmd": "Url r2",
         "out": [
           "url r2 https://api.test/v1/extra"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/v1/extra'"
+          }
         ]
       },
       {
         "cmd": "Headers r2",
         "out": [
           "headers r2 Accept=text/plain"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'Accept': 'text/plain'}"
+          }
         ]
       }
     ]
@@ -344,24 +893,71 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Header b accept application/json",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'accept'",
+              "'application/json'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Poke r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'Accept': 'application/json'}"
+          }
+        ]
       },
       {
         "cmd": "Headers r",
         "out": [
           "headers r Accept=application/json"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'Accept': 'application/json'}"
+          }
         ]
       }
     ]
@@ -376,32 +972,113 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain b PUT inventory sort name",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'PUT'"
+            ],
+            "returns": "<RequestBuilder>"
+          },
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'inventory'"
+            ],
+            "returns": "<RequestBuilder>"
+          },
+          {
+            "target": "RequestBuilder",
+            "method": "query",
+            "args": [
+              "'sort'",
+              "'name'"
+            ],
+            "returns": "<RequestBuilder>"
+          },
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'x-chained'",
+              "'yes'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Meth r",
         "out": [
           "meth r PUT"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "method",
+            "args": [],
+            "property": true,
+            "returns": "'PUT'"
+          }
         ]
       },
       {
         "cmd": "Url r",
         "out": [
           "url r https://api.test/inventory?sort=name"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/inventory?sort=name'"
+          }
         ]
       },
       {
         "cmd": "Headers r",
         "out": [
           "headers r X-Chained=yes"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'X-Chained': 'yes'}"
+          }
         ]
       }
     ]
@@ -416,30 +1093,79 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Method b fetch",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'fetch'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Path b v1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "TryBuild b",
         "out": [
           "trybuild b error unsupported method: FETCH"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Method b GET",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'GET'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "TryBuild b",
         "out": [
           "trybuild b ok"
+        ],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
         ]
       }
     ]
@@ -454,40 +1180,100 @@
     "steps": [
       {
         "cmd": "New b https://api.test",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Path b v1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "Body b hello",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "body",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "TryBuild b",
         "out": [
           "trybuild b error body not allowed on GET"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Method b DELETE",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'DELETE'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "TryBuild b",
         "out": [
           "trybuild b error body not allowed on DELETE"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Method b POST",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'POST'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
       },
       {
         "cmd": "TryBuild b",
         "out": [
           "trybuild b ok"
+        ],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
         ]
       }
     ]
@@ -502,22 +1288,58 @@
     "steps": [
       {
         "cmd": "New b https://api.test/v9",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test/v9'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Build r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
       },
       {
         "cmd": "Url r",
         "out": [
           "url r https://api.test/v9"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/v9'"
+          }
         ]
       },
       {
         "cmd": "Headers r",
         "out": [
           "headers r -"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{}"
+          }
         ]
       },
       {
@@ -525,6 +1347,14 @@
         "out": [
           "render r",
           "  GET https://api.test/v9"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "render",
+            "args": [],
+            "returns": "'GET https://api.test/v9'"
+          }
         ]
       }
     ]

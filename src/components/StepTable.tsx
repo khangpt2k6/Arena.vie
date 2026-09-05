@@ -1,8 +1,9 @@
-import type { TraceStep } from '../problems/types'
+import type { TraceCall, TraceStep } from '../problems/types'
 
 export interface StepRow {
   index: number
   cmd: string
+  calls: TraceCall[]
   expected: string[]
   actual?: string[]
   /** The first row where your output stopped matching. */
@@ -25,6 +26,7 @@ export function buildRows(steps: TraceStep[], actual?: string): StepRow[] {
     const row: StepRow = {
       index: index + 1,
       cmd: step.cmd,
+      calls: step.calls ?? [],
       expected: step.out,
       diverged: false,
     }
@@ -45,6 +47,25 @@ export function buildRows(steps: TraceStep[], actual?: string): StepRow[] {
   })
 }
 
+/** `keys() -> ['c', 'b']`, so the return type is never a guess. */
+function renderCall(call: TraceCall): string {
+  const head = call.property ? call.method : `${call.method}(${call.args.join(', ')})`
+  return call.returns ? `${head} -> ${call.returns}` : head
+}
+
+function Calls({ calls }: { calls: TraceCall[] }) {
+  if (calls.length === 0) return <span className="text-line">-</span>
+  return (
+    <span className="whitespace-pre-wrap">
+      {calls.map((call, index) => (
+        <span key={index} className="block">
+          {renderCall(call)}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 function Lines({ values, muted }: { values: string[]; muted?: boolean }) {
   if (values.length === 0) {
     return <span className={muted ? 'text-line' : 'text-muted'}>-</span>
@@ -61,6 +82,7 @@ function Lines({ values, muted }: { values: string[]; muted?: boolean }) {
 }
 
 export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: boolean }) {
+  const hasCalls = rows.some((row) => row.calls.length > 0)
   return (
     <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full font-mono text-[12px] leading-5">
@@ -68,8 +90,9 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
           <tr className="border-b border-line bg-surface-alt text-left font-sans text-[11px] font-medium text-muted">
             <th className="w-8 px-2 py-1.5 text-right">#</th>
             <th className="px-3 py-1.5">Command</th>
-            <th className="px-3 py-1.5">{showActual ? 'Expected' : 'Output'}</th>
-            {showActual && <th className="px-3 py-1.5">Your output</th>}
+            {hasCalls && <th className="px-3 py-1.5">Call and return value</th>}
+            <th className="px-3 py-1.5">{showActual ? 'Expected' : 'Printed'}</th>
+            {showActual && <th className="px-3 py-1.5">Yours</th>}
           </tr>
         </thead>
         <tbody>
@@ -84,6 +107,11 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
                 {row.index}
               </td>
               <td className="px-3 py-1.5 text-ink">{row.cmd}</td>
+              {hasCalls && (
+                <td className="px-3 py-1.5 text-ink">
+                  <Calls calls={row.calls} />
+                </td>
+              )}
               <td className="px-3 py-1.5 text-ink-soft">
                 <Lines values={row.expected} muted />
               </td>

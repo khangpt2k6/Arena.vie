@@ -9,28 +9,86 @@
     "steps": [
       {
         "cmd": "Stock ACME 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Logger log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 101.5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "101.5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 99.25",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "99.25"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Price ACME",
         "out": [
           "Price ACME 99.25"
+        ],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "price",
+            "args": [],
+            "property": true,
+            "returns": "99.25"
+          }
         ]
       },
       {
@@ -39,7 +97,8 @@
           "Dump log1 2",
           "  ACME 100.00 -> 101.50",
           "  ACME 101.50 -> 99.25"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -53,34 +112,94 @@
     "steps": [
       {
         "cmd": "Stock ACME 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Logger log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 51.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "51"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump log1",
         "out": [
           "Dump log1 1",
           "  ACME 50.00 -> 51.00"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -94,30 +213,80 @@
     "steps": [
       {
         "cmd": "Stock ACME 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Logger log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 12.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump log1",
         "out": [
           "Dump log1 1",
           "  ACME 10.00 -> 12.00"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -131,47 +300,136 @@
     "steps": [
       {
         "cmd": "Stock ACME 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Logger log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 11.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "11"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Unsub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "unsubscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 12.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Unsub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "unsubscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 13.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "13"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump log1",
         "out": [
           "Dump log1 1",
           "  ACME 10.00 -> 11.00"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Price ACME",
         "out": [
           "Price ACME 13.00"
+        ],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "price",
+            "args": [],
+            "property": true,
+            "returns": "13"
+          }
         ]
       }
     ]
@@ -186,39 +444,130 @@
     "steps": [
       {
         "cmd": "Stock ACME 90.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Alert hi 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ThresholdAlert",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME hi",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<ThresholdAlert>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 95.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "95"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 100.5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "100.5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 120.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "120"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 80.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "80"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 130.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "130"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump hi",
@@ -226,7 +575,8 @@
           "Dump hi 2",
           "  ALERT ACME 100.50",
           "  ALERT ACME 130.00"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -240,43 +590,142 @@
     "steps": [
       {
         "cmd": "Stock ACME 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Logger log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Alert hi 15.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ThresholdAlert",
+            "method": "__init__",
+            "args": [
+              "15"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Alert low 5.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ThresholdAlert",
+            "method": "__init__",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME hi",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<ThresholdAlert>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME low",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<ThresholdAlert>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 16.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "16"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 4.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 6.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "6"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump log1",
@@ -285,21 +734,24 @@
           "  ACME 10.00 -> 16.00",
           "  ACME 16.00 -> 4.00",
           "  ACME 4.00 -> 6.00"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Dump hi",
         "out": [
           "Dump hi 1",
           "  ALERT ACME 16.00"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Dump low",
         "out": [
           "Dump low 1",
           "  ALERT ACME 6.00"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -313,31 +765,91 @@
     "steps": [
       {
         "cmd": "Stock ACME 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Spy spy1",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Logger log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME spy1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<SpyObserver>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub ACME log1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 21.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "21"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice ACME 19.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "19"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump spy1",
@@ -345,7 +857,8 @@
           "Dump spy1 2",
           "  ACME 20.00>21.00",
           "  ACME 21.00>19.00"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Dump log1",
@@ -353,7 +866,8 @@
           "Dump log1 2",
           "  ACME 20.00 -> 21.00",
           "  ACME 21.00 -> 19.00"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -367,43 +881,136 @@
     "steps": [
       {
         "cmd": "Stock AAA 1.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'AAA'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Stock BBB 2.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'BBB'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Spy spy1",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Sub AAA spy1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<SpyObserver>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub BBB spy1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<SpyObserver>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice AAA 1.5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "1.5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice BBB 2.5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "2.5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Unsub AAA spy1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "unsubscribe",
+            "args": [
+              "<SpyObserver>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice AAA 9.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "9"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetPrice BBB 3.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Dump spy1",
@@ -412,18 +1019,37 @@
           "  AAA 1.00>1.50",
           "  BBB 2.00>2.50",
           "  BBB 2.50>3.00"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Price AAA",
         "out": [
           "Price AAA 9.00"
+        ],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "price",
+            "args": [],
+            "property": true,
+            "returns": "9"
+          }
         ]
       },
       {
         "cmd": "Price BBB",
         "out": [
           "Price BBB 3.00"
+        ],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "price",
+            "args": [],
+            "property": true,
+            "returns": "3"
+          }
         ]
       }
     ]

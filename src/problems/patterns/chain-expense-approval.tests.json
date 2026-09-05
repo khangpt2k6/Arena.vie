@@ -9,25 +9,80 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 400 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "400",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by lead",
           "  trail lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by lead'"
+          }
         ]
       }
     ]
@@ -42,25 +97,80 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 4200 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "4200",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by manager",
           "  trail lead manager"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by manager'"
+          }
         ]
       }
     ]
@@ -75,29 +185,103 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount c director 20000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'director'",
+              "20000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          },
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 90000 hardware",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "90000",
+              "'hardware'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 DENIED",
           "  trail lead manager director"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'DENIED'"
+          }
         ]
       }
     ]
@@ -112,36 +296,114 @@
     "steps": [
       {
         "cmd": "Compliance g gate alcohol,gifts",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ComplianceCheck",
+            "method": "__init__",
+            "args": [
+              "'gate'",
+              "['alcohol', 'gifts']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain g a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 bob 50 alcohol",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'bob'",
+              "50",
+              "'alcohol'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle g r1",
         "out": [
           "handle r1 REJECTED by gate",
           "  trail gate"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'REJECTED by gate'"
+          }
         ]
       },
       {
         "cmd": "Req r2 bob 50 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r2'",
+              "'bob'",
+              "50",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle g r2",
         "out": [
           "handle r2 APPROVED by lead",
           "  trail gate lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by lead'"
+          }
         ]
       }
     ]
@@ -156,25 +418,80 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Compliance g gate alcohol",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ComplianceCheck",
+            "method": "__init__",
+            "args": [
+              "'gate'",
+              "['alcohol']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a g",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<ComplianceCheck>"
+            ],
+            "returns": "<ComplianceCheck>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 bob 50 alcohol",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'bob'",
+              "50",
+              "'alcohol'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by lead",
           "  trail lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by lead'"
+          }
         ]
       }
     ]
@@ -189,65 +506,193 @@
     "steps": [
       {
         "cmd": "Budget p pool 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "BudgetPool",
+            "method": "__init__",
+            "args": [
+              "'pool'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount a director 20000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'director'",
+              "20000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain p a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 600 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "600",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle p r1",
         "out": [
           "handle r1 APPROVED by pool",
           "  trail pool"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by pool'"
+          }
         ]
       },
       {
         "cmd": "Remaining p",
         "out": [
           "remaining p 400"
+        ],
+        "calls": [
+          {
+            "target": "BudgetPool",
+            "method": "remaining",
+            "args": [],
+            "property": true,
+            "returns": "400"
+          }
         ]
       },
       {
         "cmd": "Req r2 alice 600 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r2'",
+              "'alice'",
+              "600",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle p r2",
         "out": [
           "handle r2 APPROVED by director",
           "  trail pool director"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by director'"
+          }
         ]
       },
       {
         "cmd": "Remaining p",
         "out": [
           "remaining p 400"
+        ],
+        "calls": [
+          {
+            "target": "BudgetPool",
+            "method": "remaining",
+            "args": [],
+            "property": true,
+            "returns": "400"
+          }
         ]
       },
       {
         "cmd": "Req r3 alice 400 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r3'",
+              "'alice'",
+              "400",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle p r3",
         "out": [
           "handle r3 APPROVED by pool",
           "  trail pool"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by pool'"
+          }
         ]
       },
       {
         "cmd": "Remaining p",
         "out": [
           "remaining p 0"
+        ],
+        "calls": [
+          {
+            "target": "BudgetPool",
+            "method": "remaining",
+            "args": [],
+            "property": true,
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -262,36 +707,114 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 1000 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "1000",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by lead",
           "  trail lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by lead'"
+          }
         ]
       },
       {
         "cmd": "Req r2 alice 1001 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r2'",
+              "'alice'",
+              "1001",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r2",
         "out": [
           "handle r2 APPROVED by manager",
           "  trail lead manager"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by manager'"
+          }
         ]
       }
     ]
@@ -306,28 +829,85 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 20 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "20",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by lead",
           "  trail lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by lead'"
+          }
         ]
       },
       {
         "cmd": "Req r2 alice 2000 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r2'",
+              "'alice'",
+              "2000",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r2",
         "out": [
           "handle r2 DENIED",
           "  trail lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'DENIED'"
+          }
         ]
       }
     ]
@@ -342,29 +922,85 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tap t audit",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a t b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AuditTap>"
+            ],
+            "returns": "<AuditTap>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 3000 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "3000",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by manager",
           "  trail lead audit* manager"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by manager'"
+          }
         ]
       }
     ]
@@ -379,40 +1015,119 @@
     "steps": [
       {
         "cmd": "Tap t audit",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Compliance g gate gifts",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ComplianceCheck",
+            "method": "__init__",
+            "args": [
+              "'gate'",
+              "['gifts']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain t g a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 carol 900 gifts",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'carol'",
+              "900",
+              "'gifts'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle t r1",
         "out": [
           "handle r1 REJECTED by gate",
           "  trail audit* gate"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'REJECTED by gate'"
+          }
         ]
       },
       {
         "cmd": "Req r2 carol 900 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r2'",
+              "'carol'",
+              "900",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle t r2",
         "out": [
           "handle r2 APPROVED by lead",
           "  trail audit* gate lead"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by lead'"
+          }
         ]
       }
     ]
@@ -427,33 +1142,109 @@
     "steps": [
       {
         "cmd": "Amount a lead 100",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount c director 20000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'director'",
+              "20000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Link a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Link a c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 8000 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "8000",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle a r1",
         "out": [
           "handle r1 APPROVED by director",
           "  trail lead director"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by director'"
+          }
         ]
       }
     ]
@@ -468,29 +1259,103 @@
     "steps": [
       {
         "cmd": "Amount a lead 1000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount b manager 5000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'manager'",
+              "5000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Amount c director 20000",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'director'",
+              "20000"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Chain a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          },
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<AmountApprover>"
+            ],
+            "returns": "<AmountApprover>"
+          }
+        ]
       },
       {
         "cmd": "Req r1 alice 900 travel",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "900",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Handle b r1",
         "out": [
           "handle r1 APPROVED by manager",
           "  trail manager"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'APPROVED by manager'"
+          }
         ]
       }
     ]

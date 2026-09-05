@@ -9,30 +9,112 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BF5F110>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BF5C300>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BF5C7D0>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Kinds",
         "out": [
           "Kinds email,sms,push"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "kinds",
+            "args": [],
+            "returns": "['email', 'sms', 'push']"
+          }
         ]
       },
       {
         "cmd": "Send email an@vidu.com - chao ban",
         "out": [
           "email no-reply -> an@vidu.com: chao ban"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'email'",
+              "'an@vidu.com'",
+              "'chao ban'",
+              "{}"
+            ],
+            "returns": "'email no-reply -> an@vidu.com: chao ban'"
+          }
         ]
       },
       {
         "cmd": "Send sms 0900111222 - chao ban",
         "out": [
           "sms -> 0900111222: chao ban"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'sms'",
+              "'0900111222'",
+              "'chao ban'",
+              "{}"
+            ],
+            "returns": "'sms -> 0900111222: chao ban'"
+          }
         ]
       },
       {
         "cmd": "Send push thiet-bi-1 - chao ban",
         "out": [
           "push[normal] -> thiet-bi-1: chao ban"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'push'",
+              "'thiet-bi-1'",
+              "'chao ban'",
+              "{}"
+            ],
+            "returns": "'push[normal] -> thiet-bi-1: chao ban'"
+          }
         ]
       }
     ]
@@ -47,24 +129,98 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC39D20>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC39A60>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC3BA00>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Send email an@vidu.com sender=bot@vidu.com xin chao",
         "out": [
           "email bot@vidu.com -> an@vidu.com: xin chao"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'email'",
+              "'an@vidu.com'",
+              "'xin chao'",
+              "{'sender': 'bot@vidu.com'}"
+            ],
+            "returns": "'email bot@vidu.com -> an@vidu.com: xin chao'"
+          }
         ]
       },
       {
         "cmd": "Send push may-2 priority=high canh bao",
         "out": [
           "push[high] -> may-2: canh bao"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'push'",
+              "'may-2'",
+              "'canh bao'",
+              "{'priority': 'high'}"
+            ],
+            "returns": "'push[high] -> may-2: canh bao'"
+          }
         ]
       },
       {
         "cmd": "Send sms 0900111222 max_length=30 mot tin nhan kha dai o day",
         "out": [
           "sms -> 0900111222: mot tin nhan kha dai o day"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'sms'",
+              "'0900111222'",
+              "'mot tin nhan kha dai o day'",
+              "{'max_length': '30'}"
+            ],
+            "returns": "'sms -> 0900111222: mot tin nhan kha dai o day'"
+          }
         ]
       }
     ]
@@ -79,30 +235,117 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC0FD70>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC0FE20>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC0FED0>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Send sms A - 12345678901234567890",
         "out": [
           "sms -> A: 12345678901234567890"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'sms'",
+              "'A'",
+              "'12345678901234567890'",
+              "{}"
+            ],
+            "returns": "'sms -> A: 12345678901234567890'"
+          }
         ]
       },
       {
         "cmd": "Send sms A - 123456789012345678901",
         "out": [
           "sms -> A: 12345678901234567..."
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'sms'",
+              "'A'",
+              "'123456789012345678901'",
+              "{}"
+            ],
+            "returns": "'sms -> A: 12345678901234567...'"
+          }
         ]
       },
       {
         "cmd": "Send sms A - abcdefghijklmnopqrstuvwxyz",
         "out": [
           "sms -> A: abcdefghijklmnopq..."
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'sms'",
+              "'A'",
+              "'abcdefghijklmnopqrstuvwxyz'",
+              "{}"
+            ],
+            "returns": "'sms -> A: abcdefghijklmnopq...'"
+          }
         ]
       },
       {
         "cmd": "Send sms A max_length=10 abcdefghijklmno",
         "out": [
           "sms -> A: abcdefg..."
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'sms'",
+              "'A'",
+              "'abcdefghijklmno'",
+              "{'max_length': '10'}"
+            ],
+            "returns": "'sms -> A: abcdefg...'"
+          }
         ]
       }
     ]
@@ -117,34 +360,102 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC63E20>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC63ED0>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC6F8A0>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Send fax A - xin chao",
         "out": [
           "unknown fax"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Unreg sms",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "unregister",
+            "args": [
+              "'sms'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Kinds",
         "out": [
           "Kinds email,push"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "kinds",
+            "args": [],
+            "returns": "['email', 'push']"
+          }
         ]
       },
       {
         "cmd": "Send sms A - xin chao",
         "out": [
           "unknown sms"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Send email A - xin chao",
         "out": [
           "email no-reply -> A: xin chao"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'email'",
+              "'A'",
+              "'xin chao'",
+              "{}"
+            ],
+            "returns": "'email no-reply -> A: xin chao'"
+          }
         ]
       }
     ]
@@ -159,24 +470,119 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD69430>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD694E0>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD69590>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Distinct email",
         "out": [
           "Distinct email True"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'email'",
+              "{}"
+            ],
+            "returns": "<EmailNotification>"
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'email'",
+              "{}"
+            ],
+            "returns": "<EmailNotification>"
+          }
         ]
       },
       {
         "cmd": "Distinct sms",
         "out": [
           "Distinct sms True"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'sms'",
+              "{}"
+            ],
+            "returns": "<SmsNotification>"
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'sms'",
+              "{}"
+            ],
+            "returns": "<SmsNotification>"
+          }
         ]
       },
       {
         "cmd": "Distinct push",
         "out": [
           "Distinct push True"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'push'",
+              "{}"
+            ],
+            "returns": "<PushNotification>"
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'push'",
+              "{}"
+            ],
+            "returns": "<PushNotification>"
+          }
         ]
       }
     ]
@@ -191,34 +597,134 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BC73ED0>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD2C040>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD2C0F0>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "RegWebhook hook https://vidu.com/hook",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'hook'",
+              "<function <lambda> at 0x000001401BD2D850>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Kinds",
         "out": [
           "Kinds email,sms,push,hook"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "kinds",
+            "args": [],
+            "returns": "['email', 'sms', 'push', 'hook']"
+          }
         ]
       },
       {
         "cmd": "Send hook doi-truc - trien khai xong",
         "out": [
           "webhook https://vidu.com/hook -> doi-truc: trien khai xong"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'hook'",
+              "'doi-truc'",
+              "'trien khai xong'",
+              "{}"
+            ],
+            "returns": "'webhook https://vidu.com/hook -> doi-truc: trien khai xong'"
+          }
         ]
       },
       {
         "cmd": "Send hook doi-truc url=https://khac.com/x trien khai xong",
         "out": [
           "webhook https://khac.com/x -> doi-truc: trien khai xong"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'hook'",
+              "'doi-truc'",
+              "'trien khai xong'",
+              "{'url': 'https://khac.com/x'}"
+            ],
+            "returns": "'webhook https://khac.com/x -> doi-truc: trien khai xong'"
+          }
         ]
       },
       {
         "cmd": "Distinct hook",
         "out": [
           "Distinct hook True"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'hook'",
+              "{}"
+            ],
+            "returns": "<WebhookNotification>"
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'hook'",
+              "{}"
+            ],
+            "returns": "<WebhookNotification>"
+          }
         ]
       }
     ]
@@ -233,28 +739,108 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD55DD0>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'sms'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD54B40>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'push'",
+              "<function default_factory.<locals>.<lambda> at 0x000001401BD55E80>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "RegWebhook email https://vidu.com/mail",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'email'",
+              "<function <lambda> at 0x000001401BD57690>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Kinds",
         "out": [
           "Kinds email,sms,push"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "kinds",
+            "args": [],
+            "returns": "['email', 'sms', 'push']"
+          }
         ]
       },
       {
         "cmd": "Send email ai-do - noi dung",
         "out": [
           "webhook https://vidu.com/mail -> ai-do: noi dung"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'email'",
+              "'ai-do'",
+              "'noi dung'",
+              "{}"
+            ],
+            "returns": "'webhook https://vidu.com/mail -> ai-do: noi dung'"
+          }
         ]
       },
       {
         "cmd": "Send push ai-do - noi dung",
         "out": [
           "push[normal] -> ai-do: noi dung"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'push'",
+              "'ai-do'",
+              "'noi dung'",
+              "{}"
+            ],
+            "returns": "'push[normal] -> ai-do: noi dung'"
+          }
         ]
       }
     ]

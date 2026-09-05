@@ -9,48 +9,146 @@
     "steps": [
       {
         "cmd": "Init 400 50 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "400",
+              "50",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp b",
         "out": [
           "Temp=b=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'b'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp c",
         "out": [
           "Temp=c=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'c'"
+            ],
+            "returns": "20"
+          }
         ]
       }
     ]
@@ -65,42 +163,114 @@
     "steps": [
       {
         "cmd": "Init 500 50 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "500",
+              "50",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 1000.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1000"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp b",
         "out": [
           "Temp=b=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'b'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp c",
         "out": [
           "Temp=c=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'c'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -115,78 +285,226 @@
     "steps": [
       {
         "cmd": "Init 60 40 x y",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "60",
+              "40",
+              "['x', 'y']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 x 38.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'x'",
+              "38"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 y 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'y'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 300.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "300"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=48.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "48"
+          }
         ]
       },
       {
         "cmd": "GetTemp y",
         "out": [
           "Temp=y=40.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'y'"
+            ],
+            "returns": "40"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 300.000 x 5.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "300",
+              "'x'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 400.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "400"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=57.333"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "57.333333"
+          }
         ]
       },
       {
         "cmd": "Tick 900.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "900"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=37.333"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "37.333333"
+          }
         ]
       },
       {
         "cmd": "GetTemp y",
         "out": [
           "Temp=y=26.667"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'y'"
+            ],
+            "returns": "26.666667"
+          }
         ]
       },
       {
         "cmd": "GetStatus x",
         "out": [
           "Status=x=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'x'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -201,70 +519,210 @@
     "steps": [
       {
         "cmd": "Init 60 40 x y",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "60",
+              "40",
+              "['x', 'y']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 x 38.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'x'",
+              "38"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 y 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'y'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 300.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "300"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=48.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "48"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 300.000 x 0.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "300",
+              "'x'",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 300.000 y 0.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "300",
+              "'y'",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 320.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "320"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 1000.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1000"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=22.667"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "22.666667"
+          }
         ]
       },
       {
         "cmd": "GetTemp y",
         "out": [
           "Temp=y=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'y'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetStatus x",
         "out": [
           "Status=x=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'x'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -279,60 +737,178 @@
     "steps": [
       {
         "cmd": "Init 90 40 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "90",
+              "40",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 40.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 200.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "200"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=22.500"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "22.5"
+          }
         ]
       },
       {
         "cmd": "GetTemp b",
         "out": [
           "Temp=b=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'b'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp c",
         "out": [
           "Temp=c=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'c'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "Tick 600.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "600"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=27.500"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "27.5"
+          }
         ]
       }
     ]
@@ -347,48 +923,146 @@
     "steps": [
       {
         "cmd": "Init 120 40 p q r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "120",
+              "40",
+              "['p', 'q', 'r']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 p 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'p'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 q 40.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'q'",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 r 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'r'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 1000.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1000"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp p",
         "out": [
           "Temp=p=29.524"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'p'"
+            ],
+            "returns": "29.52381"
+          }
         ]
       },
       {
         "cmd": "GetTemp q",
         "out": [
           "Temp=q=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'q'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp r",
         "out": [
           "Temp=r=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'r'"
+            ],
+            "returns": "20"
+          }
         ]
       }
     ]
@@ -403,44 +1077,130 @@
     "steps": [
       {
         "cmd": "Init 60 40 c1 c2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "60",
+              "40",
+              "['c1', 'c2']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c1 40.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c1'",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c2 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c2'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 400.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "400"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp c1",
         "out": [
           "Temp=c1=25.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'c1'"
+            ],
+            "returns": "25"
+          }
         ]
       },
       {
         "cmd": "GetTemp c2",
         "out": [
           "Temp=c2=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'c2'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetStatus c1",
         "out": [
           "Status=c1=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'c1'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -455,50 +1215,146 @@
     "steps": [
       {
         "cmd": "Init 60 40 x y",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "60",
+              "40",
+              "['x', 'y']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 x 38.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'x'",
+              "38"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 y 30.0",
-        "out": []
-      },
-      {
-        "cmd": "Tick 0.000",
-        "out": [
-          "Tick=[]"
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'y'",
+              "30"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0.000",
+        "out": [
+          "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp x",
         "out": [
           "Temp=x=29.333"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'x'"
+            ],
+            "returns": "29.333333"
+          }
         ]
       }
     ]
@@ -513,66 +1369,210 @@
     "steps": [
       {
         "cmd": "Init 300 40 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "300",
+              "40",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 160.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "160"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 150.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "150"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 140.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "140"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling', 'c=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling', 'c=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 10.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "10"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 10.000 a 5.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "10",
+              "'a'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 10.000 b 5.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "10",
+              "'b'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 10.000 c 5.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "10",
+              "'c'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 20.000",
         "out": [
           "Tick=['a=idle', 'b=idle', 'c=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "20"
+            ],
+            "returns": "['a=idle', 'b=idle', 'c=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus c",
         "out": [
           "Status=c=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -587,42 +1587,130 @@
     "steps": [
       {
         "cmd": "Init 300 40 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "300",
+              "40",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 160.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "160"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 150.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "150"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 140.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "140"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling', 'c=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling', 'c=cooling']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus c",
         "out": [
           "Status=c=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       }
     ]
@@ -637,50 +1725,162 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 10.000 coreA 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "10",
+              "'coreA'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 10.000 coreB 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "10",
+              "'coreB'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 20.000",
         "out": [
           "Tick=['coreA=idle', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "20"
+            ],
+            "returns": "['coreA=idle', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreB",
         "out": [
           "Status=coreB=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreB'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -695,44 +1895,130 @@
     "steps": [
       {
         "cmd": "Init 120 30 p q",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "120",
+              "30",
+              "['p', 'q']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 p 120.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'p'",
+              "120"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 q 60.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'q'",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['p=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['p=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 60.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "60"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp p",
         "out": [
           "Temp=p=42.070"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'p'"
+            ],
+            "returns": "42.069565"
+          }
         ]
       },
       {
         "cmd": "GetStatus p",
         "out": [
           "Status=p=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'p'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus q",
         "out": [
           "Status=q=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'q'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -747,42 +2033,130 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreB",
         "out": [
           "Status=coreB=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreB'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreC",
         "out": [
           "Status=coreC=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreC'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -797,40 +2171,114 @@
     "steps": [
       {
         "cmd": "Init 50 20 solo",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "50",
+              "20",
+              "['solo']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 solo 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'solo'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['solo=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['solo=cooling']"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "Tick 10.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "10"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp solo",
         "out": [
           "Temp=solo=27.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "27"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       }
     ]
@@ -845,58 +2293,178 @@
     "steps": [
       {
         "cmd": "Init 300 50 a b c d",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "300",
+              "50",
+              "['a', 'b', 'c', 'd']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 180.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "180"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 d 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'d'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 20.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "20"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetStatus c",
         "out": [
           "Status=c=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus d",
         "out": [
           "Status=d=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'d'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -911,54 +2479,162 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreA 400.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreA'",
+              "400"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreC 60.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreC'",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 200.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle', 'coreC=shutdown']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "200"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle', 'coreC=shutdown']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "Tick 400.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "400"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp coreB",
         "out": [
           "Temp=coreB=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'coreB'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetTemp coreC",
         "out": [
           "Temp=coreC=79.498"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'coreC'"
+            ],
+            "returns": "79.498498"
+          }
         ]
       }
     ]
@@ -973,54 +2649,162 @@
     "steps": [
       {
         "cmd": "Init 260 40 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "260",
+              "40",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 120.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "120"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 200.000",
         "out": [
           "Tick=['a=shutdown', 'b=idle', 'c=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "200"
+            ],
+            "returns": "['a=shutdown', 'b=idle', 'c=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 400.000",
         "out": [
           "Tick=['c=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "400"
+            ],
+            "returns": "['c=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus c",
         "out": [
           "Status=c=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -1035,46 +2819,130 @@
     "steps": [
       {
         "cmd": "Init 50 20 solo",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "50",
+              "20",
+              "['solo']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 solo 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'solo'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['solo=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['solo=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 90.000",
         "out": [
           "Tick=['solo=shutdown']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "90"
+            ],
+            "returns": "['solo=shutdown']"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetTemp solo",
         "out": [
           "Temp=solo=83.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "83"
+          }
         ]
       },
       {
         "cmd": "Tick 200.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "200"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       }
     ]
@@ -1089,42 +2957,130 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 250.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "250"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetTemp coreA",
         "out": [
           "Temp=coreA=82.752"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "82.752475"
+          }
         ]
       }
     ]
@@ -1139,66 +3095,194 @@
     "steps": [
       {
         "cmd": "Init 260 40 a b c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "260",
+              "40",
+              "['a', 'b', 'c']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 120.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "120"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 c 30.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'c'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 200.000",
         "out": [
           "Tick=['a=shutdown', 'b=idle', 'c=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "200"
+            ],
+            "returns": "['a=shutdown', 'b=idle', 'c=cooling']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus c",
         "out": [
           "Status=c=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "Tick 600.000",
         "out": [
           "Tick=['c=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "600"
+            ],
+            "returns": "['c=idle']"
+          }
         ]
       },
       {
         "cmd": "GetTemp b",
         "out": [
           "Temp=b=21.056"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'b'"
+            ],
+            "returns": "21.05618"
+          }
         ]
       },
       {
         "cmd": "GetTemp c",
         "out": [
           "Temp=c=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'c'"
+            ],
+            "returns": "20"
+          }
         ]
       }
     ]
@@ -1213,44 +3297,130 @@
     "steps": [
       {
         "cmd": "Init 100 20 a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "100",
+              "20",
+              "['a', 'b']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 90.000",
         "out": [
           "Tick=['a=shutdown', 'b=shutdown']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "90"
+            ],
+            "returns": "['a=shutdown', 'b=shutdown']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=87.500"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "87.5"
+          }
         ]
       }
     ]
@@ -1265,50 +3435,146 @@
     "steps": [
       {
         "cmd": "Init 500 50 a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "500",
+              "50",
+              "['a', 'b']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 5.000 a 20.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "5",
+              "'a'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Tick 10.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "10"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "20"
+          }
         ]
       }
     ]
@@ -1323,52 +3589,162 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 250.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "250"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 300.000 coreA 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "300",
+              "'coreA'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 320.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "320"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetTemp coreA",
         "out": [
           "Temp=coreA=79.952"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "79.952475"
+          }
         ]
       }
     ]
@@ -1383,62 +3759,194 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 250.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "250"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 300.000 coreA 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "300",
+              "'coreA'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 320.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "320"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 1500.000 coreA 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "1500",
+              "'coreA'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 1600.000",
         "out": [
           "Tick=['coreA=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1600"
+            ],
+            "returns": "['coreA=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreB",
         "out": [
           "Status=coreB=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreB'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -1453,82 +3961,242 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreA 380.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreA'",
+              "380"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 80.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "80"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetTemp coreA",
         "out": [
           "Temp=coreA=86.814"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "86.813836"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 1000.000 coreA 380.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "1000",
+              "'coreA'",
+              "380"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 1100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=cooling"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'cooling'"
+          }
         ]
       },
       {
         "cmd": "GetTemp coreA",
         "out": [
           "Temp=coreA=46.014"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "46.013836"
+          }
         ]
       },
       {
         "cmd": "Tick 1200.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1200"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreA",
         "out": [
           "Status=coreA=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreA'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetStatus coreB",
         "out": [
           "Status=coreB=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'coreB'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -1543,62 +4211,178 @@
     "steps": [
       {
         "cmd": "Init 50 20 solo",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "50",
+              "20",
+              "['solo']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 solo 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'solo'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['solo=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['solo=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 90.000",
         "out": [
           "Tick=['solo=shutdown']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "90"
+            ],
+            "returns": "['solo=shutdown']"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 4000.000 solo 5.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "4000",
+              "'solo'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 4100.000",
         "out": [
           "Tick=['solo=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "4100"
+            ],
+            "returns": "['solo=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Tick 4200.000",
         "out": [
           "Tick=[]"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "4200"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "GetTemp solo",
         "out": [
           "Temp=solo=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetStatus solo",
         "out": [
           "Status=solo=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -1613,40 +4397,130 @@
     "steps": [
       {
         "cmd": "Init 545 60 coreA coreB coreC",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "545",
+              "60",
+              "['coreA', 'coreB', 'coreC']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreB 200.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreB'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 100.000 coreC 50.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "100",
+              "'coreC'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 250.000",
         "out": [
           "Tick=['coreA=shutdown', 'coreB=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "250"
+            ],
+            "returns": "['coreA=shutdown', 'coreB=idle']"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 1099.000 coreA 350.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "1099",
+              "'coreA'",
+              "350"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 1100.000",
         "out": [
           "Tick=['coreA=cooling', 'coreB=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "1100"
+            ],
+            "returns": "['coreA=cooling', 'coreB=cooling']"
+          }
         ]
       }
     ]
@@ -1661,70 +4535,210 @@
     "steps": [
       {
         "cmd": "Init 100 20 a b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "__init__",
+            "args": [
+              "100",
+              "20",
+              "['a', 'b']"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 a 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'a'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 0.000 b 100.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "0",
+              "'b'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 0.000",
         "out": [
           "Tick=['a=cooling', 'b=cooling']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": "['a=cooling', 'b=cooling']"
+          }
         ]
       },
       {
         "cmd": "Tick 90.000",
         "out": [
           "Tick=['a=shutdown', 'b=shutdown']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "90"
+            ],
+            "returns": "['a=shutdown', 'b=shutdown']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=shutdown"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'shutdown'"
+          }
         ]
       },
       {
         "cmd": "SetCoreLoad 3000.000 a 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "3000",
+              "'a'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "SetCoreLoad 3000.000 b 10.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "set_core_load",
+            "args": [
+              "3000",
+              "'b'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Tick 3100.000",
         "out": [
           "Tick=['a=idle', 'b=idle']"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "tick",
+            "args": [
+              "3100"
+            ],
+            "returns": "['a=idle', 'b=idle']"
+          }
         ]
       },
       {
         "cmd": "GetStatus a",
         "out": [
           "Status=a=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetStatus b",
         "out": [
           "Status=b=idle"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "GetTemp a",
         "out": [
           "Temp=a=20.000"
+        ],
+        "calls": [
+          {
+            "target": "Controller",
+            "method": "get_core_temperature",
+            "args": [
+              "'a'"
+            ],
+            "returns": "20"
+          }
         ]
       }
     ]

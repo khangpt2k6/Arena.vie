@@ -9,48 +9,141 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room big 20",
         "out": [
           "room big true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'big'",
+              "20"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room small 4",
         "out": [
           "room small true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'small'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room mid 8",
         "out": [
           "room mid true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'mid'",
+              "8"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 3",
         "out": [
           "book m1 small"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "3"
+            ],
+            "returns": "'small'"
+          }
         ]
       },
       {
         "cmd": "Book m2 9 10 5",
         "out": [
           "book m2 mid"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "9",
+              "10",
+              "5"
+            ],
+            "returns": "'mid'"
+          }
         ]
       },
       {
         "cmd": "Book m3 9 10 9",
         "out": [
           "book m3 big"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "9",
+              "10",
+              "9"
+            ],
+            "returns": "'big'"
+          }
         ]
       },
       {
         "cmd": "Book m4 9 10 30",
         "out": [
           "book m4 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m4'",
+              "9",
+              "10",
+              "30"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -65,30 +158,83 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 10",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room a 4",
         "out": [
           "room a false"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 6",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "6"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m1 9-10"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m1 9-10']"
+          }
         ]
       }
     ]
@@ -103,42 +249,123 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 10",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 4",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m2 10 11 4",
         "out": [
           "book m2 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "10",
+              "11",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m3 8 9 4",
         "out": [
           "book m3 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "8",
+              "9",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m4 9 11 4",
         "out": [
           "book m4 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m4'",
+              "9",
+              "11",
+              "4"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m3 8-9 | m1 9-10 | m2 10-11"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m3 8-9', 'm1 9-10', 'm2 10-11']"
+          }
         ]
       }
     ]
@@ -153,48 +380,137 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room small 4",
         "out": [
           "room small true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'small'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room mid 8",
         "out": [
           "room mid true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'mid'",
+              "8"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 11 4",
         "out": [
           "book m1 small"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "11",
+              "4"
+            ],
+            "returns": "'small'"
+          }
         ]
       },
       {
         "cmd": "Book m2 10 12 4",
         "out": [
           "book m2 mid"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "10",
+              "12",
+              "4"
+            ],
+            "returns": "'mid'"
+          }
         ]
       },
       {
         "cmd": "Book m3 10 12 4",
         "out": [
           "book m3 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "10",
+              "12",
+              "4"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Sched small",
         "out": [
           "sched small m1 9-11"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'small'"
+            ],
+            "returns": "['m1 9-11']"
+          }
         ]
       },
       {
         "cmd": "Sched mid",
         "out": [
           "sched mid m2 10-12"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'mid'"
+            ],
+            "returns": "['m2 10-12']"
+          }
         ]
       }
     ]
@@ -209,48 +525,141 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room zulu 6",
         "out": [
           "room zulu true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'zulu'",
+              "6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room alpha 6",
         "out": [
           "room alpha true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'alpha'",
+              "6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room mike 6",
         "out": [
           "room mike true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'mike'",
+              "6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 6",
         "out": [
           "book m1 alpha"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "6"
+            ],
+            "returns": "'alpha'"
+          }
         ]
       },
       {
         "cmd": "Book m2 9 10 6",
         "out": [
           "book m2 mike"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "9",
+              "10",
+              "6"
+            ],
+            "returns": "'mike'"
+          }
         ]
       },
       {
         "cmd": "Book m3 9 10 6",
         "out": [
           "book m3 zulu"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "9",
+              "10",
+              "6"
+            ],
+            "returns": "'zulu'"
+          }
         ]
       },
       {
         "cmd": "Book m4 9 10 6",
         "out": [
           "book m4 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m4'",
+              "9",
+              "10",
+              "6"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -265,48 +674,136 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 6",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 11 4",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "11",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m2 10 12 4",
         "out": [
           "book m2 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "10",
+              "12",
+              "4"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Cancel m1",
         "out": [
           "cancel m1 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m1'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Cancel m1",
         "out": [
           "cancel m1 false"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m1'"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Book m3 10 12 4",
         "out": [
           "book m3 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "10",
+              "12",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m3 10-12"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m3 10-12']"
+          }
         ]
       }
     ]
@@ -321,54 +818,161 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 6",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 4",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m1 11 12 4",
         "out": [
           "book m1 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "11",
+              "12",
+              "4"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Book m2 10 10 4",
         "out": [
           "book m2 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "10",
+              "10",
+              "4"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Book m3 12 11 4",
         "out": [
           "book m3 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "12",
+              "11",
+              "4"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Book m4 9 10 0",
         "out": [
           "book m4 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m4'",
+              "9",
+              "10",
+              "0"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Book m5 9 10 7",
         "out": [
           "book m5 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m5'",
+              "9",
+              "10",
+              "7"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m1 9-10"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m1 9-10']"
+          }
         ]
       }
     ]
@@ -383,60 +987,174 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 4",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room b 8",
         "out": [
           "room b true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'b'",
+              "8"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room c 12",
         "out": [
           "room c true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'c'",
+              "12"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 3",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "3"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Avail 9 10 3",
         "out": [
           "avail b | c"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "9",
+              "10",
+              "3"
+            ],
+            "returns": "['b', 'c']"
+          }
         ]
       },
       {
         "cmd": "Avail 9 10 5",
         "out": [
           "avail b | c"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "9",
+              "10",
+              "5"
+            ],
+            "returns": "['b', 'c']"
+          }
         ]
       },
       {
         "cmd": "Avail 9 10 13",
         "out": [
           "avail -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "9",
+              "10",
+              "13"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Avail 10 11 3",
         "out": [
           "avail a | b | c"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "10",
+              "11",
+              "3"
+            ],
+            "returns": "['a', 'b', 'c']"
+          }
         ]
       },
       {
         "cmd": "Avail 10 10 3",
         "out": [
           "avail -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "10",
+              "10",
+              "3"
+            ],
+            "returns": "[]"
+          }
         ]
       }
     ]
@@ -451,48 +1169,136 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room small 4",
         "out": [
           "room small true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'small'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Room mid 8",
         "out": [
           "room mid true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'mid'",
+              "8"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 4",
         "out": [
           "book m1 small"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "4"
+            ],
+            "returns": "'small'"
+          }
         ]
       },
       {
         "cmd": "Book m2 11 12 4",
         "out": [
           "book m2 small"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "11",
+              "12",
+              "4"
+            ],
+            "returns": "'small'"
+          }
         ]
       },
       {
         "cmd": "Move m1 11 12",
         "out": [
           "move m1 mid"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "11",
+              "12"
+            ],
+            "returns": "'mid'"
+          }
         ]
       },
       {
         "cmd": "Sched small",
         "out": [
           "sched small m2 11-12"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'small'"
+            ],
+            "returns": "['m2 11-12']"
+          }
         ]
       },
       {
         "cmd": "Sched mid",
         "out": [
           "sched mid m1 11-12"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'mid'"
+            ],
+            "returns": "['m1 11-12']"
+          }
         ]
       }
     ]
@@ -507,42 +1313,118 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 4",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 12 4",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "12",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Move m1 10 11",
         "out": [
           "move m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "10",
+              "11"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m1 10-11"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m1 10-11']"
+          }
         ]
       },
       {
         "cmd": "Move m1 9 12",
         "out": [
           "move m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "9",
+              "12"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m1 9-12"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m1 9-12']"
+          }
         ]
       }
     ]
@@ -557,48 +1439,139 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 4",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 4",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m2 13 14 4",
         "out": [
           "book m2 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "13",
+              "14",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Move m1 13 14",
         "out": [
           "move m1 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "13",
+              "14"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Move m1 14 13",
         "out": [
           "move m1 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "14",
+              "13"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Move zzz 15 16",
         "out": [
           "move zzz none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'zzz'",
+              "15",
+              "16"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m1 9-10 | m2 13-14"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m1 9-10', 'm2 13-14']"
+          }
         ]
       }
     ]
@@ -613,54 +1586,153 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Room a 4",
         "out": [
           "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Book m3 14 15 4",
         "out": [
           "book m3 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "14",
+              "15",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m1 9 10 4",
         "out": [
           "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "10",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Book m2 11 12 4",
         "out": [
           "book m2 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "11",
+              "12",
+              "4"
+            ],
+            "returns": "'a'"
+          }
         ]
       },
       {
         "cmd": "Sched a",
         "out": [
           "sched a m1 9-10 | m2 11-12 | m3 14-15"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'a'"
+            ],
+            "returns": "['m1 9-10', 'm2 11-12', 'm3 14-15']"
+          }
         ]
       },
       {
         "cmd": "Sched zzz",
         "out": [
           "sched zzz -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'zzz'"
+            ],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Room empty 4",
         "out": [
           "room empty true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'empty'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Sched empty",
         "out": [
           "sched empty -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'empty'"
+            ],
+            "returns": "[]"
+          }
         ]
       }
     ]

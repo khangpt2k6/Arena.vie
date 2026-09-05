@@ -9,38 +9,106 @@
     "steps": [
       {
         "cmd": "New 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys a,b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a', 'b']"
+          }
         ]
       },
       {
         "cmd": "Get c",
         "out": [
           "get c -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'c'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -55,48 +123,137 @@
     "steps": [
       {
         "cmd": "New 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put c 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Get b",
         "out": [
           "get b 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Get c",
         "out": [
           "get c 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'c'"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys c,b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'b']"
+          }
         ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -111,48 +268,139 @@
     "steps": [
       {
         "cmd": "New 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Put c 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys c,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'a']"
+          }
         ]
       },
       {
         "cmd": "Get b",
         "out": [
           "get b -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Get c",
         "out": [
           "get c 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'c'"
+            ],
+            "returns": "3"
+          }
         ]
       }
     ]
@@ -167,52 +415,150 @@
     "steps": [
       {
         "cmd": "New 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys a,b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a', 'b']"
+          }
         ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 10"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "10"
+          }
         ]
       },
       {
         "cmd": "Put c 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys c,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'a']"
+          }
         ]
       },
       {
         "cmd": "Get b",
         "out": [
           "get b -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -227,44 +573,122 @@
     "steps": [
       {
         "cmd": "New 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Get b",
         "out": [
           "get b 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['b']"
+          }
         ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "1"
+          }
         ]
       }
     ]
@@ -279,38 +703,104 @@
     "steps": [
       {
         "cmd": "New 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -325,60 +815,167 @@
     "steps": [
       {
         "cmd": "New 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Stats",
         "out": [
           "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
         ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Get z",
         "out": [
           "get z -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'z'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put c 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Get c",
         "out": [
           "get c 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'c'"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Stats",
         "out": [
           "stats hits=2 misses=2 evictions=1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 2, 'misses': 2, 'evictions': 1}"
+          }
         ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys c,b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'b']"
+          }
         ]
       }
     ]
@@ -393,96 +990,272 @@
     "steps": [
       {
         "cmd": "New 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put a 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put b 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Put c 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Put d 4",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'d'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys d,a,c"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['d', 'a', 'c']"
+          }
         ]
       },
       {
         "cmd": "Get b",
         "out": [
           "get b -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Put e 5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'e'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys e,d,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['e', 'd', 'a']"
+          }
         ]
       },
       {
         "cmd": "Get c",
         "out": [
           "get c -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'c'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
         "cmd": "Get a",
         "out": [
           "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Get d",
         "out": [
           "get d 4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'d'"
+            ],
+            "returns": "4"
+          }
         ]
       },
       {
         "cmd": "Get e",
         "out": [
           "get e 5"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'e'"
+            ],
+            "returns": "5"
+          }
         ]
       },
       {
         "cmd": "Put a 9",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Keys",
         "out": [
           "keys a,e,d"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a', 'e', 'd']"
+          }
         ]
       },
       {
         "cmd": "Stats",
         "out": [
           "stats hits=4 misses=2 evictions=2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 4, 'misses': 2, 'evictions': 2}"
+          }
         ]
       },
       {
         "cmd": "Size",
         "out": [
           "size 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "3"
+          }
         ]
       }
     ]

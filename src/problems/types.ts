@@ -9,10 +9,22 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
  */
 export type Category = 'icf' | 'classic' | 'pattern'
 
-/** One command from the script, paired with the output it produced. */
+/** One real call the command made into the solver's classes. */
+export interface TraceCall {
+  target: string
+  method: string
+  args: string[]
+  /** Python repr of the return value. Absent when the call returns nothing. */
+  returns?: string | null
+  /** True when this was a property read rather than a method call. */
+  property?: boolean
+}
+
+/** One command from the script, with the calls it made and the output it produced. */
 export interface TraceStep {
   cmd: string
   out: string[]
+  calls?: TraceCall[]
 }
 
 export interface TestCase {

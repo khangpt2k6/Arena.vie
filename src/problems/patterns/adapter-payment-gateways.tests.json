@@ -9,32 +9,113 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge a 1250 USD",
         "out": [
           "charge a ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "1250",
+              "'USD'"
+            ],
+            "returns": "'ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "Charge b 1250 USD",
         "out": [
           "charge b ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "1250",
+              "'USD'"
+            ],
+            "returns": "'ok pp-1'"
+          }
         ]
       },
       {
         "cmd": "Charge c 1250 USD",
         "out": [
           "charge c ok BNK0001"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "charge",
+            "args": [
+              "1250",
+              "'USD'"
+            ],
+            "returns": "'ok BNK0001'"
+          }
         ]
       }
     ]
@@ -49,32 +130,113 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge a 500 usd",
         "out": [
           "charge a ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "500",
+              "'usd'"
+            ],
+            "returns": "'ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "Charge b 500 usd",
         "out": [
           "charge b ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "500",
+              "'usd'"
+            ],
+            "returns": "'ok pp-1'"
+          }
         ]
       },
       {
         "cmd": "Charge c 500 usd",
         "out": [
           "charge c ok BNK0001"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "charge",
+            "args": [
+              "500",
+              "'usd'"
+            ],
+            "returns": "'ok BNK0001'"
+          }
         ]
       }
     ]
@@ -89,30 +251,90 @@
     "steps": [
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge b 5 USD",
         "out": [
           "charge b ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "5",
+              "'USD'"
+            ],
+            "returns": "'ok pp-1'"
+          }
         ]
       },
       {
         "cmd": "Charge b 100 USD",
         "out": [
           "charge b ok pp-2"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": "'ok pp-2'"
+          }
         ]
       },
       {
         "cmd": "Charge b 12345 USD",
         "out": [
           "charge b ok pp-3"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "12345",
+              "'USD'"
+            ],
+            "returns": "'ok pp-3'"
+          }
         ]
       },
       {
         "cmd": "Charge b 50000 USD",
         "out": [
           "charge b ok pp-4"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "50000",
+              "'USD'"
+            ],
+            "returns": "'ok pp-4'"
+          }
         ]
       }
     ]
@@ -127,34 +349,110 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge a 100001 USD",
         "out": [
           "charge a failed limit"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "100001",
+              "'USD'"
+            ],
+            "returns": "'failed limit'"
+          }
         ]
       },
       {
         "cmd": "Charge a 100000 USD",
         "out": [
           "charge a ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "100000",
+              "'USD'"
+            ],
+            "returns": "'ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "Charge b 50001 USD",
         "out": [
           "charge b failed limit"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "50001",
+              "'USD'"
+            ],
+            "returns": "'failed limit'"
+          }
         ]
       },
       {
         "cmd": "Charge b 50000 USD",
         "out": [
           "charge b ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "50000",
+              "'USD'"
+            ],
+            "returns": "'ok pp-1'"
+          }
         ]
       }
     ]
@@ -169,24 +467,73 @@
     "steps": [
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge c 900 GBP",
         "out": [
           "charge c failed currency"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "charge",
+            "args": [
+              "900",
+              "'GBP'"
+            ],
+            "returns": "'failed currency'"
+          }
         ]
       },
       {
         "cmd": "Charge c 900 EUR",
         "out": [
           "charge c ok BNK0001"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "charge",
+            "args": [
+              "900",
+              "'EUR'"
+            ],
+            "returns": "'ok BNK0001'"
+          }
         ]
       },
       {
         "cmd": "Charge c 0 USD",
         "out": [
           "charge c failed error"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "charge",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": "'failed error'"
+          }
         ]
       }
     ]
@@ -201,50 +548,161 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge a 700 USD",
         "out": [
           "charge a ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "700",
+              "'USD'"
+            ],
+            "returns": "'ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "Charge b 700 USD",
         "out": [
           "charge b ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "charge",
+            "args": [
+              "700",
+              "'USD'"
+            ],
+            "returns": "'ok pp-1'"
+          }
         ]
       },
       {
         "cmd": "Charge c 700 USD",
         "out": [
           "charge c ok BNK0001"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "charge",
+            "args": [
+              "700",
+              "'USD'"
+            ],
+            "returns": "'ok BNK0001'"
+          }
         ]
       },
       {
         "cmd": "Refund a ch_1",
         "out": [
           "refund a ok re_ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "refund",
+            "args": [
+              "'ch_1'"
+            ],
+            "returns": "'ok re_ch_1'"
+          }
         ]
       },
       {
         "cmd": "Refund b pp-1",
         "out": [
           "refund b ok pp-1-c"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "refund",
+            "args": [
+              "'pp-1'"
+            ],
+            "returns": "'ok pp-1-c'"
+          }
         ]
       },
       {
         "cmd": "Refund c BNK0001",
         "out": [
           "refund c ok BNK0001R"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "refund",
+            "args": [
+              "'BNK0001'"
+            ],
+            "returns": "'ok BNK0001R'"
+          }
         ]
       }
     ]
@@ -259,32 +717,110 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Refund a ch_9",
         "out": [
           "refund a failed unknown"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "refund",
+            "args": [
+              "'ch_9'"
+            ],
+            "returns": "'failed unknown'"
+          }
         ]
       },
       {
         "cmd": "Refund b pp-9",
         "out": [
           "refund b failed unknown"
+        ],
+        "calls": [
+          {
+            "target": "PayPalAdapter",
+            "method": "refund",
+            "args": [
+              "'pp-9'"
+            ],
+            "returns": "'failed unknown'"
+          }
         ]
       },
       {
         "cmd": "Refund c BNK9999",
         "out": [
           "refund c failed unknown"
+        ],
+        "calls": [
+          {
+            "target": "BankAdapter",
+            "method": "refund",
+            "args": [
+              "'BNK9999'"
+            ],
+            "returns": "'failed unknown'"
+          }
         ]
       }
     ]
@@ -299,24 +835,71 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Charge a 300 USD",
         "out": [
           "charge a ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "300",
+              "'USD'"
+            ],
+            "returns": "'ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "Refund a ch_1",
         "out": [
           "refund a ok re_ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "refund",
+            "args": [
+              "'ch_1'"
+            ],
+            "returns": "'ok re_ch_1'"
+          }
         ]
       },
       {
         "cmd": "Refund a ch_1",
         "out": [
           "refund a failed unknown"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "refund",
+            "args": [
+              "'ch_1'"
+            ],
+            "returns": "'failed unknown'"
+          }
         ]
       }
     ]
@@ -331,54 +914,181 @@
     "steps": [
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Router r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<PayPalAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<StripeAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<BankAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Names r",
         "out": [
           "names paypal stripe bank"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'paypal stripe bank'"
+          }
         ]
       },
       {
         "cmd": "Pay r 20000 USD",
         "out": [
           "pay paypal ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "20000",
+              "'USD'"
+            ],
+            "returns": "'paypal ok pp-1'"
+          }
         ]
       },
       {
         "cmd": "Pay r 60000 USD",
         "out": [
           "pay stripe ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "60000",
+              "'USD'"
+            ],
+            "returns": "'stripe ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "Pay r 200000 USD",
         "out": [
           "pay bank ok BNK0001"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "200000",
+              "'USD'"
+            ],
+            "returns": "'bank ok BNK0001'"
+          }
         ]
       }
     ]
@@ -393,34 +1103,113 @@
     "steps": [
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Router r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<PayPalAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<StripeAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Pay r 400000 USD",
         "out": [
           "pay declined"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "400000",
+              "'USD'"
+            ],
+            "returns": "'declined'"
+          }
         ]
       },
       {
         "cmd": "Names r",
         "out": [
           "names paypal stripe"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'paypal stripe'"
+          }
         ]
       }
     ]
@@ -435,52 +1224,164 @@
     "steps": [
       {
         "cmd": "PayPal b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Router r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<PayPalAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<StripeAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Pay r 10000 USD",
         "out": [
           "pay paypal ok pp-1"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "10000",
+              "'USD'"
+            ],
+            "returns": "'paypal ok pp-1'"
+          }
         ]
       },
       {
         "cmd": "Pay r 90000 USD",
         "out": [
           "pay stripe ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "90000",
+              "'USD'"
+            ],
+            "returns": "'stripe ok ch_1'"
+          }
         ]
       },
       {
         "cmd": "RefundR r pp-1",
         "out": [
           "refundr paypal ok pp-1-c"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "refund",
+            "args": [
+              "'pp-1'"
+            ],
+            "returns": "'paypal ok pp-1-c'"
+          }
         ]
       },
       {
         "cmd": "RefundR r ch_1",
         "out": [
           "refundr stripe ok re_ch_1"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "refund",
+            "args": [
+              "'ch_1'"
+            ],
+            "returns": "'stripe ok re_ch_1'"
+          }
         ]
       },
       {
         "cmd": "RefundR r ch_7",
         "out": [
           "refundr unknown txn"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "refund",
+            "args": [
+              "'ch_7'"
+            ],
+            "returns": "'unknown txn'"
+          }
         ]
       }
     ]
@@ -495,30 +1396,89 @@
     "steps": [
       {
         "cmd": "Stripe a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Stripe a2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Router r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<StripeAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "TryAdd r a2",
         "out": [
           "tryadd error duplicate processor: stripe"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Names r",
         "out": [
           "names stripe"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'stripe'"
+          }
         ]
       }
     ]
@@ -533,52 +1493,147 @@
     "steps": [
       {
         "cmd": "Crypto x",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Bank c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Router r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r x",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<CryptoAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add r c",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<BankAdapter>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Names r",
         "out": [
           "names crypto bank"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'crypto bank'"
+          }
         ]
       },
       {
         "cmd": "Pay r 400 BTC",
         "out": [
           "pay crypto ok cx-1"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "400",
+              "'BTC'"
+            ],
+            "returns": "'crypto ok cx-1'"
+          }
         ]
       },
       {
         "cmd": "Pay r 400 EUR",
         "out": [
           "pay bank ok BNK0001"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "400",
+              "'EUR'"
+            ],
+            "returns": "'bank ok BNK0001'"
+          }
         ]
       },
       {
         "cmd": "RefundR r cx-1",
         "out": [
           "refundr crypto ok cx-1!"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "refund",
+            "args": [
+              "'cx-1'"
+            ],
+            "returns": "'crypto ok cx-1!'"
+          }
         ]
       },
       {
         "cmd": "RefundR r BNK0001",
         "out": [
           "refundr bank ok BNK0001R"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "refund",
+            "args": [
+              "'BNK0001'"
+            ],
+            "returns": "'bank ok BNK0001R'"
+          }
         ]
       }
     ]
@@ -593,24 +1648,61 @@
     "steps": [
       {
         "cmd": "Router r",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Names r",
         "out": [
           "names -"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'-'"
+          }
         ]
       },
       {
         "cmd": "Pay r 100 USD",
         "out": [
           "pay declined"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": "'declined'"
+          }
         ]
       },
       {
         "cmd": "RefundR r ch_1",
         "out": [
           "refundr unknown txn"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "refund",
+            "args": [
+              "'ch_1'"
+            ],
+            "returns": "'unknown txn'"
+          }
         ]
       }
     ]

@@ -9,54 +9,145 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile /a/b.txt 100",
         "out": [
           "add /a/b.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/a/b.txt'",
+              "100"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile /a/c.txt 250",
         "out": [
           "add /a/c.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/a/c.txt'",
+              "250"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile /a/b.txt 999",
         "out": [
           "add /a/b.txt False"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/a/b.txt'",
+              "999"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "GetSize /a/b.txt",
         "out": [
           "size /a/b.txt 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'/a/b.txt'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize /a/zzz.txt",
         "out": [
           "size /a/zzz.txt none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'/a/zzz.txt'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Delete /a/c.txt",
         "out": [
           "delete /a/c.txt 250"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'/a/c.txt'"
+            ],
+            "returns": "250"
+          }
         ]
       },
       {
         "cmd": "Delete /a/c.txt",
         "out": [
           "delete /a/c.txt none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'/a/c.txt'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "GetSize /a/c.txt",
         "out": [
           "size /a/c.txt none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'/a/c.txt'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -71,48 +162,129 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile a 10",
         "out": [
           "add a True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile a 20",
         "out": [
           "add a False"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'a'",
+              "20"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Delete a",
         "out": [
           "delete a 10"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'a'"
+            ],
+            "returns": "10"
+          }
         ]
       },
       {
         "cmd": "AddFile a 20",
         "out": [
           "add a True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'a'",
+              "20"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "GetSize a",
         "out": [
           "size a 20"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'a'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "Delete a",
         "out": [
           "delete a 20"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'a'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "Delete a",
         "out": [
           "delete a none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'a'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -127,60 +299,161 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile f1 10",
         "out": [
           "add f1 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'f1'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile f2 20",
         "out": [
           "add f2 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'f2'",
+              "20"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile f3 30",
         "out": [
           "add f3 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'f3'",
+              "30"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "GetSize f2",
         "out": [
           "size f2 20"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "Delete f1",
         "out": [
           "delete f1 10"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "10"
+          }
         ]
       },
       {
         "cmd": "Delete f3",
         "out": [
           "delete f3 30"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f3'"
+            ],
+            "returns": "30"
+          }
         ]
       },
       {
         "cmd": "GetSize f1",
         "out": [
           "size f1 none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f1'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "GetSize f2",
         "out": [
           "size f2 20"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "GetSize f3",
         "out": [
           "size f3 none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f3'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -195,78 +468,211 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile a 1",
         "out": [
           "add a True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile b 2",
         "out": [
           "add b True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile c 3",
         "out": [
           "add c True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile d 4",
         "out": [
           "add d True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'d'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Delete b",
         "out": [
           "delete b 2"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'b'"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Delete d",
         "out": [
           "delete d 4"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'d'"
+            ],
+            "returns": "4"
+          }
         ]
       },
       {
         "cmd": "GetSize a",
         "out": [
           "size a 1"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "GetSize b",
         "out": [
           "size b none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'b'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "GetSize c",
         "out": [
           "size c 3"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'c'"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "GetSize d",
         "out": [
           "size d none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'d'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "AddFile b 9",
         "out": [
           "add b True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'b'",
+              "9"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "GetSize b",
         "out": [
           "size b 9"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'b'"
+            ],
+            "returns": "9"
+          }
         ]
       }
     ]
@@ -281,36 +687,96 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile empty 0",
         "out": [
           "add empty True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'empty'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "GetSize empty",
         "out": [
           "size empty 0"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'empty'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "AddFile empty 5",
         "out": [
           "add empty False"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'empty'",
+              "5"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Delete empty",
         "out": [
           "delete empty 0"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'empty'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "GetSize empty",
         "out": [
           "size empty none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'empty'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -325,36 +791,99 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile /data/a.txt 300",
         "out": [
           "add /data/a.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/data/a.txt'",
+              "300"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile /data/b.txt 100",
         "out": [
           "add /data/b.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/data/b.txt'",
+              "100"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile /data/c.txt 300",
         "out": [
           "add /data/c.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/data/c.txt'",
+              "300"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile /data/d.log 900",
         "out": [
           "add /data/d.log True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/data/d.log'",
+              "900"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile /other/e.txt 50",
         "out": [
           "add /other/e.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'/other/e.txt'",
+              "50"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
@@ -364,7 +893,8 @@
           "  /data/a.txt(300)",
           "  /data/c.txt(300)",
           "  /data/b.txt(100)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find /data -",
@@ -374,20 +904,23 @@
           "  /data/a.txt(300)",
           "  /data/c.txt(300)",
           "  /data/b.txt(100)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find - .log",
         "out": [
           "find 1",
           "  /data/d.log(900)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find /nope .txt",
         "out": [
           "find 0"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -401,30 +934,82 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile beta 50",
         "out": [
           "add beta True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'beta'",
+              "50"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile alpha 50",
         "out": [
           "add alpha True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'alpha'",
+              "50"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile gamma 50",
         "out": [
           "add gamma True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'gamma'",
+              "50"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile delta 90",
         "out": [
           "add delta True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'delta'",
+              "90"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
@@ -435,12 +1020,23 @@
           "  alpha(50)",
           "  beta(50)",
           "  gamma(50)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete alpha",
         "out": [
           "delete alpha 50"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'alpha'"
+            ],
+            "returns": "50"
+          }
         ]
       },
       {
@@ -450,7 +1046,8 @@
           "  delta(90)",
           "  beta(50)",
           "  gamma(50)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -464,78 +1061,218 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile p01 1",
         "out": [
           "add p01 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p01'",
+              "1"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p02 2",
         "out": [
           "add p02 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p02'",
+              "2"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p03 3",
         "out": [
           "add p03 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p03'",
+              "3"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p04 4",
         "out": [
           "add p04 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p04'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p05 5",
         "out": [
           "add p05 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p05'",
+              "5"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p06 6",
         "out": [
           "add p06 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p06'",
+              "6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p07 7",
         "out": [
           "add p07 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p07'",
+              "7"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p08 8",
         "out": [
           "add p08 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p08'",
+              "8"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p09 9",
         "out": [
           "add p09 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p09'",
+              "9"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p10 10",
         "out": [
           "add p10 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p10'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p11 11",
         "out": [
           "add p11 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p11'",
+              "11"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p12 12",
         "out": [
           "add p12 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p12'",
+              "12"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
@@ -552,7 +1289,8 @@
           "  p05(5)",
           "  p04(4)",
           "  p03(3)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -566,24 +1304,65 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile logs/a 5",
         "out": [
           "add logs/a True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'logs/a'",
+              "5"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile logs/b 9",
         "out": [
           "add logs/b True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'logs/b'",
+              "9"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile data/c 7",
         "out": [
           "add data/c True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'data/c'",
+              "7"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
@@ -592,14 +1371,16 @@
           "find 2",
           "  logs/b(9)",
           "  logs/a(5)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find data -",
         "out": [
           "find 1",
           "  data/c(7)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find - -",
@@ -608,7 +1389,8 @@
           "  logs/b(9)",
           "  data/c(7)",
           "  logs/a(5)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -622,24 +1404,65 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile p1 30",
         "out": [
           "add p1 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p1'",
+              "30"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p2 20",
         "out": [
           "add p2 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p2'",
+              "20"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile p3 10",
         "out": [
           "add p3 True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'p3'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
@@ -649,12 +1472,23 @@
           "  p1(30)",
           "  p2(20)",
           "  p3(10)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete p1",
         "out": [
           "delete p1 30"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'p1'"
+            ],
+            "returns": "30"
+          }
         ]
       },
       {
@@ -663,25 +1497,47 @@
           "find 2",
           "  p2(20)",
           "  p3(10)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete p2",
         "out": [
           "delete p2 20"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'p2'"
+            ],
+            "returns": "20"
+          }
         ]
       },
       {
         "cmd": "Delete p3",
         "out": [
           "delete p3 10"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'p3'"
+            ],
+            "returns": "10"
+          }
         ]
       },
       {
         "cmd": "Find p -",
         "out": [
           "find 0"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -695,24 +1551,65 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddFile one.txt 5",
         "out": [
           "add one.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'one.txt'",
+              "5"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile two.log 9",
         "out": [
           "add two.log True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'two.log'",
+              "9"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFile three.txt 7",
         "out": [
           "add three.txt True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'three.txt'",
+              "7"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
@@ -721,20 +1618,23 @@
           "find 2",
           "  three.txt(7)",
           "  one.txt(5)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find - .log",
         "out": [
           "find 1",
           "  two.log(9)"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Find - .zip",
         "out": [
           "find 0"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -748,43 +1648,85 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 100",
         "out": [
           "user an 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFile shared 500",
         "out": [
           "add shared True"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "add_file",
+            "args": [
+              "'shared'",
+              "500"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f1 100",
         "out": [
           "addby an f1 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "GetSize shared",
         "out": [
           "size shared 500"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'shared'"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Delete shared",
         "out": [
           "delete shared 500"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'shared'"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f2 10",
         "out": [
           "addby an f2 none"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -798,48 +1740,81 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 300",
         "out": [
           "user an 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 200",
         "out": [
           "addby an f1 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f2 200",
         "out": [
           "addby an f2 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete f1",
         "out": [
           "delete f1 200"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "200"
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f2 200",
         "out": [
           "addby an f2 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f3 150",
         "out": [
           "addby an f3 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete f9",
         "out": [
           "delete f9 none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f9'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -854,48 +1829,72 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 100",
         "out": [
           "user an 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddUser binh 200",
         "out": [
           "user binh 200"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy binh b1 150",
         "out": [
           "addby binh b1 50"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge an binh",
         "out": [
           "merge an binh 150"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an a1 150",
         "out": [
           "addby an a1 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an a2 1",
         "out": [
           "addby an a2 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "GetSize b1",
         "out": [
           "size b1 150"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'b1'"
+            ],
+            "returns": "150"
+          }
         ]
       }
     ]
@@ -910,67 +1909,85 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 400",
         "out": [
           "user an 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddUser binh 600",
         "out": [
           "user binh 600"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an a1 100",
         "out": [
           "addby an a1 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy binh b1 200",
         "out": [
           "addby binh b1 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy binh b2 100",
         "out": [
           "addby binh b2 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge an binh",
         "out": [
           "merge an binh 600"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge an binh",
         "out": [
           "merge an binh none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge an an",
         "out": [
           "merge an an none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an a2 600",
         "out": [
           "addby an a2 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an a3 601",
         "out": [
           "addby an a3 none"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -984,49 +2001,73 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 100",
         "out": [
           "user an 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 60",
         "out": [
           "addby an f1 40"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f2 40",
         "out": [
           "addby an f2 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f3 1",
         "out": [
           "addby an f3 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete f2",
         "out": [
           "delete f2 40"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "40"
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f3 40",
         "out": [
           "addby an f3 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f4 1",
         "out": [
           "addby an f4 none"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1040,54 +2081,79 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 500",
         "out": [
           "user an 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddUser an 900",
         "out": [
           "user an none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an /an/1.txt 200",
         "out": [
           "addby an /an/1.txt 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an /an/2.txt 200",
         "out": [
           "addby an /an/2.txt 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an /an/3.txt 200",
         "out": [
           "addby an /an/3.txt none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy ai-do /x 10",
         "out": [
           "addby ai-do /x none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an /an/1.txt 10",
         "out": [
           "addby an /an/1.txt none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "GetSize /an/3.txt",
         "out": [
           "size /an/3.txt none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'/an/3.txt'"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -1102,43 +2168,75 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 500",
         "out": [
           "user an 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 100",
         "out": [
           "addby an f1 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an 0"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f1",
         "out": [
           "size f1 none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f1'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f2 500",
         "out": [
           "addby an f2 0"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1152,73 +2250,145 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 500",
         "out": [
           "user an 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 100",
         "out": [
           "addby an f1 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f2 100",
         "out": [
           "addby an f2 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f3 100",
         "out": [
           "addby an f3 200"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete f1",
         "out": [
           "delete f1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an 2"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f3'"
+            ],
+            "returns": "100"
+          },
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f1",
         "out": [
           "size f1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f2",
         "out": [
           "size f2 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f3",
         "out": [
           "size f3 none"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f3'"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f4 200",
         "out": [
           "addby an f4 100"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1232,66 +2402,120 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 500",
         "out": [
           "user an 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 100",
         "out": [
           "addby an f1 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f2 100",
         "out": [
           "addby an f2 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete f1",
         "out": [
           "delete f1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Delete f2",
         "out": [
           "delete f2 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "GetSize f1",
         "out": [
           "size f1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f2",
         "out": [
           "size f2 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "100"
+          }
         ]
       }
     ]
@@ -1306,72 +2530,127 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 300",
         "out": [
           "user an 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddUser binh 300",
         "out": [
           "user binh 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an a1 100",
         "out": [
           "addby an a1 200"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy binh b1 100",
         "out": [
           "addby binh b1 200"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge an binh",
         "out": [
           "merge an binh 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete a1",
         "out": [
           "delete a1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'a1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Delete b1",
         "out": [
           "delete b1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'b1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "GetSize a1",
         "out": [
           "size a1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'a1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize b1",
         "out": [
           "size b1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'b1'"
+            ],
+            "returns": "100"
+          }
         ]
       }
     ]
@@ -1386,73 +2665,128 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 500",
         "out": [
           "user an 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddUser binh 500",
         "out": [
           "user binh 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 100",
         "out": [
           "addby an f1 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f2 100",
         "out": [
           "addby an f2 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Delete f1",
         "out": [
           "delete f1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "AddFileBy binh f1 50",
         "out": [
           "addby binh f1 450"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an 1"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f1",
         "out": [
           "size f1 50"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "50"
+          }
         ]
       },
       {
         "cmd": "GetSize f2",
         "out": [
           "size f2 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f2'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "AddFileBy an f9 400",
         "out": [
           "addby an f9 0"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1466,54 +2800,88 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "AddUser an 500",
         "out": [
           "user an 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "AddFileBy an f1 100",
         "out": [
           "addby an f1 400"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Restore ai-do",
         "out": [
           "restore ai-do none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup ai-do",
         "out": [
           "backup ai-do none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Backup an",
         "out": [
           "backup an 1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Restore an",
         "out": [
           "restore an 1"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "delete_file",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "GetSize f1",
         "out": [
           "size f1 100"
+        ],
+        "calls": [
+          {
+            "target": "FileHostingService",
+            "method": "get_file_size",
+            "args": [
+              "'f1'"
+            ],
+            "returns": "100"
+          }
         ]
       }
     ]

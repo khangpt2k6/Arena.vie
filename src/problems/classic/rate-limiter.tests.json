@@ -9,48 +9,136 @@
     "steps": [
       {
         "cmd": "Fixed f 3 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "3",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Allow f a 0.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 1.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 2.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "2"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 9.9",
         "out": [
           "allow f a no"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "9.9"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Rem f a 9.9",
         "out": [
           "rem f a 0"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "9.9"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Allow f a 10.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem f a 10.0",
         "out": [
           "rem f a 2"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -65,42 +153,119 @@
     "steps": [
       {
         "cmd": "Fixed f 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Allow f a 9.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "9"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 9.5",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "9.5"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 9.9",
         "out": [
           "allow f a no"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "9.9"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Allow f a 10.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 10.1",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "10.1"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 10.2",
         "out": [
           "allow f a no"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "10.2"
+            ],
+            "returns": "False"
+          }
         ]
       }
     ]
@@ -115,48 +280,136 @@
     "steps": [
       {
         "cmd": "Sliding s 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Allow s a 9.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "9"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow s a 9.5",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "9.5"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow s a 10.0",
         "out": [
           "allow s a no"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Allow s a 19.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "19"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem s a 19.0",
         "out": [
           "rem s a 0"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "19"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Allow s a 19.6",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "19.6"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem s a 19.6",
         "out": [
           "rem s a 0"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "19.6"
+            ],
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -171,36 +424,102 @@
     "steps": [
       {
         "cmd": "Sliding s 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Allow s a 5.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "5"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow s a 14.9",
         "out": [
           "allow s a no"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "14.9"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Allow s a 15.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "15"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem s a 15.0",
         "out": [
           "rem s a 0"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "15"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Allow s a 25.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "25"
+            ],
+            "returns": "True"
+          }
         ]
       }
     ]
@@ -215,52 +534,151 @@
     "steps": [
       {
         "cmd": "Fixed f 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sliding s 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Allow f a 0.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f b 0.0",
         "out": [
           "allow f b yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'b'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow f a 0.5",
         "out": [
           "allow f a no"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0.5"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Allow s a 0.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow s b 0.0",
         "out": [
           "allow s b yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'b'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem f a 0.5",
         "out": [
           "rem f a 0"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0.5"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Rem f b 0.5",
         "out": [
           "rem f b 0"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'b'",
+              "0.5"
+            ],
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -275,42 +693,119 @@
     "steps": [
       {
         "cmd": "Bucket b 3 1.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "3",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rem b a 0.0",
         "out": [
           "rem b a 3"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a no"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Rem b a 0.0",
         "out": [
           "rem b a 0"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -325,54 +820,153 @@
     "steps": [
       {
         "cmd": "Bucket b 3 0.5",
-        "out": []
-      },
-      {
-        "cmd": "Allow b a 0.0",
-        "out": [
-          "allow b a yes"
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "3",
+              "0.5"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 1.0",
         "out": [
           "allow b a no"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Allow b a 2.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "2"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem b a 6.0",
         "out": [
           "rem b a 2"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "6"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Rem b a 60.0",
         "out": [
           "rem b a 3"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "60"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Allow b a 60.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "60"
+            ],
+            "returns": "True"
+          }
         ]
       }
     ]
@@ -387,36 +981,102 @@
     "steps": [
       {
         "cmd": "Bucket b 1 0.25",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0.25"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 3.9",
         "out": [
           "allow b a no"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "3.9"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Rem b a 3.9",
         "out": [
           "rem b a 0"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "3.9"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Allow b a 4.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem b a 4.0",
         "out": [
           "rem b a 0"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -431,58 +1091,178 @@
     "steps": [
       {
         "cmd": "Fixed f 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bucket b 1 0.1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0.1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Gateway g",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /search f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/search'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /upload b",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/upload'",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req g 0.0 alice /search",
         "out": [
           "req alice /search allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.1 alice /search",
         "out": [
           "req alice /search allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.1",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.2 alice /search",
         "out": [
           "req alice /search reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.2",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.3 alice /upload",
         "out": [
           "req alice /upload allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.3",
+              "'alice'",
+              "'/upload'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.4 alice /upload",
         "out": [
           "req alice /upload reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.4",
+              "'alice'",
+              "'/upload'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Stats g",
         "out": [
           "stats allowed=3 rejected=2"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=3 rejected=2'"
+          }
         ]
       }
     ]
@@ -497,50 +1277,148 @@
     "steps": [
       {
         "cmd": "Fixed f 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Gateway g",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /search f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/search'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req g 0.0 alice /health",
         "out": [
           "req alice /health allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'/health'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.1 alice /health",
         "out": [
           "req alice /health allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.1",
+              "'alice'",
+              "'/health'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.2 alice /health",
         "out": [
           "req alice /health allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.2",
+              "'alice'",
+              "'/health'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.3 alice /search",
         "out": [
           "req alice /search allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.3",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.4 alice /search",
         "out": [
           "req alice /search reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.4",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Stats g",
         "out": [
           "stats allowed=4 rejected=1"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=4 rejected=1'"
+          }
         ]
       }
     ]
@@ -555,54 +1433,163 @@
     "steps": [
       {
         "cmd": "Fixed f 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Gateway g",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /a f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/a'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /b f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/b'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req g 0.0 alice /a",
         "out": [
           "req alice /a allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'/a'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.0 bob /a",
         "out": [
           "req bob /a allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'bob'",
+              "'/a'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.0 alice /b",
         "out": [
           "req alice /b allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'/b'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.1 alice /a",
         "out": [
           "req alice /a reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.1",
+              "'alice'",
+              "'/a'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.1 bob /b",
         "out": [
           "req bob /b allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.1",
+              "'bob'",
+              "'/b'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Stats g",
         "out": [
           "stats allowed=4 rejected=1"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=4 rejected=1'"
+          }
         ]
       }
     ]
@@ -617,46 +1604,132 @@
     "steps": [
       {
         "cmd": "Brownout x",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Fixed f 5 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "5",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Gateway g",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /search x",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/search'",
+              "<BrownOut>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /health f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/health'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req g 0.0 alice /search",
         "out": [
           "req alice /search reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.1 alice /search",
         "out": [
           "req alice /search reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.1",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Req g 0.2 alice /health",
         "out": [
           "req alice /health allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.2",
+              "'alice'",
+              "'/health'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Stats g",
         "out": [
           "stats allowed=1 rejected=2"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=1 rejected=2'"
+          }
         ]
       }
     ]
@@ -671,40 +1744,114 @@
     "steps": [
       {
         "cmd": "Fixed f 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Brownout x",
-        "out": []
+        "out": [],
+        "calls": []
       },
       {
         "cmd": "Gateway g",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rule g /search f",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/search'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req g 0.0 alice /search",
         "out": [
           "req alice /search allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'allow'"
+          }
         ]
       },
       {
         "cmd": "Rule g /search x",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'/search'",
+              "<BrownOut>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Req g 0.1 alice /search",
         "out": [
           "req alice /search reject"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0.1",
+              "'alice'",
+              "'/search'"
+            ],
+            "returns": "'reject'"
+          }
         ]
       },
       {
         "cmd": "Stats g",
         "out": [
           "stats allowed=1 rejected=1"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=1 rejected=1'"
+          }
         ]
       }
     ]
@@ -719,86 +1866,251 @@
     "steps": [
       {
         "cmd": "Fixed f 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sliding s 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Bucket b 2 1.0",
-        "out": []
-      },
-      {
-        "cmd": "Rem f a 0.0",
-        "out": [
-          "rem f a 2"
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Rem f a 0.0",
         "out": [
           "rem f a 2"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem f a 0.0",
+        "out": [
+          "rem f a 2"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Rem s a 0.0",
         "out": [
           "rem s a 2"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Rem s a 0.0",
         "out": [
           "rem s a 2"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Rem b a 0.0",
         "out": [
           "rem b a 2"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Rem b a 0.0",
         "out": [
           "rem b a 2"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Allow f a 0.0",
         "out": [
           "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow s a 0.0",
         "out": [
           "allow s a yes"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Rem f a 0.0",
         "out": [
           "rem f a 1"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Rem s a 0.0",
         "out": [
           "rem s a 1"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Rem b a 0.0",
         "out": [
           "rem b a 1"
+        ],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "1"
+          }
         ]
       }
     ]

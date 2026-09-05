@@ -9,42 +9,131 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg exp express",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'exp'",
+              "<ExpressShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg frt freight",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'frt'",
+              "<FreightShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Quote std 10 100",
         "out": [
           "Quote std 15.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'std'",
+              "10",
+              "100"
+            ],
+            "returns": "15"
+          }
         ]
       },
       {
         "cmd": "Quote exp 10 100",
         "out": [
           "Quote exp 42.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'exp'",
+              "10",
+              "100"
+            ],
+            "returns": "42"
+          }
         ]
       },
       {
         "cmd": "Quote frt 10 100",
         "out": [
           "Quote frt 40.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'frt'",
+              "10",
+              "100"
+            ],
+            "returns": "40"
+          }
         ]
       },
       {
         "cmd": "Quote frt 80 100",
         "out": [
           "Quote frt 29.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'frt'",
+              "80",
+              "100"
+            ],
+            "returns": "29"
+          }
         ]
       }
     ]
@@ -59,38 +148,89 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Quote std 4 20",
         "out": [
           "Quote std 4.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'std'",
+              "4",
+              "20"
+            ],
+            "returns": "4"
+          }
         ]
       },
       {
         "cmd": "Quote nope 4 20",
         "out": [
           "Quote nope unknown"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Unreg std",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "unregister",
+            "args": [
+              "'std'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Quote std 4 20",
         "out": [
           "Quote std unknown"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Names",
         "out": [
           "Names "
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "names",
+            "args": [],
+            "returns": "[]"
+          }
         ]
       }
     ]
@@ -105,44 +245,130 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg exp express",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'exp'",
+              "<ExpressShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg frt freight",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'frt'",
+              "<FreightShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Names",
         "out": [
           "Names exp,std,frt"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "names",
+            "args": [],
+            "returns": "['exp', 'std', 'frt']"
+          }
         ]
       },
       {
         "cmd": "Unreg std",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "unregister",
+            "args": [
+              "'std'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Names",
         "out": [
           "Names exp,frt"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "names",
+            "args": [],
+            "returns": "['exp', 'frt']"
+          }
         ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Names",
         "out": [
           "Names exp,frt,std"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "names",
+            "args": [],
+            "returns": "['exp', 'frt', 'std']"
+          }
         ]
       }
     ]
@@ -157,19 +383,60 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg exp express",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'exp'",
+              "<ExpressShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg frt freight",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'frt'",
+              "<FreightShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "All 10 100",
@@ -177,12 +444,34 @@
           "  std 15.00",
           "  exp 42.00",
           "  frt 40.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote_all",
+            "args": [
+              "10",
+              "100"
+            ],
+            "returns": "[('std', 15), ('exp', 42), ('frt', 40)]"
+          }
         ]
       },
       {
         "cmd": "Cheapest 10 100",
         "out": [
           "Cheapest std 15.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "100"
+            ],
+            "returns": "('std', 15)"
+          }
         ]
       },
       {
@@ -191,12 +480,34 @@
           "  std 150.00",
           "  exp 370.00",
           "  frt 85.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote_all",
+            "args": [
+              "200",
+              "500"
+            ],
+            "returns": "[('std', 150), ('exp', 370), ('frt', 85)]"
+          }
         ]
       },
       {
         "cmd": "Cheapest 200 500",
         "out": [
           "Cheapest frt 85.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "200",
+              "500"
+            ],
+            "returns": "('frt', 85)"
+          }
         ]
       }
     ]
@@ -211,32 +522,94 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cheapest 10 10",
         "out": [
           "Cheapest none"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "10"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cheapest 10 10",
         "out": [
           "Cheapest std 6.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "10"
+            ],
+            "returns": "('std', 6)"
+          }
         ]
       },
       {
         "cmd": "Unreg std",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "unregister",
+            "args": [
+              "'std'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cheapest 10 10",
         "out": [
           "Cheapest none"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "10"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -251,34 +624,107 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg a flat 25",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'a'",
+              "<FlatRateShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg b flat 25",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'b'",
+              "<FlatRateShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg c flat 30",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'c'",
+              "<FlatRateShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cheapest 10 10",
         "out": [
           "Cheapest a 25.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "10"
+            ],
+            "returns": "('a', 25)"
+          }
         ]
       },
       {
         "cmd": "Unreg a",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "unregister",
+            "args": [
+              "'a'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cheapest 10 10",
         "out": [
           "Cheapest b 25.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "10"
+            ],
+            "returns": "('b', 25)"
+          }
         ]
       }
     ]
@@ -293,19 +739,60 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg std standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg flat flat 12.5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'flat'",
+              "<FlatRateShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg kilo perkilo 0.9",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'kilo'",
+              "<PerKiloShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "All 20 50",
@@ -313,18 +800,52 @@
           "  std 15.00",
           "  flat 12.50",
           "  kilo 18.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote_all",
+            "args": [
+              "20",
+              "50"
+            ],
+            "returns": "[('std', 15), ('flat', 12.5), ('kilo', 18)]"
+          }
         ]
       },
       {
         "cmd": "Cheapest 20 50",
         "out": [
           "Cheapest flat 12.50"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "20",
+              "50"
+            ],
+            "returns": "('flat', 12.5)"
+          }
         ]
       },
       {
         "cmd": "Quote flat 999 999",
         "out": [
           "Quote flat 12.50"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'flat'",
+              "999",
+              "999"
+            ],
+            "returns": "12.5"
+          }
         ]
       }
     ]
@@ -339,38 +860,111 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Reg ship standard",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'ship'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Quote ship 10 100",
         "out": [
           "Quote ship 15.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'ship'",
+              "10",
+              "100"
+            ],
+            "returns": "15"
+          }
         ]
       },
       {
         "cmd": "Reg ship flat 3.0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'ship'",
+              "<FlatRateShipping>"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Quote ship 10 100",
         "out": [
           "Quote ship 3.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'ship'",
+              "10",
+              "100"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Names",
         "out": [
           "Names ship"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "names",
+            "args": [],
+            "returns": "['ship']"
+          }
         ]
       },
       {
         "cmd": "Cheapest 10 100",
         "out": [
           "Cheapest ship 3.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "100"
+            ],
+            "returns": "('ship', 3)"
+          }
         ]
       }
     ]

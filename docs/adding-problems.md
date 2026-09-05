@@ -140,10 +140,21 @@ Write `tests.json` with no `expected` field. The generator fills it in.
 | `input` | The string handed to the runner as `TEST_INPUT` |
 | `steps` | Generated, do not write it by hand |
 
-`npm run gen` also records a `steps` array pairing each command with the output it produced. The
-console renders that as a table, so a wrong answer points at a command rather than a line number.
-It works by replaying the first N commands and diffing against the first N-1, which assumes a runner
-rebuilds its state from the first command. Every runner here does.
+`npm run gen` also records a `steps` array. Each entry pairs a command with two things: the real
+method calls it made, and the lines it printed. The console renders that as a table, so a solver sees
+`keys() -> ['c', 'b']` rather than guessing what `keys a,b` means, and a wrong answer points at a
+command instead of a line number.
+
+Two mechanisms produce it, both display only and never judged:
+
+- Output attribution replays the first N commands and diffs against the first N-1. That assumes a
+  runner rebuilds its state from the first command, which every runner here does.
+- Call recording wraps the methods named in the starter, so the log shows exactly the contract the
+  solver was handed, with arguments and return values as Python reprs. Helper methods and private
+  ones stay out, and a public method calling another public method is logged once, not twice.
+
+This is why the starter matters beyond being a template: it is the list of what gets traced. A method
+missing from the starter will not appear in the table.
 
 Aim for at least four samples spread across levels, and roughly two to four hidden cases per level.
 

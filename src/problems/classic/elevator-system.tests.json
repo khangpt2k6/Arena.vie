@@ -9,24 +9,62 @@
     "steps": [
       {
         "cmd": "New 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle -'"
+          }
         ]
       },
       {
         "cmd": "Ext 4 up",
         "out": [
           "ext 4 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "4",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 4"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 4'"
+          }
         ]
       },
       {
@@ -35,12 +73,40 @@
           "step E0 move 2 up",
           "step E0 move 3 up",
           "step E0 move 4 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 4 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 4 up 4"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 4 up 4'"
+          }
         ]
       }
     ]
@@ -55,12 +121,34 @@
     "steps": [
       {
         "cmd": "New 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Ext 3 up",
         "out": [
           "ext 3 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "3",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
@@ -68,30 +156,76 @@
         "out": [
           "step E0 move 2 up",
           "step E0 move 3 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 3 up 3"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 3 up 3'"
+          }
         ]
       },
       {
         "cmd": "Step 1",
         "out": [
           "step E0 open 3"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 3']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 3 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 3 idle -'"
+          }
         ]
       },
       {
         "cmd": "Step 1",
         "out": [
           "step -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          }
         ]
       }
     ]
@@ -106,19 +240,63 @@
     "steps": [
       {
         "cmd": "New 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 3",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 6",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Step 8",
@@ -131,12 +309,70 @@
           "step E0 move 5 up",
           "step E0 move 6 up",
           "step E0 open 6"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 2']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 3']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 4 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 5 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 6 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 6']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 6 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 6 idle -'"
+          }
         ]
       }
     ]
@@ -151,20 +387,61 @@
     "steps": [
       {
         "cmd": "New 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 4",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 2",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 2,4"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 2,4'"
+          }
         ]
       },
       {
@@ -174,12 +451,46 @@
           "step E0 open 2",
           "step E0 move 3 up",
           "step E0 move 4 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 2']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 4 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 4 up 4"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 4 up 4'"
+          }
         ]
       },
       {
@@ -189,12 +500,46 @@
           "step -",
           "step -",
           "step -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 4']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 4 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 4 idle -'"
+          }
         ]
       }
     ]
@@ -209,11 +554,33 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 1 8",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "1",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Step 7",
@@ -225,30 +592,112 @@
           "step E1 move 6 up",
           "step E1 move 7 up",
           "step E1 move 8 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 3 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 4 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 5 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 6 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 7 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 8 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle - | E1 8 up 8"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle - | E1 8 up 8'"
+          }
         ]
       },
       {
         "cmd": "Ext 7 up",
         "out": [
           "ext 7 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "7",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Ext 2 up",
         "out": [
           "ext 2 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "2",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 2,7 | E1 8 up 8"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 2,7 | E1 8 up 8'"
+          }
         ]
       }
     ]
@@ -263,47 +712,129 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 9",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Step 2",
         "out": [
           "step E0 move 2 up",
           "step E0 move 3 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 3 up 9 | E1 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 3 up 9 | E1 1 idle -'"
+          }
         ]
       },
       {
         "cmd": "Ext 6 up",
         "out": [
           "ext 6 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "6",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 3 up 6,9 | E1 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 3 up 6,9 | E1 1 idle -'"
+          }
         ]
       },
       {
         "cmd": "Ext 2 down",
         "out": [
           "ext 2 down E1"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "2",
+              "'down'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 3 up 6,9 | E1 1 up 2"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 3 up 6,9 | E1 1 up 2'"
+          }
         ]
       }
     ]
@@ -318,11 +849,33 @@
     "steps": [
       {
         "cmd": "New 2 12",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 12",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Step 6",
@@ -333,24 +886,89 @@
           "step E0 move 5 up",
           "step E0 move 6 up",
           "step E0 move 7 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 4 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 5 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 6 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 7 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 7 up 12 | E1 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 7 up 12 | E1 1 idle -'"
+          }
         ]
       },
       {
         "cmd": "Ext 3 down",
         "out": [
           "ext 3 down E1"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "3",
+              "'down'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 7 up 12 | E1 1 up 3"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 7 up 12 | E1 1 up 3'"
+          }
         ]
       }
     ]
@@ -365,30 +983,82 @@
     "steps": [
       {
         "cmd": "New 3 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "3",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Ext 5 up",
         "out": [
           "ext 5 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "5",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Ext 5 down",
         "out": [
           "ext 5 down E1"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "5",
+              "'down'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Ext 5 up",
         "out": [
           "ext 5 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "5",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 5 | E1 1 up 5 | E2 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 5 | E1 1 up 5 | E2 1 idle -'"
+          }
         ]
       }
     ]
@@ -403,16 +1073,46 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 1 9",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "1",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle - | E1 1 up 9"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle - | E1 1 up 9'"
+          }
         ]
       },
       {
@@ -420,12 +1120,34 @@
         "out": [
           "step E1 move 2 up",
           "step E1 move 3 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 3 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle - | E1 3 up 9"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle - | E1 3 up 9'"
+          }
         ]
       }
     ]
@@ -440,30 +1162,90 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 4",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 9",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 4,9 | E1 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 4,9 | E1 1 idle -'"
+          }
         ]
       },
       {
         "cmd": "Oos 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "0",
+              "False"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 oos - | E1 1 up 4,9"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 oos - | E1 1 up 4,9'"
+          }
         ]
       },
       {
@@ -472,12 +1254,40 @@
           "step E1 move 2 up",
           "step E1 move 3 up",
           "step E1 move 4 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 3 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E1 move 4 up']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 oos - | E1 4 up 4,9"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 oos - | E1 4 up 4,9'"
+          }
         ]
       }
     ]
@@ -492,38 +1302,109 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Oos 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "1",
+              "False"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Ext 9 up",
         "out": [
           "ext 9 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "9",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Ext 2 down",
         "out": [
           "ext 2 down E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "2",
+              "'down'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 2,9 | E1 1 oos -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 2,9 | E1 1 oos -'"
+          }
         ]
       },
       {
         "cmd": "Int 1 5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 2,9 | E1 1 oos -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 2,9 | E1 1 oos -'"
+          }
         ]
       }
     ]
@@ -538,42 +1419,121 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 6",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Oos 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "0",
+              "False"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 oos - | E1 1 up 6"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 oos - | E1 1 up 6'"
+          }
         ]
       },
       {
         "cmd": "Ins 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "0",
+              "True"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle - | E1 1 up 6"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle - | E1 1 up 6'"
+          }
         ]
       },
       {
         "cmd": "Ext 7 up",
         "out": [
           "ext 7 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "7",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 7 | E1 1 up 6"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 7 | E1 1 up 6'"
+          }
         ]
       }
     ]
@@ -588,30 +1548,93 @@
     "steps": [
       {
         "cmd": "New 2 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Int 0 4",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "0",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Oos 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "0",
+              "False"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Oos 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "1",
+              "False"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 oos - | E1 1 oos -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 oos - | E1 1 oos -'"
+          }
         ]
       },
       {
         "cmd": "Ext 5 up",
         "out": [
           "ext 5 up E-1"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "5",
+              "'up'"
+            ],
+            "returns": "-1"
+          }
         ]
       },
       {
@@ -619,12 +1642,34 @@
         "out": [
           "step -",
           "step -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 oos - | E1 1 oos -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 oos - | E1 1 oos -'"
+          }
         ]
       }
     ]
@@ -639,42 +1684,76 @@
     "steps": [
       {
         "cmd": "New 1 5",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "TryExt 6 up",
         "out": [
           "tryext error bad floor: 6"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "TryExt 0 up",
         "out": [
           "tryext error bad floor: 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "TryExt 3 sideways",
         "out": [
           "tryext error bad direction: sideways"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "TryInt 0 9",
         "out": [
           "tryint error bad floor: 9"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "TryExt 5 down",
         "out": [
           "tryext ok"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "5",
+              "'down'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 up 5"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 up 5'"
+          }
         ]
       }
     ]
@@ -689,36 +1768,90 @@
     "steps": [
       {
         "cmd": "New 1 10",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Ext 1 up",
         "out": [
           "ext 1 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "1",
+              "'up'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle 1"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle 1'"
+          }
         ]
       },
       {
         "cmd": "Step 1",
         "out": [
           "step E0 open 1"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 open 1']"
+          }
         ]
       },
       {
         "cmd": "Status",
         "out": [
           "status E0 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 1 idle -'"
+          }
         ]
       },
       {
         "cmd": "Step 1",
         "out": [
           "step -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "[]"
+          }
         ]
       }
     ]

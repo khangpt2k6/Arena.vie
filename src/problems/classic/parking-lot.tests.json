@@ -9,36 +9,99 @@
     "steps": [
       {
         "cmd": "New 2 2 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park 51A small",
         "out": [
           "park 51A S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'51A'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Park 51B medium",
         "out": [
           "park 51B M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'51B'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
         ]
       },
       {
         "cmd": "Park 51C large",
         "out": [
           "park 51C L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'51C'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 1/2 M 1/2 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/2 M 1/2 L 1/1'"
+          }
         ]
       },
       {
         "cmd": "Find 51B",
         "out": [
           "find 51B M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'51B'"
+            ],
+            "returns": "'M1'"
+          }
         ]
       }
     ]
@@ -53,36 +116,100 @@
     "steps": [
       {
         "cmd": "New 1 1 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park x1 small",
         "out": [
           "park x1 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'x1'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Park x2 small",
         "out": [
           "park x2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'x2'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
         ]
       },
       {
         "cmd": "Park x3 small",
         "out": [
           "park x3 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'x3'",
+              "'small'"
+            ],
+            "returns": "'L1'"
+          }
         ]
       },
       {
         "cmd": "Park x4 small",
         "out": [
           "park x4 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'x4'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 1/1 M 1/1 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 1/1 L 1/1'"
+          }
         ]
       }
     ]
@@ -97,36 +224,98 @@
     "steps": [
       {
         "cmd": "New 3 0 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "3",
+              "0",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park big1 large",
         "out": [
           "park big1 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'big1'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
         ]
       },
       {
         "cmd": "Park big2 large",
         "out": [
           "park big2 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'big2'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
         ]
       },
       {
         "cmd": "Avail large",
         "out": [
           "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Avail small",
         "out": [
           "avail small 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 0/3 M 0/0 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/3 M 0/0 L 1/1'"
+          }
         ]
       }
     ]
@@ -141,54 +330,147 @@
     "steps": [
       {
         "cmd": "New 1 1 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Park b small",
         "out": [
           "park b M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 1/1 M 1/1 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 1/1 L 0/0'"
+          }
         ]
       },
       {
         "cmd": "Leave a 3",
         "out": [
           "leave a S1 15"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'a'",
+              "3"
+            ],
+            "returns": "'S1 15'"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 0/1 M 1/1 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 1/1 L 0/0'"
+          }
         ]
       },
       {
         "cmd": "Park c small",
         "out": [
           "park c S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'c'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Find c",
         "out": [
           "find c S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Leave zz 1",
         "out": [
           "leave zz not found"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'zz'",
+              "1"
+            ],
+            "returns": "'not found'"
+          }
         ]
       }
     ]
@@ -203,48 +485,133 @@
     "steps": [
       {
         "cmd": "New 2 0 0",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a already parked"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'already parked'"
+          }
         ]
       },
       {
         "cmd": "Park a medium",
         "out": [
           "park a already parked"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'medium'"
+            ],
+            "returns": "'already parked'"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 1/2 M 0/0 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/2 M 0/0 L 0/0'"
+          }
         ]
       },
       {
         "cmd": "Leave a 1",
         "out": [
           "leave a S1 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "'S1 5'"
+          }
         ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Find a",
         "out": [
           "find a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       }
     ]
@@ -259,60 +626,164 @@
     "steps": [
       {
         "cmd": "New 2 1 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Avail small",
         "out": [
           "avail small 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "4"
+          }
         ]
       },
       {
         "cmd": "Avail medium",
         "out": [
           "avail medium 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "Avail large",
         "out": [
           "avail large 1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Avail small",
         "out": [
           "avail small 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Avail large",
         "out": [
           "avail large 1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Park b large",
         "out": [
           "park b L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
         ]
       },
       {
         "cmd": "Avail large",
         "out": [
           "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Avail medium",
         "out": [
           "avail medium 1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "1"
+          }
         ]
       }
     ]
@@ -327,42 +798,120 @@
     "steps": [
       {
         "cmd": "New 1 1 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Park b small",
         "out": [
           "park b M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
         ]
       },
       {
         "cmd": "Park c small",
         "out": [
           "park c L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'c'",
+              "'small'"
+            ],
+            "returns": "'L1'"
+          }
         ]
       },
       {
         "cmd": "Leave a 2",
         "out": [
           "leave a S1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'a'",
+              "2"
+            ],
+            "returns": "'S1 10'"
+          }
         ]
       },
       {
         "cmd": "Leave b 4",
         "out": [
           "leave b M1 40"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'b'",
+              "4"
+            ],
+            "returns": "'M1 40'"
+          }
         ]
       },
       {
         "cmd": "Leave c 1",
         "out": [
           "leave c L1 20"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'c'",
+              "1"
+            ],
+            "returns": "'L1 20'"
+          }
         ]
       }
     ]
@@ -377,48 +926,134 @@
     "steps": [
       {
         "cmd": "New 1 1 1",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Park a small",
         "out": [
           "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
         ]
       },
       {
         "cmd": "Leave a 0",
         "out": [
           "leave a S1 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "'S1 5'"
+          }
         ]
       },
       {
         "cmd": "Park b medium",
         "out": [
           "park b M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
         ]
       },
       {
         "cmd": "Leave b 0",
         "out": [
           "leave b M1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'b'",
+              "0"
+            ],
+            "returns": "'M1 10'"
+          }
         ]
       },
       {
         "cmd": "Park c large",
         "out": [
           "park c L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'c'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
         ]
       },
       {
         "cmd": "Leave c 10",
         "out": [
           "leave c L1 200"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'c'",
+              "10"
+            ],
+            "returns": "'L1 200'"
+          }
         ]
       },
       {
         "cmd": "Occ",
         "out": [
           "occ S 0/1 M 0/1 L 0/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 0/1 L 0/1'"
+          }
         ]
       }
     ]

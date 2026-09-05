@@ -9,36 +9,102 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 alice",
         "out": [
           "create alice true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'alice'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 2 bob",
         "out": [
           "create bob true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "2",
+              "'bob'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 alice 500",
         "out": [
           "deposit alice 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'alice'",
+              "500"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Deposit 4 alice 200",
         "out": [
           "deposit alice 700"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "4",
+              "'alice'",
+              "200"
+            ],
+            "returns": "700"
+          }
         ]
       },
       {
         "cmd": "Deposit 5 bob 100",
         "out": [
           "deposit bob 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "5",
+              "'bob'",
+              "100"
+            ],
+            "returns": "100"
+          }
         ]
       }
     ]
@@ -53,30 +119,84 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 alice",
         "out": [
           "create alice true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'alice'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 2 alice",
         "out": [
           "create alice false"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "2",
+              "'alice'"
+            ],
+            "returns": "False"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 alice 100",
         "out": [
           "deposit alice 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'alice'",
+              "100"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Deposit 4 carol 100",
         "out": [
           "deposit carol none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "4",
+              "'carol'",
+              "100"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -91,42 +211,121 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 alice",
         "out": [
           "create alice true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'alice'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 2 bob",
         "out": [
           "create bob true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "2",
+              "'bob'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 alice 1000",
         "out": [
           "deposit alice 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'alice'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 alice bob 300",
         "out": [
           "transfer alice 700"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'alice'",
+              "'bob'",
+              "300"
+            ],
+            "returns": "700"
+          }
         ]
       },
       {
         "cmd": "Deposit 5 alice 0",
         "out": [
           "deposit alice 700"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "5",
+              "'alice'",
+              "0"
+            ],
+            "returns": "700"
+          }
         ]
       },
       {
         "cmd": "Deposit 5 bob 0",
         "out": [
           "deposit bob 300"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "5",
+              "'bob'",
+              "0"
+            ],
+            "returns": "300"
+          }
         ]
       }
     ]
@@ -141,66 +340,197 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 alice",
         "out": [
           "create alice true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'alice'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 2 bob",
         "out": [
           "create bob true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "2",
+              "'bob'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 alice 100",
         "out": [
           "deposit alice 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'alice'",
+              "100"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 alice bob 101",
         "out": [
           "transfer alice none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'alice'",
+              "'bob'",
+              "101"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Transfer 5 alice carol 10",
         "out": [
           "transfer alice none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "5",
+              "'alice'",
+              "'carol'",
+              "10"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Transfer 6 alice alice 10",
         "out": [
           "transfer alice none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "6",
+              "'alice'",
+              "'alice'",
+              "10"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Transfer 7 dave bob 10",
         "out": [
           "transfer dave none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "7",
+              "'dave'",
+              "'bob'",
+              "10"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Transfer 8 alice bob 100",
         "out": [
           "transfer alice 0"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "8",
+              "'alice'",
+              "'bob'",
+              "100"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Deposit 9 alice 0",
         "out": [
           "deposit alice 0"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "9",
+              "'alice'",
+              "0"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Deposit 10 bob 0",
         "out": [
           "deposit bob 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "10",
+              "'bob'",
+              "0"
+            ],
+            "returns": "100"
+          }
         ]
       }
     ]
@@ -215,66 +545,194 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 c",
         "out": [
           "create c true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'c'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Transfer 3 a b 400",
         "out": [
           "transfer a 600"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "3",
+              "'a'",
+              "'b'",
+              "400"
+            ],
+            "returns": "600"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 b c 150",
         "out": [
           "transfer b 250"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'b'",
+              "'c'",
+              "150"
+            ],
+            "returns": "250"
+          }
         ]
       },
       {
         "cmd": "Transfer 5 c a 50",
         "out": [
           "transfer c 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "5",
+              "'c'",
+              "'a'",
+              "50"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Deposit 6 a 0",
         "out": [
           "deposit a 650"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "6",
+              "'a'",
+              "0"
+            ],
+            "returns": "650"
+          }
         ]
       },
       {
         "cmd": "Deposit 6 b 0",
         "out": [
           "deposit b 250"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "6",
+              "'b'",
+              "0"
+            ],
+            "returns": "250"
+          }
         ]
       },
       {
         "cmd": "Deposit 6 c 0",
         "out": [
           "deposit c 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "6",
+              "'c'",
+              "0"
+            ],
+            "returns": "100"
+          }
         ]
       }
     ]
@@ -289,42 +747,122 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 2 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "2",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 a 500",
         "out": [
           "deposit a 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'a'",
+              "500"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 a b 500",
         "out": [
           "transfer a 0"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'a'",
+              "'b'",
+              "500"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Deposit 5 a 0",
         "out": [
           "deposit a 0"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "5",
+              "'a'",
+              "0"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Transfer 6 a b 1",
         "out": [
           "transfer a none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "6",
+              "'a'",
+              "'b'",
+              "1"
+            ],
+            "returns": null
+          }
         ]
       }
     ]
@@ -339,67 +877,184 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 c",
         "out": [
           "create c true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'c'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 b 1000",
         "out": [
           "deposit b 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'b'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 c 1000",
         "out": [
           "deposit c 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'c'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Transfer 3 a b 300",
         "out": [
           "transfer a 700"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "3",
+              "'a'",
+              "'b'",
+              "300"
+            ],
+            "returns": "700"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 b c 100",
         "out": [
           "transfer b 1200"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'b'",
+              "'c'",
+              "100"
+            ],
+            "returns": "1200"
+          }
         ]
       },
       {
         "cmd": "Transfer 5 c a 500",
         "out": [
           "transfer c 600"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "5",
+              "'c'",
+              "'a'",
+              "500"
+            ],
+            "returns": "600"
+          }
         ]
       },
       {
         "cmd": "Top 6 3",
         "out": [
           "top c(500) a(300) b(100)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -413,61 +1068,165 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 zeta",
         "out": [
           "create zeta true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'zeta'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 alpha",
         "out": [
           "create alpha true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'alpha'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 mid",
         "out": [
           "create mid true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'mid'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 zeta 500",
         "out": [
           "deposit zeta 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'zeta'",
+              "500"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 alpha 500",
         "out": [
           "deposit alpha 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'alpha'",
+              "500"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 mid 500",
         "out": [
           "deposit mid 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'mid'",
+              "500"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Transfer 3 zeta mid 100",
         "out": [
           "transfer zeta 400"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "3",
+              "'zeta'",
+              "'mid'",
+              "100"
+            ],
+            "returns": "400"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 alpha mid 100",
         "out": [
           "transfer alpha 400"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'alpha'",
+              "'mid'",
+              "100"
+            ],
+            "returns": "400"
+          }
         ]
       },
       {
         "cmd": "Top 5 3",
         "out": [
           "top alpha(100) zeta(100) mid(0)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -481,25 +1240,56 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Top 2 5",
         "out": [
           "top a(0) b(0)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -513,43 +1303,111 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 9000",
         "out": [
           "deposit a 9000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "9000"
+            ],
+            "returns": "9000"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 b 5",
         "out": [
           "deposit b 5"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'b'",
+              "5"
+            ],
+            "returns": "5"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 b a 5",
         "out": [
           "transfer b 0"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'b'",
+              "'a'",
+              "5"
+            ],
+            "returns": "0"
+          }
         ]
       },
       {
         "cmd": "Top 5 2",
         "out": [
           "top b(5) a(0)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -563,61 +1421,165 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 c",
         "out": [
           "create c true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'c'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 100",
         "out": [
           "deposit a 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "100"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 b 200",
         "out": [
           "deposit b 200"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'b'",
+              "200"
+            ],
+            "returns": "200"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 c 300",
         "out": [
           "deposit c 300"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'c'",
+              "300"
+            ],
+            "returns": "300"
+          }
         ]
       },
       {
         "cmd": "Transfer 3 c b 250",
         "out": [
           "transfer c 50"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "3",
+              "'c'",
+              "'b'",
+              "250"
+            ],
+            "returns": "50"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 b a 100",
         "out": [
           "transfer b 350"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'b'",
+              "'a'",
+              "100"
+            ],
+            "returns": "350"
+          }
         ]
       },
       {
         "cmd": "Top 5 1",
         "out": [
           "top c(250)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -631,37 +1593,82 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 10000",
         "out": [
           "deposit a 10000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "10000"
+            ],
+            "returns": "10000"
+          }
         ]
       },
       {
         "cmd": "Pay 3 a 5000",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 4 a 0",
         "out": [
           "deposit a 5000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "4",
+              "'a'",
+              "0"
+            ],
+            "returns": "5000"
+          }
         ]
       },
       {
         "cmd": "Status 5 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -675,48 +1682,106 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 1 a 10000",
         "out": [
           "deposit a 10000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "1",
+              "'a'",
+              "10000"
+            ],
+            "returns": "10000"
+          }
         ]
       },
       {
         "cmd": "Pay 100 a 5000",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 86499 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 86499 a 0",
         "out": [
           "deposit a 5000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "86499",
+              "'a'",
+              "0"
+            ],
+            "returns": "5000"
+          }
         ]
       },
       {
         "cmd": "Status 86500 a payment1",
         "out": [
           "status payment1 CASHBACK_RECEIVED"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 86500 a 0",
         "out": [
           "deposit a 5100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "86500",
+              "'a'",
+              "0"
+            ],
+            "returns": "5100"
+          }
         ]
       }
     ]
@@ -731,42 +1796,88 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 100",
         "out": [
           "deposit a 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "100"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Pay 3 a 101",
         "out": [
           "pay a none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Pay 4 b 10",
         "out": [
           "pay b none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Pay 5 a 100",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 6 a 0",
         "out": [
           "deposit a 0"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "6",
+              "'a'",
+              "0"
+            ],
+            "returns": "0"
+          }
         ]
       }
     ]
@@ -781,73 +1892,134 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 b 1000",
         "out": [
           "deposit b 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'b'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Pay 3 a 100",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Pay 4 b 200",
         "out": [
           "pay b payment2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 5 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 5 a payment2",
         "out": [
           "status payment2 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 5 b payment2",
         "out": [
           "status payment2 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 5 c payment1",
         "out": [
           "status payment1 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 5 a payment9",
         "out": [
           "status payment9 none"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -861,49 +2033,118 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 b 1000",
         "out": [
           "deposit b 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'b'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Pay 3 a 700",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Transfer 4 b a 300",
         "out": [
           "transfer b 700"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'b'",
+              "'a'",
+              "300"
+            ],
+            "returns": "700"
+          }
         ]
       },
       {
         "cmd": "Top 5 2",
         "out": [
           "top a(700) b(300)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -917,73 +2158,146 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 1 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "1",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Pay 10 a 49",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Pay 20 a 149",
         "out": [
           "pay a payment2"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 30 a 0",
         "out": [
           "deposit a 802"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "30",
+              "'a'",
+              "0"
+            ],
+            "returns": "802"
+          }
         ]
       },
       {
         "cmd": "Status 86409 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 86410 a 0",
         "out": [
           "deposit a 802"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "86410",
+              "'a'",
+              "0"
+            ],
+            "returns": "802"
+          }
         ]
       },
       {
         "cmd": "Status 86410 a payment1",
         "out": [
           "status payment1 CASHBACK_RECEIVED"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 86410 a payment2",
         "out": [
           "status payment2 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 86420 a 0",
         "out": [
           "deposit a 804"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "86420",
+              "'a'",
+              "0"
+            ],
+            "returns": "804"
+          }
         ]
       },
       {
         "cmd": "Status 86420 a payment2",
         "out": [
           "status payment2 CASHBACK_RECEIVED"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -997,67 +2311,173 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 b 500",
         "out": [
           "deposit b 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'b'",
+              "500"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Transfer 3 a b 100",
         "out": [
           "transfer a 900"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "3",
+              "'a'",
+              "'b'",
+              "100"
+            ],
+            "returns": "900"
+          }
         ]
       },
       {
         "cmd": "Transfer 4 b a 50",
         "out": [
           "transfer b 550"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "4",
+              "'b'",
+              "'a'",
+              "50"
+            ],
+            "returns": "550"
+          }
         ]
       },
       {
         "cmd": "Merge 5 a b",
         "out": [
           "merge a b true"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 6 a 0",
         "out": [
           "deposit a 1500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "6",
+              "'a'",
+              "0"
+            ],
+            "returns": "1500"
+          }
         ]
       },
       {
         "cmd": "Deposit 6 b 0",
         "out": [
           "deposit b none"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "6",
+              "'b'",
+              "0"
+            ],
+            "returns": null
+          }
         ]
       },
       {
         "cmd": "Top 7 5",
         "out": [
           "top a(150)"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1071,73 +2491,156 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 1 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "1",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Deposit 1 b 1000",
         "out": [
           "deposit b 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "1",
+              "'b'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Pay 100 b 500",
         "out": [
           "pay b payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge 200 a b",
         "out": [
           "merge a b true"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 200 a 0",
         "out": [
           "deposit a 1500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "200",
+              "'a'",
+              "0"
+            ],
+            "returns": "1500"
+          }
         ]
       },
       {
         "cmd": "Status 200 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Status 200 b payment1",
         "out": [
           "status payment1 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 86500 a 0",
         "out": [
           "deposit a 1510"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "86500",
+              "'a'",
+              "0"
+            ],
+            "returns": "1510"
+          }
         ]
       },
       {
         "cmd": "Status 86500 a payment1",
         "out": [
           "status payment1 CASHBACK_RECEIVED"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1151,54 +2654,100 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Merge 2 a a",
         "out": [
           "merge a a false"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge 3 a zzz",
         "out": [
           "merge a zzz false"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge 4 zzz a",
         "out": [
           "merge zzz a false"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge 5 a b",
         "out": [
           "merge a b true"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Merge 6 a b",
         "out": [
           "merge a b false"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Create 7 b",
         "out": [
           "create b false"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "7",
+              "'b'"
+            ],
+            "returns": "False"
+          }
         ]
       }
     ]
@@ -1213,55 +2762,103 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 10 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "10",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 20 a 100",
         "out": [
           "deposit a 100"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "20",
+              "'a'",
+              "100"
+            ],
+            "returns": "100"
+          }
         ]
       },
       {
         "cmd": "Deposit 30 a 50",
         "out": [
           "deposit a 150"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "30",
+              "'a'",
+              "50"
+            ],
+            "returns": "150"
+          }
         ]
       },
       {
         "cmd": "Balance 50 a 5",
         "out": [
           "balance a 5 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 50 a 10",
         "out": [
           "balance a 10 0"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 50 a 25",
         "out": [
           "balance a 25 100"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 50 a 30",
         "out": [
           "balance a 30 150"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 50 a 50",
         "out": [
           "balance a 50 150"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1275,73 +2872,134 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Create 1 b",
         "out": [
           "create b true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'b'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 2 b 300",
         "out": [
           "deposit b 300"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "2",
+              "'b'",
+              "300"
+            ],
+            "returns": "300"
+          }
         ]
       },
       {
         "cmd": "Deposit 3 b 200",
         "out": [
           "deposit b 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "3",
+              "'b'",
+              "200"
+            ],
+            "returns": "500"
+          }
         ]
       },
       {
         "cmd": "Merge 10 a b",
         "out": [
           "merge a b true"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 20 b 2",
         "out": [
           "balance b 2 300"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 20 b 5",
         "out": [
           "balance b 5 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 20 b 10",
         "out": [
           "balance b 10 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 20 b 20",
         "out": [
           "balance b 20 none"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 20 a 10",
         "out": [
           "balance a 10 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 20 zzz 5",
         "out": [
           "balance zzz 5 none"
-        ]
+        ],
+        "calls": []
       }
     ]
   },
@@ -1355,60 +3013,109 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Create 1 a",
         "out": [
           "create a true"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "create_account",
+            "args": [
+              "1",
+              "'a'"
+            ],
+            "returns": "True"
+          }
         ]
       },
       {
         "cmd": "Deposit 1 a 1000",
         "out": [
           "deposit a 1000"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "1",
+              "'a'",
+              "1000"
+            ],
+            "returns": "1000"
+          }
         ]
       },
       {
         "cmd": "Pay 100 a 500",
         "out": [
           "pay a payment1"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 200 a 1",
         "out": [
           "balance a 1 1000"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 200 a 100",
         "out": [
           "balance a 100 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 200 a 150",
         "out": [
           "balance a 150 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 90000 a 86499",
         "out": [
           "balance a 86499 500"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Balance 90000 a 86500",
         "out": [
           "balance a 86500 510"
-        ]
+        ],
+        "calls": []
       },
       {
         "cmd": "Deposit 90000 a 0",
         "out": [
           "deposit a 510"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "deposit",
+            "args": [
+              "90000",
+              "'a'",
+              "0"
+            ],
+            "returns": "510"
+          }
         ]
       }
     ]

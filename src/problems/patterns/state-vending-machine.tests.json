@@ -9,66 +9,166 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 3 75",
         "out": [
           "stocked cola 3 @ 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "3",
+              "75"
+            ],
+            "returns": "'stocked cola 3 @ 75'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Coin 50",
         "out": [
           "balance 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "50"
+            ],
+            "returns": "'balance 50'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state has_money"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'has_money'"
+          }
         ]
       },
       {
         "cmd": "Coin 50",
         "out": [
           "balance 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "50"
+            ],
+            "returns": "'balance 100'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state ready"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'ready'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "dispensed cola change 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 25'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Stock cola",
         "out": [
           "stock cola 2"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -83,54 +183,136 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 1 75",
         "out": [
           "stocked cola 1 @ 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "75"
+            ],
+            "returns": "'stocked cola 1 @ 75'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "insert coin first"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'insert coin first'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "nothing selected"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'nothing selected'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Coin 25",
         "out": [
           "balance 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "25"
+            ],
+            "returns": "'balance 25'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "need 50 more"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'need 50 more'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "nothing selected"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'nothing selected'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state has_money"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'has_money'"
+          }
         ]
       }
     ]
@@ -145,60 +327,152 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 1 50",
         "out": [
           "stocked cola 1 @ 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "50"
+            ],
+            "returns": "'stocked cola 1 @ 50'"
+          }
         ]
       },
       {
         "cmd": "Coin 0",
         "out": [
           "rejected"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "0"
+            ],
+            "returns": "'rejected'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Coin -10",
         "out": [
           "rejected"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "-10"
+            ],
+            "returns": "'rejected'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Coin 50",
         "out": [
           "balance 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "50"
+            ],
+            "returns": "'balance 50'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state has_money"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'has_money'"
+          }
         ]
       },
       {
         "cmd": "Coin 0",
         "out": [
           "rejected"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "0"
+            ],
+            "returns": "'rejected'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state has_money"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'has_money'"
+          }
         ]
       }
     ]
@@ -213,72 +487,180 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 2 60",
         "out": [
           "stocked cola 2 @ 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "60"
+            ],
+            "returns": "'stocked cola 2 @ 60'"
+          }
         ]
       },
       {
         "cmd": "Refund",
         "out": [
           "refunded 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "'refunded 0'"
+          }
         ]
       },
       {
         "cmd": "Coin 100",
         "out": [
           "balance 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "100"
+            ],
+            "returns": "'balance 100'"
+          }
         ]
       },
       {
         "cmd": "Refund",
         "out": [
           "refunded 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "'refunded 100'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Coin 60",
         "out": [
           "balance 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "60"
+            ],
+            "returns": "'balance 60'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state ready"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'ready'"
+          }
         ]
       },
       {
         "cmd": "Refund",
         "out": [
           "refunded 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "'refunded 60'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       },
       {
         "cmd": "Stock cola",
         "out": [
           "stock cola 2"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -293,60 +675,154 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 1 30",
         "out": [
           "stocked cola 1 @ 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "30"
+            ],
+            "returns": "'stocked cola 1 @ 30'"
+          }
         ]
       },
       {
         "cmd": "Coin 100",
         "out": [
           "balance 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "100"
+            ],
+            "returns": "'balance 100'"
+          }
         ]
       },
       {
         "cmd": "Select nuoc",
         "out": [
           "unknown item"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'nuoc'"
+            ],
+            "returns": "'unknown item'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "dispensed cola change 70"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 70'"
+          }
         ]
       },
       {
         "cmd": "Coin 100",
         "out": [
           "balance 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "100"
+            ],
+            "returns": "'balance 100'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "sold out"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'sold out'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state has_money"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'has_money'"
+          }
         ]
       },
       {
         "cmd": "Refund",
         "out": [
           "refunded 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "'refunded 100'"
+          }
         ]
       }
     ]
@@ -361,54 +837,138 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 2 75",
         "out": [
           "stocked cola 2 @ 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "75"
+            ],
+            "returns": "'stocked cola 2 @ 75'"
+          }
         ]
       },
       {
         "cmd": "Coin 75",
         "out": [
           "balance 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "75"
+            ],
+            "returns": "'balance 75'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "dispensed cola change 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 0'"
+          }
         ]
       },
       {
         "cmd": "Coin 100",
         "out": [
           "balance 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "100"
+            ],
+            "returns": "'balance 100'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "dispensed cola change 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 25'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
@@ -423,84 +983,218 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 2 75",
         "out": [
           "stocked cola 2 @ 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "75"
+            ],
+            "returns": "'stocked cola 2 @ 75'"
+          }
         ]
       },
       {
         "cmd": "Restock keo 2 40",
         "out": [
           "stocked keo 2 @ 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'keo'",
+              "2",
+              "40"
+            ],
+            "returns": "'stocked keo 2 @ 40'"
+          }
         ]
       },
       {
         "cmd": "Coin 50",
         "out": [
           "balance 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "50"
+            ],
+            "returns": "'balance 50'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "need 25 more"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'need 25 more'"
+          }
         ]
       },
       {
         "cmd": "Select keo",
         "out": [
           "ready keo"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'keo'"
+            ],
+            "returns": "'ready keo'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state ready"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'ready'"
+          }
         ]
       },
       {
         "cmd": "Coin 25",
         "out": [
           "balance 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "25"
+            ],
+            "returns": "'balance 75'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state ready"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'ready'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state ready"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'ready'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "dispensed cola change 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 0'"
+          }
         ]
       },
       {
         "cmd": "Stock cola",
         "out": [
           "stock cola 1"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "1"
+          }
         ]
       },
       {
         "cmd": "Stock keo",
         "out": [
           "stock keo 2"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'keo'"
+            ],
+            "returns": "2"
+          }
         ]
       }
     ]
@@ -515,66 +1209,174 @@
     "steps": [
       {
         "cmd": "New",
-        "out": []
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Restock cola 1 50",
         "out": [
           "stocked cola 1 @ 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "50"
+            ],
+            "returns": "'stocked cola 1 @ 50'"
+          }
         ]
       },
       {
         "cmd": "Restock cola 2 80",
         "out": [
           "stocked cola 3 @ 80"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "80"
+            ],
+            "returns": "'stocked cola 3 @ 80'"
+          }
         ]
       },
       {
         "cmd": "Stock cola",
         "out": [
           "stock cola 3"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "3"
+          }
         ]
       },
       {
         "cmd": "Coin 50",
         "out": [
           "balance 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "50"
+            ],
+            "returns": "'balance 50'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "need 30 more"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'need 30 more'"
+          }
         ]
       },
       {
         "cmd": "Coin 40",
         "out": [
           "balance 90"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "40"
+            ],
+            "returns": "'balance 90'"
+          }
         ]
       },
       {
         "cmd": "Select cola",
         "out": [
           "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
         ]
       },
       {
         "cmd": "Dispense",
         "out": [
           "dispensed cola change 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 10'"
+          }
         ]
       },
       {
         "cmd": "Stock cola",
         "out": [
           "stock cola 2"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "2"
+          }
         ]
       },
       {
         "cmd": "State",
         "out": [
           "state idle"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'idle'"
+          }
         ]
       }
     ]
