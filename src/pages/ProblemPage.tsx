@@ -4,7 +4,7 @@ import { problems, getProblem } from '../problems'
 import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime } from '../lib/runtime'
 import { judge, selectTests } from '../lib/judge'
-import type { JudgeResult } from '../lib/judge'
+import type { CaseResult, JudgeResult } from '../lib/judge'
 import type { AnalysisResult } from '../lib/analysis'
 import {
   clearDraft,
@@ -26,6 +26,21 @@ import { SplitPane } from '../components/SplitPane'
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
 const CodeEditor = lazy(() => import('../components/CodeEditor'))
 
+/** Small inline spinner so a slow first run never looks frozen. */
+function Spinner() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 animate-spin" fill="none" aria-hidden>
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
+      <path
+        d="M14 8a6 6 0 0 0-6-6"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 export function ProblemPage() {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
@@ -37,6 +52,7 @@ export function ProblemPage() {
   const [running, setRunning] = useState(false)
   const [progressLabel, setProgressLabel] = useState('')
   const [result, setResult] = useState<JudgeResult | null>(null)
+  const [liveCases, setLiveCases] = useState<CaseResult[]>([])
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
   const [analysisRunning, setAnalysisRunning] = useState(false)
   const [notice, setNotice] = useState('')
@@ -98,6 +114,8 @@ export function ProblemPage() {
       }
       setNotice('')
       setRunning(true)
+      setResult(null)
+      setLiveCases([])
       setProgressLabel('Booting Python')
       try {
         const wasSolved = getProgress(problem.slug)?.status === 'solved'
@@ -109,6 +127,7 @@ export function ProblemPage() {
           sampleOnly,
           maxLevel: activeLevel,
           onProgress: (done, total) => setProgressLabel(`Running test ${done}/${total}`),
+          onCase: (entry) => setLiveCases((current) => [...current, entry]),
         })
         setResult(outcome)
         if (!sampleOnly) {
@@ -238,15 +257,24 @@ export function ProblemPage() {
             disabled={running}
             className="btn-outline press px-3 py-1.5 text-xs"
           >
-            {running ? 'Working' : 'Run'}
+            Run
           </button>
           <button
             type="button"
             onClick={() => execute(false)}
             disabled={running}
-            className={`btn-brand press px-4 py-1.5 text-xs ${running ? 'animate-ring-pulse' : ''}`}
+            className={`btn-brand press px-4 py-1.5 text-xs ${
+              running ? 'animate-ring-pulse' : ''
+            }`}
           >
-            Submit
+            {running ? (
+              <>
+                <Spinner />
+                Judging
+              </>
+            ) : (
+              'Submit'
+            )}
           </button>
         </div>
       </div>
@@ -282,6 +310,7 @@ export function ProblemPage() {
       tiered={totalLevels > 1}
       result={result}
       running={running}
+      liveCases={liveCases}
       progressLabel={progressLabel}
       analysis={analysis}
       analysisRunning={analysisRunning}

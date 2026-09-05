@@ -65,6 +65,8 @@ interface Props {
   tiered: boolean
   result: JudgeResult | null
   running: boolean
+  /** Cases that have finished while a run is still in flight. */
+  liveCases: CaseResult[]
   progressLabel: string
   analysis: AnalysisResult | null
   analysisRunning: boolean
@@ -78,6 +80,7 @@ export function ConsolePanel({
   tiered,
   result,
   running,
+  liveCases,
   progressLabel,
   analysis,
   analysisRunning,
@@ -99,6 +102,10 @@ export function ConsolePanel({
   useEffect(() => {
     if (analysisRunning) setTab('analysis')
   }, [analysisRunning])
+
+  useEffect(() => {
+    if (running) setTab('result')
+  }, [running])
 
   const sample = samples[Math.min(sampleIndex, Math.max(samples.length - 1, 0))]
   const selected = result?.cases[Math.min(resultIndex, Math.max(result.cases.length - 1, 0))]
@@ -190,7 +197,29 @@ export function ConsolePanel({
 
         {tab === 'result' && (
           <div className="px-4 py-3">
-            {!result ? (
+            {running ? (
+              <div className="animate-fade-up space-y-3 py-4">
+                <div className="flex items-center gap-2 text-sm text-ink">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
+                  {progressLabel || 'Judging'}
+                </div>
+                <div className="judging-bar h-1 overflow-hidden rounded-full bg-surface-alt" />
+                {liveCases.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {liveCases.map((entry, index) => (
+                      <span
+                        key={entry.test.id}
+                        className="animate-pop-in flex items-center gap-1.5 rounded-lg bg-surface-alt px-2.5 py-1.5 text-[12px] font-medium text-ink"
+                        style={{ animationDelay: `${Math.min(index, 8) * 20}ms` }}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${CASE_TONE[entry.status]}`} />
+                        Case {index + 1}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : !result ? (
               <p className="py-8 text-center text-sm text-muted">
                 Hit Run to try the sample tests, or Submit to run the full suite.
                 <br />
@@ -207,6 +236,11 @@ export function ConsolePanel({
                   <span className="text-[13px] tabular-nums text-muted">
                     {result.passed}/{result.total} tests passed
                   </span>
+                  {result.notRun > 0 && (
+                    <span className="text-[13px] text-medium">
+                      {result.notRun} not run, stopped after the timeout
+                    </span>
+                  )}
                   <span className="text-[13px] tabular-nums text-muted">
                     {result.totalTimeMs} ms
                   </span>

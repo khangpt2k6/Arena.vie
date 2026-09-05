@@ -25,7 +25,10 @@ export interface JudgeResult {
   status: SubmissionStatus
   cases: CaseResult[]
   passed: number
+  /** How many cases were selected. Some may not have run, see `notRun`. */
   total: number
+  /** Cases skipped because a timeout ended the run early. */
+  notRun: number
   totalTimeMs: number
   /** Highest level where every case passed. 0 when even level 1 fails. */
   levelsCleared: number
@@ -53,6 +56,8 @@ export interface JudgeOptions {
   /** When set, only cases at or below this level are judged. */
   maxLevel?: number
   onProgress?: (done: number, total: number) => void
+  /** Fires as each case finishes, so the console can fill in while it runs. */
+  onCase?: (result: CaseResult, done: number, total: number) => void
 }
 
 export function selectTests(options: JudgeOptions): TestCase[] {
@@ -65,7 +70,7 @@ export function selectTests(options: JudgeOptions): TestCase[] {
 }
 
 export async function judge(options: JudgeOptions): Promise<JudgeResult> {
-  const { problem, language, userCode, onProgress } = options
+  const { problem, language, userCode, onProgress, onCase } = options
   const runtime = getRuntime(language)
   const runnerCode = problem.runner[language]
   const tests = selectTests(options)
@@ -76,6 +81,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
       cases: [],
       passed: 0,
       total: tests.length,
+      notRun: tests.length,
       totalTimeMs: 0,
       levelsCleared: 0,
     }
@@ -94,18 +100,22 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     else if (!result.ok) status = 'error'
     else status = normalize(result.stdout) === normalize(test.expected) ? 'passed' : 'failed'
 
-    cases.push({
+    const entry: CaseResult = {
       test,
       status,
       actual: result.stdout,
       debug: result.debug,
       stderr: result.stderr,
       timeMs: result.timeMs,
-    })
+    }
+    cases.push(entry)
     onProgress?.(index + 1, tests.length)
+    onCase?.(entry, index + 1, tests.length)
 
-    // A crash or a hang means the submission is broken; stop burning time.
-    if (status === 'timeout' || status === 'error') break
+    // A crash in one case says nothing about the next, so keep going and report
+    // an honest count. A hang is different: every remaining case would burn the
+    // full budget too, so stop there.
+    if (status === 'timeout') break
   }
 
   const passed = cases.filter((entry) => entry.status === 'passed').length
@@ -116,6 +126,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     cases,
     passed,
     total: tests.length,
+    notRun: tests.length - cases.length,
     totalTimeMs,
     levelsCleared: countClearedLevels(problem, cases),
     firstFailure,

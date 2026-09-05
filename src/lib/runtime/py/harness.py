@@ -22,19 +22,38 @@ def _is_frame_line(part):
     return part.lstrip().startswith("File \"")
 
 
+RUNNER_ONLY_NOTE = (
+    "The judge itself crashed while handling a value your code returned, so the "
+    "traceback below points at the judge rather than at your code. Check the "
+    "return type of the method this command calls. The table underneath shows "
+    "what it was supposed to return." + chr(10) * 2
+)
+
+
 def _format_error(exc):
     parts = traceback.format_exception(type(exc), exc, exc.__traceback__)
     kept = []
+    in_solution = False
+    in_runner = False
     for part in parts:
         if part.startswith("Traceback"):
             kept.append(part)
         elif _is_frame_line(part):
-            if SOLUTION_FILE in part or RUNNER_FILE in part:
+            if SOLUTION_FILE in part:
+                in_solution = True
+                kept.append(part)
+            elif RUNNER_FILE in part:
+                in_runner = True
                 kept.append(part)
         else:
             kept.append(part)
     text = "".join(kept)
-    return text if text.strip() else "".join(parts)
+    if not text.strip():
+        return "".join(parts)
+    # No frame in the submission means the value handed back was the problem.
+    if in_runner and not in_solution:
+        return RUNNER_ONLY_NOTE + text
+    return text
 
 
 def _clip(text):
