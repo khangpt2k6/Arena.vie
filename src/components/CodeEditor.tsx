@@ -4,12 +4,15 @@ import Editor, { loader } from '@monaco-editor/react'
 // TypeScript, JSON, HTML and CSS language services.
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import 'monaco-editor/esm/vs/editor/editor.all.js'
-import 'monaco-editor/esm/vs/basic-languages/python/python.contribution.js'
+// Python is registered by registerEditorTheme instead of by its contribution
+// file, so the extended grammar cannot be overwritten by a late dynamic import.
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution.js'
 import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
+import { EDITOR_THEME, registerEditorTheme } from '../lib/editorTheme'
 
 self.MonacoEnvironment = { getWorker: () => new editorWorker() }
+registerEditorTheme(monaco)
 loader.config({ monaco })
 
 // Dev only handle so browser automation can drive the editor.
@@ -31,7 +34,7 @@ export default function CodeEditor({ value, language, onChange, readOnly }: Prop
       language={language}
       value={value}
       onChange={(next) => onChange(next ?? '')}
-      theme="vs"
+      theme={EDITOR_THEME}
       loading={<span className="text-xs text-muted">Loading the editor</span>}
       options={{
         readOnly,
@@ -49,6 +52,15 @@ export default function CodeEditor({ value, language, onChange, readOnly }: Prop
         scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
         overviewRulerLanes: 0,
         bracketPairColorization: { enabled: true },
+        // Indentation is syntax in Python, so mark the block the cursor is in.
+        guides: { indentation: true, highlightActiveIndentation: true, bracketPairs: false },
+        matchBrackets: 'always',
+        occurrencesHighlight: 'singleFile',
+        selectionHighlight: true,
+        renderWhitespace: 'selection',
+        cursorBlinking: 'smooth',
+        cursorSmoothCaretAnimation: 'on',
+        stickyScroll: { enabled: true, maxLineCount: 3 },
       }}
     />
   )
