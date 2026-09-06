@@ -8,15 +8,18 @@ const description = `
 <p>Build a small text editor with typing, backspace, cursor movement, undo and redo. This problem drills the Command pattern: every change is an object that knows how to reverse itself.</p>
 
 <h3>Interface to implement</h3>
-<ul>
-  <li><code>type(chunk)</code> inserts the string at the cursor. The cursor lands at the end of the inserted text.</li>
-  <li><code>delete(count)</code> removes at most <code>count</code> characters immediately before the cursor. If fewer exist, it removes what is there. The cursor moves back to the start of the removed span.</li>
-  <li><code>move(position)</code> moves the cursor to an absolute position, clamped between 0 and the length of the text.</li>
-  <li><code>undo()</code> reverses the most recent change. With nothing to reverse it does nothing.</li>
-  <li><code>redo()</code> replays the change that was just undone. With nothing to replay it does nothing.</li>
-  <li><code>text()</code> returns the contents as a string. <code>cursor()</code> returns the cursor position as an integer, counted in characters from 0.</li>
-  <li>Every one of the five operations above returns the text after the change. The judge does not read that value, it calls <code>text()</code> and <code>cursor()</code>, so returning the text is a convenience rather than a requirement.</li>
-</ul>
+<p>The document is one <code>str</code>. Positions and counts are <code>int</code>, measured in characters from <code>0</code>. Nothing here raises and nothing returns <code>None</code>.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>type(chunk: str) -> str</code></td><td>the full text after the insert. <code>chunk</code> is a whole <code>str</code>, which may be several characters or the empty string <code>''</code>.</td></tr>
+  <tr><td><code>delete(count: int) -> str</code></td><td>the full text after the delete. <code>count</code> is an <code>int</code>, not the text to remove.</td></tr>
+  <tr><td><code>move(position: int) -> str</code></td><td>the full text, unchanged. <code>position</code> is an absolute <code>int</code> offset, clamped to <code>0..len(text)</code>.</td></tr>
+  <tr><td><code>undo() -> str</code></td><td>the full text after reversing the most recent change. With nothing to reverse it changes nothing and still returns the text.</td></tr>
+  <tr><td><code>redo() -> str</code></td><td>the full text after replaying the change that was just undone.</td></tr>
+  <tr><td><code>text() -> str</code></td><td>the whole document as one <code>str</code>. An empty document is <code>''</code>, never <code>None</code>.</td></tr>
+  <tr><td><code>cursor() -> int</code></td><td>an <code>int</code>, the cursor position in characters from <code>0</code>.</td></tr>
+</table>
+<p>The judge never reads the value the five mutating methods return. It calls <code>text()</code> and <code>cursor()</code>, so returning the text is a convenience rather than a requirement.</p>
 
 <h3>History rules</h3>
 <ul>

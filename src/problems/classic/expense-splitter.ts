@@ -6,7 +6,21 @@ import starterPython from './expense-splitter.starter.py?raw'
 
 const description = `
 <p>A group shares expenses and wants to know who owes whom. This is the Splitwise design question, and it is really two problems bolted together: a set of interchangeable split rules, and a ledger that never lets a rounding cent go missing.</p>
-<p>All money is an integer number of cents. Nothing here uses floats.</p>
+<p>All money is an <code>int</code> number of cents. Nothing here uses floats, so <code>1000</code> means ten dollars and there is never a fractional cent to round.</p>
+
+<h3>Interface to implement</h3>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>shares(amount: int, participants: list[str]) -> list[int]</code></td><td>a <code>list</code> of <code>int</code> cents, one per participant, same order as <code>participants</code>, summing to <code>amount</code> exactly.</td></tr>
+  <tr><td><code>ExactSplit(values: list[int])</code></td><td>nothing. <code>values</code> is cents, one per participant.</td></tr>
+  <tr><td><code>PercentSplit(percentages: list[int])</code></td><td>nothing. <code>percentages</code> is whole percents as <code>int</code>, so <code>[50, 30, 20]</code>, never <code>[0.5, 0.3, 0.2]</code>.</td></tr>
+  <tr><td><code>add_user(user_id: str) -> None</code></td><td>nothing. User ids are strings such as <code>'alice'</code>.</td></tr>
+  <tr><td><code>add_expense(paid_by: str, amount: int, participants: list[str], strategy) -> None</code></td><td>nothing. <code>strategy</code> is any object with a <code>shares</code> method.</td></tr>
+  <tr><td><code>settle(payer: str, payee: str, amount: int) -> None</code></td><td>nothing.</td></tr>
+  <tr><td><code>balances(user_id: str) -> str</code></td><td>one <code>str</code>, not a dict and not a list. Shaped <code>'bob=1000 carol=-250'</code>, or <code>'-'</code> when settled up.</td></tr>
+  <tr><td><code>net(user_id: str) -> int</code></td><td>a single <code>int</code> in cents, which may be negative.</td></tr>
+  <tr><td><code>simplify() -> list[str]</code></td><td>a <code>list</code> of strings shaped <code>'carol pays alice 1000'</code>. Empty list when already settled.</td></tr>
+</table>
 
 <h3>Split rules</h3>
 <p>Every rule answers one question: <code>shares(amount, participants)</code> returns one integer per participant, in the same order, and they must add up to the amount exactly.</p>

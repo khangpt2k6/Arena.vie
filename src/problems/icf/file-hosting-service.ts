@@ -9,9 +9,23 @@ const description = `
 
 <h3>Conventions</h3>
 <ul>
-  <li>A method that cannot do what was asked returns <code>None</code> rather than raising.</li>
-  <li>Names are opaque strings. Nothing here parses them as paths.</li>
+  <li>Sizes, capacities and counts are all <code>int</code>. There are no floats anywhere in this problem, and no units: a size of <code>100</code> is just <code>100</code>.</li>
+  <li>File names and user ids are <code>str</code>. Names are opaque, and nothing here parses them as paths.</li>
+  <li>A method that cannot do what was asked returns <code>None</code> rather than raising. Only <code>add_file</code> reports failure as <code>False</code> instead; everything else uses <code>None</code>.</li>
 </ul>
+
+<h3>Every method, with its types</h3>
+<p>Level 1 gives you the first three, and each later level adds the ones listed on it.</p>
+<pre><code>def add_file(self, name: str, size: int) -> bool
+def get_file_size(self, name: str) -> int | None
+def delete_file(self, name: str) -> int | None
+def find_files(self, prefix: str, suffix: str) -> list[str]
+def add_user(self, user_id: str, capacity: int) -> int | None
+def add_file_by(self, user_id: str, name: str, size: int) -> int | None
+def merge_users(self, target_id: str, source_id: str) -> int | None
+def backup_user(self, user_id: str) -> int | None
+def restore_user(self, user_id: str) -> int | None</code></pre>
+<p>Note that <code>find_files</code> returns a <code>list</code> of formatted strings such as <code>'report.txt(100)'</code>, not a list of names and not a dict.</p>
 
 <p>The service grows across four levels, each one adding a concept on top of the last. What you build first has to survive what comes later, which is the whole point of the format.</p>
 
@@ -38,10 +52,14 @@ export const fileHostingService: Problem = {
       goal: "Add, size, delete",
       description: "The storage layer every later level builds on.",
       statement: `
+<h4>Methods this level</h4>
+<pre><code>def add_file(self, name: str, size: int) -> bool
+def get_file_size(self, name: str) -> int | None
+def delete_file(self, name: str) -> int | None</code></pre>
 <ul>
-  <li><code>add_file(name, size)</code> returns <code>True</code> when the file is added, <code>False</code> when the name is already taken.</li>
-  <li><code>get_file_size(name)</code> returns the size, or <code>None</code> when there is no such file.</li>
-  <li><code>delete_file(name)</code> removes it and returns the size that was deleted, or <code>None</code> when there is no such file.</li>
+  <li><code>add_file</code> returns a <code>bool</code>: <code>True</code> when the file is added, <code>False</code> when the name is already taken. It never returns <code>None</code>.</li>
+  <li><code>get_file_size</code> returns the size as an <code>int</code>, or <code>None</code> when there is no such file.</li>
+  <li><code>delete_file</code> removes it and returns the deleted size as an <code>int</code>, or <code>None</code> when there is no such file. It does not return a bool.</li>
 </ul>
 <p>This looks trivial. Decide now whether a file is a plain integer in a dictionary or an object, because level 3 gives every file an owner.</p>
 `,

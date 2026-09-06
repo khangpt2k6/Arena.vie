@@ -7,6 +7,19 @@ import starterPython from './elevator-system.starter.py?raw'
 const description = `
 <p>The elevator bank is the design interview people fail for the wrong reason. The dispatch rule is written out for you here, so nothing is left to taste. What is being judged is where you put the logic: a cabin that drives itself, and a system that only decides who goes.</p>
 
+<h3>Interface to implement</h3>
+<p>Every number here is an <code>int</code>. There are no floats anywhere in this problem: floors, ids, distances and scores are all whole numbers.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>ElevatorSystem(elevators: int, floors: int)</code></td><td>nothing. <code>elevators</code> is how many cabins to build, <code>floors</code> is the top floor number.</td></tr>
+  <tr><td><code>request_external(floor: int, direction: str) -> int</code></td><td><code>int</code>, the id of the cabin that took the call, or <code>-1</code> when no cabin is in service. <code>direction</code> is the string <code>'up'</code> or <code>'down'</code>.</td></tr>
+  <tr><td><code>request_internal(elevator_id: int, floor: int) -> None</code></td><td>nothing.</td></tr>
+  <tr><td><code>set_service(elevator_id: int, in_service: bool) -> None</code></td><td>nothing. <code>in_service</code> is a <code>bool</code>, not <code>0</code> or <code>1</code>.</td></tr>
+  <tr><td><code>step() -> list[str]</code></td><td>a <code>list</code> of event strings such as <code>'E0 open 3'</code>. Empty list when nothing happened, never <code>None</code>.</td></tr>
+  <tr><td><code>status() -> str</code></td><td>one <code>str</code> for the whole bank, segments joined with <code> | </code>.</td></tr>
+</table>
+<p>The <code>Elevator</code> class in the starter is yours to shape. Only the <code>ElevatorSystem</code> signatures above are called by the tests.</p>
+
 <h3>Setup</h3>
 <p><code>ElevatorSystem(elevators, floors)</code> builds cabins numbered from 0, all parked on floor 1, all idle and in service. Floors run from 1 to <code>floors</code>, and elevator ids are always valid.</p>
 <p>Both request methods validate their floor and raise <code>ValueError('bad floor: 6')</code> when it falls outside that range. <code>request_external</code> also raises <code>ValueError('bad direction: sideways')</code> for anything other than <code>up</code> or <code>down</code>. The constructor itself validates nothing.</p>

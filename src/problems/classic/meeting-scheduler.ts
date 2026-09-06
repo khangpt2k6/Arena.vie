@@ -8,17 +8,20 @@ const description = `
 <p>Book meetings into rooms. Two rules do all the work: a meeting goes into the smallest room that can hold it, and two meetings never share a room at the same time. Everything interesting comes from what happens when a booking is cancelled or moved.</p>
 
 <h3>Time</h3>
-<p>Times are integers, and an interval is half open: <code>[start, end)</code>. A meeting from 9 to 10 and one from 10 to 11 do not clash. An interval where the end is at or before the start is invalid.</p>
+<p>Times are <code>int</code>, never floats and never clock strings: <code>9</code> means hour 9. An interval is half open, <code>[start, end)</code>, so a meeting from 9 to 10 and one from 10 to 11 do not clash. An interval where the end is at or before the start is invalid.</p>
 
 <h3>Interface to implement</h3>
-<ul>
-  <li><code>add_room(room_id, capacity)</code> returns <code>True</code>, or <code>False</code> when that id already exists.</li>
-  <li><code>book(meeting_id, start, end, attendees)</code> returns the id of the room that took it, or <code>None</code>.</li>
-  <li><code>cancel(meeting_id)</code> frees the slot and returns <code>True</code>, or <code>False</code> when there was no such meeting.</li>
-  <li><code>move(meeting_id, start, end)</code> puts an existing meeting at a new time, keeping its attendee count, and returns the id of the room it landed in. The room may change. It returns <code>None</code> for an unknown meeting id, for an end at or before the start, or when no room can take the new interval.</li>
-  <li><code>availability(start, end, attendees)</code> returns a list of room ids, sorted ascending, for every room that could host such a meeting right now. An invalid interval or an attendee count of zero or less returns an empty list.</li>
-  <li><code>schedule(room_id)</code> returns a list of strings, one per booking on that room, each shaped <code>m1 9-10</code>, earliest start first. A room with nothing booked and an unknown room both return an empty list.</li>
-</ul>
+<p>Room ids and meeting ids are <code>str</code>. Times, capacities and attendee counts are <code>int</code>.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>add_room(room_id: str, capacity: int) -> bool</code></td><td>a <code>bool</code>: <code>True</code>, or <code>False</code> when that id already exists. Never <code>None</code>.</td></tr>
+  <tr><td><code>book(meeting_id: str, start: int, end: int, attendees: int) -> str | None</code></td><td>the room id as a <code>str</code>, or <code>None</code> when it could not be booked. Not a bool.</td></tr>
+  <tr><td><code>cancel(meeting_id: str) -> bool</code></td><td>a <code>bool</code>: <code>True</code> when a meeting was freed, <code>False</code> when there was no such meeting.</td></tr>
+  <tr><td><code>move(meeting_id: str, start: int, end: int) -> str | None</code></td><td>the room id it landed in as a <code>str</code>, which may differ from the old room, or <code>None</code> when the move fails.</td></tr>
+  <tr><td><code>availability(start: int, end: int, attendees: int) -> list[str]</code></td><td>a <code>list</code> of room id strings, sorted ascending. Nothing available returns <code>[]</code>, never <code>None</code>.</td></tr>
+  <tr><td><code>schedule(room_id: str) -> list[str]</code></td><td>a <code>list</code> of strings shaped <code>'m1 9-10'</code>, earliest start first. A room with nothing booked and an unknown room both return <code>[]</code>.</td></tr>
+</table>
+<p>The <code>Room</code> class in the starter is yours to shape. Only the <code>Scheduler</code> signatures above are called by the tests.</p>
 
 <h3>Choosing a room</h3>
 <p>Among the rooms with enough capacity that are free for the whole interval, take the one with the smallest capacity. Break a tie on the room id, ascending. That keeps the big rooms available for the meetings that actually need them.</p>

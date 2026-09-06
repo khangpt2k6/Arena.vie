@@ -7,11 +7,21 @@ import starterPython from './rate-limiter.starter.py?raw'
 const description = `
 <p>Every API in production has a rate limiter in front of it, and the design interview always asks for the same thing: three algorithms behind one interface, and a gateway that picks between them without knowing how any of them works.</p>
 
-<p>Every limiter answers two questions about a key at a timestamp. Timestamps are seconds as floats and never go backwards. A key is any string, and two keys never share a budget.</p>
-<ul>
-  <li><code>allow(key, timestamp)</code> returns True and records the request, or returns False and records nothing.</li>
-  <li><code>remaining(key, timestamp)</code> returns an integer, how many requests would be allowed right now. It never consumes anything and it never goes below 0.</li>
-</ul>
+<p>Every limiter answers two questions about a key at a timestamp. A key is any string, and two keys never share a budget.</p>
+
+<h3>Interface to implement</h3>
+<p>Time is a <code>float</code> everywhere: timestamps and window lengths are seconds, they may have a fractional part such as <code>1.5</code>, and they never go backwards. Counts are <code>int</code>: <code>limit</code>, <code>capacity</code> and every value <code>remaining</code> gives back.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>allow(key: str, timestamp: float) -> bool</code></td><td>a real <code>bool</code>, <code>True</code> or <code>False</code>, not <code>1</code> or <code>0</code> and not a string. <code>True</code> also records the request; <code>False</code> records nothing.</td></tr>
+  <tr><td><code>remaining(key: str, timestamp: float) -> int</code></td><td>an <code>int</code>, how many requests would be allowed right now. Never negative, never a float, and it consumes nothing.</td></tr>
+  <tr><td><code>FixedWindow(limit: int, window: float)</code></td><td>nothing. <code>limit</code> is a request count, <code>window</code> is a length in seconds.</td></tr>
+  <tr><td><code>SlidingWindowLog(limit: int, window: float)</code></td><td>nothing. Same two meanings as above.</td></tr>
+  <tr><td><code>TokenBucket(capacity: int, refill_per_second: float)</code></td><td>nothing. The token count you carry is a <code>float</code>; only <code>remaining</code> rounds it down to an <code>int</code>.</td></tr>
+  <tr><td><code>add_rule(route: str, limiter) -> None</code></td><td>nothing. <code>limiter</code> is any object with <code>allow</code> and <code>remaining</code>.</td></tr>
+  <tr><td><code>request(timestamp: float, client: str, route: str) -> str</code></td><td>the <code>str</code> <code>'allow'</code> or <code>'reject'</code>, not a bool.</td></tr>
+  <tr><td><code>stats() -> str</code></td><td>one <code>str</code> shaped <code>'allowed=4 rejected=1'</code>.</td></tr>
+</table>
 
 <h3>FixedWindow(limit, window)</h3>
 <p>Time is cut into windows of fixed length starting at zero, so the window holding a timestamp is <code>int(timestamp // window)</code>. Each key gets <code>limit</code> requests per window, and the counter resets the moment the window index changes. This is the cheap one, and it lets through up to twice the limit around a seam.</p>

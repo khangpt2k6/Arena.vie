@@ -8,14 +8,16 @@ const description = `
 <p>Implement a cache that evicts the least recently used entry. The lookup path has to run in constant time, so this is not really an algorithms problem, it is a question of drawing the class boundaries in the right place.</p>
 
 <h3>Interface to implement</h3>
-<ul>
-  <li><code>LRUCache(capacity)</code> creates a cache with the given capacity. Capacity may be 0.</li>
-  <li><code>get(key)</code> returns the stored integer and marks that key as most recently used. A key that is not held returns <code>-1</code>.</li>
-  <li><code>put(key, value)</code> stores an integer value, marks that key most recently used, and returns nothing. An existing key is updated in place. A new key on a full cache evicts the least recently used entry first.</li>
-  <li><code>size()</code> returns an integer, how many entries the cache currently holds.</li>
-  <li><code>keys()</code> returns a list of the keys held, ordered from most recently used to least recently used.</li>
-  <li><code>stats()</code> returns three running counters, shaped <code>{'hits': int, 'misses': int, 'evictions': int}</code>. Each value is a number of events since the cache was created, counted by the rules below.</li>
-</ul>
+<p>Keys and values are both <code>int</code>. There are no strings and no floats in this problem, and nothing raises.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>LRUCache(capacity: int)</code></td><td>nothing. <code>capacity</code> may be <code>0</code>.</td></tr>
+  <tr><td><code>get(key: int) -> int</code></td><td>the stored <code>int</code>, and marks that key most recently used. A key that is not held returns the number <code>-1</code>, not <code>None</code>.</td></tr>
+  <tr><td><code>put(key: int, value: int) -> None</code></td><td>nothing at all, not the evicted key and not a bool.</td></tr>
+  <tr><td><code>size() -> int</code></td><td>an <code>int</code>, how many entries the cache currently holds.</td></tr>
+  <tr><td><code>keys() -> list[int]</code></td><td>a <code>list</code> of <code>int</code> keys, most recently used first. An empty cache returns <code>[]</code>, not <code>None</code>. It must be a list, so no set and no dict view: the order is part of the answer.</td></tr>
+  <tr><td><code>stats() -> dict</code></td><td>a <code>dict</code> with exactly three <code>int</code> values, <code>{'hits': 0, 'misses': 0, 'evictions': 0}</code> on a fresh cache. Those three string keys exactly, no extras.</td></tr>
+</table>
 
 <h3>Required complexity</h3>
 <table>

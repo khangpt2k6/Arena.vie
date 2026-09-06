@@ -9,10 +9,22 @@ const description = `
 
 <h3>Conventions</h3>
 <ul>
-  <li>Every method takes a <code>timestamp</code> in seconds as its first argument. Timestamps never go backwards, and two calls may share one.</li>
-  <li>Keys, field names and values are opaque strings. Nothing here parses them.</li>
-  <li>A method that cannot do what was asked returns <code>None</code>, <code>False</code> or an empty list. Nothing here raises.</li>
+  <li>Every method takes a <code>timestamp: int</code> in whole seconds as its first argument. Timestamps never go backwards, and two calls may share one. <code>ttl</code> at level 3 is also an <code>int</code> number of seconds, and there are no floats anywhere in this problem.</li>
+  <li>Keys, field names and values are all <code>str</code>, including values that look numeric. A value of <code>'10'</code> is the string <code>'10'</code>, so never convert it to a number.</li>
+  <li>A method that cannot do what was asked returns <code>None</code>, <code>False</code> or an empty list. Nothing here raises. Which of the three a method uses is fixed by its return type below, so check it rather than guessing.</li>
 </ul>
+
+<h3>Every method, with its types</h3>
+<p>Level 1 gives you the first three, and each later level adds the ones listed on it.</p>
+<pre><code>def set(self, timestamp: int, key: str, field: str, value: str) -> None
+def get(self, timestamp: int, key: str, field: str) -> str | None
+def delete(self, timestamp: int, key: str, field: str) -> bool
+def scan(self, timestamp: int, key: str) -> list[str]
+def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]
+def set_with_ttl(self, timestamp: int, key: str, field: str, value: str, ttl: int) -> None
+def backup(self, timestamp: int) -> int
+def restore(self, timestamp: int, time_to_restore: int) -> int</code></pre>
+<p>The two scans return a <code>list</code> of joined <code>'field(value)'</code> strings, not a dict and not a list of pairs. An empty result is an empty list, never <code>None</code>.</p>
 
 <p>The timestamp does nothing at all for the first two levels. It is in the signature from the start because level 3 makes data disappear on its own, and a design that has to grow a time argument later is a design that gets rewritten.</p>
 `
@@ -38,10 +50,14 @@ export const inMemoryDatabase: Problem = {
       goal: 'Set, get, delete',
       description: 'The storage layer every later level builds on.',
       statement: `
+<h4>Methods this level</h4>
+<pre><code>def set(self, timestamp: int, key: str, field: str, value: str) -> None
+def get(self, timestamp: int, key: str, field: str) -> str | None
+def delete(self, timestamp: int, key: str, field: str) -> bool</code></pre>
 <ul>
-  <li><code>set(timestamp, key, field, value)</code> writes the value, creating the key when it is new and overwriting the field when it already exists. It returns nothing.</li>
-  <li><code>get(timestamp, key, field)</code> returns the value, or <code>None</code> when the key or the field is not there.</li>
-  <li><code>delete(timestamp, key, field)</code> removes the field and returns <code>True</code>, or returns <code>False</code> when there was nothing to remove.</li>
+  <li><code>set</code> writes the value, creating the key when it is new and overwriting the field when it already exists. It returns nothing, so do not return <code>True</code>.</li>
+  <li><code>get</code> returns the stored <code>str</code>, or <code>None</code> when the key or the field is not there. A missing value is <code>None</code>, never the empty string.</li>
+  <li><code>delete</code> returns a <code>bool</code>: <code>True</code> when a field was removed, <code>False</code> when there was nothing to remove.</li>
 </ul>
 <p>Deleting the last field of a key is allowed. What happens to the empty key is your choice, as long as nothing later reports it as holding data.</p>
 <p>Decide now whether a field is a bare string in a nested dict. Level 3 gives it an expiry time.</p>

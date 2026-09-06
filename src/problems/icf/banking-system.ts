@@ -9,11 +9,22 @@ const description = `
 
 <h3>Conventions</h3>
 <ul>
-  <li>Every method takes a <code>timestamp</code> in seconds as its first argument. Timestamps never go backwards, and two calls may share one.</li>
-  <li>A method that cannot do what was asked returns <code>None</code> or <code>False</code>. Nothing here raises.</li>
-  <li>All money is a whole number. Balances never go negative.</li>
-  <li>Account ids are opaque strings, and an id that has been used is never available again.</li>
+  <li>Every method takes a <code>timestamp: int</code> in whole seconds as its first argument. Timestamps never go backwards, and two calls may share one.</li>
+  <li>All money is an <code>int</code>. Amounts, balances, spending totals and cashback are whole numbers, there are no floats and no cents, and balances never go negative. The 2 percent cashback at level 3 is <code>amount * 2 // 100</code>, so it stays an <code>int</code>.</li>
+  <li>Account ids and payment ids are <code>str</code>. An id that has been used is never available again.</li>
+  <li>A method that cannot do what was asked returns <code>None</code> or <code>False</code>. Nothing here raises. Read the return type on each signature: some methods fail with <code>None</code>, others with <code>False</code>, and they are not interchangeable.</li>
 </ul>
+
+<h3>Every method, with its types</h3>
+<p>Level 1 gives you the first three, and each later level adds the ones listed on it.</p>
+<pre><code>def create_account(self, timestamp: int, account_id: str) -> bool
+def deposit(self, timestamp: int, account_id: str, amount: int) -> int | None
+def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) -> int | None
+def top_spenders(self, timestamp: int, n: int) -> list[str]
+def pay(self, timestamp: int, account_id: str, amount: int) -> str | None
+def get_payment_status(self, timestamp: int, account_id: str, payment: str) -> str | None
+def merge_accounts(self, timestamp: int, account_id_1: str, account_id_2: str) -> bool
+def get_balance(self, timestamp: int, account_id: str, time_at: int) -> int | None</code></pre>
 
 <p>The timestamp is not decoration. From level 3 on, time itself changes balances, so every entry point has to bring the world up to date before it does anything else.</p>
 `
@@ -39,10 +50,14 @@ export const bankingSystem: Problem = {
       goal: 'Create, deposit, move money',
       description: 'The ledger every later level is built on.',
       statement: `
+<h4>Methods this level</h4>
+<pre><code>def create_account(self, timestamp: int, account_id: str) -> bool
+def deposit(self, timestamp: int, account_id: str, amount: int) -> int | None
+def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) -> int | None</code></pre>
 <ul>
-  <li><code>create_account(timestamp, account_id)</code> returns <code>True</code>, or <code>False</code> when that id has been used before.</li>
-  <li><code>deposit(timestamp, account_id, amount)</code> returns the new balance, or <code>None</code> when there is no such account.</li>
-  <li><code>transfer(timestamp, source_id, target_id, amount)</code> moves money and returns the source balance afterwards. It returns <code>None</code> when either account is missing, when the two ids are the same, or when the source cannot cover the amount. A partial transfer never happens.</li>
+  <li><code>create_account</code> returns a <code>bool</code>: <code>True</code>, or <code>False</code> when that id has been used before. It never returns <code>None</code>.</li>
+  <li><code>deposit</code> returns the new balance as an <code>int</code>, or <code>None</code> when there is no such account. It never returns <code>False</code>.</li>
+  <li><code>transfer</code> moves money and returns the source balance afterwards as an <code>int</code>. It returns <code>None</code> when either account is missing, when the two ids are the same, or when the source cannot cover the amount. A partial transfer never happens.</li>
 </ul>
 <p>Depositing zero is legal, which makes it a convenient way to read a balance before level 4 gives you a real query.</p>
 <p>Decide now whether an account is an integer in a dictionary or an object. Level 2 gives it a running total, level 3 gives it scheduled money, and level 4 gives it a history.</p>
