@@ -7,3 +7,5 @@ dist-ssr
 docs/superpowers/
 __pycache__/
 *.pyc
+
+.vercel

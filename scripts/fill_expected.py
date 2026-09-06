@@ -112,7 +112,12 @@ def process(folder, slug):
         if not output.strip():
             raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
         test["expected"] = output
-        if command_count(test["input"]) <= TRACE_LIMIT:
+        # A perf case drives its whole workload from one bulk command, so the
+        # command count says nothing about how much a trace would record. One
+        # Perf line is tens of thousands of calls, and every one of them would
+        # be written into the test file.
+        traceable = not test.get("perf") and command_count(test["input"]) <= TRACE_LIMIT
+        if traceable:
             test["steps"] = trace(reference, runner, starter, test["input"])
         else:
             test.pop("steps", None)
