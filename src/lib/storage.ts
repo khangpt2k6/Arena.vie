@@ -35,7 +35,7 @@ export interface ProblemProgress {
   history: SubmissionRecord[]
 }
 
-interface Store {
+export interface Store {
   progress: Record<string, ProblemProgress>
   drafts: Record<string, string>
   language: LanguageId
@@ -337,4 +337,69 @@ export function storageOrigin(): string {
   } catch {
     return 'unknown origin'
   }
+}
+
+// ---- cloud sync -----------------------------------------------------------
+
+/**
+ * localStorage stays the copy the app reads and writes. These two are the only
+ * seam the Supabase sync needs: hand it everything to push, and fold back what
+ * comes down.
+ */
+
+export function snapshotStore(): Store {
+  return read()
+}
+
+/**
+ * Fold the server's copy into this browser's.
+ *
+ * This is not the same merge an imported backup gets. A backup may be an
+ * unrelated history, so attempts there are summed. The server holds a copy of
+ * this same history, so summing would double count every time a device syncs.
+ * Every counter takes the larger of the two instead, which makes the merge
+ * idempotent: syncing twice is the same as syncing once.
+ */
+export function applyRemote(
+  progress: Record<string, ProblemProgress>,
+  drafts: Record<string, string>,
+): void {
+  const current = read()
+  const merged: Record<string, ProblemProgress> = { ...current.progress }
+
+  for (const [slug, theirs] of Object.entries(progress)) {
+    const mine = merged[slug]
+    if (!mine) {
+      merged[slug] = theirs
+      continue
+    }
+    const history = [...mine.history, ...theirs.history]
+      .sort((a, b) => b.at - a.at)
+      .filter((record, index, all) => all.findIndex((o) => o.at === record.at) === index)
+    const solved = mine.status === 'solved' || theirs.status === 'solved'
+    const attempted = mine.status === 'attempted' || theirs.status === 'attempted'
+    const times = [mine.bestTimeMs, theirs.bestTimeMs].filter(
+      (value): value is number => typeof value === 'number',
+    )
+    const solvedAts = [mine.solvedAt, theirs.solvedAt].filter(
+      (value): value is number => typeof value === 'number',
+    )
+    merged[slug] = {
+      status: solved ? 'solved' : attempted ? 'attempted' : 'todo',
+      levelsCleared: Math.max(mine.levelsCleared, theirs.levelsCleared),
+      attempts: Math.max(mine.attempts, theirs.attempts),
+      solvedAt: solvedAts.length ? Math.min(...solvedAts) : undefined,
+      bestTimeMs: times.length ? Math.min(...times) : undefined,
+      designScore: Math.max(mine.designScore ?? 0, theirs.designScore ?? 0) || undefined,
+      history: trimHistory(history),
+    }
+  }
+
+  // A draft is a live editor buffer. Whatever is open in this browser wins, and
+  // the server only fills in problems this browser has never touched.
+  commit({
+    ...current,
+    progress: merged,
+    drafts: { ...drafts, ...current.drafts },
+  })
 }

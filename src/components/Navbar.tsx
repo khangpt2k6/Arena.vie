@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
+import { AccountMenu } from './AccountMenu'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -44,7 +45,7 @@ export function Navbar() {
               {solved}/{problems.length} solved
             </span>
           </div>
-          <span className="hidden text-xs text-muted lg:block">No sign-in needed</span>
+          <AccountMenu />
         </div>
       </div>
     </header>
