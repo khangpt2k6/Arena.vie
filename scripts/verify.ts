@@ -13,32 +13,50 @@ import { problems } from '../src/problems'
 import type { Problem } from '../src/problems/types'
 
 const DRIVER = `
-import io, json, sys, traceback
+import io, json, sys, time, traceback
 
 payload = json.load(open(sys.argv[1], encoding="utf-8"))
-judged = io.StringIO()
-debug = io.StringIO()
+results = []
 
-def emit(*parts, sep=" ", end=chr(10)):
-    judged.write(sep.join(str(part) for part in parts) + end)
 
-namespace = {"__name__": "solution"}
-saved = sys.stdout
-sys.stdout = debug
-ok = True
-error = ""
-try:
-    exec(compile(payload["user"], "<solution>", "exec"), namespace)
-    namespace["TEST_INPUT"] = payload["input"]
-    namespace["emit"] = emit
-    exec(compile(payload["runner"], "<runner>", "exec"), namespace)
-except BaseException:
-    ok = False
-    error = traceback.format_exc()
-finally:
-    sys.stdout = saved
+def emit_into(judged):
+    def emit(*parts, sep=" ", end=chr(10)):
+        judged.write(sep.join(str(part) for part in parts) + end)
 
-print(json.dumps({"ok": ok, "stdout": judged.getvalue(), "stderr": error}))
+    return emit
+
+
+for case in payload["cases"]:
+    judged = io.StringIO()
+    debug = io.StringIO()
+    # A fresh namespace per case, so nothing one case builds leaks into the next.
+    namespace = {"__name__": "solution"}
+    saved = sys.stdout
+    sys.stdout = debug
+    ok = True
+    error = ""
+    started = time.perf_counter()
+    try:
+        exec(compile(payload["user"], "<solution>", "exec"), namespace)
+        namespace["TEST_INPUT"] = case["input"]
+        namespace["emit"] = emit_into(judged)
+        exec(compile(payload["runner"], "<runner>", "exec"), namespace)
+    except BaseException:
+        ok = False
+        error = traceback.format_exc()
+    finally:
+        sys.stdout = saved
+    results.append(
+        {
+            "id": case["id"],
+            "ok": ok,
+            "stdout": judged.getvalue(),
+            "stderr": error,
+            "ms": round((time.perf_counter() - started) * 1000),
+        }
+    )
+
+print(json.dumps(results))
 `
 
 function normalize(text: string): string {
@@ -56,14 +74,26 @@ writeFileSync(driverPath, DRIVER, 'utf-8')
 
 const pythonCommand = process.platform === 'win32' ? 'py' : 'python3'
 
-function runPython(user: string, runner: string, input: string) {
+interface CaseRun {
+  id: string
+  ok: boolean
+  stdout: string
+  stderr: string
+  ms: number
+}
+
+/**
+ * Every case for one problem goes through a single interpreter. At a thousand
+ * cases the process spawn was costing more than the cases themselves.
+ */
+function runProblem(user: string, runner: string, cases: { id: string; input: string }[]) {
   const payloadPath = join(workDir, 'payload.json')
-  writeFileSync(payloadPath, JSON.stringify({ user, runner, input }), 'utf-8')
+  writeFileSync(payloadPath, JSON.stringify({ user, runner, cases }), 'utf-8')
   const raw = execFileSync(pythonCommand, [driverPath, payloadPath], {
     encoding: 'utf-8',
-    maxBuffer: 32 * 1024 * 1024,
+    maxBuffer: 256 * 1024 * 1024,
   })
-  return JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string }
+  return JSON.parse(raw) as CaseRun[]
 }
 
 interface Failure {
@@ -100,10 +130,30 @@ for (const problem of selected) {
   const levels = new Set(problem.tests.map((test) => test.level))
   const samples = problem.tests.filter((test) => test.sample).length
   let passed = 0
+  let slowest = 0
 
+  const runs = runProblem(
+    reference,
+    runner,
+    problem.tests.map((test) => ({ id: test.id, input: test.input })),
+  )
+  const byId = new Map(runs.map((run) => [run.id, run]))
+
+  const ids = new Set<string>()
   for (const test of problem.tests) {
     checked += 1
-    const result = runPython(reference, runner, test.input)
+    if (ids.has(test.id)) {
+      failures.push({ problem: problem.slug, test: test.id, detail: 'Duplicate case id' })
+      continue
+    }
+    ids.add(test.id)
+
+    const result = byId.get(test.id)
+    if (!result) {
+      failures.push({ problem: problem.slug, test: test.id, detail: 'The driver skipped it' })
+      continue
+    }
+    slowest = Math.max(slowest, result.ms)
     if (!result.ok) {
       failures.push({ problem: problem.slug, test: test.id, detail: result.stderr.trim() })
       continue
@@ -113,6 +163,18 @@ for (const problem of selected) {
         problem: problem.slug,
         test: test.id,
         detail: `expected:\n${test.expected}\ngot:\n${result.stdout}`,
+      })
+      continue
+    }
+    // A perf case the reference itself cannot finish well inside its own budget
+    // is a broken case, not a slow solver. CPython here is faster than Pyodide
+    // in the browser, so leave the reference a wide margin.
+    const budget = test.timeoutMs ?? problem.timeoutMs ?? 8000
+    if (test.perf && result.ms > budget / 4) {
+      failures.push({
+        problem: problem.slug,
+        test: test.id,
+        detail: `perf case: the reference took ${result.ms} ms of a ${budget} ms budget`,
       })
       continue
     }
@@ -134,9 +196,12 @@ for (const problem of selected) {
   }
 
   const mark = passed === problem.tests.length ? 'OK ' : 'FAIL'
+  const perf = problem.tests.filter((test) => test.perf).length
   console.log(
-    `${mark} ${problem.slug.padEnd(34)} ${passed}/${problem.tests.length} cases, ` +
-      `${declared || 1} stage(s), ${samples} samples`,
+    `${mark} ${problem.slug.padEnd(32)} ${String(passed).padStart(4)}/${String(
+      problem.tests.length,
+    ).padEnd(4)} cases, ${declared || 1} stage(s), ${samples} samples, ${perf} perf, ` +
+      `slowest ${slowest} ms`,
   )
 }
 
@@ -144,9 +209,10 @@ rmSync(workDir, { recursive: true, force: true })
 
 if (failures.length > 0) {
   console.log(`\n${failures.length} failures:\n`)
-  for (const failure of failures) {
+  for (const failure of failures.slice(0, 40)) {
     console.log(`- [${failure.problem}] ${failure.test}\n${failure.detail}\n`)
   }
+  if (failures.length > 40) console.log(`...and ${failures.length - 40} more`)
   process.exit(1)
 }
 

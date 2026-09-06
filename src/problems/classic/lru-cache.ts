@@ -9,10 +9,10 @@ const description = `
 <p>Implement the <code>LRUCache</code> class:</p>
 <ul>
   <li><code>LRUCache(capacity: int)</code> initializes the cache with the given capacity, which may be <code>0</code>.</li>
-  <li><code>get(key: int) -> int</code> returns the value of the key if it exists, otherwise <code>-1</code>. A hit marks that key most recently used.</li>
-  <li><code>put(key: int, value: int) -> None</code> updates the value if the key exists, otherwise inserts the pair. If this takes the cache over capacity, evict the least recently used key.</li>
+  <li><code>get(key: str) -> int</code> returns the value of the key if it exists, otherwise <code>-1</code>. A hit marks that key most recently used.</li>
+  <li><code>put(key: str, value: int) -> None</code> updates the value if the key exists, otherwise inserts the pair. If this takes the cache over capacity, evict the least recently used key.</li>
   <li><code>size() -> int</code> returns how many entries the cache currently holds.</li>
-  <li><code>keys() -> list[int]</code> returns every key held, most recently used first. The order is part of the answer.</li>
+  <li><code>keys() -> list[str]</code> returns every key held, most recently used first. The order is part of the answer.</li>
   <li><code>stats() -> dict</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>, those three keys exactly and no extras.</li>
 </ul>
 
@@ -25,7 +25,7 @@ const description = `
 
 <h3>Constraints</h3>
 <ul>
-  <li>Keys and values are <code>int</code>. Nothing raises.</li>
+  <li>Keys are <code>str</code> and values are <code>int</code>. Nothing raises.</li>
   <li><code>get</code> and <code>put</code> run in O(1), which rules out scanning for the least recently used key. <code>keys</code> is O(n) because it returns n items.</li>
   <li>With <code>capacity == 0</code> the cache holds nothing: <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts a miss, and evictions stays at <code>0</code>.</li>
 </ul>

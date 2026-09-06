@@ -92,7 +92,15 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
   let totalTimeMs = 0
 
   for (const [index, test] of tests.entries()) {
-    const result = await runtime.run({ userCode, runnerCode, input: test.input, timeoutMs })
+    // A perf case carries its own budget, so a solution with the wrong
+    // complexity times out there without squeezing every other case.
+    const budget = test.timeoutMs ?? timeoutMs
+    const result = await runtime.run({
+      userCode,
+      runnerCode,
+      input: test.input,
+      timeoutMs: budget,
+    })
     totalTimeMs += result.timeMs
 
     let status: CaseStatus

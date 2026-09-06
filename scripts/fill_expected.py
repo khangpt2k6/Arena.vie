@@ -89,6 +89,17 @@ def trace(reference, runner, starter, test_input):
     return steps
 
 
+# Tracing replays the runner once per command, so it is quadratic in the
+# length of the script. Long cases, and the performance cases especially, get
+# their expected output but no step table. The console falls back to showing
+# the raw input and expected output for those.
+TRACE_LIMIT = 30
+
+
+def command_count(test_input):
+    return len([line for line in test_input.strip().splitlines() if line.strip()])
+
+
 def process(folder, slug):
     reference = read(os.path.join(folder, slug + ".reference.py"))
     starter = read(os.path.join(folder, slug + ".starter.py"))
@@ -101,7 +112,10 @@ def process(folder, slug):
         if not output.strip():
             raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
         test["expected"] = output
-        test["steps"] = trace(reference, runner, starter, test["input"])
+        if command_count(test["input"]) <= TRACE_LIMIT:
+            test["steps"] = trace(reference, runner, starter, test["input"])
+        else:
+            test.pop("steps", None)
 
     with open(tests_path, "w", encoding="utf-8") as handle:
         json.dump(tests, handle, indent=2, ensure_ascii=False)
@@ -109,7 +123,12 @@ def process(folder, slug):
 
     levels = sorted({t["level"] for t in tests})
     samples = sum(1 for t in tests if t["sample"])
-    print("{:<34} {} cases, levels {}, {} samples".format(slug, len(tests), levels, samples))
+    perf = sum(1 for t in tests if t.get("perf"))
+    print(
+        "{:<34} {} cases, levels {}, {} samples, {} perf".format(
+            slug, len(tests), levels, samples, perf
+        )
+    )
 
 
 def main():
