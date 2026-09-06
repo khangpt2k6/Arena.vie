@@ -11,33 +11,35 @@ const description = `
 <p>The top of the file holds <code>StripeApi</code>, <code>PayPalService</code> and <code>LegacyBankGateway</code>. Treat them as libraries you cannot edit. They disagree on everything.</p>
 <ul>
   <li><code>StripeApi.create_charge(amount_in_cents, currency_code)</code> wants an int in cents and a lowercase currency, and returns a <code>dict</code> whose <code>'status'</code> key holds <code>'succeeded'</code>, <code>'declined'</code> or <code>'error'</code>. Charges over 100000 cents are declined. <code>create_refund(charge_id)</code> returns a dict too.</li>
-  <li><code>PayPalService.make_payment(amount_as_text, iso_currency)</code> wants major units as a string with exactly two decimals and an uppercase currency, and returns a <code>str</code>, either <code>'OK|ref'</code> or <code>'ERR|reason'</code>. Payments over 500.00 fail. <code>cancel_payment(ref)</code> answers the same way.</li>
-  <li><code>LegacyBankGateway.submit(payload)</code> wants one <code>dict</code> shaped <code>{'amt': 2500, 'cur': 'USD'}</code>, and returns a <code>tuple</code> of an <code>int</code> status code and a <code>str</code> reference. 201 is success, 402 is an unsupported currency, anything else is a failure. It only carries USD and EUR. <code>reverse(ref)</code> returns 200 or 404.</li>
+  <li><code>PayPalService.make_payment(amount_as_text, iso_currency)</code> wants major units as a string with exactly two decimals and an uppercase currency, and returns <code>'OK|ref'</code> or <code>'ERR|reason'</code>. Payments over 500.00 fail. <code>cancel_payment(ref)</code> answers the same way.</li>
+  <li><code>LegacyBankGateway.submit(payload)</code> wants one <code>dict</code> shaped <code>{'amt': 2500, 'cur': 'USD'}</code>, and returns a <code>tuple</code> of an int status code and a reference. 201 is success, 402 is an unsupported currency, anything else is a failure. It only carries USD and EUR. <code>reverse(ref)</code> returns 200 or 404.</li>
 </ul>
 
 <h3>The interface everyone else sees</h3>
-<p>Money crossing your own interface is always an <code>int</code> number of cents, so <code>2500</code> means twenty five dollars. The floats and decimal strings live only inside the adapters, where a vendor demands them. Every method below returns a plain <code>str</code>: no dicts, no tuples, no <code>None</code>.</p>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>name</code></td><td>a class attribute, a <code>str</code>: <code>'stripe'</code>, <code>'paypal'</code> or <code>'bank'</code>.</td></tr>
-  <tr><td><code>charge(amount_cents: int, currency: str) -> str</code></td><td>a <code>str</code> shaped <code>'ok ch_1'</code> or <code>'failed limit'</code>. <code>currency</code> arrives in any case, such as <code>'usd'</code> or <code>'USD'</code>, and the adapter fixes it.</td></tr>
-  <tr><td><code>refund(txn_id: str) -> str</code></td><td>a <code>str</code> shaped <code>'ok re_ch_1'</code> or <code>'failed unknown'</code>.</td></tr>
-</table>
-
-<h3>The four reasons</h3>
-<p>Every vendor error collapses into one of these four literal strings: <code>'limit'</code> for an amount the vendor refuses, <code>'currency'</code> for a currency it does not carry, <code>'unknown'</code> for a reference it does not recognise, and <code>'error'</code> for everything else.</p>
+<p>Implement one adapter per vendor, each exposing:</p>
+<ul>
+  <li><code>name</code>, a class attribute holding <code>'stripe'</code>, <code>'paypal'</code> or <code>'bank'</code>.</li>
+  <li><code>charge(amount_cents: int, currency: str) -> str</code> returns <code>'ok ch_1'</code> or <code>'failed limit'</code>. <code>currency</code> arrives in any case and the adapter fixes it.</li>
+  <li><code>refund(txn_id: str) -> str</code> returns <code>'ok re_ch_1'</code> or <code>'failed unknown'</code>.</li>
+</ul>
+<p>Every vendor error collapses into one of four reasons: <code>'limit'</code> for an amount the vendor refuses, <code>'currency'</code> for a currency it does not carry, <code>'unknown'</code> for a reference it does not recognise, and <code>'error'</code> for everything else.</p>
 
 <h3>PaymentRouter</h3>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>add(processor) -> None</code></td><td>nothing. <code>processor</code> is any object with <code>name</code>, <code>charge</code> and <code>refund</code>. The order they are added in is the order <code>pay</code> tries them. A name already present raises <code>ValueError('duplicate processor: stripe')</code>.</td></tr>
-  <tr><td><code>names() -> str</code></td><td>one <code>str</code>, the names joined by a single space, or the literal string <code>'-'</code> when nothing has been added. Not a list.</td></tr>
-  <tr><td><code>pay(amount_cents: int, currency: str) -> str</code></td><td>a <code>str</code> shaped <code>'stripe ok ch_1'</code> for the first processor that succeeds, or the literal string <code>'declined'</code> when none do.</td></tr>
-  <tr><td><code>refund(txn_id: str) -> str</code></td><td>a <code>str</code> shaped <code>'stripe ok re_ch_1'</code> or <code>'stripe failed unknown'</code>. A reference the router never issued returns the literal string <code>'unknown txn'</code>.</td></tr>
-</table>
+<ul>
+  <li><code>add(processor) -> None</code> registers any object with <code>name</code>, <code>charge</code> and <code>refund</code>. The order they are added in is the order <code>pay</code> tries them. A name already present raises <code>ValueError('duplicate processor: stripe')</code>.</li>
+  <li><code>names() -> str</code> returns the names joined by a single space, or <code>'-'</code> when nothing has been added.</li>
+  <li><code>pay(amount_cents: int, currency: str) -> str</code> returns <code>'stripe ok ch_1'</code> for the first processor that succeeds, or <code>'declined'</code> when none do.</li>
+  <li><code>refund(txn_id: str) -> str</code> returns <code>'stripe ok re_ch_1'</code> or <code>'stripe failed unknown'</code>. A reference the router never issued returns <code>'unknown txn'</code>.</li>
+</ul>
 
 <h3>The deciding requirement</h3>
 <p>The judge adds its own processor to the router. It wraps no vendor and inherits from nothing you wrote. A router that knows any vendor name, unit or error format fails those cases.</p>
+
+<h3>Constraints</h3>
+<ul>
+  <li>Money crossing your own interface is always an <code>int</code> number of cents, so <code>2500</code> means twenty five dollars. Floats and decimal strings live only inside the adapters, where a vendor demands them.</li>
+  <li>Every method on your interface returns a plain <code>str</code>: no dicts, no tuples, no <code>None</code>.</li>
+</ul>
 `
 
 export const adapterPaymentGateways: Problem = {

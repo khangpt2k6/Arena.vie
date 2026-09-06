@@ -6,30 +6,29 @@ import starterPython from './chain-expense-approval.starter.py?raw'
 
 const description = `
 <p>An expense request walks up an approval ladder until somebody has the authority to sign it. Written as a chain of if statements, adding one approver means editing the class that already works. Chain of Responsibility turns each rung into an object that knows only its own rule and its own successor.</p>
-
-<h3>The request</h3>
-<p><code>ExpenseRequest(request_id: str, requester: str, amount: int, category: str)</code> is given to you. Money is a whole <code>int</code> here, with no cents and no floats. It carries a <code>trail</code> attribute, a <code>list</code> of name strings, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the name and the order have to be exact.</p>
-
-<h3>The link</h3>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>Handler(name: str)</code></td><td>nothing. Starts with no successor. Every concrete handler below takes that name as its first argument.</td></tr>
-  <tr><td><code>set_next(handler) -> handler</code></td><td><strong>the handler that was passed in</strong>, not <code>self</code>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</td></tr>
-  <tr><td><code>handle(request: ExpenseRequest) -> str</code></td><td>one <code>str</code>, always: <code>'APPROVED by alice'</code>, <code>'REJECTED by alice'</code>, or the literal string <code>'DENIED'</code>. Never a bool and never <code>None</code>.</td></tr>
-</table>
-<p>A handler with no successor and no decision of its own returns the literal string <code>'DENIED'</code>.</p>
-
-<h3>Three concrete handlers</h3>
-<table>
-  <tr><th>Signature</th><th>Rule</th></tr>
-  <tr><td><code>AmountApprover(name: str, limit: int)</code></td><td>returns <code>'APPROVED by NAME'</code> when the amount is at or below the <code>int</code> limit. Otherwise it passes the request on.</td></tr>
-  <tr><td><code>ComplianceCheck(name: str, blocked: list[str])</code></td><td><code>blocked</code> is a <code>list</code> of category strings. Returns <code>'REJECTED by NAME'</code> when the category is in it. It never approves anything, so otherwise it always passes the request on.</td></tr>
-  <tr><td><code>BudgetPool(name: str, budget: int)</code></td><td>returns <code>'APPROVED by NAME'</code> and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property returning an <code>int</code>, so read it as <code>pool.remaining</code>.</td></tr>
-</table>
+<p><code>ExpenseRequest(request_id: str, requester: str, amount: int, category: str)</code> is given to you. It carries a <code>trail</code> attribute, a list of names, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the name and the order have to be exact.</p>
+<p>Implement the <code>Handler</code> base class:</p>
+<ul>
+  <li><code>Handler(name: str)</code> starts with no successor. Every concrete handler takes that name as its first argument.</li>
+  <li><code>set_next(handler) -> handler</code> returns <strong>the handler that was passed in</strong>, not <code>self</code>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</li>
+  <li><code>handle(request: ExpenseRequest) -> str</code> returns <code>'APPROVED by alice'</code>, <code>'REJECTED by alice'</code>, or <code>'DENIED'</code>. A handler with no successor and no decision of its own returns <code>'DENIED'</code>.</li>
+</ul>
+<p>Implement the three concrete handlers:</p>
+<ul>
+  <li><code>AmountApprover(name: str, limit: int)</code> approves when the amount is at or below the limit. Otherwise it passes the request on.</li>
+  <li><code>ComplianceCheck(name: str, blocked: list[str])</code> rejects when the category is in <code>blocked</code>. It never approves anything, so otherwise it always passes the request on.</li>
+  <li><code>BudgetPool(name: str, budget: int)</code> approves and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property, so read it as <code>pool.remaining</code>.</li>
+</ul>
 <p>Notice what that buys you: where a handler sits in the chain is now a policy decision, not a code change. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
 
 <h3>The deciding requirement</h3>
 <p>The judge inserts its own handler, at the head of the chain and in the middle of it. That class inherits from nothing you wrote and has exactly <code>set_next</code> and <code>handle</code>. If a handler reaches into its successor for anything else, those cases fail.</p>
+
+<h3>Constraints</h3>
+<ul>
+  <li>Money is a whole <code>int</code>, with no cents and no floats.</li>
+  <li><code>handle</code> always returns a <code>str</code>, never a bool and never <code>None</code>.</li>
+</ul>
 `
 
 export const chainExpenseApproval: Problem = {

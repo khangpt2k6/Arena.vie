@@ -6,43 +6,40 @@ import starterPython from './builder-http-request.starter.py?raw'
 
 const description = `
 <p>An HTTP request has a verb, a base url, path segments, query parameters, headers and maybe a body. A constructor taking all of that is unreadable, and half of it is optional. The Builder pattern is the standard answer: collect the parts one call at a time, validate once, and hand back a finished object that can no longer change.</p>
-
-<h3>RequestBuilder</h3>
-<p>Every value here is a <code>str</code>. Query values are strings too, so a port or a page number arrives as <code>'2'</code> and is written out as <code>'2'</code> with no conversion.</p>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>RequestBuilder(base_url: str)</code></td><td>nothing. Stores the base with any trailing slash removed. The default verb is <code>'GET'</code>.</td></tr>
-  <tr><td><code>method(verb: str) -> RequestBuilder</code></td><td><code>self</code>, so calls chain. Uppercases and stores the verb.</td></tr>
-  <tr><td><code>path(segment: str) -> RequestBuilder</code></td><td><code>self</code>. Appends one segment, stripped of leading and trailing slashes. A segment that is empty after stripping is ignored.</td></tr>
-  <tr><td><code>query(key: str, value: str) -> RequestBuilder</code></td><td><code>self</code>. Appends a parameter. Order is kept and the same key may appear more than once, so this is a list of pairs and not a dict.</td></tr>
-  <tr><td><code>header(name: str, value: str) -> RequestBuilder</code></td><td><code>self</code>. Stores under the canonical name, so <code>'content-type'</code> and <code>'CONTENT-TYPE'</code> both become <code>'Content-Type'</code>. Last write for a name wins, so this one is a dict.</td></tr>
-  <tr><td><code>body(text: str) -> RequestBuilder</code></td><td><code>self</code>. Sets the body.</td></tr>
-  <tr><td><code>build() -> Request</code></td><td>a new <code>Request</code> object. It may be called any number of times, and it does not reset or consume the builder.</td></tr>
-</table>
+<p>Implement the <code>RequestBuilder</code> class. Every setter returns <code>self</code> so calls chain:</p>
+<ul>
+  <li><code>RequestBuilder(base_url: str)</code> stores the base with any trailing slash removed. The default verb is <code>'GET'</code>.</li>
+  <li><code>method(verb: str) -> RequestBuilder</code> uppercases and stores the verb.</li>
+  <li><code>path(segment: str) -> RequestBuilder</code> appends one segment, stripped of leading and trailing slashes. A segment that is empty after stripping is ignored.</li>
+  <li><code>query(key: str, value: str) -> RequestBuilder</code> appends a parameter. Order is kept and the same key may appear more than once, so this is a list of pairs and not a dict.</li>
+  <li><code>header(name: str, value: str) -> RequestBuilder</code> stores under the canonical name, so <code>'content-type'</code> and <code>'CONTENT-TYPE'</code> both become <code>'Content-Type'</code>. Last write for a name wins, so this one is a dict.</li>
+  <li><code>body(text: str) -> RequestBuilder</code> sets the body.</li>
+  <li><code>build() -> Request</code> returns a new <code>Request</code>. It may be called any number of times, and it does not reset or consume the builder.</li>
+</ul>
+<p>Implement the <code>Request</code> class. The first four members are properties, read as <code>request.method</code> and not <code>request.method()</code>:</p>
+<ul>
+  <li><code>method</code> is the uppercase verb, read only.</li>
+  <li><code>url</code> is the finished url, read only.</li>
+  <li><code>body</code> is a <code>str</code>, or <code>None</code> when no body was set, not the empty string.</li>
+  <li><code>headers</code> is a <code>dict</code> of name to value, <code>{}</code> when there are none. It hands back a copy the caller may scribble on without reaching the request.</li>
+  <li><code>render() -> str</code> returns one string with newlines inside it, not a list of lines: <code>'METHOD url'</code>, then one <code>'Name: value'</code> line per header sorted by name, and when there is a body a blank line followed by the body.</li>
+</ul>
 
 <h3>The url</h3>
-<p>Base, then the segments joined with single slashes, then <code>?</code> and the parameters joined with <code>&amp;</code> as <code>key=value</code>. Nothing is percent encoded here. With no segments and no parameters the url is just the base.</p>
-
-<h3>Request</h3>
-<p>All four members below are properties, read with <code>request.method</code> and not <code>request.method()</code>. Only <code>render</code> is a method.</p>
-<table>
-  <tr><th>Member</th><th>Type</th></tr>
-  <tr><td><code>method</code></td><td><code>str</code>, uppercase, such as <code>'POST'</code>. Read only.</td></tr>
-  <tr><td><code>url</code></td><td><code>str</code>, the finished url. Read only.</td></tr>
-  <tr><td><code>body</code></td><td><code>str | None</code>. It is <code>None</code> when no body was set, not the empty string.</td></tr>
-  <tr><td><code>headers</code></td><td><code>dict</code> of <code>str</code> to <code>str</code>. No headers gives <code>{}</code>. It hands back a copy the caller may scribble on without reaching the request.</td></tr>
-  <tr><td><code>render() -> str</code></td><td>one <code>str</code> with newlines inside it, not a list of lines: <code>'METHOD url'</code>, then one <code>'Name: value'</code> line per header sorted by name, and when there is a body a blank line followed by the body.</td></tr>
-</table>
+<p>Base, then the segments joined with single slashes, then a question mark and the parameters joined with <code>&amp;</code> as <code>key=value</code>. Nothing is percent encoded. With no segments and no parameters the url is just the base.</p>
 
 <h3>Validation, only inside build</h3>
 <ul>
-  <li>A verb outside the five strings <code>'GET'</code>, <code>'POST'</code>, <code>'PUT'</code>, <code>'PATCH'</code> and <code>'DELETE'</code> raises <code>ValueError('unsupported method: FETCH')</code>.</li>
+  <li>A verb outside <code>'GET'</code>, <code>'POST'</code>, <code>'PUT'</code>, <code>'PATCH'</code> and <code>'DELETE'</code> raises <code>ValueError('unsupported method: FETCH')</code>.</li>
   <li>A body on <code>'GET'</code> or <code>'DELETE'</code> raises <code>ValueError('body not allowed on GET')</code>.</li>
 </ul>
 <p>The setters never raise. A half configured builder is a normal state, and it only has to make sense at the moment you ask for the product.</p>
 
 <h3>The deciding requirement</h3>
 <p>Build twice from one builder, change the builder in between, and the first request must be exactly what it was. A builder that hands its own lists and dicts to the product fails this.</p>
+
+<h3>Constraints</h3>
+<p>Every value here is a <code>str</code>. Query values are strings too, so a port or a page number arrives as <code>'2'</code> and is written out as <code>'2'</code> with no conversion.</p>
 `
 
 export const builderHttpRequest: Problem = {
