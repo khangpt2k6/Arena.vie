@@ -5,17 +5,8 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>Build an in memory file hosting service. Every file has a unique name and an integer size.</p>
-
-<h3>Conventions</h3>
-<ul>
-  <li>Sizes, capacities and counts are all <code>int</code>. There are no floats anywhere in this problem, and no units: a size of <code>100</code> is just <code>100</code>.</li>
-  <li>File names and user ids are <code>str</code>. Names are opaque, and nothing here parses them as paths.</li>
-  <li>A method that cannot do what was asked returns <code>None</code> rather than raising. Only <code>add_file</code> reports failure as <code>False</code> instead; everything else uses <code>None</code>.</li>
-</ul>
-
-<h3>Every method, with its types</h3>
-<p>Level 1 gives you the first three, and each later level adds the ones listed on it.</p>
+<p>Design an in memory file hosting service. Every file has a unique name and an integer size. It grows across four levels, and what you build first has to survive what comes later.</p>
+<p>Implement the <code>FileHostingService</code> class. Level 1 gives you the first three methods, and each later level adds the ones listed on it:</p>
 <pre><code>def add_file(self, name: str, size: int) -> bool
 def get_file_size(self, name: str) -> int | None
 def delete_file(self, name: str) -> int | None
@@ -25,10 +16,14 @@ def add_file_by(self, user_id: str, name: str, size: int) -> int | None
 def merge_users(self, target_id: str, source_id: str) -> int | None
 def backup_user(self, user_id: str) -> int | None
 def restore_user(self, user_id: str) -> int | None</code></pre>
-<p>Note that <code>find_files</code> returns a <code>list</code> of formatted strings such as <code>'report.txt(100)'</code>, not a list of names and not a dict.</p>
 
-<p>The service grows across four levels, each one adding a concept on top of the last. What you build first has to survive what comes later, which is the whole point of the format.</p>
-
+<h3>Constraints</h3>
+<ul>
+  <li>Sizes, capacities and counts are <code>int</code>. There are no floats and no units: a size of <code>100</code> is just <code>100</code>.</li>
+  <li>File names and user ids are <code>str</code>. Names are opaque, and nothing here parses them as paths.</li>
+  <li>Nothing raises. <code>add_file</code> reports failure as <code>False</code>; every other method reports it as <code>None</code>.</li>
+  <li><code>find_files</code> returns formatted strings such as <code>'report.txt(100)'</code>, not names and not a dict.</li>
+</ul>
 `
 
 export const fileHostingService: Problem = {

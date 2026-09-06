@@ -5,27 +5,30 @@ import runnerPython from './text-editor-undo.runner.py?raw'
 import starterPython from './text-editor-undo.starter.py?raw'
 
 const description = `
-<p>Build a small text editor with typing, backspace, cursor movement, undo and redo. This problem drills the Command pattern: every change is an object that knows how to reverse itself.</p>
-
-<h3>Interface to implement</h3>
-<p>The document is one <code>str</code>. Positions and counts are <code>int</code>, measured in characters from <code>0</code>. Nothing here raises and nothing returns <code>None</code>.</p>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>type(chunk: str) -> str</code></td><td>the full text after the insert. <code>chunk</code> is a whole <code>str</code>, which may be several characters or the empty string <code>''</code>.</td></tr>
-  <tr><td><code>delete(count: int) -> str</code></td><td>the full text after the delete. <code>count</code> is an <code>int</code>, not the text to remove.</td></tr>
-  <tr><td><code>move(position: int) -> str</code></td><td>the full text, unchanged. <code>position</code> is an absolute <code>int</code> offset, clamped to <code>0..len(text)</code>.</td></tr>
-  <tr><td><code>undo() -> str</code></td><td>the full text after reversing the most recent change. With nothing to reverse it changes nothing and still returns the text.</td></tr>
-  <tr><td><code>redo() -> str</code></td><td>the full text after replaying the change that was just undone.</td></tr>
-  <tr><td><code>text() -> str</code></td><td>the whole document as one <code>str</code>. An empty document is <code>''</code>, never <code>None</code>.</td></tr>
-  <tr><td><code>cursor() -> int</code></td><td>an <code>int</code>, the cursor position in characters from <code>0</code>.</td></tr>
-</table>
-<p>The judge never reads the value the five mutating methods return. It calls <code>text()</code> and <code>cursor()</code>, so returning the text is a convenience rather than a requirement.</p>
+<p>Design a small text editor with typing, backspace, cursor movement, undo and redo. This problem drills the Command pattern: every change is an object that knows how to reverse itself.</p>
+<p>Implement the <code>TextEditor</code> class:</p>
+<ul>
+  <li><code>type(chunk: str) -> str</code> inserts <code>chunk</code> at the cursor and returns the resulting text.</li>
+  <li><code>delete(count: int) -> str</code> removes up to <code>count</code> characters before the cursor, like backspace, and returns the resulting text. It clamps at the start of the document.</li>
+  <li><code>move(position: int) -> str</code> moves the cursor to an absolute position, clamped to <code>0..len(text)</code>, and returns the text unchanged.</li>
+  <li><code>undo() -> str</code> reverses the most recent change and returns the resulting text. A no op when there is nothing to reverse.</li>
+  <li><code>redo() -> str</code> replays the change that was just undone and returns the resulting text.</li>
+  <li><code>text() -> str</code> returns the whole document.</li>
+  <li><code>cursor() -> int</code> returns the cursor position.</li>
+</ul>
 
 <h3>History rules</h3>
 <ul>
   <li>Only <code>type</code> and <code>delete</code> enter the history. <code>move</code> is not a content change, so it neither enters the history nor clears the redo queue.</li>
-  <li>Undo has to restore both the contents and the cursor position to exactly what they were before that change ran.</li>
-  <li>After an undo, any new type or delete clears the redo queue completely.</li>
+  <li>Undo restores both the contents and the cursor to exactly what they were before that change ran.</li>
+  <li>After an undo, any new type or delete clears the redo queue.</li>
+</ul>
+
+<h3>Constraints</h3>
+<ul>
+  <li>The document is one <code>str</code>. Positions and counts are <code>int</code>, measured in characters from <code>0</code>.</li>
+  <li>Nothing raises.</li>
+  <li>The judge only reads <code>text()</code> and <code>cursor()</code>, so what the mutating methods return is a convenience.</li>
 </ul>
 `
 

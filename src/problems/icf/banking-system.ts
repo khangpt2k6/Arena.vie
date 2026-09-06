@@ -5,18 +5,8 @@ import runnerPython from './banking-system.runner.py?raw'
 import starterPython from './banking-system.starter.py?raw'
 
 const description = `
-<p>Build a banking backend. This is the shape the industry assessments use most often, so it is worth doing more than once: four levels, each one adding a concept the previous level has to survive.</p>
-
-<h3>Conventions</h3>
-<ul>
-  <li>Every method takes a <code>timestamp: int</code> in whole seconds as its first argument. Timestamps never go backwards, and two calls may share one.</li>
-  <li>All money is an <code>int</code>. Amounts, balances, spending totals and cashback are whole numbers, there are no floats and no cents, and balances never go negative. The 2 percent cashback at level 3 is <code>amount * 2 // 100</code>, so it stays an <code>int</code>.</li>
-  <li>Account ids and payment ids are <code>str</code>. An id that has been used is never available again.</li>
-  <li>A method that cannot do what was asked returns <code>None</code> or <code>False</code>. Nothing here raises. Read the return type on each signature: some methods fail with <code>None</code>, others with <code>False</code>, and they are not interchangeable.</li>
-</ul>
-
-<h3>Every method, with its types</h3>
-<p>Level 1 gives you the first three, and each later level adds the ones listed on it.</p>
+<p>Design a banking backend. It grows across four levels, each one adding a concept the previous level has to survive.</p>
+<p>Implement the <code>Bank</code> class. Level 1 gives you the first three methods, and each later level adds the ones listed on it:</p>
 <pre><code>def create_account(self, timestamp: int, account_id: str) -> bool
 def deposit(self, timestamp: int, account_id: str, amount: int) -> int | None
 def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) -> int | None
@@ -25,8 +15,15 @@ def pay(self, timestamp: int, account_id: str, amount: int) -> str | None
 def get_payment_status(self, timestamp: int, account_id: str, payment: str) -> str | None
 def merge_accounts(self, timestamp: int, account_id_1: str, account_id_2: str) -> bool
 def get_balance(self, timestamp: int, account_id: str, time_at: int) -> int | None</code></pre>
-
 <p>The timestamp is not decoration. From level 3 on, time itself changes balances, so every entry point has to bring the world up to date before it does anything else.</p>
+
+<h3>Constraints</h3>
+<ul>
+  <li><code>timestamp</code> is an <code>int</code> in whole seconds. Timestamps never go backwards, and two calls may share one.</li>
+  <li>All money is an <code>int</code>. There are no floats and no cents, and balances never go negative. The 2 percent cashback at level 3 is <code>amount * 2 // 100</code>.</li>
+  <li>Account ids and payment ids are <code>str</code>. An id that has been used is never available again.</li>
+  <li>Nothing raises. A method that cannot do what was asked returns <code>None</code> or <code>False</code>, whichever its signature says, and the two are not interchangeable.</li>
+</ul>
 `
 
 export const bankingSystem: Problem = {

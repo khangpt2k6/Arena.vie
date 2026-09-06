@@ -5,29 +5,31 @@ import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
 
 const description = `
-<p>The parking lot is a classic object oriented design interview. It is small enough to finish in one sitting and roomy enough to expose anyone who is piling everything into a single class.</p>
-
-<h3>Sizes and spots</h3>
+<p>Design a parking lot with three spot sizes. A vehicle takes any spot of its own size or larger, never a smaller one.</p>
+<p>Implement the <code>ParkingLot</code> class:</p>
 <ul>
-  <li>Three sizes, the strings <code>'small'</code>, <code>'medium'</code> and <code>'large'</code>, in that order.</li>
-  <li>A vehicle fits any spot of its own size or larger, and never a smaller one.</li>
-  <li>Spot labels are the capitalized first letter plus a 1 based index, so the label strings look like <code>'S1'</code>, <code>'M2'</code> and <code>'L1'</code>.</li>
+  <li><code>ParkingLot(small: int, medium: int, large: int)</code> builds that many spots of each size. Any of the three may be <code>0</code>.</li>
+  <li><code>park(plate: str, size: str) -> str</code> returns the spot label it parked in, or <code>'full'</code> when nothing fits, or <code>'already parked'</code>.</li>
+  <li><code>leave(plate: str, hours: int) -> str</code> frees the spot and returns <code>'M2 20'</code>, the label and the fee separated by one space, or <code>'not found'</code>.</li>
+  <li><code>find(plate: str) -> str</code> returns the label of the spot that vehicle occupies, or <code>'not found'</code>.</li>
+  <li><code>available(vehicle_size: str) -> int</code> returns how many free spots a vehicle of that size could use, including the larger ones.</li>
+  <li><code>occupancy() -> str</code> returns <code>'S 1/2 M 0/2 L 1/1'</code>, always all three groups in that order, even when a group has no spots.</li>
 </ul>
 
-<h3>Interface to implement</h3>
-<p>Plates, sizes and spot labels are <code>str</code>. Hours, fees and counts are <code>int</code>, so a fee is <code>20</code> and never <code>20.0</code>. Nothing here returns <code>None</code> and nothing raises.</p>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>ParkingLot(small: int, medium: int, large: int)</code></td><td>nothing. Builds that many spots of each size. Any of the three may be <code>0</code>.</td></tr>
-  <tr><td><code>park(plate: str, size: str) -> str</code></td><td>a <code>str</code>: the spot label such as <code>'M2'</code>, or the literal string <code>'full'</code> when nothing fits, or the literal string <code>'already parked'</code>. <code>size</code> is one of <code>'small'</code>, <code>'medium'</code>, <code>'large'</code>.</td></tr>
-  <tr><td><code>leave(plate: str, hours: int) -> str</code></td><td>a <code>str</code> shaped <code>'M2 20'</code>, the label and the fee separated by one space, or the literal string <code>'not found'</code>. Not a tuple and not a number.</td></tr>
-  <tr><td><code>find(plate: str) -> str</code></td><td>a <code>str</code>: the label of the occupied spot such as <code>'S1'</code>, or the literal string <code>'not found'</code>. Never <code>None</code>.</td></tr>
-  <tr><td><code>available(vehicle_size: str) -> int</code></td><td>an <code>int</code>, counting every free spot a vehicle of that size could use, including the larger ones.</td></tr>
-  <tr><td><code>occupancy() -> str</code></td><td>a <code>str</code> shaped <code>'S 1/2 M 0/2 L 1/1'</code>, always all three groups in that order, even when a group has no spots.</td></tr>
-</table>
+<h3>Sizes and labels</h3>
+<ul>
+  <li>Sizes are <code>'small'</code>, <code>'medium'</code> and <code>'large'</code>, in that order.</li>
+  <li>A spot label is the capitalized first letter plus a 1 based index: <code>'S1'</code>, <code>'M2'</code>, <code>'L1'</code>.</li>
+</ul>
 
 <h3>Pricing</h3>
-<p>Priced by the size of the spot, not the size of the vehicle. Small is 5 per hour, medium is 10 per hour, large is 20 per hour. Hours are billed at a minimum of 1, even when 0 is passed in.</p>
+<p>Priced by the size of the spot, not the size of the vehicle: small 5 per hour, medium 10, large 20. Hours are billed at a minimum of 1, even when <code>0</code> is passed in.</p>
+
+<h3>Constraints</h3>
+<ul>
+  <li>Plates, sizes and labels are <code>str</code>. Hours, fees and counts are <code>int</code>, so a fee is <code>20</code> and never <code>20.0</code>.</li>
+  <li>Nothing raises and nothing returns <code>None</code>.</li>
+</ul>
 `
 
 export const parkingLot: Problem = {

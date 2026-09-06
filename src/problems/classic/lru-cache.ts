@@ -5,38 +5,30 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Implement a cache that evicts the least recently used entry. The lookup path has to run in constant time, so this is not really an algorithms problem, it is a question of drawing the class boundaries in the right place.</p>
-
-<h3>Interface to implement</h3>
-<p>Keys and values are both <code>int</code>. There are no strings and no floats in this problem, and nothing raises.</p>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>LRUCache(capacity: int)</code></td><td>nothing. <code>capacity</code> may be <code>0</code>.</td></tr>
-  <tr><td><code>get(key: int) -> int</code></td><td>the stored <code>int</code>, and marks that key most recently used. A key that is not held returns the number <code>-1</code>, not <code>None</code>.</td></tr>
-  <tr><td><code>put(key: int, value: int) -> None</code></td><td>nothing at all, not the evicted key and not a bool.</td></tr>
-  <tr><td><code>size() -> int</code></td><td>an <code>int</code>, how many entries the cache currently holds.</td></tr>
-  <tr><td><code>keys() -> list[int]</code></td><td>a <code>list</code> of <code>int</code> keys, most recently used first. An empty cache returns <code>[]</code>, not <code>None</code>. It must be a list, so no set and no dict view: the order is part of the answer.</td></tr>
-  <tr><td><code>stats() -> dict</code></td><td>a <code>dict</code> with exactly three <code>int</code> values, <code>{'hits': 0, 'misses': 0, 'evictions': 0}</code> on a fresh cache. Those three string keys exactly, no extras.</td></tr>
-</table>
-
-<h3>Required complexity</h3>
-<table>
-  <tr><th>Method</th><th>Time</th><th>Why</th></tr>
-  <tr><td><code>get</code>, <code>put</code></td><td>O(1)</td><td>A dictionary lookup plus a fixed number of pointer moves. This is the requirement that rules out scanning for the least recently used key.</td></tr>
-  <tr><td><code>size</code>, <code>stats</code></td><td>O(1)</td><td>Both read counters you already maintain.</td></tr>
-  <tr><td><code>keys</code></td><td>O(n)</td><td>It builds a list of every key held, and no method that returns n items can be faster than n. This is a reporting method, not part of the cache hot path.</td></tr>
-</table>
-
-<h3>What the three counters count</h3>
-<p>All three start at 0 and only ever go up. Nothing resets them.</p>
+<p>Design a cache that evicts the least recently used entry. <code>get</code> and <code>put</code> must each run in O(1) average time, so this is less an algorithms problem than a question of where you draw the class boundaries.</p>
+<p>Implement the <code>LRUCache</code> class:</p>
 <ul>
-  <li>Every <code>get</code> that finds something increments <code>'hits'</code>. Every one that does not increments <code>'misses'</code>.</li>
-  <li><code>put</code> never touches <code>'hits'</code> or <code>'misses'</code>.</li>
-  <li>Every eviction caused by a full cache increments <code>'evictions'</code>.</li>
+  <li><code>LRUCache(capacity: int)</code> initializes the cache with the given capacity, which may be <code>0</code>.</li>
+  <li><code>get(key: int) -> int</code> returns the value of the key if it exists, otherwise <code>-1</code>. A hit marks that key most recently used.</li>
+  <li><code>put(key: int, value: int) -> None</code> updates the value if the key exists, otherwise inserts the pair. If this takes the cache over capacity, evict the least recently used key.</li>
+  <li><code>size() -> int</code> returns how many entries the cache currently holds.</li>
+  <li><code>keys() -> list[int]</code> returns every key held, most recently used first. The order is part of the answer.</li>
+  <li><code>stats() -> dict</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>, those three keys exactly and no extras.</li>
 </ul>
 
-<h3>Capacity zero</h3>
-<p>The cache holds nothing. <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts as a miss, and <code>'evictions'</code> stays at <code>0</code>.</p>
+<h3>Counters</h3>
+<ul>
+  <li>All three start at <code>0</code>, only ever go up, and nothing resets them.</li>
+  <li>A <code>get</code> that finds something counts a hit, one that does not counts a miss. <code>put</code> touches neither.</li>
+  <li>Every eviction caused by a full cache counts an eviction.</li>
+</ul>
+
+<h3>Constraints</h3>
+<ul>
+  <li>Keys and values are <code>int</code>. Nothing raises.</li>
+  <li><code>get</code> and <code>put</code> run in O(1), which rules out scanning for the least recently used key. <code>keys</code> is O(n) because it returns n items.</li>
+  <li>With <code>capacity == 0</code> the cache holds nothing: <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts a miss, and evictions stays at <code>0</code>.</li>
+</ul>
 `
 
 export const lruCache: Problem = {

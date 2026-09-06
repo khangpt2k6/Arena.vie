@@ -5,34 +5,35 @@ import runnerPython from './overheat-controller.runner.py?raw'
 import starterPython from './overheat-controller.starter.py?raw'
 
 const description = `
-<p>You are building an overheat prevention controller for a multi core processor. It manages one shared passive cooling budget across every core.</p>
+<p>Design an overheat prevention controller for a multi core processor. It manages one shared passive cooling budget across every core.</p>
+<p>Implement the <code>Controller</code> class:</p>
+<ul>
+  <li><code>Controller(passive_capacity: float, active_capacity: float, core_ids: list[str])</code> takes the shared passive cooling capacity in watts, the active cooling capacity per core in watts, and the core ids. The order of <code>core_ids</code> is the order every report uses.</li>
+  <li><code>set_core_load(timestamp: float, core_id: str, load: float) -> None</code> queues a new load in watts for that core. It is a load, not a percentage.</li>
+  <li><code>tick(timestamp: float) -> list[str]</code> advances the simulation and returns <code>'c0=throttled'</code> for each core whose status changed, or <code>[]</code> when none did.</li>
+  <li><code>get_core_temperature(core_id: str) -> float</code> returns the core temperature in degrees.</li>
+  <li><code>get_core_status(core_id: str) -> str</code> returns the current status word, such as <code>'idle'</code>.</li>
+</ul>
 
 <h3>Starting state</h3>
 <ul>
-  <li>Construction takes the passive cooling capacity in watts, the active cooling capacity per core in watts, and a list of core ids. Watts, loads and temperatures are all floats. Core ids are opaque strings and the list order is the order every report uses.</li>
-  <li>Every core starts at 20.0 degrees and can never fall below that floor.</li>
-  <li>Every core starts running, with load 0.0, active cooling off, and status <code>'idle'</code>.</li>
+  <li>Every core starts at <code>20.0</code> degrees and can never fall below that floor.</li>
+  <li>Every core starts running, with load <code>0.0</code>, active cooling off, and status <code>'idle'</code>.</li>
 </ul>
-
-<h3>Interface to implement</h3>
-<p>This is the one problem here that is genuinely float based. Timestamps, loads, watts and temperatures are all <code>float</code>, so <code>20.0</code> and not <code>20</code>, and a temperature is compared with tolerance rather than for exact equality. Core ids and statuses are <code>str</code>.</p>
-<table>
-  <tr><th>Signature</th><th>Returns</th></tr>
-  <tr><td><code>Controller(passive_capacity: float, active_capacity: float, core_ids: list[str])</code></td><td>nothing. The two capacities are watts. <code>core_ids</code> is a <code>list</code> of strings, and its order is the order every report uses.</td></tr>
-  <tr><td><code>set_core_load(timestamp: float, core_id: str, load: float) -> None</code></td><td>nothing. <code>load</code> is watts as a <code>float</code>, not a percentage and not an <code>int</code>.</td></tr>
-  <tr><td><code>tick(timestamp: float) -> list[str]</code></td><td>a <code>list</code> of strings shaped <code>'c0=throttled'</code>, one per core whose status changed. No changes returns <code>[]</code>, never <code>None</code>.</td></tr>
-  <tr><td><code>get_core_temperature(core_id: str) -> float</code></td><td>a <code>float</code> in degrees, such as <code>20.0</code>. Do not round it to an <code>int</code>.</td></tr>
-  <tr><td><code>get_core_status(core_id: str) -> str</code></td><td>a <code>str</code>, one of the status words such as <code>'idle'</code>. Never an enum member and never <code>None</code>.</td></tr>
-</table>
 
 <h3>What a tick does</h3>
 <ol>
   <li>Advance the thermal state over <code>dt = timestamp - last_timestamp</code>.</li>
   <li>Apply any pending loads, then clear them.</li>
-  <li>Return a list of <code>core_id=status</code> strings for cores whose status differs from the last reported one, in the original core order. A tick where no status moved returns an empty list.</li>
+  <li>Report the cores whose status differs from the last reported one, in the original core order.</li>
 </ol>
-<p>Every core starts with a reported status of <code>'idle'</code>, so a tick only lists cores whose status actually moved. Later levels insert more work into this sequence and the description will say exactly where.</p>
+<p>Every core starts with a reported status of <code>'idle'</code>. Later levels insert more work into this sequence and say exactly where.</p>
 
+<h3>Constraints</h3>
+<ul>
+  <li>This is the one problem here that is genuinely float based. Timestamps, loads, watts and temperatures are all <code>float</code>, so <code>20.0</code> and not <code>20</code>, and a temperature is compared with tolerance rather than for exact equality.</li>
+  <li>Core ids and statuses are <code>str</code>. A status is a plain string, never an enum member.</li>
+</ul>
 `
 
 export const overheatController: Problem = {

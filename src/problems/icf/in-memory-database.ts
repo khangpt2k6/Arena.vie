@@ -5,17 +5,8 @@ import runnerPython from './in-memory-database.runner.py?raw'
 import starterPython from './in-memory-database.starter.py?raw'
 
 const description = `
-<p>Build an in memory key value store where every key holds a set of named fields. It grows across four levels, from plain writes to expiring data and point in time snapshots.</p>
-
-<h3>Conventions</h3>
-<ul>
-  <li>Every method takes a <code>timestamp: int</code> in whole seconds as its first argument. Timestamps never go backwards, and two calls may share one. <code>ttl</code> at level 3 is also an <code>int</code> number of seconds, and there are no floats anywhere in this problem.</li>
-  <li>Keys, field names and values are all <code>str</code>, including values that look numeric. A value of <code>'10'</code> is the string <code>'10'</code>, so never convert it to a number.</li>
-  <li>A method that cannot do what was asked returns <code>None</code>, <code>False</code> or an empty list. Nothing here raises. Which of the three a method uses is fixed by its return type below, so check it rather than guessing.</li>
-</ul>
-
-<h3>Every method, with its types</h3>
-<p>Level 1 gives you the first three, and each later level adds the ones listed on it.</p>
+<p>Design an in memory key value store where every key holds a set of named fields. It grows across four levels, from plain writes to expiring data and point in time snapshots.</p>
+<p>Implement the <code>Database</code> class. Level 1 gives you the first three methods, and each later level adds the ones listed on it:</p>
 <pre><code>def set(self, timestamp: int, key: str, field: str, value: str) -> None
 def get(self, timestamp: int, key: str, field: str) -> str | None
 def delete(self, timestamp: int, key: str, field: str) -> bool
@@ -24,9 +15,15 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]
 def set_with_ttl(self, timestamp: int, key: str, field: str, value: str, ttl: int) -> None
 def backup(self, timestamp: int) -> int
 def restore(self, timestamp: int, time_to_restore: int) -> int</code></pre>
-<p>The two scans return a <code>list</code> of joined <code>'field(value)'</code> strings, not a dict and not a list of pairs. An empty result is an empty list, never <code>None</code>.</p>
-
 <p>The timestamp does nothing at all for the first two levels. It is in the signature from the start because level 3 makes data disappear on its own, and a design that has to grow a time argument later is a design that gets rewritten.</p>
+
+<h3>Constraints</h3>
+<ul>
+  <li><code>timestamp</code> and <code>ttl</code> are <code>int</code> seconds. Timestamps never go backwards, two calls may share one, and there are no floats anywhere.</li>
+  <li>Keys, field names and values are all <code>str</code>, including values that look numeric: <code>'10'</code> is the string <code>'10'</code>, so never convert it to a number.</li>
+  <li>Nothing raises. A method that cannot do what was asked returns <code>None</code>, <code>False</code> or an empty list, whichever its signature says.</li>
+  <li>The two scans return joined <code>'field(value)'</code> strings, not a dict and not pairs.</li>
+</ul>
 `
 
 export const inMemoryDatabase: Problem = {
