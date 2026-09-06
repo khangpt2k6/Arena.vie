@@ -35,8 +35,8 @@ const description = `
 <h3>Gateway</h3>
 <ul>
   <li><code>add_rule(route, limiter)</code> attaches a limiter to a route and returns nothing. A second rule for the same route replaces the first.</li>
-  <li><code>request(timestamp, client, route)</code> returns one of the two strings <code>allow</code> or <code>reject</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
-  <li><code>stats()</code> returns one string shaped <code>allowed=4 rejected=1</code>. Both numbers count requests the gateway has seen since it was created, including requests to routes with no rule, which always count as allowed.</li>
+  <li><code>request(timestamp, client, route)</code> returns one of the two literal strings <code>'allow'</code> or <code>'reject'</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
+  <li><code>stats()</code> returns one <code>str</code> shaped <code>'allowed=4 rejected=1'</code>. Both numbers count requests the gateway has seen since it was created, including requests to routes with no rule, which always count as allowed.</li>
 </ul>
 
 <h3>The deciding requirement</h3>

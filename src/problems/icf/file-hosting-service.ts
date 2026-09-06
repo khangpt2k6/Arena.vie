@@ -72,7 +72,7 @@ def delete_file(self, name: str) -> int | None</code></pre>
       statement: `
 <h4>New method this level</h4>
 <pre><code>def find_files(self, prefix: str, suffix: str) -> list[str]</code></pre>
-<p><code>find_files(prefix, suffix)</code> returns a list of <code>name(size)</code> strings for every file whose name starts with the prefix and ends with the suffix.</p>
+<p><code>find_files(prefix, suffix)</code> returns a <code>list</code> of strings shaped <code>'report.txt(100)'</code>, the name and its size in brackets, for every file whose name starts with the prefix and ends with the suffix. No matches gives <code>[]</code>.</p>
 <ul>
   <li>Sort by size descending.</li>
   <li>Break ties by name ascending.</li>

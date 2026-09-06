@@ -71,7 +71,7 @@ def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) 
       statement: `
 <h4>New method this level</h4>
 <pre><code>def top_spenders(self, timestamp: int, n: int) -> list[str]</code></pre>
-<p>Returns at most <code>n</code> strings shaped <code>account_id(total)</code>, where the total is everything that has ever left that account.</p>
+<p>Returns a <code>list</code> of at most <code>n</code> strings shaped <code>'acc1(2500)'</code>, the account id and its total in brackets, where the total is everything that has ever left that account. It is a list of formatted strings, not tuples and not a dict, and no accounts gives <code>[]</code>.</p>
 <ul>
   <li>Sort by the total descending, then by account id ascending.</li>
   <li>Every existing account appears, including the ones that have never sent anything.</li>
@@ -89,9 +89,9 @@ def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) 
 <pre><code>def pay(self, timestamp: int, account_id: str, amount: int) -> str | None
 def get_payment_status(self, timestamp: int, account_id: str, payment: str) -> str | None</code></pre>
 <ul>
-  <li><code>pay</code> withdraws the amount immediately and returns an id shaped <code>payment1</code>, numbered from 1 across the whole bank. It returns <code>None</code> when the account does not exist or cannot cover the amount. The amount counts as spending.</li>
+  <li><code>pay</code> withdraws the amount immediately and returns a <code>str</code> id shaped <code>'payment1'</code>, numbered from 1 across the whole bank. It returns <code>None</code> when the account does not exist or cannot cover the amount. The amount counts as spending.</li>
   <li>Cashback is 2 percent of the amount, rounded down, and it is credited back exactly 86400 seconds after the payment. A cashback of zero is still a cashback.</li>
-  <li><code>get_payment_status</code> returns <code>IN_PROGRESS</code> or <code>CASHBACK_RECEIVED</code>. It returns <code>None</code> when the account does not exist, the payment id does not exist, or that payment belongs to a different account.</li>
+  <li><code>get_payment_status</code> returns one of the two literal strings <code>'IN_PROGRESS'</code> or <code>'CASHBACK_RECEIVED'</code>, uppercase exactly as written. It returns <code>None</code> when the account does not exist, the payment id does not exist, or that payment belongs to a different account.</li>
 </ul>
 <p>Cashback lands whether or not anybody asks. Every method has to apply the refunds that have come due before it looks at a balance, otherwise a payment made and never queried would silently stay unpaid.</p>
 `,

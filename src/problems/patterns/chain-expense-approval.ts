@@ -8,22 +8,24 @@ const description = `
 <p>An expense request walks up an approval ladder until somebody has the authority to sign it. Written as a chain of if statements, adding one approver means editing the class that already works. Chain of Responsibility turns each rung into an object that knows only its own rule and its own successor.</p>
 
 <h3>The request</h3>
-<p><code>ExpenseRequest(request_id, requester, amount, category)</code> is given to you. It carries a <code>trail</code> list, and every handler that sees the request appends its own name to it. The judge reads that list, so the order has to be exact.</p>
+<p><code>ExpenseRequest(request_id: str, requester: str, amount: int, category: str)</code> is given to you. Money is a whole <code>int</code> here, with no cents and no floats. It carries a <code>trail</code> attribute, a <code>list</code> of name strings, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the name and the order have to be exact.</p>
 
 <h3>The link</h3>
-<ul>
-  <li><code>Handler(name)</code> starts with no successor. Every concrete handler below takes that name as its first argument.</li>
-  <li><code>set_next(handler)</code> stores the successor and <strong>returns the handler that was passed in</strong>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</li>
-  <li><code>handle(request)</code> records the visit, applies this handler's own rule, and passes the request on when the rule does not apply. It returns one string, which is <code>APPROVED by NAME</code>, <code>REJECTED by NAME</code> or <code>DENIED</code>.</li>
-  <li>A handler with no successor and no decision of its own returns <code>DENIED</code>.</li>
-</ul>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>Handler(name: str)</code></td><td>nothing. Starts with no successor. Every concrete handler below takes that name as its first argument.</td></tr>
+  <tr><td><code>set_next(handler) -> handler</code></td><td><strong>the handler that was passed in</strong>, not <code>self</code>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</td></tr>
+  <tr><td><code>handle(request: ExpenseRequest) -> str</code></td><td>one <code>str</code>, always: <code>'APPROVED by alice'</code>, <code>'REJECTED by alice'</code>, or the literal string <code>'DENIED'</code>. Never a bool and never <code>None</code>.</td></tr>
+</table>
+<p>A handler with no successor and no decision of its own returns the literal string <code>'DENIED'</code>.</p>
 
 <h3>Three concrete handlers</h3>
-<ul>
-  <li><code>AmountApprover(name, limit)</code> returns <code>APPROVED by NAME</code> when the amount is at or below the limit. Otherwise it passes the request on.</li>
-  <li><code>ComplianceCheck(name, blocked)</code> returns <code>REJECTED by NAME</code> when the category is in its blocked list. It never approves anything, so otherwise it always passes the request on.</li>
-  <li><code>BudgetPool(name, budget)</code> returns <code>APPROVED by NAME</code> and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. Its <code>remaining</code> property is read only.</li>
-</ul>
+<table>
+  <tr><th>Signature</th><th>Rule</th></tr>
+  <tr><td><code>AmountApprover(name: str, limit: int)</code></td><td>returns <code>'APPROVED by NAME'</code> when the amount is at or below the <code>int</code> limit. Otherwise it passes the request on.</td></tr>
+  <tr><td><code>ComplianceCheck(name: str, blocked: list[str])</code></td><td><code>blocked</code> is a <code>list</code> of category strings. Returns <code>'REJECTED by NAME'</code> when the category is in it. It never approves anything, so otherwise it always passes the request on.</td></tr>
+  <tr><td><code>BudgetPool(name: str, budget: int)</code></td><td>returns <code>'APPROVED by NAME'</code> and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property returning an <code>int</code>, so read it as <code>pool.remaining</code>.</td></tr>
+</table>
 <p>Notice what that buys you: where a handler sits in the chain is now a policy decision, not a code change. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
 
 <h3>The deciding requirement</h3>

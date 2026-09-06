@@ -8,25 +8,28 @@ const description = `
 <p>A file tree is the example the Composite pattern was invented for. A folder holds files and folders, and every question you can ask a file you can ask a folder. Once a leaf and a branch answer the same four questions, recursion does all the work and no caller ever has to ask which one it is holding.</p>
 
 <h3>The contract</h3>
-<ul>
-  <li><code>name</code> is a plain attribute.</li>
-  <li><code>size()</code> returns bytes. A file returns its own, a directory returns the sum of its children.</li>
-  <li><code>count()</code> returns how many files are at or below the node. A file is 1, a directory is the sum of its children.</li>
-  <li><code>listing(prefix)</code> returns <code>(path, size)</code> pairs for every file at or below the node. A file returns one pair, <code>prefix + name</code>. A directory prefixes its own name and a slash, then concatenates what its children return, in name order.</li>
-  <li><code>render(depth)</code> returns a list of strings, one per line, indented two spaces per level of <code>depth</code>. A file is one line, <code>name (size)</code>. A directory is <code>name/</code> followed by its children rendered at <code>depth + 1</code>, in name order.</li>
-</ul>
+<p>Sizes and counts are <code>int</code>. Names and paths are <code>str</code>. Note that <code>listing</code> and <code>render</code> both return lists, but of different element types: tuples in one, strings in the other.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>name</code></td><td>a plain attribute, a <code>str</code>. Read as <code>node.name</code>, not <code>node.name()</code>.</td></tr>
+  <tr><td><code>size() -> int</code></td><td>an <code>int</code> of bytes. A file returns its own, a directory returns the sum of its children.</td></tr>
+  <tr><td><code>count() -> int</code></td><td>an <code>int</code>, how many files are at or below the node. A file is <code>1</code>, a directory is the sum of its children, and a directory does not count itself.</td></tr>
+  <tr><td><code>listing(prefix: str) -> list[tuple[str, int]]</code></td><td>a <code>list</code> of <code>(path, size)</code> tuples, each a <code>str</code> and an <code>int</code>, one per file at or below the node. Not a dict and not a list of formatted strings. A directory with no files returns <code>[]</code>.</td></tr>
+  <tr><td><code>render(depth: int) -> list[str]</code></td><td>a <code>list</code> of line strings, not one joined string with newlines in it. <code>depth</code> is an <code>int</code> and each level indents two spaces. A file is one line, <code>'main.py (100)'</code>. A directory is <code>'src/'</code> followed by its children rendered at <code>depth + 1</code>, in name order.</td></tr>
+</table>
 
 <h3>FileNode</h3>
-<p><code>FileNode(name, size)</code>. It has no children, and it is where every recursion stops.</p>
+<p><code>FileNode(name: str, size: int)</code>. It has no children, and it is where every recursion stops.</p>
 
 <h3>Directory</h3>
-<ul>
-  <li><code>Directory(name)</code> starts empty.</li>
-  <li><code>add(node)</code> attaches a child and returns that same node, so calls can be nested. A name that is already present raises <code>ValueError('duplicate name: main.py')</code>.</li>
-  <li><code>remove(name)</code> detaches a child by name and returns <code>True</code>, or <code>False</code> when there was no such child. It removes the whole subtree, not just one file.</li>
-  <li><code>find(path)</code> walks a slash separated path down from this directory and returns the node it lands on, or <code>None</code> when any step is missing. A path that tries to descend through a file is missing. An empty path returns the directory itself.</li>
-  <li><code>largest(n)</code> returns at most <code>n</code> strings shaped <code>path(size)</code> for the biggest files below this directory, sorted by size descending then path ascending. Paths are relative to this directory and do not include its own name.</li>
-</ul>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>Directory(name: str)</code></td><td>nothing. Starts empty.</td></tr>
+  <tr><td><code>add(node) -> node</code></td><td>the node that was passed in, not <code>self</code> and not a bool, so calls can be nested. A name already present raises <code>ValueError('duplicate name: main.py')</code>.</td></tr>
+  <tr><td><code>remove(name: str) -> bool</code></td><td>a <code>bool</code>: <code>True</code> when a child was detached, <code>False</code> when there was no such child. It removes the whole subtree, not just one file.</td></tr>
+  <tr><td><code>find(path: str) -> Node | None</code></td><td>the node object itself, not its name and not its size, or <code>None</code> when any step is missing. <code>path</code> is one slash separated <code>str</code> such as <code>'src/lib/util.py'</code>. A path that tries to descend through a file is missing. The empty string <code>''</code> returns the directory itself.</td></tr>
+  <tr><td><code>largest(n: int) -> list[str]</code></td><td>a <code>list</code> of at most <code>n</code> formatted strings shaped <code>'src/main.py(100)'</code>, not tuples. Sorted by size descending then path ascending. Paths are relative to this directory and do not include its own name. Nothing below returns <code>[]</code>.</td></tr>
+</table>
 
 <h3>The deciding requirement</h3>
 <p>The judge puts its own node into your directory. It inherits from nothing you wrote, it is a leaf that nevertheless reports two files inside itself, and it renders in its own style. Every total, every listing and every rendering has to come out right anyway. If a directory checks types or reaches into a child's internals, those cases fail.</p>

@@ -30,13 +30,13 @@ const description = `
 <h3>What the three counters count</h3>
 <p>All three start at 0 and only ever go up. Nothing resets them.</p>
 <ul>
-  <li>Every <code>get</code> that finds something increments <code>hits</code>. Every one that does not increments <code>misses</code>.</li>
-  <li><code>put</code> never touches <code>hits</code> or <code>misses</code>.</li>
-  <li>Every eviction caused by a full cache increments <code>evictions</code>.</li>
+  <li>Every <code>get</code> that finds something increments <code>'hits'</code>. Every one that does not increments <code>'misses'</code>.</li>
+  <li><code>put</code> never touches <code>'hits'</code> or <code>'misses'</code>.</li>
+  <li>Every eviction caused by a full cache increments <code>'evictions'</code>.</li>
 </ul>
 
 <h3>Capacity zero</h3>
-<p>The cache holds nothing. <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts as a miss, and <code>evictions</code> stays at 0.</p>
+<p>The cache holds nothing. <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts as a miss, and <code>'evictions'</code> stays at <code>0</code>.</p>
 `
 
 export const lruCache: Problem = {

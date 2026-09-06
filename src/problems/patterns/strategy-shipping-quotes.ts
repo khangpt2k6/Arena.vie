@@ -14,17 +14,19 @@ const description = `
   <tr><td><code>ExpressShipping</code></td><td><code>1.2 * weight + 0.25 * distance + 5.0</code></td></tr>
   <tr><td><code>FreightShipping</code></td><td>Below 50 kg it is a flat <code>40.0</code>. At 50 kg and above it is <code>0.3 * weight + 0.05 * distance</code>.</td></tr>
 </table>
-<p>Each class needs exactly one method, <code>quote(weight, distance)</code>, returning a float.</p>
+<p>Each class needs exactly one method, <code>quote(weight: float, distance: float) -> float</code>. Weight is kilograms and distance is kilometres, both <code>float</code>, and the price comes back as an unrounded <code>float</code> in dollars. Do not round it: the caller decides how to print it.</p>
 
 <h3>The ShippingCalculator class</h3>
-<ul>
-  <li><code>register(name, strategy)</code> binds a scheme to a name and returns nothing. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
-  <li><code>unregister(name)</code> drops that name and returns nothing. Dropping a name that is not there does nothing.</li>
-  <li><code>names()</code> returns a list of the registered names, in registration order.</li>
-  <li><code>quote(name, weight, distance)</code> returns the price as a float. An unregistered name raises <code>KeyError</code>.</li>
-  <li><code>quote_all(weight, distance)</code> returns a list of <code>(name, price)</code> tuples, in registration order, one per registered scheme.</li>
-  <li><code>cheapest(weight, distance)</code> returns a single <code>(name, price)</code> tuple for the cheapest option. On a tie the earlier registration wins. With nothing registered it returns <code>None</code> rather than a tuple.</li>
-</ul>
+<p>A scheme <code>name</code> is a <code>str</code> such as <code>'standard'</code>. A <code>strategy</code> is any object with a <code>quote</code> method.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>register(name: str, strategy) -> None</code></td><td>nothing. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</td></tr>
+  <tr><td><code>unregister(name: str) -> None</code></td><td>nothing, even for a name that is not there. It does not raise and does not return a bool.</td></tr>
+  <tr><td><code>names() -> list[str]</code></td><td>a <code>list</code> of name strings in registration order, so a list and not a set or a dict view. Nothing registered gives <code>[]</code>.</td></tr>
+  <tr><td><code>quote(name: str, weight: float, distance: float) -> float</code></td><td>a bare <code>float</code> price, not a tuple and not a string. An unregistered name raises <code>KeyError</code>.</td></tr>
+  <tr><td><code>quote_all(weight: float, distance: float) -> list[tuple[str, float]]</code></td><td>a <code>list</code> of <code>(name, price)</code> tuples, each a <code>str</code> and a <code>float</code>, in registration order, one per registered scheme. Not a dict. Nothing registered gives <code>[]</code>.</td></tr>
+  <tr><td><code>cheapest(weight: float, distance: float) -> tuple[str, float] | None</code></td><td>a single <code>(name, price)</code> tuple. On a tie the earlier registration wins. With nothing registered it returns <code>None</code>, not <code>[]</code> and not an empty tuple.</td></tr>
+</table>
 
 <h3>The deciding requirement</h3>
 <p>The judge registers classes it wrote itself, which inherit from nothing you wrote. If <code>ShippingCalculator</code> branches on a name or on a type anywhere, those cases fail.</p>

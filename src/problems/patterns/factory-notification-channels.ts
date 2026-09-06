@@ -8,26 +8,30 @@ const description = `
 <p>A service sends notifications over several channels, and the number of channels keeps growing. This problem drills the Factory pattern: object creation lives in one place and grows by registration, not by editing old code.</p>
 
 <h3>Three channels</h3>
-<ul>
-  <li><code>EmailNotification(sender)</code> where <code>sender</code> defaults to <code>no-reply</code>. Returns <code>email SENDER -&gt; RECIPIENT: MESSAGE</code>.</li>
-  <li><code>SmsNotification(max_length)</code> defaulting to 20. When the message is longer than the limit, cut it to <code>max_length - 3</code> characters and append three dots. Returns <code>sms -&gt; RECIPIENT: MESSAGE</code>.</li>
-  <li><code>PushNotification(priority)</code> defaulting to <code>normal</code>. Returns <code>push[PRIORITY] -&gt; RECIPIENT: MESSAGE</code>.</li>
-</ul>
+<p>Every channel exposes <code>send(recipient: str, message: str) -> str</code>, which returns one formatted <code>str</code> and prints nothing.</p>
+<table>
+  <tr><th>Signature</th><th>Sends</th></tr>
+  <tr><td><code>EmailNotification(sender: str = 'no-reply')</code></td><td><code>'email no-reply -&gt; bob: hi'</code></td></tr>
+  <tr><td><code>SmsNotification(max_length: int = 20)</code></td><td><code>'sms -&gt; bob: hi'</code>. <code>max_length</code> is an <code>int</code> character count. When the message is longer, cut it to <code>max_length - 3</code> characters and append three dots.</td></tr>
+  <tr><td><code>PushNotification(priority: str = 'normal')</code></td><td><code>'push[normal] -&gt; bob: hi'</code>. <code>priority</code> is a <code>str</code>, not a number.</td></tr>
+</table>
 
 <h3>The NotificationFactory class</h3>
-<ul>
-  <li><code>register(kind, builder)</code> binds a kind to a builder and returns nothing. The builder takes exactly one argument, a config dict, and returns a notification object. Registering a kind that already exists replaces its builder.</li>
-  <li><code>unregister(kind)</code> drops a kind and returns nothing. Dropping a missing kind does nothing.</li>
-  <li><code>kinds()</code> returns a list of the registered kind names, in registration order.</li>
-  <li><code>create(kind, config)</code> calls the matching builder and returns a fresh notification object. Two calls must never return the same object. <code>config</code> may be omitted or <code>None</code>, which means an empty config. An unregistered kind raises <code>KeyError</code>.</li>
-  <li><code>send(kind, recipient, message, config)</code> creates one object then sends through it, returning the channel's result string. An unregistered kind raises <code>KeyError</code> here too, since it goes through <code>create</code>.</li>
-</ul>
+<p><code>kind</code> is always a <code>str</code> such as <code>'email'</code>. <code>config</code> is always a <code>dict</code>, whose keys are the constructor argument names.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>register(kind: str, builder) -> None</code></td><td>nothing. <code>builder</code> is a callable taking exactly one argument, a config <code>dict</code>, and returning a notification object. Registering a kind that already exists replaces its builder.</td></tr>
+  <tr><td><code>unregister(kind: str) -> None</code></td><td>nothing, even for a missing kind. It does not raise and does not return a bool.</td></tr>
+  <tr><td><code>kinds() -> list[str]</code></td><td>a <code>list</code> of kind name strings in registration order, so a list and not a set or a dict view. Nothing registered gives <code>[]</code>.</td></tr>
+  <tr><td><code>create(kind: str, config: dict = None)</code></td><td>a fresh notification object, never a class and never a string. Two calls must never return the same object. <code>config</code> may be omitted or <code>None</code>, which both mean <code>{}</code>. An unregistered kind raises <code>KeyError</code>.</td></tr>
+  <tr><td><code>send(kind: str, recipient: str, message: str, config: dict = None) -> str</code></td><td>the channel's result <code>str</code>. It creates one object then sends through it, so an unregistered kind raises <code>KeyError</code> here too.</td></tr>
+</table>
 
 <h3>The default_factory function</h3>
-<p>Returns a factory with three kinds already registered, in the order <code>email</code>, <code>sms</code>, <code>push</code>. Any config passed in must override the corresponding class default.</p>
+<p><code>default_factory() -> NotificationFactory</code> takes no arguments and returns a factory with three kinds already registered, in the order <code>'email'</code>, <code>'sms'</code>, <code>'push'</code>. Any config passed in must override the corresponding class default.</p>
 
 <h3>The deciding requirement</h3>
-<p>The judge registers a kind it wrote itself, and in one case it registers over the built in <code>email</code> kind. The factory has to handle both without knowing what that class is.</p>
+<p>The judge registers a kind it wrote itself, and in one case it registers over the built in <code>'email'</code> kind. The factory has to handle both without knowing what that class is.</p>
 `
 
 export const factoryNotificationChannels: Problem = {

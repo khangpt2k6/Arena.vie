@@ -73,7 +73,7 @@ def delete(self, timestamp: int, key: str, field: str) -> bool</code></pre>
 <pre><code>def scan(self, timestamp: int, key: str) -> list[str]
 def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</code></pre>
 <ul>
-  <li><code>scan</code> returns one <code>field(value)</code> string per field on the key, sorted by field name ascending.</li>
+  <li><code>scan</code> returns a <code>list</code> with one string per field on the key, each shaped <code>'name(alice)'</code>, sorted by field name ascending. A missing key gives <code>[]</code>, never <code>None</code>.</li>
   <li><code>scan_by_prefix</code> is the same, restricted to field names that start with the prefix.</li>
   <li>A key with nothing on it returns an empty list, and so does a key that was never written.</li>
 </ul>

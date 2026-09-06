@@ -8,20 +8,22 @@ const description = `
 <p>A stock ticker has to notify several interested parties whenever a price moves. This problem drills the Observer pattern: the subject that publishes must know nothing about the concrete classes that listen.</p>
 
 <h3>The Stock class, your subject</h3>
-<ul>
-  <li><code>Stock(symbol, price)</code> creates a symbol at a starting price. Prices are floats throughout.</li>
-  <li><code>subscribe(observer)</code> adds a listener and returns nothing. Subscribing the same object twice is a no op, never a duplicate.</li>
-  <li><code>unsubscribe(observer)</code> removes a listener and returns nothing. Removing an object that is not subscribed does nothing.</li>
-  <li><code>set_price(price)</code> changes the price and returns nothing. If the new price equals the old one, nobody is notified. Otherwise call <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
-  <li><code>price</code> is a read only property returning the current price as a float. It is an attribute, not a method, so the judge reads <code>stock.price</code> with no brackets.</li>
-</ul>
+<p>Prices are <code>float</code> throughout, so <code>100.0</code> and not <code>100</code>. A symbol is a <code>str</code> such as <code>'ACME'</code>. Store the price with <code>float(price)</code> so an <code>int</code> handed to the constructor still reads back as a float.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>Stock(symbol: str, price: float)</code></td><td>nothing. Creates a symbol at a starting price.</td></tr>
+  <tr><td><code>subscribe(observer) -> None</code></td><td>nothing. <code>observer</code> is any object with <code>on_price_change</code> and <code>messages</code>. Subscribing the same object twice is a no op, never a duplicate.</td></tr>
+  <tr><td><code>unsubscribe(observer) -> None</code></td><td>nothing. Removing an object that is not subscribed does nothing and does not raise.</td></tr>
+  <tr><td><code>set_price(price: float) -> None</code></td><td>nothing. If the new price equals the old one, nobody is notified. Otherwise call <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</td></tr>
+  <tr><td><code>price</code></td><td>a read only property giving the current price as a <code>float</code>. It is an attribute, not a method, so the judge reads <code>stock.price</code> with no brackets.</td></tr>
+</table>
 
 <h3>Two concrete listeners</h3>
+<p>Both expose <code>on_price_change(symbol: str, old_price: float, new_price: float) -> None</code> and a <code>messages</code> attribute, which is a <code>list</code> of strings starting at <code>[]</code>. The judge reads <code>observer.messages</code> directly, so both the name and the element format are part of the contract.</p>
 <ul>
-  <li><code>PriceLogger()</code> appends <code>SYMBOL old -&gt; new</code> to its <code>messages</code> list, two decimal places. For example <code>ACME 100.00 -&gt; 101.50</code>.</li>
-  <li><code>ThresholdAlert(threshold)</code> only records when the price crosses the threshold upward, meaning the old price is at or below the threshold and the new price is strictly above it. The string is <code>ALERT SYMBOL new_price</code>, two decimal places.</li>
+  <li><code>PriceLogger()</code> takes no arguments and appends a <code>str</code> shaped <code>'ACME 100.00 -&gt; 101.50'</code>, both prices at two decimal places.</li>
+  <li><code>ThresholdAlert(threshold: float)</code> only records when the price crosses the threshold upward, meaning the old price is at or below the threshold and the new price is strictly above it. The string is <code>'ALERT ACME 101.50'</code>, two decimal places.</li>
 </ul>
-<p>Both must expose a <code>messages</code> list of strings, because the judge reads that list directly.</p>
 
 <h3>The deciding requirement</h3>
 <p>The judge brings its own listener class. It inherits from nothing you wrote and has exactly one method, <code>on_price_change</code>, plus a <code>messages</code> list. If <code>Stock</code> checks types or calls into a concrete class, those cases fail.</p>

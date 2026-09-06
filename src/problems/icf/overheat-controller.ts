@@ -11,16 +11,19 @@ const description = `
 <ul>
   <li>Construction takes the passive cooling capacity in watts, the active cooling capacity per core in watts, and a list of core ids. Watts, loads and temperatures are all floats. Core ids are opaque strings and the list order is the order every report uses.</li>
   <li>Every core starts at 20.0 degrees and can never fall below that floor.</li>
-  <li>Every core starts running, with load 0.0, active cooling off, and status <code>idle</code>.</li>
+  <li>Every core starts running, with load 0.0, active cooling off, and status <code>'idle'</code>.</li>
 </ul>
 
 <h3>Interface to implement</h3>
-<pre><code>class Controller:
-    def __init__(self, passive_capacity, active_capacity, core_ids)
-    def set_core_load(self, timestamp, core_id, load)   # queues a pending load
-    def tick(self, timestamp) -> list[str]              # status changes
-    def get_core_temperature(self, core_id) -> float
-    def get_core_status(self, core_id) -> str</code></pre>
+<p>This is the one problem here that is genuinely float based. Timestamps, loads, watts and temperatures are all <code>float</code>, so <code>20.0</code> and not <code>20</code>, and a temperature is compared with tolerance rather than for exact equality. Core ids and statuses are <code>str</code>.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>Controller(passive_capacity: float, active_capacity: float, core_ids: list[str])</code></td><td>nothing. The two capacities are watts. <code>core_ids</code> is a <code>list</code> of strings, and its order is the order every report uses.</td></tr>
+  <tr><td><code>set_core_load(timestamp: float, core_id: str, load: float) -> None</code></td><td>nothing. <code>load</code> is watts as a <code>float</code>, not a percentage and not an <code>int</code>.</td></tr>
+  <tr><td><code>tick(timestamp: float) -> list[str]</code></td><td>a <code>list</code> of strings shaped <code>'c0=throttled'</code>, one per core whose status changed. No changes returns <code>[]</code>, never <code>None</code>.</td></tr>
+  <tr><td><code>get_core_temperature(core_id: str) -> float</code></td><td>a <code>float</code> in degrees, such as <code>20.0</code>. Do not round it to an <code>int</code>.</td></tr>
+  <tr><td><code>get_core_status(core_id: str) -> str</code></td><td>a <code>str</code>, one of the status words such as <code>'idle'</code>. Never an enum member and never <code>None</code>.</td></tr>
+</table>
 
 <h3>What a tick does</h3>
 <ol>
@@ -28,7 +31,7 @@ const description = `
   <li>Apply any pending loads, then clear them.</li>
   <li>Return a list of <code>core_id=status</code> strings for cores whose status differs from the last reported one, in the original core order. A tick where no status moved returns an empty list.</li>
 </ol>
-<p>Every core starts with a reported status of <code>idle</code>, so a tick only lists cores whose status actually moved. Later levels insert more work into this sequence and the description will say exactly where.</p>
+<p>Every core starts with a reported status of <code>'idle'</code>, so a tick only lists cores whose status actually moved. Later levels insert more work into this sequence and the description will say exactly where.</p>
 
 `
 
@@ -66,7 +69,7 @@ dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
 <p>Apply that rate across the tick interval, then clamp at the 20.0 degree floor.</p>
 
 <h4>Queries</h4>
-<p><code>get_core_temperature</code> returns the current temperature as a float. <code>get_core_status</code> returns one of the strings <code>idle</code>, <code>cooling</code> or <code>shutdown</code>, which at this level is always <code>idle</code>. <code>set_core_load</code> returns nothing, it only queues.</p>
+<p><code>get_core_temperature</code> returns the current temperature as a float. <code>get_core_status</code> returns one of the strings <code>'idle'</code>, <code>'cooling'</code> or <code>'shutdown'</code>, which at this level is always <code>'idle'</code>. <code>set_core_load</code> returns nothing, it only queues.</p>
 <p>Level 1 tests keep every load low enough that nothing else is needed yet.</p>
 `,
     },
@@ -90,7 +93,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
 <h4>Which cores engage</h4>
 <p>Walk the running cores repeatedly. A core engages active cooling when its temperature is above 60.0 degrees, or when its predicted rate of change under the current candidate set is above 0.5 degrees per second.</p>
 <p>Every core that engages raises the penalty and changes the allocation, so recompute and keep looping until nothing new crosses a threshold. Start from an empty set on every tick.</p>
-<p>This selection is a new step in the tick, running after pending loads are applied. A core with cooling engaged reports status <code>cooling</code>.</p>
+<p>This selection is a new step in the tick, running after pending loads are applied. A core with cooling engaged reports status <code>'cooling'</code>.</p>
 `,
     },
     {
@@ -100,7 +103,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       description: "Overheated cores drop out, and they still consume part of the budget.",
       statement: `
 <p class="note">No new methods this level. What changes is what happens inside a tick.</p>
-<p>A running core that reaches 80.0 degrees shuts down immediately: mark it shut down, set its load to 0.0, turn its active cooling off. Its status becomes <code>shutdown</code>.</p>
+<p>A running core that reaches 80.0 degrees shuts down immediately: mark it shut down, set its load to 0.0, turn its active cooling off. Its status becomes <code>'shutdown'</code>.</p>
 <p>This check is a new step in the tick, placed after the thermal advance and before pending loads are applied.</p>
 <p>A shut down core is excluded from the active cooling selection, but it still demands its 2.0 watts of passive cooling, so it keeps affecting everyone else's share.</p>
 `,

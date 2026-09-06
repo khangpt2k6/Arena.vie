@@ -10,29 +10,31 @@ const description = `
 <h3>The vendor code</h3>
 <p>The top of the file holds <code>StripeApi</code>, <code>PayPalService</code> and <code>LegacyBankGateway</code>. Treat them as libraries you cannot edit. They disagree on everything.</p>
 <ul>
-  <li><code>StripeApi.create_charge(amount_in_cents, currency_code)</code> wants an int in cents and a lowercase currency, and returns a dict with a <code>status</code> of <code>succeeded</code>, <code>declined</code> or <code>error</code>. Charges over 100000 cents are declined. <code>create_refund(charge_id)</code> returns a dict too.</li>
-  <li><code>PayPalService.make_payment(amount_as_text, iso_currency)</code> wants major units as a string with exactly two decimals and an uppercase currency, and returns <code>OK|ref</code> or <code>ERR|reason</code>. Payments over 500.00 fail. <code>cancel_payment(ref)</code> answers the same way.</li>
-  <li><code>LegacyBankGateway.submit(payload)</code> wants one dict, <code>{'amt': cents, 'cur': 'USD'}</code>, and returns a pair of a status code and a reference. 201 is success, 402 is an unsupported currency, anything else is a failure. It only carries USD and EUR. <code>reverse(ref)</code> returns 200 or 404.</li>
+  <li><code>StripeApi.create_charge(amount_in_cents, currency_code)</code> wants an int in cents and a lowercase currency, and returns a <code>dict</code> whose <code>'status'</code> key holds <code>'succeeded'</code>, <code>'declined'</code> or <code>'error'</code>. Charges over 100000 cents are declined. <code>create_refund(charge_id)</code> returns a dict too.</li>
+  <li><code>PayPalService.make_payment(amount_as_text, iso_currency)</code> wants major units as a string with exactly two decimals and an uppercase currency, and returns a <code>str</code>, either <code>'OK|ref'</code> or <code>'ERR|reason'</code>. Payments over 500.00 fail. <code>cancel_payment(ref)</code> answers the same way.</li>
+  <li><code>LegacyBankGateway.submit(payload)</code> wants one <code>dict</code> shaped <code>{'amt': 2500, 'cur': 'USD'}</code>, and returns a <code>tuple</code> of an <code>int</code> status code and a <code>str</code> reference. 201 is success, 402 is an unsupported currency, anything else is a failure. It only carries USD and EUR. <code>reverse(ref)</code> returns 200 or 404.</li>
 </ul>
 
 <h3>The interface everyone else sees</h3>
-<ul>
-  <li><code>name</code> is <code>stripe</code>, <code>paypal</code> or <code>bank</code>.</li>
-  <li><code>charge(amount_cents, currency)</code> returns <code>ok TXN</code> or <code>failed REASON</code>.</li>
-  <li><code>refund(txn_id)</code> returns <code>ok REFUND_ID</code> or <code>failed REASON</code>.</li>
-</ul>
-<p>Amounts always arrive as an int number of cents, and the currency arrives in any case. The adapter converts.</p>
+<p>Money crossing your own interface is always an <code>int</code> number of cents, so <code>2500</code> means twenty five dollars. The floats and decimal strings live only inside the adapters, where a vendor demands them. Every method below returns a plain <code>str</code>: no dicts, no tuples, no <code>None</code>.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>name</code></td><td>a class attribute, a <code>str</code>: <code>'stripe'</code>, <code>'paypal'</code> or <code>'bank'</code>.</td></tr>
+  <tr><td><code>charge(amount_cents: int, currency: str) -> str</code></td><td>a <code>str</code> shaped <code>'ok ch_1'</code> or <code>'failed limit'</code>. <code>currency</code> arrives in any case, such as <code>'usd'</code> or <code>'USD'</code>, and the adapter fixes it.</td></tr>
+  <tr><td><code>refund(txn_id: str) -> str</code></td><td>a <code>str</code> shaped <code>'ok re_ch_1'</code> or <code>'failed unknown'</code>.</td></tr>
+</table>
 
 <h3>The four reasons</h3>
-<p>Every vendor error collapses into one of these words: <code>limit</code> for an amount the vendor refuses, <code>currency</code> for a currency it does not carry, <code>unknown</code> for a reference it does not recognise, and <code>error</code> for everything else.</p>
+<p>Every vendor error collapses into one of these four literal strings: <code>'limit'</code> for an amount the vendor refuses, <code>'currency'</code> for a currency it does not carry, <code>'unknown'</code> for a reference it does not recognise, and <code>'error'</code> for everything else.</p>
 
 <h3>PaymentRouter</h3>
-<ul>
-  <li><code>add(processor)</code> appends a processor and returns nothing. The order they are added in is the order <code>pay</code> tries them. A name that is already present raises <code>ValueError('duplicate processor: stripe')</code>.</li>
-  <li><code>names()</code> returns one string, the names in order joined by a space, or <code>-</code> when no processor has been added.</li>
-  <li><code>pay(amount_cents, currency)</code> tries each processor in order and returns <code>NAME ok TXN</code> for the first that succeeds, or <code>declined</code> when none do.</li>
-  <li><code>refund(txn_id)</code> sends the refund back to the processor that took the money and returns <code>NAME ok REFUND_ID</code> or <code>NAME failed REASON</code>. A reference the router never issued returns <code>unknown txn</code>.</li>
-</ul>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>add(processor) -> None</code></td><td>nothing. <code>processor</code> is any object with <code>name</code>, <code>charge</code> and <code>refund</code>. The order they are added in is the order <code>pay</code> tries them. A name already present raises <code>ValueError('duplicate processor: stripe')</code>.</td></tr>
+  <tr><td><code>names() -> str</code></td><td>one <code>str</code>, the names joined by a single space, or the literal string <code>'-'</code> when nothing has been added. Not a list.</td></tr>
+  <tr><td><code>pay(amount_cents: int, currency: str) -> str</code></td><td>a <code>str</code> shaped <code>'stripe ok ch_1'</code> for the first processor that succeeds, or the literal string <code>'declined'</code> when none do.</td></tr>
+  <tr><td><code>refund(txn_id: str) -> str</code></td><td>a <code>str</code> shaped <code>'stripe ok re_ch_1'</code> or <code>'stripe failed unknown'</code>. A reference the router never issued returns the literal string <code>'unknown txn'</code>.</td></tr>
+</table>
 
 <h3>The deciding requirement</h3>
 <p>The judge adds its own processor to the router. It wraps no vendor and inherits from nothing you wrote. A router that knows any vendor name, unit or error format fails those cases.</p>

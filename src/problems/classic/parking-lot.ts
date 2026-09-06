@@ -9,9 +9,9 @@ const description = `
 
 <h3>Sizes and spots</h3>
 <ul>
-  <li>Three sizes, ordered <code>small</code>, <code>medium</code>, <code>large</code>.</li>
+  <li>Three sizes, the strings <code>'small'</code>, <code>'medium'</code> and <code>'large'</code>, in that order.</li>
   <li>A vehicle fits any spot of its own size or larger, and never a smaller one.</li>
-  <li>Spot labels are the capitalized first letter plus a 1 based index, for example <code>S1</code>, <code>M2</code>, <code>L1</code>.</li>
+  <li>Spot labels are the capitalized first letter plus a 1 based index, so the label strings look like <code>'S1'</code>, <code>'M2'</code> and <code>'L1'</code>.</li>
 </ul>
 
 <h3>Interface to implement</h3>

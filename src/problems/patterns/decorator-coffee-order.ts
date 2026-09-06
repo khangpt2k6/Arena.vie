@@ -8,23 +8,30 @@ const description = `
 <p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. Modelling that with one class per combination explodes immediately. The Decorator pattern solves it by making an add on the same shape as a drink, so an add on can wrap a drink or another add on without noticing the difference.</p>
 
 <h3>The contract</h3>
-<p>Everything in this problem answers two questions. <code>cost()</code> returns a float and <code>description()</code> returns a string. That is the whole interface, and neither takes an argument.</p>
+<p>Everything in this problem answers two questions, and neither takes an argument.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>cost() -> float</code></td><td>a <code>float</code> in dollars, such as <code>1.99</code>. This is the one problem here that prices in floats rather than integer cents, so do not round inside your own code: the judge formats with <code>'%.2f'</code> when it prints, and rounding early makes a stacked order drift.</td></tr>
+  <tr><td><code>description() -> str</code></td><td>one <code>str</code> such as <code>'Espresso, Milk, Whip'</code>, not a list of labels.</td></tr>
+</table>
 
 <h3>Three base drinks</h3>
+<p>None of them takes an argument.</p>
 <ul>
-  <li><code>Espresso()</code> costs 1.99 and describes itself as <code>Espresso</code>.</li>
-  <li><code>HouseBlend()</code> costs 0.89 and describes itself as <code>House Blend</code>.</li>
-  <li><code>DarkRoast()</code> costs 1.05 and describes itself as <code>Dark Roast</code>.</li>
+  <li><code>Espresso()</code> costs <code>1.99</code> and describes itself as <code>'Espresso'</code>.</li>
+  <li><code>HouseBlend()</code> costs <code>0.89</code> and describes itself as <code>'House Blend'</code>.</li>
+  <li><code>DarkRoast()</code> costs <code>1.05</code> and describes itself as <code>'Dark Roast'</code>.</li>
 </ul>
 
 <h3>Four add ons</h3>
-<p>Each one takes the beverage it wraps as its only positional argument, adds to the cost, and appends <code>, Label</code> to the description.</p>
+<p>Each one takes the beverage it wraps as its only positional argument, adds to the cost, and appends <code>', Label'</code> to the description.</p>
 <ul>
-  <li><code>Milk(beverage)</code> adds 0.30, label <code>Milk</code>.</li>
-  <li><code>Mocha(beverage)</code> adds 0.45, label <code>Mocha</code>.</li>
-  <li><code>Whip(beverage)</code> adds 0.35, label <code>Whip</code>.</li>
-  <li><code>Discount(beverage, percent)</code> takes a whole number percent, multiplies the cost by <code>1 - percent / 100</code>, and appends <code>, -10%</code> for a percent of 10.</li>
+  <li><code>Milk(beverage)</code> adds <code>0.30</code>, label <code>'Milk'</code>.</li>
+  <li><code>Mocha(beverage)</code> adds <code>0.45</code>, label <code>'Mocha'</code>.</li>
+  <li><code>Whip(beverage)</code> adds <code>0.35</code>, label <code>'Whip'</code>.</li>
+  <li><code>Discount(beverage, percent: int)</code> takes <code>percent</code> as a whole number <code>int</code>, so <code>10</code> and never <code>0.1</code>. It multiplies the cost by <code>1 - percent / 100</code> and appends <code>', -10%'</code> for a percent of 10.</li>
 </ul>
+<p><code>beverage</code> is any object with <code>cost</code> and <code>description</code>. It is never a name or a price, always the wrapped object itself.</p>
 <p>The same add on may be applied more than once, and every wrapper must leave the object underneath it untouched.</p>
 
 <h3>Why the discount is here</h3>

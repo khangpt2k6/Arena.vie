@@ -8,30 +8,37 @@ const description = `
 <p>A vending machine is the classic example of the State pattern. The same operation does different things depending on which state the machine is in, so each state deserves its own class instead of another branch in an if chain.</p>
 
 <h3>Three states</h3>
+<p>A state name is one of these three literal strings.</p>
 <ul>
-  <li><code>idle</code>: no money in the machine.</li>
-  <li><code>has_money</code>: money is in but no item is selected yet.</li>
-  <li><code>ready</code>: an item is selected and paid for, waiting to be dispensed.</li>
+  <li><code>'idle'</code>: no money in the machine.</li>
+  <li><code>'has_money'</code>: money is in but no item is selected yet.</li>
+  <li><code>'ready'</code>: an item is selected and paid for, waiting to be dispensed.</li>
 </ul>
 
-<h3>Operations</h3>
-<p><code>restock(item, count, price)</code> adds stock. If the slot already exists, add to the count and set the price to the new one. Returns <code>stocked NAME COUNT @ PRICE</code>. It works in any state and never changes the state.</p>
-<p><code>insert_coin(amount)</code>:</p>
+<h3>Interface to implement</h3>
+<p>All money is a whole <code>int</code>: coin amounts, prices, balances, change and shortfalls. There are no floats and no decimal points anywhere, so a price prints as <code>75</code> and never <code>75.0</code>. Item names are <code>str</code>. Every operation returns a <code>str</code> except <code>stock</code>, and none of them raise or return <code>None</code>.</p>
+<table>
+  <tr><th>Signature</th><th>Returns</th></tr>
+  <tr><td><code>restock(item: str, count: int, price: int) -> str</code></td><td>a <code>str</code> shaped <code>'stocked cola 3 @ 75'</code>. If the slot already exists, add to the count and set the price to the new one. It works in any state and never changes the state.</td></tr>
+  <tr><td><code>insert_coin(amount: int) -> str</code></td><td>a <code>str</code>: <code>'balance 75'</code> with the new total, or the literal string <code>'rejected'</code> for a non positive amount, which changes nothing. From <code>'idle'</code> the machine moves to <code>'has_money'</code>; from <code>'ready'</code> it stays in <code>'ready'</code>.</td></tr>
+  <tr><td><code>select(item: str) -> str</code></td><td>a <code>str</code>, one of five results, listed below.</td></tr>
+  <tr><td><code>dispense() -> str</code></td><td>a <code>str</code> shaped <code>'dispensed cola change 25'</code>, or the literal string <code>'nothing selected'</code> in any state other than <code>'ready'</code>.</td></tr>
+  <tr><td><code>refund() -> str</code></td><td>a <code>str</code> shaped <code>'refunded 75'</code>. Works in any state, and with a zero balance it still returns <code>'refunded 0'</code>.</td></tr>
+  <tr><td><code>state_name() -> str</code></td><td>the current state as a <code>str</code>, one of the three names above. Never an enum member and never a state object.</td></tr>
+  <tr><td><code>stock(item: str) -> int</code></td><td>an <code>int</code>, the remaining count, or <code>0</code> when the machine has no such item. Never <code>None</code>.</td></tr>
+</table>
+
+<h3>What select returns</h3>
 <ul>
-  <li>A non positive amount returns <code>rejected</code> and changes nothing.</li>
-  <li>Otherwise add to the balance and return <code>balance AMOUNT</code>. From <code>idle</code> the machine moves to <code>has_money</code>. From <code>ready</code> it stays in <code>ready</code>.</li>
+  <li>In <code>'idle'</code>, the literal string <code>'insert coin first'</code>.</li>
+  <li>An unknown item, the literal string <code>'unknown item'</code>.</li>
+  <li>An item with no stock, the literal string <code>'sold out'</code>.</li>
+  <li>Not enough money, <code>'need 25 more'</code> with the shortfall as an <code>int</code>, leaving the state and any existing selection untouched.</li>
+  <li>Enough money records the selection, moves to <code>'ready'</code> and returns <code>'ready cola'</code>.</li>
 </ul>
-<p><code>select(item)</code>:</p>
-<ul>
-  <li>In <code>idle</code> it returns <code>insert coin first</code>.</li>
-  <li>An unknown item returns <code>unknown item</code>.</li>
-  <li>An item with no stock returns <code>sold out</code>.</li>
-  <li>Not enough money returns <code>need SHORTFALL more</code>, leaving the state and any existing selection untouched.</li>
-  <li>Enough money records the selection, moves to <code>ready</code> and returns <code>ready NAME</code>.</li>
-</ul>
-<p><code>dispense()</code>: only works in <code>ready</code>, and in both other states it returns <code>nothing selected</code>. When it works, decrement the stock, compute change as balance minus price, zero the balance, clear the selection, return to <code>idle</code> and return <code>dispensed NAME change CHANGE</code>.</p>
-<p><code>refund()</code>: works in any state. Returns the whole balance, clears the selection, returns to <code>idle</code> and returns <code>refunded AMOUNT</code>. With a zero balance it still returns <code>refunded 0</code>.</p>
-<p>You also need <code>state_name()</code> returning the current state name, and <code>stock(item)</code> returning the remaining count, or 0 when the machine has no such item.</p>
+
+<h3>What dispense does when it works</h3>
+<p>Decrement the stock, compute change as balance minus price, zero the balance, clear the selection, and return to <code>'idle'</code>.</p>
 `
 
 export const stateVendingMachine: Problem = {
