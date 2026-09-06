@@ -1067,7 +1067,7 @@
     "id": "internal-button-is-not-dispatched",
     "level": 1,
     "name": "A cabin button belongs to that cabin only",
-    "sample": false,
+    "sample": true,
     "input": "New 2 10\nInt 1 9\nStatus\nStep 2\nStatus",
     "expected": "status E0 1 idle - | E1 1 up 9\nstep E1 move 2 up\nstep E1 move 3 up\nstatus E0 1 idle - | E1 3 up 9",
     "steps": [
@@ -1413,7 +1413,7 @@
     "id": "back-in-service-starts-clean",
     "level": 1,
     "name": "A cabin returns idle with nothing owed",
-    "sample": false,
+    "sample": true,
     "input": "New 2 10\nInt 0 6\nOos 0\nStatus\nIns 0\nStatus\nExt 7 up\nStatus",
     "expected": "status E0 1 oos - | E1 1 up 6\nstatus E0 1 idle - | E1 1 up 6\next 7 up E0\nstatus E0 1 up 7 | E1 1 up 6",
     "steps": [
@@ -1678,7 +1678,7 @@
     "id": "bad-floor-and-direction",
     "level": 1,
     "name": "Out of range floors and unknown directions are rejected",
-    "sample": false,
+    "sample": true,
     "input": "New 1 5\nTryExt 6 up\nTryExt 0 up\nTryExt 3 sideways\nTryInt 0 9\nTryExt 5 down\nStatus",
     "expected": "tryext error bad floor: 6\ntryext error bad floor: 0\ntryext error bad direction: sideways\ntryint error bad floor: 9\ntryext ok\nstatus E0 1 up 5",
     "steps": [

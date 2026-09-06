@@ -53,6 +53,19 @@ for _raw in TEST_INPUT.strip().splitlines():
             emit('tryexpense error %s' % _exc)
     elif _cmd == 'Settle':
         app.settle(_parts[1], _parts[2], int(_parts[3]))
+        emit('settle %s -> %s %s' % (_parts[1], _parts[2], _parts[3]))
+    elif _cmd == 'TrySettle':
+        try:
+            app.settle(_parts[1], _parts[2], int(_parts[3]))
+            emit('trysettle ok')
+        except ValueError as _exc:
+            emit('trysettle error %s' % _exc)
+    elif _cmd == 'TryUser':
+        try:
+            app.add_user(_parts[1])
+            emit('tryuser ok')
+        except ValueError as _exc:
+            emit('tryuser error %s' % _exc)
     elif _cmd == 'Bal':
         emit('bal %s %s' % (_parts[1], app.balances(_parts[1])))
     elif _cmd == 'Net':

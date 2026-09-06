@@ -95,18 +95,19 @@ body {
 .prose-problem pre code { @apply bg-transparent p-0; }
 
 /* Python token colours, taken from Monaco's vs theme so read only code in the
-   panels matches what the editor shows for the same source. */
-.prose-problem pre code .hl-com   { color: #008000; font-style: italic; }
-.prose-problem pre code .hl-str   { color: #a31515; }
-.prose-problem pre code .hl-kw    { color: #0000ff; }
-.prose-problem pre code .hl-const { color: #0000ff; }
-.prose-problem pre code .hl-num   { color: #098658; }
-.prose-problem pre code .hl-fn    { color: #795e26; font-weight: 500; }
-.prose-problem pre code .hl-call  { color: #795e26; }
-.prose-problem pre code .hl-bi    { color: #795e26; }
-.prose-problem pre code .hl-cls   { color: #267f99; }
-.prose-problem pre code .hl-dec   { color: #af00db; }
-.prose-problem pre code .hl-self  { color: #001080; }
+   panels matches what the editor shows for the same source. Global rather than
+   scoped to .prose-problem because the submissions viewer highlights too. */
+.hl-com   { color: #008000; font-style: italic; }
+.hl-str   { color: #a31515; }
+.hl-kw    { color: #0000ff; }
+.hl-const { color: #0000ff; }
+.hl-num   { color: #098658; }
+.hl-fn    { color: #795e26; font-weight: 500; }
+.hl-call  { color: #795e26; }
+.hl-bi    { color: #795e26; }
+.hl-cls   { color: #267f99; }
+.hl-dec   { color: #af00db; }
+.hl-self  { color: #001080; }
 .prose-problem strong { @apply font-semibold text-ink; }
 .prose-problem table { @apply my-3 w-full border-collapse text-sm; }
 .prose-problem p.note { @apply my-3 rounded-lg bg-surface-alt px-3 py-2 text-[13px] text-muted; }

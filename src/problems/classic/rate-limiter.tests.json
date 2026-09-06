@@ -1598,7 +1598,7 @@
     "id": "gateway-takes-a-foreign-limiter",
     "level": 1,
     "name": "The gateway installs a limiter written by the judge",
-    "sample": false,
+    "sample": true,
     "input": "Brownout x\nFixed f 5 10\nGateway g\nRule g /search x\nRule g /health f\nReq g 0.0 alice /search\nReq g 0.1 alice /search\nReq g 0.2 alice /health\nStats g",
     "expected": "req alice /search reject\nreq alice /search reject\nreq alice /health allow\nstats allowed=1 rejected=2",
     "steps": [

@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
 # Commands that only drive the scale cases, never a sample.
-BULK = {"Perf", "Fill", "Bulk", "Rep"}
+BULK = {"Perf", "Fill", "Bulk", "Rep", "Seed"}
 
 COMMAND = re.compile(r"_cmd == '([A-Za-z]\w*)'")
 
