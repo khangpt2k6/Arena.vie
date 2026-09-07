@@ -38,10 +38,17 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
       awareness.getStates().forEach((state, clientId) => {
         const user = (state as { user?: { name?: string; colour?: string } }).user
         if (!user?.colour) return
+        const label = (user.name ?? '').replace(/['\\]/g, '')
         rules.push(
-          `.yRemoteSelection-${clientId} { background-color: ${user.colour}33; }`,
-          `.yRemoteSelectionHead-${clientId} { position: absolute; border-left: 2px solid ${user.colour}; border-top: 2px solid ${user.colour}; height: 100%; box-sizing: border-box; }`,
-          `.yRemoteSelectionHead-${clientId}::after { content: '${(user.name ?? '').replace(/'/g, '')}'; position: absolute; top: -1.35em; left: -2px; padding: 1px 4px; font-size: 10px; line-height: 1.3; white-space: nowrap; color: #fff; background-color: ${user.colour}; border-radius: 3px; }`,
+          // A little more than a tint, so a remote selection is legible next to
+          // Monaco's own without swamping the token colours underneath it.
+          `.yRemoteSelection-${clientId} { background-color: ${user.colour}2e; border-radius: 2px; }`,
+          // The head is the caret itself: a solid 2px rule in the seat colour,
+          // the same colour as that person's roster avatar and video tile.
+          `.yRemoteSelectionHead-${clientId} { position: absolute; z-index: 6; border-left: 2px solid ${user.colour}; border-radius: 1px; height: 100%; box-sizing: border-box; }`,
+          // The name rides above the caret as a tab, square on the corner that
+          // meets the caret so the two read as one object.
+          `.yRemoteSelectionHead-${clientId}::after { content: '${label}'; position: absolute; top: -1.45em; left: -2px; padding: 0 4px; font-size: 10px; line-height: 1.45em; white-space: nowrap; color: #fff; background-color: ${user.colour}; border-radius: 3px 3px 3px 0; }`,
         )
       })
       style.textContent = rules.join('\n')
@@ -80,7 +87,8 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
       language={language}
       theme={EDITOR_THEME}
       onMount={onMount}
-      loading={<span className="text-xs text-muted">Loading the editor</span>}
+      loading={<EditorSkeleton />}
+      className="min-w-0"
       wrapperProps={{ className: 'min-w-0' }}
       options={{
         readOnly,
@@ -102,5 +110,25 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
         stickyScroll: { enabled: false },
       }}
     />
+  )
+}
+
+/**
+ * Monaco arrives as its own chunk, so the first paint of a room would
+ * otherwise be an empty rectangle. Shaped bars in the gutter and the text
+ * column say what is coming and roughly where it will be.
+ */
+const SKELETON_WIDTHS = ['52%', '74%', '38%', '66%', '46%', '80%', '30%', '58%', '70%', '42%']
+
+function EditorSkeleton() {
+  return (
+    <div className="h-full w-full min-w-0 overflow-hidden bg-surface px-4 pt-3" aria-hidden>
+      {SKELETON_WIDTHS.map((width, index) => (
+        <div key={index} className="flex items-center gap-4" style={{ height: 21 }}>
+          <span className="room-skel h-2 w-3 shrink-0 opacity-60" />
+          <span className="room-skel h-2.5" style={{ width, animationDelay: `${index * 70}ms` }} />
+        </div>
+      ))}
+    </div>
   )
 }

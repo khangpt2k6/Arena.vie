@@ -57,6 +57,13 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
 
   useEffect(() => teardown, [])
 
+  // The self tile is mounted whether or not the camera is running, so the
+  // stream is attached from an effect rather than at the moment it arrives.
+  useEffect(() => {
+    if (!localRef.current) return
+    localRef.current.srcObject = on ? localStream.current : null
+  }, [on])
+
   const connectionFor = (peerId: string): RTCPeerConnection => {
     const held = connections.current.get(peerId)
     if (held) return held
@@ -188,57 +195,148 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
     setMuted(next)
   }
 
+  // Every seat gets a tile whether or not its camera is running, so the panel
+  // is the same height either way. Before presence has synced there is still
+  // one seat to draw: ours.
+  const self = peers.find((peer) => peer.isSelf)
+  const seats: Peer[] = [
+    self ?? { userId: selfId, displayName: 'You', role: 'guest', colour: '#7c848c', isSelf: true },
+    ...others,
+  ]
+  const onCamera = Object.keys(streams).length + (on ? 1 : 0)
+
   return (
-    <div className="shrink-0 border-b border-line p-2">
-      <div className="flex items-center gap-2">
-        {on ? (
-          <>
-            <button
-              type="button"
-              onClick={stop}
-              className="press rounded-lg bg-hard px-2.5 py-1 text-[12px] font-medium text-white"
-            >
-              Stop video
-            </button>
-            <button
-              type="button"
-              onClick={toggleMute}
-              className="press rounded-lg border border-line px-2.5 py-1 text-[12px] text-ink-soft hover:bg-surface-alt"
-            >
-              {muted ? 'Unmute' : 'Mute'}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void start()}
-            disabled={!channel}
-            className="press rounded-lg border border-line px-2.5 py-1 text-[12px] text-ink-soft hover:bg-surface-alt disabled:opacity-50"
-          >
-            Start video
-          </button>
-        )}
-        <span className="ml-auto text-[11px] text-muted">
-          {on ? `${Object.keys(streams).length + 1} on camera` : 'camera off'}
+    <section className="shrink-0 border-b border-line bg-surface">
+      <div className="flex items-center gap-2 px-3 pt-2.5 pb-2">
+        <h2 className="room-eyebrow text-muted">Camera</h2>
+        <span className="text-[11px] tabular-nums text-muted">
+          {onCamera === 0 ? 'nobody on' : `${onCamera} of ${seats.length} on`}
         </span>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          {on ? (
+            <>
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-pressed={muted}
+                title={muted ? 'Unmute your microphone' : 'Mute your microphone'}
+                className={`press room-focus grid h-6 w-6 place-items-center rounded-md border ${
+                  muted
+                    ? 'border-hard/40 bg-hard/10 text-hard'
+                    : 'border-line bg-surface text-ink-soft hover:bg-surface-alt'
+                }`}
+              >
+                {muted ? <MicOffIcon /> : <MicIcon />}
+              </button>
+              <button
+                type="button"
+                onClick={stop}
+                className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
+              >
+                <CameraOffIcon />
+                Stop
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void start()}
+              disabled={!channel}
+              className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt disabled:opacity-50"
+            >
+              <CameraIcon />
+              Start video
+            </button>
+          )}
+        </div>
       </div>
 
-      {(on || Object.keys(streams).length > 0) && (
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
-          <video
-            ref={localRef}
-            autoPlay
-            playsInline
-            muted
-            className="aspect-video w-full rounded-lg bg-surface-alt object-cover"
-          />
-          {Object.entries(streams).map(([peerId, stream]) => (
-            <RemoteVideo key={peerId} stream={stream} />
-          ))}
+      {/* Two columns always, padded out to a complete rectangle with open seat
+          tiles. A lone tile stretched across the sidebar is what made the
+          panel read as an empty box in the first place. */}
+      <div className="grid max-w-[430px] grid-cols-2 gap-1.5 px-3 pb-2.5 lg:max-w-none">
+        {seats.map((seat) => (
+          <Tile
+            key={seat.userId || 'self'}
+            seat={seat}
+            muted={seat.isSelf && muted}
+            live={seat.isSelf ? on : Boolean(streams[seat.userId])}
+          >
+            {seat.isSelf ? (
+              <video
+                ref={localRef}
+                autoPlay
+                playsInline
+                muted
+                className={`h-full w-full object-cover ${on ? '' : 'hidden'}`}
+              />
+            ) : (
+              streams[seat.userId] && <RemoteVideo stream={streams[seat.userId]} />
+            )}
+          </Tile>
+        ))}
+        {Array.from({ length: (seats.length % 2 === 0 ? 0 : 1) }, (_, index) => (
+          <div
+            key={`open-${index}`}
+            className="room-tile room-tile-open"
+          >
+            <span className="room-eyebrow text-muted/70">Open seat</span>
+          </div>
+        ))}
+      </div>
+
+      {notice && (
+        <p className="animate-fade-up mx-3 mb-2.5 rounded-md border border-hard/25 bg-hard/5 px-2 py-1.5 text-[11px] leading-4 text-hard">
+          {notice}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function Tile({
+  seat,
+  live,
+  muted,
+  children,
+}: {
+  seat: Peer
+  live: boolean
+  muted: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      className={`room-tile animate-pop-in ${live ? '' : 'room-tile-off'}`}
+      style={{ ['--seat' as string]: seat.colour }}
+    >
+      {children}
+      {!live && (
+        <div className="absolute inset-x-0 top-0 bottom-3 grid place-items-center">
+          <span
+            className="grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold text-white"
+            style={{ backgroundColor: seat.colour }}
+          >
+            {(seat.displayName || '?').slice(0, 1).toUpperCase()}
+          </span>
         </div>
       )}
-
-      {notice && <p className="mt-2 text-[11px] leading-4 text-hard">{notice}</p>}
+      <span className="room-tile-ring" data-live={live} />
+      <span className="room-tile-name" data-live={live}>
+        <span className="truncate">
+          {seat.displayName}
+          {seat.isSelf ? ' (you)' : ''}
+        </span>
+        <span className="ml-auto flex shrink-0 items-center gap-1">
+          {seat.role === 'owner' && <span className="room-eyebrow opacity-70">host</span>}
+          {muted && (
+            <span className="text-hard" title="Your microphone is muted">
+              <MicOffIcon />
+            </span>
+          )}
+        </span>
+      </span>
     </div>
   )
 }
@@ -248,12 +346,45 @@ function RemoteVideo({ stream }: { stream: MediaStream }) {
   useEffect(() => {
     if (ref.current) ref.current.srcObject = stream
   }, [stream])
+  return <video ref={ref} autoPlay playsInline className="h-full w-full object-cover" />
+}
+
+/* Icons are drawn to a 16px box and inherit currentColor. */
+
+function CameraIcon() {
   return (
-    <video
-      ref={ref}
-      autoPlay
-      playsInline
-      className="aspect-video w-full rounded-lg bg-surface-alt object-cover"
-    />
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="1.5" y="4" width="9" height="8" rx="1.5" />
+      <path d="M10.5 7.5 14.5 5v6l-4-2.5z" />
+    </svg>
+  )
+}
+
+function CameraOffIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="1.5" y="4" width="9" height="8" rx="1.5" />
+      <path d="M10.5 7.5 14.5 5v6l-4-2.5z" />
+      <path d="M2 14 14 2" />
+    </svg>
+  )
+}
+
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="6" y="1.5" width="4" height="7" rx="2" />
+      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" />
+    </svg>
+  )
+}
+
+function MicOffIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="6" y="1.5" width="4" height="7" rx="2" />
+      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" />
+      <path d="M2 14 14 2" />
+    </svg>
   )
 }
