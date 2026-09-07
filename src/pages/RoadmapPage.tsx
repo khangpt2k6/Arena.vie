@@ -55,28 +55,28 @@ export function RoadmapPage() {
               Show all groups
             </button>
           )}
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          className="btn-outline press px-2.5 py-1 text-xs"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`}
-            fill="none"
-            aria-hidden="true"
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={open}
+            className="btn-outline press px-2.5 py-1 text-xs"
           >
-            <path
-              d="M4 6l4 4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {open ? 'Hide tree' : 'Show tree'}
-        </button>
+            <svg
+              viewBox="0 0 16 16"
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`}
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {open ? 'Hide tree' : 'Show tree'}
+          </button>
         </div>
       </div>
 
