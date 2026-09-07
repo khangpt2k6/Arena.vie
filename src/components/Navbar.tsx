@@ -34,6 +34,9 @@ export function Navbar() {
           <NavLink to="/progress" className={linkClass}>
             Progress
           </NavLink>
+          <NavLink to="/interview" className={linkClass}>
+            Interview
+          </NavLink>
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
