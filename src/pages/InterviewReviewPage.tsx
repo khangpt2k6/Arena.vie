@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatSpan, formatWhen, readHistory, readRoomRecord } from '../lib/room/history'
+import { formatSpan, formatWhen, readHistoryRow, readRoomRecord } from '../lib/room/history'
 import type { HistoryRow, RoomRecord } from '../lib/room/history'
 import type { TimelineEntry } from '../lib/room/recorder'
 
@@ -89,13 +89,13 @@ export function InterviewReviewPage() {
     if (!isSupabaseConfigured || !session || !roomId) return
     let live = true
     setError('')
-    // The summary comes from the same rpc the list uses rather than a second
-    // endpoint, so a room this person was never in has no title here either.
-    void Promise.all([readRoomRecord(roomId), readHistory(200)]).then(
-      ([loaded, history]) => {
+    // The summary comes from the same rpc the list uses, filtered to this room,
+    // so a room this person was never in has no title here either.
+    void Promise.all([readRoomRecord(roomId), readHistoryRow(roomId)]).then(
+      ([loaded, row]) => {
         if (!live) return
         setRecord(loaded)
-        setSummary(history.find((row) => row.roomId === roomId) ?? null)
+        setSummary(row)
         setFrame(Math.max(loaded.frames.length - 1, 0))
       },
       (problem: Error) => {

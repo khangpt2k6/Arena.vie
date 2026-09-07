@@ -42,11 +42,8 @@ export interface HistoryRow {
 
 const time = (value: string | null): number | null => (value ? Date.parse(value) : null)
 
-/** Every room the caller was ever seated in, newest first. */
-export async function readHistory(limit = 60): Promise<HistoryRow[]> {
-  const { data, error } = await client().rpc('room_history', { p_limit: limit })
-  if (error) throw new Error(error.message)
-  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+function toRow(row: Record<string, unknown>): HistoryRow {
+  return {
     roomId: row.room_id as string,
     title: (row.title as string) || 'Interview',
     problemSlug: (row.problem_slug as string | null) ?? null,
@@ -64,7 +61,32 @@ export async function readHistory(limit = 60): Promise<HistoryRow[]> {
     bestTotal: Number(row.best_total ?? 0),
     docSlices: Number(row.doc_slices ?? 0),
     lastActivity: Date.parse(row.last_activity as string),
-  }))
+  }
+}
+
+/** Every room the caller was ever seated in, newest first. */
+export async function readHistory(limit = 60): Promise<HistoryRow[]> {
+  const { data, error } = await client().rpc('room_history', { p_limit: limit })
+  if (error) throw new Error(error.message)
+  return ((data ?? []) as Record<string, unknown>[]).map(toRow)
+}
+
+/**
+ * The summary for one room.
+ *
+ * PostgREST filters the rows a function returns, so this is the same rpc with
+ * a where clause bolted on rather than a second endpoint. The review page used
+ * to fetch the caller's entire history and pick one row out of it, which for
+ * somebody with a hundred sessions meant a hundred rows of counted subqueries
+ * to render one heading.
+ */
+export async function readHistoryRow(roomId: string): Promise<HistoryRow | null> {
+  const { data, error } = await client()
+    .rpc('room_history', { p_limit: 200 })
+    .eq('room_id', roomId)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return data ? toRow(data as Record<string, unknown>) : null
 }
 
 export interface HistoryParticipant {

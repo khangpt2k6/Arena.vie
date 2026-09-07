@@ -181,11 +181,25 @@ export interface ReplayFrame {
 }
 
 /**
- * Rebuilds every state the document passed through.
+ * The most frames a replay hands back.
+ *
+ * Every row still gets applied, because skipping one would corrupt everything
+ * after it. What is capped is how many snapshots of the text are kept: a frame
+ * holds a whole copy of the document, so a three hour session at one slice
+ * every three seconds would be three thousand copies in memory for a scrubber
+ * that cannot show that many positions anyway. Past the cap the frames thin
+ * out evenly and the last one is always kept, so the end of the session is
+ * never the part that gets dropped.
+ */
+const MAX_FRAMES = 400
+
+/**
+ * Rebuilds the states the document passed through.
  *
  * Each row is applied to a fresh document in order, and the text is read after
- * each one. That is O(n) applications for n slices, which at one slice every
- * three seconds is a few hundred for an hour long interview.
+ * the ones that become frames. That is O(n) applications for n slices, which
+ * at one slice every three seconds is a few hundred for an hour long
+ * interview.
  */
 export async function readReplay(roomId: string): Promise<ReplayFrame[]> {
   if (!supabase) return []
@@ -197,11 +211,14 @@ export async function readReplay(roomId: string): Promise<ReplayFrame[]> {
     .limit(5000)
   if (error) throw new Error(error.message)
 
+  const rows = data ?? []
+  const stride = Math.max(1, Math.ceil(rows.length / MAX_FRAMES))
+
   const doc = new Y.Doc()
   const text = doc.getText('code')
   const frames: ReplayFrame[] = []
 
-  for (const row of data ?? []) {
+  for (const [index, row] of rows.entries()) {
     const bytes = fromHex(row.update_bytes as string)
     if (!bytes) continue
     try {
@@ -210,6 +227,8 @@ export async function readReplay(roomId: string): Promise<ReplayFrame[]> {
       // A corrupt slice should not stop the rest of the replay.
       continue
     }
+    const last = index === rows.length - 1
+    if (!last && index % stride !== 0) continue
     frames.push({
       text: text.toString(),
       at: Date.parse(row.at as string),
