@@ -34,6 +34,7 @@ export const factoryNotificationChannels: Problem = {
   title: 'Factory: Notification Channels',
   difficulty: 'Medium',
   category: 'pattern',
+  group: 'interfaces',
   topics: ['Factory', 'Registry', 'Configuration'],
   oopFocus: [
     'Centralize object creation',

@@ -37,6 +37,7 @@ export const strategyShippingQuotes: Problem = {
   title: 'Strategy: Shipping Quotes',
   difficulty: 'Easy',
   category: 'pattern',
+  group: 'interfaces',
   topics: ['Strategy', 'Polymorphism', 'Open closed principle'],
   oopFocus: [
     'Replace an if else chain with polymorphism',

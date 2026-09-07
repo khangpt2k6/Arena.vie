@@ -41,7 +41,8 @@ export const decoratorCoffeeOrder: Problem = {
   title: 'Decorator: Coffee Order',
   difficulty: 'Medium',
   category: 'pattern',
-  topics: ['Decorator', 'Composition', 'Open closed'],
+  group: 'composition',
+  topics: ['Decorator', 'Composition', 'Open closed principle'],
   oopFocus: [
     'Prefer composition over an inheritance explosion',
     'Make the wrapper and the wrapped share one interface',

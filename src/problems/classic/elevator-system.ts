@@ -59,6 +59,7 @@ export const elevatorSystem: Problem = {
   title: 'Elevator Bank',
   difficulty: 'Hard',
   category: 'classic',
+  group: 'state',
   topics: ['Simulation', 'State machine', 'Dispatch'],
   oopFocus: [
     'Give the cabin its own state machine instead of driving it from outside',

@@ -31,6 +31,7 @@ export const bankingSystem: Problem = {
   title: 'Banking System',
   difficulty: 'Hard',
   category: 'icf',
+  group: 'simulation',
   topics: ['Simulation', 'Scheduling', 'Ranking'],
   oopFocus: [
     'Give the account its own behaviour instead of mutating dicts',

@@ -36,6 +36,7 @@ export const lruCache: Problem = {
   title: 'LRU Cache',
   difficulty: 'Medium',
   category: 'classic',
+  group: 'modelling',
   topics: ['Data structures', 'Linked list', 'Caching'],
   oopFocus: [
     'Separate the data structure from the policy that uses it',

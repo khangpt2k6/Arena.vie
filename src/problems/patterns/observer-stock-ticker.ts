@@ -35,6 +35,7 @@ export const observerStockTicker: Problem = {
   title: 'Observer: Stock Ticker',
   difficulty: 'Easy',
   category: 'pattern',
+  group: 'interfaces',
   topics: ['Observer', 'Decoupling', 'Callbacks'],
   oopFocus: [
     'Program against an interface, not a concrete class',

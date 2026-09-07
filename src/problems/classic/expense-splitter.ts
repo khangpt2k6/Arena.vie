@@ -50,6 +50,7 @@ export const expenseSplitter: Problem = {
   title: 'Shared Expense Ledger',
   difficulty: 'Hard',
   category: 'classic',
+  group: 'pluggable',
   topics: ['Ledger', 'Strategy', 'Integer money'],
   oopFocus: [
     'Keep the split rule out of the object that stores balances',

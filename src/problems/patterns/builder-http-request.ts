@@ -47,6 +47,7 @@ export const builderHttpRequest: Problem = {
   title: 'Builder: HTTP Request',
   difficulty: 'Medium',
   category: 'pattern',
+  group: 'invariants',
   topics: ['Builder', 'Immutability', 'Fluent API'],
   oopFocus: [
     'Separate assembling an object from the object itself',

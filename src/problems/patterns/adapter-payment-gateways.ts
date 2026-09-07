@@ -47,6 +47,7 @@ export const adapterPaymentGateways: Problem = {
   title: 'Adapter: Payment Gateways',
   difficulty: 'Hard',
   category: 'pattern',
+  group: 'composition',
   topics: ['Adapter', 'Anti corruption layer', 'Integration'],
   oopFocus: [
     'Wrap a foreign API instead of spreading it through your code',

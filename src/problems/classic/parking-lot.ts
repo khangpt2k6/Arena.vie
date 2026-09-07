@@ -37,6 +37,7 @@ export const parkingLot: Problem = {
   title: 'Multi Size Parking Lot',
   difficulty: 'Medium',
   category: 'classic',
+  group: 'modelling',
   topics: ['Modelling', 'Resource allocation', 'Billing'],
   oopFocus: [
     'Turn every noun in the spec into a class',

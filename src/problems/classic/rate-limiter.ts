@@ -39,6 +39,7 @@ export const rateLimiter: Problem = {
   title: 'Rate Limiter',
   difficulty: 'Hard',
   category: 'classic',
+  group: 'pluggable',
   topics: ['Rate limiting', 'Strategy', 'Time windows'],
   oopFocus: [
     'Put interchangeable algorithms behind one interface',

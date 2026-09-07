@@ -37,6 +37,7 @@ export const textEditorUndo: Problem = {
   title: 'Text Editor With Undo',
   difficulty: 'Medium',
   category: 'classic',
+  group: 'state',
   topics: ['Command', 'History', 'Encapsulation'],
   oopFocus: [
     'Turn an operation into an object',

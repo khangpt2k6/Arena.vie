@@ -36,6 +36,7 @@ export const chainExpenseApproval: Problem = {
   title: 'Chain of Responsibility: Expense Approval',
   difficulty: 'Easy',
   category: 'pattern',
+  group: 'composition',
   topics: ['Chain of Responsibility', 'Template method', 'Delegation'],
   oopFocus: [
     'Replace a growing if else ladder with a chain of objects',

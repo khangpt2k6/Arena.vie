@@ -18,7 +18,8 @@ import { factoryNotificationChannels } from './patterns/factory-notification-cha
 import { observerStockTicker } from './patterns/observer-stock-ticker'
 import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
-import type { Category, Difficulty, Problem } from './types'
+import { TOPIC_GROUPS } from './types'
+import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
 /** Display order on the problem list. Keep easier entry points near the top. */
 export const problems: Problem[] = [
@@ -57,5 +58,15 @@ export const allTopics: string[] = [
 export const allCategories: Category[] = ['icf', 'classic', 'pattern']
 
 export const allDifficulties: Difficulty[] = ['Easy', 'Medium', 'Hard']
+
+/** The roadmap, in reading order, with the problems that sit in each group. */
+export const groupedProblems: { group: TopicGroup; problems: Problem[] }[] = TOPIC_GROUPS.map(
+  (group) => ({
+    group,
+    problems: problems.filter((problem) => problem.group === group.id),
+  }),
+)
+
+export const allGroupIds: TopicGroupId[] = TOPIC_GROUPS.map((group) => group.id)
 
 export * from './types'

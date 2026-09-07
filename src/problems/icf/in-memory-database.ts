@@ -31,6 +31,7 @@ export const inMemoryDatabase: Problem = {
   title: 'In Memory Database',
   difficulty: 'Medium',
   category: 'icf',
+  group: 'simulation',
   topics: ['Simulation', 'Expiry', 'Snapshots'],
   oopFocus: [
     'Model a value as an object once it grows a second attribute',

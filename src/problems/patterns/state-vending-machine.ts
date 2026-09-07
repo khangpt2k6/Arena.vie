@@ -42,6 +42,7 @@ export const stateVendingMachine: Problem = {
   title: 'State: Vending Machine',
   difficulty: 'Medium',
   category: 'pattern',
+  group: 'state',
   topics: ['State', 'State machine', 'Delegation'],
   oopFocus: [
     'Each state is a class, not an if branch',

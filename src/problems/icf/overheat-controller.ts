@@ -41,6 +41,7 @@ export const overheatController: Problem = {
   title: 'Overheat Prevention Controller',
   difficulty: 'Hard',
   category: 'icf',
+  group: 'simulation',
   topics: ['Simulation', 'State machine', 'Resource allocation'],
   oopFocus: [
     'Split responsibility between core and controller',

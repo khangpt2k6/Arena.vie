@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { allCategories, allDifficulties, allTopics, problems } from '../problems'
-import { CATEGORY_LABEL } from '../problems/types'
-import type { Category, Difficulty } from '../problems/types'
+import { allCategories, allDifficulties, allGroupIds, problems } from '../problems'
+import { CATEGORY_LABEL, TOPIC_GROUP_LABEL } from '../problems/types'
+import type { Category, Difficulty, TopicGroupId } from '../problems/types'
+import { RoadmapStrip } from '../components/RoadmapStrip'
 import type { ProblemStatus } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
 import { CategoryBadge, DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
@@ -55,7 +56,7 @@ export function ProblemListPage() {
   const [category, setCategory] = useState<'all' | Category>('all')
   const [difficulty, setDifficulty] = useState<'all' | Difficulty>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
-  const [topic, setTopic] = useState('all')
+  const [group, setGroup] = useState<'all' | TopicGroupId>('all')
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -66,14 +67,14 @@ export function ProblemListPage() {
         if (category !== 'all' && problem.category !== category) return false
         if (difficulty !== 'all' && problem.difficulty !== difficulty) return false
         if (status !== 'all' && problemStatus !== status) return false
-        if (topic !== 'all' && !problem.topics.includes(topic)) return false
+        if (group !== 'all' && problem.group !== group) return false
         if (!needle) return true
         const haystack = [problem.title, problem.summary, ...problem.topics, ...problem.oopFocus]
           .join(' ')
           .toLowerCase()
         return haystack.includes(needle)
       })
-  }, [category, difficulty, progress, query, status, topic])
+  }, [category, difficulty, group, progress, query, status])
 
   const counts = useMemo(() => {
     const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
@@ -87,7 +88,7 @@ export function ProblemListPage() {
 
   const solved = counts.done.Easy + counts.done.Medium + counts.done.Hard
   const filtersActive =
-    query !== '' || category !== 'all' || difficulty !== 'all' || status !== 'all' || topic !== 'all'
+    query !== '' || category !== 'all' || difficulty !== 'all' || status !== 'all' || group !== 'all'
 
   return (
     <div className="mx-auto max-w-[1080px] px-4 py-6">
@@ -107,6 +108,8 @@ export function ProblemListPage() {
           ))}
         </div>
       </div>
+
+      <RoadmapStrip active={group} onPick={setGroup} />
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input
@@ -138,10 +141,10 @@ export function ProblemListPage() {
         />
         <FilterSelect
           label="Topic"
-          value={topic}
-          options={['all', ...allTopics]}
-          render={(option) => (option === 'all' ? 'Any topic' : option)}
-          onChange={setTopic}
+          value={group}
+          options={['all', ...allGroupIds] as ('all' | TopicGroupId)[]}
+          render={(option) => (option === 'all' ? 'Any topic' : TOPIC_GROUP_LABEL[option])}
+          onChange={setGroup}
         />
         {filtersActive && (
           <button
@@ -151,7 +154,7 @@ export function ProblemListPage() {
               setCategory('all')
               setDifficulty('all')
               setStatus('all')
-              setTopic('all')
+              setGroup('all')
             }}
             className="btn-ghost press animate-slide-in px-3 py-1.5 text-[13px]"
           >

@@ -39,6 +39,7 @@ export const meetingScheduler: Problem = {
   title: 'Meeting Room Scheduler',
   difficulty: 'Medium',
   category: 'classic',
+  group: 'modelling',
   topics: ['Intervals', 'Allocation', 'Modelling'],
   oopFocus: [
     'Let the room own its own calendar',

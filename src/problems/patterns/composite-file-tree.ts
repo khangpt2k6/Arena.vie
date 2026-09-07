@@ -39,6 +39,7 @@ export const compositeFileTree: Problem = {
   title: 'Composite: File Tree',
   difficulty: 'Medium',
   category: 'pattern',
+  group: 'composition',
   topics: ['Composite', 'Recursion', 'Tree traversal'],
   oopFocus: [
     'Give the leaf and the branch one interface',

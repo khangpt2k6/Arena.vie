@@ -31,6 +31,7 @@ export const fileHostingService: Problem = {
   title: 'File Hosting Service',
   difficulty: 'Medium',
   category: 'icf',
+  group: 'simulation',
   topics: ['Simulation', 'Quotas', 'Sorting'],
   oopFocus: [
     'Add new concepts without rewriting earlier levels',
