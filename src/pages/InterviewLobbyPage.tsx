@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { problems } from '../problems'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -90,11 +90,22 @@ export function InterviewLobbyPage() {
 
   return (
     <div className="mx-auto max-w-[880px] px-4 py-8">
-      <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
-      <p className="mt-1 text-[13px] leading-6 text-muted">
-        Up to four people share one editor. Everyone types at once and nothing is lost: the
-        document is a CRDT, so edits merge whatever order they arrive in.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
+          <p className="mt-1 max-w-[62ch] text-[13px] leading-6 text-muted">
+            Up to four people share one editor. Everyone types at once and nothing is lost: the
+            document is a CRDT, so edits merge whatever order they arrive in. Every session is
+            recorded, so you can replay it afterwards.
+          </p>
+        </div>
+        <Link
+          to="/interview/history"
+          className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
+        >
+          Past interviews
+        </Link>
+      </div>
 
       {error && (
         <p className="animate-slide-in mt-4 rounded-lg border border-hard/40 bg-hard/5 px-3 py-2 text-[13px] text-hard">

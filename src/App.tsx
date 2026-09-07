@@ -5,6 +5,8 @@ import { ProblemListPage } from './pages/ProblemListPage'
 import { ProblemPage } from './pages/ProblemPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { InterviewLobbyPage } from './pages/InterviewLobbyPage'
+import { InterviewHistoryPage } from './pages/InterviewHistoryPage'
+import { InterviewReviewPage } from './pages/InterviewReviewPage'
 import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
 
@@ -20,6 +22,8 @@ export default function App() {
           <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/interview" element={<InterviewLobbyPage />} />
+          <Route path="/interview/history" element={<InterviewHistoryPage />} />
+          <Route path="/interview/history/:roomId" element={<InterviewReviewPage />} />
           <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

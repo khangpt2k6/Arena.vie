@@ -6,6 +6,7 @@ import { supabase } from '../supabase'
 import { SupabaseYProvider } from './yProvider'
 import { readMessages, readRoom, saveDoc } from './api'
 import type { RoomMessage } from './api'
+import { SessionRecorder, recordEvent } from './recorder'
 
 export interface Peer {
   userId: string
@@ -156,6 +157,10 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
     // discarded run's write landed last. The same race exists in production
     // for any owner whose tab closes before the first read finishes.
     let seeded = false
+    // Written to only once seeding is done, for the same reason: a replay slice
+    // carrying the snapshot we just applied is noise, and Yjs would treat it as
+    // a duplicate on the way back anyway.
+    let recorder: SessionRecorder | null = null
 
     const scheduleSave = () => {
       // Only the owner may write the room row, and a snapshot every few
@@ -232,6 +237,12 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
         // From here the document either holds what was stored or is genuinely
         // empty, so saving it can no longer destroy anything.
         seeded = true
+        // From here every edit anyone makes is written down, which is what the
+        // replay scrubber walks afterwards. Each client logs the updates it
+        // sees, so two people in a room write the same update twice and Yjs
+        // discards the second on replay.
+        recorder = new SessionRecorder(roomId, userId, doc, text)
+        recordEvent(roomId, userId, 'joined', { name: displayName, role })
         patch({
           code: room.code,
           title: room.title,
@@ -267,6 +278,9 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
       if (role === 'owner' && seeded) {
         void saveDoc(roomId, bytesToHex(Y.encodeStateAsUpdate(doc))).catch(() => {})
       }
+      // Before the provider goes, so the last few seconds of typing reach the
+      // log rather than dying with the tab.
+      recorder?.destroy()
       provider.destroy()
       void api.removeChannel(channel)
       awareness.destroy()

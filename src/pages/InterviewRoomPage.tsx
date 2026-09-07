@@ -11,6 +11,8 @@ import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
 import { forgetSeat, recallSeat } from '../lib/room/handle'
 import { gradeAuthored, gradeBuiltin } from '../lib/room/problem'
+import { recordSubmission } from '../lib/room/history'
+import { recordEvent } from '../lib/room/recorder'
 import type { GradeReport } from '../lib/room/problem'
 import { RoomVideo } from '../components/room/RoomVideo'
 import { AuthoredStatement } from '../components/room/AuthoredStatement'
@@ -439,6 +441,11 @@ export function InterviewRoomPage() {
       }
       setOutcome(payload)
       void session.channel?.send({ type: 'broadcast', event: RUN_EVENT, payload })
+      recordEvent(roomId, userId, 'ran', {
+        ok: result.ok,
+        timeMs: Math.round(result.timeMs),
+        case: named.caseName ?? null,
+      })
     } catch (error) {
       setOutcome({
         by: seat.displayName,
@@ -488,6 +495,14 @@ export function InterviewRoomPage() {
           )
       setReport(fresh)
       void session.channel?.send({ type: 'broadcast', event: GRADE_EVENT, payload: fresh })
+      recordEvent(roomId, userId, 'submitted', {
+        passed: fresh.passed,
+        total: fresh.total,
+        problem: fresh.title,
+      })
+      // Filed after the verdict is on screen, so a write that fails costs the
+      // history entry and not the result the room is waiting on.
+      void recordSubmission(roomId, userId, fresh, source).catch(() => {})
     } catch (error) {
       setGradeError((error as Error).message)
     } finally {
@@ -1486,7 +1501,11 @@ export function InterviewRoomPage() {
           {isOwner && (
             <select
               value={session.problemSlug ?? ''}
-              onChange={(event) => void setRoomProblem(roomId, event.target.value || null)}
+              onChange={(event) => {
+                const slug = event.target.value || null
+                void setRoomProblem(roomId, slug)
+                recordEvent(roomId, userId, 'problem_changed', { slug })
+              }}
               disabled={usesAuthored}
               aria-label="Problem loaded in this room"
               title={
