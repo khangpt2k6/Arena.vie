@@ -147,11 +147,21 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
       })
     }
 
+    // The snapshot must never be written before the stored one has been read
+    // back and applied. Without this guard the cleanup below writes an empty
+    // document: React's StrictMode runs and discards the first effect, and
+    // that discarded run's doc is still empty because readRoom has not
+    // returned. Measured on a live room, doc_state went from a real 108 byte
+    // update to a 2 byte empty one, and the room came back blank whenever the
+    // discarded run's write landed last. The same race exists in production
+    // for any owner whose tab closes before the first read finishes.
+    let seeded = false
+
     const scheduleSave = () => {
       // Only the owner may write the room row, and a snapshot every few
       // seconds is enough: this is a fallback for everyone disconnecting, not
       // the live transport.
-      if (role !== 'owner') return
+      if (role !== 'owner' || !seeded) return
       if (saveTimer.current) clearTimeout(saveTimer.current)
       saveTimer.current = setTimeout(() => {
         void saveDoc(roomId, bytesToHex(Y.encodeStateAsUpdate(doc))).catch(() => {
@@ -219,6 +229,9 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
           const bytes = hexToBytes(room.docState)
           if (bytes && bytes.length) Y.applyUpdate(doc, bytes, provider)
         }
+        // From here the document either holds what was stored or is genuinely
+        // empty, so saving it can no longer destroy anything.
+        seeded = true
         patch({
           code: room.code,
           title: room.title,
@@ -251,7 +264,7 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
       doc.off('update', scheduleSave)
       // One last snapshot on the way out, so a closing tab does not lose the
       // few seconds since the last debounce.
-      if (role === 'owner') {
+      if (role === 'owner' && seeded) {
         void saveDoc(roomId, bytesToHex(Y.encodeStateAsUpdate(doc))).catch(() => {})
       }
       provider.destroy()

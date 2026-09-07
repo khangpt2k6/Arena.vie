@@ -9,7 +9,13 @@ import { useRoomSession } from '../lib/room/useRoomSession'
 import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
 import { forgetSeat, recallSeat } from '../lib/room/handle'
+import { gradeAuthored, gradeBuiltin } from '../lib/room/problem'
+import type { GradeReport } from '../lib/room/problem'
 import { RoomVideo } from '../components/room/RoomVideo'
+import { AuthoredStatement } from '../components/room/AuthoredStatement'
+import { AuthoringPanel } from '../components/room/AuthoringPanel'
+import { ResultsView } from '../components/room/ResultsView'
+import { useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
@@ -28,11 +34,12 @@ interface RunOutcome {
   expected?: string
 }
 
-type ConsoleTab = 'cases' | 'output'
+type ConsoleTab = 'cases' | 'output' | 'results'
 
 const CONSOLE_TABS: { id: ConsoleTab; label: string; icon: ComponentType }[] = [
   { id: 'cases', label: 'Testcase', icon: ListIcon },
   { id: 'output', label: 'Output', icon: TerminalIcon },
+  { id: 'results', label: 'Results', icon: GradeIcon },
 ]
 
 /** A join or a leave, shown for a few seconds and then dropped. */
@@ -49,6 +56,23 @@ interface Author {
 }
 
 const RUN_EVENT = 'run-result'
+
+/**
+ * A graded submission, sent the same way a run is.
+ *
+ * A verdict that only exists in the browser that produced it is a verdict the
+ * interviewer has to be told about out loud. This puts the same report on
+ * every seat.
+ */
+const GRADE_EVENT = 'grade-result'
+
+/**
+ * Which levels a submission is graded against on a tiered built in problem.
+ *
+ * Four is every level, so Submit means the whole problem. When the room grows
+ * a per level unlock this becomes the unlocked level instead.
+ */
+const SUBMIT_LEVEL = 4
 
 const SEATS = 4
 
@@ -123,11 +147,25 @@ export function InterviewRoomPage() {
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [caseIndex, setCaseIndex] = useState(0)
   const [testInput, setTestInput] = useState('')
+  const [report, setReport] = useState<GradeReport | null>(null)
+  const [grading, setGrading] = useState(false)
+  const [gradeStep, setGradeStep] = useState<{ done: number; total: number } | null>(null)
+  const [gradeStage, setGradeStage] = useState('')
+  const [gradeError, setGradeError] = useState<string | null>(null)
+  const [authoringOpen, setAuthoringOpen] = useState(false)
   const chatEnd = useRef<HTMLDivElement>(null)
 
-  const problem = session.problemSlug ? getProblem(session.problemSlug) : undefined
+  const builtin = session.problemSlug ? getProblem(session.problemSlug) : undefined
   const isOwner = seat?.role === 'owner'
   const live = session.status === 'live'
+
+  // The interviewer's own problem, live in every seat.
+  const authored = useAuthoredProblem(roomId)
+  const usesAuthored = authored.enabled
+  const authoredTitle = authored.problem?.title.trim() || 'Untitled problem'
+  // The built in problem is only the room's problem while the authored one is
+  // switched off, so everything downstream reads this rather than the slug.
+  const problem = usesAuthored ? undefined : builtin
 
   // The sample cases are the visible ones, the same set the solo page runs.
   // A blank sheet has none, and neither does a problem with no Python runner,
@@ -136,6 +174,21 @@ export function InterviewRoomPage() {
   const runnerCode = problem?.runner.python ?? ''
   const activeCase = samples[Math.min(caseIndex, Math.max(samples.length - 1, 0))]
   const casesReady = Boolean(runnerCode) && Boolean(activeCase)
+
+  // An authored problem has no runner, so its cases are what an online judge
+  // uses: the payload is stdin and whatever the file prints is the answer.
+  //
+  // Every case this seat holds is runnable here, because the policy already
+  // decided what reached the seat: the interviewer has the hidden ones and can
+  // run them, the candidate never received them.
+  const authoredRunnable = authored.cases
+  const activeAuthored =
+    authoredRunnable[Math.min(caseIndex, Math.max(authoredRunnable.length - 1, 0))]
+  // Hidden cases this seat could not read, so cannot run. Zero for the owner.
+  const unreadableHidden = Math.max(
+    0,
+    authored.counts.hidden - authored.cases.filter((entry) => entry.hidden).length,
+  )
   // A one line payload in a twelve row box reads as broken, and a fifty line
   // one in three rows is unusable, so the box follows the payload between the
   // two.
@@ -145,14 +198,16 @@ export function InterviewRoomPage() {
   // it rather than pointing at a case that is no longer there.
   useEffect(() => {
     setCaseIndex(0)
-  }, [problem?.slug])
+  }, [problem?.slug, usesAuthored])
 
   // The payload stays editable once loaded: a room wants to poke at a case,
   // not only replay it. Keyed on the slug as well as the case, because case
   // ids are only unique within one problem.
-  const caseKey = `${problem?.slug ?? ''}:${activeCase?.id ?? ''}`
+  const caseKey = usesAuthored
+    ? `authored:${activeAuthored?.id ?? ''}`
+    : `${problem?.slug ?? ''}:${activeCase?.id ?? ''}`
   useEffect(() => {
-    setTestInput(activeCase?.input ?? '')
+    setTestInput(usesAuthored ? (activeAuthored?.input ?? '') : (activeCase?.input ?? ''))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [caseKey])
 
@@ -192,6 +247,14 @@ export function InterviewRoomPage() {
       // see nothing happen at all.
       setConsoleOpen(true)
       setConsoleTab('output')
+    })
+    // The verdict travels the same way, for the same reason: an interviewer
+    // who has to ask "what did it say?" is not in the same interview.
+    channel.on('broadcast', { event: GRADE_EVENT }, ({ payload }) => {
+      setReport(payload as GradeReport)
+      setGradeError(null)
+      setConsoleOpen(true)
+      setConsoleTab('results')
     })
   }, [session.channel])
 
@@ -308,6 +371,19 @@ export function InterviewRoomPage() {
     )
   }
 
+  const authoredTotal = authored.counts.visible + authored.counts.hidden
+  // Submit needs something to be right about. A blank sheet has no suite and
+  // an authored problem with no cases has nothing to compare against, and in
+  // both of those the button says why rather than failing when pressed.
+  const canSubmit = usesAuthored ? authoredTotal > 0 : Boolean(session.problemSlug)
+  const submitHint = !canSubmit
+    ? usesAuthored
+      ? 'The interviewer has not written any cases yet, so there is nothing to grade against.'
+      : 'The room is on a blank sheet. Submit needs a problem: the host can load a built in one from the top bar or write their own.'
+    : usesAuthored
+      ? `Submit runs the file once per case, compares what it printed, and puts the same verdict on every seat. ${authored.counts.hidden > 0 ? 'The hidden cases cannot be read from this seat, so they are reported as not run.' : ''}`.trim()
+      : 'Submit grades the document against the whole built in suite, not just the sample cases, and puts the same verdict on every seat.'
+
   const run = async () => {
     if (!session.text || running) return
     const runtime = getRuntime('python')
@@ -320,15 +396,29 @@ export function InterviewRoomPage() {
     try {
       await runtime.ensureReady((message) => setProgress(message))
       const source = session.text.toString()
-      // With a case selected the room drives the problem's own runner, which
-      // reads the payload as TEST_INPUT. With no problem loaded there is
-      // nothing to drive, so the file runs exactly as written.
-      const result = await runtime.run({
-        userCode: source,
-        runnerCode: casesReady ? runnerCode : '',
-        input: casesReady ? testInput : '',
-        timeoutMs: 10000,
-      })
+      // Three shapes of run, one button. An authored problem has no runner, so
+      // the payload is stdin and the file's own prints are the answer. A built
+      // in problem with a case selected drives that problem's runner, which
+      // reads the payload as TEST_INPUT. With neither, the file runs exactly
+      // as written.
+      const result = usesAuthored
+        ? await runtime.runIo({ userCode: source, input: testInput, timeoutMs: 10000 })
+        : await runtime.run({
+            userCode: source,
+            runnerCode: casesReady ? runnerCode : '',
+            input: casesReady ? testInput : '',
+            timeoutMs: 10000,
+          })
+      const named = usesAuthored
+        ? activeAuthored
+          ? {
+              caseName: activeAuthored.name || `Case ${activeAuthored.ordinal}`,
+              expected: activeAuthored.expected,
+            }
+          : {}
+        : casesReady
+          ? { caseName: activeCase.name, expected: activeCase.expected }
+          : {}
       const payload: RunOutcome = {
         by: seat.displayName,
         ok: result.ok,
@@ -336,9 +426,7 @@ export function InterviewRoomPage() {
         stdout: result.debug ?? '',
         stderr: result.stderr ?? '',
         timeMs: result.timeMs,
-        ...(casesReady
-          ? { caseName: activeCase.name, expected: activeCase.expected }
-          : {}),
+        ...named,
       }
       setOutcome(payload)
       void session.channel?.send({ type: 'broadcast', event: RUN_EVENT, payload })
@@ -355,6 +443,65 @@ export function InterviewRoomPage() {
       setRunning(false)
       setProgress('')
     }
+  }
+
+  /**
+   * Grade the document and tell the room.
+   *
+   * Run only execs the file, which says whether it crashed and nothing about
+   * whether it is right. This is the other half: the built in suite for a
+   * built in problem, the interviewer's cases for an authored one, and the
+   * same report on every seat when it finishes.
+   */
+  const submit = async () => {
+    if (!session.text || grading || running || !canSubmit) return
+    setConsoleOpen(true)
+    setConsoleTab('results')
+    setGrading(true)
+    setGradeStep(null)
+    setGradeError(null)
+    setGradeStage('Starting Python')
+    const source = session.text.toString()
+    const step = (done: number, total: number) => setGradeStep({ done, total })
+    try {
+      // Downloading a Python runtime is most of the wait on a cold room, and
+      // the grader itself has nothing to say until the first case finishes.
+      await getRuntime('python').ensureReady((message) => setGradeStage(message))
+      setGradeStage('Judging')
+      const fresh = usesAuthored
+        ? await gradeAuthored(roomId, source, seat.displayName, authoredTitle, step)
+        : await gradeBuiltin(
+            session.problemSlug as string,
+            source,
+            seat.displayName,
+            SUBMIT_LEVEL,
+            step,
+          )
+      setReport(fresh)
+      void session.channel?.send({ type: 'broadcast', event: GRADE_EVENT, payload: fresh })
+    } catch (error) {
+      setGradeError((error as Error).message)
+    } finally {
+      setGrading(false)
+      setGradeStep(null)
+      setGradeStage('')
+    }
+  }
+
+  /**
+   * Drops the authored starter into the shared document.
+   *
+   * The starter column is worth nothing if it never reaches the editor, and
+   * the editor is a Yjs document, so this is a replace inside the document
+   * rather than a set on a React value: every seat sees it arrive.
+   */
+  const seedStarter = (starter: string) => {
+    const text = session.text
+    if (!text) return
+    text.doc?.transact(() => {
+      text.delete(0, text.length)
+      text.insert(0, starter)
+    })
   }
 
   const leave = async () => {
@@ -396,6 +543,10 @@ export function InterviewRoomPage() {
   const runner = outcome
     ? session.peers.find((peer) => peer.displayName === outcome.by)
     : undefined
+  const grader = report
+    ? session.peers.find((peer) => peer.displayName === report.by)
+    : undefined
+  const graded = report ? report.passed === report.total && report.total > 0 : false
 
   /* ---------- the left column ---------- */
 
@@ -469,13 +620,19 @@ export function InterviewRoomPage() {
 
   /* ---------- the console ---------- */
 
-  const statusLine = running
-    ? progress || 'Running'
-    : outcome
-      ? `${outcome.ok ? 'Ran' : 'Failed'} in ${outcome.timeMs} ms · by ${outcome.by}`
-      : casesReady
-        ? `Run checks solution.py against ${activeCase.name}`
-        : 'Run executes solution.py exactly as written'
+  const statusLine = grading
+    ? gradeStep
+      ? `Judging case ${gradeStep.done} of ${gradeStep.total}`
+      : gradeStage || 'Grading'
+    : running
+      ? progress || 'Running'
+      : outcome
+        ? `${outcome.ok ? 'Ran' : 'Failed'} in ${outcome.timeMs} ms · by ${outcome.by}`
+        : usesAuthored && activeAuthored
+          ? `Run feeds ${activeAuthored.name || `case ${activeAuthored.ordinal}`} to solution.py on stdin`
+          : casesReady
+            ? `Run checks solution.py against ${activeCase.name}`
+            : 'Run executes solution.py exactly as written'
 
   /**
    * Run, and a line saying what it is about to do.
@@ -489,17 +646,36 @@ export function InterviewRoomPage() {
     <div className="flex shrink-0 items-center gap-3 border-t border-line bg-surface-alt px-3 py-2">
       <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{statusLine}</span>
       <span className="hidden shrink-0 text-[11px] text-muted xl:block">Runs for everyone</span>
-      {/* Dark ink on the amber, the same as the Run up on the band. White on
-          #ffa116 is under the contrast floor, and this one sits on a light
-          sheet where there is nothing to excuse it. */}
+      {/* Run execs the file. Submit says whether the answer is right. They are
+          different questions, so they are different buttons, and the quieter
+          one is the one that only proves the file parses. */}
       <button
         type="button"
         onClick={() => void run()}
-        disabled={running || !live}
+        disabled={running || grading || !live}
+        className="press room-focus shrink-0 gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:bg-surface-alt disabled:opacity-40"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          {running ? <SpinIcon /> : <PlayIcon />}
+          {running ? 'Running' : 'Run'}
+        </span>
+      </button>
+      {/* Dark ink on the amber. White on #ffa116 is under the contrast floor,
+          and this one sits on a light sheet where there is nothing to excuse
+          it. */}
+      <button
+        type="button"
+        onClick={() => void submit()}
+        disabled={grading || running || !live || !canSubmit}
+        title={submitHint}
         className="btn-brand press room-focus shrink-0 gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1a1200]"
       >
-        {running ? <SpinIcon /> : <PlayIcon />}
-        {running ? 'Running' : 'Run'}
+        {grading ? <SpinIcon /> : <GradeIcon />}
+        {grading
+          ? gradeStep
+            ? `${gradeStep.done}/${gradeStep.total}`
+            : 'Grading'
+          : 'Submit'}
       </button>
     </div>
   )
@@ -532,44 +708,95 @@ export function InterviewRoomPage() {
                 aria-hidden
               />
             )}
+            {entry.id === 'results' && (grading || report || gradeError) && (
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  grading ? 'bg-brand' : graded ? 'bg-easy' : 'bg-hard'
+                }`}
+                aria-hidden
+              />
+            )}
           </button>
         )
       })}
 
+      {/* The strip belongs to whichever tab is open. Showing a run's badge
+          while the reader is looking at a verdict is two answers to one
+          question. */}
       <div className="ml-auto flex min-w-0 items-center gap-2 pr-1">
-        {running && <span className="room-dot" data-state="wait" aria-hidden />}
-        {!running && outcome && (
+        {consoleTab === 'results' ? (
           <>
-            <span
-              className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
-                outcome.ok
-                  ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
-                  : 'border-hard/40 bg-hard/10 text-[#c4302c]'
-              }`}
-            >
-              {outcome.ok ? 'Ran' : 'Failed'}
-            </span>
-            <span className="truncate text-[11px] text-muted">
-              by{' '}
-              <span
-                className="font-semibold"
-                style={{ color: runner ? shade(runner.colour) : undefined }}
-              >
-                {outcome.by}
-              </span>
-            </span>
+            {grading && <span className="room-dot" data-state="wait" aria-hidden />}
+            {!grading && report && (
+              <>
+                <span
+                  className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tabular-nums ${
+                    graded
+                      ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
+                      : 'border-hard/40 bg-hard/10 text-[#c4302c]'
+                  }`}
+                >
+                  {report.passed}/{report.total}
+                </span>
+                <span className="truncate text-[11px] text-muted">
+                  by{' '}
+                  <span
+                    className="font-semibold"
+                    style={{ color: grader ? shade(grader.colour) : undefined }}
+                  >
+                    {report.by}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReport(null)
+                    setGradeError(null)
+                  }}
+                  title="Clear the verdict"
+                  aria-label="Clear the verdict"
+                  className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+                >
+                  <CloseIcon />
+                </button>
+              </>
+            )}
           </>
-        )}
-        {!running && outcome && (
-          <button
-            type="button"
-            onClick={() => setOutcome(null)}
-            title="Clear the output"
-            aria-label="Clear the output"
-            className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
-          >
-            <CloseIcon />
-          </button>
+        ) : (
+          <>
+            {running && <span className="room-dot" data-state="wait" aria-hidden />}
+            {!running && outcome && (
+              <>
+                <span
+                  className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
+                    outcome.ok
+                      ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
+                      : 'border-hard/40 bg-hard/10 text-[#c4302c]'
+                  }`}
+                >
+                  {outcome.ok ? 'Ran' : 'Failed'}
+                </span>
+                <span className="truncate text-[11px] text-muted">
+                  by{' '}
+                  <span
+                    className="font-semibold"
+                    style={{ color: runner ? shade(runner.colour) : undefined }}
+                  >
+                    {outcome.by}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOutcome(null)}
+                  title="Clear the output"
+                  aria-label="Clear the output"
+                  className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+                >
+                  <CloseIcon />
+                </button>
+              </>
+            )}
+          </>
         )}
         <button
           type="button"
@@ -584,6 +811,115 @@ export function InterviewRoomPage() {
           </span>
         </button>
       </div>
+    </div>
+  )
+
+  /**
+   * The interviewer's cases, as the candidate can run them.
+   *
+   * Only the visible ones are here, because only the visible ones reached this
+   * browser. The hidden count is still stated: a candidate is owed the shape
+   * of what they are being graded on even when they cannot read it.
+   */
+  const authoredCasesTab = (
+    <div className="space-y-2.5 px-3 py-2.5">
+      {authoredRunnable.length > 0 ? (
+        <>
+          <div className="flex flex-wrap gap-1">
+            {authoredRunnable.map((entry, index) => (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => setCaseIndex(index)}
+                className={`press room-focus flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-medium ${
+                  index === caseIndex
+                    ? 'bg-surface-alt text-ink'
+                    : 'text-muted hover:bg-surface-alt'
+                }`}
+              >
+                {entry.name || `Case ${entry.ordinal}`}
+                {entry.hidden && (
+                  <span
+                    className="rounded border border-line bg-surface px-1 py-px text-[9px] font-semibold tracking-wide uppercase"
+                    title="Hidden from the candidate"
+                  >
+                    hidden
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {activeAuthored && (
+            <div key={activeAuthored.id} className="animate-fade-up space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 truncate text-[12px] text-muted">
+                  stdin in, stdout out
+                </span>
+                {testInput !== activeAuthored.input && (
+                  <button
+                    type="button"
+                    onClick={() => setTestInput(activeAuthored.input)}
+                    className="press room-focus ml-auto shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-surface-alt hover:text-ink"
+                  >
+                    Reset this input
+                  </button>
+                )}
+              </div>
+
+              <label className="block">
+                <span className="mb-1 block text-[11px] font-medium text-muted">
+                  Input, editable
+                </span>
+                <textarea
+                  value={testInput}
+                  onChange={(event) => setTestInput(event.target.value)}
+                  spellCheck={false}
+                  rows={inputRows}
+                  className="room-focus w-full resize-y rounded-lg border border-line bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 text-ink outline-none focus:border-brand"
+                />
+              </label>
+
+              <div>
+                <div className="mb-1 text-[11px] font-medium text-muted">Expected output</div>
+                <pre className="overflow-x-auto rounded-lg bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 whitespace-pre-wrap text-ink">
+                  {activeAuthored.expected.length > 0 ? activeAuthored.expected : ' '}
+                </pre>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="space-y-1 py-3">
+          <p className="text-[12px] font-medium text-ink">
+            {unreadableHidden > 0 ? 'Every case here is hidden' : 'No cases yet'}
+          </p>
+          <p className="max-w-[52ch] text-[11px] leading-5 text-muted">
+            {unreadableHidden > 0
+              ? 'There is nothing this seat can read, so there is nothing to run here. Submit still reports them, as not run.'
+              : isOwner
+                ? 'Open Author on the top bar and add a case. Until then Submit has nothing to grade against.'
+                : 'The interviewer is still writing this problem. Cases appear here as they are added.'}
+          </p>
+        </div>
+      )}
+
+      {unreadableHidden > 0 && authoredRunnable.length > 0 && (
+        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] leading-5 text-muted">
+          {unreadableHidden} further {unreadableHidden === 1 ? 'case is' : 'cases are'} hidden.
+          They are not readable from this seat, so Submit reports them as not run rather than as
+          passed.
+        </p>
+      )}
+
+      {isOwner && authored.counts.hidden > 0 && unreadableHidden === 0 && (
+        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] leading-5 text-muted">
+          You hold every case, hidden ones included, so your Submit grades all{' '}
+          {authored.counts.visible + authored.counts.hidden} of them. The candidate's Submit
+          cannot run the {authored.counts.hidden} hidden{' '}
+          {authored.counts.hidden === 1 ? 'one' : 'ones'} and says so.
+        </p>
+      )}
     </div>
   )
 
@@ -716,11 +1052,29 @@ export function InterviewRoomPage() {
     </div>
   )
 
+  const resultsTab = (
+    <ResultsView
+      report={report}
+      grading={grading}
+      step={gradeStep}
+      stage={gradeStage}
+      error={gradeError}
+      hint={submitHint}
+      byColour={grader ? shade(grader.colour) : undefined}
+    />
+  )
+
   const consolePanel = (
     <section className="flex h-full min-h-0 flex-col bg-surface">
       {tabBar}
       <div key={consoleTab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto">
-        {consoleTab === 'cases' ? casesTab : outputTab}
+        {consoleTab === 'cases'
+          ? usesAuthored
+            ? authoredCasesTab
+            : casesTab
+          : consoleTab === 'output'
+            ? outputTab
+            : resultsTab}
       </div>
       {actionBar}
     </section>
@@ -729,99 +1083,185 @@ export function InterviewRoomPage() {
   const editorStack = (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
       {legendBar}
-      {consoleOpen ? (
-        <div className="min-h-0 flex-1">
-          <SplitPane
-            direction="vertical"
-            initial={58}
-            min={25}
-            max={82}
-            storageKey="room.output"
-            label="Resize the editor and the console"
-            first={editorRegion}
-            second={consolePanel}
-          />
+      {/* Folded, not swapped out, for the same reason as the column split:
+          moving the editor between a split tree and a bare one remounts
+          Monaco and takes the caret and the undo stack with it. */}
+      <div className="min-h-0 flex-1">
+        <SplitPane
+          direction="vertical"
+          initial={58}
+          min={25}
+          max={82}
+          storageKey="room.output"
+          label="Resize the editor and the console"
+          collapse={consoleOpen ? 'none' : 'second'}
+          first={editorRegion}
+          second={consolePanel}
+        />
+      </div>
+      {/* Collapsed, the tabs and Submit stay pinned to the bottom edge.
+          Putting the console away should not also put away the buttons that
+          fill it. */}
+      {!consoleOpen && (
+        <div className="shrink-0 border-t border-line bg-surface">
+          {tabBar}
+          {actionBar}
         </div>
-      ) : (
-        // Collapsed, the tabs and Run stay pinned to the bottom edge. Putting
-        // the console away should not also put away the button that fills it.
-        <>
-          <div className="min-h-0 flex-1">{editorRegion}</div>
-          <div className="shrink-0 border-t border-line bg-surface">
-            {tabBar}
-            {actionBar}
-          </div>
-        </>
       )}
     </div>
   )
 
-  const leftColumn = (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
-      {problem ? (
+  const authoring = isOwner && authoringOpen
+
+  /**
+   * What the left pane holds.
+   *
+   * An authored statement goes in the same column, with the same scroll and
+   * the same fade, as a built in one. A problem written during the interview
+   * is not a second class problem, and putting it in a lesser panel would say
+   * that it is.
+   */
+  const statementPane = authoring ? (
+    <AuthoringPanel
+      roomId={roomId}
+      state={authored}
+      builtinTitle={builtin?.title ?? null}
+      onSeedStarter={seedStarter}
+      onClose={() => setAuthoringOpen(false)}
+    />
+  ) : usesAuthored ? (
+    <AuthoredStatement
+      problem={authored.problem}
+      cases={authored.cases}
+      counts={authored.counts}
+      ready={authored.ready}
+      owner={isOwner}
+      error={authored.error}
+    />
+  ) : problem ? (
+    <Statement problem={problem} />
+  ) : null
+
+  const paneHead = authoring ? null : usesAuthored ? (
+    <div className="flex shrink-0 items-center border-b border-line bg-surface">
+      <button
+        type="button"
+        onClick={() => setStatementOpen((prior) => !prior)}
+        aria-expanded={statementOpen}
+        className="room-head room-focus min-w-0 flex-1"
+      >
+        <span className="shrink-0 text-muted" aria-hidden>
+          <DocIcon />
+        </span>
+        <span className="room-eyebrow shrink-0 text-muted">Problem</span>
+        <span className="truncate text-[13px] font-semibold text-ink">{authoredTitle}</span>
+        <span className="shrink-0 rounded border border-brand-ring bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-[#8a5a00] uppercase">
+          In room
+        </span>
+        <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
+          {statementOpen ? 'Collapse' : 'Read the statement'}
+        </span>
+        <span className="room-chevron shrink-0 text-muted" data-open={statementOpen} aria-hidden>
+          <ChevronIcon />
+        </span>
+      </button>
+      {isOwner && (
         <button
           type="button"
-          onClick={() => setStatementOpen((prior) => !prior)}
-          aria-expanded={statementOpen}
-          className="room-head room-focus shrink-0 border-b border-line"
+          onClick={() => {
+            setAuthoringOpen(true)
+            setStatementOpen(true)
+          }}
+          className="press room-focus mr-2 shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
         >
-          <span className="shrink-0 text-muted" aria-hidden>
-            <DocIcon />
-          </span>
-          <span className="room-eyebrow shrink-0 text-muted">Problem</span>
-          <span className="truncate text-[13px] font-semibold text-ink">{problem.title}</span>
-          <span
-            className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${DIFFICULTY[problem.difficulty]}`}
-          >
-            {problem.difficulty}
-          </span>
-          <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
-            {statementOpen ? 'Collapse' : 'Read the statement'}
-          </span>
-          {/* On the trailing edge, pointing down when the panel is open, which
-              is how a foldable section is read. */}
-          <span className="room-chevron shrink-0 text-muted" data-open={statementOpen} aria-hidden>
-            <ChevronIcon />
-          </span>
+          Edit
         </button>
-      ) : (
-        <section className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
-          <span className="shrink-0 text-muted" aria-hidden>
-            <DocIcon />
-          </span>
-          <span className="room-eyebrow shrink-0 text-muted">Problem</span>
-          <span className="text-[13px] font-semibold text-ink">Blank editor</span>
-          <span className="truncate text-[11px] text-muted">
-            {isOwner
-              ? 'Load one from the selector above, or keep the sheet blank and design from a prompt.'
-              : 'The host has not loaded a problem. The editor is a blank sheet.'}
-          </span>
-        </section>
       )}
+    </div>
+  ) : problem ? (
+    <button
+      type="button"
+      onClick={() => setStatementOpen((prior) => !prior)}
+      aria-expanded={statementOpen}
+      className="room-head room-focus shrink-0 border-b border-line"
+    >
+      <span className="shrink-0 text-muted" aria-hidden>
+        <DocIcon />
+      </span>
+      <span className="room-eyebrow shrink-0 text-muted">Problem</span>
+      <span className="truncate text-[13px] font-semibold text-ink">{problem.title}</span>
+      <span
+        className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${DIFFICULTY[problem.difficulty]}`}
+      >
+        {problem.difficulty}
+      </span>
+      <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
+        {statementOpen ? 'Collapse' : 'Read the statement'}
+      </span>
+      {/* On the trailing edge, pointing down when the panel is open, which
+          is how a foldable section is read. */}
+      <span className="room-chevron shrink-0 text-muted" data-open={statementOpen} aria-hidden>
+        <ChevronIcon />
+      </span>
+    </button>
+  ) : (
+    <section className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
+      <span className="shrink-0 text-muted" aria-hidden>
+        <DocIcon />
+      </span>
+      <span className="room-eyebrow shrink-0 text-muted">Problem</span>
+      <span className="text-[13px] font-semibold text-ink">Blank editor</span>
+      <span className="min-w-0 truncate text-[11px] text-muted">
+        {isOwner
+          ? 'Load one from the selector above, or write your own here in the room.'
+          : 'The host has not loaded a problem. The editor is a blank sheet.'}
+      </span>
+      {isOwner && (
+        <button
+          type="button"
+          onClick={() => {
+            setAuthoringOpen(true)
+            setStatementOpen(true)
+          }}
+          className="press room-focus ml-auto shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
+        >
+          Write your own
+        </button>
+      )}
+    </section>
+  )
+
+  const leftColumn = (
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      {paneHead}
 
       <div className="min-h-0 min-w-0 flex-1">
-        {problem ? (
-          <SplitPane
-            // Beside the editor, not above it. A statement reads in a column
-            // and code reads in a column, and stacking them meant the reader
-            // scrolled the statement away to see the code they were writing
-            // against it.
-            direction="horizontal"
-            initial={40}
-            min={20}
-            max={62}
-            storageKey="room.statement"
-            label="Resize the statement and the editor"
-            // Folded rather than unmounted, so collapsing the statement does
-            // not take Monaco out of the tree and cost the caret and the undo
-            // stack. The same reason the header above stays put.
-            collapse={statementOpen ? 'none' : 'first'}
-            first={<Statement problem={problem} />}
-            second={editorStack}
-          />
-        ) : (
-          editorStack
-        )}
+        {/* Always the same pane, even with nothing to put in the left half.
+            Swapping between a bare editor and a split one moves the editor to
+            a different place in the tree, and React remounts what moves: the
+            document survives, because the document is the source of truth, but
+            Monaco's model is disposed and rebuilt under it, and the caret, the
+            selection and the undo stack all go with it. The room switches
+            between a built in problem, an authored one and a blank sheet while
+            somebody is typing, so this is a swap that would really happen. */}
+        <SplitPane
+          // Beside the editor, not above it. A statement reads in a column
+          // and code reads in a column, and stacking them meant the reader
+          // scrolled the statement away to see the code they were writing
+          // against it.
+          direction="horizontal"
+          initial={40}
+          min={20}
+          max={62}
+          storageKey="room.statement"
+          label="Resize the statement and the editor"
+          // Folded rather than unmounted, so collapsing the statement does
+          // not take Monaco out of the tree either. The same reason the
+          // header above stays put.
+          collapse={statementPane && (statementOpen || authoring) ? 'none' : 'first'}
+          first={statementPane}
+          second={editorStack}
+        />
       </div>
     </div>
   )
@@ -1038,7 +1478,13 @@ export function InterviewRoomPage() {
             <select
               value={session.problemSlug ?? ''}
               onChange={(event) => void setRoomProblem(roomId, event.target.value || null)}
+              disabled={usesAuthored}
               aria-label="Problem loaded in this room"
+              title={
+                usesAuthored
+                  ? 'This room is running your own problem. Switch back under Author.'
+                  : 'Problem loaded in this room'
+              }
               className="room-select"
             >
               <option value="">Blank editor</option>
@@ -1049,14 +1495,45 @@ export function InterviewRoomPage() {
               ))}
             </select>
           )}
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => {
+                setAuthoringOpen((prior) => !prior)
+                setStatementOpen(true)
+              }}
+              aria-pressed={authoringOpen}
+              data-on={authoringOpen}
+              title="Write your own problem and its cases for this room"
+              className="room-btn room-btn-toggle"
+            >
+              <PenIcon />
+              {authoringOpen ? 'Authoring' : 'Author'}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void run()}
-            disabled={running || !live}
-            className="room-btn room-btn-run"
+            disabled={running || grading || !live}
+            title="Execute solution.py. This says whether it ran, not whether it is right."
+            className="room-btn"
           >
             {running ? <SpinIcon /> : <PlayIcon />}
             {running ? 'Running' : 'Run'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void submit()}
+            disabled={grading || running || !live || !canSubmit}
+            title={submitHint}
+            className="room-btn room-btn-run"
+          >
+            {grading ? <SpinIcon /> : <GradeIcon />}
+            {grading
+              ? gradeStep
+                ? `Judging ${gradeStep.done}/${gradeStep.total}`
+                : 'Grading'
+              : 'Submit'}
           </button>
           {isOwner ? (
             <button
@@ -1081,10 +1558,20 @@ export function InterviewRoomPage() {
           )}
         </div>
 
-        {/* We know a run is going but not how long it has left, so the bar is
-            indeterminate and sits on the seam under the band. */}
-        {running && (
-          <div className="judging-bar absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-white/10" />
+        {/* A run has no length we can know, so its bar sweeps. Grading does:
+            some problems carry sixty cases and a sweeping bar through forty
+            seconds of that reads as a hang. */}
+        {gradeStep && gradeStep.total > 0 ? (
+          <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10">
+            <div
+              className="h-full bg-brand transition-[width] duration-200 ease-out"
+              style={{ width: `${Math.round((gradeStep.done / gradeStep.total) * 100)}%` }}
+            />
+          </div>
+        ) : (
+          (running || grading) && (
+            <div className="judging-bar absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-white/10" />
+          )
         )}
       </header>
 
@@ -1254,6 +1741,25 @@ function ListIcon() {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M6 4.4h7.4M6 8h7.4M6 11.6h7.4" />
       <path d="M2.6 4.4h.01M2.6 8h.01M2.6 11.6h.01" />
+    </svg>
+  )
+}
+
+/** A ticked list: the console tab that says whether the answer is right. */
+function GradeIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2.4 4.4l1.5 1.5 2.4-2.6M2.4 11.4l1.5 1.5 2.4-2.6" />
+      <path d="M8.6 5h5M8.6 12h5" />
+    </svg>
+  )
+}
+
+function PenIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M10.6 2.6l2.8 2.8L6 12.8H3.2v-2.8z" />
+      <path d="M9.2 4l2.8 2.8" />
     </svg>
   )
 }
