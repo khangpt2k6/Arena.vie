@@ -137,6 +137,46 @@ export const builderHttpRequest: Problem = {
   <li><strong>Encoding.</strong> Percent encoding, duplicate slash handling and internationalised hosts all live in the url assembly step, which is why it belongs in one method.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'RequestBuilder',
+        owns: [
+          'the half built parts',
+          'the defaults nobody set'
+        ],
+        answers: [
+          'what have I got so far',
+          'is this enough to build'
+        ]
+      },
+      {
+        name: 'Request',
+        owns: [
+          'a finished method, url, headers and body'
+        ],
+        answers: [
+          'what do I look like on the wire'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'RequestBuilder',
+        to: 'Request',
+        label: 'builds 1'
+      }
+    ],
+    flows: {
+      build: [
+        'RequestBuilder',
+        'Request'
+      ],
+      render: [
+        'Request'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

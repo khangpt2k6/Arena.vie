@@ -140,6 +140,147 @@ class Mocha(Condiment):
   <li><strong>Serialisation.</strong> Persisting an order means recording the chain, which is where a Builder or a recipe list starts to pay for itself.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Beverage',
+        owns: [
+          'nothing, it is the contract'
+        ],
+        answers: [
+          'what do I cost',
+          'what am I called'
+        ]
+      },
+      {
+        name: 'Espresso',
+        owns: [
+          'a fixed price'
+        ],
+        answers: [
+          'just my own price'
+        ]
+      },
+      {
+        name: 'HouseBlend',
+        owns: [
+          'a fixed price'
+        ],
+        answers: [
+          'just my own price'
+        ]
+      },
+      {
+        name: 'DarkRoast',
+        owns: [
+          'a fixed price'
+        ],
+        answers: [
+          'just my own price'
+        ]
+      },
+      {
+        name: 'Condiment',
+        owns: [
+          'the beverage it wraps, whatever kind that is'
+        ],
+        answers: [
+          'my price plus whatever is inside me'
+        ]
+      },
+      {
+        name: 'Milk',
+        owns: [
+          'its own surcharge'
+        ],
+        answers: [
+          'inside plus milk'
+        ]
+      },
+      {
+        name: 'Mocha',
+        owns: [
+          'its own surcharge'
+        ],
+        answers: [
+          'inside plus mocha'
+        ]
+      },
+      {
+        name: 'Whip',
+        owns: [
+          'its own surcharge'
+        ],
+        answers: [
+          'inside plus whip'
+        ]
+      },
+      {
+        name: 'Discount',
+        owns: [
+          'the beverage it wraps',
+          'a rate'
+        ],
+        answers: [
+          'what is inside me, multiplied down'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Beverage',
+        to: 'Espresso',
+        label: 'implemented by'
+      },
+      {
+        from: 'Beverage',
+        to: 'HouseBlend',
+        label: 'implemented by'
+      },
+      {
+        from: 'Beverage',
+        to: 'DarkRoast',
+        label: 'implemented by'
+      },
+      {
+        from: 'Beverage',
+        to: 'Condiment',
+        label: 'implemented by'
+      },
+      {
+        from: 'Beverage',
+        to: 'Discount',
+        label: 'implemented by'
+      },
+      {
+        from: 'Condiment',
+        to: 'Milk',
+        label: 'implemented by'
+      },
+      {
+        from: 'Condiment',
+        to: 'Mocha',
+        label: 'implemented by'
+      },
+      {
+        from: 'Condiment',
+        to: 'Whip',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      cost: [
+        'Beverage',
+        'Condiment',
+        'Milk'
+      ],
+      description: [
+        'Beverage',
+        'Condiment',
+        'Mocha'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

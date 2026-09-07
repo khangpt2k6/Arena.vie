@@ -98,6 +98,11 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
     return [...grouped.entries()].sort((a, b) => a[0] - b[0]).map(([, names]) => names)
   }, [map, depth])
 
+  // A wide layer gets narrower cards so a fan out of implementations still
+  // reads as one band instead of wrapping into an unreadable block.
+  const widest = layers.reduce((most, row) => Math.max(most, row.length), 0)
+  const cardWidth = widest >= 4 ? 'w-40' : widest === 3 ? 'w-44' : 'w-56'
+
   const measure = useCallback(() => {
     const frame = frameRef.current
     if (!frame) return
@@ -224,8 +229,10 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
                 return (
                   <text
                     key={`${edgeKey(edge)}-label`}
-                    x={(from.centerX + to.centerX) / 2}
-                    y={(from.bottom + to.top) / 2 + 3}
+                    // Sat closer to the target than the midpoint, so several
+                    // arrows leaving one box do not stack their labels.
+                    x={from.centerX + (to.centerX - from.centerX) * 0.74}
+                    y={from.bottom + (to.top - from.bottom) * 0.7}
                     textAnchor="middle"
                     // Painting the stroke first punches the label through the
                     // arrow behind it without needing a background rect.
@@ -258,7 +265,7 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
                   <div
                     key={name}
                     ref={(element) => registerBox(name, element)}
-                    className={`w-56 rounded-xl border px-3 py-2.5 transition-shadow ${tone.card} ${
+                    className={`${cardWidth} rounded-xl border px-3 py-2.5 transition-shadow ${tone.card} ${
                       position >= 0 ? 'class-map-node-live' : flow ? 'opacity-40' : ''
                     }`}
                     style={

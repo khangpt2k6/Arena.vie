@@ -134,6 +134,76 @@ def decide(self, request):
   <li><strong>Configuration.</strong> Building the chain from a config file turns approval policy into something an administrator can change without a deploy.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Handler',
+        owns: [
+          'the next handler, if there is one',
+          'the request it was handed'
+        ],
+        answers: [
+          'is this mine, or does it belong to the next one'
+        ]
+      },
+      {
+        name: 'AmountApprover',
+        owns: [
+          'the ceiling it can sign off'
+        ],
+        answers: [
+          'is this small enough for me'
+        ]
+      },
+      {
+        name: 'ComplianceCheck',
+        owns: [
+          'the categories it refuses'
+        ],
+        answers: [
+          'is this category allowed at all'
+        ]
+      },
+      {
+        name: 'BudgetPool',
+        owns: [
+          'what is left in the pool'
+        ],
+        answers: [
+          'is there budget left for this'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Handler',
+        to: 'AmountApprover',
+        label: 'implemented by'
+      },
+      {
+        from: 'AmountApprover',
+        to: 'ComplianceCheck',
+        label: 'next'
+      },
+      {
+        from: 'ComplianceCheck',
+        to: 'BudgetPool',
+        label: 'next'
+      }
+    ],
+    flows: {
+      handle: [
+        'Handler',
+        'AmountApprover',
+        'ComplianceCheck',
+        'BudgetPool'
+      ],
+      set_next: [
+        'AmountApprover',
+        'ComplianceCheck'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

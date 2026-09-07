@@ -127,6 +127,89 @@ factory.register('sms', lambda cfg: SmsNotification(int(cfg.get('max_length', 20
   <li><strong>Dependency injection.</strong> A registry of builders is a container in miniature. Naming that connection shows you understand what the pattern generalises to.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'NotificationFactory',
+        owns: [
+          'kind to the builder that makes it'
+        ],
+        answers: [
+          'what kinds do I know',
+          'build me one of those'
+        ]
+      },
+      {
+        name: 'Notification',
+        owns: [
+          'nothing, it is one method'
+        ],
+        answers: [
+          'send this to that recipient'
+        ]
+      },
+      {
+        name: 'EmailNotification',
+        owns: [
+          'a from address'
+        ],
+        answers: [
+          'what an email send looks like'
+        ]
+      },
+      {
+        name: 'SmsNotification',
+        owns: [
+          'a sender id and a length cap'
+        ],
+        answers: [
+          'what an sms send looks like'
+        ]
+      },
+      {
+        name: 'PushNotification',
+        owns: [
+          'an app id'
+        ],
+        answers: [
+          'what a push send looks like'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'NotificationFactory',
+        to: 'Notification',
+        label: 'creates'
+      },
+      {
+        from: 'Notification',
+        to: 'EmailNotification',
+        label: 'implemented by'
+      },
+      {
+        from: 'Notification',
+        to: 'SmsNotification',
+        label: 'implemented by'
+      },
+      {
+        from: 'Notification',
+        to: 'PushNotification',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      create: [
+        'NotificationFactory',
+        'Notification'
+      ],
+      send: [
+        'NotificationFactory',
+        'Notification',
+        'SmsNotification'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

@@ -209,6 +209,57 @@ def scan(self, timestamp, key):
   <li><strong>Concurrency.</strong> A read that filters on liveness while a write is landing is where you would introduce versions or a lock per key.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Database',
+        owns: [
+          'key to its fields',
+          'a snapshot per backup'
+        ],
+        answers: [
+          'what is live right now',
+          'what did this look like at that time'
+        ]
+      },
+      {
+        name: 'Field',
+        owns: [
+          'its value',
+          'when it expires, if ever'
+        ],
+        answers: [
+          'am I still alive at this timestamp',
+          'how long have I got left'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Database',
+        to: 'Field',
+        label: 'owns n'
+      }
+    ],
+    flows: {
+      set_with_ttl: [
+        'Database',
+        'Field'
+      ],
+      get: [
+        'Database',
+        'Field'
+      ],
+      scan_by_prefix: [
+        'Database',
+        'Field'
+      ],
+      restore: [
+        'Database',
+        'Field'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

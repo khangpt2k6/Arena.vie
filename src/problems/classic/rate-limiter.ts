@@ -150,6 +150,94 @@ def remaining(self, key, timestamp):
   <li><strong>Fairness.</strong> A global limit plus a per client limit is two limiters composed, which the interface already allows.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Gateway',
+        owns: [
+          'route to limiter rules',
+          'allowed and blocked counts'
+        ],
+        answers: [
+          'which rule covers this route',
+          'was this request let through'
+        ]
+      },
+      {
+        name: 'Limiter',
+        owns: [
+          'nothing, it is two methods'
+        ],
+        answers: [
+          'may this key go now',
+          'how many has it got left'
+        ]
+      },
+      {
+        name: 'FixedWindow',
+        owns: [
+          'a count per key per window'
+        ],
+        answers: [
+          'is this window full yet'
+        ]
+      },
+      {
+        name: 'SlidingWindowLog',
+        owns: [
+          'a timestamp log per key'
+        ],
+        answers: [
+          'how many landed in the last window'
+        ]
+      },
+      {
+        name: 'TokenBucket',
+        owns: [
+          'tokens and a last refill time per key'
+        ],
+        answers: [
+          'is there a token to spend'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Gateway',
+        to: 'Limiter',
+        label: 'one per route'
+      },
+      {
+        from: 'Limiter',
+        to: 'FixedWindow',
+        label: 'implemented by'
+      },
+      {
+        from: 'Limiter',
+        to: 'SlidingWindowLog',
+        label: 'implemented by'
+      },
+      {
+        from: 'Limiter',
+        to: 'TokenBucket',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      request: [
+        'Gateway',
+        'Limiter',
+        'TokenBucket'
+      ],
+      add_rule: [
+        'Gateway',
+        'Limiter'
+      ],
+      stats: [
+        'Gateway'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

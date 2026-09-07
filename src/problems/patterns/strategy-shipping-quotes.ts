@@ -123,6 +123,93 @@ export const strategyShippingQuotes: Problem = {
   <li><strong>Selection policy.</strong> Cheapest is one policy. Fastest under a budget is another, and it belongs in the calculator, not in a strategy.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'ShippingCalculator',
+        owns: [
+          'name to the strategy behind it'
+        ],
+        answers: [
+          'what can I quote',
+          'which of these is cheapest'
+        ]
+      },
+      {
+        name: 'ShippingStrategy',
+        owns: [
+          'nothing, it is one method'
+        ],
+        answers: [
+          'what does this weight over this distance cost'
+        ]
+      },
+      {
+        name: 'StandardShipping',
+        owns: [
+          'its own rates'
+        ],
+        answers: [
+          'the slow price'
+        ]
+      },
+      {
+        name: 'ExpressShipping',
+        owns: [
+          'its own rates'
+        ],
+        answers: [
+          'the fast price'
+        ]
+      },
+      {
+        name: 'FreightShipping',
+        owns: [
+          'its own rates and a minimum'
+        ],
+        answers: [
+          'the heavy price'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'ShippingCalculator',
+        to: 'ShippingStrategy',
+        label: 'holds n'
+      },
+      {
+        from: 'ShippingStrategy',
+        to: 'StandardShipping',
+        label: 'implemented by'
+      },
+      {
+        from: 'ShippingStrategy',
+        to: 'ExpressShipping',
+        label: 'implemented by'
+      },
+      {
+        from: 'ShippingStrategy',
+        to: 'FreightShipping',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      quote: [
+        'ShippingCalculator',
+        'ShippingStrategy',
+        'ExpressShipping'
+      ],
+      cheapest: [
+        'ShippingCalculator',
+        'ShippingStrategy'
+      ],
+      register: [
+        'ShippingCalculator',
+        'ShippingStrategy'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

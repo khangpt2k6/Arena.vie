@@ -219,6 +219,79 @@ def merge_accounts(self, timestamp, target_id, source_id):
   <li><strong>History at scale.</strong> An unbounded per account history is a real memory cost. Compaction or snapshots plus a delta log is where it goes.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Bank',
+        owns: [
+          'accounts by id',
+          'every payment, and the ones still pending'
+        ],
+        answers: [
+          'does this id exist',
+          'who are the top spenders',
+          'what has come due by now'
+        ]
+      },
+      {
+        name: 'Payment',
+        owns: [
+          'its amount, cashback and due time',
+          'the account it belongs to'
+        ],
+        answers: [
+          'has my cashback landed yet'
+        ]
+      },
+      {
+        name: 'Account',
+        owns: [
+          'its balance and its history',
+          'what it has spent'
+        ],
+        answers: [
+          'what was my balance at that time',
+          'can I afford this'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Bank',
+        to: 'Payment',
+        label: 'owns n'
+      },
+      {
+        from: 'Bank',
+        to: 'Account',
+        label: 'owns n'
+      },
+      {
+        from: 'Payment',
+        to: 'Account',
+        label: 'credits 1'
+      }
+    ],
+    flows: {
+      deposit: [
+        'Bank',
+        'Account'
+      ],
+      transfer: [
+        'Bank',
+        'Account'
+      ],
+      pay: [
+        'Bank',
+        'Payment',
+        'Account'
+      ],
+      merge_accounts: [
+        'Bank',
+        'Account'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

@@ -135,6 +135,66 @@ class Directory(Node):
   <li><strong>Very deep trees.</strong> Python recursion runs out around a thousand frames, so an explicit stack is the production answer.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Node',
+        owns: [
+          'nothing, it is the contract'
+        ],
+        answers: [
+          'how big am I',
+          'how many files am I',
+          'draw me'
+        ]
+      },
+      {
+        name: 'Directory',
+        owns: [
+          'its children, by name',
+          'which may be files or more directories'
+        ],
+        answers: [
+          'the same questions, by asking its children'
+        ]
+      },
+      {
+        name: 'FileNode',
+        owns: [
+          'its name and its size'
+        ],
+        answers: [
+          'the same questions, for itself, and the recursion stops'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Node',
+        to: 'Directory',
+        label: 'implemented by'
+      },
+      {
+        from: 'Node',
+        to: 'FileNode',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      size: [
+        'Node',
+        'Directory'
+      ],
+      count: [
+        'Node',
+        'FileNode'
+      ],
+      render: [
+        'Node',
+        'Directory'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

@@ -137,6 +137,107 @@ class DeleteCommand(Command):
   <li><strong>Concurrent editing.</strong> Two users editing the same span is where operational transforms or CRDTs replace a simple stack.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'TextEditor',
+        owns: [
+          'the document',
+          'an undo stack and a redo stack',
+          'the cursor'
+        ],
+        answers: [
+          'what happens when you undo'
+        ]
+      },
+      {
+        name: 'Command',
+        owns: [
+          'enough to put itself back'
+        ],
+        answers: [
+          'apply me',
+          'revert me'
+        ]
+      },
+      {
+        name: 'TypeCommand',
+        owns: [
+          'where it typed and what'
+        ],
+        answers: [
+          'remove exactly what I inserted'
+        ]
+      },
+      {
+        name: 'DeleteCommand',
+        owns: [
+          'where it deleted and the text it took'
+        ],
+        answers: [
+          'put back exactly what I removed'
+        ]
+      },
+      {
+        name: 'Document',
+        owns: [
+          'the text, and nothing else'
+        ],
+        answers: [
+          'what does the text look like now'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'TextEditor',
+        to: 'Command',
+        label: 'two stacks of'
+      },
+      {
+        from: 'Command',
+        to: 'TypeCommand',
+        label: 'implemented by'
+      },
+      {
+        from: 'Command',
+        to: 'DeleteCommand',
+        label: 'implemented by'
+      },
+      {
+        from: 'Command',
+        to: 'Document',
+        label: 'edits'
+      },
+      {
+        from: 'TextEditor',
+        to: 'Document',
+        label: 'owns 1'
+      }
+    ],
+    flows: {
+      type: [
+        'TextEditor',
+        'Command',
+        'TypeCommand'
+      ],
+      delete: [
+        'TextEditor',
+        'Command',
+        'DeleteCommand'
+      ],
+      undo: [
+        'TextEditor',
+        'Command',
+        'Document'
+      ],
+      redo: [
+        'TextEditor',
+        'Command',
+        'Document'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

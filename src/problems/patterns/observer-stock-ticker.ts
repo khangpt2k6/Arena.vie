@@ -130,6 +130,77 @@ export const observerStockTicker: Problem = {
   <li><strong>Push versus pull.</strong> When the payload grows, pass the subject and let each listener read what it needs.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Stock',
+        owns: [
+          'its symbol and price',
+          'the listeners that asked to hear'
+        ],
+        answers: [
+          'did the price actually move',
+          'who do I have to tell'
+        ]
+      },
+      {
+        name: 'Observer',
+        owns: [
+          'nothing, it is one method'
+        ],
+        answers: [
+          'the price changed, here is old and new'
+        ]
+      },
+      {
+        name: 'PriceLogger',
+        owns: [
+          'every message it has been sent'
+        ],
+        answers: [
+          'write it all down'
+        ]
+      },
+      {
+        name: 'ThresholdAlert',
+        owns: [
+          'a threshold',
+          'the alerts it raised'
+        ],
+        answers: [
+          'was that an upward crossing'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Stock',
+        to: 'Observer',
+        label: 'notifies n'
+      },
+      {
+        from: 'Observer',
+        to: 'PriceLogger',
+        label: 'implemented by'
+      },
+      {
+        from: 'Observer',
+        to: 'ThresholdAlert',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      set_price: [
+        'Stock',
+        'Observer',
+        'PriceLogger'
+      ],
+      subscribe: [
+        'Stock',
+        'Observer'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

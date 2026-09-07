@@ -142,6 +142,74 @@ def move(self, meeting_id, start, end):
   <li><strong>Concurrency.</strong> Two people booking the last room at once needs either a single writer per room or a compare and set on the room version.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Scheduler',
+        owns: [
+          'the rooms',
+          'meeting id to the booking that holds it'
+        ],
+        answers: [
+          'which room fits and is free',
+          'where did that meeting go'
+        ]
+      },
+      {
+        name: 'Room',
+        owns: [
+          'its capacity',
+          'the bookings it is holding'
+        ],
+        answers: [
+          'am I free between these two times',
+          'do I fit this many people'
+        ]
+      },
+      {
+        name: 'Booking',
+        owns: [
+          'its id, start and end'
+        ],
+        answers: [
+          'do I overlap this window'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Scheduler',
+        to: 'Room',
+        label: 'owns n'
+      },
+      {
+        from: 'Room',
+        to: 'Booking',
+        label: 'holds n'
+      }
+    ],
+    flows: {
+      book: [
+        'Scheduler',
+        'Room',
+        'Booking'
+      ],
+      cancel: [
+        'Scheduler',
+        'Room',
+        'Booking'
+      ],
+      move: [
+        'Scheduler',
+        'Room',
+        'Booking'
+      ],
+      availability: [
+        'Scheduler',
+        'Room'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

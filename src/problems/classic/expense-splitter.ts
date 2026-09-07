@@ -157,6 +157,92 @@ def _transfer(self, debtor, creditor, amount):
   <li><strong>Concurrency.</strong> Two expenses landing at once on the same pair is a read modify write, so the pair entry needs a lock or an atomic increment.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'ExpenseSharing',
+        owns: [
+          'the users',
+          'who owes whom, pair by pair'
+        ],
+        answers: [
+          'what is my net',
+          'what is the shortest set of transfers'
+        ]
+      },
+      {
+        name: 'SplitStrategy',
+        owns: [
+          'nothing, it is one method'
+        ],
+        answers: [
+          'how does this amount divide over these people'
+        ]
+      },
+      {
+        name: 'EqualSplit',
+        owns: [
+          'nothing'
+        ],
+        answers: [
+          'everyone the same, remainder to the front'
+        ]
+      },
+      {
+        name: 'ExactSplit',
+        owns: [
+          'the exact amounts it was handed'
+        ],
+        answers: [
+          'these people owe exactly this'
+        ]
+      },
+      {
+        name: 'PercentSplit',
+        owns: [
+          'the percentages it was handed'
+        ],
+        answers: [
+          'these shares of the total'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'ExpenseSharing',
+        to: 'SplitStrategy',
+        label: 'asks 1'
+      },
+      {
+        from: 'SplitStrategy',
+        to: 'EqualSplit',
+        label: 'implemented by'
+      },
+      {
+        from: 'SplitStrategy',
+        to: 'ExactSplit',
+        label: 'implemented by'
+      },
+      {
+        from: 'SplitStrategy',
+        to: 'PercentSplit',
+        label: 'implemented by'
+      }
+    ],
+    flows: {
+      add_expense: [
+        'ExpenseSharing',
+        'SplitStrategy',
+        'PercentSplit'
+      ],
+      net: [
+        'ExpenseSharing'
+      ],
+      simplify: [
+        'ExpenseSharing'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

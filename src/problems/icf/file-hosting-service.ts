@@ -219,6 +219,78 @@ def merge_users(self, target_id, source_id):
   <li><strong>Search at scale.</strong> The prefix and suffix query is a full scan. A trie forwards and a trie backwards, intersected, is the standard answer.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'FileHostingService',
+        owns: [
+          'files by name',
+          'users by id'
+        ],
+        answers: [
+          'is this name taken',
+          'who owns what'
+        ]
+      },
+      {
+        name: 'User',
+        owns: [
+          'its capacity and what it has used',
+          'the files it added',
+          'one backup'
+        ],
+        answers: [
+          'does this fit in me',
+          'what did I hold when I was backed up'
+        ]
+      },
+      {
+        name: 'File',
+        owns: [
+          'its name, size and owner'
+        ],
+        answers: [
+          'how big am I'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'FileHostingService',
+        to: 'User',
+        label: 'owns n'
+      },
+      {
+        from: 'FileHostingService',
+        to: 'File',
+        label: 'owns n'
+      },
+      {
+        from: 'User',
+        to: 'File',
+        label: 'holds n'
+      }
+    ],
+    flows: {
+      add_file_by: [
+        'FileHostingService',
+        'User',
+        'File'
+      ],
+      merge_users: [
+        'FileHostingService',
+        'User'
+      ],
+      backup_user: [
+        'FileHostingService',
+        'User'
+      ],
+      delete_file: [
+        'FileHostingService',
+        'File'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

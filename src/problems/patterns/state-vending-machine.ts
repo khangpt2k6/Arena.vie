@@ -149,6 +149,115 @@ def insert_coin(self, amount):        # on VendingMachine
   <li><strong>State versus Strategy.</strong> Same structure, different intent. Strategy is chosen from outside and stays, state changes itself in response to events. Being able to say that cleanly is worth a lot.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'VendingMachine',
+        owns: [
+          'the slots',
+          'the balance and the selection',
+          'the state it is currently in'
+        ],
+        answers: [
+          'nothing on its own, it hands every question to its state'
+        ]
+      },
+      {
+        name: 'Slot',
+        owns: [
+          'its item, count and price'
+        ],
+        answers: [
+          'how many have I got left'
+        ]
+      },
+      {
+        name: 'State',
+        owns: [
+          'nothing, it is four methods'
+        ],
+        answers: [
+          'refusing, which is the right default'
+        ]
+      },
+      {
+        name: 'IdleState',
+        owns: [
+          'nothing'
+        ],
+        answers: [
+          'only a coin gets you anywhere'
+        ]
+      },
+      {
+        name: 'HasMoneyState',
+        owns: [
+          'nothing'
+        ],
+        answers: [
+          'can this balance buy that item'
+        ]
+      },
+      {
+        name: 'ReadyState',
+        owns: [
+          'nothing'
+        ],
+        answers: [
+          'the one state where dispensing works'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'VendingMachine',
+        to: 'Slot',
+        label: 'owns n'
+      },
+      {
+        from: 'VendingMachine',
+        to: 'State',
+        label: 'is in 1'
+      },
+      {
+        from: 'State',
+        to: 'IdleState',
+        label: 'implemented by'
+      },
+      {
+        from: 'State',
+        to: 'HasMoneyState',
+        label: 'implemented by'
+      },
+      {
+        from: 'HasMoneyState',
+        to: 'ReadyState',
+        label: 'extends'
+      }
+    ],
+    flows: {
+      insert_coin: [
+        'VendingMachine',
+        'State',
+        'IdleState'
+      ],
+      select: [
+        'VendingMachine',
+        'State',
+        'HasMoneyState'
+      ],
+      dispense: [
+        'VendingMachine',
+        'State',
+        'HasMoneyState',
+        'ReadyState'
+      ],
+      refund: [
+        'VendingMachine',
+        'State'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

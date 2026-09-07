@@ -140,6 +140,79 @@ def leave(self, plate, hours):
   <li><strong>Very large lots.</strong> Finding the first free spot per group in constant time means a free list or a heap per group, not a scan.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'ParkingLot',
+        owns: [
+          'the three size groups',
+          'plate to spot index',
+          'the rate table'
+        ],
+        answers: [
+          'where should this vehicle go',
+          'what does it cost'
+        ]
+      },
+      {
+        name: 'Level',
+        owns: [
+          'the spots of one size'
+        ],
+        answers: [
+          'have I got a free spot',
+          'how many are left'
+        ]
+      },
+      {
+        name: 'Spot',
+        owns: [
+          'its label and size',
+          'the plate currently in it'
+        ],
+        answers: [
+          'am I free',
+          'do I fit this size'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'ParkingLot',
+        to: 'Level',
+        label: 'owns 3'
+      },
+      {
+        from: 'Level',
+        to: 'Spot',
+        label: 'owns n'
+      },
+      {
+        from: 'ParkingLot',
+        to: 'Spot',
+        label: 'indexes by plate'
+      }
+    ],
+    flows: {
+      park: [
+        'ParkingLot',
+        'Level',
+        'Spot'
+      ],
+      leave: [
+        'ParkingLot',
+        'Spot'
+      ],
+      find: [
+        'ParkingLot',
+        'Spot'
+      ],
+      available: [
+        'ParkingLot',
+        'Level'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

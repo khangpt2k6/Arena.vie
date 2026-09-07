@@ -163,6 +163,58 @@ def step(self):
   <li><strong>Peak patterns.</strong> Morning up peak and evening down peak are different policies, which is Strategy over the dispatcher.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'ElevatorSystem',
+        owns: [
+          'the cabins',
+          'how many floors the building has'
+        ],
+        answers: [
+          'which cabin should take this call',
+          'is that floor even real'
+        ]
+      },
+      {
+        name: 'Elevator',
+        owns: [
+          'its floor and direction',
+          'the set of stops it owes',
+          'whether it is in service'
+        ],
+        answers: [
+          'where do I go next',
+          'what happens on this tick'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'ElevatorSystem',
+        to: 'Elevator',
+        label: 'owns n'
+      }
+    ],
+    flows: {
+      request_external: [
+        'ElevatorSystem',
+        'Elevator'
+      ],
+      request_internal: [
+        'ElevatorSystem',
+        'Elevator'
+      ],
+      step: [
+        'ElevatorSystem',
+        'Elevator'
+      ],
+      set_service: [
+        'ElevatorSystem',
+        'Elevator'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

@@ -144,6 +144,135 @@ export const adapterPaymentGateways: Problem = {
   <li><strong>Two way adapters.</strong> Webhooks arrive in vendor shape too, so the same boundary has to translate inbound events, not just outbound calls.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'PaymentRouter',
+        owns: [
+          'the processors it was handed'
+        ],
+        answers: [
+          'who can take this payment',
+          'who issued this transaction id'
+        ]
+      },
+      {
+        name: 'PaymentProcessor',
+        owns: [
+          'nothing, it is the shape the router understands'
+        ],
+        answers: [
+          'charge this',
+          'refund that'
+        ]
+      },
+      {
+        name: 'StripeAdapter',
+        owns: [
+          'a StripeApi'
+        ],
+        answers: [
+          'cents and a currency, translated'
+        ]
+      },
+      {
+        name: 'PayPalAdapter',
+        owns: [
+          'a PayPalService'
+        ],
+        answers: [
+          'cents turned into the text it wants'
+        ]
+      },
+      {
+        name: 'BankAdapter',
+        owns: [
+          'a LegacyBankGateway'
+        ],
+        answers: [
+          'cents packed into its payload'
+        ]
+      },
+      {
+        name: 'StripeApi',
+        owns: [
+          'its own charge ids'
+        ],
+        answers: [
+          'nothing the router asked for'
+        ]
+      },
+      {
+        name: 'PayPalService',
+        owns: [
+          'its own payment refs'
+        ],
+        answers: [
+          'nothing the router asked for'
+        ]
+      },
+      {
+        name: 'LegacyBankGateway',
+        owns: [
+          'its own references'
+        ],
+        answers: [
+          'nothing the router asked for'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'PaymentRouter',
+        to: 'PaymentProcessor',
+        label: 'holds n'
+      },
+      {
+        from: 'PaymentProcessor',
+        to: 'StripeAdapter',
+        label: 'implemented by'
+      },
+      {
+        from: 'PaymentProcessor',
+        to: 'PayPalAdapter',
+        label: 'implemented by'
+      },
+      {
+        from: 'PaymentProcessor',
+        to: 'BankAdapter',
+        label: 'implemented by'
+      },
+      {
+        from: 'StripeAdapter',
+        to: 'StripeApi',
+        label: 'wraps'
+      },
+      {
+        from: 'PayPalAdapter',
+        to: 'PayPalService',
+        label: 'wraps'
+      },
+      {
+        from: 'BankAdapter',
+        to: 'LegacyBankGateway',
+        label: 'wraps'
+      }
+    ],
+    flows: {
+      pay: [
+        'PaymentRouter',
+        'PaymentProcessor',
+        'StripeAdapter',
+        'StripeApi'
+      ],
+      refund: [
+        'PaymentRouter',
+        'PaymentProcessor',
+        'PayPalAdapter',
+        'PayPalService'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

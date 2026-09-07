@@ -229,6 +229,54 @@ def _select_active_cooling(self):
   <li><strong>Observability.</strong> The status change report is already an event stream. Extending it with the reason is a small change with large operational value.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'Controller',
+        owns: [
+          'the cores',
+          'the last timestamp it saw'
+        ],
+        answers: [
+          'which core takes this load',
+          'what happens on this tick'
+        ]
+      },
+      {
+        name: 'Core',
+        owns: [
+          'its temperature and load',
+          'its status',
+          'the load queued behind a shutdown'
+        ],
+        answers: [
+          'am I too hot to run',
+          'what do I do on this tick'
+        ]
+      }
+    ],
+    edges: [
+      {
+        from: 'Controller',
+        to: 'Core',
+        label: 'owns n'
+      }
+    ],
+    flows: {
+      set_core_load: [
+        'Controller',
+        'Core'
+      ],
+      tick: [
+        'Controller',
+        'Core'
+      ],
+      get_core_status: [
+        'Controller',
+        'Core'
+      ]
+    }
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
