@@ -29,37 +29,37 @@ class Command:
 
 class TypeCommand(Command):
     def __init__(self, chunk, cursor_before):
-        self.chunk = chunk
-        self.cursor_before = cursor_before
+        self._chunk = chunk
+        self._cursor_before = cursor_before
 
     def apply(self, document):
-        document.insert(self.cursor_before, self.chunk)
-        document.cursor = self.cursor_before + len(self.chunk)
+        document.insert(self._cursor_before, self._chunk)
+        document.cursor = self._cursor_before + len(self._chunk)
 
     def revert(self, document):
-        document.remove(self.cursor_before, len(self.chunk))
-        document.cursor = self.cursor_before
+        document.remove(self._cursor_before, len(self._chunk))
+        document.cursor = self._cursor_before
 
 
 class DeleteCommand(Command):
     """Backspace from the cursor. Keeps the removed span so it can restore it."""
 
     def __init__(self, cursor_before, count):
-        self.cursor_before = cursor_before
-        self.count = min(count, cursor_before)
-        self.removed = ""
+        self._cursor_before = cursor_before
+        self._count = min(count, cursor_before)
+        self._removed = ""
 
     @property
     def start(self):
-        return self.cursor_before - self.count
+        return self._cursor_before - self._count
 
     def apply(self, document):
-        self.removed = document.remove(self.start, self.count)
+        self._removed = document.remove(self.start, self._count)
         document.cursor = self.start
 
     def revert(self, document):
-        document.insert(self.start, self.removed)
-        document.cursor = self.cursor_before
+        document.insert(self.start, self._removed)
+        document.cursor = self._cursor_before
 
 
 class TextEditor:

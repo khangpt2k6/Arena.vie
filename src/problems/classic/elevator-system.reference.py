@@ -3,48 +3,77 @@ class Elevator:
 
     def __init__(self, elevator_id: int, floor: int = 1) -> None:
         self.id = elevator_id
-        self.floor = floor
-        self.direction = 'idle'
-        self.stops = set()
-        self.in_service = True
+        self._floor = floor
+        self._direction = 'idle'
+        self._stops = set()
+        self._in_service = True
+
+    # The system is allowed to ask where a cabin is and which way it is going,
+    # because that is what dispatch scores on. It is not allowed to write any
+    # of it: every change here goes through a method that keeps the direction
+    # and the stop set consistent with each other.
+    @property
+    def floor(self) -> int:
+        return self._floor
+
+    @property
+    def direction(self) -> str:
+        return self._direction
+
+    @property
+    def in_service(self) -> bool:
+        return self._in_service
+
+    def go_out_of_service(self) -> list:
+        """Stand down, and hand back the stops this cabin can no longer serve."""
+        orphans = sorted(self._stops)
+        self._stops = set()
+        self._direction = 'idle'
+        self._in_service = False
+        return orphans
+
+    def return_to_service(self) -> None:
+        self._in_service = True
+        self._direction = 'idle'
+        self._stops = set()
 
     def add_stop(self, floor: int) -> None:
-        self.stops.add(floor)
-        self.retarget()
+        self._stops.add(floor)
+        self._retarget()
 
-    def retarget(self) -> None:
+    def _retarget(self) -> None:
         """Keep sweeping while there is work ahead, otherwise turn or rest."""
-        above = any(stop > self.floor for stop in self.stops)
-        below = any(stop < self.floor for stop in self.stops)
-        if self.direction == 'up' and above:
+        above = any(stop > self._floor for stop in self._stops)
+        below = any(stop < self._floor for stop in self._stops)
+        if self._direction == 'up' and above:
             return
-        if self.direction == 'down' and below:
+        if self._direction == 'down' and below:
             return
         if above:
-            self.direction = 'up'
+            self._direction = 'up'
         elif below:
-            self.direction = 'down'
+            self._direction = 'down'
         else:
-            self.direction = 'idle'
+            self._direction = 'idle'
 
     def step(self):
-        if not self.in_service:
+        if not self._in_service:
             return None
-        if self.floor in self.stops:
-            self.stops.discard(self.floor)
-            self.retarget()
-            return 'E%d open %d' % (self.id, self.floor)
-        if not self.stops:
-            self.direction = 'idle'
+        if self._floor in self._stops:
+            self._stops.discard(self._floor)
+            self._retarget()
+            return 'E%d open %d' % (self.id, self._floor)
+        if not self._stops:
+            self._direction = 'idle'
             return None
-        self.retarget()
-        self.floor += 1 if self.direction == 'up' else -1
-        return 'E%d move %d %s' % (self.id, self.floor, self.direction)
+        self._retarget()
+        self._floor += 1 if self._direction == 'up' else -1
+        return 'E%d move %d %s' % (self.id, self._floor, self._direction)
 
     def label(self) -> str:
-        stops = ','.join(str(stop) for stop in sorted(self.stops)) or '-'
-        direction = self.direction if self.in_service else 'oos'
-        return 'E%d %d %s %s' % (self.id, self.floor, direction, stops)
+        stops = ','.join(str(stop) for stop in sorted(self._stops)) or '-'
+        direction = self._direction if self._in_service else 'oos'
+        return 'E%d %d %s %s' % (self.id, self._floor, direction, stops)
 
 
 class ElevatorSystem:
@@ -89,13 +118,10 @@ class ElevatorSystem:
         elevator = self.elevators[elevator_id]
         if elevator.in_service == in_service:
             return
-        elevator.in_service = in_service
         if in_service:
-            elevator.direction = 'idle'
+            elevator.return_to_service()
             return
-        orphans = sorted(elevator.stops)
-        elevator.stops = set()
-        elevator.direction = 'idle'
+        orphans = elevator.go_out_of_service()
         others = [e for e in self.elevators if e.in_service]
         for floor in orphans:
             if not others:

@@ -20,36 +20,57 @@ class Account:
 
     def __init__(self, account_id: str, created_at: int):
         self.id = account_id
-        self.created_at = created_at
-        self.balance = 0
-        self.outgoing = 0
-        self.merged_at = None
-        self.history = [(created_at, 0)]
+        self._created_at = created_at
+        self._balance = 0
+        self._outgoing = 0
+        self._merged_at = None
+        self._history = [(created_at, 0)]
+
+    # Read freely, write through a method. The balance and the history have to
+    # move together, and nothing outside can be trusted to remember that.
+    @property
+    def balance(self) -> int:
+        return self._balance
+
+    @property
+    def outgoing(self) -> int:
+        return self._outgoing
+
+    @property
+    def merged_at(self):
+        return self._merged_at
+
+    def absorb(self, other: 'Account', timestamp: int) -> None:
+        """Take another account's money and spending onto this one."""
+        self._balance += other.balance
+        self._outgoing += other.outgoing
+        self.record(timestamp)
+        other._merged_at = timestamp
 
     def record(self, timestamp: int) -> None:
-        if self.history[-1][0] == timestamp:
-            self.history[-1] = (timestamp, self.balance)
+        if self._history[-1][0] == timestamp:
+            self._history[-1] = (timestamp, self._balance)
         else:
-            self.history.append((timestamp, self.balance))
+            self._history.append((timestamp, self._balance))
 
     def credit(self, timestamp: int, amount: int) -> int:
-        self.balance += amount
+        self._balance += amount
         self.record(timestamp)
-        return self.balance
+        return self._balance
 
     def debit(self, timestamp: int, amount: int) -> int:
-        self.balance -= amount
-        self.outgoing += amount
+        self._balance -= amount
+        self._outgoing += amount
         self.record(timestamp)
-        return self.balance
+        return self._balance
 
     def balance_at(self, time_at: int):
-        if time_at < self.created_at:
+        if time_at < self._created_at:
             return None
-        if self.merged_at is not None and time_at >= self.merged_at:
+        if self._merged_at is not None and time_at >= self._merged_at:
             return None
         result = None
-        for moment, balance in self.history:
+        for moment, balance in self._history:
             if moment > time_at:
                 break
             result = balance
@@ -145,13 +166,10 @@ class Bank:
         source = self._live.get(account_id_2)
         if target is None or source is None or account_id_1 == account_id_2:
             return False
-        target.balance += source.balance
-        target.outgoing += source.outgoing
-        target.record(timestamp)
+        target.absorb(source, timestamp)
         for payment in self._payments.values():
             if payment.account is source:
                 payment.account = target
-        source.merged_at = timestamp
         del self._live[account_id_2]
         return True
 

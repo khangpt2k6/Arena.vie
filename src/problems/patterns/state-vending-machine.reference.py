@@ -3,15 +3,23 @@ class Slot:
 
     def __init__(self, item, count, price):
         self.item = item
-        self.count = int(count)
-        self.price = int(price)
+        self._count = int(count)
+        self._price = int(price)
+
+    @property
+    def count(self):
+        return self._count
+
+    @property
+    def price(self):
+        return self._price
 
     def refill(self, count, price):
-        self.count += int(count)
-        self.price = int(price)
+        self._count += int(count)
+        self._price = int(price)
 
     def take(self):
-        self.count -= 1
+        self._count -= 1
 
 
 class State:
@@ -29,9 +37,9 @@ class State:
         return "nothing selected"
 
     def refund(self, machine):
-        amount = machine.take_balance()
-        machine.clear_selection()
-        machine.go_to(IdleState())
+        amount = machine._take_balance()
+        machine._clear_selection()
+        machine._go_to(IdleState())
         return "refunded %d" % amount
 
 
@@ -41,8 +49,8 @@ class IdleState(State):
     def insert_coin(self, machine, amount):
         if amount <= 0:
             return "rejected"
-        machine.add_balance(amount)
-        machine.go_to(HasMoneyState())
+        machine._add_balance(amount)
+        machine._go_to(HasMoneyState())
         return "balance %d" % machine.balance
 
 
@@ -52,19 +60,19 @@ class HasMoneyState(State):
     def insert_coin(self, machine, amount):
         if amount <= 0:
             return "rejected"
-        machine.add_balance(amount)
+        machine._add_balance(amount)
         return "balance %d" % machine.balance
 
     def select(self, machine, item):
-        slot = machine.slot(item)
+        slot = machine._slot(item)
         if slot is None:
             return "unknown item"
         if slot.count == 0:
             return "sold out"
         if machine.balance < slot.price:
             return "need %d more" % (slot.price - machine.balance)
-        machine.set_selection(item)
-        machine.go_to(ReadyState())
+        machine._set_selection(item)
+        machine._go_to(ReadyState())
         return "ready %s" % item
 
 
@@ -74,12 +82,12 @@ class ReadyState(HasMoneyState):
     name = "ready"
 
     def dispense(self, machine):
-        slot = machine.slot(machine.selection)
+        slot = machine._slot(machine.selection)
         slot.take()
         change = machine.balance - slot.price
-        machine.take_balance()
-        machine.clear_selection()
-        machine.go_to(IdleState())
+        machine._take_balance()
+        machine._clear_selection()
+        machine._go_to(IdleState())
         return "dispensed %s change %d" % (slot.item, change)
 
 
@@ -100,28 +108,28 @@ class VendingMachine:
             slot.refill(count, price)
         return "stocked %s %d @ %d" % (item, self._slots[item].count, self._slots[item].price)
 
-    def slot(self, item):
+    def _slot(self, item):
         return self._slots.get(item)
 
     def stock(self, item):
         slot = self._slots.get(item)
         return slot.count if slot else 0
 
-    def add_balance(self, amount):
+    def _add_balance(self, amount):
         self.balance += int(amount)
 
-    def take_balance(self):
+    def _take_balance(self):
         amount = self.balance
         self.balance = 0
         return amount
 
-    def set_selection(self, item):
+    def _set_selection(self, item):
         self.selection = item
 
-    def clear_selection(self):
+    def _clear_selection(self):
         self.selection = None
 
-    def go_to(self, state):
+    def _go_to(self, state):
         self._state = state
 
     def state_name(self):

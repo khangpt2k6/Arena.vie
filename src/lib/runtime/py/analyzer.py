@@ -47,6 +47,25 @@ def _self_attributes(class_node):
     return names
 
 
+def _is_accessor(func_node):
+    """A property getter or setter is surface, but it is not behaviour.
+
+    Counting them toward a method budget punishes the very thing a value
+    object is supposed to look like: a handful of small named readings.
+    """
+    for decorator in func_node.decorator_list:
+        if isinstance(decorator, ast.Name) and decorator.id in (
+            "property",
+            "cached_property",
+            "staticmethod",
+            "classmethod",
+        ):
+            return True
+        if isinstance(decorator, ast.Attribute) and decorator.attr in ("setter", "getter", "deleter"):
+            return True
+    return False
+
+
 def _base_names(class_node):
     names = []
     for base in class_node.bases:
@@ -171,18 +190,27 @@ def _review_method(issues, class_name, method):
 
 def _review_class(issues, node):
     methods = [m for m in node.body if isinstance(m, FUNCTION_NODES)]
+    real_methods = [m for m in methods if m.name not in ("__init__", "__repr__")]
     attributes = sorted(_self_attributes(node))
     private_attributes = [a for a in attributes if a.startswith("_")]
     lines = _node_lines(node)
 
-    if len(methods) > GOD_CLASS_METHODS or lines > GOD_CLASS_LINES:
+    # What makes a class hard to live with is how much it asks the outside to
+    # know, and how long it is. Dunders, property accessors and named private
+    # helpers are none of that: a value object with ten small operations and a
+    # class that split its work into private steps are both good designs.
+    surface = [
+        m for m in methods
+        if not m.name.startswith("_") and not _is_accessor(m)
+    ]
+    if len(surface) > GOD_CLASS_METHODS or lines > GOD_CLASS_LINES:
         _add(
             issues,
             "high",
             "god-class",
             "Class {} is doing too much".format(node.name),
-            "{} methods across {} lines. Split a responsibility into its own class.".format(
-                len(methods), lines
+            "{} public methods across {} lines. Split a responsibility into its own class.".format(
+                len(surface), lines
             ),
             node.lineno,
         )
@@ -197,24 +225,21 @@ def _review_class(issues, node):
             node.lineno,
         )
 
-    real_methods = [m for m in methods if m.name not in ("__init__", "__repr__")]
-    if methods and not real_methods and attributes:
-        _add(
-            issues,
-            "medium",
-            "anemic-class",
-            "Class {} only holds data".format(node.name),
-            "Move the logic that works on this data into the class.",
-            node.lineno,
-        )
-
-    if attributes and not private_attributes:
+    # The smell is a class that has behaviour and yet leaves every field
+    # reachable, so callers reach in instead of asking it to do the work.
+    #
+    # It is not a record with no methods, whose fields are its whole purpose,
+    # and it is not a class with one or two fields that a problem statement
+    # names as part of its contract. Both of those were the bulk of what this
+    # rule used to flag, and in several problems the underscore it asked for
+    # would have broken the tests.
+    if len(attributes) >= 3 and real_methods and not private_attributes:
         _add(
             issues,
             "low",
             "encapsulation",
             "Class {} exposes all of its state".format(node.name),
-            "Prefix internal fields with an underscore to mark the boundary.",
+            "It has behaviour of its own, so prefix the fields only it should touch with an underscore.",
             node.lineno,
         )
 
@@ -231,6 +256,7 @@ def _review_class(issues, node):
         "attributes": attributes,
         "privateAttributes": private_attributes,
         "hasDocstring": ast.get_docstring(node) is not None,
+        "isRecord": bool(attributes) and not real_methods,
     }
 
 
@@ -288,6 +314,20 @@ def analyze(source):
             "This problem grades object oriented design",
             "There is no class here yet. Model the domain with objects first.",
             1,
+        )
+
+    # A record next to classes that do the work is the record idiom, and half
+    # these problems hand the solver one in the starter. The failure worth
+    # naming is a module where *nothing* has behaviour: the data got modelled
+    # and the logic ended up loose in functions.
+    if classes and all(c["isRecord"] for c in classes):
+        _add(
+            issues,
+            "medium",
+            "anemic-class",
+            "Every class here only holds data",
+            "The logic that works on this data belongs in the classes that hold it.",
+            classes[0]["line"],
         )
 
     if class_nodes and len(module_functions) > 3:

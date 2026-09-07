@@ -9,20 +9,20 @@ class Spot:
     def __init__(self, label, size):
         self.label = label
         self.size = size
-        self.plate = None
+        self._plate = None
 
     @property
     def is_free(self):
-        return self.plate is None
+        return self._plate is None
 
     def fits(self, vehicle_size):
         return RANK[self.size] >= RANK[vehicle_size]
 
     def take(self, plate):
-        self.plate = plate
+        self._plate = plate
 
     def release(self):
-        self.plate = None
+        self._plate = None
 
 
 class Level:

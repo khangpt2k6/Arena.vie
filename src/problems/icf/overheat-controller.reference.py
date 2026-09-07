@@ -65,37 +65,37 @@ class Controller:
     """Coordinates the cores. It never reaches into their internals."""
 
     def __init__(self, passive_capacity, active_capacity, core_ids):
-        self.passive_capacity = float(passive_capacity)
-        self.active_capacity = float(active_capacity)
-        self.cores = {cid: Core(cid) for cid in core_ids}
-        self.order = list(core_ids)
-        self.last_timestamp = 0.0
+        self._passive_capacity = float(passive_capacity)
+        self._active_capacity = float(active_capacity)
+        self._cores = {cid: Core(cid) for cid in core_ids}
+        self._order = list(core_ids)
+        self._last_timestamp = 0.0
 
     def set_core_load(self, timestamp, core_id, load):
-        self.cores[core_id].queue_load(load)
+        self._cores[core_id].queue_load(load)
 
     def get_core_temperature(self, core_id):
-        return self.cores[core_id].temperature
+        return self._cores[core_id].temperature
 
     def get_core_status(self, core_id):
-        return self.cores[core_id].status
+        return self._cores[core_id].status
 
     def tick(self, timestamp):
-        dt = float(timestamp) - self.last_timestamp
-        self.last_timestamp = float(timestamp)
+        dt = float(timestamp) - self._last_timestamp
+        self._last_timestamp = float(timestamp)
         if dt > 0:
             self._advance(dt)
         self._trip_overheated()
         self._apply_pending()
         self._select_active_cooling()
-        return [line for line in (self.cores[c].report() for c in self.order) if line]
+        return [line for line in (self._cores[c].report() for c in self._order) if line]
 
     def _effective_passive(self, active_count):
         penalty = vibration_penalty(active_count)
-        return max(0.0, self.passive_capacity * (1.0 - penalty / 100.0))
+        return max(0.0, self._passive_capacity * (1.0 - penalty / 100.0))
 
     def _allocate(self, active_count):
-        demands = {cid: self.cores[cid].demand() for cid in self.order}
+        demands = {cid: self._cores[cid].demand() for cid in self._order}
         total = sum(demands.values())
         capacity = self._effective_passive(active_count)
         if total <= capacity or total == 0.0:
@@ -103,25 +103,25 @@ class Controller:
         return {cid: capacity * value / total for cid, value in demands.items()}
 
     def _rate(self, core, allocation, active_ids):
-        cooled = self.active_capacity if core.core_id in active_ids else 0.0
+        cooled = self._active_capacity if core.core_id in active_ids else 0.0
         return HEAT_FACTOR * (core.load - allocation[core.core_id] - cooled)
 
     def _advance(self, dt):
-        active_ids = {c for c in self.order if self.cores[c].active_cooling}
+        active_ids = {c for c in self._order if self._cores[c].active_cooling}
         allocation = self._allocate(len(active_ids))
-        for cid in self.order:
-            core = self.cores[cid]
+        for cid in self._order:
+            core = self._cores[cid]
             core.drift(self._rate(core, allocation, active_ids) * dt)
 
     def _trip_overheated(self):
-        for cid in self.order:
-            core = self.cores[cid]
+        for cid in self._order:
+            core = self._cores[cid]
             if not core.is_shutdown and core.temperature >= SHUTDOWN_TEMP:
                 core.shutdown()
 
     def _apply_pending(self):
-        for cid in self.order:
-            core = self.cores[cid]
+        for cid in self._order:
+            core = self._cores[cid]
             pending = core.take_pending()
             if pending is None:
                 continue
@@ -132,8 +132,8 @@ class Controller:
                 core.load = pending
 
     def _select_active_cooling(self):
-        for cid in self.order:
-            self.cores[cid].active_cooling = False
+        for cid in self._order:
+            self._cores[cid].active_cooling = False
         active_ids = set()
         while True:
             allocation = self._allocate(len(active_ids))
@@ -142,12 +142,12 @@ class Controller:
                 break
             active_ids.add(engaged)
         for cid in active_ids:
-            self.cores[cid].active_cooling = True
+            self._cores[cid].active_cooling = True
 
     def _next_to_engage(self, allocation, active_ids):
         """The first core over a threshold given the current active set."""
-        for cid in self.order:
-            core = self.cores[cid]
+        for cid in self._order:
+            core = self._cores[cid]
             if core.is_shutdown or cid in active_ids:
                 continue
             hot = core.temperature > ACTIVE_TEMP
