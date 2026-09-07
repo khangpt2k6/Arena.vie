@@ -36,6 +36,13 @@ export default function CodeEditor({ value, language, onChange, readOnly }: Prop
       onChange={(next) => onChange(next ?? '')}
       theme={EDITOR_THEME}
       loading={<span className="text-xs text-muted">Loading the editor</span>}
+      // Monaco writes a hard pixel width onto its own root and re-measures the
+      // element it sits in. The wrapper is a grid item, so it defaults to
+      // min-width:auto and cannot shrink below that pixel width: the editor
+      // then observes a container it is itself holding open and never lays out
+      // again. min-w-0 breaks the loop, so shrinking the window or dragging the
+      // divider narrower actually reaches the editor.
+      wrapperProps={{ className: 'min-w-0' }}
       options={{
         readOnly,
         fontSize: 13,
