@@ -353,6 +353,8 @@ export function ProblemPage() {
         initial={42}
         min={25}
         max={65}
+        storageKey="problem.columns"
+        label="Resize the statement and the editor"
         first={
           <div className="h-full border-r border-line">
             <DescriptionPanel
@@ -368,6 +370,8 @@ export function ProblemPage() {
             initial={58}
             min={25}
             max={80}
+            storageKey="problem.editorConsole"
+            label="Resize the editor and the console"
             first={editorPane}
             second={consolePane}
           />

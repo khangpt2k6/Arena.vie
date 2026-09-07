@@ -8,17 +8,75 @@ interface Props {
   max?: number
   first: ReactNode
   second: ReactNode
+  /**
+   * Remember where this person dragged the divider, under this key.
+   *
+   * A layout that resets on every visit is not a layout the user owns. With a
+   * key the split is theirs: someone who wants the statement tall and the
+   * editor short keeps it that way, and the default only applies the first
+   * time.
+   */
+  storageKey?: string
+  /** Shown on the divider's tooltip, so the reset gesture is discoverable. */
+  label?: string
+}
+
+const PREFIX = 'oop-arena.split.v1:'
+
+/** How far a keyboard press moves the divider, in percentage points. */
+const STEP = 3
+
+function readStored(key: string | undefined, fallback: number): number {
+  if (!key) return fallback
+  try {
+    const raw = localStorage.getItem(PREFIX + key)
+    if (raw === null) return fallback
+    const value = Number(raw)
+    return Number.isFinite(value) ? value : fallback
+  } catch {
+    // Blocked storage just means the default applies every time.
+    return fallback
+  }
 }
 
 /**
- * Two panes with a draggable divider. The split is a percentage so the layout
- * survives window resizes without extra bookkeeping.
+ * Two panes with a draggable divider.
+ *
+ * The split is a percentage, so the layout survives a window resize without
+ * extra bookkeeping. The divider is a real separator: it can be dragged, moved
+ * with the arrow keys once focused, and double clicked to go back to the
+ * default this pane was given.
  */
-export function SplitPane({ direction, initial, min = 20, max = 80, first, second }: Props) {
-  const [percent, setPercent] = useState(initial)
+export function SplitPane({
+  direction,
+  initial,
+  min = 20,
+  max = 80,
+  first,
+  second,
+  storageKey,
+  label,
+}: Props) {
+  const [percent, setPercent] = useState(() => readStored(storageKey, initial))
   const [dragging, setDragging] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const isRow = direction === 'horizontal'
+
+  const clamp = useCallback(
+    (value: number) => Math.min(max, Math.max(min, value)),
+    [max, min],
+  )
+
+  // Written on change rather than on drag end, so a browser closed mid drag
+  // still keeps the position.
+  useEffect(() => {
+    if (!storageKey) return
+    try {
+      localStorage.setItem(PREFIX + storageKey, String(Math.round(percent * 10) / 10))
+    } catch {
+      // Nothing to do: the layout simply will not persist.
+    }
+  }, [percent, storageKey])
 
   const onMove = useCallback(
     (event: PointerEvent) => {
@@ -28,9 +86,9 @@ export function SplitPane({ direction, initial, min = 20, max = 80, first, secon
       const raw = isRow
         ? ((event.clientX - box.left) / box.width) * 100
         : ((event.clientY - box.top) / box.height) * 100
-      setPercent(Math.min(max, Math.max(min, raw)))
+      setPercent(clamp(raw))
     },
-    [isRow, max, min],
+    [clamp, isRow],
   )
 
   useEffect(() => {
@@ -49,6 +107,25 @@ export function SplitPane({ direction, initial, min = 20, max = 80, first, secon
     }
   }, [dragging, isRow, onMove])
 
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const back = isRow ? 'ArrowLeft' : 'ArrowUp'
+    const forward = isRow ? 'ArrowRight' : 'ArrowDown'
+    if (event.key === back) {
+      setPercent((value) => clamp(value - STEP))
+    } else if (event.key === forward) {
+      setPercent((value) => clamp(value + STEP))
+    } else if (event.key === 'Home') {
+      setPercent(min)
+    } else if (event.key === 'End') {
+      setPercent(max)
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      setPercent(initial)
+    } else {
+      return
+    }
+    event.preventDefault()
+  }
+
   return (
     <div
       ref={containerRef}
@@ -60,14 +137,49 @@ export function SplitPane({ direction, initial, min = 20, max = 80, first, secon
       >
         {first}
       </div>
+
+      {/* A wider hit area than the visible line, because a 4px target is a
+          fight. The line itself stays thin so the layout reads clean. */}
       <div
         role="separator"
         aria-orientation={isRow ? 'vertical' : 'horizontal'}
+        aria-valuenow={Math.round(percent)}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-label={label ?? (isRow ? 'Resize columns' : 'Resize rows')}
+        tabIndex={0}
+        title={`${label ?? 'Drag to resize'} · double click to reset`}
         onPointerDown={() => setDragging(true)}
-        className={`shrink-0 bg-line transition-colors hover:bg-brand-ring ${
+        onDoubleClick={() => setPercent(initial)}
+        onKeyDown={onKeyDown}
+        className={`group relative shrink-0 outline-none ${
           isRow ? 'w-1 cursor-col-resize' : 'h-1 cursor-row-resize'
-        } ${dragging ? 'bg-brand' : ''}`}
-      />
+        } ${dragging ? 'bg-brand' : 'bg-line hover:bg-brand-ring focus-visible:bg-brand'}`}
+        style={{ transition: 'background-color 120ms ease' }}
+      >
+        <span
+          aria-hidden
+          className={`absolute ${
+            isRow
+              ? '-left-1.5 -right-1.5 top-0 bottom-0'
+              : '-top-1.5 -bottom-1.5 left-0 right-0'
+          }`}
+        />
+        {/* The grip only appears on hover or while dragging, so the divider is
+            discoverable without being furniture. */}
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute rounded-full bg-current opacity-0 transition-opacity duration-150 group-hover:opacity-40 ${
+            dragging ? 'opacity-60' : ''
+          } ${
+            isRow
+              ? 'left-1/2 top-1/2 h-6 w-0.5 -translate-x-1/2 -translate-y-1/2'
+              : 'left-1/2 top-1/2 h-0.5 w-6 -translate-x-1/2 -translate-y-1/2'
+          }`}
+          style={{ color: '#1f2328' }}
+        />
+      </div>
+
       <div className="min-h-0 min-w-0 flex-1 overflow-hidden">{second}</div>
     </div>
   )
