@@ -23,6 +23,7 @@ import { middlewarePipeline } from './patterns/middleware-pipeline'
 import { observerStockTicker } from './patterns/observer-stock-ticker'
 import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
+import { templateReportExport } from './patterns/template-report-export'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
@@ -44,6 +45,7 @@ export const problems: Problem[] = [
   observerStockTicker,
   strategyShippingQuotes,
   factoryNotificationChannels,
+  templateReportExport,
   // Composition & wrapping
   chainExpenseApproval,
   compositeFileTree,
