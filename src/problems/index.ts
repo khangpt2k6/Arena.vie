@@ -6,6 +6,7 @@ import { meetingScheduler } from './classic/meeting-scheduler'
 import { moneyValueObject } from './classic/money-value-object'
 import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
+import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
@@ -25,6 +26,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 
 /** Display order on the problem list. Keep easier entry points near the top. */
 export const problems: Problem[] = [
+  shoppingCart,
   moneyValueObject,
   dateRange,
   observerStockTicker,
