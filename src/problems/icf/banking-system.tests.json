@@ -2756,7 +2756,7 @@
     "id": "l4-balance-history",
     "level": 4,
     "name": "Reading a balance as it was",
-    "sample": false,
+    "sample": true,
     "input": "New\nCreate 10 a\nDeposit 20 a 100\nDeposit 30 a 50\nBalance 50 a 5\nBalance 50 a 10\nBalance 50 a 25\nBalance 50 a 30\nBalance 50 a 50",
     "expected": "create a true\ndeposit a 100\ndeposit a 150\nbalance a 5 none\nbalance a 10 0\nbalance a 25 100\nbalance a 30 150\nbalance a 50 150",
     "steps": [

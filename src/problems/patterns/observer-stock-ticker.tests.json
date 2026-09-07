@@ -294,7 +294,7 @@
     "id": "unsubscribe-stops-updates",
     "level": 1,
     "name": "Unsubscribe stops updates",
-    "sample": false,
+    "sample": true,
     "input": "Stock ACME 10.0\nLogger log1\nSub ACME log1\nSetPrice ACME 11.0\nUnsub ACME log1\nSetPrice ACME 12.0\nUnsub ACME log1\nSetPrice ACME 13.0\nDump log1\nPrice ACME",
     "expected": "Dump log1 1\n  ACME 10.00 -> 11.00\nPrice ACME 13.00",
     "steps": [

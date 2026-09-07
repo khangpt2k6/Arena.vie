@@ -32,7 +32,7 @@ const description = `
 export const factoryNotificationChannels: Problem = {
   slug: 'factory-notification-channels',
   title: 'Factory: Notification Channels',
-  difficulty: 'Easy',
+  difficulty: 'Medium',
   category: 'pattern',
   topics: ['Factory', 'Registry', 'Configuration'],
   oopFocus: [

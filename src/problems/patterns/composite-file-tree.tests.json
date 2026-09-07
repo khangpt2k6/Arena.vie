@@ -706,7 +706,7 @@
     "id": "remove-and-duplicate",
     "level": 1,
     "name": "Removing a subtree, and a name that is taken",
-    "sample": false,
+    "sample": true,
     "input": "Dir root root\nDir src src\nFile a main.py 500\nFile b main.py 700\nAdd root src\nAdd src a\nSize root\nTryAdd src b\nRemove root src\nRemove root src\nSize root\nCount root",
     "expected": "size root 500\ntryadd error duplicate name: main.py\nremove src true\nremove src false\nsize root 0\ncount root 0",
     "steps": [
@@ -1106,7 +1106,7 @@
     "id": "foreign-node-in-a-directory",
     "level": 1,
     "name": "A node written by the judge sits in your tree",
-    "sample": false,
+    "sample": true,
     "input": "Dir root root\nDir src src\nArchive z backup 1001\nFile a main.py 500\nAdd root src\nAdd src a\nAdd root z\nSize root\nCount root\nRender root\nLargest root 4",
     "expected": "size root 1501\ncount root 3\nrender root\n  root/\n    backup [1001]\n    src/\n      main.py (500)\nlargest backup!/two(501) backup!/one(500) src/main.py(500)",
     "steps": [

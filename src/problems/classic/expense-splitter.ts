@@ -48,7 +48,7 @@ const description = `
 export const expenseSplitter: Problem = {
   slug: 'expense-splitter',
   title: 'Shared Expense Ledger',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   category: 'classic',
   topics: ['Ledger', 'Strategy', 'Integer money'],
   oopFocus: [

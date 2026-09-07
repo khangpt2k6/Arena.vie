@@ -916,7 +916,7 @@
     "id": "judge-tap-in-the-middle",
     "level": 1,
     "name": "A handler written by the judge sits inside your chain",
-    "sample": false,
+    "sample": true,
     "input": "Amount a lead 1000\nTap t audit\nAmount b manager 5000\nChain a t b\nReq r1 alice 3000 travel\nHandle a r1",
     "expected": "handle r1 APPROVED by manager\n  trail lead audit* manager",
     "steps": [
@@ -1136,7 +1136,7 @@
     "id": "relink-replaces-successor",
     "level": 1,
     "name": "Setting the next handler again replaces the old one",
-    "sample": false,
+    "sample": true,
     "input": "Amount a lead 100\nAmount b manager 5000\nAmount c director 20000\nLink a b\nLink a c\nReq r1 alice 8000 travel\nHandle a r1",
     "expected": "handle r1 APPROVED by director\n  trail lead director",
     "steps": [

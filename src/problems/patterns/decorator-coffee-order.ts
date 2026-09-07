@@ -39,7 +39,7 @@ const description = `
 export const decoratorCoffeeOrder: Problem = {
   slug: 'decorator-coffee-order',
   title: 'Decorator: Coffee Order',
-  difficulty: 'Easy',
+  difficulty: 'Medium',
   category: 'pattern',
   topics: ['Decorator', 'Composition', 'Open closed'],
   oopFocus: [

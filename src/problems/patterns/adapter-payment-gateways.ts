@@ -45,7 +45,7 @@ const description = `
 export const adapterPaymentGateways: Problem = {
   slug: 'adapter-payment-gateways',
   title: 'Adapter: Payment Gateways',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   category: 'pattern',
   topics: ['Adapter', 'Anti corruption layer', 'Integration'],
   oopFocus: [

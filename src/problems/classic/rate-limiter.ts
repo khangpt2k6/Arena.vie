@@ -37,7 +37,7 @@ const description = `
 export const rateLimiter: Problem = {
   slug: 'rate-limiter',
   title: 'Rate Limiter',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   category: 'classic',
   topics: ['Rate limiting', 'Strategy', 'Time windows'],
   oopFocus: [

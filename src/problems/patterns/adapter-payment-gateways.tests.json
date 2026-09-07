@@ -1390,7 +1390,7 @@
     "id": "duplicate-processor-name",
     "level": 1,
     "name": "Two processors cannot share a name",
-    "sample": false,
+    "sample": true,
     "input": "Stripe a\nStripe a2\nRouter r\nAdd r a\nTryAdd r a2\nNames r",
     "expected": "tryadd error duplicate processor: stripe\nnames stripe",
     "steps": [
@@ -1487,7 +1487,7 @@
     "id": "foreign-processor-in-the-router",
     "level": 1,
     "name": "The router takes a processor written by the judge",
-    "sample": false,
+    "sample": true,
     "input": "Crypto x\nBank c\nRouter r\nAdd r x\nAdd r c\nNames r\nPay r 400 BTC\nPay r 400 EUR\nRefundR r cx-1\nRefundR r BNK0001",
     "expected": "names crypto bank\npay crypto ok cx-1\npay bank ok BNK0001\nrefundr crypto ok cx-1!\nrefundr bank ok BNK0001R",
     "steps": [
@@ -1702,6 +1702,177 @@
               "'ch_1'"
             ],
             "returns": "'unknown txn'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "name-is-a-class-attribute",
+    "level": 1,
+    "name": "Every adapter reports its own name",
+    "sample": true,
+    "input": "Stripe s\nPayPal p\nBank b\nCrypto c\nName s\nName p\nName b\nName c\nRouter r\nAdd r s\nAdd r p\nAdd r b\nNames r",
+    "expected": "name s stripe\nname p paypal\nname b bank\nname c crypto\nnames stripe paypal bank",
+    "steps": [
+      {
+        "cmd": "Stripe s",
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "PayPal p",
+        "out": [],
+        "calls": [
+          {
+            "target": "PayPalService",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "PayPalAdapter",
+            "method": "__init__",
+            "args": [
+              "<PayPalService>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Bank b",
+        "out": [],
+        "calls": [
+          {
+            "target": "LegacyBankGateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "BankAdapter",
+            "method": "__init__",
+            "args": [
+              "<LegacyBankGateway>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Crypto c",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Name s",
+        "out": [
+          "name s stripe"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Name p",
+        "out": [
+          "name p paypal"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Name b",
+        "out": [
+          "name b bank"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Name c",
+        "out": [
+          "name c crypto"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Router r",
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add r s",
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<StripeAdapter>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add r p",
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<PayPalAdapter>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add r b",
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<BankAdapter>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names stripe paypal bank"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'stripe paypal bank'"
           }
         ]
       }

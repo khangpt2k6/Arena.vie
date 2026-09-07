@@ -887,7 +887,7 @@
     "id": "headers-hand-back-a-copy",
     "level": 1,
     "name": "The headers dict handed out is a copy",
-    "sample": false,
+    "sample": true,
     "input": "New b https://api.test\nHeader b accept application/json\nBuild r b\nPoke r\nHeaders r",
     "expected": "headers r Accept=application/json",
     "steps": [
@@ -966,7 +966,7 @@
     "id": "fluent-chaining",
     "level": 1,
     "name": "Every setter returns the builder",
-    "sample": false,
+    "sample": true,
     "input": "New b https://api.test\nChain b PUT inventory sort name\nBuild r b\nMeth r\nUrl r\nHeaders r",
     "expected": "meth r PUT\nurl r https://api.test/inventory?sort=name\nheaders r X-Chained=yes",
     "steps": [
@@ -1087,7 +1087,7 @@
     "id": "unsupported-method",
     "level": 1,
     "name": "An unknown verb fails at build time",
-    "sample": false,
+    "sample": true,
     "input": "New b https://api.test\nMethod b fetch\nPath b v1\nTryBuild b\nMethod b GET\nTryBuild b",
     "expected": "trybuild b error unsupported method: FETCH\ntrybuild b ok",
     "steps": [

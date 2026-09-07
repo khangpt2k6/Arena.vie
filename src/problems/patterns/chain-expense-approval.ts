@@ -34,7 +34,7 @@ const description = `
 export const chainExpenseApproval: Problem = {
   slug: 'chain-expense-approval',
   title: 'Chain of Responsibility: Expense Approval',
-  difficulty: 'Medium',
+  difficulty: 'Easy',
   category: 'pattern',
   topics: ['Chain of Responsibility', 'Template method', 'Delegation'],
   oopFocus: [

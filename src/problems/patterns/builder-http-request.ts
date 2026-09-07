@@ -45,7 +45,7 @@ const description = `
 export const builderHttpRequest: Problem = {
   slug: 'builder-http-request',
   title: 'Builder: HTTP Request',
-  difficulty: 'Easy',
+  difficulty: 'Medium',
   category: 'pattern',
   topics: ['Builder', 'Immutability', 'Fluent API'],
   oopFocus: [

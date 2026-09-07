@@ -1,5 +1,23 @@
 import type { LanguageId } from '../lib/runtime/types'
 
+/**
+ * How much the problem asks of the solver, which is not the same as how long
+ * the reference solution is.
+ *
+ * Weighted roughly in this order:
+ *  - how many stubs they have to fill in, so how much design is theirs
+ *  - whether the judge hands in a class that inherits from nothing they wrote,
+ *    which rules out isinstance and forces them to program to the interface
+ *  - how many classes they have to invent rather than being given
+ *  - whether the problem is split into levels, which guides them and makes
+ *    each step smaller, so a tiered problem rates easier than its length
+ *  - how much of the work is an algorithm rather than object modelling
+ *
+ * It is deliberately not a function of `category`. Rating every pattern drill
+ * Easy is what this comment exists to prevent: those problems hand over an
+ * interface and walk away, which is harder than a long problem that leads you
+ * through it one level at a time.
+ */
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
 /**

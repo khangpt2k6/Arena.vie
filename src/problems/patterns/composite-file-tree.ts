@@ -37,7 +37,7 @@ const description = `
 export const compositeFileTree: Problem = {
   slug: 'composite-file-tree',
   title: 'Composite: File Tree',
-  difficulty: 'Easy',
+  difficulty: 'Medium',
   category: 'pattern',
   topics: ['Composite', 'Recursion', 'Tree traversal'],
   oopFocus: [
