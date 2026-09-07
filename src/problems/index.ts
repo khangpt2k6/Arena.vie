@@ -25,30 +25,44 @@ import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
-/** Display order on the problem list. Keep easier entry points near the top. */
+/**
+ * Display order on the problem list, and the order the roadmap reads in.
+ *
+ * Grouped by topic in the order the groups build on each other, and inside
+ * each group easiest first. scripts/check_difficulty.py holds it to that, so
+ * a new problem dropped in the wrong place fails the build rather than
+ * quietly putting a Hard problem in front of an Easy one.
+ */
 export const problems: Problem[] = [
+  // Encapsulation & modelling
   shoppingCart,
-  moneyValueObject,
-  dateRange,
-  observerStockTicker,
-  strategyShippingQuotes,
-  decoratorCoffeeOrder,
-  compositeFileTree,
-  builderHttpRequest,
-  factoryNotificationChannels,
-  chainExpenseApproval,
-  adapterPaymentGateways,
-  middlewarePipeline,
   lruCache,
   parkingLot,
-  rateLimiter,
   meetingScheduler,
-  expenseSplitter,
+  // Program to an interface
+  observerStockTicker,
+  strategyShippingQuotes,
+  factoryNotificationChannels,
+  // Composition & wrapping
+  chainExpenseApproval,
+  compositeFileTree,
+  decoratorCoffeeOrder,
+  adapterPaymentGateways,
+  // Invariants & immutability
+  moneyValueObject,
+  dateRange,
+  builderHttpRequest,
+  // State & history
+  stateVendingMachine,
   textEditorUndo,
   elevatorSystem,
-  stateVendingMachine,
-  inMemoryDatabase,
+  // Pluggable systems
+  middlewarePipeline,
+  expenseSplitter,
+  rateLimiter,
+  // Multi-level simulation
   fileHostingService,
+  inMemoryDatabase,
   bankingSystem,
   overheatController,
 ]

@@ -53,9 +53,14 @@ def signals(folder, slug):
     tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
 
     return {
-        "slug": slug,
+        # The declared slug, not the file name. One problem's file is named
+        # overheat-controller while its slug is overheat-prevention-controller,
+        # and the display order is keyed on the slug.
+        "slug": re.search(r"slug: '([^']+)'", meta).group(1),
+        "file": slug,
         "difficulty": re.search(r"difficulty: '([^']+)'", meta).group(1),
         "category": re.search(r"category: '([^']+)'", meta).group(1),
+        "group": re.search(r"group: '([^']+)'", meta).group(1),
         "stubs": len(re.findall(r"NotImplementedError", starter)),
         "classes": len(re.findall(r"^class ", reference, re.M)),
         "ref_loc": len(
@@ -68,6 +73,66 @@ def signals(folder, slug):
         "levels": len({test["level"] for test in tests}),
         "foreign": bool(FOREIGN.search(meta)),
     }
+
+
+def display_order():
+    """The problems array in index.ts, which is what the list page shows."""
+    source = read(os.path.join(ROOT, "index.ts"))
+    head = "export const problems: Problem[] = ["
+    # The declaration itself contains "Problem[]", so start looking for the
+    # closing bracket after the opening one.
+    start = source.index(head) + len(head)
+    body = source[start : source.index("]", start)]
+
+    slug_of = {}
+    for name in os.listdir(ROOT):
+        folder = os.path.join(ROOT, name)
+        if not os.path.isdir(folder):
+            continue
+        for entry in os.listdir(folder):
+            if not entry.endswith(".ts"):
+                continue
+            text = read(os.path.join(folder, entry))
+            found = re.search(r"export const (\w+): Problem", text)
+            slug = re.search(r"slug: '([^']+)'", text)
+            if found and slug:
+                slug_of[found.group(1)] = slug.group(1)
+
+    order = []
+    for line in body.splitlines():
+        name = line.strip().rstrip(",")
+        if name.isidentifier() and name in slug_of:
+            order.append(slug_of[name])
+    return order
+
+
+def check_ramp(rows):
+    """Inside a topic group, the list has to run easiest first.
+
+    A learner works down the list. Meeting a Hard problem before the Easy one
+    two rows below it is the difference between a path and a pile.
+    """
+    by_slug = {row["slug"]: row for row in rows}
+    order = display_order()
+
+    missing = [row["slug"] for row in rows if row["slug"] not in order]
+    problems = ["%s is not in the problems array" % slug for slug in missing]
+
+    seen = {}
+    for slug in order:
+        row = by_slug.get(slug)
+        if row is None:
+            continue
+        seen.setdefault(row["group"], []).append(row)
+
+    for group, members in seen.items():
+        ranks = [ORDER[member["difficulty"]] for member in members]
+        if ranks != sorted(ranks):
+            listed = " then ".join(
+                "%s (%s)" % (member["slug"], member["difficulty"]) for member in members
+            )
+            problems.append("group %s does not run easiest first: %s" % (group, listed))
+    return problems
 
 
 def main():
@@ -105,6 +170,13 @@ def main():
             len(rows), counts.get("Easy", 0), counts.get("Medium", 0), counts.get("Hard", 0)
         )
     )
+
+    ramp = check_ramp(rows)
+    if ramp:
+        for line in ramp:
+            print("- " + line)
+        raise SystemExit("the problem list does not ramp")
+    print("Every group runs easiest first.")
 
     collapsed = [
         category
