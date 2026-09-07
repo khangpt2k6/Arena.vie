@@ -30,6 +30,18 @@ type Message =
 
 const EVENT = 'ydoc'
 
+/**
+ * Typing produces one Yjs update per keystroke. Sending each one is both
+ * wasteful and, against Realtime's per client message ceiling, the thing that
+ * makes a room feel laggy. Buffering for a frame or two and merging turns a
+ * burst of typing into a single message, and 25 ms is short enough that the
+ * delay is below what anyone notices.
+ */
+const UPDATE_FLUSH_MS = 25
+
+/** Cursor moves matter less than text, so they get a longer window. */
+const AWARENESS_FLUSH_MS = 60
+
 function encode(bytes: Uint8Array): string {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
@@ -52,6 +64,12 @@ export class SupabaseYProvider {
   /** Distinguishes our own id in a sync handshake from a peer's. */
   private readonly self: string
   private stopped = false
+
+  /** Local updates waiting to be merged into one message. */
+  private pending: Uint8Array[] = []
+  private flushTimer: ReturnType<typeof setTimeout> | null = null
+  private awarenessDirty = new Set<number>()
+  private awarenessTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(doc: Y.Doc, awareness: Awareness, channel: RealtimeChannel, self: string) {
     this.doc = doc
@@ -83,7 +101,11 @@ export class SupabaseYProvider {
   }
 
   destroy(): void {
+    // Flush first, so the last keystrokes before a navigation are not lost.
+    this.flush()
     this.stopped = true
+    if (this.flushTimer) clearTimeout(this.flushTimer)
+    if (this.awarenessTimer) clearTimeout(this.awarenessTimer)
     window.removeEventListener('beforeunload', this.onUnload)
     this.doc.off('update', this.onLocalUpdate)
     this.awareness.off('update', this.onAwarenessUpdate)
@@ -101,10 +123,31 @@ export class SupabaseYProvider {
     removeAwarenessStates(this.awareness, [this.doc.clientID], 'unload')
   }
 
+  private flush = () => {
+    this.flushTimer = null
+    if (!this.pending.length) return
+    // mergeUpdates produces one update with the same effect as applying the
+    // whole batch in order, so a peer sees exactly what was typed.
+    const merged = this.pending.length === 1 ? this.pending[0] : Y.mergeUpdates(this.pending)
+    this.pending = []
+    void this.send({ t: 'upd', u: encode(merged) })
+  }
+
   private onLocalUpdate = (update: Uint8Array, origin: unknown) => {
     // An update we applied from a peer must not be sent straight back.
     if (origin === this) return
-    void this.send({ t: 'upd', u: encode(update) })
+    this.pending.push(update)
+    if (this.flushTimer === null) {
+      this.flushTimer = setTimeout(this.flush, UPDATE_FLUSH_MS)
+    }
+  }
+
+  private flushAwareness = () => {
+    this.awarenessTimer = null
+    if (!this.awarenessDirty.size) return
+    const changed = [...this.awarenessDirty]
+    this.awarenessDirty.clear()
+    void this.send({ t: 'aw', u: encode(encodeAwarenessUpdate(this.awareness, changed)) })
   }
 
   private onAwarenessUpdate = (
@@ -112,9 +155,11 @@ export class SupabaseYProvider {
     origin: unknown,
   ) => {
     if (origin === this) return
-    const changed = [...added, ...updated, ...removed]
-    if (!changed.length) return
-    void this.send({ t: 'aw', u: encode(encodeAwarenessUpdate(this.awareness, changed)) })
+    for (const client of [...added, ...updated, ...removed]) this.awarenessDirty.add(client)
+    if (!this.awarenessDirty.size) return
+    if (this.awarenessTimer === null) {
+      this.awarenessTimer = setTimeout(this.flushAwareness, AWARENESS_FLUSH_MS)
+    }
   }
 
   private onMessage(message: Message): void {

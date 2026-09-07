@@ -42,10 +42,30 @@ function GoogleMark() {
   )
 }
 
-const PROVIDERS: { id: OAuthProvider; label: string; Mark: ComponentType }[] = [
+const ALL_PROVIDERS: { id: OAuthProvider; label: string; Mark: ComponentType }[] = [
   { id: 'github', label: 'Continue with GitHub', Mark: GitHubMark },
   { id: 'google', label: 'Continue with Google', Mark: GoogleMark },
 ]
+
+/**
+ * Which providers this deployment actually has turned on, as a comma separated
+ * list in VITE_OAUTH_PROVIDERS.
+ *
+ * A provider has to be enabled on the Supabase project with a client id and
+ * secret from the provider itself, and the browser has no way to ask whether
+ * that was done. Offering a button for a provider that is off sends the user
+ * to a raw `{"error_code":"validation_failed","msg":"Unsupported provider"}`
+ * page, so the default is none and a button appears only once the deployment
+ * says the provider is ready.
+ */
+const ENABLED = new Set(
+  ((import.meta.env.VITE_OAUTH_PROVIDERS as string | undefined) ?? '')
+    .split(',')
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean),
+)
+
+const PROVIDERS = ALL_PROVIDERS.filter((provider) => ENABLED.has(provider.id))
 
 export function SignInPanel({ compact = false }: { compact?: boolean }) {
   const [email, setEmail] = useState('')

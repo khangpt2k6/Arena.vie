@@ -17,6 +17,14 @@ export const supabase: SupabaseClient | null =
           // The magic link comes back as a hash on whatever page it lands on.
           detectSessionInUrl: true,
         },
+        realtime: {
+          // Realtime throttles a client to ten messages a second by default.
+          // A shared editor sends one per burst of typing plus cursor moves,
+          // and at ten a second the throttle is what makes a room feel laggy
+          // rather than the network. The client asks for a higher ceiling on
+          // connect; the provider still coalesces so it stays well under it.
+          params: { eventsPerSecond: 40 },
+        },
       })
     : null
 

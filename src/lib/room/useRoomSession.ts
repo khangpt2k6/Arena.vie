@@ -109,22 +109,34 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
         display_name: string
         role: 'owner' | 'guest'
       }>()
-      const seen = new Map<string, Peer>()
+      const seen = new Map<
+        string,
+        { user_id: string; display_name: string; role: 'owner' | 'guest' }
+      >()
       // Presence keys are user ids, so two tabs from one person collapse into
       // one seat rather than looking like two people.
       for (const entries of Object.values(raw)) {
         for (const entry of entries) {
-          if (seen.has(entry.user_id)) continue
-          seen.set(entry.user_id, {
-            userId: entry.user_id,
-            displayName: entry.display_name,
-            role: entry.role,
-            colour: COLOURS[seen.size % COLOURS.length],
-            isSelf: entry.user_id === userId,
-          })
+          if (!seen.has(entry.user_id)) seen.set(entry.user_id, entry)
         }
       }
-      const peers = [...seen.values()]
+
+      // Colours are keyed off the sorted user ids, not the order presence
+      // happened to arrive in. Every client sorts the same list the same way,
+      // so a caret drawn from a peer's own awareness state is the same colour
+      // as the avatar that peer's neighbour sees. Assigning by arrival order
+      // made those two disagree, because arrival order differs per client.
+      const ids = [...seen.keys()].sort()
+      const peers: Peer[] = ids.map((id, index) => {
+        const entry = seen.get(id) as { display_name: string; role: 'owner' | 'guest' }
+        return {
+          userId: id,
+          displayName: entry.display_name,
+          role: entry.role,
+          colour: COLOURS[index % COLOURS.length],
+          isSelf: id === userId,
+        }
+      })
       patch({ peers })
 
       // The caret colour has to match the roster, so it is set from here.
