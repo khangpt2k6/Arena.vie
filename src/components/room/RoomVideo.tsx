@@ -50,9 +50,52 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
 
   const others = peers.filter((peer) => !peer.isSelf && peer.userId)
 
+  // Read from callbacks that outlive a render, so a connection built minutes
+  // ago still signals over the current channel.
+  const channelRef = useRef(channel)
+  channelRef.current = channel
+
+  /**
+   * Perfect negotiation state, one entry per peer.
+   *
+   * The first version of this gated offers on `selfId > peer.userId`, meaning
+   * only the lower id ever offered. That does avoid glare, and it also means
+   * that when the higher id is the one who turns their camera on, no offer is
+   * ever sent and nobody sees them. Two people, one camera, no video.
+   *
+   * The fix is the pattern the spec calls perfect negotiation: everyone offers
+   * whenever their own tracks change, and a genuine collision is resolved by
+   * politeness rather than prevented by silence. The polite peer rolls its own
+   * offer back and answers; the impolite peer ignores the incoming one and
+   * keeps going.
+   */
+  interface Nego {
+    makingOffer: boolean
+    ignoreOffer: boolean
+    settingRemoteAnswer: boolean
+  }
+  const nego = useRef(new Map<string, Nego>())
+
+  const stateFor = (peerId: string): Nego => {
+    let held = nego.current.get(peerId)
+    if (!held) {
+      held = { makingOffer: false, ignoreOffer: false, settingRemoteAnswer: false }
+      nego.current.set(peerId, held)
+    }
+    return held
+  }
+
+  /** The higher id yields. Both ends compute the same answer from the ids. */
+  const isPolite = (peerId: string) => selfId > peerId
+
+  const signal = (message: Signal) => {
+    void channelRef.current?.send({ type: 'broadcast', event: SIGNAL, payload: message })
+  }
+
   const teardown = () => {
     connections.current.forEach((connection) => connection.close())
     connections.current.clear()
+    nego.current.clear()
     localStream.current?.getTracks().forEach((track) => track.stop())
     localStream.current = null
     setStreams({})
@@ -73,22 +116,43 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
 
     const connection = new RTCPeerConnection(ICE)
     connections.current.set(peerId, connection)
+    const state = stateFor(peerId)
 
     localStream.current?.getTracks().forEach((track) => {
       connection.addTrack(track, localStream.current as MediaStream)
     })
 
+    // The browser tells us when an offer is needed: on the first track, and
+    // again every time tracks change. Doing it here rather than in start()
+    // is what makes turning a camera on later, or off and on again, work.
+    connection.onnegotiationneeded = () => {
+      void (async () => {
+        try {
+          state.makingOffer = true
+          await connection.setLocalDescription()
+          if (connection.localDescription) {
+            signal({
+              kind: 'offer',
+              from: selfId,
+              to: peerId,
+              sdp: connection.localDescription.sdp,
+            })
+          }
+        } catch {
+          // A failed offer is recoverable: the next change fires again.
+        } finally {
+          state.makingOffer = false
+        }
+      })()
+    }
+
     connection.onicecandidate = (event) => {
-      if (!event.candidate || !channel) return
-      void channel.send({
-        type: 'broadcast',
-        event: SIGNAL,
-        payload: {
-          kind: 'ice',
-          from: selfId,
-          to: peerId,
-          candidate: event.candidate.toJSON(),
-        } satisfies Signal,
+      if (!event.candidate) return
+      signal({
+        kind: 'ice',
+        from: selfId,
+        to: peerId,
+        candidate: event.candidate.toJSON(),
       })
     }
 
@@ -102,74 +166,114 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
         setNotice(
           'A direct connection failed, most likely a symmetric NAT. That needs a TURN relay, which this build does not have.',
         )
+        // Asking the browser to gather again recovers the common case where a
+        // candidate arrived late rather than never.
+        try {
+          connection.restartIce()
+        } catch {
+          // Older engines do not have it; the notice already said what to do.
+        }
       }
     }
 
     return connection
   }
 
-  // Signalling. Kept mounted whether or not the camera is on, so an incoming
-  // offer from somebody who started first is not dropped.
+  // Signalling. Mounted whether or not our camera is on, because a peer who
+  // starts first must still reach us.
   useEffect(() => {
     if (!channel) return
     channel.on('broadcast', { event: SIGNAL }, ({ payload }) => {
-      const signal = payload as Signal
-      if (!signal || signal.to !== selfId) return
+      const message = payload as Signal
+      if (!message || message.to !== selfId) return
+
       void (async () => {
-        const connection = connectionFor(signal.from)
+        const connection = connectionFor(message.from)
+        const state = stateFor(message.from)
+        const polite = isPolite(message.from)
+
         try {
-          if (signal.kind === 'offer') {
-            await connection.setRemoteDescription({ type: 'offer', sdp: signal.sdp })
-            const answer = await connection.createAnswer()
-            await connection.setLocalDescription(answer)
-            void channel.send({
-              type: 'broadcast',
-              event: SIGNAL,
-              payload: {
+          if (message.kind === 'offer') {
+            // A collision is an offer arriving while we have one in flight or
+            // while our own local description is not yet stable.
+            const ready =
+              !state.makingOffer &&
+              (connection.signalingState === 'stable' || state.settingRemoteAnswer)
+            state.ignoreOffer = !polite && !ready
+            if (state.ignoreOffer) return
+
+            // setRemoteDescription with an offer performs the rollback for the
+            // polite peer implicitly, which is the whole reason this pattern is
+            // shorter than doing it by hand.
+            await connection.setRemoteDescription({ type: 'offer', sdp: message.sdp })
+            await connection.setLocalDescription()
+            if (connection.localDescription) {
+              signal({
                 kind: 'answer',
                 from: selfId,
-                to: signal.from,
-                sdp: answer.sdp ?? '',
-              } satisfies Signal,
-            })
-          } else if (signal.kind === 'answer') {
-            await connection.setRemoteDescription({ type: 'answer', sdp: signal.sdp })
+                to: message.from,
+                sdp: connection.localDescription.sdp,
+              })
+            }
+          } else if (message.kind === 'answer') {
+            state.settingRemoteAnswer = true
+            await connection.setRemoteDescription({ type: 'answer', sdp: message.sdp })
+            state.settingRemoteAnswer = false
           } else {
-            await connection.addIceCandidate(signal.candidate)
+            try {
+              await connection.addIceCandidate(message.candidate)
+            } catch (error) {
+              // A candidate for an offer we deliberately ignored is expected.
+              if (!state.ignoreOffer) throw error
+            }
           }
         } catch {
-          // A candidate that arrives before its description is normal and
-          // recoverable: the next one lands after setRemoteDescription.
+          state.settingRemoteAnswer = false
         }
       })()
     })
   }, [channel, selfId])
+
+  // Somebody joined after we started. They have no connection to us yet, and
+  // creating one fires onnegotiationneeded, which sends them the offer.
+  useEffect(() => {
+    if (!on) return
+    for (const peer of others) {
+      if (!connections.current.has(peer.userId)) connectionFor(peer.userId)
+    }
+    // Somebody left: drop the connection so a rejoin starts clean.
+    const present = new Set(others.map((peer) => peer.userId))
+    for (const [peerId, connection] of connections.current) {
+      if (present.has(peerId)) continue
+      connection.close()
+      connections.current.delete(peerId)
+      nego.current.delete(peerId)
+      setStreams((prior) => {
+        if (!(peerId in prior)) return prior
+        const next = { ...prior }
+        delete next[peerId]
+        return next
+      })
+    }
+  }, [on, others.map((peer) => peer.userId).join(',')])
 
   const start = async () => {
     setNotice('')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
       localStream.current = stream
-      if (localRef.current) localRef.current.srcObject = stream
       setOn(true)
 
-      // Offer to everyone already here. Only the lower id offers, so a pair
-      // does not build two connections and glare on each other's offers.
+      // Add our tracks to every connection, including ones that already exist
+      // because a peer offered to us first. Each addTrack fires
+      // onnegotiationneeded, so the offers go out without a loop here.
       for (const peer of others) {
-        if (selfId > peer.userId) continue
         const connection = connectionFor(peer.userId)
-        const offer = await connection.createOffer()
-        await connection.setLocalDescription(offer)
-        void channel?.send({
-          type: 'broadcast',
-          event: SIGNAL,
-          payload: {
-            kind: 'offer',
-            from: selfId,
-            to: peer.userId,
-            sdp: offer.sdp ?? '',
-          } satisfies Signal,
-        })
+        const senders = connection.getSenders()
+        for (const track of stream.getTracks()) {
+          if (senders.some((sender) => sender.track === track)) continue
+          connection.addTrack(track, stream)
+        }
       }
     } catch (error) {
       const name = (error as { name?: string }).name
@@ -184,8 +288,17 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
   }
 
   const stop = () => {
-    teardown()
+    // Drop our tracks but keep the connections, so turning our own camera off
+    // does not also stop us seeing everybody else.
+    for (const connection of connections.current.values()) {
+      for (const sender of connection.getSenders()) {
+        if (sender.track) connection.removeTrack(sender)
+      }
+    }
+    localStream.current?.getTracks().forEach((track) => track.stop())
+    localStream.current = null
     setOn(false)
+    setMuted(false)
     if (localRef.current) localRef.current.srcObject = null
   }
 
