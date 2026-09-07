@@ -799,21 +799,27 @@ export function InterviewRoomPage() {
         </section>
       )}
 
-      <div className="min-h-0 flex-1">
-        {problem && statementOpen ? (
+      <div className="min-h-0 min-w-0 flex-1">
+        {problem ? (
           <SplitPane
-            direction="vertical"
-            initial={42}
-            min={18}
-            max={74}
+            // Beside the editor, not above it. A statement reads in a column
+            // and code reads in a column, and stacking them meant the reader
+            // scrolled the statement away to see the code they were writing
+            // against it.
+            direction="horizontal"
+            initial={40}
+            min={20}
+            max={62}
             storageKey="room.statement"
             label="Resize the statement and the editor"
+            // Folded rather than unmounted, so collapsing the statement does
+            // not take Monaco out of the tree and cost the caret and the undo
+            // stack. The same reason the header above stays put.
+            collapse={statementOpen ? 'none' : 'first'}
             first={<Statement problem={problem} />}
             second={editorStack}
           />
         ) : (
-          // Collapsed, or no problem at all: the editor takes the whole
-          // column and there is no divider left behind to drag.
           editorStack
         )}
       </div>

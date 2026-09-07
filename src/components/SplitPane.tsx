@@ -19,6 +19,16 @@ interface Props {
   storageKey?: string
   /** Shown on the divider's tooltip, so the reset gesture is discoverable. */
   label?: string
+  /**
+   * Fold one pane away without taking it out of the tree.
+   *
+   * Rendering the whole SplitPane conditionally is the obvious way to collapse
+   * a panel, and it remounts the other pane. In a room that other pane is
+   * Monaco bound to a Yjs document: the text survives, because the document is
+   * the source of truth, but the caret, the selection and the undo stack do
+   * not. Hiding a pane instead keeps every child mounted.
+   */
+  collapse?: 'none' | 'first' | 'second'
 }
 
 const PREFIX = 'oop-arena.split.v1:'
@@ -56,6 +66,7 @@ export function SplitPane({
   second,
   storageKey,
   label,
+  collapse = 'none',
 }: Props) {
   const [percent, setPercent] = useState(() => readStored(storageKey, initial))
   const [dragging, setDragging] = useState(false)
@@ -132,8 +143,15 @@ export function SplitPane({
       className={`flex h-full min-h-0 w-full min-w-0 ${isRow ? 'flex-row' : 'flex-col'}`}
     >
       <div
+        hidden={collapse === 'first'}
         className="min-h-0 min-w-0 overflow-hidden"
-        style={{ [isRow ? 'width' : 'height']: `${percent}%` }}
+        style={
+          collapse === 'none'
+            ? { [isRow ? 'width' : 'height']: `${percent}%` }
+            : collapse === 'second'
+              ? { flex: '1 1 0%' }
+              : undefined
+        }
       >
         {first}
       </div>
@@ -141,6 +159,7 @@ export function SplitPane({
       {/* A wider hit area than the visible line, because a 4px target is a
           fight. The line itself stays thin so the layout reads clean. */}
       <div
+        hidden={collapse !== 'none'}
         role="separator"
         aria-orientation={isRow ? 'vertical' : 'horizontal'}
         aria-valuenow={Math.round(percent)}
@@ -180,7 +199,12 @@ export function SplitPane({
         />
       </div>
 
-      <div className="min-h-0 min-w-0 flex-1 overflow-hidden">{second}</div>
+      <div
+        hidden={collapse === 'second'}
+        className="min-h-0 min-w-0 flex-1 overflow-hidden"
+      >
+        {second}
+      </div>
     </div>
   )
 }
