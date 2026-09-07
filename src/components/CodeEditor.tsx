@@ -2,7 +2,7 @@ import Editor, { loader } from '@monaco-editor/react'
 // Only the editor core plus the three grammars this app offers. Importing the
 // `monaco-editor` barrel would also bundle every other language and the
 // TypeScript, JSON, HTML and CSS language services.
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api.js'
 import 'monaco-editor/esm/vs/editor/editor.all.js'
 // Python is registered by registerEditorTheme instead of by its contribution
 // file, so the extended grammar cannot be overwritten by a late dynamic import.

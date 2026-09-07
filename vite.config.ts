@@ -10,14 +10,18 @@ export default defineConfig({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 3000,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('monaco-editor')) return 'monaco'
-          if (id.includes('node_modules')) return 'vendor'
-          return undefined
-        },
-      },
-    },
+    // No manualChunks here on purpose.
+    //
+    // The rule that used to live here matched on the substring monaco-editor,
+    // which put @monaco-editor/react in the monaco chunk while its own
+    // dependency state-local went to vendor. The two chunks then imported each
+    // other, and state-local was still undefined when the monaco chunk ran its
+    // top level code: the whole app rendered a blank page in a production
+    // build while dev was fine.
+    //
+    // Rollup already splits monaco out on its own, because the editor is
+    // reached through a dynamic import, and it orders chunks so a module is
+    // initialised before anything that reads it. Hand splitting a package
+    // away from its dependency is what broke that guarantee.
   },
 })
