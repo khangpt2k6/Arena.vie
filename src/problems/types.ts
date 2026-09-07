@@ -5,7 +5,9 @@ import type { LanguageId } from '../lib/runtime/types'
  * the reference solution is.
  *
  * Weighted roughly in this order:
- *  - how many stubs they have to fill in, so how much design is theirs
+ *  - how much of the design is undetermined, which is not the same as the
+ *    stub count: sixteen methods a statement spells out line by line ask less
+ *    than eight where the class layout is yours to invent
  *  - whether the judge hands in a class that inherits from nothing they wrote,
  *    which rules out isinstance and forces them to program to the interface
  *  - how many classes they have to invent rather than being given

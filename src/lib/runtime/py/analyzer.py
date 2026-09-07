@@ -76,12 +76,42 @@ def _base_names(class_node):
     return names
 
 
-def _count_type_checks(func_node):
-    count = 0
-    for node in ast.walk(func_node):
+def _mentions_type_check(test):
+    for node in ast.walk(test):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             if node.func.id in ("isinstance", "type"):
-                count += 1
+                return True
+    return False
+
+
+def _is_guard(branch):
+    """A guard rejects a value and leaves. Dispatch picks behaviour by type.
+
+    `if not isinstance(x, int): raise` is validation, and validation is how a
+    constructor refuses a state that should never exist. Counting it as a type
+    switch punishes exactly the habit the invariants problems teach. The tell
+    is the negation: a guard asks "is this not what I need", dispatch asks
+    "which of these is it".
+    """
+    for node in ast.walk(branch.test):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            if _mentions_type_check(node.operand):
+                return True
+    return all(isinstance(stmt, ast.Raise) for stmt in branch.body)
+
+
+def _count_type_checks(func_node):
+    """Type tests that choose behaviour, not the ones that reject input."""
+    count = 0
+    for node in ast.walk(func_node):
+        if not isinstance(node, ast.If) or not _mentions_type_check(node.test):
+            continue
+        if _is_guard(node):
+            continue
+        for inner in ast.walk(node.test):
+            if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name):
+                if inner.func.id in ("isinstance", "type"):
+                    count += 1
     return count
 
 

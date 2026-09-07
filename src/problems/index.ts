@@ -1,3 +1,4 @@
+import { dateRange } from './classic/date-range'
 import { elevatorSystem } from './classic/elevator-system'
 import { expenseSplitter } from './classic/expense-splitter'
 import { lruCache } from './classic/lru-cache'
@@ -25,6 +26,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 /** Display order on the problem list. Keep easier entry points near the top. */
 export const problems: Problem[] = [
   moneyValueObject,
+  dateRange,
   observerStockTicker,
   strategyShippingQuotes,
   decoratorCoffeeOrder,
