@@ -18,6 +18,7 @@ import { chainExpenseApproval } from './patterns/chain-expense-approval'
 import { compositeFileTree } from './patterns/composite-file-tree'
 import { decoratorCoffeeOrder } from './patterns/decorator-coffee-order'
 import { factoryNotificationChannels } from './patterns/factory-notification-channels'
+import { middlewarePipeline } from './patterns/middleware-pipeline'
 import { observerStockTicker } from './patterns/observer-stock-ticker'
 import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
@@ -37,6 +38,7 @@ export const problems: Problem[] = [
   factoryNotificationChannels,
   chainExpenseApproval,
   adapterPaymentGateways,
+  middlewarePipeline,
   lruCache,
   parkingLot,
   rateLimiter,
