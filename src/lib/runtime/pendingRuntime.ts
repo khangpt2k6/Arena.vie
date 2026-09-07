@@ -30,6 +30,17 @@ class PendingRuntime implements LanguageRuntime {
     })
   }
 
+  runIo(_request: { userCode: string; input: string; timeoutMs: number }): Promise<RunResult> {
+    return Promise.resolve({
+      ok: false,
+      stdout: '',
+      debug: '',
+      stderr: this.note,
+      timeMs: 0,
+      timedOut: false,
+    })
+  }
+
   analyze(): Promise<string | null> {
     return Promise.resolve(null)
   }

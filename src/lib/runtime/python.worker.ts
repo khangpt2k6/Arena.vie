@@ -9,10 +9,12 @@ const MODULE_DIR = '/oop_arena'
 type Incoming =
   | { type: 'init' }
   | { type: 'run'; id: number; userCode: string; runnerCode: string; input: string }
+  | { type: 'runIo'; id: number; userCode: string; input: string }
   | { type: 'analyze'; id: number; userCode: string }
 
 interface PyModule {
   oop_arena_run?: (a: string, b: string, c: string) => string
+  oop_arena_run_io?: (a: string, b: string) => string
   analyze?: (a: string) => string
 }
 
@@ -72,6 +74,11 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
   try {
     if (message.type === 'run') {
       const raw = harness!.oop_arena_run!(message.userCode, message.runnerCode, message.input)
+      post({ type: 'runResult', id, payload: raw })
+    } else if (message.type === 'runIo') {
+      // A problem written in a room has no runner: the file is the whole
+      // program, stdin is the case input and stdout is what gets compared.
+      const raw = harness!.oop_arena_run_io!(message.userCode, message.input)
       post({ type: 'runResult', id, payload: raw })
     } else {
       const raw = analyzer!.analyze!(message.userCode)

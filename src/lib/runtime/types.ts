@@ -34,6 +34,14 @@ export interface LanguageRuntime {
   readonly note?: string
   ensureReady(onProgress?: (message: string) => void): Promise<void>
   run(request: RunRequest): Promise<RunResult>
+  /**
+   * Runs the file as an online judge would: stdin in, stdout judged.
+   *
+   * The built in problems have a runner that drives the solver's classes and
+   * calls emit. A problem an interviewer writes in a room has no runner, so
+   * the candidate's own prints are the answer.
+   */
+  runIo(request: { userCode: string; input: string; timeoutMs: number }): Promise<RunResult>
   /** Runs the static OOP analyzer. Returns null when unsupported. */
   analyze(userCode: string): Promise<string | null>
   /** Drops the underlying worker so the next run starts clean. */

@@ -21,3 +21,8 @@ export function isSupported(id: LanguageId): boolean {
 }
 
 export type { LanguageId, LanguageRuntime, RunRequest, RunResult } from './types'
+
+// Dev only handle so browser automation can exercise a runtime directly.
+if (import.meta.env.DEV) {
+  ;(window as unknown as { __runtimes?: unknown }).__runtimes = registry
+}

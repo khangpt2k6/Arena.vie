@@ -102,6 +102,54 @@ class PythonRuntime implements LanguageRuntime {
     }
   }
 
+  /**
+   * The judge for a problem with no runner: stdin in, stdout compared.
+   *
+   * Shares the same worker, timeout and teardown as run, so an endless loop in
+   * a candidate's answer is killed the same way.
+   */
+  async runIo(request: { userCode: string; input: string; timeoutMs: number }): Promise<RunResult> {
+    const started = performance.now()
+    try {
+      await this.ensureReady()
+    } catch (error) {
+      return { ok: false, stdout: '', debug: '', stderr: toMessage(error), timeMs: 0, timedOut: false }
+    }
+
+    try {
+      const raw = await this.dispatch(
+        { type: 'runIo', userCode: request.userCode, input: request.input },
+        request.timeoutMs,
+      )
+      const parsed = JSON.parse(raw) as {
+        ok: boolean
+        stdout: string
+        debug: string
+        stderr: string
+      }
+      return {
+        ok: parsed.ok,
+        stdout: parsed.stdout,
+        debug: parsed.debug ?? '',
+        stderr: parsed.stderr,
+        timeMs: Math.round(performance.now() - started),
+        timedOut: false,
+      }
+    } catch (error) {
+      const timedOut = error instanceof TimeoutError
+      return {
+        ok: false,
+        stdout: '',
+        debug: '',
+        stderr: timedOut
+          ? `Timed out after ${request.timeoutMs} ms. Most likely an endless loop.`
+          : toMessage(error),
+        timeMs: Math.round(performance.now() - started),
+        timedOut,
+      }
+    }
+  }
+
   async analyze(userCode: string): Promise<string | null> {
     await this.ensureReady()
     return this.dispatch({ type: 'analyze', userCode }, 15000)

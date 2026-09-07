@@ -96,3 +96,48 @@ def oop_arena_run(user_code, runner_code, test_input):
             "stderr": error,
         }
     )
+
+
+def oop_arena_run_io(user_code, stdin_text):
+    """Run a file the way an online judge does: stdin in, stdout compared.
+
+    The built in problems drive the solver's classes from a runner and judge
+    only what that runner passes to emit. A problem written inside a room has
+    no runner: the candidate reads input() and prints an answer. So here
+    stdout is the judged channel, and stderr is kept apart so a traceback
+    never gets compared against the expected output.
+
+    __name__ is "__main__" on purpose, because the shape everybody writes is
+
+        if __name__ == '__main__':
+            n = int(input())
+    """
+    judged = io.StringIO()
+    debug = io.StringIO()
+
+    saved_in, saved_out, saved_err = sys.stdin, sys.stdout, sys.stderr
+    sys.stdin = io.StringIO(stdin_text)
+    sys.stdout = judged
+    sys.stderr = debug
+
+    ok = True
+    error = ""
+    try:
+        exec(
+            compile(user_code, SOLUTION_FILE, "exec"),
+            {"__name__": "__main__", "__builtins__": __builtins__},
+        )
+    except BaseException as exc:  # noqa: BLE001 - report everything to the user
+        ok = False
+        error = _format_error(exc)
+    finally:
+        sys.stdin, sys.stdout, sys.stderr = saved_in, saved_out, saved_err
+
+    return json.dumps(
+        {
+            "ok": ok,
+            "stdout": judged.getvalue(),
+            "debug": _clip(debug.getvalue()),
+            "stderr": error,
+        }
+    )
