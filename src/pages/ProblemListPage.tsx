@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { allCategories, allDifficulties, allGroupIds, problems } from '../problems'
 import { CATEGORY_LABEL, TOPIC_GROUP_LABEL } from '../problems/types'
 import type { Category, Difficulty, TopicGroupId } from '../problems/types'
-import { RoadmapStrip } from '../components/RoadmapStrip'
+import { ProblemRows } from '../components/ProblemRows'
 import type { ProblemStatus } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
-import { CategoryBadge, DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
+import { DifficultyBadge } from '../components/badges'
 
 type StatusFilter = 'all' | ProblemStatus
 
@@ -16,8 +15,6 @@ const STATUS_LABEL: Record<StatusFilter, string> = {
   attempted: 'In progress',
   solved: 'Solved',
 }
-
-const GRID = 'grid grid-cols-[36px_1fr_130px_90px_92px] items-center gap-3'
 
 function FilterSelect<T extends string>({
   label,
@@ -61,7 +58,7 @@ export function ProblemListPage() {
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return problems
-      .map((problem, index) => ({ problem, number: index + 1 }))
+      .map((problem) => ({ problem }))
       .filter(({ problem }) => {
         const problemStatus: ProblemStatus = progress[problem.slug]?.status ?? 'todo'
         if (category !== 'all' && problem.category !== category) return false
@@ -108,8 +105,6 @@ export function ProblemListPage() {
           ))}
         </div>
       </div>
-
-      <RoadmapStrip active={group} onPick={setGroup} />
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input
@@ -163,47 +158,8 @@ export function ProblemListPage() {
         )}
       </div>
 
-      <div className="card overflow-hidden">
-        <div
-          className={`${GRID} border-b border-line bg-surface-alt px-4 py-2 text-[11px] font-medium text-muted`}
-        >
-          <span />
-          <span>Title</span>
-          <span className="hidden lg:block">Track</span>
-          <span>Difficulty</span>
-          <span className="hidden sm:block">Levels</span>
-        </div>
+      <ProblemRows items={rows.map(({ problem }) => problem)} />
 
-        <div className="stagger">
-          {rows.map(({ problem, number }) => {
-            const entry = progress[problem.slug]
-            return (
-              <Link
-                key={problem.slug}
-                to={`/problem/${problem.slug}`}
-                className={`${GRID} row-hover border-b border-line px-4 py-2.5 last:border-0 hover:bg-surface-alt`}
-              >
-                <StatusDot value={entry?.status ?? 'todo'} />
-                <span className="truncate text-sm text-ink">
-                  <span className="tabular-nums text-muted">{number}.</span> {problem.title}
-                </span>
-                <span className="hidden lg:block">
-                  <CategoryBadge value={problem.category} />
-                </span>
-                <DifficultyBadge value={problem.difficulty} />
-                <span className="hidden sm:block">
-                  <LevelPips cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
-                </span>
-              </Link>
-            )
-          })}
-          {rows.length === 0 && (
-            <p className="px-4 py-12 text-center text-sm text-muted">
-              No problem matches these filters.
-            </p>
-          )}
-        </div>
-      </div>
     </div>
   )
 }

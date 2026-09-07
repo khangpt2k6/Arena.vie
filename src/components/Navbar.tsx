@@ -28,6 +28,9 @@ export function Navbar() {
           <NavLink to="/" end className={linkClass}>
             Problems
           </NavLink>
+          <NavLink to="/roadmap" className={linkClass}>
+            Roadmap
+          </NavLink>
           <NavLink to="/progress" className={linkClass}>
             Progress
           </NavLink>

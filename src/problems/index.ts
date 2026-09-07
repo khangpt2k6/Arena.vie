@@ -2,6 +2,7 @@ import { elevatorSystem } from './classic/elevator-system'
 import { expenseSplitter } from './classic/expense-splitter'
 import { lruCache } from './classic/lru-cache'
 import { meetingScheduler } from './classic/meeting-scheduler'
+import { moneyValueObject } from './classic/money-value-object'
 import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
 import { textEditorUndo } from './classic/text-editor-undo'
@@ -23,6 +24,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 
 /** Display order on the problem list. Keep easier entry points near the top. */
 export const problems: Problem[] = [
+  moneyValueObject,
   observerStockTicker,
   strategyShippingQuotes,
   decoratorCoffeeOrder,

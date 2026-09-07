@@ -4,6 +4,7 @@ import { StorageBanner } from './components/StorageBanner'
 import { ProblemListPage } from './pages/ProblemListPage'
 import { ProblemPage } from './pages/ProblemPage'
 import { ProgressPage } from './pages/ProgressPage'
+import { RoadmapPage } from './pages/RoadmapPage'
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<ProblemListPage />} />
           <Route path="/problem/:slug" element={<ProblemPage />} />
+          <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
