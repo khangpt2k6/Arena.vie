@@ -17,6 +17,7 @@ import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
 import { compositeFileTree } from './patterns/composite-file-tree'
 import { decoratorCoffeeOrder } from './patterns/decorator-coffee-order'
+import { eventBus } from './patterns/event-bus'
 import { factoryNotificationChannels } from './patterns/factory-notification-channels'
 import { middlewarePipeline } from './patterns/middleware-pipeline'
 import { observerStockTicker } from './patterns/observer-stock-ticker'
@@ -60,6 +61,7 @@ export const problems: Problem[] = [
   middlewarePipeline,
   expenseSplitter,
   rateLimiter,
+  eventBus,
   // Multi-level simulation
   fileHostingService,
   inMemoryDatabase,
