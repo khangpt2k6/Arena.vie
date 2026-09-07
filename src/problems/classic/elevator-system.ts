@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './elevator-system.tests.json'
 import referencePython from './elevator-system.reference.py?raw'
 import runnerPython from './elevator-system.runner.py?raw'
 import starterPython from './elevator-system.starter.py?raw'
@@ -219,5 +218,6 @@ def step(self):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./elevator-system.tests.json').then((module) => module.default as TestCase[]),
 }

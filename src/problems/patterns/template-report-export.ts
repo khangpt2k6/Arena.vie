@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './template-report-export.tests.json'
 import referencePython from './template-report-export.reference.py?raw'
 import runnerPython from './template-report-export.runner.py?raw'
 import starterPython from './template-report-export.starter.py?raw'
@@ -167,5 +166,6 @@ def escape(self, value):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./template-report-export.tests.json').then((module) => module.default as TestCase[]),
 }

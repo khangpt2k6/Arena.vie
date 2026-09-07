@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './file-hosting-service.tests.json'
 import referencePython from './file-hosting-service.reference.py?raw'
 import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
@@ -295,5 +294,6 @@ def merge_users(self, target_id, source_id):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./file-hosting-service.tests.json').then((module) => module.default as TestCase[]),
 }

@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './decorator-coffee-order.tests.json'
 import referencePython from './decorator-coffee-order.reference.py?raw'
 import runnerPython from './decorator-coffee-order.runner.py?raw'
 import starterPython from './decorator-coffee-order.starter.py?raw'
@@ -285,5 +284,6 @@ class Mocha(Condiment):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./decorator-coffee-order.tests.json').then((module) => module.default as TestCase[]),
 }

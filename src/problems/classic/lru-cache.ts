@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './lru-cache.tests.json'
 import referencePython from './lru-cache.reference.py?raw'
 import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
@@ -174,5 +173,6 @@ export const lruCache: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./lru-cache.tests.json').then((module) => module.default as TestCase[]),
 }

@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './adapter-payment-gateways.tests.json'
 import referencePython from './adapter-payment-gateways.reference.py?raw'
 import runnerPython from './adapter-payment-gateways.runner.py?raw'
 import starterPython from './adapter-payment-gateways.starter.py?raw'
@@ -277,5 +276,6 @@ export const adapterPaymentGateways: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./adapter-payment-gateways.tests.json').then((module) => module.default as TestCase[]),
 }

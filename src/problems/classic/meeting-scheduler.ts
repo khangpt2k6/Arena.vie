@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './meeting-scheduler.tests.json'
 import referencePython from './meeting-scheduler.reference.py?raw'
 import runnerPython from './meeting-scheduler.runner.py?raw'
 import starterPython from './meeting-scheduler.starter.py?raw'
@@ -220,5 +219,6 @@ def move(self, meeting_id, start, end):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./meeting-scheduler.tests.json').then((module) => module.default as TestCase[]),
 }

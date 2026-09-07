@@ -65,7 +65,8 @@ async function checkVisual(slug: string): Promise<number> {
     return 0
   }
 
-  const samples = problem.tests.filter((test) => test.sample && test.steps?.length)
+  const all = await problem.loadTests()
+  const samples = all.filter((test) => test.sample && test.steps?.length)
   if (samples.length === 0) {
     fail(`${slug}: no sample case carries a recorded trace`)
     return 0

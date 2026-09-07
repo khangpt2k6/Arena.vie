@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './expense-splitter.tests.json'
 import referencePython from './expense-splitter.reference.py?raw'
 import runnerPython from './expense-splitter.runner.py?raw'
 import starterPython from './expense-splitter.starter.py?raw'
@@ -247,5 +246,6 @@ def _transfer(self, debtor, creditor, amount):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./expense-splitter.tests.json').then((module) => module.default as TestCase[]),
 }

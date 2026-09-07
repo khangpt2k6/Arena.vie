@@ -60,20 +60,34 @@ export interface JudgeOptions {
   onCase?: (result: CaseResult, done: number, total: number) => void
 }
 
-export function selectTests(options: JudgeOptions): TestCase[] {
-  const { problem, sampleOnly, maxLevel } = options
-  return problem.tests.filter((test) => {
+/** What a mode judges, out of a suite already in hand. */
+export function filterTests(
+  all: TestCase[],
+  options: { sampleOnly?: boolean; maxLevel?: number },
+): TestCase[] {
+  const { sampleOnly, maxLevel } = options
+  return all.filter((test) => {
     if (sampleOnly && !test.sample) return false
     if (maxLevel !== undefined && test.level > maxLevel) return false
     return true
   })
 }
 
+/**
+ * The same narrowing, fetching the suite first.
+ *
+ * Cases are imported on demand rather than bundled with the problem, so this
+ * is asynchronous. A caller that already holds the suite wants `filterTests`.
+ */
+export async function selectTests(options: JudgeOptions): Promise<TestCase[]> {
+  return filterTests(await options.problem.loadTests(), options)
+}
+
 export async function judge(options: JudgeOptions): Promise<JudgeResult> {
   const { problem, language, userCode, onProgress, onCase } = options
   const runtime = getRuntime(language)
   const runnerCode = problem.runner[language]
-  const tests = selectTests(options)
+  const tests = await selectTests(options)
 
   if (runtime.status === 'unavailable' || !runnerCode) {
     return {
@@ -136,7 +150,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     total: tests.length,
     notRun: tests.length - cases.length,
     totalTimeMs,
-    levelsCleared: countClearedLevels(problem, cases),
+    levelsCleared: countClearedLevels(tests, cases),
     firstFailure,
   }
 }
@@ -151,12 +165,12 @@ function toSubmissionStatus(cases: CaseResult[], total: number): SubmissionStatu
 }
 
 /** Levels are cumulative, so the streak stops at the first level with a failure. */
-function countClearedLevels(problem: Problem, cases: CaseResult[]): number {
-  const levels = [...new Set(problem.tests.map((test) => test.level))].sort((a, b) => a - b)
+function countClearedLevels(tests: TestCase[], cases: CaseResult[]): number {
+  const levels = [...new Set(tests.map((test) => test.level))].sort((a, b) => a - b)
   let cleared = 0
   for (const level of levels) {
     const atLevel = cases.filter((entry) => entry.test.level === level)
-    const expected = problem.tests.filter((test) => test.level === level).length
+    const expected = tests.filter((test) => test.level === level).length
     if (atLevel.length !== expected) break
     if (!atLevel.every((entry) => entry.status === 'passed')) break
     cleared = level

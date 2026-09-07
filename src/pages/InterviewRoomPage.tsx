@@ -3,8 +3,9 @@ import type { ComponentType } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProblem, problems } from '../problems'
 import type { Difficulty, Problem } from '../problems/types'
-import { getRuntime } from '../lib/runtime'
+import { getRuntime, prewarm } from '../lib/runtime'
 import { useAuth } from '../lib/auth'
+import { useTests } from '../lib/useTests'
 import { useRoomSession } from '../lib/room/useRoomSession'
 import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
@@ -167,10 +168,18 @@ export function InterviewRoomPage() {
   // switched off, so everything downstream reads this rather than the slug.
   const problem = usesAuthored ? undefined : builtin
 
+  // Boot Python as soon as the room opens. Submitting is the whole point of a
+  // room and the first one used to cost two and a half seconds of interpreter
+  // start up, which in the middle of an interview reads as the app hanging.
+  useEffect(() => {
+    prewarm('python')
+  }, [])
+
   // The sample cases are the visible ones, the same set the solo page runs.
   // A blank sheet has none, and neither does a problem with no Python runner,
   // so both of those fall back to running the file exactly as written.
-  const samples = useMemo(() => problem?.tests.filter((test) => test.sample) ?? [], [problem])
+  const tests = useTests(problem)
+  const samples = useMemo(() => tests.filter((test) => test.sample), [tests])
   const runnerCode = problem?.runner.python ?? ''
   const activeCase = samples[Math.min(caseIndex, Math.max(samples.length - 1, 0))]
   const casesReady = Boolean(runnerCode) && Boolean(activeCase)

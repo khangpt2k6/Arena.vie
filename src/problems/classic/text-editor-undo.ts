@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './text-editor-undo.tests.json'
 import referencePython from './text-editor-undo.reference.py?raw'
 import runnerPython from './text-editor-undo.runner.py?raw'
 import starterPython from './text-editor-undo.starter.py?raw'
@@ -242,5 +241,6 @@ class DeleteCommand(Command):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./text-editor-undo.tests.json').then((module) => module.default as TestCase[]),
 }

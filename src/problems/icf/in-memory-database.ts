@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './in-memory-database.tests.json'
 import referencePython from './in-memory-database.reference.py?raw'
 import runnerPython from './in-memory-database.runner.py?raw'
 import starterPython from './in-memory-database.starter.py?raw'
@@ -264,5 +263,6 @@ def scan(self, timestamp, key):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./in-memory-database.tests.json').then((module) => module.default as TestCase[]),
 }

@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './shopping-cart.tests.json'
 import referencePython from './shopping-cart.reference.py?raw'
 import runnerPython from './shopping-cart.runner.py?raw'
 import starterPython from './shopping-cart.starter.py?raw'
@@ -144,5 +143,6 @@ def _check(quantity, unit_price=None):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./shopping-cart.tests.json').then((module) => module.default as TestCase[]),
 }

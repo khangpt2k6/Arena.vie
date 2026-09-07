@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './factory-notification-channels.tests.json'
 import referencePython from './factory-notification-channels.reference.py?raw'
 import runnerPython from './factory-notification-channels.runner.py?raw'
 import starterPython from './factory-notification-channels.starter.py?raw'
@@ -214,5 +213,6 @@ factory.register('sms', lambda cfg: SmsNotification(int(cfg.get('max_length', 20
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./factory-notification-channels.tests.json').then((module) => module.default as TestCase[]),
 }

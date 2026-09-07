@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AnyVisualAdapter } from '../lib/visual/types'
 import type { Problem } from '../problems/types'
+import { useTests } from '../lib/useTests'
 import { loadVisual } from '../visuals'
 import { TracePlayer } from './TracePlayer'
 
@@ -16,9 +17,10 @@ export function VisualizePanel({ problem }: { problem: Problem }) {
   const [adapter, setAdapter] = useState<AnyVisualAdapter | null>(null)
   const [failed, setFailed] = useState(false)
 
+  const tests = useTests(problem)
   const cases = useMemo(
-    () => problem.tests.filter((test) => test.sample && (test.steps?.length ?? 0) > 0),
-    [problem],
+    () => tests.filter((test) => test.sample && (test.steps?.length ?? 0) > 0),
+    [tests],
   )
 
   useEffect(() => {

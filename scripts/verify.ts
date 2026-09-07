@@ -127,20 +127,22 @@ for (const problem of selected) {
     continue
   }
 
-  const levels = new Set(problem.tests.map((test) => test.level))
-  const samples = problem.tests.filter((test) => test.sample).length
+  // Cases live in their own chunk now, so the suite is fetched rather than read.
+  const tests = await problem.loadTests()
+  const levels = new Set(tests.map((test) => test.level))
+  const samples = tests.filter((test) => test.sample).length
   let passed = 0
   let slowest = 0
 
   const runs = runProblem(
     reference,
     runner,
-    problem.tests.map((test) => ({ id: test.id, input: test.input })),
+    tests.map((test) => ({ id: test.id, input: test.input })),
   )
   const byId = new Map(runs.map((run) => [run.id, run]))
 
   const ids = new Set<string>()
-  for (const test of problem.tests) {
+  for (const test of tests) {
     checked += 1
     if (ids.has(test.id)) {
       failures.push({ problem: problem.slug, test: test.id, detail: 'Duplicate case id' })
@@ -195,11 +197,11 @@ for (const problem of selected) {
     })
   }
 
-  const mark = passed === problem.tests.length ? 'OK ' : 'FAIL'
-  const perf = problem.tests.filter((test) => test.perf).length
+  const mark = passed === tests.length ? 'OK ' : 'FAIL'
+  const perf = tests.filter((test) => test.perf).length
   console.log(
     `${mark} ${problem.slug.padEnd(32)} ${String(passed).padStart(4)}/${String(
-      problem.tests.length,
+      tests.length,
     ).padEnd(4)} cases, ${declared || 1} stage(s), ${samples} samples, ${perf} perf, ` +
       `slowest ${slowest} ms`,
   )

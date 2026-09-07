@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problems, getProblem } from '../problems'
 import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
-import { judge, selectTests } from '../lib/judge'
+import { filterTests, judge } from '../lib/judge'
 import type { CaseResult, JudgeResult } from '../lib/judge'
 import type { AnalysisResult } from '../lib/analysis'
+import { useTests } from '../lib/useTests'
 import {
   clearDraft,
   getDraft,
@@ -105,18 +106,10 @@ export function ProblemPage() {
   const levelsCleared = progress?.levelsCleared ?? 0
   const activeLevel = Math.min(levelsCleared + 1, totalLevels)
 
+  const tests = useTests(problem)
   const samples = useMemo(
-    () =>
-      problem
-        ? selectTests({
-            problem,
-            language,
-            userCode: '',
-            sampleOnly: true,
-            maxLevel: activeLevel,
-          })
-        : [],
-    [activeLevel, language, problem],
+    () => filterTests(tests, { sampleOnly: true, maxLevel: activeLevel }),
+    [activeLevel, tests],
   )
 
   const execute = useCallback(

@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './rate-limiter.tests.json'
 import referencePython from './rate-limiter.reference.py?raw'
 import runnerPython from './rate-limiter.runner.py?raw'
 import starterPython from './rate-limiter.starter.py?raw'
@@ -242,5 +241,6 @@ def remaining(self, key, timestamp):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./rate-limiter.tests.json').then((module) => module.default as TestCase[]),
 }

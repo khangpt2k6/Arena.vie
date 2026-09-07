@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './money-value-object.tests.json'
 import referencePython from './money-value-object.reference.py?raw'
 import runnerPython from './money-value-object.runner.py?raw'
 import starterPython from './money-value-object.starter.py?raw'
@@ -147,5 +146,6 @@ def __hash__(self):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./money-value-object.tests.json').then((module) => module.default as TestCase[]),
 }

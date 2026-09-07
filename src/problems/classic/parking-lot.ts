@@ -1,5 +1,4 @@
 import type { Problem, TestCase } from '../types'
-import cases from './parking-lot.tests.json'
 import referencePython from './parking-lot.reference.py?raw'
 import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
@@ -217,5 +216,6 @@ def leave(self, plate, hours):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: () =>
+    import('./parking-lot.tests.json').then((module) => module.default as TestCase[]),
 }
