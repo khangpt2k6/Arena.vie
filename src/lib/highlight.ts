@@ -125,12 +125,53 @@ export function highlightPython(source: string): string {
 const CODE_BLOCK = /<pre><code>([\s\S]*?)<\/code><\/pre>/g
 
 /**
+ * Wraps highlighted source in the shell that carries a copy button.
+ *
+ * The button is part of the HTML rather than a React component because these
+ * blocks reach the page through `dangerouslySetInnerHTML`, so React owns no
+ * node inside them to hang a component off. One delegated click handler on the
+ * panel picks the presses up.
+ */
+export function codeBlock(highlighted: string): string {
+  // The button rides a zero height sticky strip at the top of the block rather
+  // than being absolutely placed, so it stays reachable while you scroll a
+  // ninety line reference implementation instead of disappearing off the top.
+  return (
+    '<div class="code-block">' +
+    '<div class="code-copy-slot">' +
+    '<button type="button" class="code-copy" aria-label="Copy this code">Copy</button>' +
+    '</div><pre><code>' +
+    highlighted +
+    '</code></pre></div>'
+  )
+}
+
+/**
  * Highlights every fenced block inside an authored HTML string, leaving inline
  * <code> spans alone because those are prose, not source.
  */
 export function highlightCodeBlocks(html: string): string {
-  return html.replace(
-    CODE_BLOCK,
-    (_full, body: string) => '<pre><code>' + highlightPython(unescapeHtml(body)) + '</code></pre>',
+  return html.replace(CODE_BLOCK, (_full, body: string) =>
+    codeBlock(highlightPython(unescapeHtml(body))),
   )
+}
+
+/**
+ * Copies the block a `.code-copy` press belongs to. Returns false when the
+ * click was not on a copy button, so a caller can treat it as an ordinary one.
+ */
+export function handleCodeCopy(target: EventTarget | null): boolean {
+  const button = target instanceof Element ? target.closest('button.code-copy') : null
+  if (!button) return false
+
+  const source = button.closest('.code-block')?.querySelector('pre')
+  if (!source) return true
+
+  void navigator.clipboard?.writeText(source.textContent ?? '')
+  button.textContent = 'Copied'
+  // Restoring on a node React may have replaced is harmless, so no cleanup.
+  window.setTimeout(() => {
+    button.textContent = 'Copy'
+  }, 1400)
+  return true
 }

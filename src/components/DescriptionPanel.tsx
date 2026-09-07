@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
-import { highlightCodeBlocks, highlightPython } from '../lib/highlight'
+import { codeBlock, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem } from '../problems/types'
 import { hasVisual } from '../visuals'
 import { CategoryBadge, DifficultyBadge } from './badges'
@@ -51,7 +51,7 @@ export function DescriptionPanel({
   const description = useMemo(() => highlightCodeBlocks(problem.description), [problem])
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
   const reference = useMemo(
-    () => (problem.reference.python ? highlightPython(problem.reference.python) : ''),
+    () => (problem.reference.python ? codeBlock(highlightPython(problem.reference.python)) : ''),
     [problem],
   )
   const statements = useMemo(
@@ -115,7 +115,11 @@ export function DescriptionPanel({
         )}
       </div>
 
-      <div key={tab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      <div
+        key={tab}
+        onClick={(event) => handleCodeCopy(event.target)}
+        className="animate-fade-up min-h-0 flex-1 overflow-y-auto px-6 py-5"
+      >
         {tab === 'statement' && (
           <>
             <h1 className="text-xl font-semibold tracking-tight text-ink">{problem.title}</h1>
@@ -294,9 +298,7 @@ export function DescriptionPanel({
                   <p className="text-[13px] text-muted">
                     This is the exact source the judge runs to produce every expected output.
                   </p>
-                  <pre>
-                    <code dangerouslySetInnerHTML={{ __html: reference }} />
-                  </pre>
+                  <div dangerouslySetInnerHTML={{ __html: reference }} />
                 </div>
               )}
             </div>

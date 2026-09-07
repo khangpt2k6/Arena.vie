@@ -114,6 +114,45 @@ body {
 .prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left; }
 .prose-problem th { @apply bg-surface-alt font-semibold text-ink; }
 
+/* Copy button, shared by every read only code block. Sits outside the <pre>
+   so it does not scroll away when a long line is scrolled sideways. */
+.code-block { position: relative; }
+
+/* Zero height so it takes no space, sticky so it follows you down the block. */
+.code-copy-slot {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  height: 0;
+  justify-content: flex-end;
+}
+
+.code-copy {
+  position: relative;
+  top: 1rem;
+  right: 0.5rem;
+  cursor: pointer;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.code-copy:hover,
+.code-copy:focus-visible {
+  color: var(--color-ink);
+  background: var(--color-surface-alt);
+  border-color: var(--color-brand-ring);
+}
+
 /* ---------- motion ---------- */
 
 @keyframes fade-up {
