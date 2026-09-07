@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useAuth, sendMagicLink, signOut } from '../lib/auth'
+import { useAuth, signOut } from '../lib/auth'
 import { isSupabaseConfigured } from '../lib/supabase'
+import { SignInPanel } from './SignInPanel'
 
 const STATE_LABEL: Record<string, string> = {
   syncing: 'Syncing',
@@ -11,9 +12,6 @@ const STATE_LABEL: Record<string, string> = {
 export function AccountMenu() {
   const { session, state, detail } = useAuth()
   const [open, setOpen] = useState(false)
-  const [email, setEmail] = useState('')
-  const [sending, setSending] = useState(false)
-  const [notice, setNotice] = useState<{ ok: boolean; message: string } | null>(null)
   const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -29,14 +27,6 @@ export function AccountMenu() {
   // than offering a sign in that cannot work.
   if (!isSupabaseConfigured) {
     return <span className="hidden text-xs text-muted lg:block">Progress stays in this browser</span>
-  }
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!email.trim() || sending) return
-    setSending(true)
-    setNotice(await sendMagicLink(email.trim()))
-    setSending(false)
   }
 
   return (
@@ -85,38 +75,12 @@ export function AccountMenu() {
             </>
           ) : (
             <>
-              <div className="text-sm font-medium text-ink">Keep your progress</div>
-              <p className="mt-1 text-xs leading-5 text-muted">
-                Progress lives in this browser and dies with its site data. Sign in and it is kept
-                against your account instead, on every machine you use.
+              <div className="text-sm font-medium text-ink">Sign in to practise</div>
+              <p className="mt-1 mb-3 text-xs leading-5 text-muted">
+                Reading a problem needs no account. Running and submitting code does, and it is
+                what keeps your progress on every machine you use.
               </p>
-              <form onSubmit={submit} className="mt-3 space-y-2">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-lg border border-line bg-surface-alt px-3 py-2 text-sm text-ink outline-none focus:border-brand-ring"
-                />
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="press w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
-                >
-                  {sending ? 'Sending...' : 'Email me a sign in link'}
-                </button>
-              </form>
-              {notice && (
-                <p
-                  className={`mt-2 text-xs leading-4 ${notice.ok ? 'text-easy' : 'text-hard'}`}
-                >
-                  {notice.message}
-                </p>
-              )}
-              <p className="mt-2 text-[11px] leading-4 text-muted">
-                No password. The link signs you in and merges what is already here.
-              </p>
+              <SignInPanel compact />
             </>
           )}
         </div>

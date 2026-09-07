@@ -62,6 +62,31 @@ if (supabase) {
   })
 }
 
+export type OAuthProvider = 'google' | 'github'
+
+/**
+ * Hands the browser to the provider and comes back to the page you left.
+ *
+ * `redirectTo` is the current URL rather than the origin so a solver sent to
+ * sign in from a problem lands back on that problem. Supabase checks it against
+ * the project's redirect allow list, so a URL that is not listed fails there
+ * rather than silently dropping the user on the home page.
+ */
+export async function signInWithProvider(
+  provider: OAuthProvider,
+): Promise<{ ok: boolean; message: string }> {
+  if (!supabase) {
+    return { ok: false, message: 'This build has no Supabase credentials.' }
+  }
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.href },
+  })
+  if (error) return { ok: false, message: error.message }
+  // On success the browser is already navigating away, so nothing to report.
+  return { ok: true, message: '' }
+}
+
 export async function sendMagicLink(email: string): Promise<{ ok: boolean; message: string }> {
   if (!supabase) {
     return { ok: false, message: 'This build has no Supabase credentials.' }

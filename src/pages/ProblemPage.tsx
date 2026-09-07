@@ -17,6 +17,9 @@ import {
   setPreferredLanguage,
 } from '../lib/storage'
 import { useProblemProgress } from '../hooks/useProgress'
+import { useAuth } from '../lib/auth'
+import { isSupabaseConfigured } from '../lib/supabase'
+import { SignInPanel } from '../components/SignInPanel'
 import { Celebration } from '../components/Celebration'
 import type { CelebrationDetails } from '../components/Celebration'
 import { ConsolePanel } from '../components/ConsolePanel'
@@ -60,6 +63,10 @@ export function ProblemPage() {
   const saveTimer = useRef<number | undefined>(undefined)
 
   const runtime = getRuntime(language)
+  const { session } = useAuth()
+  // A build with no Supabase credentials has no way to sign anyone in, so it
+  // stays the local only app it has always been rather than locking everyone out.
+  const locked = isSupabaseConfigured && !session
   const starter = problem?.starter[language] ?? ''
   const supported = runtime.status !== 'unavailable' && Boolean(problem?.runner[language])
 
@@ -108,6 +115,10 @@ export function ProblemPage() {
   const execute = useCallback(
     async (sampleOnly: boolean) => {
       if (!problem || running) return
+      if (locked) {
+        setNotice('Sign in to run and submit. Reading the problem needs no account.')
+        return
+      }
       if (!supported) {
         setNotice(runtime.note ?? 'This language cannot run yet.')
         return
@@ -163,7 +174,7 @@ export function ProblemPage() {
         setProgressLabel('')
       }
     },
-    [activeLevel, code, language, problem, running, runtime, supported, totalLevels],
+    [activeLevel, code, language, locked, problem, running, runtime, supported, totalLevels],
   )
 
   const analyze = useCallback(async () => {
@@ -254,7 +265,8 @@ export function ProblemPage() {
           <button
             type="button"
             onClick={() => execute(true)}
-            disabled={running}
+            disabled={running || locked}
+            title={locked ? 'Sign in to run your code' : undefined}
             className="btn-outline press px-3 py-1.5 text-xs"
           >
             Run
@@ -262,7 +274,8 @@ export function ProblemPage() {
           <button
             type="button"
             onClick={() => execute(false)}
-            disabled={running}
+            disabled={running || locked}
+            title={locked ? 'Sign in to submit' : undefined}
             className={`btn-brand press px-4 py-1.5 text-xs ${
               running ? 'animate-ring-pulse' : ''
             }`}
@@ -285,7 +298,7 @@ export function ProblemPage() {
         </div>
       )}
 
-      <div className="grid min-h-0 min-w-0 flex-1 place-items-stretch overflow-hidden">
+      <div className="relative grid min-h-0 min-w-0 flex-1 place-items-stretch overflow-hidden">
         <Suspense
           fallback={
             <div className="grid h-full place-items-center text-xs text-muted">
@@ -297,9 +310,22 @@ export function ProblemPage() {
             value={code}
             language={runtime.monacoLanguage}
             onChange={setCode}
-            readOnly={running}
+            readOnly={running || locked}
           />
         </Suspense>
+
+        {locked && (
+          <div className="absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
+            <div className="animate-fade-up w-full max-w-xs rounded-xl border border-line bg-surface p-4 shadow-lg">
+              <h2 className="text-sm font-semibold text-ink">Sign in to write code</h2>
+              <p className="mt-1 mb-3 text-xs leading-5 text-muted">
+                The statement, hints, solution and visuals stay open without an account. The
+                editor and the judge need one.
+              </p>
+              <SignInPanel compact />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
