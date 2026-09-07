@@ -383,7 +383,6 @@ body {
 .room-select {
   appearance: none;
   cursor: pointer;
-  color-scheme: dark;
   border: 1px solid var(--room-bar-line);
   border-radius: 0.5rem;
   background: rgb(255 255 255 / 0.06);
@@ -401,6 +400,14 @@ body {
   background-size: 14px 14px;
 }
 .room-select:hover { background-color: rgb(255 255 255 / 0.13); }
+
+/* The closed control sits on the dark bar, so its text is near white. The
+   options inherit that colour but the popup is drawn by the browser on a light
+   sheet, which left them white on white. They need their own colours. */
+.room-select option {
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+}
 
 /* The room code gets read aloud on a call, so it is the one place in the room
    that earns a display treatment. */
