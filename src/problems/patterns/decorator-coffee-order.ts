@@ -5,7 +5,7 @@ import runnerPython from './decorator-coffee-order.runner.py?raw'
 import starterPython from './decorator-coffee-order.starter.py?raw'
 
 const description = `
-<p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. Modelling that with one class per combination explodes immediately. The Decorator pattern solves it by making an add on the same shape as a drink, so an add on can wrap a drink or another add on without noticing the difference.</p>
+<p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. Modelling that with one class per combination does not scale. The Decorator pattern solves it by making an add on the same shape as a drink, so an add on can wrap a drink or another add on without noticing the difference.</p>
 <p>Everything in this problem answers the same two questions, and neither takes an argument:</p>
 <ul>
   <li><code>cost() -> float</code> returns the price in dollars, such as <code>1.99</code>.</li>
@@ -26,10 +26,10 @@ const description = `
 </ul>
 <p><code>beverage</code> is any object with <code>cost</code> and <code>description</code>, always the wrapped object itself and never a name or a price. The same add on may be applied more than once, and every wrapper must leave the object underneath it untouched.</p>
 
-<h3>Why the discount is here</h3>
+<h3>Ordering and the discount</h3>
 <p>Milk and mocha commute, so an additive add on hides ordering mistakes. A discount does not. <code>Discount(Whip(drink), 10)</code> and <code>Whip(Discount(drink, 10))</code> are different prices, and the tests check both.</p>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge brings its own add on class and its own base drink. Neither inherits from anything you wrote. Your add ons have to wrap the judge's drink, and the judge's add on has to wrap yours. Any type check inside a wrapper fails those cases.</p>
 
 <h3>Constraints</h3>

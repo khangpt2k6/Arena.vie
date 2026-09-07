@@ -20,7 +20,7 @@ const description = `
 <h3>Choosing a room</h3>
 <p>Among the rooms with enough capacity that are free for the whole interval, take the one with the smallest capacity, breaking a tie on the room id ascending. That keeps the big rooms available for the meetings that actually need them.</p>
 
-<h3>What book refuses</h3>
+<h3>Validation</h3>
 <p>A meeting id that is already booked, an end at or before the start, an attendee count of zero or less, or no room with enough capacity free for that interval. Each returns <code>None</code> and changes nothing.</p>
 
 <h3>Moving</h3>

@@ -5,7 +5,7 @@ import runnerPython from './chain-expense-approval.runner.py?raw'
 import starterPython from './chain-expense-approval.starter.py?raw'
 
 const description = `
-<p>An expense request walks up an approval ladder until somebody has the authority to sign it. Written as a chain of if statements, adding one approver means editing the class that already works. Chain of Responsibility turns each rung into an object that knows only its own rule and its own successor.</p>
+<p>An expense request moves up an approval ladder until it reaches an approver with the authority to sign it. Written as a chain of if statements, adding one approver means editing the class that already works. Chain of Responsibility turns each rung into an object that knows only its own rule and its own successor.</p>
 <p><code>ExpenseRequest(request_id: str, requester: str, amount: int, category: str)</code> is given to you. It carries a <code>trail</code> attribute, a list of names, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the name and the order have to be exact.</p>
 <p>Implement the <code>Handler</code> base class:</p>
 <ul>
@@ -19,9 +19,9 @@ const description = `
   <li><code>ComplianceCheck(name: str, blocked: list[str])</code> rejects when the category is in <code>blocked</code>. It never approves anything, so otherwise it always passes the request on.</li>
   <li><code>BudgetPool(name: str, budget: int)</code> approves and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property, so read it as <code>pool.remaining</code>.</li>
 </ul>
-<p>Notice what that buys you: where a handler sits in the chain is now a policy decision, not a code change. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
+<p>The consequence is that where a handler sits in the chain becomes a configuration decision rather than a code change. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge inserts its own handler, at the head of the chain and in the middle of it. That class inherits from nothing you wrote and has exactly <code>set_next</code> and <code>handle</code>. If a handler reaches into its successor for anything else, those cases fail.</p>
 
 <h3>Constraints</h3>

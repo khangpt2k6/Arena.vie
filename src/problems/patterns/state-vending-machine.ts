@@ -18,7 +18,7 @@ const description = `
   <li><code>stock(item: str) -> int</code> returns the remaining count, or <code>0</code> when the machine has no such item.</li>
 </ul>
 
-<h3>What select returns</h3>
+<h3>Select</h3>
 <ul>
   <li>In <code>'idle'</code>, <code>'insert coin first'</code>.</li>
   <li>An unknown item, <code>'unknown item'</code>.</li>
@@ -27,7 +27,7 @@ const description = `
   <li>Enough money records the selection, moves to <code>'ready'</code> and returns <code>'ready cola'</code>.</li>
 </ul>
 
-<h3>What dispense does when it works</h3>
+<h3>Dispense</h3>
 <p>Decrement the stock, compute change as balance minus price, zero the balance, clear the selection, and return to <code>'idle'</code>.</p>
 
 <h3>Constraints</h3>

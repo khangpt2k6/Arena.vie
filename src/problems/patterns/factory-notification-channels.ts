@@ -5,7 +5,7 @@ import runnerPython from './factory-notification-channels.runner.py?raw'
 import starterPython from './factory-notification-channels.starter.py?raw'
 
 const description = `
-<p>A service sends notifications over several channels, and the number of channels keeps growing. This problem drills the Factory pattern: object creation lives in one place and grows by registration, not by editing old code.</p>
+<p>A service sends notifications over several channels, and the number of channels keeps growing. This problem exercises the Factory pattern: object creation lives in one place and grows by registration, not by editing old code.</p>
 <p>Implement the three channels. Every channel exposes <code>send(recipient: str, message: str) -> str</code>, which returns one formatted string and prints nothing:</p>
 <ul>
   <li><code>EmailNotification(sender: str = 'no-reply')</code> sends <code>'email no-reply -&gt; bob: hi'</code>.</li>
@@ -22,7 +22,7 @@ const description = `
 </ul>
 <p>Implement <code>default_factory() -> NotificationFactory</code>. It takes no arguments and returns a factory with three kinds already registered, in the order <code>'email'</code>, <code>'sms'</code>, <code>'push'</code>. Any config passed in must override the corresponding class default.</p>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge registers a kind it wrote itself, and in one case it registers over the built in <code>'email'</code> kind. The factory has to handle both without knowing what that class is.</p>
 
 <h3>Constraints</h3>

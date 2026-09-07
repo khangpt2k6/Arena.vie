@@ -5,7 +5,7 @@ import runnerPython from './composite-file-tree.runner.py?raw'
 import starterPython from './composite-file-tree.starter.py?raw'
 
 const description = `
-<p>A file tree is the example the Composite pattern was invented for. A folder holds files and folders, and every question you can ask a file you can ask a folder. Once a leaf and a branch answer the same four questions, recursion does all the work and no caller ever has to ask which one it is holding.</p>
+<p>A file tree is the canonical example of the Composite pattern. A folder holds files and folders, and every question you can ask a file you can ask a folder. Once a leaf and a branch answer the same four questions, recursion does all the work and no caller ever has to ask which one it is holding.</p>
 <p>Implement the shared node contract:</p>
 <ul>
   <li><code>name</code> is a plain attribute, read as <code>node.name</code> and not <code>node.name()</code>.</li>
@@ -24,7 +24,7 @@ const description = `
   <li><code>largest(n: int) -> list[str]</code> returns at most <code>n</code> strings shaped <code>'src/main.py(100)'</code>, sorted by size descending then path ascending. Paths are relative to this directory and do not include its own name.</li>
 </ul>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge puts its own node into your directory. It inherits from nothing you wrote, it is a leaf that nevertheless reports two files inside itself, and it renders in its own style. Every total, every listing and every rendering has to come out right anyway. If a directory checks types or reaches into a child's internals, those cases fail.</p>
 
 <h3>Constraints</h3>

@@ -5,7 +5,7 @@ import runnerPython from './middleware-pipeline.runner.py?raw'
 import starterPython from './middleware-pipeline.starter.py?raw'
 
 const description = `
-<p>A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. Every web framework is built on this. It looks like Chain of Responsibility and it is not: a link in a chain passes the request along and is finished, while a middleware <strong>wraps</strong> the rest of the pipeline, so it runs code on the way in <em>and</em> on the way out.</p>
+<p>A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. This is the structure most web frameworks use. It resembles Chain of Responsibility but differs in one respect: a link in a chain passes the request along and is finished, whereas a middleware <strong>wraps</strong> the rest of the pipeline, so it runs code on the way in <em>and</em> on the way out.</p>
 <p>Every middleware exposes the same two things:</p>
 <ul>
   <li><code>name</code>, a string.</li>
@@ -21,16 +21,16 @@ const description = `
 <p>Implement the terminal and four middleware:</p>
 <ul>
   <li><code>Terminal(prefix: str)</code> returns <code>'prefix:request'</code>. Its <code>name</code> is <code>'terminal'</code>, and it is never one of the layers.</li>
-  <li><code>TagMiddleware(tag: str)</code> takes its <code>name</code> from the tag and returns <code>'&lt;tag&gt;' + inner + '&lt;/tag&gt;'</code>. This is the one that proves you run on both sides.</li>
+  <li><code>TagMiddleware(tag: str)</code> takes its <code>name</code> from the tag and returns <code>'&lt;tag&gt;' + inner + '&lt;/tag&gt;'</code>. This is the method that demonstrates the two sided behaviour.</li>
   <li><code>AuthMiddleware(token: str)</code> returns <code>'401'</code> without calling <code>nxt</code> when the token is not in the request. Otherwise it passes the request through untouched.</li>
   <li><code>RewriteMiddleware(find: str, replace: str)</code> replaces every occurrence in the request before passing it on, and leaves the response alone.</li>
   <li><code>CacheMiddleware()</code> returns a stored response for a request it has seen, without calling <code>nxt</code> again. It keeps <code>hits</code> and <code>misses</code> counters, which the judge reads directly.</li>
 </ul>
 
-<h3>Order is the whole point</h3>
+<h3>Layer order</h3>
 <p>With <code>use(a)</code> then <code>use(b)</code>, a request reaches <code>a</code> first, then <code>b</code>, then the terminal, and the response comes back out through <code>b</code> then <code>a</code>. So auth in front of cache refuses before anything is stored, and cache in front of auth can serve a response to a request that would now be refused. Both arrangements are legal, and they behave differently.</p>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge adds middleware it wrote itself, including one that never calls <code>nxt</code>. It inherits from nothing you wrote and has exactly <code>name</code> and <code>handle</code>. A pipeline that names a concrete middleware, or reaches for anything else on a layer, fails those cases.</p>
 
 <h3>Constraints</h3>

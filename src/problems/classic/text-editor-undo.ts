@@ -5,7 +5,7 @@ import runnerPython from './text-editor-undo.runner.py?raw'
 import starterPython from './text-editor-undo.starter.py?raw'
 
 const description = `
-<p>Design a small text editor with typing, backspace, cursor movement, undo and redo. This problem drills the Command pattern: every change is an object that knows how to reverse itself.</p>
+<p>Design a small text editor with typing, backspace, cursor movement, undo and redo. This problem exercises the Command pattern: every change is an object that knows how to reverse itself.</p>
 <p>Implement the <code>TextEditor</code> class:</p>
 <ul>
   <li><code>type(chunk: str) -> str</code> inserts <code>chunk</code> at the cursor and returns the resulting text.</li>

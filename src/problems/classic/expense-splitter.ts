@@ -5,7 +5,7 @@ import runnerPython from './expense-splitter.runner.py?raw'
 import starterPython from './expense-splitter.starter.py?raw'
 
 const description = `
-<p>A group shares expenses and wants to know who owes whom. This is the Splitwise design question, and it is really two problems bolted together: a set of interchangeable split rules, and a ledger that never lets a rounding cent go missing.</p>
+<p>A group shares expenses and wants to know who owes whom. The problem has two independent concerns: a set of interchangeable split rules, and a ledger that never loses a cent to rounding.</p>
 <p>Implement the split rules, each of which exposes one method:</p>
 <ul>
   <li><code>shares(amount: int, participants: list[str]) -> list[int]</code> returns one cent amount per participant, same order, summing to <code>amount</code> exactly.</li>
@@ -23,7 +23,7 @@ const description = `
   <li><code>simplify() -> list[str]</code> returns the transfers that clear every debt in the fewest payments, each shaped <code>'carol pays alice 1000'</code>. It reports them without performing them, so the ledger is unchanged, and an already settled group returns <code>[]</code>.</li>
 </ul>
 
-<h3>What the ledger rejects</h3>
+<h3>Validation</h3>
 <ul>
   <li>An unknown user anywhere: <code>ValueError('unknown user: dave')</code>.</li>
   <li>An amount of zero or less: <code>ValueError('amount must be positive')</code>.</li>
@@ -35,7 +35,7 @@ const description = `
 <h3>Simplify</h3>
 <p>Work from the net position of each user, not from the pairwise debts. Repeatedly take the largest creditor and the largest debtor, move the smaller of the two amounts between them, and record it. Break a tie on either side by the lower user id, so the output is deterministic.</p>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge supplies its own split rule. It inherits from nothing you wrote and has only <code>shares</code>. If <code>add_expense</code> branches on the kind of rule it was handed, that case fails.</p>
 
 <h3>Constraints</h3>

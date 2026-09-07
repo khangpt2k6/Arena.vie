@@ -5,7 +5,7 @@ import runnerPython from './date-range.runner.py?raw'
 import starterPython from './date-range.starter.py?raw'
 
 const description = `
-<p>Design a <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>, that never changes after it is built. Half open is the whole point. <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap, so ranges tile a timeline with no off by one at every seam.</p>
+<p>Design a <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>, that never changes after it is built. The half open form is deliberate. <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap, so ranges tile a timeline with no off by one at every seam.</p>
 <p>Implement the <code>DateRange</code> class:</p>
 <ul>
   <li><code>DateRange(start: int, end: int)</code> takes two whole day numbers. Days are plain integers, not dates.</li>
@@ -24,14 +24,14 @@ const description = `
   <li><code>__eq__</code> and <code>__hash__</code> make two ranges with the same bounds one value, so they can be dictionary keys.</li>
 </ul>
 
-<h3>What it refuses</h3>
+<h3>Validation</h3>
 <ul>
   <li>An end at or before the start: <code>ValueError('end must be after start: 5..5')</code>. An empty range has no useful answer for <code>contains</code> or <code>overlaps</code>, so it is never built.</li>
   <li>A start, end or shift that is not a whole number: <code>ValueError('start must be a whole day')</code>, and the matching message for the other two.</li>
 </ul>
 
-<h3>Why union can return nothing</h3>
-<p><code>[1,3)</code> and <code>[8,9)</code> have a five day gap between them. One range cannot cover both without inventing days nobody asked for, so <code>union</code> reports that it could not rather than quietly widening. <code>merge_all</code> is what handles a list that has gaps: it returns several ranges, not one.</p>
+<h3>Union across a gap</h3>
+<p><code>[1,3)</code> and <code>[8,9)</code> have a five day gap between them. One range cannot cover both without including days that belong to neither range, so <code>union</code> reports that it could not rather than quietly widening. <code>merge_all</code> is what handles a list that has gaps: it returns several ranges, not one.</p>
 
 <h3>Constraints</h3>
 <ul>

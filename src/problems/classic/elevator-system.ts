@@ -5,7 +5,7 @@ import runnerPython from './elevator-system.runner.py?raw'
 import starterPython from './elevator-system.starter.py?raw'
 
 const description = `
-<p>Design a bank of elevators. The dispatch rule is written out for you, so nothing is left to taste. What is being judged is where you put the logic: a cabin that drives itself, and a system that only decides who goes.</p>
+<p>Design a bank of elevators. The dispatch rule is specified in full, so the algorithm is not the question. The design decision under test is where the logic sits: a cabin that drives itself, and a system that only decides which cabin goes.</p>
 <p>Implement the <code>ElevatorSystem</code> class:</p>
 <ul>
   <li><code>ElevatorSystem(elevators: int, floors: int)</code> builds that many cabins, numbered from 0, all parked on floor 1, idle and in service. Floors run from 1 to <code>floors</code>. The constructor validates nothing.</li>
@@ -17,7 +17,7 @@ const description = `
 </ul>
 <p>The <code>Elevator</code> class in the starter is yours to shape. Only the <code>ElevatorSystem</code> signatures above are called by the tests.</p>
 
-<h3>A cabin owns three things</h3>
+<h3>Cabin state</h3>
 <p>Its floor, its direction, and the set of floors it still owes a stop. Direction is <code>'up'</code>, <code>'down'</code> or <code>'idle'</code>. After any change to the stops, the direction is recomputed by this rule, and only this rule:</p>
 <ul>
   <li>Still <code>'up'</code> if a stop is above the current floor, still <code>'down'</code> if a stop is below it.</li>
@@ -25,7 +25,7 @@ const description = `
   <li>With nothing above and nothing below, <code>'idle'</code>. A stop on the floor the cabin already occupies leaves it idle until the door opens.</li>
 </ul>
 
-<h3>A tick</h3>
+<h3>One tick</h3>
 <p><code>step()</code> walks the cabins in id order, gives each one exactly one action, and returns the events in that same order. An out of service cabin does nothing at all.</p>
 <ol>
   <li>The current floor is a stop: drop it, recompute the direction, and report <code>'E0 open 3'</code>. The cabin does not move this tick.</li>

@@ -5,9 +5,9 @@ import runnerPython from './adapter-payment-gateways.runner.py?raw'
 import starterPython from './adapter-payment-gateways.starter.py?raw'
 
 const description = `
-<p>Three payment vendors, three completely different APIs, and one checkout page that should not care. The Adapter pattern is the standard answer: wrap each vendor in a small translator that speaks one shape, and let the rest of the application know only that shape.</p>
+<p>Three payment vendors, three completely different APIs, and one checkout page that must not depend on any of them. The Adapter pattern addresses this: wrap each vendor in a small translator that speaks one shape, and let the rest of the application know only that shape.</p>
 
-<h3>The vendor code</h3>
+<h3>The vendor APIs</h3>
 <p>The top of the file holds <code>StripeApi</code>, <code>PayPalService</code> and <code>LegacyBankGateway</code>. Treat them as libraries you cannot edit. They disagree on everything.</p>
 <ul>
   <li><code>StripeApi.create_charge(amount_in_cents, currency_code)</code> wants an int in cents and a lowercase currency, and returns a <code>dict</code> whose <code>'status'</code> key holds <code>'succeeded'</code>, <code>'declined'</code> or <code>'error'</code>. Charges over 100000 cents are declined. <code>create_refund(charge_id)</code> returns a dict too.</li>
@@ -15,7 +15,7 @@ const description = `
   <li><code>LegacyBankGateway.submit(payload)</code> wants one <code>dict</code> shaped <code>{'amt': 2500, 'cur': 'USD'}</code>, and returns a <code>tuple</code> of an int status code and a reference. 201 is success, 402 is an unsupported currency, anything else is a failure. It only carries USD and EUR. <code>reverse(ref)</code> returns 200 or 404.</li>
 </ul>
 
-<h3>The interface everyone else sees</h3>
+<h3>The common interface</h3>
 <p>Implement one adapter per vendor, each exposing:</p>
 <ul>
   <li><code>name</code>, a class attribute holding <code>'stripe'</code>, <code>'paypal'</code> or <code>'bank'</code>.</li>
@@ -32,7 +32,7 @@ const description = `
   <li><code>refund(txn_id: str) -> str</code> returns <code>'stripe ok re_ch_1'</code> or <code>'stripe failed unknown'</code>. A reference the router never issued returns <code>'unknown txn'</code>.</li>
 </ul>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge adds its own processor to the router. It wraps no vendor and inherits from nothing you wrote. A router that knows any vendor name, unit or error format fails those cases.</p>
 
 <h3>Constraints</h3>

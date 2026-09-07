@@ -5,7 +5,7 @@ import runnerPython from './money-value-object.runner.py?raw'
 import starterPython from './money-value-object.starter.py?raw'
 
 const description = `
-<p>Design a <code>Money</code> value object. It holds an amount and a currency, it never changes after it is built, and every operation hands back a new one. This is the smallest problem in the set and the one the rest of the money handling leans on.</p>
+<p>Design a <code>Money</code> value object. It holds an amount and a currency, it never changes after it is built, and every operation hands back a new one.</p>
 <p>Implement the <code>Money</code> class:</p>
 <ul>
   <li><code>Money(amount: int, currency: str)</code> takes whole cents and a three letter code. The code is stored uppercase, so <code>'usd'</code> and <code>'USD'</code> are the same currency.</li>
@@ -20,7 +20,7 @@ const description = `
   <li><code>__eq__</code> and <code>__hash__</code> make two Money objects with the same amount and the same currency one value, so they can be dictionary keys.</li>
 </ul>
 
-<h3>What it refuses</h3>
+<h3>Validation</h3>
 <ul>
   <li>An amount that is not a whole number: <code>ValueError('amount must be whole cents')</code>. Money is never a float.</li>
   <li>A code that is not three letters: <code>ValueError('bad currency: usdd')</code>.</li>
@@ -30,7 +30,7 @@ const description = `
 
 <h3>Immutability</h3>
 <p>Writing to an instance after construction must not quietly work. Whether you refuse the write or simply expose no way to make one, the amount a Money reports has to be the amount it was built with, for as long as it exists.</p>
-<p>That is what makes the equality safe. A value used as a dictionary key must hash the same every time it is asked, and an object whose fields can move cannot promise that.</p>
+<p>This is what keeps the equality contract sound. A value used as a dictionary key must hash the same every time it is asked, and an object whose fields can move cannot promise that.</p>
 
 <h3>Constraints</h3>
 <ul>

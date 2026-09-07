@@ -24,7 +24,7 @@ const description = `
   <li><code>stats() -> str</code> returns <code>'allowed=4 rejected=1'</code>, counting every request the gateway has seen since it was created, including requests to routes with no rule.</li>
 </ul>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge installs its own limiter into the gateway. It inherits from nothing you wrote and implements only <code>allow</code> and <code>remaining</code>. If the gateway names a concrete limiter, or reaches for a limit or a window, those cases fail.</p>
 
 <h3>Constraints</h3>

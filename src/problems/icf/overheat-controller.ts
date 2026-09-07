@@ -21,7 +21,7 @@ const description = `
   <li>Every core starts running, with load <code>0.0</code>, active cooling off, and status <code>'idle'</code>.</li>
 </ul>
 
-<h3>What a tick does</h3>
+<h3>One tick</h3>
 <ol>
   <li>Advance the thermal state over <code>dt = timestamp - last_timestamp</code>.</li>
   <li>Apply any pending loads, then clear them.</li>

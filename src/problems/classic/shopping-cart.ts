@@ -5,7 +5,7 @@ import runnerPython from './shopping-cart.runner.py?raw'
 import starterPython from './shopping-cart.starter.py?raw'
 
 const description = `
-<p>Design a shopping cart. It holds one line per sku, and it owns those lines: nothing outside reaches in to change a quantity. This is the smallest modelling problem in the set, and a good place to start.</p>
+<p>Design a shopping cart. It holds one line per sku, and it owns those lines: nothing outside reaches in to change a quantity.</p>
 <p>Implement the <code>Cart</code> class:</p>
 <ul>
   <li><code>Cart()</code> starts empty.</li>
@@ -18,7 +18,7 @@ const description = `
   <li><code>clear() -> int</code> empties the cart and returns how many lines were dropped.</li>
 </ul>
 
-<h3>The rules that matter</h3>
+<h3>Rules</h3>
 <ul>
   <li>Adding a sku that is already in the cart <strong>adds to the quantity and takes the new price</strong>. The newest price is the one the shopper just saw.</li>
   <li>Adding to an existing line <strong>keeps its place</strong> in <code>lines()</code>. A brand new sku goes on the end.</li>
@@ -27,10 +27,10 @@ const description = `
   <li>Removing a sku the cart never had returns <code>0</code> and changes nothing.</li>
 </ul>
 
-<h3>What it refuses</h3>
+<h3>Validation</h3>
 <ul>
   <li>A quantity of zero or less, on either method: <code>ValueError('quantity must be positive')</code>.</li>
-  <li>A negative price: <code>ValueError('price must not be negative')</code>. A price of <code>0</code> is fine, for a free gift.</li>
+  <li>A negative price: <code>ValueError('price must not be negative')</code>. A price of <code>0</code> is permitted.</li>
   <li>A quantity or price that is not a whole number: <code>ValueError('quantity must be a whole number')</code> and <code>ValueError('price must be whole cents')</code>.</li>
 </ul>
 

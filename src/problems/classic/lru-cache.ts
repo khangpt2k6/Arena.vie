@@ -5,7 +5,7 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Design a cache that evicts the least recently used entry. <code>get</code> and <code>put</code> must each run in O(1) average time, so this is less an algorithms problem than a question of where you draw the class boundaries.</p>
+<p>Design a cache that evicts the least recently used entry. <code>get</code> and <code>put</code> must each run in O(1) average time, which rules out any structure that scans for the least recently used entry.</p>
 <p>Implement the <code>LRUCache</code> class:</p>
 <ul>
   <li><code>LRUCache(capacity: int)</code> initializes the cache with the given capacity, which may be <code>0</code>.</li>

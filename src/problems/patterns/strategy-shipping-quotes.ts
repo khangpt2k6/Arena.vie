@@ -5,7 +5,7 @@ import runnerPython from './strategy-shipping-quotes.runner.py?raw'
 import starterPython from './strategy-shipping-quotes.starter.py?raw'
 
 const description = `
-<p>A shop needs shipping quotes from several different pricing schemes, and the list of schemes will keep growing. This problem drills the Strategy pattern: each scheme is its own class, and the quoting service just calls one shared method.</p>
+<p>A shop needs shipping quotes from several different pricing schemes, and the list of schemes will keep growing. This problem exercises the Strategy pattern: each scheme is its own class, and the quoting service just calls one shared method.</p>
 <p>Implement the three built in schemes. Each needs exactly one method, <code>quote(weight: float, distance: float) -> float</code>:</p>
 <ul>
   <li><code>StandardShipping</code> charges <code>0.5 * weight + 0.1 * distance</code>.</li>
@@ -22,7 +22,7 @@ const description = `
   <li><code>cheapest(weight: float, distance: float) -> tuple[str, float] | None</code> returns a single <code>(name, price)</code> tuple, the earlier registration winning a tie. With nothing registered it returns <code>None</code>, not <code>[]</code> and not an empty tuple.</li>
 </ul>
 
-<h3>The deciding requirement</h3>
+<h3>Extensibility requirement</h3>
 <p>The judge registers classes it wrote itself, which inherit from nothing you wrote. If <code>ShippingCalculator</code> branches on a name or on a type anywhere, those cases fail.</p>
 
 <h3>Constraints</h3>
