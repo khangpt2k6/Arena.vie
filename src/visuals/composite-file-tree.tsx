@@ -203,7 +203,15 @@ function step(state: State, traceStep: TraceStep): VisualFold<State> {
     }
 
     case 'Largest': {
-      const rows = listing(next, args[0], '')
+      // largest reports paths relative to the directory it was called on, so
+      // that directory's own name is not part of them. Descending from its
+      // children with an empty prefix is what drops it.
+      const root = next.nodes[args[0]]
+      const entries =
+        root && root.kind === 'dir'
+          ? ordered(root).flatMap((child) => listing(next, child, ''))
+          : listing(next, args[0], '')
+      const rows = entries
         // Biggest first, then by path so ties are stable.
         .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
         .slice(0, Number(args[1]))
