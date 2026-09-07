@@ -16,6 +16,9 @@ import type { Peer } from '../../lib/room/useRoomSession'
 
 const SIGNAL = 'webrtc'
 
+/** Seats in a room, mirroring the roster in the top bar. */
+const SEATS = 4
+
 // A public STUN server is enough to discover a peer's address behind most
 // home and office NATs. It is not enough behind a symmetric NAT, which needs
 // a TURN relay: that has to be hosted and paid for, so this build says so
@@ -195,25 +198,31 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
     setMuted(next)
   }
 
-  // Every seat gets a tile whether or not its camera is running, so the panel
-  // is the same height either way. Before presence has synced there is still
-  // one seat to draw: ours.
+  // Every seat gets a tile whether or not its camera is running, and the grid
+  // is padded to the room's four seats rather than to an even row, so the
+  // camera panel and the header roster state the same model: four seats, some
+  // of them open. Before presence has synced there is still one seat: ours.
   const self = peers.find((peer) => peer.isSelf)
   const seats: Peer[] = [
     self ?? { userId: selfId, displayName: 'You', role: 'guest', colour: '#7c848c', isSelf: true },
     ...others,
   ]
   const onCamera = Object.keys(streams).length + (on ? 1 : 0)
+  const open = Math.max(0, SEATS - seats.length)
 
   return (
-    <section className="shrink-0 border-b border-line bg-surface">
-      <div className="flex items-center gap-2 px-3 pt-2.5 pb-2">
+    <section className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto bg-surface">
+      <div className="flex shrink-0 items-center gap-2 px-3 pt-2.5 pb-2">
+        <span className="text-muted" aria-hidden>
+          <CameraIcon />
+        </span>
         <h2 className="room-eyebrow text-muted">Camera</h2>
-        <span className="text-[11px] tabular-nums text-muted">
-          {onCamera === 0 ? 'nobody on' : `${onCamera} of ${seats.length} on`}
+        <span className="truncate text-[11px] tabular-nums text-muted">
+          {onCamera === 0 ? 'nobody on' : `${onCamera} of ${SEATS} on`}
         </span>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        {/* The one control that joins the call, on the row above the seats. */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {on ? (
             <>
               <button
@@ -232,10 +241,11 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
               <button
                 type="button"
                 onClick={stop}
-                className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
+                title="Leave the call and stop your camera"
+                className="press room-focus inline-flex items-center gap-1 rounded-md border border-hard/35 bg-hard/8 px-1.5 py-0.5 text-[11px] font-medium text-hard hover:bg-hard/15"
               >
                 <CameraOffIcon />
-                Stop
+                End call
               </button>
             </>
           ) : (
@@ -243,19 +253,19 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
               type="button"
               onClick={() => void start()}
               disabled={!channel}
+              title="Start your camera and microphone for the room"
               className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt disabled:opacity-50"
             >
               <CameraIcon />
-              Start video
+              Call
             </button>
           )}
         </div>
       </div>
 
-      {/* Two columns always, padded out to a complete rectangle with open seat
-          tiles. A lone tile stretched across the sidebar is what made the
-          panel read as an empty box in the first place. */}
-      <div className="grid max-w-[430px] grid-cols-2 gap-1.5 px-3 pb-2.5 lg:max-w-none">
+      {/* Four tiles, always. Two columns beside the editor; one band of four
+          in the stacked layout, where vertical space is the scarce thing. */}
+      <div className="grid shrink-0 grid-cols-4 gap-1.5 px-3 pb-2.5 lg:grid-cols-2">
         {seats.map((seat) => (
           <Tile
             key={seat.userId || 'self'}
@@ -276,18 +286,15 @@ export function RoomVideo({ channel, selfId, peers }: Props) {
             )}
           </Tile>
         ))}
-        {Array.from({ length: (seats.length % 2 === 0 ? 0 : 1) }, (_, index) => (
-          <div
-            key={`open-${index}`}
-            className="room-tile room-tile-open"
-          >
-            <span className="room-eyebrow text-muted/70">Open seat</span>
+        {Array.from({ length: open }, (_, index) => (
+          <div key={`open-${index}`} className="room-tile room-tile-open" title="Open seat">
+            <span className="room-eyebrow truncate px-1 text-muted/70">Open</span>
           </div>
         ))}
       </div>
 
       {notice && (
-        <p className="animate-fade-up mx-3 mb-2.5 rounded-md border border-hard/25 bg-hard/5 px-2 py-1.5 text-[11px] leading-4 text-hard">
+        <p className="animate-fade-up mx-3 mb-2.5 shrink-0 rounded-md border border-hard/25 bg-hard/5 px-2 py-1.5 text-[11px] leading-4 text-hard">
           {notice}
         </p>
       )}
@@ -324,18 +331,20 @@ function Tile({
       )}
       <span className="room-tile-ring" data-live={live} />
       <span className="room-tile-name" data-live={live}>
+        {seat.role === 'owner' && (
+          <span className="shrink-0 opacity-80" title="Host of this room">
+            <CrownIcon />
+          </span>
+        )}
         <span className="truncate">
           {seat.displayName}
           {seat.isSelf ? ' (you)' : ''}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1">
-          {seat.role === 'owner' && <span className="room-eyebrow opacity-70">host</span>}
-          {muted && (
-            <span className="text-hard" title="Your microphone is muted">
-              <MicOffIcon />
-            </span>
-          )}
-        </span>
+        {muted && (
+          <span className="ml-auto shrink-0 text-hard" title="Your microphone is muted">
+            <MicOffIcon />
+          </span>
+        )}
       </span>
     </div>
   )
@@ -375,6 +384,15 @@ function MicIcon() {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <rect x="6" y="1.5" width="4" height="7" rx="2" />
       <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" />
+    </svg>
+  )
+}
+
+/** Filled, because at 11px a stroked crown turns to mush. */
+function CrownIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="currentColor" aria-hidden>
+      <path d="M2 5.4l2.4 2 2.1-3.4a.6.6 0 0 1 1 0l2.1 3.4 2.4-2a.6.6 0 0 1 1 .6l-1.2 5.1a.6.6 0 0 1-.6.5H3.8a.6.6 0 0 1-.6-.5L2 6a.6.6 0 0 1 1-.6z" />
     </svg>
   )
 }

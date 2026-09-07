@@ -1,7 +1,8 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProblem, problems } from '../problems'
-import type { Difficulty } from '../problems/types'
+import type { Difficulty, Problem } from '../problems/types'
 import { getRuntime } from '../lib/runtime'
 import { useAuth } from '../lib/auth'
 import { useRoomSession } from '../lib/room/useRoomSession'
@@ -9,16 +10,30 @@ import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
 import { forgetSeat, recallSeat } from '../lib/room/handle'
 import { RoomVideo } from '../components/room/RoomVideo'
+import { SplitPane } from '../components/SplitPane'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
 
 interface RunOutcome {
   by: string
   ok: boolean
+  /** What the problem runner emitted. Empty when the file ran on its own. */
+  emitted: string
+  /** Whatever the code printed. Kept apart from the runner's own output. */
   stdout: string
   stderr: string
   timeMs: number
+  /** The case this run used, when it went through one. */
+  caseName?: string
+  expected?: string
 }
+
+type ConsoleTab = 'cases' | 'output'
+
+const CONSOLE_TABS: { id: ConsoleTab; label: string; icon: ComponentType }[] = [
+  { id: 'cases', label: 'Testcase', icon: ListIcon },
+  { id: 'output', label: 'Output', icon: TerminalIcon },
+]
 
 /** A join or a leave, shown for a few seconds and then dropped. */
 interface Notice {
@@ -27,9 +42,25 @@ interface Notice {
   text: string
 }
 
+/** What we know about whoever wrote a message, however we came to know it. */
+interface Author {
+  displayName: string
+  colour: string
+}
+
 const RUN_EVENT = 'run-result'
 
 const SEATS = 4
+
+/** Below this the sidebar stacks under the editor and the column split is off. */
+const WIDE = '(min-width: 1024px)'
+
+/**
+ * The seat palette, mirroring the one `useRoomSession` hands out through
+ * `peer.colour`. Kept here only to give a stable colour to an author who wrote
+ * before this tab joined and so never appears in presence.
+ */
+const SEAT_COLOURS = ['#f97316', '#2563eb', '#16a34a', '#db2777', '#7c3aed']
 
 /**
  * Seat colours are chosen for the caret, where they sit on white behind the
@@ -39,6 +70,22 @@ const SEATS = 4
  */
 function shade(colour: string): string {
   return `color-mix(in srgb, ${colour} 70%, #1f2328)`
+}
+
+/** HH:MM:SS, zero padded, so the digits do not shuffle as the hour ticks over. */
+function clock(seconds: number): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`
+}
+
+/** Stable per user hash, so a historical author keeps one colour and one handle. */
+function fingerprint(userId: string): number {
+  let hash = 2166136261
+  for (let index = 0; index < userId.length; index += 1) {
+    hash ^= userId.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return Math.abs(hash)
 }
 
 const DIFFICULTY: Record<Difficulty, string> = {
@@ -68,13 +115,71 @@ export function InterviewRoomPage() {
   const [outcome, setOutcome] = useState<RunOutcome | null>(null)
   const [progress, setProgress] = useState('')
   const [copied, setCopied] = useState(false)
+  const [invited, setInvited] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
   const [statementOpen, setStatementOpen] = useState(true)
   const [notices, setNotices] = useState<Notice[]>([])
+  const [consoleTab, setConsoleTab] = useState<ConsoleTab>('cases')
+  const [consoleOpen, setConsoleOpen] = useState(true)
+  const [caseIndex, setCaseIndex] = useState(0)
+  const [testInput, setTestInput] = useState('')
   const chatEnd = useRef<HTMLDivElement>(null)
 
   const problem = session.problemSlug ? getProblem(session.problemSlug) : undefined
   const isOwner = seat?.role === 'owner'
   const live = session.status === 'live'
+
+  // The sample cases are the visible ones, the same set the solo page runs.
+  // A blank sheet has none, and neither does a problem with no Python runner,
+  // so both of those fall back to running the file exactly as written.
+  const samples = useMemo(() => problem?.tests.filter((test) => test.sample) ?? [], [problem])
+  const runnerCode = problem?.runner.python ?? ''
+  const activeCase = samples[Math.min(caseIndex, Math.max(samples.length - 1, 0))]
+  const casesReady = Boolean(runnerCode) && Boolean(activeCase)
+  // A one line payload in a twelve row box reads as broken, and a fifty line
+  // one in three rows is unusable, so the box follows the payload between the
+  // two.
+  const inputRows = Math.min(Math.max(testInput.split('\n').length, 3), 12)
+
+  // The host can swap the problem under everyone, so the selection resets with
+  // it rather than pointing at a case that is no longer there.
+  useEffect(() => {
+    setCaseIndex(0)
+  }, [problem?.slug])
+
+  // The payload stays editable once loaded: a room wants to poke at a case,
+  // not only replay it. Keyed on the slug as well as the case, because case
+  // ids are only unique within one problem.
+  const caseKey = `${problem?.slug ?? ''}:${activeCase?.id ?? ''}`
+  useEffect(() => {
+    setTestInput(activeCase?.input ?? '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [caseKey])
+
+  // The column split is a drag along the horizontal, which only means anything
+  // while the two columns sit side by side. Below that the layout stacks and
+  // the split is not rendered at all.
+  const [wide, setWide] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(WIDE).matches,
+  )
+  useEffect(() => {
+    const query = window.matchMedia(WIDE)
+    const read = () => setWide(query.matches)
+    read()
+    query.addEventListener('change', read)
+    return () => query.removeEventListener('change', read)
+  }, [])
+
+  // An interview has a length, and nothing in the room said so. Counted from
+  // when this tab opened the room and deliberately not persisted: it is a
+  // stopwatch for the session in front of you, not a billing record.
+  const joinedAt = useRef(Date.now())
+  useEffect(() => {
+    const tick = () => setElapsed(Math.floor((Date.now() - joinedAt.current) / 1000))
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   // A run happens on one machine and everyone needs to see the result, so it
   // goes out over the same broadcast channel the document uses.
@@ -83,6 +188,10 @@ export function InterviewRoomPage() {
     if (!channel) return
     channel.on('broadcast', { event: RUN_EVENT }, ({ payload }) => {
       setOutcome(payload as RunOutcome)
+      // Someone else pressed Run. Whoever has the console shut would otherwise
+      // see nothing happen at all.
+      setConsoleOpen(true)
+      setConsoleTab('output')
     })
   }, [session.channel])
 
@@ -107,7 +216,7 @@ export function InterviewRoomPage() {
   // animates in on its own because it is keyed by user id; this is the line
   // that says which name it belongs to.
   const known = useRef<Map<string, Peer> | null>(null)
-  const everSeen = useRef(new Map<string, Peer>())
+  const everSeen = useRef(new Map<string, Author>())
   const noticeSeq = useRef(0)
   useEffect(() => {
     const now = new Map(session.peers.map((peer) => [peer.userId, peer]))
@@ -115,7 +224,9 @@ export function InterviewRoomPage() {
     known.current = now
     // Held past a leave so a message from someone who has since gone still
     // carries their name and their colour instead of turning anonymous.
-    for (const peer of session.peers) everSeen.current.set(peer.userId, peer)
+    for (const peer of session.peers) {
+      everSeen.current.set(peer.userId, { displayName: peer.displayName, colour: peer.colour })
+    }
     // The first sync is the room as we found it, not four people arriving.
     if (!before) return
 
@@ -139,6 +250,25 @@ export function InterviewRoomPage() {
     }, 3800)
     return () => window.clearTimeout(timer)
   }, [session.peers])
+
+  /**
+   * Who wrote a message. Presence first, then anyone this tab has watched
+   * leave, then a handle derived from the id itself: room history predates the
+   * join, and a transcript where two people both read as a grey "someone" is
+   * the identity work undone on the content that needs it most.
+   */
+  const authorOf = useCallback(
+    (messageUserId: string): Author => {
+      const held = everSeen.current.get(messageUserId)
+      if (held) return held
+      const mark = fingerprint(messageUserId)
+      return {
+        displayName: `Guest ${String.fromCharCode(65 + (mark % 26))}`,
+        colour: SEAT_COLOURS[mark % SEAT_COLOURS.length],
+      }
+    },
+    [],
+  )
 
   if (seat && !userId) {
     return (
@@ -181,26 +311,34 @@ export function InterviewRoomPage() {
   const run = async () => {
     if (!session.text || running) return
     const runtime = getRuntime('python')
+    // A run is the one thing in here everyone watches, so the console opens
+    // itself and lands on the tab that is about to fill.
+    setConsoleOpen(true)
+    setConsoleTab('output')
     setRunning(true)
     setProgress('Starting Python')
     try {
       await runtime.ensureReady((message) => setProgress(message))
       const source = session.text.toString()
+      // With a case selected the room drives the problem's own runner, which
+      // reads the payload as TEST_INPUT. With no problem loaded there is
+      // nothing to drive, so the file runs exactly as written.
       const result = await runtime.run({
         userCode: source,
-        // A room runs the file as written. There is no judge here: this is a
-        // scratch pad, and the problem's own runner needs a TEST_INPUT the
-        // room has no way to choose.
-        runnerCode: '',
-        input: '',
+        runnerCode: casesReady ? runnerCode : '',
+        input: casesReady ? testInput : '',
         timeoutMs: 10000,
       })
       const payload: RunOutcome = {
         by: seat.displayName,
         ok: result.ok,
-        stdout: result.debug || result.stdout || '',
+        emitted: result.stdout ?? '',
+        stdout: result.debug ?? '',
         stderr: result.stderr ?? '',
         timeMs: result.timeMs,
+        ...(casesReady
+          ? { caseName: activeCase.name, expected: activeCase.expected }
+          : {}),
       }
       setOutcome(payload)
       void session.channel?.send({ type: 'broadcast', event: RUN_EVENT, payload })
@@ -208,6 +346,7 @@ export function InterviewRoomPage() {
       setOutcome({
         by: seat.displayName,
         ok: false,
+        emitted: '',
         stdout: '',
         stderr: (error as Error).message,
         timeMs: 0,
@@ -245,12 +384,562 @@ export function InterviewRoomPage() {
     window.setTimeout(() => setCopied(false), 1500)
   }
 
+  // Six characters on their own are no use in a chat window: whoever gets them
+  // still has to be told where to type them. Invite copies the sentence.
+  const invite = () => {
+    const lobby = `${window.location.origin}/interview`
+    void navigator.clipboard.writeText(`Join the interview: ${lobby}  code: ${code}`)
+    setInvited(true)
+    window.setTimeout(() => setInvited(false), 1800)
+  }
+
   const runner = outcome
     ? session.peers.find((peer) => peer.displayName === outcome.by)
     : undefined
 
+  /* ---------- the left column ---------- */
+
+  const legendBar = (
+    // Sticky so it stays with the code it explains: below 1024px the column
+    // scrolls, and a caret's key is exactly what you want on screen then.
+    <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 border-b border-line bg-surface-alt px-3 py-1">
+      <span className="font-mono text-[11px] text-muted">solution.py</span>
+      <span className="room-eyebrow text-muted/80">shared document</span>
+      <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
+        {session.peers.map((peer) => (
+          <span
+            key={peer.userId}
+            className="flex shrink-0 items-center gap-1 text-[10px] font-semibold"
+            style={{ color: shade(peer.colour) }}
+          >
+            <span
+              className="h-2 w-1 rounded-sm"
+              style={{ backgroundColor: peer.colour }}
+              aria-hidden
+            />
+            {peer.isSelf ? 'you' : peer.displayName}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+
+  const editorRegion = (
+    <div className="relative grid h-full min-h-0 min-w-0 place-items-stretch overflow-hidden bg-surface">
+      {session.text && session.awareness ? (
+        <Suspense fallback={<CodeSkeleton />}>
+          <CollabEditor text={session.text} awareness={session.awareness} language="python" />
+        </Suspense>
+      ) : (
+        <CodeSkeleton label="Joining the room" />
+      )}
+
+      {emptySheet && session.text && (
+        <div className="pointer-events-none absolute inset-x-0 top-[34%] flex flex-col items-center gap-1 px-6 text-center">
+          <p className="text-[13px] font-medium text-muted">
+            {problem ? 'The sheet is empty' : 'Blank sheet'}
+          </p>
+          <p className="max-w-[42ch] text-[12px] leading-5 text-muted/80">
+            Type here and every seat sees the keystroke. Run executes the file as written, and the
+            output goes to everyone.
+          </p>
+        </div>
+      )}
+
+      {/* Seats filling and emptying used to change nothing but a count. */}
+      {notices.length > 0 && (
+        <div className="pointer-events-none absolute right-4 bottom-3 z-10 flex flex-col items-end gap-1.5">
+          {notices.map((notice) => (
+            <div
+              key={notice.id}
+              className="room-notice flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-soft shadow-[0_2px_10px_rgb(31_35_40/0.12)]"
+            >
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: notice.colour }}
+                aria-hidden
+              />
+              {notice.text}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  /* ---------- the console ---------- */
+
+  const statusLine = running
+    ? progress || 'Running'
+    : outcome
+      ? `${outcome.ok ? 'Ran' : 'Failed'} in ${outcome.timeMs} ms · by ${outcome.by}`
+      : casesReady
+        ? `Run checks solution.py against ${activeCase.name}`
+        : 'Run executes solution.py exactly as written'
+
+  /**
+   * Run, and a line saying what it is about to do.
+   *
+   * It sits at the bottom of the console as well as up on the dark band,
+   * because the bottom is where the input you are about to run and the output
+   * you just got both live. Reaching to the far corner of the window to act on
+   * what is under your cursor is the thing this fixes.
+   */
+  const actionBar = (
+    <div className="flex shrink-0 items-center gap-3 border-t border-line bg-surface-alt px-3 py-2">
+      <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{statusLine}</span>
+      <span className="hidden shrink-0 text-[11px] text-muted xl:block">Runs for everyone</span>
+      {/* Dark ink on the amber, the same as the Run up on the band. White on
+          #ffa116 is under the contrast floor, and this one sits on a light
+          sheet where there is nothing to excuse it. */}
+      <button
+        type="button"
+        onClick={() => void run()}
+        disabled={running || !live}
+        className="btn-brand press room-focus shrink-0 gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1a1200]"
+      >
+        {running ? <SpinIcon /> : <PlayIcon />}
+        {running ? 'Running' : 'Run'}
+      </button>
+    </div>
+  )
+
+  const tabBar = (
+    <div className="flex shrink-0 items-center gap-1 border-b border-line px-2">
+      {CONSOLE_TABS.map((entry) => {
+        const Icon = entry.icon
+        const on = consoleOpen && consoleTab === entry.id
+        return (
+          <button
+            key={entry.id}
+            type="button"
+            onClick={() => {
+              setConsoleTab(entry.id)
+              setConsoleOpen(true)
+            }}
+            aria-pressed={on}
+            className={`press room-focus flex items-center gap-1.5 border-b-2 px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+              on ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'
+            }`}
+          >
+            <Icon />
+            {entry.label}
+            {entry.id === 'output' && (running || outcome) && (
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  running ? 'bg-brand' : outcome && outcome.ok ? 'bg-easy' : 'bg-hard'
+                }`}
+                aria-hidden
+              />
+            )}
+          </button>
+        )
+      })}
+
+      <div className="ml-auto flex min-w-0 items-center gap-2 pr-1">
+        {running && <span className="room-dot" data-state="wait" aria-hidden />}
+        {!running && outcome && (
+          <>
+            <span
+              className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
+                outcome.ok
+                  ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
+                  : 'border-hard/40 bg-hard/10 text-[#c4302c]'
+              }`}
+            >
+              {outcome.ok ? 'Ran' : 'Failed'}
+            </span>
+            <span className="truncate text-[11px] text-muted">
+              by{' '}
+              <span
+                className="font-semibold"
+                style={{ color: runner ? shade(runner.colour) : undefined }}
+              >
+                {outcome.by}
+              </span>
+            </span>
+          </>
+        )}
+        {!running && outcome && (
+          <button
+            type="button"
+            onClick={() => setOutcome(null)}
+            title="Clear the output"
+            aria-label="Clear the output"
+            className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+          >
+            <CloseIcon />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setConsoleOpen((prior) => !prior)}
+          aria-expanded={consoleOpen}
+          title={consoleOpen ? 'Collapse the console' : 'Expand the console'}
+          aria-label={consoleOpen ? 'Collapse the console' : 'Expand the console'}
+          className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+        >
+          <span className={consoleOpen ? 'block' : 'block rotate-180'}>
+            <ChevronIcon />
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+
+  const casesTab = (
+    <div className="space-y-2.5 px-3 py-2.5">
+      {samples.length > 0 ? (
+        <>
+          <div className="flex flex-wrap gap-1">
+            {samples.map((entry, index) => (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => setCaseIndex(index)}
+                className={`press room-focus rounded-lg px-2.5 py-1 text-[12px] font-medium ${
+                  index === caseIndex
+                    ? 'bg-surface-alt text-ink'
+                    : 'text-muted hover:bg-surface-alt'
+                }`}
+              >
+                Case {index + 1}
+              </button>
+            ))}
+          </div>
+
+          {activeCase && (
+            <div key={activeCase.id} className="animate-fade-up space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 truncate text-[12px] text-muted">
+                  {problem && problem.levels.length > 1
+                    ? `Level ${activeCase.level} · ${activeCase.name}`
+                    : activeCase.name}
+                </span>
+                {testInput !== activeCase.input && (
+                  <button
+                    type="button"
+                    onClick={() => setTestInput(activeCase.input)}
+                    className="press room-focus ml-auto shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-surface-alt hover:text-ink"
+                  >
+                    Reset this input
+                  </button>
+                )}
+              </div>
+
+              <label className="block">
+                <span className="mb-1 block text-[11px] font-medium text-muted">
+                  Input, editable
+                </span>
+                <textarea
+                  value={testInput}
+                  onChange={(event) => setTestInput(event.target.value)}
+                  spellCheck={false}
+                  rows={inputRows}
+                  className="room-focus w-full resize-y rounded-lg border border-line bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 text-ink outline-none focus:border-brand"
+                />
+              </label>
+
+              <div>
+                <div className="mb-1 text-[11px] font-medium text-muted">Expected output</div>
+                <pre className="overflow-x-auto rounded-lg bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 whitespace-pre-wrap text-ink">
+                  {activeCase.expected.length > 0 ? activeCase.expected : ' '}
+                </pre>
+              </div>
+
+              {!runnerCode && (
+                <p className="text-[11px] leading-5 text-muted">
+                  This problem has no Python runner, so Run executes the file as written and
+                  ignores the payload above.
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="space-y-1 py-3">
+          <p className="text-[12px] font-medium text-ink">No cases loaded</p>
+          <p className="max-w-[52ch] text-[11px] leading-5 text-muted">
+            {problem
+              ? 'This problem ships no sample cases, so Run executes solution.py as written.'
+              : 'The room is on a blank sheet. Run executes solution.py as written, and anything it prints shows up under Output. The host can load a problem from the picker on the top bar to get its sample cases here.'}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+
+  const outputTab = (
+    <div className="px-3 py-2.5">
+      {running ? (
+        <div className="animate-fade-up space-y-2 py-1">
+          <div className="flex items-center gap-2 text-[12px] text-ink">
+            <span className="room-dot" data-state="wait" aria-hidden />
+            {progress || 'Running'}
+          </div>
+          <div className="judging-bar h-[3px] overflow-hidden rounded-full bg-line" />
+        </div>
+      ) : !outcome ? (
+        <p className="py-3 text-[11px] leading-5 text-muted">
+          Nothing has run yet. Press Run and the result lands here for every seat, whoever
+          started it.
+          <br />
+          print() is safe: it comes back on its own line, kept apart from the runner output.
+        </p>
+      ) : (
+        <div className="animate-fade-up space-y-2">
+          {outcome.caseName && (
+            <div className="truncate text-[11px] text-muted">Ran {outcome.caseName}</div>
+          )}
+
+          {outcome.stderr && <OutBlock label="Error" body={outcome.stderr} tone="bad" />}
+
+          {outcome.caseName ? (
+            <>
+              <OutBlock label="Output" body={outcome.emitted} />
+              {outcome.expected !== undefined && (
+                <OutBlock label="Expected output" body={outcome.expected} />
+              )}
+              {outcome.stdout && <OutBlock label="Printed by your code" body={outcome.stdout} />}
+            </>
+          ) : (
+            (outcome.stdout || outcome.emitted) && (
+              <OutBlock label="Printed by your code" body={outcome.stdout || outcome.emitted} />
+            )
+          )}
+
+          {!outcome.stderr && !outcome.stdout && !outcome.emitted && !outcome.caseName && (
+            <p className="font-mono text-[12px] text-muted">The file ran and printed nothing.</p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  const consolePanel = (
+    <section className="flex h-full min-h-0 flex-col bg-surface">
+      {tabBar}
+      <div key={consoleTab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto">
+        {consoleTab === 'cases' ? casesTab : outputTab}
+      </div>
+      {actionBar}
+    </section>
+  )
+
+  const editorStack = (
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      {legendBar}
+      {consoleOpen ? (
+        <div className="min-h-0 flex-1">
+          <SplitPane
+            direction="vertical"
+            initial={58}
+            min={25}
+            max={82}
+            storageKey="room.output"
+            label="Resize the editor and the console"
+            first={editorRegion}
+            second={consolePanel}
+          />
+        </div>
+      ) : (
+        // Collapsed, the tabs and Run stay pinned to the bottom edge. Putting
+        // the console away should not also put away the button that fills it.
+        <>
+          <div className="min-h-0 flex-1">{editorRegion}</div>
+          <div className="shrink-0 border-t border-line bg-surface">
+            {tabBar}
+            {actionBar}
+          </div>
+        </>
+      )}
+    </div>
+  )
+
+  const leftColumn = (
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      {problem ? (
+        <button
+          type="button"
+          onClick={() => setStatementOpen((prior) => !prior)}
+          aria-expanded={statementOpen}
+          className="room-head room-focus shrink-0 border-b border-line"
+        >
+          <span className="shrink-0 text-muted" aria-hidden>
+            <DocIcon />
+          </span>
+          <span className="room-eyebrow shrink-0 text-muted">Problem</span>
+          <span className="truncate text-[13px] font-semibold text-ink">{problem.title}</span>
+          <span
+            className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${DIFFICULTY[problem.difficulty]}`}
+          >
+            {problem.difficulty}
+          </span>
+          <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
+            {statementOpen ? 'Collapse' : 'Read the statement'}
+          </span>
+          {/* On the trailing edge, pointing down when the panel is open, which
+              is how a foldable section is read. */}
+          <span className="room-chevron shrink-0 text-muted" data-open={statementOpen} aria-hidden>
+            <ChevronIcon />
+          </span>
+        </button>
+      ) : (
+        <section className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
+          <span className="shrink-0 text-muted" aria-hidden>
+            <DocIcon />
+          </span>
+          <span className="room-eyebrow shrink-0 text-muted">Problem</span>
+          <span className="text-[13px] font-semibold text-ink">Blank editor</span>
+          <span className="truncate text-[11px] text-muted">
+            {isOwner
+              ? 'Load one from the selector above, or keep the sheet blank and design from a prompt.'
+              : 'The host has not loaded a problem. The editor is a blank sheet.'}
+          </span>
+        </section>
+      )}
+
+      <div className="min-h-0 flex-1">
+        {problem && statementOpen ? (
+          <SplitPane
+            direction="vertical"
+            initial={42}
+            min={18}
+            max={74}
+            storageKey="room.statement"
+            label="Resize the statement and the editor"
+            first={<Statement problem={problem} />}
+            second={editorStack}
+          />
+        ) : (
+          // Collapsed, or no problem at all: the editor takes the whole
+          // column and there is no divider left behind to drag.
+          editorStack
+        )}
+      </div>
+    </div>
+  )
+
+  /* ---------- the sidebar ---------- */
+
+  const chatPanel = (
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+        <span className="text-muted" aria-hidden>
+          <BubbleIcon />
+        </span>
+        <h2 className="room-eyebrow text-muted">Room chat</h2>
+        {session.messages.length > 0 && (
+          <span className="text-[11px] tabular-nums text-muted">{session.messages.length}</span>
+        )}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+        {session.messages.length === 0 ? (
+          <div className="grid place-items-center px-4 py-8 text-center">
+            <span className="text-muted/70">
+              <ChatIcon />
+            </span>
+            <p className="mt-2 text-[12px] font-medium text-ink-soft">No messages yet</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-muted">
+              {session.peers.length < 2
+                ? 'You are the only one here. Share the room code to fill a seat.'
+                : 'Chat stays with the room and is not part of the document.'}
+            </p>
+          </div>
+        ) : (
+          session.messages.map((message, index) => {
+            const here = session.peers.find((peer) => peer.userId === message.userId)
+            const who = here ?? authorOf(message.userId)
+            const prior = session.messages[index - 1]
+            // Consecutive lines from one person read as one turn, so the
+            // name is only repeated when the speaker changes.
+            const grouped =
+              prior?.userId === message.userId && message.sentAt - prior.sentAt < 240000
+            return (
+              <div
+                key={message.id}
+                className={`animate-slide-in border-l-2 pl-2 ${grouped ? 'mt-0.5' : 'mt-2 first:mt-0'}`}
+                style={{
+                  // The rule carries the "not here" signal so the name can keep
+                  // the contrast the shade() palette was built to hold.
+                  borderColor: `color-mix(in srgb, ${who.colour} ${here ? '45%' : '22%'}, #ffffff)`,
+                }}
+              >
+                {!grouped && (
+                  <div className="flex items-baseline gap-1.5">
+                    <span
+                      className="text-[11px] font-semibold"
+                      style={{ color: shade(who.colour) }}
+                      title={here ? undefined : 'No longer in the room'}
+                    >
+                      {here?.isSelf ? 'You' : who.displayName}
+                    </span>
+                    <span className="font-mono text-[10px] tabular-nums text-muted">
+                      {new Date(message.sentAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                    {!here && (
+                      <span className="text-[10px] text-muted" aria-hidden>
+                        left
+                      </span>
+                    )}
+                  </div>
+                )}
+                <p className="text-[13px] leading-5 break-words text-ink-soft">{message.body}</p>
+              </div>
+            )
+          })
+        )}
+        <div ref={chatEnd} />
+      </div>
+
+      <form onSubmit={say} className="flex shrink-0 items-center gap-1.5 border-t border-line p-2">
+        <input
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Message the room"
+          aria-label="Message the room"
+          className="room-focus min-w-0 flex-1 rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand focus:bg-surface"
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          aria-label="Send"
+          className={`press room-focus grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors ${
+            draft.trim()
+              ? 'border-brand bg-brand text-white hover:bg-brand-dark'
+              : 'border-line bg-surface-alt text-muted'
+          }`}
+        >
+          <SendIcon />
+        </button>
+      </form>
+    </div>
+  )
+
+  const sidebar = (
+    // The camera panel against the chat. The clamps are what guarantee the
+    // chat a readable window: at most 55% of the sidebar goes to camera, so
+    // chat never drops below 45% of it at any width.
+    <aside className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      <SplitPane
+        direction="vertical"
+        initial={30}
+        min={12}
+        max={55}
+        storageKey="room.sidebar"
+        label="Resize the camera panel and the chat"
+        first={<RoomVideo channel={session.channel} selfId={userId} peers={session.peers} />}
+        second={chatPanel}
+      />
+    </aside>
+  )
+
   return (
-    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-surface-alt">
+    <div className="room-ground flex h-full min-w-0 flex-col overflow-hidden">
       {/* A live session is its own mode, so the room takes a dark band of
           chrome rather than the near white the practice pages use. */}
       <header className="room-bar relative flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
@@ -266,6 +955,14 @@ export function InterviewRoomPage() {
           <h1 className="truncate text-[13px] font-semibold">
             {session.title || seat.displayName}
           </h1>
+          <span
+            className="room-clock"
+            title="Time since you joined this room"
+            aria-label={`Session length ${clock(elapsed)}`}
+          >
+            <ClockIcon />
+            <span className="tabular-nums">{clock(elapsed)}</span>
+          </span>
         </div>
 
         {/* Read aloud on a call, so it is set large and letter spaced and
@@ -280,6 +977,16 @@ export function InterviewRoomPage() {
         >
           {copied ? 'COPIED' : code}
           <span className="ml-1 opacity-60">{copied ? <CheckIcon /> : <CopyIcon />}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={invite}
+          title="Copy an invitation with the lobby link and the code"
+          className="room-btn shrink-0"
+        >
+          {invited ? <CheckIcon /> : <InviteIcon />}
+          {invited ? 'Copied' : 'Invite'}
         </button>
 
         <div className="flex items-center gap-2">
@@ -297,10 +1004,12 @@ export function InterviewRoomPage() {
                 {(peer.displayName || '?').slice(0, 1).toUpperCase()}
                 {peer.role === 'owner' && (
                   <span
-                    className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full bg-white"
+                    className="absolute -right-1 -bottom-1 grid h-3 w-3 place-items-center rounded-full bg-white text-ink"
                     style={{ boxShadow: '0 0 0 1.5px var(--room-bar)' }}
                     aria-hidden
-                  />
+                  >
+                    <CrownIcon />
+                  </span>
                 )}
               </span>
             ))}
@@ -344,11 +1053,23 @@ export function InterviewRoomPage() {
             {running ? 'Running' : 'Run'}
           </button>
           {isOwner ? (
-            <button type="button" onClick={() => void close()} className="room-btn room-btn-danger">
+            <button
+              type="button"
+              onClick={() => void close()}
+              title="End the session for everyone. The document is kept."
+              className="room-btn room-btn-danger"
+            >
+              <PowerIcon />
               Close room
             </button>
           ) : (
-            <button type="button" onClick={() => void leave()} className="room-btn">
+            <button
+              type="button"
+              onClick={() => void leave()}
+              title="Leave the room. The others stay."
+              className="room-btn"
+            >
+              <ExitIcon />
               Leave
             </button>
           )}
@@ -361,311 +1082,74 @@ export function InterviewRoomPage() {
         )}
       </header>
 
-      <div
-        className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:overflow-hidden ${
-          !problem
-            ? 'lg:grid-cols-[minmax(0,1fr)_336px]'
-            : statementOpen
-              ? 'lg:grid-cols-[minmax(300px,26%)_minmax(0,1fr)_336px]'
-              : 'lg:grid-cols-[46px_minmax(0,1fr)_336px]'
-        }`}
-      >
-        {/* The statement is a column of its own, so reading it and reading the
-            code sit side by side rather than one above the other. Collapsed it
-            keeps a rail, and the width it gives up goes to the editor. */}
-        {problem && (
-          <section
-            className={`flex min-h-0 min-w-0 flex-col border-b border-line bg-surface lg:border-b-0 lg:border-r ${
-              statementOpen ? 'max-h-[40vh] lg:max-h-none' : ''
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => setStatementOpen((prior) => !prior)}
-              aria-expanded={statementOpen}
-              className={`room-head room-focus shrink-0 ${
-                statementOpen
-                  ? ''
-                  : 'lg:h-full lg:items-start lg:justify-start lg:px-2 lg:py-3 lg:[writing-mode:vertical-rl]'
-              }`}
-            >
-              <span className="room-chevron text-muted" data-open={statementOpen} aria-hidden>
-                <ChevronIcon />
-              </span>
-              <span className="room-eyebrow shrink-0 text-muted">Problem</span>
-              <span className="truncate text-[13px] font-semibold text-ink">{problem.title}</span>
-              <span
-                className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${DIFFICULTY[problem.difficulty]}`}
-              >
-                {problem.difficulty}
-              </span>
-              {statementOpen && (
-                <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
-                  Collapse
-                </span>
-              )}
-            </button>
-
-            {statementOpen && (
-              <div className="min-h-0 flex-1 overflow-y-auto border-t border-line px-4 pt-3 pb-6">
-                <p className="mb-1 text-[13px] leading-5 text-muted">{problem.summary}</p>
-                <div
-                  className="prose-problem"
-                  dangerouslySetInnerHTML={{ __html: problem.description }}
-                />
-              </div>
-            )}
-          </section>
-        )}
-
-        <div className="relative flex min-h-[62vh] min-w-0 flex-col bg-surface lg:min-h-0">
-          {!problem && (
-            <section className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
-              <span className="room-eyebrow shrink-0 text-muted">Problem</span>
-              <span className="text-[13px] font-semibold text-ink">Blank editor</span>
-              <span className="truncate text-[11px] text-muted">
-                {isOwner
-                  ? 'Load one from the selector above, or keep the sheet blank and design from a prompt.'
-                  : 'The host has not loaded a problem. The editor is a blank sheet.'}
-              </span>
-            </section>
-          )}
-
-          {/* The legend is what makes a coloured caret in the code readable as
-              a person, without asking anyone to hover it. */}
-          <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface-alt/70 px-3 py-1">
-            <span className="font-mono text-[11px] text-muted">solution.py</span>
-            <span className="room-eyebrow text-muted/80">shared document</span>
-            <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
-              {session.peers.map((peer) => (
-                <span
-                  key={peer.userId}
-                  className="flex shrink-0 items-center gap-1 text-[10px] font-semibold"
-                  style={{ color: shade(peer.colour) }}
-                >
-                  <span
-                    className="h-2 w-1 rounded-sm"
-                    style={{ backgroundColor: peer.colour }}
-                    aria-hidden
-                  />
-                  {peer.isSelf ? 'you' : peer.displayName}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative grid min-h-0 min-w-0 flex-1 place-items-stretch overflow-hidden">
-            {session.text && session.awareness ? (
-              <Suspense fallback={<CodeSkeleton />}>
-                <CollabEditor text={session.text} awareness={session.awareness} language="python" />
-              </Suspense>
-            ) : (
-              <CodeSkeleton label="Joining the room" />
-            )}
-
-            {emptySheet && session.text && (
-              <div className="pointer-events-none absolute inset-x-0 top-[38%] flex flex-col items-center gap-1 px-6 text-center">
-                <p className="text-[13px] font-medium text-muted">
-                  {problem ? 'The sheet is empty' : 'Blank sheet'}
-                </p>
-                <p className="max-w-[42ch] text-[12px] leading-5 text-muted/80">
-                  Type here and every seat sees the keystroke. Run executes the file as written,
-                  and the output goes to everyone.
-                </p>
-              </div>
-            )}
-
-            {/* Seats filling and emptying used to change nothing but a count.
-                The notice sits over the editor, clear of the output panel. */}
-            {notices.length > 0 && (
-              <div className="pointer-events-none absolute right-4 bottom-3 z-10 flex flex-col items-end gap-1.5">
-                {notices.map((notice) => (
-                  <div
-                    key={notice.id}
-                    className="room-notice flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-soft shadow-[0_2px_10px_rgb(31_35_40/0.12)]"
-                  >
-                    <span
-                      className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: notice.colour }}
-                      aria-hidden
-                    />
-                    {notice.text}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {(running || outcome) && (
-            <section className="animate-fade-up shrink-0 border-t border-line bg-surface">
-              <div className="flex items-center gap-2 px-3 py-1.5">
-                <span className="room-eyebrow shrink-0 text-muted">Output</span>
-                {running ? (
-                  <>
-                    <span className="room-dot" data-state="wait" aria-hidden />
-                    <span className="text-[11px] text-muted">{progress || 'Running'}</span>
-                  </>
-                ) : (
-                  outcome && (
-                    <>
-                      <span
-                        className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
-                          outcome.ok
-                            ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
-                            : 'border-hard/40 bg-hard/10 text-[#c4302c]'
-                        }`}
-                      >
-                        {outcome.ok ? 'Ran' : 'Failed'}
-                      </span>
-                      <span className="truncate text-[11px] text-muted">
-                        by{' '}
-                        <span
-                          className="font-semibold"
-                          style={{ color: runner ? shade(runner.colour) : undefined }}
-                        >
-                          {outcome.by}
-                        </span>
-                      </span>
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted">
-                        {outcome.timeMs} ms
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setOutcome(null)}
-                        aria-label="Dismiss the output"
-                        className="press room-focus ml-auto grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
-                      >
-                        <CloseIcon />
-                      </button>
-                    </>
-                  )
-                )}
-              </div>
-
-              {running ? (
-                <div className="judging-bar mx-3 mb-2.5 h-[3px] overflow-hidden rounded-full bg-line" />
-              ) : (
-                outcome && (
-                  <div className="max-h-[26vh] overflow-y-auto px-3 pb-2.5">
-                    {outcome.stdout && (
-                      <pre className="animate-fade-up font-mono text-[12px] leading-5 whitespace-pre-wrap text-ink">
-                        {outcome.stdout}
-                      </pre>
-                    )}
-                    {outcome.stderr && (
-                      <pre className="animate-fade-up mt-1 border-l-2 border-hard/50 pl-2 font-mono text-[12px] leading-5 whitespace-pre-wrap text-hard">
-                        {outcome.stderr}
-                      </pre>
-                    )}
-                    {!outcome.stdout && !outcome.stderr && (
-                      <p className="font-mono text-[12px] text-muted">
-                        The file ran and printed nothing.
-                      </p>
-                    )}
-                  </div>
-                )
-              )}
-            </section>
-          )}
-
+      {wide ? (
+        <div className="min-h-0 min-w-0 flex-1">
+          <SplitPane
+            direction="horizontal"
+            initial={72}
+            min={45}
+            max={82}
+            storageKey="room.columns"
+            label="Resize the editor and the sidebar"
+            first={leftColumn}
+            second={sidebar}
+          />
         </div>
+      ) : (
+        // Stacked. Each region gets a definite height so the drags inside it
+        // still have something to divide, and the page scrolls between them.
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          {/* Generous, because in this layout the page scrolls: the column has
+              four things stacked in it and starving the nested panes to keep
+              everything above the fold is the trade that made them unusable. */}
+          <div className="h-[92vh] min-h-[660px] min-w-0">{leftColumn}</div>
+          <div className="mt-1 h-[680px] min-w-0 border-t border-line">{sidebar}</div>
+        </div>
+      )}
+    </div>
+  )
+}
 
-        <aside className="flex min-h-0 min-w-0 flex-col border-t border-line bg-surface lg:border-t-0 lg:border-l">
-          <RoomVideo channel={session.channel} selfId={userId} peers={session.peers} />
+/**
+ * The statement, in its own scroll region.
+ *
+ * The seam at the bottom used to slice a line of type in half, which reads as
+ * a rendering fault rather than as "there is more below". A short fade over
+ * the last few pixels, dropped once you reach the end, turns the cut into an
+ * affordance.
+ */
+function Statement({ problem }: { problem: Problem }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(true)
 
-          <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
-            <h2 className="room-eyebrow text-muted">Room chat</h2>
-            {session.messages.length > 0 && (
-              <span className="text-[11px] tabular-nums text-muted">
-                {session.messages.length}
-              </span>
-            )}
-          </div>
+  const read = useCallback(() => {
+    const node = ref.current
+    if (!node) return
+    setAtEnd(node.scrollTop + node.clientHeight >= node.scrollHeight - 4)
+  }, [])
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2 lg:min-h-[160px]">
-            {session.messages.length === 0 ? (
-              <div className="grid place-items-center px-4 py-8 text-center">
-                <span className="text-muted/70">
-                  <ChatIcon />
-                </span>
-                <p className="mt-2 text-[12px] font-medium text-ink-soft">No messages yet</p>
-                <p className="mt-0.5 text-[11px] leading-4 text-muted">
-                  {session.peers.length < 2
-                    ? 'You are the only one here. Share the room code to fill a seat.'
-                    : 'Chat stays with the room and is not part of the document.'}
-                </p>
-              </div>
-            ) : (
-              session.messages.map((message, index) => {
-                const here = session.peers.find((peer) => peer.userId === message.userId)
-                const who = here ?? everSeen.current.get(message.userId)
-                const prior = session.messages[index - 1]
-                // Consecutive lines from one person read as one turn, so the
-                // name is only repeated when the speaker changes.
-                const grouped =
-                  prior?.userId === message.userId && message.sentAt - prior.sentAt < 240000
-                const colour = who?.colour ?? '#7c848c'
-                return (
-                  <div
-                    key={message.id}
-                    className={`animate-slide-in border-l-2 pl-2 ${grouped ? 'mt-0.5' : 'mt-2 first:mt-0'}`}
-                    style={{ borderColor: `color-mix(in srgb, ${colour} 45%, #ffffff)` }}
-                  >
-                    {!grouped && (
-                      <div className="flex items-baseline gap-1.5">
-                        <span
-                          className={`text-[11px] font-semibold ${here ? '' : 'opacity-65'}`}
-                          style={{ color: shade(colour) }}
-                          title={here ? undefined : 'No longer in the room'}
-                        >
-                          {who?.isSelf ? 'You' : (who?.displayName ?? 'Someone')}
-                        </span>
-                        <span className="font-mono text-[10px] tabular-nums text-muted">
-                          {new Date(message.sentAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                        {!here && (
-                          <span className="text-[10px] text-muted/80" aria-hidden>
-                            left
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <p className="text-[13px] leading-5 break-words text-ink-soft">
-                      {message.body}
-                    </p>
-                  </div>
-                )
-              })
-            )}
-            <div ref={chatEnd} />
-          </div>
+  // Dragging the divider changes how much is hidden, so the fade has to react
+  // to the pane resizing and not only to scrolling.
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [read, problem.slug])
 
-          <form onSubmit={say} className="flex shrink-0 items-center gap-1.5 border-t border-line p-2">
-            <input
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="Message the room"
-              aria-label="Message the room"
-              className="room-focus min-w-0 flex-1 rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand focus:bg-surface"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim()}
-              aria-label="Send"
-              className={`press room-focus grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors ${
-                draft.trim()
-                  ? 'border-brand bg-brand text-white hover:bg-brand-dark'
-                  : 'border-line bg-surface-alt text-muted'
-              }`}
-            >
-              <SendIcon />
-            </button>
-          </form>
-        </aside>
+  return (
+    <div className="relative h-full min-h-0 bg-surface">
+      <div
+        ref={ref}
+        onScroll={read}
+        className="h-full overflow-y-auto px-4 pt-3 pb-6"
+      >
+        <p className="mb-1 text-[13px] leading-5 text-muted">{problem.summary}</p>
+        <div className="prose-problem" dangerouslySetInnerHTML={{ __html: problem.description }} />
       </div>
+      {!atEnd && <div className="room-fade-b pointer-events-none absolute inset-x-0 bottom-0 h-8" />}
     </div>
   )
 }
@@ -736,6 +1220,38 @@ function Shell({
 
 /* Icons on a 16px box, stroked in currentColor. */
 
+/**
+ * One labelled slab of program output.
+ *
+ * An empty body still renders its box. A run that emitted nothing is a result,
+ * and a missing box reads as the panel having failed to draw.
+ */
+function OutBlock({ label, body, tone }: { label: string; body: string; tone?: 'bad' }) {
+  return (
+    <div>
+      <div className="mb-1 text-[11px] font-medium text-muted">{label}</div>
+      <pre
+        className={`overflow-x-auto rounded-lg px-3 py-2 font-mono text-[12px] leading-5 whitespace-pre-wrap ${
+          tone === 'bad'
+            ? 'border-l-2 border-hard/50 bg-hard/5 text-hard'
+            : 'bg-surface-alt text-ink'
+        }`}
+      >
+        {body.length > 0 ? body : ' '}
+      </pre>
+    </div>
+  )
+}
+
+function ListIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M6 4.4h7.4M6 8h7.4M6 11.6h7.4" />
+      <path d="M2.6 4.4h.01M2.6 8h.01M2.6 11.6h.01" />
+    </svg>
+  )
+}
+
 function CopyIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -798,6 +1314,79 @@ function ChatIcon() {
     <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M4 5.5h16v10H9l-5 4z" />
       <path d="M8 9h8M8 12h5" />
+    </svg>
+  )
+}
+
+/** The same bubble at label size, for the section header. */
+function BubbleIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2 3.5h12v8H6.5L2.5 14V3.5z" />
+    </svg>
+  )
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 4.6V8l2.4 1.6" />
+    </svg>
+  )
+}
+
+function InviteIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="6" cy="5" r="2.4" />
+      <path d="M1.8 13.2c0-2.3 1.9-3.8 4.2-3.8 1 0 1.9.3 2.6.8" />
+      <path d="M11.5 8.5v4.4M9.3 10.7h4.4" />
+    </svg>
+  )
+}
+
+function DocIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 2h6L12.5 5v9h-9z" />
+      <path d="M9.2 2.2V5h3M5.6 8h4.8M5.6 10.6h3.2" />
+    </svg>
+  )
+}
+
+function TerminalIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="1.8" y="3" width="12.4" height="10" rx="1.5" />
+      <path d="M4.4 6.6 6.2 8.4 4.4 10.2M8 10.4h3.4" />
+    </svg>
+  )
+}
+
+/** Filled, because at 12px a stroked crown turns to mush. */
+function CrownIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-2 w-2" fill="currentColor" aria-hidden>
+      <path d="M2 5.4l2.4 2 2.1-3.4a.6.6 0 0 1 1 0l2.1 3.4 2.4-2a.6.6 0 0 1 1 .6l-1.2 5.1a.6.6 0 0 1-.6.5H3.8a.6.6 0 0 1-.6-.5L2 6a.6.6 0 0 1 1-.6z" />
+    </svg>
+  )
+}
+
+function ExitIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 4 13.5h5.5" />
+      <path d="M11 5.5 13.5 8 11 10.5M7 8h6.5" />
+    </svg>
+  )
+}
+
+function PowerIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M11.3 4.4a4.7 4.7 0 1 1-6.6 0" />
+      <path d="M8 2v5" />
     </svg>
   )
 }
