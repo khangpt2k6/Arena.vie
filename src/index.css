@@ -210,6 +210,56 @@ body {
   }
 }
 
+/* ---------- class map ---------- */
+
+/* Both run with fill-mode both and a per hop delay, so a chain lights up one
+   class at a time and then stays lit. */
+@keyframes class-map-node {
+  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(255 161 22 / 0); }
+  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(255 161 22 / 0.18); }
+  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(255 161 22 / 0.35); }
+}
+
+@keyframes class-map-edge {
+  from { stroke-dashoffset: var(--len, 200); opacity: 0.25; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.class-map-node-live {
+  animation: class-map-node 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.class-map-edge-live {
+  stroke-dasharray: var(--len, 200);
+  animation: class-map-edge 380ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* ---------- trace visuals ---------- */
+
+@keyframes evicted-out {
+  0%   { opacity: 1; transform: translateX(var(--x, 0)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(var(--x, 0)) translateY(34px) scale(0.86); }
+}
+
+/* The transform carries the card's slot offset, so the keyframes have to keep
+   it or the card would jump to the left as it falls. */
+.lru-evicted { animation: evicted-out 800ms cubic-bezier(0.4, 0, 1, 1) both; }
+
+@keyframes cell-fill {
+  from { opacity: 0; transform: scale(0.7); }
+  60%  { opacity: 1; transform: scale(1.08); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.cell-fill { animation: cell-fill 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes pulse-once {
+  0%   { box-shadow: 0 0 0 0 rgb(20 184 166 / 0.5); }
+  100% { box-shadow: 0 0 0 12px rgb(20 184 166 / 0); }
+}
+
+.pulse-once { animation: pulse-once 700ms ease-out both; }
+
 @keyframes judging-sweep {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(400%); }

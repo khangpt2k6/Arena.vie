@@ -2,14 +2,18 @@ import { useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
 import { highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem } from '../problems/types'
+import { hasVisual } from '../visuals'
 import { CategoryBadge, DifficultyBadge } from './badges'
-import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon } from './icons'
+import { ClassMapDiagram } from './ClassMapDiagram'
+import { VisualizePanel } from './VisualizePanel'
+import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon, VisualizeIcon } from './icons'
 
-type Tab = 'statement' | 'levels' | 'hints' | 'editorial'
+type Tab = 'statement' | 'levels' | 'visual' | 'hints' | 'editorial'
 
 const TAB_LABEL: Record<Tab, string> = {
   statement: 'Description',
   levels: 'Roadmap',
+  visual: 'Visualize',
   hints: 'Hints',
   editorial: 'Solution',
 }
@@ -17,6 +21,7 @@ const TAB_LABEL: Record<Tab, string> = {
 const TAB_ICON: Record<Tab, ComponentType<{ className?: string }>> = {
   statement: DescriptionIcon,
   levels: RoadmapIcon,
+  visual: VisualizeIcon,
   hints: HintIcon,
   editorial: SolutionIcon,
 }
@@ -60,9 +65,12 @@ export function DescriptionPanel({
   const tiered = problem.levels.length > 1
   const unlocked = problem.levels.filter((level) => level.level <= activeLevel)
   const locked = problem.levels.filter((level) => level.level > activeLevel)
-  const tabs = (Object.keys(TAB_LABEL) as Tab[]).filter(
-    (key) => key !== 'levels' || tiered,
-  )
+  const visual = hasVisual(problem.slug)
+  const tabs = (Object.keys(TAB_LABEL) as Tab[]).filter((key) => {
+    if (key === 'levels') return tiered
+    if (key === 'visual') return visual
+    return true
+  })
 
   return (
     <div className="flex h-full flex-col bg-surface">
@@ -243,6 +251,8 @@ export function DescriptionPanel({
           </div>
         )}
 
+        {tab === 'visual' && <VisualizePanel problem={problem} />}
+
         {tab === 'hints' && (
           <div className="stagger space-y-3">
             <p className="text-[13px] text-muted">
@@ -273,6 +283,7 @@ export function DescriptionPanel({
         {tab === 'editorial' &&
           (editorialShown ? (
             <div className="animate-fade-up">
+              {problem.classMap && <ClassMapDiagram map={problem.classMap} />}
               <div
                 className="prose-problem"
                 dangerouslySetInnerHTML={{ __html: editorial }}

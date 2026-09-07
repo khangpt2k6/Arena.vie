@@ -116,3 +116,13 @@ export function SubmissionsIcon({ className = '' }: IconProps) {
     </svg>
   )
 }
+
+export function VisualizeIcon({ className = '' }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" className={`${BASE} ${className}`} fill="none" aria-hidden>
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="#ccfbf1" stroke="#0d9488" />
+      <path d="M4 10.5 6.3 7.6l2.1 1.7L12 5.2" stroke="#0d9488" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="5.2" r="1.3" fill="#0d9488" />
+    </svg>
+  )
+}

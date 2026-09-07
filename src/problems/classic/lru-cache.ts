@@ -142,6 +142,34 @@ export const lruCache: Problem = {
   <li><strong>Eviction callbacks.</strong> Notifying on eviction turns the cache into a subject, which is Observer arriving on top.</li>
 </ul>
 `,
+  classMap: {
+    nodes: [
+      {
+        name: 'LRUCache',
+        owns: ['the capacity', 'key to node dict', 'hit, miss and eviction counts'],
+        answers: ['is this key here', 'who has to go when I am full'],
+      },
+      {
+        name: 'RecencyList',
+        owns: ['head and tail sentinels', 'the order itself'],
+        answers: ['who is least recent', 'move this node to the front'],
+      },
+      {
+        name: 'Node',
+        owns: ['its key and value', 'prev and next links'],
+        answers: ['who is beside me'],
+      },
+    ],
+    edges: [
+      { from: 'LRUCache', to: 'RecencyList', label: 'owns 1' },
+      { from: 'RecencyList', to: 'Node', label: 'links n' },
+    ],
+    flows: {
+      get: ['LRUCache', 'RecencyList', 'Node'],
+      put: ['LRUCache', 'RecencyList', 'Node'],
+      keys: ['LRUCache', 'RecencyList'],
+    },
+  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },

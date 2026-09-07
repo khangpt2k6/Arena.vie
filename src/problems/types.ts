@@ -59,6 +59,37 @@ export interface LevelSpec {
   statement: string
 }
 
+/** One box in the class map: what it holds and what it alone can answer. */
+export interface ClassNode {
+  name: string
+  /** The state this class owns. Short noun phrases, not field names. */
+  owns: string[]
+  /** Questions only this class is in a position to answer. */
+  answers: string[]
+}
+
+/** A "has a" arrow. `label` says how many, e.g. `owns 3` or `owns n`. */
+export interface ClassEdge {
+  from: string
+  to: string
+  label: string
+}
+
+/**
+ * The picture of how the classes fit together, shown once the solution is
+ * revealed.
+ *
+ * `flows` has to be authored rather than read off a trace: a trace only ever
+ * names the public facade as its `target`, so it cannot say which inner classes
+ * a call walks through. That chain is the teaching content.
+ */
+export interface ClassMap {
+  nodes: ClassNode[]
+  edges: ClassEdge[]
+  /** Public method name to the chain of classes the call travels. */
+  flows: Record<string, string[]>
+}
+
 export interface Problem {
   slug: string
   title: string
@@ -72,6 +103,8 @@ export interface Problem {
   levels: LevelSpec[]
   hints: string[]
   editorial: string
+  /** Drawn at the top of the solution, behind the same spoiler wall. */
+  classMap?: ClassMap
   starter: Partial<Record<LanguageId, string>>
   runner: Partial<Record<LanguageId, string>>
   reference: Partial<Record<LanguageId, string>>
