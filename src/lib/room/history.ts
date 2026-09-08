@@ -238,3 +238,58 @@ export function formatSpan(ms: number): string {
   const rest = minutes % 60
   return rest ? `${hours}h ${rest}m` : `${hours}h`
 }
+
+// ---- throwing a session away ----------------------------------------------
+
+/**
+ * Deletes a room and everything recorded in it. Owner only.
+ *
+ * This is a real delete. Every room scoped table cascades off the room row, so
+ * the chat, the replay log, the timeline, the submissions, the notes and the
+ * scorecard go with it. A record kept after somebody asked for it to go is
+ * worse than no record, which is why there is no soft delete here.
+ */
+export async function deleteRoom(roomId: string): Promise<boolean> {
+  const { data, error } = await client().rpc('delete_room', { p_room: roomId })
+  if (error) throw new Error(error.message)
+  return Boolean(data)
+}
+
+/**
+ * Drops a session from the caller's own history without deleting it.
+ *
+ * What a candidate can throw away is their own copy. The interviewer's record
+ * of the same hour is theirs, including notes the candidate was never shown,
+ * so this removes the seat record instead: the session leaves the list and the
+ * document and chat stop being readable.
+ */
+export async function forgetRoom(roomId: string): Promise<boolean> {
+  const { data, error } = await client().rpc('forget_room', { p_room: roomId })
+  if (error) throw new Error(error.message)
+  return Boolean(data)
+}
+
+/** Deletes the caller's own rooms that hold nothing. Returns how many went. */
+export async function purgeEmptyRooms(): Promise<number> {
+  const { data, error } = await client().rpc('purge_empty_rooms')
+  if (error) throw new Error(error.message)
+  return Number(data ?? 0)
+}
+
+/**
+ * Would the server consider this room empty?
+ *
+ * Kept in step with purge_empty_rooms deliberately, so the count on the button
+ * is the count that disappears. One condition is missing on purpose: whether
+ * somebody else is still sitting in the room is not in this row, so the button
+ * can overcount slightly and the number it reports afterwards is the real one.
+ */
+export function looksEmpty(row: HistoryRow): boolean {
+  return (
+    row.isOwner &&
+    row.messages === 0 &&
+    row.submissions === 0 &&
+    row.docSlices === 0 &&
+    Date.now() - row.createdAt > 10 * 60 * 1000
+  )
+}

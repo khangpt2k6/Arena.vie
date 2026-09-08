@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { readHistory, formatSpan, formatWhen } from '../lib/room/history'
+import {
+  deleteRoom,
+  forgetRoom,
+  formatSpan,
+  formatWhen,
+  looksEmpty,
+  purgeEmptyRooms,
+  readHistory,
+} from '../lib/room/history'
 import type { HistoryRow } from '../lib/room/history'
 import { getProblem } from '../problems'
 
@@ -44,6 +52,21 @@ function GradeIcon() {
   )
 }
 
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-[14px] w-[14px] shrink-0" fill="none" aria-hidden>
+      <path
+        d="M3.5 4.5h9m-7 0V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3m-6.6 0 .5 8c0 .4.4.7.8.7h4.6c.4 0 .8-.3.8-.7l.5-8"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M6.7 7v4M9.3 7v4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function ChatIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-[13px] w-[13px] shrink-0" fill="none" aria-hidden>
@@ -70,6 +93,11 @@ export function InterviewHistoryPage() {
   const [rows, setRows] = useState<HistoryRow[] | null>(null)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  /** The room whose delete button has been pressed once. */
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
+  const [clearing, setClearing] = useState(false)
+  const [note, setNote] = useState('')
 
   useEffect(() => {
     if (!isSupabaseConfigured || !session) return
@@ -97,6 +125,57 @@ export function InterviewHistoryPage() {
     if (filter === 'sat') return rows.filter((row) => !row.isOwner)
     return rows
   }, [rows, filter])
+
+  const empties = useMemo(() => (rows ?? []).filter(looksEmpty), [rows])
+
+  /**
+   * Delete one, or drop one from your own list.
+   *
+   * Which of the two it is depends on whether you opened the room, and the
+   * difference is not cosmetic: an owner's delete takes the interviewer's
+   * notes and the candidate's replay with it, so a guest is given the
+   * narrower operation rather than a refusal.
+   */
+  const remove = async (row: HistoryRow) => {
+    setRemoving(row.roomId)
+    setError('')
+    setNote('')
+    try {
+      if (row.isOwner) await deleteRoom(row.roomId)
+      else await forgetRoom(row.roomId)
+      // Drop it locally rather than refetching. The list is the only thing
+      // that changed and a round trip here reads as a stutter.
+      setRows((prior) => (prior ?? []).filter((one) => one.roomId !== row.roomId))
+      setNote(row.isOwner ? `Deleted ${row.title}.` : `Removed ${row.title} from your history.`)
+    } catch (problem) {
+      setError((problem as Error).message)
+    } finally {
+      setRemoving(null)
+      setConfirming(null)
+    }
+  }
+
+  const clearEmpties = async () => {
+    setClearing(true)
+    setError('')
+    setNote('')
+    try {
+      const gone = await purgeEmptyRooms()
+      // The server counts it, not the button: a room somebody else is still
+      // sitting in looks empty from here and is deliberately spared, so the
+      // number that comes back is the one worth reporting.
+      setRows(await readHistory())
+      setNote(
+        gone === 0
+          ? 'Nothing was cleared. An empty room is spared while somebody is still in it, or for ten minutes after it opens.'
+          : `Cleared ${gone} empty room${gone === 1 ? '' : 's'}.`,
+      )
+    } catch (problem) {
+      setError((problem as Error).message)
+    } finally {
+      setClearing(false)
+    }
+  }
 
   if (!isSupabaseConfigured) {
     return (
@@ -140,13 +219,33 @@ export function InterviewHistoryPage() {
             scored.
           </p>
         </div>
-        <Link
-          to="/interview"
-          className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
-        >
-          New room
-        </Link>
+        <div className="flex items-center gap-2">
+          {empties.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void clearEmpties()}
+              disabled={clearing}
+              title="Delete the rooms that hold no chat, no submissions and no replay"
+              className="press inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:border-hard/40 hover:bg-hard/5 hover:text-hard disabled:opacity-50"
+            >
+              <TrashIcon />
+              {clearing ? 'Clearing...' : `Clear ${empties.length} empty`}
+            </button>
+          )}
+          <Link
+            to="/interview"
+            className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
+          >
+            New room
+          </Link>
+        </div>
       </div>
+
+      {note && (
+        <p className="animate-slide-in mt-4 rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] text-ink-soft">
+          {note}
+        </p>
+      )}
 
       {error && (
         <p className="animate-slide-in mt-4 rounded-lg border border-hard/40 bg-hard/5 px-3 py-2 text-[13px] text-hard">
@@ -207,58 +306,106 @@ export function InterviewHistoryPage() {
             const problem = row.problemSlug ? getProblem(row.problemSlug) : undefined
             const ratio = row.bestTotal > 0 ? row.bestPassed / row.bestTotal : null
             const ended = row.closedAt ?? row.leftAt ?? row.lastActivity
+            const asking = confirming === row.roomId
+            const busy = removing === row.roomId
             return (
-              <li key={row.roomId}>
-                <Link
-                  to={`/interview/history/${row.roomId}`}
-                  className="press group block rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand/50 hover:bg-surface-alt/50"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-ink group-hover:text-brand">
-                      {row.title}
+              <li
+                key={row.roomId}
+                className={`group relative rounded-xl border border-line bg-surface p-4 transition-[color,background-color,border-color,opacity] hover:border-brand/50 hover:bg-surface-alt/50 ${
+                  busy ? 'pointer-events-none opacity-50' : ''
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* The pseudo element makes the whole card clickable while
+                      leaving the buttons below it, which sit above it, able to
+                      take a click of their own. */}
+                  <Link
+                    to={`/interview/history/${row.roomId}`}
+                    className="text-sm font-semibold text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-brand"
+                  >
+                    {row.title}
+                  </Link>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      row.isOwner
+                        ? 'bg-brand/10 text-brand'
+                        : 'bg-surface-alt text-muted ring-1 ring-line'
+                    }`}
+                  >
+                    {row.isOwner ? 'Hosted' : 'Joined'}
+                  </span>
+                  {row.closedAt && (
+                    <span className="rounded-full bg-surface-alt px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted ring-1 ring-line">
+                      Closed
                     </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        row.isOwner
-                          ? 'bg-brand/10 text-brand'
-                          : 'bg-surface-alt text-muted ring-1 ring-line'
-                      }`}
-                    >
-                      {row.isOwner ? 'Hosted' : 'Joined'}
-                    </span>
-                    {row.closedAt && (
-                      <span className="rounded-full bg-surface-alt px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted ring-1 ring-line">
-                        Closed
-                      </span>
-                    )}
-                    <span className="ml-auto text-[11px] tabular-nums text-muted">
-                      {formatWhen(row.createdAt)} · {formatSpan(Math.max(ended - row.createdAt, 0))}
-                    </span>
-                  </div>
+                  )}
+                  <span className="ml-auto text-[11px] tabular-nums text-muted">
+                    {formatWhen(row.createdAt)} · {formatSpan(Math.max(ended - row.createdAt, 0))}
+                  </span>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
-                    <span className="text-ink-soft">
-                      {problem ? problem.title : row.problemSlug ? row.problemSlug : 'Blank editor'}
-                    </span>
-                    <Stat icon={<SeatsIcon />} value={row.seats} label="people" />
-                    <Stat icon={<GradeIcon />} value={row.submissions} label="submissions" />
-                    <Stat icon={<ChatIcon />} value={row.messages} label="messages" />
-                    <Stat icon={<ReplayIcon />} value={row.docSlices} label="replay slices" />
-                    {ratio !== null && (
-                      <span className="ml-auto flex items-center gap-2">
-                        <span className="h-1.5 w-24 overflow-hidden rounded-full bg-line">
-                          <span
-                            className="block h-full rounded-full bg-easy transition-[width]"
-                            style={{ width: `${Math.round(ratio * 100)}%` }}
-                          />
+                  {/* Two steps, because the first click is the one people make
+                      by accident and there is nothing behind this to undo it. */}
+                  <span className="relative z-10 flex items-center gap-1">
+                    {asking ? (
+                      <>
+                        <span className="text-[11px] text-muted">
+                          {row.isOwner ? 'Delete for everyone?' : 'Remove from your list?'}
                         </span>
-                        <span className="tabular-nums font-medium text-ink-soft">
-                          {row.bestPassed}/{row.bestTotal}
-                        </span>
-                      </span>
+                        <button
+                          type="button"
+                          onClick={() => void remove(row)}
+                          className="press rounded-md bg-hard px-2 py-1 text-[11px] font-medium text-white"
+                        >
+                          {row.isOwner ? 'Delete' : 'Remove'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirming(null)}
+                          className="press rounded-md border border-line px-2 py-1 text-[11px] font-medium text-muted hover:bg-surface"
+                        >
+                          Keep
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirming(row.roomId)}
+                        title={
+                          row.isOwner
+                            ? 'Delete this session and everything recorded in it'
+                            : 'Remove this session from your history'
+                        }
+                        aria-label={row.isOwner ? 'Delete this session' : 'Remove from your history'}
+                        className="press rounded-md p-1 text-muted opacity-0 transition-opacity hover:bg-hard/10 hover:text-hard focus-visible:opacity-100 group-hover:opacity-100"
+                      >
+                        <TrashIcon />
+                      </button>
                     )}
-                  </div>
-                </Link>
+                  </span>
+                </div>
+
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
+                  <span className="text-ink-soft">
+                    {problem ? problem.title : row.problemSlug ? row.problemSlug : 'Blank editor'}
+                  </span>
+                  <Stat icon={<SeatsIcon />} value={row.seats} label="people" />
+                  <Stat icon={<GradeIcon />} value={row.submissions} label="submissions" />
+                  <Stat icon={<ChatIcon />} value={row.messages} label="messages" />
+                  <Stat icon={<ReplayIcon />} value={row.docSlices} label="replay slices" />
+                  {ratio !== null && (
+                    <span className="ml-auto flex items-center gap-2">
+                      <span className="h-1.5 w-24 overflow-hidden rounded-full bg-line">
+                        <span
+                          className="block h-full rounded-full bg-easy transition-[width]"
+                          style={{ width: `${Math.round(ratio * 100)}%` }}
+                        />
+                      </span>
+                      <span className="tabular-nums font-medium text-ink-soft">
+                        {row.bestPassed}/{row.bestTotal}
+                      </span>
+                    </span>
+                  )}
+                </div>
               </li>
             )
           })}

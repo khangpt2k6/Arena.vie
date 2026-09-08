@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatSpan, formatWhen, readHistoryRow, readRoomRecord } from '../lib/room/history'
+import {
+  deleteRoom,
+  forgetRoom,
+  formatSpan,
+  formatWhen,
+  readHistoryRow,
+  readRoomRecord,
+} from '../lib/room/history'
 import type { HistoryRow, RoomRecord } from '../lib/room/history'
 import type { TimelineEntry } from '../lib/room/recorder'
 
@@ -73,6 +80,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 export function InterviewReviewPage() {
   const { roomId = '' } = useParams()
+  const navigate = useNavigate()
   const { session, state: authState } = useAuth()
 
   const [record, setRecord] = useState<RoomRecord | null>(null)
@@ -83,7 +91,29 @@ export function InterviewReviewPage() {
   const [frame, setFrame] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [openSource, setOpenSource] = useState<number | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  /**
+   * Throw the session away and go back to the list.
+   *
+   * An owner deletes it for everyone; anybody else drops their own copy. Both
+   * end the same way, on a page that no longer has anything to show.
+   */
+  const remove = async (row: HistoryRow) => {
+    setRemoving(true)
+    setError('')
+    try {
+      if (row.isOwner) await deleteRoom(row.roomId)
+      else await forgetRoom(row.roomId)
+      navigate('/interview/history')
+    } catch (problem) {
+      setError((problem as Error).message)
+      setRemoving(false)
+      setAsking(false)
+    }
+  }
 
   useEffect(() => {
     if (!isSupabaseConfigured || !session || !roomId) return
@@ -163,6 +193,44 @@ export function InterviewReviewPage() {
               Math.max((summary.closedAt ?? summary.lastActivity) - summary.createdAt, 0),
             )}{' '}
             · {summary.isOwner ? 'you hosted' : 'you joined'}
+          </span>
+        )}
+        {/* Reading a session back is where you decide it was noise, so the way
+            to throw it away is here as well as on the list. */}
+        {summary && (
+          <span className="ml-auto flex items-center gap-1.5 self-center">
+            {asking ? (
+              <>
+                <span className="text-[11px] text-muted">
+                  {summary.isOwner
+                    ? 'Delete this session and everything in it?'
+                    : 'Remove from your history?'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void remove(summary)}
+                  disabled={removing}
+                  className="press rounded-md bg-hard px-2.5 py-1 text-[11px] font-medium text-white disabled:opacity-50"
+                >
+                  {removing ? 'Working...' : summary.isOwner ? 'Delete' : 'Remove'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAsking(false)}
+                  className="press rounded-md border border-line px-2.5 py-1 text-[11px] font-medium text-muted hover:bg-surface-alt"
+                >
+                  Keep
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAsking(true)}
+                className="press rounded-md border border-line px-2.5 py-1 text-[11px] font-medium text-muted hover:border-hard/40 hover:bg-hard/5 hover:text-hard"
+              >
+                {summary.isOwner ? 'Delete session' : 'Remove from history'}
+              </button>
+            )}
           </span>
         )}
       </div>
