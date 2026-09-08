@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { AllowlistGate } from './components/AllowlistGate'
 import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
 import { ProblemListPage } from './pages/ProblemListPage'
@@ -21,10 +22,38 @@ export default function App() {
           <Route path="/problem/:slug" element={<ProblemPage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/interview" element={<InterviewLobbyPage />} />
-          <Route path="/interview/history" element={<InterviewHistoryPage />} />
-          <Route path="/interview/history/:roomId" element={<InterviewReviewPage />} />
-          <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
+          <Route
+            path="/interview"
+            element={
+              <AllowlistGate>
+                <InterviewLobbyPage />
+              </AllowlistGate>
+            }
+          />
+          <Route
+            path="/interview/history"
+            element={
+              <AllowlistGate>
+                <InterviewHistoryPage />
+              </AllowlistGate>
+            }
+          />
+          <Route
+            path="/interview/history/:roomId"
+            element={
+              <AllowlistGate>
+                <InterviewReviewPage />
+              </AllowlistGate>
+            }
+          />
+          <Route
+            path="/interview/:roomId"
+            element={
+              <AllowlistGate>
+                <InterviewRoomPage />
+              </AllowlistGate>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

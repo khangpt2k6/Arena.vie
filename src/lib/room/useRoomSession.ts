@@ -95,8 +95,14 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
     const text = doc.getText('code')
     const awareness = new Awareness(doc)
 
+    // `private` is the flag that makes Realtime run the policies on
+    // realtime.messages at all. Without it the channel is public: the anon key
+    // ships in this bundle, so anyone at all could subscribe to room:<uuid>
+    // and broadcast into the document, no account and no seat required. The
+    // room code, the seat table and every policy in the schema were beside the
+    // point while this said otherwise.
     const channel = api.channel(`room:${roomId}`, {
-      config: { presence: { key: userId } },
+      config: { private: true, presence: { key: userId } },
     })
     const provider = new SupabaseYProvider(doc, awareness, channel, userId)
 
@@ -253,6 +259,13 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
           channel,
           status: room.closedAt ? 'closed' : 'connecting',
         })
+
+        // A private channel is authorised against the access token the socket
+        // is holding, not the one the REST calls use. Handing it the current
+        // token before subscribing is what stops a valid session being turned
+        // away, and what makes a revoked one stop working.
+        await api.realtime.setAuth()
+        if (cancelled) return
 
         channel.subscribe((state) => {
           if (cancelled) return
