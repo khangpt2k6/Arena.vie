@@ -4,30 +4,40 @@ import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
 
 const description = `
-<p>Design a parking lot with three spot sizes. A vehicle takes any spot of its own size or larger, never a smaller one.</p>
-<p>Implement the <code>ParkingLot</code> class:</p>
+<p>A parking lot with three spot sizes. A vehicle takes any spot of its own size or larger, and never a smaller one.</p>
+
+<h3>Methods</h3>
+<pre><code>ParkingLot(small: int, medium: int, large: int)
+def park(self, plate: str, size: str) -> str
+def leave(self, plate: str, hours: int) -> str
+def find(self, plate: str) -> str
+def available(self, vehicle_size: str) -> int
+def occupancy(self) -> str</code></pre>
 <ul>
-  <li><code>ParkingLot(small: int, medium: int, large: int)</code> builds that many spots of each size. Any of the three may be <code>0</code>.</li>
-  <li><code>park(plate: str, size: str) -> str</code> returns the spot label it parked in, or <code>'full'</code> when nothing fits, or <code>'already parked'</code>.</li>
-  <li><code>leave(plate: str, hours: int) -> str</code> frees the spot and returns <code>'M2 20'</code>, the label and the fee separated by one space, or <code>'not found'</code>.</li>
-  <li><code>find(plate: str) -> str</code> returns the label of the spot that vehicle occupies, or <code>'not found'</code>.</li>
-  <li><code>available(vehicle_size: str) -> int</code> returns how many free spots a vehicle of that size could use, including the larger ones.</li>
-  <li><code>occupancy() -> str</code> returns <code>'S 1/2 M 0/2 L 1/1'</code>, always all three groups in that order, even when a group has no spots.</li>
+  <li><code>ParkingLot(small, medium, large)</code> builds that many spots of each size. Any of the three may be <code>0</code>.</li>
+  <li><code>park(plate, size)</code> returns the label of the spot it parked in. It returns <code>'full'</code> when no spot fits, and <code>'already parked'</code> when that plate is already in the lot.</li>
+  <li><code>leave(plate, hours)</code> frees the spot and returns the label and the fee separated by one space, such as <code>'M2 20'</code>. It returns <code>'not found'</code> when that plate is not in the lot.</li>
+  <li><code>find(plate)</code> returns the label of the spot that vehicle occupies, or <code>'not found'</code>.</li>
+  <li><code>available(vehicle_size)</code> returns how many free spots a vehicle of that size could use, counting the larger sizes as well.</li>
+  <li><code>occupancy()</code> returns <code>'S 1/2 M 0/2 L 1/1'</code>: all three groups, always in that order, even when a group has no spots at all.</li>
 </ul>
 
 <h3>Sizes and labels</h3>
 <ul>
-  <li>Sizes are <code>'small'</code>, <code>'medium'</code> and <code>'large'</code>, in that order.</li>
-  <li>A spot label is the capitalized first letter plus a 1 based index: <code>'S1'</code>, <code>'M2'</code>, <code>'L1'</code>.</li>
+  <li>A size is <code>'small'</code>, <code>'medium'</code> or <code>'large'</code>, ordered smallest first.</li>
+  <li>A spot label is the capitalised first letter of its size plus a 1 based index within that size: <code>'S1'</code>, <code>'M2'</code>, <code>'L1'</code>.</li>
 </ul>
 
 <h3>Pricing</h3>
-<p>Priced by the size of the spot, not the size of the vehicle: small 5 per hour, medium 10, large 20. Hours are billed at a minimum of 1, even when <code>0</code> is passed in.</p>
+<ul>
+  <li>The rate comes from the size of the spot, not the size of the vehicle: <code>5</code> per hour for small, <code>10</code> for medium, <code>20</code> for large.</li>
+  <li>Hours are billed at a minimum of <code>1</code>, so <code>0</code> hours still costs one hour.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
   <li>Plates, sizes and labels are <code>str</code>. Hours, fees and counts are <code>int</code>, so a fee is <code>20</code> and never <code>20.0</code>.</li>
-  <li>Nothing raises and nothing returns <code>None</code>.</li>
+  <li>No method raises, and no method returns <code>None</code>. Every failure has a string for it.</li>
 </ul>
 `
 

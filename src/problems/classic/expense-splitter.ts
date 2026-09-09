@@ -4,38 +4,48 @@ import runnerPython from './expense-splitter.runner.py?raw'
 import starterPython from './expense-splitter.starter.py?raw'
 
 const description = `
-<p>A group shares expenses and wants to know who owes whom. The problem has two independent concerns: a set of interchangeable split rules, and a ledger that never loses a cent to rounding.</p>
-<p>Implement the split rules, each of which exposes one method:</p>
+<p>A group shares expenses and needs to know who owes whom. There are two parts: a set of interchangeable split rules, and a ledger that never loses a cent to rounding.</p>
+
+<h3>The split rules</h3>
+<pre><code>def shares(self, amount: int, participants: list[str]) -> list[int]</code></pre>
+<p><code>shares</code> returns one cent amount per participant, in the same order, summing to <code>amount</code> exactly.</p>
 <ul>
-  <li><code>shares(amount: int, participants: list[str]) -> list[int]</code> returns one cent amount per participant, same order, summing to <code>amount</code> exactly.</li>
   <li><code>EqualSplit()</code> divides evenly. Leftover cents go one each to the participants at the front of the list.</li>
-  <li><code>ExactSplit(values: list[int])</code> hands back the cents it was given. A count that does not match the participants raises <code>ValueError('wrong number of values')</code>.</li>
-  <li><code>PercentSplit(percentages: list[int])</code> takes whole percents, so <code>[50, 30, 20]</code> and never <code>[0.5, 0.3, 0.2]</code>. Each share is <code>amount * pct // 100</code> and the leftover is handed out from the front. Percentages that do not add up to 100 raise <code>ValueError('percentages must add up to 100')</code>.</li>
+  <li><code>ExactSplit(values)</code> hands back the cents it was given. A count that does not match the participants raises <code>ValueError('wrong number of values')</code>.</li>
+  <li><code>PercentSplit(percentages)</code> takes whole percents, so <code>[50, 30, 20]</code> and never <code>[0.5, 0.3, 0.2]</code>. Each share is <code>amount * pct // 100</code>, and the leftover is handed out from the front. Percentages that do not add up to 100 raise <code>ValueError('percentages must add up to 100')</code>.</li>
 </ul>
-<p>Implement the <code>ExpenseSharing</code> class:</p>
+
+<h3>The ledger</h3>
+<pre><code>ExpenseSharing()
+def add_user(self, user_id: str) -> None
+def add_expense(self, paid_by: str, amount: int, participants: list[str], strategy) -> None
+def settle(self, payer: str, payee: str, amount: int) -> None
+def balances(self, user_id: str) -> str
+def net(self, user_id: str) -> int
+def simplify(self) -> list[str]</code></pre>
 <ul>
-  <li><code>add_user(user_id: str) -> None</code> registers someone. A repeat raises <code>ValueError('duplicate user: alice')</code>.</li>
-  <li><code>add_expense(paid_by: str, amount: int, participants: list[str], strategy) -> None</code> asks the strategy for the shares and moves the ledger. The payer does not owe their own share, and does not have to be one of the participants.</li>
-  <li><code>settle(payer: str, payee: str, amount: int) -> None</code> records a real payment. It may clear a debt exactly, leave part of it, or overshoot and turn it around.</li>
-  <li><code>balances(user_id: str) -> str</code> returns <code>'bob=1000 carol=-250'</code>, pairs joined by a space and sorted by the other user id, leaving out anyone at zero. Returns <code>'-'</code> when settled up. A positive number means that person owes the user, a negative one means the user owes them.</li>
-  <li><code>net(user_id: str) -> int</code> returns the sum of those numbers in cents. Positive means the group owes the user.</li>
-  <li><code>simplify() -> list[str]</code> returns the transfers that clear every debt in the fewest payments, each shaped <code>'carol pays alice 1000'</code>. It reports them without performing them, so the ledger is unchanged, and an already settled group returns <code>[]</code>.</li>
+  <li><code>add_user(user_id)</code> registers someone. A repeat raises <code>ValueError('duplicate user: alice')</code>.</li>
+  <li><code>add_expense(paid_by, amount, participants, strategy)</code> asks the strategy for the shares and moves the ledger by them. The payer does not owe their own share, and does not have to be one of the participants.</li>
+  <li><code>settle(payer, payee, amount)</code> records a real payment. It may clear a debt exactly, leave part of it standing, or overshoot and reverse it.</li>
+  <li><code>balances(user_id)</code> returns pairs joined by a space, sorted by the other user id, such as <code>'bob=1000 carol=-250'</code>. Anyone at zero is left out. A user who is settled up returns <code>'-'</code>. A positive number means that person owes the user, a negative one means the user owes them.</li>
+  <li><code>net(user_id)</code> returns the sum of those numbers in cents. A positive result means the group owes the user.</li>
+  <li><code>simplify()</code> returns the transfers that clear every debt in the fewest payments, each shaped <code>'carol pays alice 1000'</code>. It reports them without performing them, so the ledger is unchanged. A group that is already settled returns <code>[]</code>.</li>
 </ul>
+
+<h3>How simplify works</h3>
+<p>Work from the net position of each user, not from the pairwise debts. Repeatedly take the largest creditor and the largest debtor, move the smaller of the two amounts between them, and record it. Break a tie on either side by the lower user id, so the output is deterministic.</p>
+
+<h3>Extensibility requirement</h3>
+<p>The judge supplies its own split rule. It inherits from nothing in the starter and has only a <code>shares</code> method. An <code>add_expense</code> that branches on the kind of rule it was handed fails that case.</p>
 
 <h3>Validation</h3>
 <ul>
   <li>An unknown user anywhere: <code>ValueError('unknown user: dave')</code>.</li>
   <li>An amount of zero or less: <code>ValueError('amount must be positive')</code>.</li>
   <li>No participants at all: <code>ValueError('no participants')</code>.</li>
-  <li>Shares that do not add up to the amount: <code>ValueError('shares do not add up')</code>. That check belongs to the ledger, not to any one rule, and it is what makes an unknown rule safe to accept.</li>
+  <li>Shares that do not add up to the amount: <code>ValueError('shares do not add up')</code>. The ledger performs this check, not the rule that produced the shares.</li>
 </ul>
 <p>A rejected expense leaves the ledger exactly as it was.</p>
-
-<h3>Simplify</h3>
-<p>Work from the net position of each user, not from the pairwise debts. Repeatedly take the largest creditor and the largest debtor, move the smaller of the two amounts between them, and record it. Break a tie on either side by the lower user id, so the output is deterministic.</p>
-
-<h3>Extensibility requirement</h3>
-<p>The judge supplies its own split rule. It inherits from nothing you wrote and has only <code>shares</code>. If <code>add_expense</code> branches on the kind of rule it was handed, that case fails.</p>
 
 <h3>Constraints</h3>
 <ul>

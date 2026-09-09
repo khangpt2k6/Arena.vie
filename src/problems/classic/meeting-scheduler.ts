@@ -4,22 +4,30 @@ import runnerPython from './meeting-scheduler.runner.py?raw'
 import starterPython from './meeting-scheduler.starter.py?raw'
 
 const description = `
-<p>Design a scheduler that assigns meetings to rooms. Two constraints govern every operation: a meeting occupies the smallest room able to hold it, and no two meetings occupy one room over overlapping intervals.</p>
-<p>Implement the <code>Scheduler</code> class:</p>
+<p>A scheduler that assigns meetings to rooms. Two constraints govern every operation: a meeting occupies the smallest room able to hold it, and no two meetings occupy one room over overlapping intervals.</p>
+
+<h3>Methods</h3>
+<pre><code>Scheduler()
+def add_room(self, room_id: str, capacity: int) -> bool
+def book(self, meeting_id: str, start: int, end: int, attendees: int) -> str | None
+def cancel(self, meeting_id: str) -> bool
+def move(self, meeting_id: str, start: int, end: int) -> str | None
+def availability(self, start: int, end: int, attendees: int) -> list[str]
+def schedule(self, room_id: str) -> list[str]</code></pre>
 <ul>
-  <li><code>add_room(room_id: str, capacity: int) -> bool</code> registers a room and returns <code>True</code>, or returns <code>False</code> when a room with that id already exists.</li>
-  <li><code>book(meeting_id: str, start: int, end: int, attendees: int) -> str | None</code> returns the id of the room booked, or <code>None</code> when the booking is refused.</li>
-  <li><code>cancel(meeting_id: str) -> bool</code> returns <code>True</code> when a meeting was released, <code>False</code> when no such meeting exists.</li>
-  <li><code>move(meeting_id: str, start: int, end: int) -> str | None</code> returns the id of the room holding the meeting after the move, which may differ from the previous room, or <code>None</code> when the move is refused.</li>
-  <li><code>availability(start: int, end: int, attendees: int) -> list[str]</code> returns the ids of the rooms that could accept that booking, sorted ascending.</li>
-  <li><code>schedule(room_id: str) -> list[str]</code> returns that room's bookings formatted as <code>'m1 9-10'</code>, earliest start first. A room with no bookings and an unknown room both return <code>[]</code>.</li>
+  <li><code>add_room(room_id, capacity)</code> registers a room and returns <code>True</code>. It returns <code>False</code> when a room with that id already exists.</li>
+  <li><code>book(meeting_id, start, end, attendees)</code> returns the id of the room it booked, or <code>None</code> when the booking is refused.</li>
+  <li><code>cancel(meeting_id)</code> returns <code>True</code> when a meeting was released, and <code>False</code> when no such meeting exists.</li>
+  <li><code>move(meeting_id, start, end)</code> returns the id of the room holding the meeting after the move, which may differ from the previous room, or <code>None</code> when the move is refused.</li>
+  <li><code>availability(start, end, attendees)</code> returns the ids of the rooms that could accept that booking, sorted ascending.</li>
+  <li><code>schedule(room_id)</code> returns that room's bookings formatted as <code>'m1 9-10'</code>, earliest start first. A room with no bookings and an unknown room both return <code>[]</code>.</li>
 </ul>
-<p>The <code>Room</code> class in the starter is open to redesign. The tests call only the <code>Scheduler</code> signatures above.</p>
+<p>The <code>Room</code> class in the starter is open to redesign. The tests call only the <code>Scheduler</code> methods above.</p>
 
 <h3>Room selection</h3>
 <p>The candidates are the rooms with sufficient capacity that are free for the whole interval. Select the candidate with the smallest capacity, breaking a tie on the room id ascending.</p>
 
-<h3>Validation</h3>
+<h3>Refusing a booking</h3>
 <p><code>book</code> returns <code>None</code> and changes nothing in each of these cases.</p>
 <ul>
   <li>A meeting id that is already booked.</li>
@@ -29,11 +37,11 @@ const description = `
 </ul>
 
 <h3>Moving a meeting</h3>
-<p>A move disregards the meeting's own current booking when testing for a clash, so a meeting from 9 to 12 may move to 10 to 11 in the same room. When no room can accept the new interval, <code>move</code> returns <code>None</code> and the meeting retains its original room and its original interval.</p>
+<p>A move disregards the meeting's own current booking when testing for a clash, so a meeting from 9 to 12 may move to 10 to 11 in the same room. When no room can accept the new interval, <code>move</code> returns <code>None</code> and the meeting keeps its original room and interval.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Times, capacities and attendee counts are <code>int</code>, never floats and never clock strings: <code>9</code> denotes hour 9.</li>
+  <li>Times, capacities and attendee counts are <code>int</code>, never floats and never clock strings, so <code>9</code> denotes hour 9.</li>
   <li>An interval is half open, <code>[start, end)</code>, so 9 to 10 and 10 to 11 do not clash.</li>
   <li>Room ids and meeting ids are <code>str</code>.</li>
 </ul>

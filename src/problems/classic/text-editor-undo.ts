@@ -4,30 +4,38 @@ import runnerPython from './text-editor-undo.runner.py?raw'
 import starterPython from './text-editor-undo.starter.py?raw'
 
 const description = `
-<p>Design a small text editor with typing, backspace, cursor movement, undo and redo. This problem exercises the Command pattern: every change is an object that knows how to reverse itself.</p>
-<p>Implement the <code>TextEditor</code> class:</p>
+<p>A text editor with typing, backspace, cursor movement, undo and redo. It holds one document and one cursor position.</p>
+
+<h3>Methods</h3>
+<pre><code>TextEditor()
+def type(self, chunk: str) -> str
+def delete(self, count: int) -> str
+def move(self, position: int) -> str
+def undo(self) -> str
+def redo(self) -> str
+def text(self) -> str
+def cursor(self) -> int</code></pre>
 <ul>
-  <li><code>type(chunk: str) -> str</code> inserts <code>chunk</code> at the cursor and returns the resulting text.</li>
-  <li><code>delete(count: int) -> str</code> removes up to <code>count</code> characters before the cursor, like backspace, and returns the resulting text. It clamps at the start of the document.</li>
-  <li><code>move(position: int) -> str</code> moves the cursor to an absolute position, clamped to <code>0..len(text)</code>, and returns the text unchanged.</li>
-  <li><code>undo() -> str</code> reverses the most recent change and returns the resulting text. A no op when there is nothing to reverse.</li>
-  <li><code>redo() -> str</code> replays the change that was just undone and returns the resulting text.</li>
-  <li><code>text() -> str</code> returns the whole document.</li>
-  <li><code>cursor() -> int</code> returns the cursor position.</li>
+  <li><code>type(chunk)</code> inserts the chunk at the cursor and returns the resulting text. The cursor ends up after what was inserted.</li>
+  <li><code>delete(count)</code> removes up to <code>count</code> characters before the cursor, as backspace does, and returns the resulting text. It stops at the start of the document rather than going past it.</li>
+  <li><code>move(position)</code> moves the cursor to an absolute position, clamped to <code>0..len(text)</code>, and returns the text unchanged.</li>
+  <li><code>undo()</code> reverses the most recent change and returns the resulting text. With nothing to reverse it changes nothing.</li>
+  <li><code>redo()</code> replays the change that was most recently undone and returns the resulting text. With nothing to replay it changes nothing.</li>
+  <li><code>text()</code> returns the whole document, and <code>cursor()</code> returns the cursor position.</li>
 </ul>
 
-<h3>History rules</h3>
+<h3>History</h3>
 <ul>
   <li>Only <code>type</code> and <code>delete</code> enter the history. <code>move</code> is not a content change, so it neither enters the history nor clears the redo queue.</li>
-  <li>Undo restores both the contents and the cursor to exactly what they were before that change ran.</li>
-  <li>After an undo, any new type or delete clears the redo queue.</li>
+  <li>Undo restores the contents and the cursor to exactly what they were before that change ran.</li>
+  <li>A <code>type</code> or <code>delete</code> after an undo clears the redo queue.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
   <li>The document is one <code>str</code>. Positions and counts are <code>int</code>, measured in characters from <code>0</code>.</li>
-  <li>Nothing raises.</li>
-  <li>The judge only reads <code>text()</code> and <code>cursor()</code>, so what the mutating methods return is a convenience.</li>
+  <li>No method raises.</li>
+  <li>Every mutating method returns the text as it stands after the change. <code>text()</code> and <code>cursor()</code> are how the judge reads the state.</li>
 </ul>
 `
 

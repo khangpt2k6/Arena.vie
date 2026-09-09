@@ -4,29 +4,36 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Design a cache that evicts the least recently used entry. <code>get</code> and <code>put</code> must each run in O(1) average time, which rules out any structure that scans for the least recently used entry.</p>
-<p>Implement the <code>LRUCache</code> class:</p>
+<p>A cache that holds a fixed number of entries and evicts the least recently used one when it overflows.</p>
+
+<h3>Methods</h3>
+<pre><code>LRUCache(capacity: int)
+def get(self, key: str) -> int
+def put(self, key: str, value: int) -> None
+def size(self) -> int
+def keys(self) -> list[str]
+def stats(self) -> dict[str, int]</code></pre>
 <ul>
-  <li><code>LRUCache(capacity: int)</code> initializes the cache with the given capacity, which may be <code>0</code>.</li>
-  <li><code>get(key: str) -> int</code> returns the value of the key if it exists, otherwise <code>-1</code>. A hit marks that key most recently used.</li>
-  <li><code>put(key: str, value: int) -> None</code> updates the value if the key exists, otherwise inserts the pair. If this takes the cache over capacity, evict the least recently used key.</li>
-  <li><code>size() -> int</code> returns how many entries the cache currently holds.</li>
-  <li><code>keys() -> list[str]</code> returns every key held, most recently used first. The order is part of the answer.</li>
-  <li><code>stats() -> dict</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>, those three keys exactly and no extras.</li>
+  <li><code>LRUCache(capacity)</code> builds a cache of that capacity, which may be <code>0</code>.</li>
+  <li><code>get(key)</code> returns the value held for the key, or <code>-1</code> when the key is absent. Finding a key marks it most recently used.</li>
+  <li><code>put(key, value)</code> replaces the value when the key is present and inserts the pair when it is not. Either way the key becomes most recently used. When an insert takes the cache over capacity, the least recently used key is evicted.</li>
+  <li><code>size()</code> returns how many entries the cache holds.</li>
+  <li><code>keys()</code> returns every key held, most recently used first. The order is part of the answer.</li>
+  <li><code>stats()</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>, those three keys exactly and no others.</li>
 </ul>
 
 <h3>Counters</h3>
 <ul>
-  <li>All three start at <code>0</code>, only ever go up, and nothing resets them.</li>
-  <li>A <code>get</code> that finds something counts a hit, one that does not counts a miss. <code>put</code> touches neither.</li>
+  <li>All three start at <code>0</code>, only ever rise, and nothing resets them.</li>
+  <li>A <code>get</code> that finds a key counts a hit, and one that does not counts a miss. <code>put</code> counts neither.</li>
   <li>Every eviction caused by a full cache counts an eviction.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Keys are <code>str</code> and values are <code>int</code>. Nothing raises.</li>
-  <li><code>get</code> and <code>put</code> run in O(1), which rules out scanning for the least recently used key. <code>keys</code> is O(n) because it returns n items.</li>
-  <li>With <code>capacity == 0</code> the cache holds nothing: <code>put</code> does nothing, <code>get</code> always returns <code>-1</code> and counts a miss, and evictions stays at <code>0</code>.</li>
+  <li>Keys are <code>str</code> and values are <code>int</code>. No method raises.</li>
+  <li><code>get</code> and <code>put</code> run in O(1) average time, which rules out scanning for the least recently used key. <code>keys</code> is O(n), because it returns n items.</li>
+  <li>With <code>capacity == 0</code> the cache holds nothing: <code>put</code> stores nothing, <code>get</code> returns <code>-1</code> and counts a miss, and the eviction count stays at <code>0</code>.</li>
 </ul>
 `
 

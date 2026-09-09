@@ -4,40 +4,56 @@ import runnerPython from './date-range.runner.py?raw'
 import starterPython from './date-range.starter.py?raw'
 
 const description = `
-<p>Design a <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>, that never changes after it is built. The half open form is deliberate. <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap, so ranges tile a timeline with no off by one at every seam.</p>
-<p>Implement the <code>DateRange</code> class:</p>
-<ul>
-  <li><code>DateRange(start: int, end: int)</code> takes two whole day numbers. Days are plain integers, not dates.</li>
-  <li><code>start</code> and <code>end</code> are read only properties.</li>
-  <li><code>days() -> int</code> returns how many days the range holds.</li>
-  <li><code>contains(day: int) -> bool</code> returns whether that day falls inside.</li>
-  <li><code>covers(other) -> bool</code> returns whether this range wholly contains the other.</li>
-  <li><code>overlaps(other) -> bool</code> returns whether the two share at least one day. Touching at a seam is not sharing.</li>
-  <li><code>touches(other) -> bool</code> returns whether they meet exactly at a seam, in either order.</li>
-  <li><code>intersect(other) -> DateRange | None</code> returns the shared span, or <code>None</code> when there is none.</li>
-  <li><code>union(other) -> DateRange | None</code> returns one range covering both, or <code>None</code> when a gap separates them.</li>
-  <li><code>difference(other) -> list[DateRange]</code> returns what is left once the other is taken out: zero, one or two pieces.</li>
-  <li><code>shift(days: int) -> DateRange</code> returns the same length moved along the timeline.</li>
-  <li><code>merge_all(ranges) -> list[DateRange]</code> is a <code>classmethod</code>. It folds overlapping and touching ranges into the fewest that cover the same days, earliest first.</li>
-  <li><code>format() -> str</code> returns <code>'[3,7)'</code>.</li>
-  <li><code>__eq__</code> and <code>__hash__</code> make two ranges with the same bounds one value, so they can be dictionary keys.</li>
-</ul>
+<p>A <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>, that never changes after it is built. Every operation returns a new range rather than editing an existing one.</p>
+<p>Half open means the end day is not included, so <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap. Ranges in this form tile a timeline with no gap and no double count at a seam.</p>
 
-<h3>Validation</h3>
+<h3>Methods</h3>
+<pre><code>DateRange(start: int, end: int)
+start: int                                     # read only property
+end: int                                       # read only property
+def days(self) -> int
+def contains(self, day: int) -> bool
+def covers(self, other: DateRange) -> bool
+def overlaps(self, other: DateRange) -> bool
+def touches(self, other: DateRange) -> bool
+def intersect(self, other: DateRange) -> DateRange | None
+def union(self, other: DateRange) -> DateRange | None
+def difference(self, other: DateRange) -> list[DateRange]
+def shift(self, days: int) -> DateRange
+def merge_all(cls, ranges: list[DateRange]) -> list[DateRange]   # classmethod
+def format(self) -> str</code></pre>
 <ul>
-  <li>An end at or before the start: <code>ValueError('end must be after start: 5..5')</code>. An empty range has no useful answer for <code>contains</code> or <code>overlaps</code>, so it is never built.</li>
-  <li>A start, end or shift that is not a whole number: <code>ValueError('start must be a whole day')</code>, and the matching message for the other two.</li>
+  <li><code>DateRange(start, end)</code> takes two whole day numbers. A day is a plain integer, not a date.</li>
+  <li><code>start</code> and <code>end</code> are read only properties.</li>
+  <li><code>days()</code> returns how many days the range holds.</li>
+  <li><code>contains(day)</code> returns whether that day falls inside the range.</li>
+  <li><code>covers(other)</code> returns whether this range wholly contains the other.</li>
+  <li><code>overlaps(other)</code> returns whether the two share at least one day. Meeting at a seam is not sharing.</li>
+  <li><code>touches(other)</code> returns whether the two meet exactly at a seam, in either order.</li>
+  <li><code>intersect(other)</code> returns the shared span, or <code>None</code> when there is none.</li>
+  <li><code>union(other)</code> returns one range covering both, or <code>None</code> when a gap separates them.</li>
+  <li><code>difference(other)</code> returns what is left once the other is taken out: zero, one or two ranges.</li>
+  <li><code>shift(days)</code> returns a range of the same length moved along the timeline.</li>
+  <li><code>merge_all(ranges)</code> is a <code>classmethod</code>. It folds overlapping and touching ranges into the fewest ranges that cover the same days, earliest first.</li>
+  <li><code>format()</code> returns the bounds in half open notation, such as <code>'[3,7)'</code>.</li>
+  <li><code>__eq__</code> and <code>__hash__</code> make two ranges with the same bounds one value, so a range can be a dictionary key.</li>
 </ul>
 
 <h3>Union across a gap</h3>
-<p><code>[1,3)</code> and <code>[8,9)</code> have a five day gap between them. One range cannot cover both without including days that belong to neither range, so <code>union</code> reports that it could not rather than quietly widening. <code>merge_all</code> is what handles a list that has gaps: it returns several ranges, not one.</p>
+<p><code>[1,3)</code> and <code>[8,9)</code> are five days apart. No single range covers both without also covering days that belong to neither, so <code>union</code> returns <code>None</code> rather than widening. <code>merge_all</code> is the method for a list that has gaps in it, and it returns several ranges.</p>
+
+<h3>Validation</h3>
+<ul>
+  <li>An end at or before the start: <code>ValueError('end must be after start: 5..5')</code>. An empty range is never built.</li>
+  <li>A start that is not a whole number: <code>ValueError('start must be a whole day')</code>, and the matching message for <code>end</code> and for the argument to <code>shift</code>.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
   <li>Every number is an <code>int</code>. Days may be negative, and a range may sit entirely below zero.</li>
-  <li>Comparing a range to something that is not a range at all is <code>False</code>, not an error.</li>
-  <li>Writing to an instance after construction must not quietly work.</li>
-  <li><code>merge_all</code> receives ranges in any order and may receive an empty list.</li>
+  <li>Comparing a range to something that is not a range returns <code>False</code> rather than raising.</li>
+  <li>Writing to an instance after construction must not quietly succeed.</li>
+  <li><code>merge_all</code> receives ranges in any order, and may receive an empty list.</li>
 </ul>
 `
 

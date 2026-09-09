@@ -4,52 +4,65 @@ import runnerPython from './elevator-system.runner.py?raw'
 import starterPython from './elevator-system.starter.py?raw'
 
 const description = `
-<p>Design a bank of elevators. The dispatch rule is specified in full, so the algorithm is not the question. The design decision under test is where the logic sits: a cabin that drives itself, and a system that only decides which cabin goes.</p>
-<p>Implement the <code>ElevatorSystem</code> class:</p>
+<p>A bank of elevators serving one building. The system dispatches hallway calls to cabins, and each cabin drives itself towards the stops it owes.</p>
+
+<h3>Methods</h3>
+<pre><code>ElevatorSystem(elevators: int, floors: int)
+def request_external(self, floor: int, direction: str) -> int
+def request_internal(self, elevator_id: int, floor: int) -> None
+def set_service(self, elevator_id: int, in_service: bool) -> None
+def step(self) -> list[str]
+def status(self) -> str</code></pre>
 <ul>
-  <li><code>ElevatorSystem(elevators: int, floors: int)</code> builds that many cabins, numbered from 0, all parked on floor 1, idle and in service. Floors run from 1 to <code>floors</code>. The constructor validates nothing.</li>
-  <li><code>request_external(floor: int, direction: str) -> int</code> is a call from a hallway button. It returns the id of the cabin that took the call, or <code>-1</code> when no cabin is in service and the call is dropped.</li>
-  <li><code>request_internal(elevator_id: int, floor: int) -> None</code> is a button pressed inside one cabin. The stop is never dispatched anywhere, and the call is ignored when that cabin is out of service.</li>
-  <li><code>set_service(elevator_id: int, in_service: bool) -> None</code> takes a cabin out of service or puts it back.</li>
-  <li><code>step() -> list[str]</code> runs one tick and returns the events it produced, or <code>[]</code> when nothing happened.</li>
-  <li><code>status() -> str</code> returns one segment per cabin joined with <code> | </code>, each shaped <code>'E0 3 up 5,7'</code>, stops sorted ascending, with <code>'-'</code> in place of the stops when there are none.</li>
+  <li><code>ElevatorSystem(elevators, floors)</code> builds that many cabins, numbered from <code>0</code>, all parked on floor 1, idle and in service. Floors run from <code>1</code> to <code>floors</code>. The constructor validates nothing.</li>
+  <li><code>request_external(floor, direction)</code> is a hallway button. It returns the id of the cabin that took the call, or <code>-1</code> when no cabin is in service, in which case the call is dropped.</li>
+  <li><code>request_internal(elevator_id, floor)</code> is a button pressed inside one cabin. The stop stays with that cabin and is never dispatched elsewhere. The call is ignored when the cabin is out of service.</li>
+  <li><code>set_service(elevator_id, in_service)</code> takes a cabin out of service or puts it back.</li>
+  <li><code>step()</code> runs one tick and returns the events it produced, or <code>[]</code> when nothing happened.</li>
+  <li><code>status()</code> returns one segment per cabin joined with <code> | </code>, each shaped <code>'E0 3 up 5,7'</code>, with stops sorted ascending and <code>'-'</code> in place of the stops when there are none.</li>
 </ul>
-<p>The <code>Elevator</code> class in the starter is yours to shape. Only the <code>ElevatorSystem</code> signatures above are called by the tests.</p>
+<p>The <code>Elevator</code> class in the starter is yours to shape. The tests call only the <code>ElevatorSystem</code> methods above.</p>
 
 <h3>Cabin state</h3>
-<p>Its floor, its direction, and the set of floors it still owes a stop. Direction is <code>'up'</code>, <code>'down'</code> or <code>'idle'</code>. After any change to the stops, the direction is recomputed by this rule, and only this rule:</p>
+<p>A cabin owns its floor, its direction, and the set of floors it still owes a stop. Direction is <code>'up'</code>, <code>'down'</code> or <code>'idle'</code>. After any change to the stops, the direction is recomputed by this rule and no other:</p>
 <ul>
-  <li>Still <code>'up'</code> if a stop is above the current floor, still <code>'down'</code> if a stop is below it.</li>
-  <li>Otherwise take the direction of whatever remains, above before below.</li>
+  <li>Still <code>'up'</code> when a stop is above the current floor. Still <code>'down'</code> when a stop is below it.</li>
+  <li>Otherwise take the direction of whatever stops remain, checking above before below.</li>
   <li>With nothing above and nothing below, <code>'idle'</code>. A stop on the floor the cabin already occupies leaves it idle until the door opens.</li>
 </ul>
 
 <h3>One tick</h3>
-<p><code>step()</code> walks the cabins in id order, gives each one exactly one action, and returns the events in that same order. An out of service cabin does nothing at all.</p>
+<p><code>step()</code> walks the cabins in id order, gives each one exactly one action, and returns the events in that same order. A cabin out of service does nothing at all.</p>
 <ol>
-  <li>The current floor is a stop: drop it, recompute the direction, and report <code>'E0 open 3'</code>. The cabin does not move this tick.</li>
-  <li>Otherwise, with stops outstanding: recompute the direction, move one floor, and report <code>'E0 move 4 up'</code> with the floor it arrived at.</li>
+  <li>The current floor is a stop: drop that stop, recompute the direction, and report <code>'E0 open 3'</code>. The cabin does not move this tick.</li>
+  <li>Otherwise, with stops outstanding: recompute the direction, move one floor, and report <code>'E0 move 4 up'</code> naming the floor it arrived at.</li>
   <li>Otherwise: go idle and report nothing.</li>
 </ol>
 
 <h3>Dispatch</h3>
-<p><code>request_external</code> scores every in service cabin and gives the call to the best one. For a cabin standing on floor <code>c</code>, with <code>d = abs(floor - c)</code>:</p>
+<p><code>request_external</code> scores every in service cabin and gives the call to the best one. For a cabin on floor <code>c</code>, with <code>d = abs(floor - c)</code>:</p>
 <ul>
   <li>Idle: the score is <code>d</code>.</li>
-  <li>Going up, the call is up, and the floor is at or above <code>c</code>: the score is <code>d</code>.</li>
-  <li>Going down, the call is down, and the floor is at or below <code>c</code>: the score is <code>d</code>.</li>
-  <li>Anything else: the score is <code>d + floors</code>, because the cabin has to finish its sweep first.</li>
+  <li>Going up, the call is up, and the called floor is at or above <code>c</code>: the score is <code>d</code>.</li>
+  <li>Going down, the call is down, and the called floor is at or below <code>c</code>: the score is <code>d</code>.</li>
+  <li>Anything else: the score is <code>d + floors</code>, since the cabin has to finish its sweep first.</li>
 </ul>
-<p>Lowest score wins, and a tie goes to the lowest id.</p>
+<p>The lowest score wins, and a tie goes to the lowest id.</p>
 
 <h3>Service</h3>
-<p>Taking a cabin out empties its stops and hands each of them, in ascending floor order, to the in service cabin with the smallest absolute distance, ties by lowest id. With nothing left in service those stops are lost. Putting a cabin back returns it idle and empty. Its direction reads <code>'oos'</code> in the status line while it is out.</p>
+<ul>
+  <li>Taking a cabin out empties its stops and hands each of them, in ascending floor order, to the in service cabin at the smallest absolute distance, breaking ties by lowest id.</li>
+  <li>With no cabin left in service, those stops are lost.</li>
+  <li>Putting a cabin back returns it idle with no stops.</li>
+  <li>While a cabin is out, its direction reads <code>'oos'</code> in the status line.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Every number here is an <code>int</code>. There are no floats anywhere in this problem.</li>
+  <li>Every number here is an <code>int</code>. There are no floats in this problem.</li>
   <li>Elevator ids passed in are always valid.</li>
-  <li>Both request methods raise <code>ValueError('bad floor: 6')</code> for a floor outside <code>1..floors</code>. <code>request_external</code> also raises <code>ValueError('bad direction: sideways')</code> for anything other than <code>'up'</code> or <code>'down'</code>.</li>
+  <li>Both request methods raise <code>ValueError('bad floor: 6')</code> for a floor outside <code>1..floors</code>.</li>
+  <li><code>request_external</code> also raises <code>ValueError('bad direction: sideways')</code> for anything other than <code>'up'</code> or <code>'down'</code>.</li>
 </ul>
 `
 

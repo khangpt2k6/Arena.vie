@@ -4,40 +4,50 @@ import runnerPython from './shopping-cart.runner.py?raw'
 import starterPython from './shopping-cart.starter.py?raw'
 
 const description = `
-<p>Design a shopping cart. It holds one line per sku, and it owns those lines: nothing outside reaches in to change a quantity.</p>
-<p>Implement the <code>Cart</code> class:</p>
+<p>A shopping cart holding one line per sku. The cart owns its lines, so nothing outside it can change a quantity or a price directly.</p>
+
+<h3>Methods</h3>
+<pre><code>Cart()
+def add(self, sku: str, quantity: int, unit_price: int) -> int
+def remove(self, sku: str, quantity: int) -> int
+def quantity(self, sku: str) -> int
+def count(self) -> int
+def subtotal(self) -> int
+def lines(self) -> list[str]
+def clear(self) -> int</code></pre>
 <ul>
   <li><code>Cart()</code> starts empty.</li>
-  <li><code>add(sku: str, quantity: int, unit_price: int) -> int</code> adds to that sku's line and returns the quantity now held.</li>
-  <li><code>remove(sku: str, quantity: int) -> int</code> takes some off the line and returns what is left, or <code>0</code> once the line is gone.</li>
-  <li><code>quantity(sku: str) -> int</code> returns how many of that sku the cart holds, or <code>0</code>.</li>
-  <li><code>count() -> int</code> returns the total number of items across every line.</li>
-  <li><code>subtotal() -> int</code> returns the total price in cents.</li>
-  <li><code>lines() -> list[str]</code> returns one string per line, shaped <code>'apple x3 @150'</code>.</li>
-  <li><code>clear() -> int</code> empties the cart and returns how many lines were dropped.</li>
+  <li><code>add(sku, quantity, unit_price)</code> adds to that sku's line and returns the quantity now held.</li>
+  <li><code>remove(sku, quantity)</code> takes that many off the line and returns what is left, or <code>0</code> once the line is gone.</li>
+  <li><code>quantity(sku)</code> returns how many of that sku the cart holds, or <code>0</code>.</li>
+  <li><code>count()</code> returns the total number of items across every line.</li>
+  <li><code>subtotal()</code> returns the total price in cents.</li>
+  <li><code>lines()</code> returns one string per line, shaped <code>'apple x3 @150'</code>.</li>
+  <li><code>clear()</code> empties the cart and returns how many lines were dropped.</li>
 </ul>
 
 <h3>Rules</h3>
 <ul>
-  <li>Adding a sku that is already in the cart <strong>adds to the quantity and takes the new price</strong>. The newest price is the one the shopper just saw.</li>
-  <li>Adding to an existing line <strong>keeps its place</strong> in <code>lines()</code>. A brand new sku goes on the end.</li>
-  <li>A line removed down to zero is <strong>gone</strong>. Add that sku again and it goes on the end as a new line, not back where it was.</li>
-  <li>Removing more than the cart holds removes the line and returns <code>0</code>. It is not an error.</li>
-  <li>Removing a sku the cart never had returns <code>0</code> and changes nothing.</li>
+  <li>Adding a sku the cart already holds adds to the quantity and takes the new price, so the newest price applies to the whole line.</li>
+  <li>Adding to an existing line keeps that line's place in <code>lines()</code>. A sku the cart has never held goes on the end.</li>
+  <li>A line removed down to zero is gone. Adding that sku again puts a new line on the end rather than restoring the old position.</li>
+  <li>Removing more than the line holds removes the line and returns <code>0</code>. That is not an error.</li>
+  <li>Removing a sku the cart never held returns <code>0</code> and changes nothing.</li>
 </ul>
 
 <h3>Validation</h3>
 <ul>
-  <li>A quantity of zero or less, on either method: <code>ValueError('quantity must be positive')</code>.</li>
+  <li>A quantity of zero or less, on <code>add</code> or <code>remove</code>: <code>ValueError('quantity must be positive')</code>.</li>
   <li>A negative price: <code>ValueError('price must not be negative')</code>. A price of <code>0</code> is permitted.</li>
-  <li>A quantity or price that is not a whole number: <code>ValueError('quantity must be a whole number')</code> and <code>ValueError('price must be whole cents')</code>.</li>
+  <li>A quantity that is not a whole number: <code>ValueError('quantity must be a whole number')</code>.</li>
+  <li>A price that is not a whole number: <code>ValueError('price must be whole cents')</code>.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
   <li>Prices are an <code>int</code> number of cents, so <code>150</code> is one dollar fifty. There are no floats in this problem.</li>
-  <li>Skus are opaque strings. Nothing parses them.</li>
-  <li>An empty cart returns <code>[]</code> from <code>lines()</code> and <code>0</code> from everything else.</li>
+  <li>Skus are opaque strings and are never parsed.</li>
+  <li>An empty cart returns <code>[]</code> from <code>lines()</code> and <code>0</code> from every other query.</li>
 </ul>
 `
 

@@ -4,32 +4,41 @@ import runnerPython from './rate-limiter.runner.py?raw'
 import starterPython from './rate-limiter.starter.py?raw'
 
 const description = `
-<p>Design three rate limiting algorithms behind one interface, plus a gateway that picks between them without knowing how any of them works. Every limiter answers two questions about a key at a timestamp, and two keys never share a budget.</p>
-<p>Implement the limiter interface:</p>
+<p>Three rate limiting algorithms behind one interface, plus a gateway that picks between them without knowing how any of them works. Every limiter answers two questions about a key at a timestamp, and two keys never share a budget.</p>
+
+<h3>The limiter interface</h3>
+<pre><code>def allow(self, key: str, timestamp: float) -> bool
+def remaining(self, key: str, timestamp: float) -> int</code></pre>
 <ul>
-  <li><code>allow(key: str, timestamp: float) -> bool</code> returns <code>True</code> if the request is permitted, otherwise <code>False</code>. <code>True</code> also records the request; <code>False</code> records nothing.</li>
-  <li><code>remaining(key: str, timestamp: float) -> int</code> returns how many requests would be allowed right now. Never negative, and it consumes nothing.</li>
+  <li><code>allow(key, timestamp)</code> returns <code>True</code> when the request is permitted and <code>False</code> when it is not. A <code>True</code> also records the request. A <code>False</code> records nothing.</li>
+  <li><code>remaining(key, timestamp)</code> returns how many requests would be allowed at that moment. It is never negative, and it consumes nothing.</li>
 </ul>
-<p>Implement the three limiters:</p>
+
+<h3>The three limiters</h3>
 <ul>
-  <li><code>FixedWindow(limit: int, window: float)</code> cuts time into windows of fixed length starting at zero, so the window holding a timestamp is <code>int(timestamp // window)</code>. Each key gets <code>limit</code> requests per window, and the counter resets the moment the window index changes. This is the cheap one, and it lets through up to twice the limit around a seam.</li>
-  <li><code>SlidingWindowLog(limit: int, window: float)</code> keeps the timestamps a key was allowed. Before deciding, drop every entry at or older than <code>timestamp - window</code>, then allow while fewer than <code>limit</code> entries survive. An entry exactly one window old has aged out.</li>
-  <li><code>TokenBucket(capacity: int, refill_per_second: float)</code> gives each key a bucket that starts full at the first timestamp it is seen. Before deciding, add <code>elapsed * refill_per_second</code> tokens, capped at the capacity. A request costs one whole token, so a bucket holding <code>0.97</code> tokens allows nothing.</li>
+  <li><code>FixedWindow(limit, window)</code> cuts time into windows of fixed length starting at zero, so the window holding a timestamp is <code>int(timestamp // window)</code>. Each key gets <code>limit</code> requests per window, and the counter resets the moment the window index changes. It lets through up to twice the limit around a seam.</li>
+  <li><code>SlidingWindowLog(limit, window)</code> keeps the timestamps at which a key was allowed. Before deciding, drop every entry at or older than <code>timestamp - window</code>, then allow while fewer than <code>limit</code> entries survive. An entry exactly one window old has aged out.</li>
+  <li><code>TokenBucket(capacity, refill_per_second)</code> gives each key a bucket that starts full at the first timestamp that key is seen. Before deciding, add <code>elapsed * refill_per_second</code> tokens, capped at the capacity. A request costs one whole token, so a bucket holding <code>0.97</code> tokens allows nothing.</li>
 </ul>
-<p>Implement the <code>Gateway</code> class:</p>
+
+<h3>The gateway</h3>
+<pre><code>Gateway()
+def add_rule(self, route: str, limiter) -> None
+def request(self, timestamp: float, client: str, route: str) -> str
+def stats(self) -> str</code></pre>
 <ul>
-  <li><code>add_rule(route: str, limiter) -> None</code> attaches a limiter to a route. A second rule for the same route replaces the first.</li>
-  <li><code>request(timestamp: float, client: str, route: str) -> str</code> returns <code>'allow'</code> or <code>'reject'</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
-  <li><code>stats() -> str</code> returns <code>'allowed=4 rejected=1'</code>, counting every request the gateway has seen since it was created, including requests to routes with no rule.</li>
+  <li><code>add_rule(route, limiter)</code> attaches a limiter to a route. A second rule for the same route replaces the first.</li>
+  <li><code>request(timestamp, client, route)</code> returns <code>'allow'</code> or <code>'reject'</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
+  <li><code>stats()</code> returns <code>'allowed=4 rejected=1'</code>, counting every request the gateway has seen since it was created, including requests to routes with no rule.</li>
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>The judge installs its own limiter into the gateway. It inherits from nothing you wrote and implements only <code>allow</code> and <code>remaining</code>. If the gateway names a concrete limiter, or reaches for a limit or a window, those cases fail.</p>
+<p>The judge installs its own limiter into the gateway. It inherits from nothing in the starter and implements only <code>allow</code> and <code>remaining</code>. A gateway that names a concrete limiter, or reaches for a limit or a window, fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Timestamps and window lengths are <code>float</code> seconds, may have a fractional part such as <code>1.5</code>, and never go backwards.</li>
-  <li><code>limit</code>, <code>capacity</code> and every value <code>remaining</code> gives back are <code>int</code>. The token count you carry is a <code>float</code>; only <code>remaining</code> rounds it down.</li>
+  <li>Timestamps and window lengths are <code>float</code> seconds. They may have a fractional part such as <code>1.5</code>, and they never go backwards.</li>
+  <li><code>limit</code>, <code>capacity</code> and every value <code>remaining</code> returns are <code>int</code>. A token count held internally is a <code>float</code>, and only <code>remaining</code> rounds it down.</li>
 </ul>
 `
 
