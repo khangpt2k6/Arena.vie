@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react'
+import { methodsAtLevel } from '../problems/starter'
 import type { TestCase, TraceCall } from '../problems/types'
 
 /**
@@ -21,20 +23,62 @@ function callText(call: TraceCall): string {
   return `${head}(${call.args.join(', ')})`
 }
 
-interface Row {
-  call: string
-  /** Absent for a call that returns nothing, which is not the same as None. */
-  returns?: string
+/** How many call lines an example shows before it stops being read. */
+const LINE_CAP = 5
+
+interface Split {
+  /** Calls to the methods this level introduces. The point of the example. */
+  focus: string[]
+  /** Everything that only put the object into the right state first. */
+  setup: string[]
 }
 
-function rowsFor(sample: TestCase): Row[] {
-  const rows: Row[] = []
+/**
+ * One aligned `call -> value` line per call, with the setup held back.
+ *
+ * A full trace runs to ten or more lines, and nine of them can be the same
+ * `add_file(...) -> True` over and over. Leading with the calls this level is
+ * actually about keeps the example to a few lines; the setup is still there
+ * behind the toggle, because a return value nobody can trace back to a state
+ * teaches nothing.
+ *
+ * A problem with no level bands has no way to tell the two apart, so every
+ * call is focus and there is nothing to collapse.
+ */
+function split(sample: TestCase, starter: string, level: number): Split {
+  const own = new Set(methodsAtLevel(starter, level))
+  const focus: string[] = []
+  const setup: string[] = []
+
+  const calls: TraceCall[] = []
   for (const step of sample.steps ?? []) {
-    for (const call of step.calls ?? []) {
-      rows.push({ call: callText(call), returns: call.returns ?? undefined })
-    }
+    for (const call of step.calls ?? []) calls.push(call)
   }
-  return rows
+
+  // Only the calls that return something set the arrow column, so a run of
+  // void calls cannot push every arrow off to the right.
+  const width = Math.max(
+    0,
+    ...calls.filter((call) => call.returns).map((call) => callText(call).length),
+  )
+  const line = (call: TraceCall) => {
+    const head = callText(call)
+    return call.returns ? `${head.padEnd(width)}  ->  ${call.returns}` : head
+  }
+
+  for (const call of calls) {
+    const isSetup = own.size > 0 && !own.has(call.method)
+    ;(isSetup ? setup : focus).push(line(call))
+  }
+  return { focus, setup }
+}
+
+function Block({ lines }: { lines: string[] }) {
+  return (
+    <pre className="overflow-x-auto rounded-lg border border-line bg-surface-alt px-3 py-2 font-mono text-[12px] leading-6 text-ink">
+      {lines.join('\n')}
+    </pre>
+  )
 }
 
 function Fallback({ sample }: { sample: TestCase }) {
@@ -57,8 +101,23 @@ function Fallback({ sample }: { sample: TestCase }) {
   )
 }
 
-export function ExampleBlock({ sample }: { sample: TestCase }) {
-  const rows = rowsFor(sample)
+export function ExampleBlock({
+  sample,
+  starter,
+  level,
+}: {
+  sample: TestCase
+  starter: string
+  level: number
+}) {
+  const { focus, setup } = useMemo(() => split(sample, starter, level), [level, sample, starter])
+  const [setupOpen, setSetupOpen] = useState(false)
+
+  // An example earns its place by being read, and a fifteen line one is
+  // skipped. A handful of calls carries the shape; the console has the rest.
+  const body = focus.length > 0 ? focus : setup
+  const shown = body.slice(0, LINE_CAP)
+  const hidden = body.length - shown.length
 
   return (
     <section className="mt-4">
@@ -67,34 +126,36 @@ export function ExampleBlock({ sample }: { sample: TestCase }) {
         <span className="text-[11px] text-muted">{sample.name}</span>
       </div>
 
-      {rows.length === 0 ? (
+      {focus.length === 0 && setup.length === 0 ? (
         <Fallback sample={sample} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line">
-          <table className="w-full font-mono text-[12px] leading-5">
-            <thead>
-              <tr className="border-b border-line bg-surface-alt text-left font-sans text-[11px] font-medium text-muted">
-                <th className="px-3 py-1.5">Call</th>
-                <th className="px-3 py-1.5">Returns</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, index) => (
-                <tr key={index} className="border-b border-line align-top last:border-0">
-                  <td className="whitespace-pre-wrap px-3 py-1 text-ink">{row.call}</td>
-                  <td className="whitespace-pre-wrap px-3 py-1 text-ink-soft">
-                    {row.returns ?? <span className="text-line">-</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          {setup.length > 0 && (
+            <div className="mb-1.5">
+              <button
+                type="button"
+                onClick={() => setSetupOpen((open) => !open)}
+                className="press text-[11px] font-medium text-brand-dark hover:underline"
+              >
+                {setupOpen
+                  ? 'Hide the setup'
+                  : `Show the ${setup.length} earlier calls that set this up`}
+              </button>
+              {setupOpen && (
+                <div className="animate-fade-up mt-1.5">
+                  <Block lines={setup} />
+                </div>
+              )}
+            </div>
+          )}
+          <Block lines={shown} />
+        </>
       )}
 
       <p className="mt-1.5 text-[11px] text-muted">
-        Taken from the sample case the judge runs. The Testcase tab below has its full script and
-        printed output.
+        {hidden > 0
+          ? `From the sample case the judge runs. ${hidden} more calls in the Testcase tab.`
+          : 'From the sample case the judge runs.'}
       </p>
     </section>
   )

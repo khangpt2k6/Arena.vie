@@ -61,7 +61,10 @@ def delete_file(self, name: str) -> int | None</code></pre>
 <pre><code>def find_files(self, prefix: str, suffix: str) -> list[str]</code></pre>
 
 <h4>Behaviour</h4>
-<p><code>find_files(prefix, suffix)</code> returns every file whose name starts with <code>prefix</code> and ends with <code>suffix</code>. Each entry is the name followed by the size in brackets, such as <code>'report.txt(100)'</code>. No match returns <code>[]</code>.</p>
+<p><code>find_files(prefix, suffix)</code> returns every file whose name starts with <code>prefix</code> and ends with <code>suffix</code>. No match returns <code>[]</code>.</p>
+<p>Each entry is the file's own name with its size appended in brackets. Nothing is added to the name and nothing is stripped from it:</p>
+<pre><code>f'{name}({size})'      # a file named 'report.txt' of size 100 gives 'report.txt(100)'
+                       # a file named '/data/a.txt' of size 300 gives '/data/a.txt(300)'</code></pre>
 <p>An empty <code>prefix</code> matches every name, and so does an empty <code>suffix</code>.</p>
 
 <h4>Ordering</h4>

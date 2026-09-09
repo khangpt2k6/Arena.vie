@@ -66,6 +66,9 @@ export function DescriptionPanel({
     [problem],
   )
 
+  // Only ever the Python starter: it is the one language every problem ships,
+  // and all this is read for is which method names a level band introduces.
+  const starter = problem.starter.python ?? ''
   const tiered = problem.levels.length > 1
   const flatExample = useMemo(() => tests.find((test) => test.sample && !test.perf), [tests])
   const unlocked = problem.levels.filter((level) => level.level <= activeLevel)
@@ -158,7 +161,9 @@ export function DescriptionPanel({
             {/* A single stage problem has one example, and it belongs with the
                 one statement. A tiered one gets one per level instead, so the
                 example never demonstrates a method the reader cannot see. */}
-            {!tiered && flatExample && <ExampleBlock sample={flatExample} />}
+            {!tiered && flatExample && (
+              <ExampleBlock sample={flatExample} starter={starter} level={1} />
+            )}
 
             {tiered &&
               unlocked.map((level) => {
@@ -192,7 +197,11 @@ export function DescriptionPanel({
                         dangerouslySetInnerHTML={{ __html: statements.get(level.level) ?? '' }}
                       />
                       {exampleFor(tests, level.level) && (
-                        <ExampleBlock sample={exampleFor(tests, level.level)!} />
+                        <ExampleBlock
+                          sample={exampleFor(tests, level.level)!}
+                          starter={starter}
+                          level={level.level}
+                        />
                       )}
                     </div>
                   </section>
