@@ -4,53 +4,54 @@ import runnerPython from './template-report-export.runner.py?raw'
 import starterPython from './template-report-export.starter.py?raw'
 
 const description = `
-<p>A report is exported to several formats. Every format writes a header, then the rows, then possibly a footer, always in that order. Only the pieces differ. The Template Method pattern puts the fixed order in a base class and leaves each varying piece to a subclass.</p>
-<p>Implement the <code>Exporter</code> base class. <code>export</code> is the template method: it defines the order once and a subclass never overrides it.</p>
-<ul>
-  <li><code>export(columns: list[str], rows: list[list[str]]) -> str</code> returns the finished document.</li>
-</ul>
+<p>A report is exported to several formats. Every format writes a header, then the rows, then possibly a footer, always in that order. Only the pieces differ, so the order lives once in a base class and each varying piece is left to a subclass.</p>
+
+<h3>Exporter</h3>
+<pre><code>def export(self, columns: list[str], rows: list[list[str]]) -> str</code></pre>
+<p><code>export</code> defines the step order once. A subclass never overrides it.</p>
 <p>Three steps have no sensible default, so every format supplies them:</p>
-<ul>
-  <li><code>header(columns: list[str]) -> str</code></li>
-  <li><code>row(columns: list[str], values: list[str]) -> str</code></li>
-  <li><code>footer(count: int) -> str</code></li>
-</ul>
+<pre><code>def header(self, columns: list[str]) -> str
+def row(self, columns: list[str], values: list[str]) -> str
+def footer(self, count: int) -> str</code></pre>
 <p>Three hooks have a default on the base class, so a format overrides one only when it needs to:</p>
-<ul>
-  <li><code>escape(value: str) -> str</code> returns the value unchanged.</li>
-  <li><code>row_separator() -> str</code> returns <code>'\\n'</code>.</li>
-  <li><code>include_footer() -> bool</code> returns <code>True</code>.</li>
-</ul>
+<pre><code>def escape(self, value: str) -> str        # returns the value unchanged
+def row_separator(self) -> str             # returns '\n'
+def include_footer(self) -> bool           # returns True</code></pre>
 
 <h3>What export does, in order</h3>
 <ol>
-  <li>Call <code>header(columns)</code>. Include it only when it is not the empty string.</li>
+  <li>Call <code>header(columns)</code>, and include the result only when it is not the empty string.</li>
   <li>Pass every value through <code>escape</code>, build each row with <code>row(columns, escaped)</code>, and join the rows with <code>row_separator()</code>. Include that block only when it is not empty.</li>
-  <li>When <code>include_footer()</code> is true, call <code>footer(count)</code> with the number of rows, and include it only when it is not the empty string.</li>
+  <li>When <code>include_footer()</code> is true, call <code>footer(count)</code> with the number of rows, and include the result only when it is not the empty string.</li>
   <li>Join the pieces that were included with a newline.</li>
 </ol>
 
 <h3>The three formats</h3>
 <ul>
-  <li><code>CsvExporter</code>, name <code>'csv'</code>. Header and rows are comma joined. It has no footer, so it turns <code>include_footer</code> off. <code>escape</code> wraps a value containing a comma or a double quote in double quotes, doubling any quote inside: <code>a"b</code> becomes <code>"a""b"</code>.</li>
-  <li><code>JsonExporter</code>, name <code>'json'</code>. Header is <code>[</code> and footer is <code>]</code>. A row is <code>'  {"col": "value", "col": "value"}'</code>, two spaces of indent. Rows are separated by <code>',\\n'</code>. <code>escape</code> backslash escapes a backslash and a double quote, in that order.</li>
-  <li><code>MarkdownExporter</code>, name <code>'markdown'</code>. Header is the titles row <code>'| a | b |'</code> and a rule row <code>'| --- | --- |'</code> joined by a newline. A row is <code>'| v | v |'</code>. Footer is <code>'_3 rows_'</code>, and <code>'_1 row_'</code> for exactly one. <code>escape</code> backslash escapes a pipe.</li>
+  <li><code>CsvExporter</code>, name <code>'csv'</code>. Header and rows are comma joined. It has no footer, so it turns <code>include_footer</code> off. <code>escape</code> wraps a value containing a comma or a double quote in double quotes and doubles any quote inside, so <code>a"b</code> becomes <code>"a""b"</code>.</li>
+  <li><code>JsonExporter</code>, name <code>'json'</code>. The header is <code>[</code> and the footer is <code>]</code>. A row is <code>'  {"col": "value", "col": "value"}'</code>, with two spaces of indent. Rows are separated by <code>',\n'</code>. <code>escape</code> backslash escapes a backslash and a double quote, in that order.</li>
+  <li><code>MarkdownExporter</code>, name <code>'markdown'</code>. The header is the titles row <code>'| a | b |'</code> and a rule row <code>'| --- | --- |'</code> joined by a newline. A row is <code>'| v | v |'</code>. The footer is <code>'_3 rows_'</code>, and <code>'_1 row_'</code> for exactly one row. <code>escape</code> backslash escapes a pipe.</li>
 </ul>
 
 <h3>ExportRegistry</h3>
+<pre><code>ExportRegistry()
+def register(self, exporter) -> None
+def names(self) -> list[str]
+def export(self, name: str, columns, rows) -> str</code></pre>
 <ul>
-  <li><code>register(exporter) -> None</code> stores it under its own <code>name</code>. Registering a name again replaces it.</li>
-  <li><code>names() -> list[str]</code> returns the registered names, sorted ascending.</li>
-  <li><code>export(name: str, columns, rows) -> str</code> runs that exporter. An unregistered name raises <code>KeyError('unknown exporter: xml')</code>.</li>
+  <li><code>register(exporter)</code> stores it under its own <code>name</code>. Registering a name again replaces it.</li>
+  <li><code>names()</code> returns the registered names, sorted ascending.</li>
+  <li><code>export(name, columns, rows)</code> runs that exporter. An unregistered name raises <code>KeyError('unknown exporter: xml')</code>.</li>
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>This is the one pattern here where inheritance is the extension mechanism, so the requirement is different. The judge writes its own exporter as a <strong>subclass of your <code>Exporter</code></strong> and overrides only <code>header</code>, <code>row</code> and <code>footer</code>. It relies on your defaults for the other three hooks. A template that inlines the work of <code>escape</code>, <code>row_separator</code> or <code>include_footer</code> rather than calling them produces the wrong document for that subclass.</p>
+<p>Here inheritance is the extension mechanism, so the requirement differs from the other drills. The judge writes its own exporter as a subclass of <code>Exporter</code> and overrides only <code>header</code>, <code>row</code> and <code>footer</code>, relying on the base defaults for the other three hooks.</p>
+<p>An <code>export</code> that inlines the work of <code>escape</code>, <code>row_separator</code> or <code>include_footer</code> rather than calling them produces the wrong document for that subclass.</p>
 
 <h3>Constraints</h3>
 <ul>
   <li>Columns and values are plain strings. There is no type conversion anywhere.</li>
-  <li>A report may have zero rows. A report may have zero columns.</li>
+  <li>A report may have zero rows, and a report may have zero columns.</li>
   <li>An exporter holds no state between calls, so the same instance may export twice.</li>
 </ul>
 `

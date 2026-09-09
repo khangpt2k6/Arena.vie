@@ -4,52 +4,61 @@ import runnerPython from './event-bus.runner.py?raw'
 import starterPython from './event-bus.starter.py?raw'
 
 const description = `
-<p>Design an event bus. Handlers register against a topic, and publishing a topic delivers the event to every handler registered for it. The routing is straightforward; the difficulty is what happens when a handler changes the subscriptions, or fails, while the bus is still dispatching.</p>
-<p>Every handler exposes the same two members:</p>
+<p>An event bus. Handlers register against a topic, and publishing a topic delivers the event to every handler registered for it. The rules that carry the weight are what happens when a handler changes the subscriptions, or raises, while a dispatch is still running.</p>
+
+<h3>The handler contract</h3>
+<pre><code>name: str
+def handle(self, topic: str, payload: str) -> None</code></pre>
+
+<h3>EventBus</h3>
+<pre><code>EventBus()
+def subscribe(self, topic: str, handler, priority: int = 0) -> str
+def unsubscribe(self, token: str) -> bool
+def publish(self, topic: str, payload: str) -> int
+def count(self, topic: str) -> int
+def topics(self) -> list[str]
+def failures(self) -> int</code></pre>
 <ul>
-  <li><code>name</code>, a string.</li>
-  <li><code>handle(topic: str, payload: str) -> None</code>.</li>
+  <li><code>subscribe(topic, handler, priority)</code> registers a handler and returns a token identifying that registration.</li>
+  <li><code>unsubscribe(token)</code> returns <code>True</code> when a registration was removed, and <code>False</code> when the token is unknown or already removed.</li>
+  <li><code>publish(topic, payload)</code> delivers the event and returns how many handlers ran.</li>
+  <li><code>count(topic)</code> returns how many handlers are registered against that exact topic.</li>
+  <li><code>topics()</code> returns every topic with at least one handler, sorted ascending.</li>
+  <li><code>failures()</code> returns how many handler calls have raised since the bus was created.</li>
 </ul>
-<p>Implement the <code>EventBus</code> class:</p>
+
+<h3>The four handlers</h3>
+<p>Each takes its <code>name</code> first and keeps an <code>entries</code> list, which the judge reads directly.</p>
 <ul>
-  <li><code>subscribe(topic: str, handler, priority: int = 0) -> str</code> registers a handler and returns a token identifying that registration.</li>
-  <li><code>unsubscribe(token: str) -> bool</code> returns <code>True</code> when a registration was removed, <code>False</code> when the token is unknown or already removed.</li>
-  <li><code>publish(topic: str, payload: str) -> int</code> delivers the event and returns how many handlers ran.</li>
-  <li><code>count(topic: str) -> int</code> returns how many handlers are registered against that exact topic.</li>
-  <li><code>topics() -> list[str]</code> returns every topic with at least one handler, sorted ascending.</li>
-  <li><code>failures() -> int</code> returns how many handler calls have raised since the bus was created.</li>
-</ul>
-<p>Implement four handlers. Each takes its <code>name</code> first and keeps an <code>entries</code> list, which the judge reads directly:</p>
-<ul>
-  <li><code>Recorder(name: str)</code> appends <code>'topic:payload'</code>.</li>
-  <li><code>Failing(name: str)</code> appends <code>'raise'</code> and then raises <code>RuntimeError</code>.</li>
-  <li><code>Unsubscriber(name: str, bus, target: str)</code> appends <code>'topic:payload'</code> and then calls <code>bus.unsubscribe(target)</code>.</li>
-  <li><code>Resubscriber(name: str, bus, topic: str, handler)</code> appends <code>'topic:payload'</code> and then calls <code>bus.subscribe(topic, handler)</code>.</li>
+  <li><code>Recorder(name)</code> appends <code>'topic:payload'</code>.</li>
+  <li><code>Failing(name)</code> appends <code>'raise'</code> and then raises <code>RuntimeError</code>.</li>
+  <li><code>Unsubscriber(name, bus, target)</code> appends <code>'topic:payload'</code> and then calls <code>bus.unsubscribe(target)</code>.</li>
+  <li><code>Resubscriber(name, bus, topic, handler)</code> appends <code>'topic:payload'</code> and then calls <code>bus.subscribe(topic, handler)</code>.</li>
 </ul>
 
 <h3>Tokens</h3>
-<p>Tokens are <code>'s1'</code>, <code>'s2'</code> and so on, numbered from 1 in subscription order. A number is never reused, so a token released by <code>unsubscribe</code> does not come back on the next <code>subscribe</code>.</p>
+<p>Tokens are <code>'s1'</code>, <code>'s2'</code> and so on, numbered from <code>1</code> in subscription order. A number is never reused, so a token released by <code>unsubscribe</code> does not come back on the next <code>subscribe</code>.</p>
 
 <h3>Delivery order</h3>
 <ul>
-  <li>Higher priority runs first. Priority may be negative.</li>
+  <li>Higher priority runs first. A priority may be negative.</li>
   <li>Handlers at equal priority run in subscription order.</li>
-  <li>The topic <code>'*'</code> is a wildcard: a handler registered on it receives every event. Wildcard handlers take part in the same ordering as the exact topic handlers, by priority and then subscription order, not as a separate pass.</li>
-  <li>A handler registered twice, on the same topic or on both the topic and the wildcard, receives the event once per registration.</li>
+  <li>The topic <code>'*'</code> is a wildcard, and a handler registered on it receives every event. Wildcard handlers take part in the same ordering as the exact topic handlers, by priority and then subscription order, rather than in a separate pass.</li>
+  <li>A handler registered twice, on the same topic or on both a topic and the wildcard, receives the event once per registration.</li>
 </ul>
 
-<h3>Changes made during dispatch</h3>
+<h3>Changes made during a dispatch</h3>
 <ul>
-  <li>The set of recipients is fixed before the first handler runs. A handler that subscribes during dispatch does <strong>not</strong> receive the event currently being published.</li>
-  <li>A handler unsubscribed by an earlier handler in the same dispatch does <strong>not</strong> run, and is not counted in the return value.</li>
+  <li>The set of recipients is fixed before the first handler runs, so a handler that subscribes during a dispatch does not receive the event being published.</li>
+  <li>A handler unsubscribed by an earlier handler in the same dispatch does not run, and is not counted in the return value.</li>
   <li>A handler may unsubscribe itself. It has already run, so the count includes it.</li>
 </ul>
 
 <h3>Failure</h3>
-<p>A handler that raises does not stop the dispatch. The remaining handlers still receive the event, <code>failures()</code> increases by one, and the raising handler counts as having run. Nothing propagates out of <code>publish</code>.</p>
+<p>A handler that raises does not stop the dispatch. The remaining handlers still receive the event, <code>failures()</code> rises by one, and the raising handler counts as having run. Nothing propagates out of <code>publish</code>.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge registers a handler it wrote itself, at several priorities. It inherits from nothing you wrote and has exactly <code>name</code>, <code>entries</code> and <code>handle</code>. A bus that names a concrete handler class, or reaches for anything else on a handler, fails those cases.</p>
+<p>The judge registers a handler it wrote itself, at several priorities. It inherits from nothing in the starter and has exactly <code>name</code>, <code>entries</code> and <code>handle</code>. A bus that names a concrete handler class, or reaches for anything else on a handler, fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>

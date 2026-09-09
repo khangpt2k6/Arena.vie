@@ -4,40 +4,48 @@ import runnerPython from './adapter-payment-gateways.runner.py?raw'
 import starterPython from './adapter-payment-gateways.starter.py?raw'
 
 const description = `
-<p>Three payment vendors, three completely different APIs, and one checkout page that must not depend on any of them. The Adapter pattern addresses this: wrap each vendor in a small translator that speaks one shape, and let the rest of the application know only that shape.</p>
+<p>Three payment vendors with three unrelated APIs, and one checkout path that must not depend on any of them. Wrap each vendor in a translator that speaks one shape, then route payments through that shape alone.</p>
 
 <h3>The vendor APIs</h3>
-<p>The top of the file holds <code>StripeApi</code>, <code>PayPalService</code> and <code>LegacyBankGateway</code>. Treat them as libraries you cannot edit. They disagree on everything.</p>
+<p>The top of the starter holds <code>StripeApi</code>, <code>PayPalService</code> and <code>LegacyBankGateway</code>. They are libraries and cannot be edited. They agree on nothing.</p>
 <ul>
-  <li><code>StripeApi.create_charge(amount_in_cents, currency_code)</code> wants an int in cents and a lowercase currency, and returns a <code>dict</code> whose <code>'status'</code> key holds <code>'succeeded'</code>, <code>'declined'</code> or <code>'error'</code>. Charges over 100000 cents are declined. <code>create_refund(charge_id)</code> returns a dict too.</li>
-  <li><code>PayPalService.make_payment(amount_as_text, iso_currency)</code> wants major units as a string with exactly two decimals and an uppercase currency, and returns <code>'OK|ref'</code> or <code>'ERR|reason'</code>. Payments over 500.00 fail. <code>cancel_payment(ref)</code> answers the same way.</li>
-  <li><code>LegacyBankGateway.submit(payload)</code> wants one <code>dict</code> shaped <code>{'amt': 2500, 'cur': 'USD'}</code>, and returns a <code>tuple</code> of an int status code and a reference. 201 is success, 402 is an unsupported currency, anything else is a failure. It only carries USD and EUR. <code>reverse(ref)</code> returns 200 or 404.</li>
+  <li><code>StripeApi.create_charge(amount_in_cents, currency_code)</code> takes an <code>int</code> in cents and a lowercase currency, and returns a <code>dict</code> whose <code>'status'</code> key holds <code>'succeeded'</code>, <code>'declined'</code> or <code>'error'</code>. A charge over <code>100000</code> cents is declined. <code>create_refund(charge_id)</code> also returns a dict.</li>
+  <li><code>PayPalService.make_payment(amount_as_text, iso_currency)</code> takes major units as a string with exactly two decimals and an uppercase currency, and returns <code>'OK|ref'</code> or <code>'ERR|reason'</code>. A payment over <code>500.00</code> fails. <code>cancel_payment(ref)</code> answers the same way.</li>
+  <li><code>LegacyBankGateway.submit(payload)</code> takes one <code>dict</code> shaped <code>{'amt': 2500, 'cur': 'USD'}</code> and returns a <code>tuple</code> of an <code>int</code> status code and a reference. <code>201</code> is success, <code>402</code> is an unsupported currency, and anything else is a failure. It carries USD and EUR only. <code>reverse(ref)</code> returns <code>200</code> or <code>404</code>.</li>
 </ul>
 
 <h3>The common interface</h3>
-<p>Implement one adapter per vendor, each exposing:</p>
+<p>Write one adapter per vendor, each exposing:</p>
+<pre><code>name: str                                                   # class attribute
+def charge(self, amount_cents: int, currency: str) -> str
+def refund(self, txn_id: str) -> str</code></pre>
 <ul>
-  <li><code>name</code>, a class attribute holding <code>'stripe'</code>, <code>'paypal'</code> or <code>'bank'</code>.</li>
-  <li><code>charge(amount_cents: int, currency: str) -> str</code> returns <code>'ok ch_1'</code> or <code>'failed limit'</code>. <code>currency</code> arrives in any case and the adapter fixes it.</li>
-  <li><code>refund(txn_id: str) -> str</code> returns <code>'ok re_ch_1'</code> or <code>'failed unknown'</code>.</li>
+  <li><code>name</code> holds <code>'stripe'</code>, <code>'paypal'</code> or <code>'bank'</code>.</li>
+  <li><code>charge(amount_cents, currency)</code> returns <code>'ok ch_1'</code> or <code>'failed limit'</code>. <code>currency</code> arrives in any case, and the adapter converts it to whatever its vendor wants.</li>
+  <li><code>refund(txn_id)</code> returns <code>'ok re_ch_1'</code> or <code>'failed unknown'</code>.</li>
 </ul>
 <p>Every vendor error collapses into one of four reasons: <code>'limit'</code> for an amount the vendor refuses, <code>'currency'</code> for a currency it does not carry, <code>'unknown'</code> for a reference it does not recognise, and <code>'error'</code> for everything else.</p>
 
 <h3>PaymentRouter</h3>
+<pre><code>PaymentRouter()
+def add(self, processor) -> None
+def names(self) -> str
+def pay(self, amount_cents: int, currency: str) -> str
+def refund(self, txn_id: str) -> str</code></pre>
 <ul>
-  <li><code>add(processor) -> None</code> registers any object with <code>name</code>, <code>charge</code> and <code>refund</code>. The order they are added in is the order <code>pay</code> tries them. A name already present raises <code>ValueError('duplicate processor: stripe')</code>.</li>
-  <li><code>names() -> str</code> returns the names joined by a single space, or <code>'-'</code> when nothing has been added.</li>
-  <li><code>pay(amount_cents: int, currency: str) -> str</code> returns <code>'stripe ok ch_1'</code> for the first processor that succeeds, or <code>'declined'</code> when none do.</li>
-  <li><code>refund(txn_id: str) -> str</code> returns <code>'stripe ok re_ch_1'</code> or <code>'stripe failed unknown'</code>. A reference the router never issued returns <code>'unknown txn'</code>.</li>
+  <li><code>add(processor)</code> registers any object with <code>name</code>, <code>charge</code> and <code>refund</code>. The order they are added is the order <code>pay</code> tries them. A name already present raises <code>ValueError('duplicate processor: stripe')</code>.</li>
+  <li><code>names()</code> returns the names joined by a single space, or <code>'-'</code> when nothing has been added.</li>
+  <li><code>pay(amount_cents, currency)</code> returns <code>'stripe ok ch_1'</code> for the first processor that succeeds, or <code>'declined'</code> when none do.</li>
+  <li><code>refund(txn_id)</code> returns <code>'stripe ok re_ch_1'</code> or <code>'stripe failed unknown'</code>. A reference the router never issued returns <code>'unknown txn'</code>.</li>
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>The judge adds its own processor to the router. It wraps no vendor and inherits from nothing you wrote. A router that knows any vendor name, unit or error format fails those cases.</p>
+<p>The judge adds its own processor to the router. It wraps no vendor and inherits from nothing in the starter. A router that knows any vendor name, unit or error format fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Money crossing your own interface is always an <code>int</code> number of cents, so <code>2500</code> means twenty five dollars. Floats and decimal strings live only inside the adapters, where a vendor demands them.</li>
-  <li>Every method on your interface returns a plain <code>str</code>: no dicts, no tuples, no <code>None</code>.</li>
+  <li>Money crossing the common interface is always an <code>int</code> number of cents, so <code>2500</code> means twenty five dollars. Floats and decimal strings appear only inside an adapter, where its vendor demands them.</li>
+  <li>Every method on the common interface returns a plain <code>str</code>. No dicts, no tuples, no <code>None</code>.</li>
 </ul>
 `
 

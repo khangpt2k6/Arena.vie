@@ -4,28 +4,36 @@ import runnerPython from './observer-stock-ticker.runner.py?raw'
 import starterPython from './observer-stock-ticker.starter.py?raw'
 
 const description = `
-<p>A stock ticker has to notify several interested parties whenever a price moves. This problem exercises the Observer pattern: the subject that publishes must know nothing about the concrete classes that listen.</p>
-<p>Implement the <code>Stock</code> class, your subject:</p>
+<p>A stock ticker notifies several interested parties whenever a price moves. The subject that publishes knows nothing about the concrete classes that listen.</p>
+
+<h3>Stock, the subject</h3>
+<pre><code>Stock(symbol: str, price: float)
+price: float                                   # read only property
+def subscribe(self, observer) -> None
+def unsubscribe(self, observer) -> None
+def set_price(self, price: float) -> None</code></pre>
 <ul>
-  <li><code>Stock(symbol: str, price: float)</code> creates a symbol at a starting price. Store it with <code>float(price)</code> so an <code>int</code> handed to the constructor still reads back as a float.</li>
-  <li><code>subscribe(observer) -> None</code> registers any object with <code>on_price_change</code> and <code>messages</code>. Subscribing the same object twice is a no op, never a duplicate.</li>
-  <li><code>unsubscribe(observer) -> None</code> removes a listener. Removing one that is not subscribed does nothing and does not raise.</li>
-  <li><code>set_price(price: float) -> None</code> notifies no listener if the new price equals the old one. Otherwise it calls <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
-  <li><code>price</code> is a read only property giving the current price. It is an attribute, so the judge reads <code>stock.price</code> with no brackets.</li>
+  <li><code>Stock(symbol, price)</code> creates a symbol at a starting price. Store it as <code>float(price)</code>, so an <code>int</code> handed to the constructor still reads back as a float.</li>
+  <li><code>price</code> is a read only property giving the current price. The judge reads <code>stock.price</code> with no brackets.</li>
+  <li><code>subscribe(observer)</code> registers any object with <code>on_price_change</code> and <code>messages</code>. Subscribing the same object twice changes nothing and never creates a duplicate.</li>
+  <li><code>unsubscribe(observer)</code> removes a listener. Removing one that is not subscribed changes nothing and does not raise.</li>
+  <li><code>set_price(price)</code> notifies nobody when the new price equals the old one. Otherwise it calls <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
 </ul>
-<p>Implement the two concrete listeners. Both expose <code>on_price_change(symbol: str, old_price: float, new_price: float) -> None</code> and a <code>messages</code> list starting at <code>[]</code>:</p>
+
+<h3>The two listeners</h3>
+<p>Both expose <code>on_price_change(symbol: str, old_price: float, new_price: float) -> None</code> and a <code>messages</code> list starting at <code>[]</code>.</p>
 <ul>
   <li><code>PriceLogger()</code> takes no arguments and appends <code>'ACME 100.00 -&gt; 101.50'</code>, both prices at two decimal places.</li>
-  <li><code>ThresholdAlert(threshold: float)</code> only records when the price crosses the threshold upward, meaning the old price is at or below it and the new price is strictly above it. The string is <code>'ALERT ACME 101.50'</code>, two decimal places.</li>
+  <li><code>ThresholdAlert(threshold)</code> records only when the price crosses the threshold upward, meaning the old price is at or below it and the new price is strictly above it. The string is <code>'ALERT ACME 101.50'</code>, at two decimal places.</li>
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>The judge brings its own listener class. It inherits from nothing you wrote and has exactly one method, <code>on_price_change</code>, plus a <code>messages</code> list. If <code>Stock</code> checks types or calls into a concrete class, those cases fail.</p>
+<p>The judge brings its own listener class. It inherits from nothing in the starter and has exactly one method, <code>on_price_change</code>, plus a <code>messages</code> list. A <code>Stock</code> that checks types or calls into a concrete class fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>
   <li>Prices are <code>float</code> throughout, so <code>100.0</code> and not <code>100</code>. A symbol is a <code>str</code> such as <code>'ACME'</code>.</li>
-  <li>The judge reads <code>observer.messages</code> directly, so both the name and the element format are part of the contract.</li>
+  <li>The judge reads <code>observer.messages</code> directly, so both the attribute name and the element format are part of the answer.</li>
 </ul>
 `
 

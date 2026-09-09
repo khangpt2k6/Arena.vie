@@ -4,29 +4,39 @@ import runnerPython from './strategy-shipping-quotes.runner.py?raw'
 import starterPython from './strategy-shipping-quotes.starter.py?raw'
 
 const description = `
-<p>A shop needs shipping quotes from several different pricing schemes, and the list of schemes will keep growing. This problem exercises the Strategy pattern: each scheme is its own class, and the quoting service just calls one shared method.</p>
-<p>Implement the three built in schemes. Each needs exactly one method, <code>quote(weight: float, distance: float) -> float</code>:</p>
+<p>A shop needs shipping quotes from several pricing schemes, and the list of schemes keeps growing. Each scheme is its own class, and the quoting service calls one shared method on whichever it was given.</p>
+
+<h3>The scheme contract</h3>
+<pre><code>def quote(self, weight: float, distance: float) -> float</code></pre>
 <ul>
   <li><code>StandardShipping</code> charges <code>0.5 * weight + 0.1 * distance</code>.</li>
   <li><code>ExpressShipping</code> charges <code>1.2 * weight + 0.25 * distance + 5.0</code>.</li>
   <li><code>FreightShipping</code> charges a flat <code>40.0</code> below 50 kg, and <code>0.3 * weight + 0.05 * distance</code> at 50 kg and above.</li>
 </ul>
-<p>Implement the <code>ShippingCalculator</code> class:</p>
+
+<h3>ShippingCalculator</h3>
+<pre><code>ShippingCalculator()
+def register(self, name: str, strategy) -> None
+def unregister(self, name: str) -> None
+def names(self) -> list[str]
+def quote(self, name: str, weight: float, distance: float) -> float
+def quote_all(self, weight: float, distance: float) -> list[tuple[str, float]]
+def cheapest(self, weight: float, distance: float) -> tuple[str, float] | None</code></pre>
 <ul>
-  <li><code>register(name: str, strategy) -> None</code> registers any object with a <code>quote</code> method. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
-  <li><code>unregister(name: str) -> None</code> removes a scheme, doing nothing for a name that is not there. It does not raise and does not return a bool.</li>
-  <li><code>names() -> list[str]</code> returns the scheme names in registration order.</li>
-  <li><code>quote(name: str, weight: float, distance: float) -> float</code> returns a bare price, not a tuple and not a string. An unregistered name raises <code>KeyError</code>.</li>
-  <li><code>quote_all(weight: float, distance: float) -> list[tuple[str, float]]</code> returns one <code>(name, price)</code> tuple per registered scheme, in registration order.</li>
-  <li><code>cheapest(weight: float, distance: float) -> tuple[str, float] | None</code> returns a single <code>(name, price)</code> tuple, the earlier registration winning a tie. With nothing registered it returns <code>None</code>, not <code>[]</code> and not an empty tuple.</li>
+  <li><code>register(name, strategy)</code> registers any object with a <code>quote</code> method. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
+  <li><code>unregister(name)</code> removes a scheme, and does nothing for a name that is not there. It does not raise and does not return a bool.</li>
+  <li><code>names()</code> returns the scheme names in registration order.</li>
+  <li><code>quote(name, weight, distance)</code> returns a bare price, not a tuple and not a string. An unregistered name raises <code>KeyError</code>.</li>
+  <li><code>quote_all(weight, distance)</code> returns one <code>(name, price)</code> tuple per registered scheme, in registration order.</li>
+  <li><code>cheapest(weight, distance)</code> returns a single <code>(name, price)</code> tuple, with the earlier registration winning a tie. With nothing registered it returns <code>None</code>, not <code>[]</code> and not an empty tuple.</li>
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>The judge registers classes it wrote itself, which inherit from nothing you wrote. If <code>ShippingCalculator</code> branches on a name or on a type anywhere, those cases fail.</p>
+<p>The judge registers classes it wrote itself, which inherit from nothing in the starter. A <code>ShippingCalculator</code> that branches on a name or on a type anywhere fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Weight is kilograms and distance is kilometres, both <code>float</code>. The price comes back as an unrounded <code>float</code> in dollars. Do not round it: the caller decides how to print it.</li>
+  <li>Weight is kilograms and distance is kilometres, both <code>float</code>. A price comes back as an unrounded <code>float</code> in dollars, because the caller decides how to print it.</li>
   <li>A scheme <code>name</code> is a <code>str</code> such as <code>'standard'</code>.</li>
 </ul>
 `

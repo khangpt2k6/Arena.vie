@@ -4,33 +4,40 @@ import runnerPython from './middleware-pipeline.runner.py?raw'
 import starterPython from './middleware-pipeline.starter.py?raw'
 
 const description = `
-<p>A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. This is the structure most web frameworks use. It resembles Chain of Responsibility but differs in one respect: a link in a chain passes the request along and is finished, whereas a middleware <strong>wraps</strong> the rest of the pipeline, so it runs code on the way in <em>and</em> on the way out.</p>
-<p>Every middleware exposes the same two things:</p>
+<p>A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. A middleware wraps the rest of the pipeline, so it runs code on the way in and again on the way out.</p>
+
+<h3>The middleware contract</h3>
+<pre><code>name: str
+def handle(self, request: str, nxt) -> str</code></pre>
+<p><code>nxt(request) -&gt; str</code> runs the rest of the pipeline. A middleware may call it, call it with a changed request, or never call it at all.</p>
+
+<h3>Pipeline</h3>
+<pre><code>Pipeline(terminal)
+def use(self, middleware) -> Pipeline
+def names(self) -> str
+def handle(self, request: str) -> str</code></pre>
 <ul>
-  <li><code>name</code>, a string.</li>
-  <li><code>handle(request: str, nxt) -> str</code>, where <code>nxt(request) -> str</code> runs the rest of the pipeline. A middleware may call it, call it with a changed request, or never call it at all.</li>
+  <li><code>Pipeline(terminal)</code> takes the innermost handler. A terminal has <code>handle(request) -&gt; str</code> with no <code>nxt</code>, because nothing sits behind it.</li>
+  <li><code>use(middleware)</code> adds a layer and returns the pipeline, so calls chain. The first one added is the outermost.</li>
+  <li><code>names()</code> returns the layer names joined by a space, outermost first, or <code>'-'</code> when there are none.</li>
+  <li><code>handle(request)</code> runs the request through every layer and returns the response.</li>
 </ul>
-<p>Implement the <code>Pipeline</code> class:</p>
+
+<h3>The terminal and the four middleware</h3>
 <ul>
-  <li><code>Pipeline(terminal)</code> takes the innermost handler. A terminal has <code>handle(request) -> str</code> with no <code>nxt</code>, because nothing sits behind it.</li>
-  <li><code>use(middleware) -> Pipeline</code> adds a layer and returns the pipeline, so calls chain. The first one added is the outermost.</li>
-  <li><code>names() -> str</code> returns the layer names joined by a space, outermost first, or <code>'-'</code> when there are none.</li>
-  <li><code>handle(request: str) -> str</code> runs the request through every layer and returns the response.</li>
-</ul>
-<p>Implement the terminal and four middleware:</p>
-<ul>
-  <li><code>Terminal(prefix: str)</code> returns <code>'prefix:request'</code>. Its <code>name</code> is <code>'terminal'</code>, and it is never one of the layers.</li>
-  <li><code>TagMiddleware(tag: str)</code> takes its <code>name</code> from the tag and returns <code>'&lt;tag&gt;' + inner + '&lt;/tag&gt;'</code>. This is the method that demonstrates the two sided behaviour.</li>
-  <li><code>AuthMiddleware(token: str)</code> returns <code>'401'</code> without calling <code>nxt</code> when the token is not in the request. Otherwise it passes the request through untouched.</li>
-  <li><code>RewriteMiddleware(find: str, replace: str)</code> replaces every occurrence in the request before passing it on, and leaves the response alone.</li>
-  <li><code>CacheMiddleware()</code> returns a stored response for a request it has seen, without calling <code>nxt</code> again. It keeps <code>hits</code> and <code>misses</code> counters, which the judge reads directly.</li>
+  <li><code>Terminal(prefix)</code> returns <code>'prefix:request'</code>. Its <code>name</code> is <code>'terminal'</code>, and it is never one of the layers.</li>
+  <li><code>TagMiddleware(tag)</code> takes its <code>name</code> from the tag and returns <code>'&lt;tag&gt;' + inner + '&lt;/tag&gt;'</code>, so it changes the response as well as passing the request on.</li>
+  <li><code>AuthMiddleware(token)</code> returns <code>'401'</code> without calling <code>nxt</code> when the token is not in the request. Otherwise it passes the request through untouched.</li>
+  <li><code>RewriteMiddleware(find, replace)</code> replaces every occurrence in the request before passing it on, and leaves the response alone.</li>
+  <li><code>CacheMiddleware()</code> returns a stored response for a request it has already seen, without calling <code>nxt</code> again. It keeps <code>hits</code> and <code>misses</code> counters, which the judge reads directly.</li>
 </ul>
 
 <h3>Layer order</h3>
-<p>With <code>use(a)</code> then <code>use(b)</code>, a request reaches <code>a</code> first, then <code>b</code>, then the terminal, and the response comes back out through <code>b</code> then <code>a</code>. So auth in front of cache refuses before anything is stored, and cache in front of auth can serve a response to a request that would now be refused. Both arrangements are legal, and they behave differently.</p>
+<p>With <code>use(a)</code> then <code>use(b)</code>, a request reaches <code>a</code> first, then <code>b</code>, then the terminal, and the response comes back out through <code>b</code> then <code>a</code>.</p>
+<p>Auth in front of cache refuses a request before anything is stored. Cache in front of auth can serve a stored response to a request that would now be refused. Both arrangements are legal, and they behave differently.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge adds middleware it wrote itself, including one that never calls <code>nxt</code>. It inherits from nothing you wrote and has exactly <code>name</code> and <code>handle</code>. A pipeline that names a concrete middleware, or reaches for anything else on a layer, fails those cases.</p>
+<p>The judge adds middleware it wrote itself, including one that never calls <code>nxt</code>. It inherits from nothing in the starter and has exactly <code>name</code> and <code>handle</code>. A pipeline that names a concrete middleware, or reaches for anything else on a layer, fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>

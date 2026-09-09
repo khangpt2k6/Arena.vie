@@ -4,28 +4,39 @@ import runnerPython from './factory-notification-channels.runner.py?raw'
 import starterPython from './factory-notification-channels.starter.py?raw'
 
 const description = `
-<p>A service sends notifications over several channels, and the number of channels keeps growing. This problem exercises the Factory pattern: object creation lives in one place and grows by registration, not by editing old code.</p>
-<p>Implement the three channels. Every channel exposes <code>send(recipient: str, message: str) -> str</code>, which returns one formatted string and prints nothing:</p>
+<p>A service sends notifications over several channels, and the set of channels keeps growing. Creation lives in one factory that grows by registration, so a new channel is added without editing the factory.</p>
+
+<h3>The three channels</h3>
+<p>Every channel exposes <code>send(recipient: str, message: str) -> str</code>, which returns one formatted string and prints nothing.</p>
 <ul>
-  <li><code>EmailNotification(sender: str = 'no-reply')</code> sends <code>'email no-reply -&gt; bob: hi'</code>.</li>
-  <li><code>SmsNotification(max_length: int = 20)</code> sends <code>'sms -&gt; bob: hi'</code>. When the message is longer than <code>max_length</code>, cut it to <code>max_length - 3</code> characters and append three dots.</li>
-  <li><code>PushNotification(priority: str = 'normal')</code> sends <code>'push[normal] -&gt; bob: hi'</code>.</li>
+  <li><code>EmailNotification(sender='no-reply')</code> sends <code>'email no-reply -&gt; bob: hi'</code>.</li>
+  <li><code>SmsNotification(max_length=20)</code> sends <code>'sms -&gt; bob: hi'</code>. When the message is longer than <code>max_length</code>, cut it to <code>max_length - 3</code> characters and append three dots.</li>
+  <li><code>PushNotification(priority='normal')</code> sends <code>'push[normal] -&gt; bob: hi'</code>.</li>
 </ul>
-<p>Implement the <code>NotificationFactory</code> class:</p>
+
+<h3>NotificationFactory</h3>
+<pre><code>NotificationFactory()
+def register(self, kind: str, builder) -> None
+def unregister(self, kind: str) -> None
+def kinds(self) -> list[str]
+def create(self, kind: str, config: dict = None)
+def send(self, kind: str, recipient: str, message: str, config: dict = None) -> str</code></pre>
 <ul>
-  <li><code>register(kind: str, builder) -> None</code> registers a callable taking exactly one argument, a config dict, and returning a notification object. Registering a kind that already exists replaces its builder.</li>
-  <li><code>unregister(kind: str) -> None</code> removes a kind, doing nothing for one that is not there. It does not raise and does not return a bool.</li>
-  <li><code>kinds() -> list[str]</code> returns the kind names in registration order.</li>
-  <li><code>create(kind: str, config: dict = None)</code> returns a fresh notification object, never a class and never a string. Two calls must never return the same object. <code>config</code> may be omitted or <code>None</code>, which both mean <code>{}</code>. An unregistered kind raises <code>KeyError</code>.</li>
-  <li><code>send(kind: str, recipient: str, message: str, config: dict = None) -> str</code> creates one object then sends through it, so an unregistered kind raises <code>KeyError</code> here too.</li>
+  <li><code>register(kind, builder)</code> registers a callable that takes exactly one argument, a config dict, and returns a notification object. Registering a kind that already exists replaces its builder.</li>
+  <li><code>unregister(kind)</code> removes a kind, and does nothing for one that is not there. It does not raise and does not return a bool.</li>
+  <li><code>kinds()</code> returns the kind names in registration order.</li>
+  <li><code>create(kind, config)</code> returns a fresh notification object, never a class and never a string. Two calls never return the same object. <code>config</code> may be omitted or <code>None</code>, and both mean <code>{}</code>. An unregistered kind raises <code>KeyError</code>.</li>
+  <li><code>send(kind, recipient, message, config)</code> creates one object and sends through it, so an unregistered kind raises <code>KeyError</code> here too.</li>
 </ul>
-<p>Implement <code>default_factory() -> NotificationFactory</code>. It takes no arguments and returns a factory with three kinds already registered, in the order <code>'email'</code>, <code>'sms'</code>, <code>'push'</code>. Any config passed in must override the corresponding class default.</p>
+
+<h3>default_factory</h3>
+<p><code>default_factory()</code> takes no arguments and returns a factory with three kinds already registered, in the order <code>'email'</code>, <code>'sms'</code>, <code>'push'</code>. A config passed in overrides the corresponding class default.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge registers a kind it wrote itself, and in one case it registers over the built in <code>'email'</code> kind. The factory has to handle both without knowing what that class is.</p>
+<p>The judge registers a kind it wrote itself, and in one case registers over the built in <code>'email'</code> kind. The factory has to handle both without knowing what that class is.</p>
 
 <h3>Constraints</h3>
-<p><code>kind</code> is always a <code>str</code> such as <code>'email'</code>. <code>config</code> is always a <code>dict</code>, whose keys are the constructor argument names.</p>
+<p><code>kind</code> is always a <code>str</code> such as <code>'email'</code>. <code>config</code> is always a <code>dict</code> whose keys are constructor argument names.</p>
 `
 
 export const factoryNotificationChannels: Problem = {

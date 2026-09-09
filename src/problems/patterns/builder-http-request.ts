@@ -4,35 +4,50 @@ import runnerPython from './builder-http-request.runner.py?raw'
 import starterPython from './builder-http-request.starter.py?raw'
 
 const description = `
-<p>An HTTP request has a verb, a base url, path segments, query parameters, headers and maybe a body. A constructor taking all of that is unwieldy, and much of it is optional. The Builder pattern addresses this: collect the parts one call at a time, validate once, and hand back a finished object that can no longer change.</p>
-<p>Implement the <code>RequestBuilder</code> class. Every setter returns <code>self</code> so calls chain:</p>
+<p>An HTTP request has a verb, a base url, path segments, query parameters, headers and possibly a body. Most of that is optional. Collect the parts one call at a time, validate once at the end, and return a finished request that can no longer change.</p>
+
+<h3>RequestBuilder</h3>
+<pre><code>RequestBuilder(base_url: str)
+def method(self, verb: str) -> RequestBuilder
+def path(self, segment: str) -> RequestBuilder
+def query(self, key: str, value: str) -> RequestBuilder
+def header(self, name: str, value: str) -> RequestBuilder
+def body(self, text: str) -> RequestBuilder
+def build(self) -> Request</code></pre>
+<p>Every setter returns <code>self</code>, so calls chain.</p>
 <ul>
-  <li><code>RequestBuilder(base_url: str)</code> stores the base with any trailing slash removed. The default verb is <code>'GET'</code>.</li>
-  <li><code>method(verb: str) -> RequestBuilder</code> uppercases and stores the verb.</li>
-  <li><code>path(segment: str) -> RequestBuilder</code> appends one segment, stripped of leading and trailing slashes. A segment that is empty after stripping is ignored.</li>
-  <li><code>query(key: str, value: str) -> RequestBuilder</code> appends a parameter. Order is kept and the same key may appear more than once, so this is a list of pairs and not a dict.</li>
-  <li><code>header(name: str, value: str) -> RequestBuilder</code> stores under the canonical name, so <code>'content-type'</code> and <code>'CONTENT-TYPE'</code> both become <code>'Content-Type'</code>. Last write for a name wins, so this one is a dict.</li>
-  <li><code>body(text: str) -> RequestBuilder</code> sets the body.</li>
-  <li><code>build() -> Request</code> returns a new <code>Request</code>. It may be called any number of times, and it does not reset or consume the builder.</li>
+  <li><code>RequestBuilder(base_url)</code> stores the base with any trailing slash removed. The default verb is <code>'GET'</code>.</li>
+  <li><code>method(verb)</code> uppercases and stores the verb.</li>
+  <li><code>path(segment)</code> appends one segment, stripped of leading and trailing slashes. A segment that is empty after stripping is ignored.</li>
+  <li><code>query(key, value)</code> appends a parameter. Order is kept and the same key may appear more than once, so this is a list of pairs and not a dict.</li>
+  <li><code>header(name, value)</code> stores under the canonical name, so <code>'content-type'</code> and <code>'CONTENT-TYPE'</code> both become <code>'Content-Type'</code>. The last write for a name wins, so this one is a dict.</li>
+  <li><code>body(text)</code> sets the body.</li>
+  <li><code>build()</code> returns a new <code>Request</code>. It may be called any number of times, and it neither resets nor consumes the builder.</li>
 </ul>
-<p>Implement the <code>Request</code> class. The first four members are properties, read as <code>request.method</code> and not <code>request.method()</code>:</p>
+
+<h3>Request</h3>
+<pre><code>method: str                     # read only property
+url: str                        # read only property
+headers: dict[str, str]         # read only property
+body: str | None                # read only property
+def render(self) -> str</code></pre>
 <ul>
-  <li><code>method</code> is the uppercase verb, read only.</li>
-  <li><code>url</code> is the finished url, read only.</li>
-  <li><code>body</code> is a <code>str</code>, or <code>None</code> when no body was set, not the empty string.</li>
-  <li><code>headers</code> is a <code>dict</code> of name to value, <code>{}</code> when there are none. It hands back a copy the caller may scribble on without reaching the request.</li>
-  <li><code>render() -> str</code> returns one string with newlines inside it, not a list of lines: <code>'METHOD url'</code>, then one <code>'Name: value'</code> line per header sorted by name, and when there is a body a blank line followed by the body.</li>
+  <li>The first four are properties, read as <code>request.method</code> and not <code>request.method()</code>.</li>
+  <li><code>method</code> is the uppercase verb, and <code>url</code> is the finished url.</li>
+  <li><code>body</code> is a <code>str</code>, or <code>None</code> when no body was set. It is never the empty string in that case.</li>
+  <li><code>headers</code> is a <code>dict</code> of name to value, and <code>{}</code> when there are none. It hands back a copy, so a caller writing to the result does not reach the request.</li>
+  <li><code>render()</code> returns one string with newlines inside it, not a list of lines: <code>'METHOD url'</code>, then one <code>'Name: value'</code> line per header sorted by name, and when there is a body a blank line followed by the body.</li>
 </ul>
 
 <h3>URL construction</h3>
-<p>Base, then the segments joined with single slashes, then a question mark and the parameters joined with <code>&amp;</code> as <code>key=value</code>. Nothing is percent encoded. With no segments and no parameters the url is just the base.</p>
+<p>The base, then the segments joined with single slashes, then a question mark and the parameters joined with <code>&amp;</code> as <code>key=value</code>. Nothing is percent encoded. With no segments and no parameters, the url is just the base.</p>
 
-<h3>Validation, at build time only</h3>
+<h3>Validation</h3>
+<p>The setters never raise. Both checks run in <code>build</code> and nowhere else, so a half configured builder is a normal state.</p>
 <ul>
   <li>A verb outside <code>'GET'</code>, <code>'POST'</code>, <code>'PUT'</code>, <code>'PATCH'</code> and <code>'DELETE'</code> raises <code>ValueError('unsupported method: FETCH')</code>.</li>
   <li>A body on <code>'GET'</code> or <code>'DELETE'</code> raises <code>ValueError('body not allowed on GET')</code>.</li>
 </ul>
-<p>The setters never raise. A half configured builder is a normal state, and it only has to make sense at the moment you ask for the product.</p>
 
 <h3>Extensibility requirement</h3>
 <p>Build twice from one builder, change the builder in between, and the first request must be exactly what it was. A builder that hands its own lists and dicts to the product fails this.</p>

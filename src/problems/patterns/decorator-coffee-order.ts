@@ -4,35 +4,42 @@ import runnerPython from './decorator-coffee-order.runner.py?raw'
 import starterPython from './decorator-coffee-order.starter.py?raw'
 
 const description = `
-<p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. Modelling that with one class per combination does not scale. The Decorator pattern solves it by making an add on the same shape as a drink, so an add on can wrap a drink or another add on without noticing the difference.</p>
-<p>Everything in this problem answers the same two questions, and neither takes an argument:</p>
+<p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. An add on has the same shape as a drink, so it can wrap a drink or another add on without knowing which it holds.</p>
+
+<h3>The shared contract</h3>
+<pre><code>def cost(self) -> float
+def description(self) -> str</code></pre>
 <ul>
-  <li><code>cost() -> float</code> returns the price in dollars, such as <code>1.99</code>.</li>
-  <li><code>description() -> str</code> returns one string such as <code>'Espresso, Milk, Whip'</code>, not a list of labels.</li>
+  <li><code>cost()</code> returns the price in dollars, such as <code>1.99</code>. It takes no argument.</li>
+  <li><code>description()</code> returns one string such as <code>'Espresso, Milk, Whip'</code>, not a list of labels. It takes no argument.</li>
 </ul>
-<p>Implement the three base drinks, none of which takes an argument:</p>
+
+<h3>The three base drinks</h3>
+<p>None of them takes an argument.</p>
 <ul>
   <li><code>Espresso()</code> costs <code>1.99</code> and describes itself as <code>'Espresso'</code>.</li>
   <li><code>HouseBlend()</code> costs <code>0.89</code> and describes itself as <code>'House Blend'</code>.</li>
   <li><code>DarkRoast()</code> costs <code>1.05</code> and describes itself as <code>'Dark Roast'</code>.</li>
 </ul>
-<p>Implement the four add ons. Each takes the beverage it wraps as its only positional argument, adds to the cost, and appends <code>', Label'</code> to the description:</p>
+
+<h3>The four add ons</h3>
+<p>Each takes the beverage it wraps as its only positional argument, adds to the cost, and appends <code>', Label'</code> to the description.</p>
 <ul>
   <li><code>Milk(beverage)</code> adds <code>0.30</code>, label <code>'Milk'</code>.</li>
   <li><code>Mocha(beverage)</code> adds <code>0.45</code>, label <code>'Mocha'</code>.</li>
   <li><code>Whip(beverage)</code> adds <code>0.35</code>, label <code>'Whip'</code>.</li>
-  <li><code>Discount(beverage, percent: int)</code> takes a whole percent, so <code>10</code> and never <code>0.1</code>. It multiplies the cost by <code>1 - percent / 100</code> and appends <code>', -10%'</code> for a percent of 10.</li>
+  <li><code>Discount(beverage, percent)</code> takes a whole percent, so <code>10</code> and never <code>0.1</code>. It multiplies the cost by <code>1 - percent / 100</code> and appends <code>', -10%'</code> for a percent of 10.</li>
 </ul>
-<p><code>beverage</code> is any object with <code>cost</code> and <code>description</code>, always the wrapped object itself and never a name or a price. The same add on may be applied more than once, and every wrapper must leave the object underneath it untouched.</p>
+<p><code>beverage</code> is any object with <code>cost</code> and <code>description</code>. It is always the wrapped object itself, never a name and never a price. The same add on may be applied more than once, and a wrapper never changes the object underneath it.</p>
 
 <h3>Ordering and the discount</h3>
-<p>Milk and mocha commute, so an additive add on hides ordering mistakes. A discount does not. <code>Discount(Whip(drink), 10)</code> and <code>Whip(Discount(drink, 10))</code> are different prices, and the tests check both.</p>
+<p>Milk and mocha commute, so an additive add on hides an ordering mistake. A discount does not. <code>Discount(Whip(drink), 10)</code> and <code>Whip(Discount(drink, 10))</code> are different prices, and the tests check both.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge brings its own add on class and its own base drink. Neither inherits from anything you wrote. Your add ons have to wrap the judge's drink, and the judge's add on has to wrap yours. Any type check inside a wrapper fails those cases.</p>
+<p>The judge brings its own add on class and its own base drink. Neither inherits from anything in the starter. The starter's add ons have to wrap the judge's drink, and the judge's add on has to wrap theirs. Any type check inside a wrapper fails those cases.</p>
 
 <h3>Constraints</h3>
-<p>This is the one problem here that prices in floats rather than integer cents. Do not round inside your own code: the judge formats with two decimals when it prints, and rounding early makes a stacked order drift.</p>
+<p>This problem prices in <code>float</code> dollars rather than integer cents. Do not round anywhere in the solution. The judge formats to two decimals when it prints, and rounding earlier makes a stacked order drift.</p>
 `
 
 export const decoratorCoffeeOrder: Problem = {

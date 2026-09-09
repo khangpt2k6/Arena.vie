@@ -4,24 +4,29 @@ import runnerPython from './chain-expense-approval.runner.py?raw'
 import starterPython from './chain-expense-approval.starter.py?raw'
 
 const description = `
-<p>An expense request moves up an approval ladder until it reaches an approver with the authority to sign it. Written as a chain of if statements, adding one approver means editing the class that already works. Chain of Responsibility turns each rung into an object that knows only its own rule and its own successor.</p>
-<p><code>ExpenseRequest(request_id: str, requester: str, amount: int, category: str)</code> is given to you. It carries a <code>trail</code> attribute, a list of names, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the name and the order have to be exact.</p>
-<p>Implement the <code>Handler</code> base class:</p>
+<p>An expense request moves up an approval ladder until it reaches an approver with the authority to sign it. Each rung is an object that knows only its own rule and its own successor, so the ladder is assembled at runtime rather than written into one class.</p>
+<p><code>ExpenseRequest(request_id, requester, amount, category)</code> is given in the starter. It carries a <code>trail</code> attribute, a list of names, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the names and their order are part of the answer.</p>
+
+<h3>Handler</h3>
+<pre><code>Handler(name: str)
+def set_next(self, handler) -> handler
+def handle(self, request: ExpenseRequest) -> str</code></pre>
 <ul>
-  <li><code>Handler(name: str)</code> starts with no successor. Every concrete handler takes that name as its first argument.</li>
-  <li><code>set_next(handler) -> handler</code> returns <strong>the handler that was passed in</strong>, not <code>self</code>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</li>
-  <li><code>handle(request: ExpenseRequest) -> str</code> returns <code>'APPROVED by alice'</code>, <code>'REJECTED by alice'</code>, or <code>'DENIED'</code>. A handler with no successor and no decision of its own returns <code>'DENIED'</code>.</li>
+  <li><code>Handler(name)</code> starts with no successor. Every concrete handler takes that name as its first argument.</li>
+  <li><code>set_next(handler)</code> returns the handler that was passed in, not <code>self</code>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</li>
+  <li><code>handle(request)</code> returns <code>'APPROVED by alice'</code>, <code>'REJECTED by alice'</code> or <code>'DENIED'</code>. A handler with no successor and no decision of its own returns <code>'DENIED'</code>.</li>
 </ul>
-<p>Implement the three concrete handlers:</p>
+
+<h3>The three concrete handlers</h3>
 <ul>
-  <li><code>AmountApprover(name: str, limit: int)</code> approves when the amount is at or below the limit. Otherwise it passes the request on.</li>
-  <li><code>ComplianceCheck(name: str, blocked: list[str])</code> rejects when the category is in <code>blocked</code>. It never approves anything, so otherwise it always passes the request on.</li>
-  <li><code>BudgetPool(name: str, budget: int)</code> approves and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property, so read it as <code>pool.remaining</code>.</li>
+  <li><code>AmountApprover(name, limit)</code> approves when the amount is at or below the limit, and otherwise passes the request on.</li>
+  <li><code>ComplianceCheck(name, blocked)</code> rejects when the category is in <code>blocked</code>. It never approves anything, so in every other case it passes the request on.</li>
+  <li><code>BudgetPool(name, budget)</code> approves and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property, read as <code>pool.remaining</code>.</li>
 </ul>
-<p>The consequence is that where a handler sits in the chain becomes a configuration decision rather than a code change. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
+<p>Where a handler sits in the chain decides what it does. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge inserts its own handler, at the head of the chain and in the middle of it. That class inherits from nothing you wrote and has exactly <code>set_next</code> and <code>handle</code>. If a handler reaches into its successor for anything else, those cases fail.</p>
+<p>The judge inserts its own handler, at the head of the chain and again in the middle of it. That class inherits from nothing in the starter and has exactly <code>set_next</code> and <code>handle</code>. A handler that reaches into its successor for anything else fails those cases.</p>
 
 <h3>Constraints</h3>
 <ul>
