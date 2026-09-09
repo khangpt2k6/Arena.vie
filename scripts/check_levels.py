@@ -64,10 +64,47 @@ def band_levels(source):
     return found
 
 
+def without_previews(meta):
+    """Drop the two fields that are allowed to describe every level.
+
+    `summary` is what the problem list shows, and a `LevelSpec.description` is
+    the roadmap line, documented as safe to display before its level unlocks.
+    Both exist to say what the whole problem is about, so neither counts as
+    having introduced a method. Everything else does.
+    """
+    kept = []
+    skipping = False
+    for line in meta.splitlines():
+        if skipping:
+            # A field body runs until the next key at the same indent.
+            if re.match(r"^  \w+[,:]", line):
+                skipping = False
+            else:
+                continue
+        if re.match(r"^  summary:", line):
+            skipping = True
+            continue
+        if re.match(r"^      description: ", line):
+            continue
+        kept.append(line)
+    return "\n".join(kept)
+
+
 def visible_through(meta, level):
     """The metadata a solver working on `level` has been shown."""
     marker = "      level: {},".format(level + 1)
-    return meta.split(marker)[0] if marker in meta else meta
+    shown = meta.split(marker)[0] if marker in meta else meta
+    return without_previews(shown)
+
+
+def names(text, method):
+    """Whether `text` refers to this method, rather than merely containing it.
+
+    Word boundaries, not a substring search. A summary is allowed to say the
+    problem involves payments without that counting as having introduced
+    `pay`, and `scan` is a substring of `scan_by_prefix`.
+    """
+    return re.search(r"\b{}\b".format(re.escape(method)), text) is not None
 
 
 def check_starter(folder, slug):
@@ -92,13 +129,13 @@ def check_starter(folder, slug):
 
     problems = []
     for name, level in sorted(bands.items()):
-        if name not in visible_through(meta, level):
+        if not names(visible_through(meta, level), name):
             problems.append(
                 "{}: starter exposes {} at level {} but level {} never mentions it".format(
                     slug, name, level, level
                 )
             )
-        elif level > 1 and name in visible_through(meta, level - 1):
+        elif level > 1 and names(visible_through(meta, level - 1), name):
             problems.append(
                 "{}: {} is banded at level {} but level {} already names it".format(
                     slug, name, level, level - 1

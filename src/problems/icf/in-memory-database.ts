@@ -4,24 +4,15 @@ import runnerPython from './in-memory-database.runner.py?raw'
 import starterPython from './in-memory-database.starter.py?raw'
 
 const description = `
-<p>Design an in memory key value store where every key holds a set of named fields. It grows across four levels, from plain writes to expiring data and point in time snapshots.</p>
-<p>Implement the <code>Database</code> class. Level 1 gives you the first three methods, and each later level adds the ones listed on it:</p>
-<pre><code>def set(self, timestamp: int, key: str, field: str, value: str) -> None
-def get(self, timestamp: int, key: str, field: str) -> str | None
-def delete(self, timestamp: int, key: str, field: str) -> bool
-def scan(self, timestamp: int, key: str) -> list[str]
-def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]
-def set_with_ttl(self, timestamp: int, key: str, field: str, value: str, ttl: int) -> None
-def backup(self, timestamp: int) -> int
-def restore(self, timestamp: int, time_to_restore: int) -> int</code></pre>
-<p>The timestamp does nothing at all for the first two levels. It is in the signature from the start because level 3 makes data disappear on its own, and a design that has to grow a time argument later is a design that gets rewritten.</p>
+<p>An in memory key value store where every key holds a set of named fields, and every field holds one string value.</p>
+<p>Implement the <code>Database</code> class. The requirements arrive in four levels that all extend the same class. Each level's methods and rules appear once the level before it is cleared.</p>
+<p>Every method takes <code>timestamp</code> as its first argument. It has no effect on the first two levels. It is in the signature from the start because level 3 makes data expire, and by then every read has to know what time it is.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li><code>timestamp</code> and <code>ttl</code> are <code>int</code> seconds. Timestamps never go backwards, two calls may share one, and there are no floats anywhere.</li>
-  <li>Keys, field names and values are all <code>str</code>, including values that look numeric: <code>'10'</code> is the string <code>'10'</code>, so never convert it to a number.</li>
-  <li>Nothing raises. A method that cannot do what was asked returns <code>None</code>, <code>False</code> or an empty list, whichever its signature says.</li>
-  <li>The two scans return joined <code>'field(value)'</code> strings, not a dict and not pairs.</li>
+  <li><code>timestamp</code> is an <code>int</code> in whole seconds. Timestamps never go backwards, and two calls may share one.</li>
+  <li>Keys, field names and values are all <code>str</code>, including values that look numeric. <code>'10'</code> is the string <code>'10'</code> and is never converted to a number.</li>
+  <li>No method raises. A method that cannot do what was asked returns <code>None</code>, <code>False</code> or an empty list, whichever its signature allows.</li>
 </ul>
 `
 
@@ -51,13 +42,14 @@ export const inMemoryDatabase: Problem = {
 <pre><code>def set(self, timestamp: int, key: str, field: str, value: str) -> None
 def get(self, timestamp: int, key: str, field: str) -> str | None
 def delete(self, timestamp: int, key: str, field: str) -> bool</code></pre>
+
+<h4>Behaviour</h4>
 <ul>
-  <li><code>set</code> writes the value, creating the key when it is new and overwriting the field when it already exists. It returns nothing, so do not return <code>True</code>.</li>
-  <li><code>get</code> returns the stored <code>str</code>, or <code>None</code> when the key or the field is not there. A missing value is <code>None</code>, never the empty string.</li>
-  <li><code>delete</code> returns a <code>bool</code>: <code>True</code> when a field was removed, <code>False</code> when there was nothing to remove.</li>
+  <li><code>set(timestamp, key, field, value)</code> writes the value. It creates the key when the key is new and overwrites the field when the field already exists. It returns nothing, so it must not return <code>True</code>.</li>
+  <li><code>get(timestamp, key, field)</code> returns the stored string, or <code>None</code> when the key or the field is not there. An absent value is <code>None</code> and never the empty string.</li>
+  <li><code>delete(timestamp, key, field)</code> removes the field and returns <code>True</code>. It returns <code>False</code> when there was no such key or no such field.</li>
 </ul>
-<p>Deleting the last field of a key is allowed. What happens to the empty key is your choice, as long as nothing later reports it as holding data.</p>
-<p>Decide now whether a field is a bare string in a nested dict. Level 3 gives it an expiry time.</p>
+<p>Deleting the last field of a key is allowed. Whether the empty key is kept or dropped is an implementation choice, as long as no later method reports it as holding data.</p>
 `,
     },
     {
@@ -66,15 +58,19 @@ def delete(self, timestamp: int, key: str, field: str) -> bool</code></pre>
       goal: 'Read a whole key back',
       description: 'Two read methods with one ordering rule.',
       statement: `
-<h4>New methods this level</h4>
+<h4>Methods this level</h4>
 <pre><code>def scan(self, timestamp: int, key: str) -> list[str]
 def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</code></pre>
+
+<h4>Behaviour</h4>
 <ul>
-  <li><code>scan</code> returns a <code>list</code> with one string per field on the key, each shaped <code>'name(alice)'</code>, sorted by field name ascending. A missing key gives <code>[]</code>, never <code>None</code>.</li>
-  <li><code>scan_by_prefix</code> is the same, restricted to field names that start with the prefix.</li>
-  <li>A key with nothing on it returns an empty list, and so does a key that was never written.</li>
+  <li><code>scan(timestamp, key)</code> returns one entry per field on the key, each the field name followed by the value in brackets, such as <code>'name(alice)'</code>. They are formatted strings, not pairs and not a dict.</li>
+  <li><code>scan_by_prefix(timestamp, key, prefix)</code> returns the same entries, restricted to field names that start with <code>prefix</code>.</li>
+  <li>A key that holds nothing returns <code>[]</code>, and so does a key that was never written. Neither returns <code>None</code>.</li>
 </ul>
-<p>Sorting is plain text ordering, so <code>f1</code>, <code>f10</code> and <code>f2</code> come back in that order.</p>
+
+<h4>Ordering</h4>
+<p>Both methods sort by field name ascending, as plain text. That puts <code>f1</code>, <code>f10</code> and <code>f2</code> in exactly that order.</p>
 `,
     },
     {
@@ -83,14 +79,19 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</co
       goal: 'Data that removes itself',
       description: 'A lifespan per field, and every read has to respect it.',
       statement: `
-<h4>New method this level</h4>
+<h4>Method this level</h4>
 <pre><code>def set_with_ttl(self, timestamp: int, key: str, field: str, value: str, ttl: int) -> None</code></pre>
+
+<h4>Behaviour</h4>
 <ul>
-  <li>The field exists from <code>timestamp</code> and stops existing at <code>timestamp + ttl</code>. That second itself is already too late.</li>
-  <li>A later <code>set</code> on the same field makes it permanent again. A later <code>set_with_ttl</code> restarts the lifespan from the new timestamp.</li>
-  <li>An expired field is invisible everywhere: <code>get</code> returns <code>None</code>, <code>delete</code> returns <code>False</code>, and no scan reports it.</li>
+  <li>The field exists from <code>timestamp</code> and stops existing at <code>timestamp + ttl</code>. At that second it is already gone.</li>
+  <li>A later <code>set</code> on the same field makes it permanent again.</li>
+  <li>A later <code>set_with_ttl</code> on the same field restarts the lifespan from the new timestamp.</li>
 </ul>
-<p>Nothing sweeps in the background. Expiry is a question you answer when somebody reads, which means exactly one place should be deciding whether a field is still alive.</p>
+
+<h4>What an expired field looks like</h4>
+<p>An expired field is invisible to every method. <code>get</code> returns <code>None</code>, <code>delete</code> returns <code>False</code>, and neither scan reports it.</p>
+<p>Nothing removes expired fields in the background. Expiry is decided at read time from the <code>timestamp</code> the caller passed in.</p>
 `,
     },
     {
@@ -99,15 +100,21 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</co
       goal: 'Snapshots that survive time travel',
       description: 'Save the whole store and replay it later.',
       statement: `
-<h4>New methods this level</h4>
+<h4>Methods this level</h4>
 <pre><code>def backup(self, timestamp: int) -> int
 def restore(self, timestamp: int, time_to_restore: int) -> int</code></pre>
+
 <h4>Backup</h4>
-<p>Saves every key that currently holds at least one living field, and returns how many keys that was. Expired fields and empty keys are not saved. The snapshot records how much time each field had left, not when it was going to expire.</p>
+<p><code>backup(timestamp)</code> saves every key that holds at least one field still alive at <code>timestamp</code>, and returns how many keys it saved. Expired fields and keys holding nothing are not saved.</p>
+<p>The snapshot records how much time each field had left, not the second it was going to expire.</p>
+
 <h4>Restore</h4>
-<p>Finds the most recent backup taken at or before <code>time_to_restore</code> and replaces the whole database with it, returning the number of keys restored. Anything written since is gone, whether or not the snapshot mentions that key.</p>
-<p>A field that had 50 seconds left when it was saved now has 50 seconds left from <code>timestamp</code>. Permanent fields stay permanent.</p>
-<p>With no backup at or before that moment, nothing happens at all and the return is 0.</p>
+<p><code>restore(timestamp, time_to_restore)</code> finds the most recent backup taken at or before <code>time_to_restore</code> and replaces the whole database with it, returning the number of keys restored. Everything written since that backup is discarded, including keys the snapshot does not mention.</p>
+<ul>
+  <li>A field that had 50 seconds left when it was saved has 50 seconds left counted from <code>timestamp</code>.</li>
+  <li>A field that was permanent when it was saved stays permanent.</li>
+  <li>With no backup at or before <code>time_to_restore</code>, the database is left untouched and the return value is <code>0</code>.</li>
+</ul>
 `,
     },
   ],

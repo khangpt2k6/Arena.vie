@@ -4,19 +4,20 @@ import runnerPython from './overheat-controller.runner.py?raw'
 import starterPython from './overheat-controller.starter.py?raw'
 
 const description = `
-<p>Design an overheat prevention controller for a multi core processor. It manages one shared passive cooling budget across every core.</p>
+<p>An overheat prevention controller for a multi core processor. One passive cooling budget is shared across every core, and each core has its own active cooler.</p>
 <p>Implement the <code>Controller</code> class:</p>
 <ul>
-  <li><code>Controller(passive_capacity: float, active_capacity: float, core_ids: list[str])</code> takes the shared passive cooling capacity in watts, the active cooling capacity per core in watts, and the core ids. The order of <code>core_ids</code> is the order every report uses.</li>
-  <li><code>set_core_load(timestamp: float, core_id: str, load: float) -> None</code> queues a new load in watts for that core. It is a load, not a percentage.</li>
-  <li><code>tick(timestamp: float) -> list[str]</code> advances the simulation and returns <code>'c0=throttled'</code> for each core whose status changed, or <code>[]</code> when none did.</li>
-  <li><code>get_core_temperature(core_id: str) -> float</code> returns the core temperature in degrees.</li>
-  <li><code>get_core_status(core_id: str) -> str</code> returns the current status word, such as <code>'idle'</code>.</li>
+  <li><code>Controller(passive_capacity, active_capacity, core_ids)</code> takes the shared passive cooling capacity in watts, the active cooling capacity available to each core in watts, and the core ids. The order of <code>core_ids</code> is the order every report uses.</li>
+  <li><code>set_core_load(timestamp, core_id, load)</code> queues a new load in watts for that core and returns nothing. The value is a load in watts, not a percentage.</li>
+  <li><code>tick(timestamp)</code> advances the simulation and returns one entry per core whose status changed, shaped <code>'c0=throttled'</code>. No change returns <code>[]</code>.</li>
+  <li><code>get_core_temperature(core_id)</code> returns the core temperature in degrees.</li>
+  <li><code>get_core_status(core_id)</code> returns the current status word, such as <code>'idle'</code>.</li>
 </ul>
+<p>All four levels use these five methods. No later level adds one. What each level changes is the work that happens inside a tick.</p>
 
 <h3>Starting state</h3>
 <ul>
-  <li>Every core starts at <code>20.0</code> degrees and can never fall below that floor.</li>
+  <li>Every core starts at <code>20.0</code> degrees, which is also a floor it can never fall below.</li>
   <li>Every core starts running, with load <code>0.0</code>, active cooling off, and status <code>'idle'</code>.</li>
 </ul>
 
@@ -24,13 +25,13 @@ const description = `
 <ol>
   <li>Advance the thermal state over <code>dt = timestamp - last_timestamp</code>.</li>
   <li>Apply any pending loads, then clear them.</li>
-  <li>Report the cores whose status differs from the last reported one, in the original core order.</li>
+  <li>Report the cores whose status differs from the one last reported for them, in <code>core_ids</code> order.</li>
 </ol>
-<p>Every core starts with a reported status of <code>'idle'</code>. Later levels insert more work into this sequence and say exactly where.</p>
+<p>Every core begins with a reported status of <code>'idle'</code>. Levels 2 to 4 each insert one more step into this sequence and say where it goes.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>This is the one problem here that is genuinely float based. Timestamps, loads, watts and temperatures are all <code>float</code>, so <code>20.0</code> and not <code>20</code>, and a temperature is compared with tolerance rather than for exact equality.</li>
+  <li>Timestamps, loads, watts and temperatures are all <code>float</code>, so <code>20.0</code> rather than <code>20</code>. Temperatures are compared with a tolerance, not for exact equality.</li>
   <li>Core ids and statuses are <code>str</code>. A status is a plain string, never an enum member.</li>
 </ul>
 `
@@ -60,18 +61,22 @@ export const overheatController: Problem = {
 <h4>Passive demand</h4>
 <ul>
   <li>Every core demands <code>load + 2.0</code> watts.</li>
-  <li>If total demand fits inside the passive capacity, every core gets exactly what it asked for.</li>
-  <li>Otherwise the capacity is split proportionally: a core receives the capacity times its own demand divided by the total demand.</li>
+  <li>When the total demand fits inside the passive capacity, every core is allocated exactly what it demanded.</li>
+  <li>Otherwise the capacity is split proportionally, so a core is allocated <code>capacity * own_demand / total_demand</code>.</li>
 </ul>
 
 <h4>Heat</h4>
 <pre><code>net_heat = load - passive_allocated
-dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
-<p>Apply that rate across the tick interval, then clamp at the 20.0 degree floor.</p>
+dT/dt    = 0.02 * net_heat   # degrees per second</code></pre>
+<p>Apply that rate across the tick interval, then clamp the result at the <code>20.0</code> degree floor.</p>
 
 <h4>Queries</h4>
-<p><code>get_core_temperature</code> returns the current temperature as a float. <code>get_core_status</code> returns one of the strings <code>'idle'</code>, <code>'cooling'</code> or <code>'shutdown'</code>, which at this level is always <code>'idle'</code>. <code>set_core_load</code> returns nothing, it only queues.</p>
-<p>Level 1 tests keep every load low enough that nothing else is needed yet.</p>
+<ul>
+  <li><code>get_core_temperature</code> returns the current temperature as a <code>float</code>.</li>
+  <li><code>get_core_status</code> returns <code>'idle'</code>, <code>'cooling'</code> or <code>'shutdown'</code>. At this level it is always <code>'idle'</code>.</li>
+  <li><code>set_core_load</code> returns nothing. It queues the load, and the load only lands on the next tick.</li>
+</ul>
+<p>Level 1 cases keep every load low enough that no core needs anything beyond passive cooling.</p>
 `,
     },
     {
@@ -80,21 +85,26 @@ dT/dt    = 0.02 * net_heat   (degrees per second)</code></pre>
       goal: "The iterative engagement loop",
       description: "Some cores switch on their own cooling, which degrades the shared budget.",
       statement: `
-<p class="note">No new methods this level. What changes is what happens inside a tick.</p>
+<p class="note">No new methods this level. What changes is the work inside a tick.</p>
+
 <h4>Vibration penalty</h4>
-<p>Active cooling vibrates the chassis and degrades passive cooling. With k cores actively cooled, the penalty percentage is the sum of 10 divided by the i-th Fibonacci number, for i from 1 to k. The sequence used here is 1, 2, 3, 5, 8 and onward.</p>
+<p>Active cooling vibrates the chassis and degrades passive cooling. With <code>k</code> cores actively cooled, the penalty percentage is the sum of <code>10 / fib(i)</code> for <code>i</code> from 1 to <code>k</code>, over the sequence 1, 2, 3, 5, 8 and onward.</p>
 <pre><code>k = 1  ->  10%
 k = 2  ->  10% + 5% = 15%
 k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
-<p>Effective passive capacity becomes <code>max(0.0, passive_capacity * (1.0 - penalty / 100))</code>, and the proportional split from level 1 now runs against that reduced number.</p>
+<p>The effective passive capacity becomes <code>max(0.0, passive_capacity * (1.0 - penalty / 100))</code>, and the proportional split from level 1 now runs against that reduced number.</p>
 
 <h4>Net heat with cooling</h4>
 <pre><code>net_heat = load - passive_allocated - (active_capacity if actively cooled else 0)</code></pre>
 
 <h4>Which cores engage</h4>
-<p>Walk the running cores repeatedly. A core engages active cooling when its temperature is above 60.0 degrees, or when its predicted rate of change under the current candidate set is above 0.5 degrees per second.</p>
-<p>Every core that engages raises the penalty and changes the allocation, so recompute and keep looping until nothing new crosses a threshold. Start from an empty set on every tick.</p>
-<p>This selection is a new step in the tick, running after pending loads are applied. A core with cooling engaged reports status <code>'cooling'</code>.</p>
+<p>A core engages active cooling when its temperature is above <code>60.0</code> degrees, or when its predicted rate of change under the current candidate set is above <code>0.5</code> degrees per second.</p>
+<ul>
+  <li>Every core that engages raises the penalty and changes the allocation, so walk the running cores repeatedly and recompute until no further core crosses a threshold.</li>
+  <li>The candidate set starts empty on every tick.</li>
+  <li>This selection is a new step in the tick, running after pending loads are applied.</li>
+</ul>
+<p>A core with cooling engaged reports status <code>'cooling'</code>.</p>
 `,
     },
     {
@@ -103,10 +113,10 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       goal: "Trip cores that reach 80 degrees",
       description: "Overheated cores drop out, and they still consume part of the budget.",
       statement: `
-<p class="note">No new methods this level. What changes is what happens inside a tick.</p>
-<p>A running core that reaches 80.0 degrees shuts down immediately: mark it shut down, set its load to 0.0, turn its active cooling off. Its status becomes <code>'shutdown'</code>.</p>
+<p class="note">No new methods this level. What changes is the work inside a tick.</p>
+<p>A running core that reaches <code>80.0</code> degrees shuts down at once. It is marked shut down, its load is set to <code>0.0</code>, and its active cooling is turned off. Its status becomes <code>'shutdown'</code>.</p>
 <p>This check is a new step in the tick, placed after the thermal advance and before pending loads are applied.</p>
-<p>A shut down core is excluded from the active cooling selection, but it still demands its 2.0 watts of passive cooling, so it keeps affecting everyone else's share.</p>
+<p>A shut down core is excluded from the active cooling selection. It still demands its <code>2.0</code> watts of passive cooling, so it keeps affecting every other core's share.</p>
 `,
     },
     {
@@ -115,10 +125,12 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       goal: "Bring a shut down core back to work",
       description: "A cooled down core can pick up work again.",
       statement: `
-<p class="note">No new methods this level. What changes is what happens inside a tick.</p>
-<p>A shut down core with a pending load restarts if the temperature observed at the pending load step is strictly below 50.0 degrees. It stops being shut down and takes the new load.</p>
-<p>If it is still at or above 50.0 degrees, the pending load is dropped and the core stays down.</p>
-<p>A running core with a pending load simply takes the new load, as before.</p>
+<p class="note">No new methods this level. What changes is the work inside a tick.</p>
+<ul>
+  <li>A shut down core with a pending load restarts when the temperature observed at the pending load step is strictly below <code>50.0</code> degrees. It stops being shut down and takes the new load.</li>
+  <li>At <code>50.0</code> degrees or above, the pending load is dropped and the core stays shut down.</li>
+  <li>A running core with a pending load takes the new load, as at every earlier level.</li>
+</ul>
 `,
     },
   ],

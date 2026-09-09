@@ -4,24 +4,14 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>Design an in memory file hosting service. Every file has a unique name and an integer size. It grows across four levels, and what you build first has to survive what comes later.</p>
-<p>Implement the <code>FileHostingService</code> class. Level 1 gives you the first three methods, and each later level adds the ones listed on it:</p>
-<pre><code>def add_file(self, name: str, size: int) -> bool
-def get_file_size(self, name: str) -> int | None
-def delete_file(self, name: str) -> int | None
-def find_files(self, prefix: str, suffix: str) -> list[str]
-def add_user(self, user_id: str, capacity: int) -> int | None
-def add_file_by(self, user_id: str, name: str, size: int) -> int | None
-def merge_users(self, target_id: str, source_id: str) -> int | None
-def backup_user(self, user_id: str) -> int | None
-def restore_user(self, user_id: str) -> int | None</code></pre>
+<p>An in memory file hosting service. Every file has a unique name and an integer size.</p>
+<p>Implement the <code>FileHostingService</code> class. The requirements arrive in four levels that all extend the same class. Each level's methods and rules appear once the level before it is cleared.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Sizes, capacities and counts are <code>int</code>. There are no floats and no units: a size of <code>100</code> is just <code>100</code>.</li>
-  <li>File names and user ids are <code>str</code>. Names are opaque, and nothing here parses them as paths.</li>
-  <li>Nothing raises. <code>add_file</code> reports failure as <code>False</code>; every other method reports it as <code>None</code>.</li>
-  <li><code>find_files</code> returns formatted strings such as <code>'report.txt(100)'</code>, not names and not a dict.</li>
+  <li>Sizes and counts are <code>int</code>. There are no floats and no units, so a size of <code>100</code> is <code>100</code>.</li>
+  <li>File names are <code>str</code>. A name is opaque and is never parsed as a path, so <code>'/a/b.txt'</code> is one flat name.</li>
+  <li>No method raises. A method that cannot do what was asked says so through its return value.</li>
 </ul>
 `
 
@@ -51,12 +41,14 @@ export const fileHostingService: Problem = {
 <pre><code>def add_file(self, name: str, size: int) -> bool
 def get_file_size(self, name: str) -> int | None
 def delete_file(self, name: str) -> int | None</code></pre>
+
+<h4>Behaviour</h4>
 <ul>
-  <li><code>add_file</code> returns a <code>bool</code>: <code>True</code> when the file is added, <code>False</code> when the name is already taken. It never returns <code>None</code>.</li>
-  <li><code>get_file_size</code> returns the size as an <code>int</code>, or <code>None</code> when there is no such file.</li>
-  <li><code>delete_file</code> removes it and returns the deleted size as an <code>int</code>, or <code>None</code> when there is no such file. It does not return a bool.</li>
+  <li><code>add_file(name, size)</code> stores the file and returns <code>True</code>. It returns <code>False</code> when a file already has that name, and the stored size is left as it was.</li>
+  <li><code>get_file_size(name)</code> returns the stored size, or <code>None</code> when no file has that name.</li>
+  <li><code>delete_file(name)</code> removes the file and returns the size it held, or <code>None</code> when no file has that name.</li>
 </ul>
-<p>This looks trivial. Decide now whether a file is a plain integer in a dictionary or an object, because level 3 gives every file an owner.</p>
+<p><code>add_file</code> is the only method here that reports failure as <code>False</code>. The other two report it as <code>None</code>, and the two are not interchangeable.</p>
 `,
     },
     {
@@ -65,15 +57,19 @@ def delete_file(self, name: str) -> int | None</code></pre>
       goal: "Filter by prefix and suffix",
       description: "Query the store with a two key ordering and a result cap.",
       statement: `
-<h4>New method this level</h4>
+<h4>Method this level</h4>
 <pre><code>def find_files(self, prefix: str, suffix: str) -> list[str]</code></pre>
-<p><code>find_files(prefix, suffix)</code> returns a <code>list</code> of strings shaped <code>'report.txt(100)'</code>, the name and its size in brackets, for every file whose name starts with the prefix and ends with the suffix. No matches gives <code>[]</code>.</p>
-<ul>
-  <li>Sort by size descending.</li>
-  <li>Break ties by name ascending.</li>
-  <li>Return at most the top 10.</li>
-</ul>
-<p>An empty prefix or an empty suffix matches everything on that side.</p>
+
+<h4>Behaviour</h4>
+<p><code>find_files(prefix, suffix)</code> returns every file whose name starts with <code>prefix</code> and ends with <code>suffix</code>. Each entry is the name followed by the size in brackets, such as <code>'report.txt(100)'</code>. No match returns <code>[]</code>.</p>
+<p>An empty <code>prefix</code> matches every name, and so does an empty <code>suffix</code>.</p>
+
+<h4>Ordering</h4>
+<ol>
+  <li>Size descending.</li>
+  <li>Name ascending, between files of equal size.</li>
+  <li>At most 10 entries are returned.</li>
+</ol>
 `,
     },
     {
@@ -82,16 +78,24 @@ def delete_file(self, name: str) -> int | None</code></pre>
       goal: "Capacity accounting and account merges",
       description: "Files gain owners, and owners have a budget.",
       statement: `
-<h4>New methods this level</h4>
+<h4>Methods this level</h4>
 <pre><code>def add_user(self, user_id: str, capacity: int) -> int | None
 def add_file_by(self, user_id: str, name: str, size: int) -> int | None
 def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
+<p>A user id is a <code>str</code>, and a capacity is an <code>int</code> in the same units as a file size.</p>
+
+<h4>Behaviour</h4>
 <ul>
-  <li><code>add_user(user_id, capacity)</code> returns the capacity, or <code>None</code> when the user id already exists.</li>
-  <li><code>add_file_by(user_id, name, size)</code> returns the remaining capacity after the write. Returns <code>None</code> when the user does not exist, the file name is taken, or the remaining capacity is too small.</li>
-  <li><code>merge_users(target_id, source_id)</code> moves every file from the source to the target, adds the source capacity to the target, then deletes the source. Returns the target's remaining capacity. Returns <code>None</code> when either user is missing or the two ids are the same.</li>
+  <li><code>add_user(user_id, capacity)</code> creates the user and returns <code>capacity</code>. It returns <code>None</code> when that id already exists.</li>
+  <li><code>add_file_by(user_id, name, size)</code> stores the file against that user and returns the capacity left afterwards. It returns <code>None</code> when the user does not exist, when the name is taken, or when the remaining capacity is smaller than <code>size</code>.</li>
+  <li><code>merge_users(target_id, source_id)</code> moves every file from the source to the target, adds the source capacity to the target capacity, then removes the source user. It returns the target's remaining capacity, and <code>None</code> when either id is unknown or the two ids are equal.</li>
 </ul>
-<p>Files added with <code>add_file</code> at level 1 belong to nobody and count against nobody's quota. Deleting a file has to return its space to whoever owned it.</p>
+
+<h4>Ownership</h4>
+<ul>
+  <li>A file added through <code>add_file</code> has no owner and counts against nobody's capacity. Both kinds of file exist side by side.</li>
+  <li><code>delete_file</code> returns the freed space to the file's owner when it has one.</li>
+</ul>
 `,
     },
     {
@@ -100,15 +104,21 @@ def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
       goal: "Snapshot state and rebuild it",
       description: "Capture a user's files and put them back later.",
       statement: `
-<h4>New methods this level</h4>
+<h4>Methods this level</h4>
 <pre><code>def backup_user(self, user_id: str) -> int | None
 def restore_user(self, user_id: str) -> int | None</code></pre>
+
+<h4>Behaviour</h4>
 <ul>
-  <li><code>backup_user(user_id)</code> snapshots the user's current file list and returns how many files were captured. Returns <code>None</code> when the user does not exist. A new snapshot replaces the previous one.</li>
-  <li><code>restore_user(user_id)</code> deletes the user's current files and rebuilds them from the snapshot. Returns how many files were actually restored. Returns <code>None</code> when the user does not exist or has never been backed up.</li>
+  <li><code>backup_user(user_id)</code> records the names and sizes of the user's files and returns how many it recorded. A new snapshot replaces the previous one. It returns <code>None</code> when the user does not exist.</li>
+  <li><code>restore_user(user_id)</code> deletes the user's current files, re-adds the files in the snapshot, and returns how many it re-added. It returns <code>None</code> when the user does not exist or has no snapshot.</li>
 </ul>
-<p>Any name that someone else has claimed since the snapshot is skipped rather than overwritten, so a restore can bring back fewer files than it saved.</p>
-<p>Note the difference between never backed up and backed up an empty list. They return different things.</p>
+
+<h4>Rules</h4>
+<ul>
+  <li>A snapshot name that someone else has claimed since is skipped rather than overwritten, so a restore can return less than the <code>backup_user</code> that produced the snapshot did.</li>
+  <li>A user backed up while holding no files has a snapshot. Restoring it returns <code>0</code>. A user that was never backed up returns <code>None</code>.</li>
+</ul>
 `,
     },
   ],
