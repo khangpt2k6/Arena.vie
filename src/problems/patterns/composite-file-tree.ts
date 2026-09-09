@@ -40,6 +40,12 @@ def largest(self, n: int) -> list[str]</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge puts its own node into the directory. It inherits from nothing in the starter, it is a leaf that nevertheless reports two files inside itself, and it renders in its own style. Every total, listing and rendering still has to come out right. A directory that checks types or reaches into a child's internals fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>file render      -> f'{name} ({size})'   # one space
+directory render -> f'{name}/'
+listing entry    -> ({path}, {size})     # a tuple
+largest entry    -> f'{path}({size})'    # no space</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Sizes, counts and <code>depth</code> are <code>int</code>. Names and paths are <code>str</code>.</li>

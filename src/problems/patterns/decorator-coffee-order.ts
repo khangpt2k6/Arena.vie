@@ -38,6 +38,10 @@ def description(self) -> str</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge brings its own add on class and its own base drink. Neither inherits from anything in the starter. The starter's add ons have to wrap the judge's drink, and the judge's add on has to wrap theirs. Any type check inside a wrapper fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>add on description -> f'{inner}, {label}'
+Discount label     -> f'-{percent}%'   # '-10%'</code></pre>
+
 <h3>Constraints</h3>
 <p>This problem prices in <code>float</code> dollars rather than integer cents. Do not round anywhere in the solution. The judge formats to two decimals when it prints, and rounding earlier makes a stacked order drift.</p>
 `

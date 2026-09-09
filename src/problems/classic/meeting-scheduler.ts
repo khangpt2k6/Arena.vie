@@ -39,6 +39,9 @@ def schedule(self, room_id: str) -> list[str]</code></pre>
 <h3>Moving a meeting</h3>
 <p>A move disregards the meeting's own current booking when testing for a clash, so a meeting from 9 to 12 may move to 10 to 11 in the same room. When no room can accept the new interval, <code>move</code> returns <code>None</code> and the meeting keeps its original room and interval.</p>
 
+<h3>Output format</h3>
+<pre><code>schedule entry -> f'{meeting_id} {start}-{end}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Times, capacities and attendee counts are <code>int</code>, never floats and never clock strings, so <code>9</code> denotes hour 9.</li>

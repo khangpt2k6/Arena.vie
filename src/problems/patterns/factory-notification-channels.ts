@@ -35,6 +35,11 @@ def send(self, kind: str, recipient: str, message: str, config: dict = None) -> 
 <h3>Extensibility requirement</h3>
 <p>The judge registers a kind it wrote itself, and in one case registers over the built in <code>'email'</code> kind. The factory has to handle both without knowing what that class is.</p>
 
+<h3>Output format</h3>
+<pre><code>email -> f'email {sender} -&gt; {recipient}: {message}'
+sms   -> f'sms -&gt; {recipient}: {message}'
+push  -> f'push[{priority}] -&gt; {recipient}: {message}'</code></pre>
+
 <h3>Constraints</h3>
 <p><code>kind</code> is always a <code>str</code> such as <code>'email'</code>. <code>config</code> is always a <code>dict</code> whose keys are constructor argument names.</p>
 `

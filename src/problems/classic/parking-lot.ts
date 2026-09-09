@@ -34,6 +34,14 @@ def occupancy(self) -> str</code></pre>
   <li>Hours are billed at a minimum of <code>1</code>, so <code>0</code> hours still costs one hour.</li>
 </ul>
 
+<h3>Output format</h3>
+<pre><code>park      -> f'{label}'
+          -> 'full' or 'already parked'
+leave     -> f'{label} {fee}'      # 'M2 20'
+          -> 'not found'
+find      -> f'{label}' or 'not found'
+occupancy -> f'S {used}/{total} M {used}/{total} L {used}/{total}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Plates, sizes and labels are <code>str</code>. Hours, fees and counts are <code>int</code>, so a fee is <code>20</code> and never <code>20.0</code>.</li>

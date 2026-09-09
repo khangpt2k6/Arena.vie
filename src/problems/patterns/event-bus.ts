@@ -60,6 +60,11 @@ def failures(self) -> int</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge registers a handler it wrote itself, at several priorities. It inherits from nothing in the starter and has exactly <code>name</code>, <code>entries</code> and <code>handle</code>. A bus that names a concrete handler class, or reaches for anything else on a handler, fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>handler entry -> f'{topic}:{payload}'
+Failing entry -> 'raise'
+token         -> f's{n}'   # 's1', 's2'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Topics and payloads are plain strings. Priorities are <code>int</code>.</li>

@@ -48,6 +48,9 @@ def format(self) -> str</code></pre>
   <li>A start that is not a whole number: <code>ValueError('start must be a whole day')</code>, and the matching message for <code>end</code> and for the argument to <code>shift</code>.</li>
 </ul>
 
+<h3>Output format</h3>
+<pre><code>format -> f'[{start},{end})'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Every number is an <code>int</code>. Days may be negative, and a range may sit entirely below zero.</li>

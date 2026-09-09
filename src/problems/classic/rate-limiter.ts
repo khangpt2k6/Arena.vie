@@ -35,6 +35,10 @@ def stats(self) -> str</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge installs its own limiter into the gateway. It inherits from nothing in the starter and implements only <code>allow</code> and <code>remaining</code>. A gateway that names a concrete limiter, or reaches for a limit or a window, fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>request -> 'allow' or 'reject'
+stats   -> f'allowed={n} rejected={n}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Timestamps and window lengths are <code>float</code> seconds. They may have a fractional part such as <code>1.5</code>, and they never go backwards.</li>

@@ -71,6 +71,9 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</co
 
 <h4>Ordering</h4>
 <p>Both methods sort by field name ascending, as plain text. That puts <code>f1</code>, <code>f10</code> and <code>f2</code> in exactly that order.</p>
+
+<h4>Output format</h4>
+<pre><code>scan entry -> f'{field}({value})'   # 'name(alice)'</code></pre>
 `,
     },
     {

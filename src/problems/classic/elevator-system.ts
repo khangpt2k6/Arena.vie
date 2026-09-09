@@ -57,6 +57,13 @@ def status(self) -> str</code></pre>
   <li>While a cabin is out, its direction reads <code>'oos'</code> in the status line.</li>
 </ul>
 
+<h3>Output format</h3>
+<pre><code>status segment -> f'E{id} {floor} {direction} {stops}'
+                  stops is '-' when there are none
+status         -> segments joined by ' | '
+open event     -> f'E{id} open {floor}'
+move event     -> f'E{id} move {floor} {direction}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Every number here is an <code>int</code>. There are no floats in this problem.</li>

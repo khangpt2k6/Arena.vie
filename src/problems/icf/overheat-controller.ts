@@ -9,7 +9,7 @@ const description = `
 <ul>
   <li><code>Controller(passive_capacity, active_capacity, core_ids)</code> takes the shared passive cooling capacity in watts, the active cooling capacity available to each core in watts, and the core ids. The order of <code>core_ids</code> is the order every report uses.</li>
   <li><code>set_core_load(timestamp, core_id, load)</code> queues a new load in watts for that core and returns nothing. The value is a load in watts, not a percentage.</li>
-  <li><code>tick(timestamp)</code> advances the simulation and returns one entry per core whose status changed, shaped <code>'c0=throttled'</code>. No change returns <code>[]</code>.</li>
+  <li><code>tick(timestamp)</code> advances the simulation and returns one entry per core whose status changed, shaped <code>f'{core_id}={status}'</code>, so a core <code>'c0'</code> that became <code>'cooling'</code> reports <code>'c0=cooling'</code>. No change returns <code>[]</code>.</li>
   <li><code>get_core_temperature(core_id)</code> returns the core temperature in degrees.</li>
   <li><code>get_core_status(core_id)</code> returns the current status word, such as <code>'idle'</code>.</li>
 </ul>

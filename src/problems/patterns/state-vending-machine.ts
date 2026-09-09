@@ -38,6 +38,16 @@ def stock(self, item: str) -> int</code></pre>
 <h3>Dispense</h3>
 <p>Decrement the stock, compute the change as balance minus price, zero the balance, clear the selection, and return to <code>'idle'</code>.</p>
 
+<h3>Output format</h3>
+<pre><code>restock  -> f'stocked {item} {count} @ {price}'
+insert   -> f'balance {total}' or 'rejected'
+select   -> f'ready {item}'
+         -> f'need {shortfall} more'
+         -> 'insert coin first', 'unknown item', 'sold out'
+dispense -> f'dispensed {item} change {change}'
+         -> 'nothing selected'
+refund   -> f'refunded {amount}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>All money is a whole <code>int</code>: coin amounts, prices, balances, change and shortfalls. There are no decimal points anywhere, so a price prints as <code>75</code> and never <code>75.0</code>.</li>

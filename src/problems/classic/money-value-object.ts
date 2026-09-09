@@ -43,6 +43,9 @@ def format(self) -> str</code></pre>
 <p>Writing to an instance after construction must not quietly succeed. Either refuse the write or expose no way to make one. The amount a Money reports has to be the amount it was built with, for as long as it exists.</p>
 <p>The equality contract depends on that. A value used as a dictionary key must hash the same every time it is asked.</p>
 
+<h3>Output format</h3>
+<pre><code>format -> f'{currency} {whole}.{cents:02d}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>All money is an <code>int</code> number of cents, so <code>1234</code> is twelve dollars thirty four. There are no floats anywhere in this problem.</li>

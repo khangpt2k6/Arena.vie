@@ -43,6 +43,9 @@ def clear(self) -> int</code></pre>
   <li>A price that is not a whole number: <code>ValueError('price must be whole cents')</code>.</li>
 </ul>
 
+<h3>Output format</h3>
+<pre><code>lines entry -> f'{sku} x{quantity} @{unit_price}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Prices are an <code>int</code> number of cents, so <code>150</code> is one dollar fifty. There are no floats in this problem.</li>

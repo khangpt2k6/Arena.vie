@@ -30,6 +30,10 @@ def set_price(self, price: float) -> None</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge brings its own listener class. It inherits from nothing in the starter and has exactly one method, <code>on_price_change</code>, plus a <code>messages</code> list. A <code>Stock</code> that checks types or calls into a concrete class fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>PriceLogger    -> f'{symbol} {old:.2f} -&gt; {new:.2f}'
+ThresholdAlert -> f'ALERT {symbol} {new:.2f}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Prices are <code>float</code> throughout, so <code>100.0</code> and not <code>100</code>. A symbol is a <code>str</code> such as <code>'ACME'</code>.</li>

@@ -39,6 +39,12 @@ def handle(self, request: str) -> str</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge adds middleware it wrote itself, including one that never calls <code>nxt</code>. It inherits from nothing in the starter and has exactly <code>name</code> and <code>handle</code>. A pipeline that names a concrete middleware, or reaches for anything else on a layer, fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>Terminal       -> f'{prefix}:{request}'
+TagMiddleware  -> f'&lt;{tag}&gt;{inner}&lt;/{tag}&gt;'
+AuthMiddleware -> '401' when the token is missing
+names          -> names joined by ' ', else '-'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Requests and responses are plain strings.</li>

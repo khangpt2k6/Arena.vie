@@ -28,6 +28,11 @@ def handle(self, request: ExpenseRequest) -> str</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge inserts its own handler, at the head of the chain and again in the middle of it. That class inherits from nothing in the starter and has exactly <code>set_next</code> and <code>handle</code>. A handler that reaches into its successor for anything else fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>approved -> f'APPROVED by {name}'
+rejected -> f'REJECTED by {name}'
+neither  -> 'DENIED'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Money is a whole <code>int</code>, with no cents and no floats.</li>

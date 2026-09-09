@@ -72,6 +72,9 @@ def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) 
   <li>Account id ascending, between accounts with equal totals.</li>
 </ol>
 <p>Every existing account appears in the ranking, including accounts that have never sent anything, which report <code>0</code>.</p>
+
+<h4>Output format</h4>
+<pre><code>top_spenders entry -> f'{account_id}({outgoing})'</code></pre>
 `,
     },
     {
@@ -96,6 +99,10 @@ def get_payment_status(self, timestamp: int, account_id: str, payment: str) -> s
   <li>It is credited exactly <code>86400</code> seconds after the payment. At <code>t + 86400</code> the money is already in the account and the status is <code>'CASHBACK_RECEIVED'</code>.</li>
   <li>Cashback lands whether or not anything asks about it, so every method credits the refunds that have come due before it reads a balance or a total.</li>
 </ul>
+
+<h4>Output format</h4>
+<pre><code>pay                -> f'payment{n}'
+get_payment_status -> 'IN_PROGRESS' or 'CASHBACK_RECEIVED'</code></pre>
 `,
     },
     {

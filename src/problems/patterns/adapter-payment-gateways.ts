@@ -42,6 +42,13 @@ def refund(self, txn_id: str) -> str</code></pre>
 <h3>Extensibility requirement</h3>
 <p>The judge adds its own processor to the router. It wraps no vendor and inherits from nothing in the starter. A router that knows any vendor name, unit or error format fails those cases.</p>
 
+<h3>Output format</h3>
+<pre><code>charge, refund ok     -> f'ok {reference}'
+charge, refund failed -> f'failed {reason}'
+router pay            -> f'{name} {charge_result}'
+router refund         -> f'{name} {refund_result}'
+router names          -> names joined by ' ', else '-'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>Money crossing the common interface is always an <code>int</code> number of cents, so <code>2500</code> means twenty five dollars. Floats and decimal strings appear only inside an adapter, where its vendor demands them.</li>

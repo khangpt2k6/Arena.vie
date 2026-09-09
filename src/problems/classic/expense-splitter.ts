@@ -47,6 +47,12 @@ def simplify(self) -> list[str]</code></pre>
 </ul>
 <p>A rejected expense leaves the ledger exactly as it was.</p>
 
+<h3>Output format</h3>
+<pre><code>balances pair  -> f'{other_id}={cents}'
+balances       -> pairs joined by ' '
+               -> '-' when settled up
+simplify entry -> f'{payer} pays {payee} {cents}'</code></pre>
+
 <h3>Constraints</h3>
 <ul>
   <li>All money is an <code>int</code> number of cents, so <code>1000</code> means ten dollars and there is never a fractional cent.</li>
