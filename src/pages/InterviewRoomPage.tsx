@@ -1643,6 +1643,25 @@ function Statement({ problem }: { problem: Problem }) {
   const ref = useRef<HTMLDivElement>(null)
   const [atEnd, setAtEnd] = useState(true)
 
+  /**
+   * Every level, not just the description.
+   *
+   * On the practice page a level's requirements stay hidden until the one
+   * before it is cleared. A room has no unlock: `SUBMIT_LEVEL` grades all four
+   * at once, so hiding three of them would ask a candidate for methods nobody
+   * ever told them about.
+   */
+  const levels = useMemo(
+    () =>
+      problem.levels
+        .map(
+          (level) =>
+            `<h3>Level ${level.level}. ${level.title}</h3>${level.statement}`,
+        )
+        .join(''),
+    [problem],
+  )
+
   const read = useCallback(() => {
     const node = ref.current
     if (!node) return
@@ -1669,6 +1688,7 @@ function Statement({ problem }: { problem: Problem }) {
       >
         <p className="mb-1 text-[13px] leading-5 text-muted">{problem.summary}</p>
         <div className="prose-problem" dangerouslySetInnerHTML={{ __html: problem.description }} />
+        {levels && <div className="prose-problem" dangerouslySetInnerHTML={{ __html: levels }} />}
       </div>
       {!atEnd && <div className="room-fade-b pointer-events-none absolute inset-x-0 bottom-0 h-8" />}
     </div>

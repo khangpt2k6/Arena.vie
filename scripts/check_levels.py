@@ -12,6 +12,7 @@ somewhere at that level so the level is actually exercised.
 """
 
 import ast
+import re
 import json
 import os
 import sys
@@ -40,28 +41,67 @@ RULES = {
 MIN_CASES_PER_LEVEL = 5
 
 
+BAND = re.compile(r"^[ \t]*#[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$", re.IGNORECASE)
+
+
+def band_levels(source):
+    """Method name to the level whose `# ---- level N ----` band introduces it.
+
+    A starter with no bands puts everything at level 1, which is the right
+    answer for a single stage problem and for a tiered one whose later levels
+    change the tick rather than add methods.
+    """
+    level = 1
+    found = {}
+    for line in source.splitlines():
+        band = BAND.match(line)
+        if band:
+            level = int(band.group(1))
+            continue
+        signature = re.match(r"\s*def\s+([A-Za-z_]\w*)", line)
+        if signature and not signature.group(1).startswith("__"):
+            found[signature.group(1)] = level
+    return found
+
+
+def visible_through(meta, level):
+    """The metadata a solver working on `level` has been shown."""
+    marker = "      level: {},".format(level + 1)
+    return meta.split(marker)[0] if marker in meta else meta
+
+
 def check_starter(folder, slug):
-    """The starter may only expose what level 1 has already explained."""
+    """A starter band may only name methods its own level has explained.
+
+    Two failures live here. A method the solver can see before the statement
+    introduces it leaks a later level, which is what the bands exist to stop.
+    A method banded at level 3 that level 3 never mentions is the mirror image:
+    a stub with no requirements attached to it.
+    """
     starter_path = os.path.join(folder, slug + ".starter.py")
     meta_path = os.path.join(folder, slug + ".ts")
     if not (os.path.exists(starter_path) and os.path.exists(meta_path)):
         return []
 
     meta = open(meta_path, encoding="utf-8").read()
-    marker = "      level: 2,"
-    visible = meta.split(marker)[0] if marker in meta else meta
+    source = open(starter_path, encoding="utf-8").read()
+    # Parsed as well as scanned, so a starter that does not compile fails here
+    # rather than in the browser.
+    ast.parse(source)
+    bands = band_levels(source)
 
-    tree = ast.parse(open(starter_path, encoding="utf-8").read())
     problems = []
-    for node in ast.walk(tree):
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        if node.name.startswith("__"):
-            continue
-        if node.name not in visible:
+    for name, level in sorted(bands.items()):
+        if name not in visible_through(meta, level):
             problems.append(
-                "{}: starter exposes {} but level 1 never mentions it".format(
-                    slug, node.name
+                "{}: starter exposes {} at level {} but level {} never mentions it".format(
+                    slug, name, level, level
+                )
+            )
+        elif level > 1 and name in visible_through(meta, level - 1):
+            problems.append(
+                "{}: {} is banded at level {} but level {} already names it".format(
+                    slug, name, level, level - 1
                 )
             )
     return problems

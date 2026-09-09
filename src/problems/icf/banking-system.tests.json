@@ -1054,7 +1054,17 @@
         "out": [
           "top c(500) a(300) b(100)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "6",
+              "3"
+            ],
+            "returns": "['c(500)', 'a(300)', 'b(100)']"
+          }
+        ]
       }
     ]
   },
@@ -1226,7 +1236,17 @@
         "out": [
           "top alpha(100) zeta(100) mid(0)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "5",
+              "3"
+            ],
+            "returns": "['alpha(100)', 'zeta(100)', 'mid(0)']"
+          }
+        ]
       }
     ]
   },
@@ -1289,7 +1309,17 @@
         "out": [
           "top a(0) b(0)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": "['a(0)', 'b(0)']"
+          }
+        ]
       }
     ]
   },
@@ -1407,7 +1437,17 @@
         "out": [
           "top b(5) a(0)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "['b(5)', 'a(0)']"
+          }
+        ]
       }
     ]
   },
@@ -1579,7 +1619,17 @@
         "out": [
           "top c(250)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "5",
+              "1"
+            ],
+            "returns": "['c(250)']"
+          }
+        ]
       }
     ]
   },
@@ -1643,7 +1693,18 @@
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "3",
+              "'a'",
+              "5000"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 4 a 0",
@@ -1668,7 +1729,18 @@
         "out": [
           "status payment1 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "5",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       }
     ]
   },
@@ -1732,14 +1804,36 @@
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "100",
+              "'a'",
+              "5000"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Status 86499 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86499",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 86499 a 0",
@@ -1764,7 +1858,18 @@
         "out": [
           "status payment1 CASHBACK_RECEIVED"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86500",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'CASHBACK_RECEIVED'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 86500 a 0",
@@ -1846,21 +1951,54 @@
         "out": [
           "pay a none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "3",
+              "'a'",
+              "101"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Pay 4 b 10",
         "out": [
           "pay b none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "4",
+              "'b'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Pay 5 a 100",
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "5",
+              "'a'",
+              "100"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 6 a 0",
@@ -1977,49 +2115,126 @@
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "3",
+              "'a'",
+              "100"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Pay 4 b 200",
         "out": [
           "pay b payment2"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "4",
+              "'b'",
+              "200"
+            ],
+            "returns": "'payment2'"
+          }
+        ]
       },
       {
         "cmd": "Status 5 a payment1",
         "out": [
           "status payment1 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "5",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       },
       {
         "cmd": "Status 5 a payment2",
         "out": [
           "status payment2 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "5",
+              "'a'",
+              "'payment2'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status 5 b payment2",
         "out": [
           "status payment2 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "5",
+              "'b'",
+              "'payment2'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       },
       {
         "cmd": "Status 5 c payment1",
         "out": [
           "status payment1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "5",
+              "'c'",
+              "'payment1'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Status 5 a payment9",
         "out": [
           "status payment9 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "5",
+              "'a'",
+              "'payment9'"
+            ],
+            "returns": null
+          }
+        ]
       }
     ]
   },
@@ -2118,7 +2333,18 @@
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "3",
+              "'a'",
+              "700"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Transfer 4 b a 300",
@@ -2144,7 +2370,17 @@
         "out": [
           "top a(700) b(300)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "['a(700)', 'b(300)']"
+          }
+        ]
       }
     ]
   },
@@ -2208,14 +2444,36 @@
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "10",
+              "'a'",
+              "49"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Pay 20 a 149",
         "out": [
           "pay a payment2"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "20",
+              "'a'",
+              "149"
+            ],
+            "returns": "'payment2'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 30 a 0",
@@ -2240,7 +2498,18 @@
         "out": [
           "status payment1 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86409",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 86410 a 0",
@@ -2265,14 +2534,36 @@
         "out": [
           "status payment1 CASHBACK_RECEIVED"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86410",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'CASHBACK_RECEIVED'"
+          }
+        ]
       },
       {
         "cmd": "Status 86410 a payment2",
         "out": [
           "status payment2 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86410",
+              "'a'",
+              "'payment2'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       },
       {
         "cmd": "Deposit 86420 a 0",
@@ -2297,7 +2588,18 @@
         "out": [
           "status payment2 CASHBACK_RECEIVED"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86420",
+              "'a'",
+              "'payment2'"
+            ],
+            "returns": "'CASHBACK_RECEIVED'"
+          }
+        ]
       }
     ]
   },
@@ -2434,7 +2736,18 @@
         "out": [
           "merge a b true"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "5",
+              "'a'",
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
       },
       {
         "cmd": "Deposit 6 a 0",
@@ -2477,7 +2790,17 @@
         "out": [
           "top a(150)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "top_spenders",
+            "args": [
+              "7",
+              "5"
+            ],
+            "returns": "['a(150)']"
+          }
+        ]
       }
     ]
   },
@@ -2576,14 +2899,36 @@
         "out": [
           "pay b payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "100",
+              "'b'",
+              "500"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Merge 200 a b",
         "out": [
           "merge a b true"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "200",
+              "'a'",
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
       },
       {
         "cmd": "Deposit 200 a 0",
@@ -2608,14 +2953,36 @@
         "out": [
           "status payment1 IN_PROGRESS"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "200",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'IN_PROGRESS'"
+          }
+        ]
       },
       {
         "cmd": "Status 200 b payment1",
         "out": [
           "status payment1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "200",
+              "'b'",
+              "'payment1'"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deposit 86500 a 0",
@@ -2640,7 +3007,18 @@
         "out": [
           "status payment1 CASHBACK_RECEIVED"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_payment_status",
+            "args": [
+              "86500",
+              "'a'",
+              "'payment1'"
+            ],
+            "returns": "'CASHBACK_RECEIVED'"
+          }
+        ]
       }
     ]
   },
@@ -2703,35 +3081,90 @@
         "out": [
           "merge a a false"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "2",
+              "'a'",
+              "'a'"
+            ],
+            "returns": "False"
+          }
+        ]
       },
       {
         "cmd": "Merge 3 a zzz",
         "out": [
           "merge a zzz false"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "3",
+              "'a'",
+              "'zzz'"
+            ],
+            "returns": "False"
+          }
+        ]
       },
       {
         "cmd": "Merge 4 zzz a",
         "out": [
           "merge zzz a false"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "4",
+              "'zzz'",
+              "'a'"
+            ],
+            "returns": "False"
+          }
+        ]
       },
       {
         "cmd": "Merge 5 a b",
         "out": [
           "merge a b true"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "5",
+              "'a'",
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
       },
       {
         "cmd": "Merge 6 a b",
         "out": [
           "merge a b false"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "6",
+              "'a'",
+              "'b'"
+            ],
+            "returns": "False"
+          }
+        ]
       },
       {
         "cmd": "Create 7 b",
@@ -2830,35 +3263,90 @@
         "out": [
           "balance a 5 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "50",
+              "'a'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Balance 50 a 10",
         "out": [
           "balance a 10 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "50",
+              "'a'",
+              "10"
+            ],
+            "returns": "0"
+          }
+        ]
       },
       {
         "cmd": "Balance 50 a 25",
         "out": [
           "balance a 25 100"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "50",
+              "'a'",
+              "25"
+            ],
+            "returns": "100"
+          }
+        ]
       },
       {
         "cmd": "Balance 50 a 30",
         "out": [
           "balance a 30 150"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "50",
+              "'a'",
+              "30"
+            ],
+            "returns": "150"
+          }
+        ]
       },
       {
         "cmd": "Balance 50 a 50",
         "out": [
           "balance a 50 150"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "50",
+              "'a'",
+              "50"
+            ],
+            "returns": "150"
+          }
+        ]
       }
     ]
   },
@@ -2957,49 +3445,126 @@
         "out": [
           "merge a b true"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "merge_accounts",
+            "args": [
+              "10",
+              "'a'",
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
       },
       {
         "cmd": "Balance 20 b 2",
         "out": [
           "balance b 2 300"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "20",
+              "'b'",
+              "2"
+            ],
+            "returns": "300"
+          }
+        ]
       },
       {
         "cmd": "Balance 20 b 5",
         "out": [
           "balance b 5 500"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "20",
+              "'b'",
+              "5"
+            ],
+            "returns": "500"
+          }
+        ]
       },
       {
         "cmd": "Balance 20 b 10",
         "out": [
           "balance b 10 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "20",
+              "'b'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Balance 20 b 20",
         "out": [
           "balance b 20 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "20",
+              "'b'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Balance 20 a 10",
         "out": [
           "balance a 10 500"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "20",
+              "'a'",
+              "10"
+            ],
+            "returns": "500"
+          }
+        ]
       },
       {
         "cmd": "Balance 20 zzz 5",
         "out": [
           "balance zzz 5 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "20",
+              "'zzz'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       }
     ]
   },
@@ -3063,42 +3628,108 @@
         "out": [
           "pay a payment1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "pay",
+            "args": [
+              "100",
+              "'a'",
+              "500"
+            ],
+            "returns": "'payment1'"
+          }
+        ]
       },
       {
         "cmd": "Balance 200 a 1",
         "out": [
           "balance a 1 1000"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "200",
+              "'a'",
+              "1"
+            ],
+            "returns": "1000"
+          }
+        ]
       },
       {
         "cmd": "Balance 200 a 100",
         "out": [
           "balance a 100 500"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "200",
+              "'a'",
+              "100"
+            ],
+            "returns": "500"
+          }
+        ]
       },
       {
         "cmd": "Balance 200 a 150",
         "out": [
           "balance a 150 500"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "200",
+              "'a'",
+              "150"
+            ],
+            "returns": "500"
+          }
+        ]
       },
       {
         "cmd": "Balance 90000 a 86499",
         "out": [
           "balance a 86499 500"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "90000",
+              "'a'",
+              "86499"
+            ],
+            "returns": "500"
+          }
+        ]
       },
       {
         "cmd": "Balance 90000 a 86500",
         "out": [
           "balance a 86500 510"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "90000",
+              "'a'",
+              "86500"
+            ],
+            "returns": "510"
+          }
+        ]
       },
       {
         "cmd": "Deposit 90000 a 0",

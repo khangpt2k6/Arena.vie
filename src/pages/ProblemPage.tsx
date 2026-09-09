@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problems, getProblem } from '../problems'
+import { pendingBands, pendingStubs, starterUpTo } from '../problems/starter'
 import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
 import { filterTests, judge } from '../lib/judge'
@@ -85,9 +86,20 @@ export function ProblemPage() {
   }, [problem])
 
   // Load the saved draft whenever the problem or the language changes.
+  //
+  // The level is read here rather than taken from `activeLevel` above so that
+  // clearing a level does not put this effect's dependencies out of date and
+  // reset someone's editor out from under them. A fresh start on a problem
+  // three levels in still opens with the three bands they have unlocked.
   useEffect(() => {
     if (!problem) return
-    setCode(getDraft(problem.slug, language) ?? problem.starter[language] ?? '')
+    const source = problem.starter[language] ?? ''
+    const cleared = getProgress(problem.slug)?.levelsCleared ?? 0
+    const levels = Math.max(problem.levels.length, 1)
+    setCode(
+      getDraft(problem.slug, language) ??
+        starterUpTo(source, Math.min(cleared + 1, levels)),
+    )
     setResult(null)
     setAnalysis(null)
     setNotice('')
@@ -105,6 +117,19 @@ export function ProblemPage() {
   const totalLevels = Math.max(problem?.levels.length ?? 0, 1)
   const levelsCleared = progress?.levelsCleared ?? 0
   const activeLevel = Math.min(levelsCleared + 1, totalLevels)
+
+  // What Reset hands back, and what a fresh visit opens with: the starter
+  // trimmed to the bands this solver has unlocked. A locked band's signatures
+  // are as much of a spoiler as its requirements are.
+  const scaffold = useMemo(() => starterUpTo(starter, activeLevel), [activeLevel, starter])
+
+  // A draft written before a level was cleared has no stub for what that level
+  // added, and re-typing a signature from the statement is busywork that also
+  // invites a typo the judge then reports as a missing method.
+  const pending = useMemo(
+    () => pendingBands(starter, activeLevel, code),
+    [activeLevel, code, starter],
+  )
 
   const tests = useTests(problem)
   const samples = useMemo(
@@ -252,13 +277,30 @@ export function ProblemPage() {
           type="button"
           onClick={() => {
             clearDraft(problem.slug, language)
-            setCode(starter)
+            setCode(scaffold)
             setResult(null)
           }}
           className="btn-ghost press px-2.5 py-1.5 text-xs"
         >
           Reset to starter
         </button>
+
+        {pending.length > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              setCode((current) => {
+                const stubs = pendingStubs(starter, activeLevel, current)
+                return stubs ? `${current.replace(/\s+$/, '')}\n\n${stubs}` : current
+              })
+            }
+            className="btn-outline press animate-fade-up px-2.5 py-1.5 text-xs"
+          >
+            {pending.length === 1
+              ? `Add the level ${pending[0].level} stubs`
+              : `Add the level ${pending.map((band) => band.level).join(' and ')} stubs`}
+          </button>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden text-[11px] text-muted xl:block">Ctrl + Enter to run</span>
@@ -359,6 +401,7 @@ export function ProblemPage() {
           <div className="h-full border-r border-line">
             <DescriptionPanel
               problem={problem}
+              tests={tests}
               levelsCleared={levelsCleared}
               activeLevel={activeLevel}
             />

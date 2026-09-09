@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
 import { codeBlock, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
-import type { Problem } from '../problems/types'
+import type { Problem, TestCase } from '../problems/types'
 import { hasVisual } from '../visuals'
 import { CategoryBadge, DifficultyBadge } from './badges'
 import { ClassMapDiagram } from './ClassMapDiagram'
+import { ExampleBlock, exampleFor } from './ExampleBlock'
 import { VisualizePanel } from './VisualizePanel'
 import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon, VisualizeIcon } from './icons'
 
@@ -36,10 +37,13 @@ function LockIcon() {
 
 export function DescriptionPanel({
   problem,
+  tests,
   levelsCleared,
   activeLevel,
 }: {
   problem: Problem
+  /** Empty until the suite lands, so every example renders conditionally. */
+  tests: TestCase[]
   levelsCleared: number
   activeLevel: number
 }) {
@@ -63,6 +67,7 @@ export function DescriptionPanel({
   )
 
   const tiered = problem.levels.length > 1
+  const flatExample = useMemo(() => tests.find((test) => test.sample && !test.perf), [tests])
   const unlocked = problem.levels.filter((level) => level.level <= activeLevel)
   const locked = problem.levels.filter((level) => level.level > activeLevel)
   const visual = hasVisual(problem.slug)
@@ -150,6 +155,11 @@ export function DescriptionPanel({
               dangerouslySetInnerHTML={{ __html: description }}
             />
 
+            {/* A single stage problem has one example, and it belongs with the
+                one statement. A tiered one gets one per level instead, so the
+                example never demonstrates a method the reader cannot see. */}
+            {!tiered && flatExample && <ExampleBlock sample={flatExample} />}
+
             {tiered &&
               unlocked.map((level) => {
                 const done = level.level <= levelsCleared
@@ -176,10 +186,15 @@ export function DescriptionPanel({
                         <span className="text-xs text-brand-dark">working on this</span>
                       )}
                     </header>
-                    <div
-                      className="prose-problem px-4 pb-4"
-                      dangerouslySetInnerHTML={{ __html: statements.get(level.level) ?? '' }}
-                    />
+                    <div className="px-4 pb-4">
+                      <div
+                        className="prose-problem"
+                        dangerouslySetInnerHTML={{ __html: statements.get(level.level) ?? '' }}
+                      />
+                      {exampleFor(tests, level.level) && (
+                        <ExampleBlock sample={exampleFor(tests, level.level)!} />
+                      )}
+                    </div>
                   </section>
                 )
               })}

@@ -665,7 +665,17 @@
         "out": [
           "scan k alpha(1) mid(2) zeta(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "2",
+              "'k'"
+            ],
+            "returns": "['alpha(1)', 'mid(2)', 'zeta(3)']"
+          }
+        ]
       }
     ]
   },
@@ -745,21 +755,53 @@
         "out": [
           "scan k city(rome) user_age(30) user_name(ann)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "2",
+              "'k'"
+            ],
+            "returns": "['city(rome)', 'user_age(30)', 'user_name(ann)']"
+          }
+        ]
       },
       {
         "cmd": "ScanP 2 k user_",
         "out": [
           "scanp k user_ user_age(30) user_name(ann)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'k'",
+              "'user_'"
+            ],
+            "returns": "['user_age(30)', 'user_name(ann)']"
+          }
+        ]
       },
       {
         "cmd": "ScanP 2 k city",
         "out": [
           "scanp k city city(rome)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'k'",
+              "'city'"
+            ],
+            "returns": "['city(rome)']"
+          }
+        ]
       }
     ]
   },
@@ -805,14 +847,35 @@
         "out": [
           "scan j -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "2",
+              "'j'"
+            ],
+            "returns": "[]"
+          }
+        ]
       },
       {
         "cmd": "ScanP 2 j x",
         "out": [
           "scanp j x -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'j'",
+              "'x'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -858,21 +921,54 @@
         "out": [
           "scanp k zz -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'k'",
+              "'zz'"
+            ],
+            "returns": "[]"
+          }
+        ]
       },
       {
         "cmd": "ScanP 2 k alpha",
         "out": [
           "scanp k alpha alpha(1)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'k'",
+              "'alpha'"
+            ],
+            "returns": "['alpha(1)']"
+          }
+        ]
       },
       {
         "cmd": "ScanP 2 k alphax",
         "out": [
           "scanp k alphax -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'k'",
+              "'alphax'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -970,7 +1066,17 @@
         "out": [
           "scan k a(1) c(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "3",
+              "'k'"
+            ],
+            "returns": "['a(1)', 'c(3)']"
+          }
+        ]
       },
       {
         "cmd": "Del 3 k a",
@@ -1013,7 +1119,17 @@
         "out": [
           "scan k -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "4",
+              "'k'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -1093,7 +1209,17 @@
         "out": [
           "scan k f1(z) f10(x) f2(y)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "2",
+              "'k'"
+            ],
+            "returns": "['f1(z)', 'f10(x)', 'f2(y)']"
+          }
+        ]
       }
     ]
   },
@@ -1120,7 +1246,20 @@
       {
         "cmd": "SetTtl 1 k a v 10",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "1",
+              "'k'",
+              "'a'",
+              "'v'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get 5 k a",
@@ -1201,7 +1340,20 @@
       {
         "cmd": "SetTtl 10 k a v 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "10",
+              "'k'",
+              "'a'",
+              "'v'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get 14 k a",
@@ -1244,7 +1396,17 @@
         "out": [
           "scan k -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "15",
+              "'k'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -1271,7 +1433,20 @@
       {
         "cmd": "SetTtl 10 k a v1 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "10",
+              "'k'",
+              "'a'",
+              "'v1'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Set 12 k a v2",
@@ -1368,7 +1543,20 @@
       {
         "cmd": "SetTtl 12 k a v2 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "12",
+              "'k'",
+              "'a'",
+              "'v2'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Get 16 k a",
@@ -1448,7 +1636,20 @@
       {
         "cmd": "SetTtl 1 k beta 2 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "1",
+              "'k'",
+              "'beta'",
+              "'2'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Set 1 k gamma 3",
@@ -1472,21 +1673,52 @@
         "out": [
           "scan k alpha(1) beta(2) gamma(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "3",
+              "'k'"
+            ],
+            "returns": "['alpha(1)', 'beta(2)', 'gamma(3)']"
+          }
+        ]
       },
       {
         "cmd": "Scan 6 k",
         "out": [
           "scan k alpha(1) gamma(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "6",
+              "'k'"
+            ],
+            "returns": "['alpha(1)', 'gamma(3)']"
+          }
+        ]
       },
       {
         "cmd": "ScanP 6 k g",
         "out": [
           "scanp k g gamma(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "6",
+              "'k'",
+              "'g'"
+            ],
+            "returns": "['gamma(3)']"
+          }
+        ]
       }
     ]
   },
@@ -1513,7 +1745,20 @@
       {
         "cmd": "SetTtl 1 k a v 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "1",
+              "'k'",
+              "'a'",
+              "'v'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Del 3 k a",
@@ -1536,7 +1781,20 @@
       {
         "cmd": "SetTtl 4 k b w 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "4",
+              "'k'",
+              "'b'",
+              "'w'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Del 20 k b",
@@ -1635,7 +1893,16 @@
         "out": [
           "backup 2 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "2"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Set 3 k c 3",
@@ -1659,21 +1926,51 @@
         "out": [
           "scan k a(1) b(2) c(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "4",
+              "'k'"
+            ],
+            "returns": "['a(1)', 'b(2)', 'c(3)']"
+          }
+        ]
       },
       {
         "cmd": "Restore 5 2",
         "out": [
           "restore 2 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Scan 5 k",
         "out": [
           "scan k a(1) b(2)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "5",
+              "'k'"
+            ],
+            "returns": "['a(1)', 'b(2)']"
+          }
+        ]
       }
     ]
   },
@@ -1719,7 +2016,16 @@
         "out": [
           "backup 2 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "2"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Set 3 k b 2",
@@ -1760,35 +2066,85 @@
         "out": [
           "scan k a(1) b(2)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "4",
+              "'k'"
+            ],
+            "returns": "['a(1)', 'b(2)']"
+          }
+        ]
       },
       {
         "cmd": "Scan 4 j",
         "out": [
           "scan j c(3)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "4",
+              "'j'"
+            ],
+            "returns": "['c(3)']"
+          }
+        ]
       },
       {
         "cmd": "Restore 5 2",
         "out": [
           "restore 2 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Scan 5 k",
         "out": [
           "scan k a(1)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "5",
+              "'k'"
+            ],
+            "returns": "['a(1)']"
+          }
+        ]
       },
       {
         "cmd": "Scan 5 j",
         "out": [
           "scan j -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "5",
+              "'j'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -1834,7 +2190,16 @@
         "out": [
           "backup 20 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "20"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Set 30 k b 2",
@@ -1858,7 +2223,16 @@
         "out": [
           "backup 40 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "40"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Set 50 k c 3",
@@ -1882,35 +2256,84 @@
         "out": [
           "backup 60 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "60"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Restore 100 45",
         "out": [
           "restore 45 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "100",
+              "45"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Scan 100 k",
         "out": [
           "scan k a(1) b(2)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "100",
+              "'k'"
+            ],
+            "returns": "['a(1)', 'b(2)']"
+          }
+        ]
       },
       {
         "cmd": "Restore 110 20",
         "out": [
           "restore 20 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "110",
+              "20"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Scan 110 k",
         "out": [
           "scan k a(1)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "110",
+              "'k'"
+            ],
+            "returns": "['a(1)']"
+          }
+        ]
       }
     ]
   },
@@ -1937,14 +2360,36 @@
       {
         "cmd": "SetTtl 10 k a v1 100",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "10",
+              "'k'",
+              "'a'",
+              "'v1'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Backup 60",
         "out": [
           "backup 60 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "60"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Set 70 other f x",
@@ -1968,7 +2413,17 @@
         "out": [
           "restore 60 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "200",
+              "60"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Get 200 k a",
@@ -2029,7 +2484,17 @@
         "out": [
           "scan other -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "200",
+              "'other'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -2073,7 +2538,20 @@
       {
         "cmd": "SetTtl 1 k2 f v 5",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "set_with_ttl",
+            "args": [
+              "1",
+              "'k2'",
+              "'f'",
+              "'v'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Set 1 k3 f v",
@@ -2115,35 +2593,83 @@
         "out": [
           "backup 3 2"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "3"
+            ],
+            "returns": "2"
+          }
+        ]
       },
       {
         "cmd": "Backup 10",
         "out": [
           "backup 10 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "10"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Restore 11 10",
         "out": [
           "restore 10 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "11",
+              "10"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Scan 11 k1",
         "out": [
           "scan k1 f(v)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "11",
+              "'k1'"
+            ],
+            "returns": "['f(v)']"
+          }
+        ]
       },
       {
         "cmd": "Scan 11 k2",
         "out": [
           "scan k2 -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "11",
+              "'k2'"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ]
   },
@@ -2189,35 +2715,84 @@
         "out": [
           "restore 15 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "20",
+              "15"
+            ],
+            "returns": "0"
+          }
+        ]
       },
       {
         "cmd": "Scan 20 k",
         "out": [
           "scan k a(1)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "20",
+              "'k'"
+            ],
+            "returns": "['a(1)']"
+          }
+        ]
       },
       {
         "cmd": "Backup 30",
         "out": [
           "backup 30 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "backup",
+            "args": [
+              "30"
+            ],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Restore 40 25",
         "out": [
           "restore 25 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "restore",
+            "args": [
+              "40",
+              "25"
+            ],
+            "returns": "0"
+          }
+        ]
       },
       {
         "cmd": "Scan 40 k",
         "out": [
           "scan k a(1)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan",
+            "args": [
+              "40",
+              "'k'"
+            ],
+            "returns": "['a(1)']"
+          }
+        ]
       }
     ]
   }
