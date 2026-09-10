@@ -15,12 +15,16 @@ const CATEGORY_STYLE: Record<Category, string> = {
   icf: 'bg-brand-soft text-brand-dark',
   classic: 'bg-surface-alt text-ink-soft',
   pattern: 'bg-surface-alt text-ink-soft',
+  debug: 'bg-surface-alt text-ink-soft',
+  integration: 'bg-surface-alt text-ink-soft',
 }
 
 const CATEGORY_SHORT: Record<Category, string> = {
   icf: 'Multi-level sim',
   classic: 'Classic OOP',
   pattern: 'Design pattern',
+  debug: 'Debugging',
+  integration: 'Integration',
 }
 
 export function CategoryBadge({ value }: { value: Category }) {
