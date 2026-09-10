@@ -48,8 +48,8 @@ const KIND_LABEL: Record<Kind, string> = {
 }
 
 const KIND_TONE: Record<Kind, string> = {
-  logger: 'border-sky-200 bg-sky-50 text-sky-800',
-  alert: 'border-violet-200 bg-violet-50 text-violet-800',
+  logger: 'border-accent-1/30 bg-accent-1/10 text-accent-1',
+  alert: 'border-accent-2/30 bg-accent-2/10 text-accent-2',
   spy: 'border-easy/40 bg-easy/10 text-easy',
 }
 

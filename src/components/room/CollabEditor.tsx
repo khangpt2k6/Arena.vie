@@ -5,7 +5,8 @@ import type { Monaco } from '@monaco-editor/react'
 import * as Y from 'yjs'
 import type { Awareness } from 'y-protocols/awareness'
 import { MonacoBinding } from 'y-monaco'
-import { EDITOR_THEME } from '../../lib/editorTheme'
+import { editorThemeName } from '../../lib/editorTheme'
+import { useResolvedTheme } from '../../hooks/useTheme'
 
 interface Props {
   text: Y.Text
@@ -23,6 +24,7 @@ interface Props {
  * that a remote edit could move.
  */
 export default function CollabEditor({ text, awareness, language, readOnly }: Props) {
+  const theme = useResolvedTheme()
   const bindingRef = useRef<MonacoBinding | null>(null)
   const styleRef = useRef<HTMLStyleElement | null>(null)
 
@@ -85,7 +87,7 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
     <Editor
       height="100%"
       language={language}
-      theme={EDITOR_THEME}
+      theme={editorThemeName(theme)}
       onMount={onMount}
       loading={<EditorSkeleton />}
       className="min-w-0"

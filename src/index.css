@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* The light palette, and the default. Every colour in this file resolves
+   through one of these, so a theme is a redefinition of this block rather than
+   a second copy of the stylesheet. The two blocks under it are the only places
+   a colour is stated twice. */
 @theme {
   --color-brand: #ffa116;
   --color-brand-dark: #e08e0b;
@@ -17,8 +21,152 @@
   --color-medium: #f0a500;
   --color-hard: #ef4743;
 
+  /* A graded submission's three verdicts. Deeper than easy/medium/hard because
+     they carry text at 11px rather than filling a badge. */
+  --color-grade-pass: #0f766e;
+  --color-grade-part: #8a5a00;
+  --color-grade-fail: #c4302c;
+
+  /* Ink on an amber fill. Amber is amber in both themes, so this one does not
+     flip. */
+  --color-on-brand: #1a1200;
+
+  /* A categorical set: one hue per category, where the only requirement is that
+     neighbours are told apart. Used for depth in the class map, language on a
+     submission, observer kind, and parking level.
+
+     Numbered rather than named because that is what they are. Nothing here
+     means sky or violet, only "not the previous one".
+
+     Fills and borders are these with an opacity modifier, never a lighter
+     shade: an alpha composites over the card it sits on, so one value works on
+     a white card and on a near black one. That is why only the hue needs a
+     dark value. */
+  --color-accent-1: #0369a1;
+  --color-accent-2: #6d28d9;
+  --color-accent-3: #b45309;
+  --color-accent-4: #475569;
+
   --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+}
+
+/* Everything below was a literal hex somewhere in this file. Naming them is
+   what makes a second theme a list of values rather than a second stylesheet.
+   Grouped by what they belong to, not by colour. */
+:root {
+  --scroll-thumb: #d3d6da;
+  --scroll-thumb-hover: #b9bdc2;
+
+  /* A live session's chrome. See the room section further down for why it is
+     a dark band even in the light theme. */
+  --room-bar: #15181c;
+  --room-bar-raised: #1c2126;
+  --room-bar-line: rgb(255 255 255 / 0.1);
+  --room-bar-text: #eceff2;
+  --room-bar-dim: #969ea6;
+  --room-bar-under: #0e1114;
+  /* The band separates itself by being darker than the page. In the dark theme
+     that is no longer available, so the signal moves to this edge. */
+  --room-bar-edge: transparent;
+  --room-code-hover: #232a30;
+  --room-code-text: #ffffff;
+  --room-ground: #e9ebee;
+
+  --room-tile-bg: #101317;
+  --room-tile-dot: rgb(31 35 40 / 0.1);
+  --room-skel-bg: #e9ecef;
+  --room-skel-sheen: rgb(255 255 255 / 0.85);
+
+  --diff-missing: rgb(31 35 40 / 0.05);
+}
+
+/* Dark, for a visitor who has told their operating system so and has not
+   overridden it here. Excluding an explicit light choice is what lets the
+   toggle win in both directions. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-brand-soft: #3a2a0c;
+    --color-brand-ring: #7a5a18;
+
+    --color-ink: #e6e9ec;
+    --color-ink-soft: #b3bac1;
+    --color-muted: #868e97;
+    --color-line: #2a2f36;
+    --color-surface: #1d2126;
+    --color-surface-alt: #15171a;
+
+    /* Lifted, because the light theme's teal, amber and red are all too dark
+       to read as a badge on a dark card. */
+    --color-easy: #2dd4bf;
+    --color-medium: #fbbf24;
+    --color-hard: #f87171;
+
+    --scroll-thumb: #3a4048;
+    --scroll-thumb-hover: #4a5158;
+
+    --room-bar: #101216;
+    --room-bar-raised: #1c2126;
+    --room-bar-under: #000000;
+    --room-bar-edge: rgb(255 161 22 / 0.55);
+    --room-ground: #0e1013;
+
+    --room-tile-dot: rgb(230 233 236 / 0.1);
+    --room-skel-bg: #23272d;
+    --room-skel-sheen: rgb(255 255 255 / 0.07);
+
+    --color-grade-pass: #2dd4bf;
+    --color-grade-part: #fbbf24;
+    --color-grade-fail: #f87171;
+    --diff-missing: rgb(230 233 236 / 0.06);
+
+    --color-accent-1: #38bdf8;
+    --color-accent-2: #a78bfa;
+    --color-accent-3: #fbbf24;
+    --color-accent-4: #94a3b8;
+  }
+}
+
+/* The same values again for an explicit choice. It comes after the media block
+   on purpose: both selectors carry the same specificity, so source order is
+   what makes the toggle beat the operating system. */
+:root[data-theme="dark"] {
+  --color-brand-soft: #3a2a0c;
+  --color-brand-ring: #7a5a18;
+
+  --color-ink: #e6e9ec;
+  --color-ink-soft: #b3bac1;
+  --color-muted: #868e97;
+  --color-line: #2a2f36;
+  --color-surface: #1d2126;
+  --color-surface-alt: #15171a;
+
+  --color-easy: #2dd4bf;
+  --color-medium: #fbbf24;
+  --color-hard: #f87171;
+
+  --scroll-thumb: #3a4048;
+  --scroll-thumb-hover: #4a5158;
+
+  --room-bar: #101216;
+  --room-bar-raised: #1c2126;
+  --room-bar-under: #000000;
+  --room-bar-edge: rgb(255 161 22 / 0.55);
+  --room-ground: #0e1013;
+
+  --room-tile-dot: rgb(230 233 236 / 0.1);
+  --room-skel-bg: #23272d;
+  --room-skel-sheen: rgb(255 255 255 / 0.07);
+
+  --color-grade-pass: #2dd4bf;
+  --color-grade-part: #fbbf24;
+  --color-grade-fail: #f87171;
+  --diff-missing: rgb(230 233 236 / 0.06);
+
+  --color-accent-1: #38bdf8;
+  --color-accent-2: #a78bfa;
+  --color-accent-3: #fbbf24;
+  --color-accent-4: #94a3b8;
 }
 
 html, body, #root { height: 100%; }
@@ -31,10 +179,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-* { scrollbar-width: thin; scrollbar-color: #d3d6da transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: #d3d6da; border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
-*::-webkit-scrollbar-thumb:hover { background: #b9bdc2; background-clip: content-box; }
+*::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
 
 @layer components {
   .btn,
@@ -94,20 +242,27 @@ body {
 .prose-problem pre { @apply my-3 overflow-x-auto rounded-lg bg-surface-alt p-3 font-mono text-[13px] leading-6 text-ink; }
 .prose-problem pre code { @apply bg-transparent p-0; }
 
-/* Python token colours, taken from Monaco's vs theme so read only code in the
-   panels matches what the editor shows for the same source. Global rather than
-   scoped to .prose-problem because the submissions viewer highlights too. */
-.hl-com   { color: #008000; font-style: italic; }
-.hl-str   { color: #a31515; }
-.hl-kw    { color: #0000ff; }
-.hl-const { color: #0000ff; }
-.hl-num   { color: #098658; }
-.hl-fn    { color: #795e26; font-weight: 500; }
-.hl-call  { color: #795e26; }
-.hl-bi    { color: #795e26; }
-.hl-cls   { color: #267f99; }
-.hl-dec   { color: #af00db; }
-.hl-self  { color: #001080; }
+/* Python token colours, so read only code in the panels matches what the editor
+   shows for the same source. Global rather than scoped to .prose-problem
+   because the submissions viewer highlights too.
+
+   The values come from src/lib/syntaxPalette.ts, which applyTheme stamps onto
+   the root as these properties. That module is also what builds the two Monaco
+   themes, so the editor and these classes cannot drift apart. The literal is
+   the light value as a fallback, so a panel is never unstyled in the moment
+   before the bundle runs. Do not edit a colour here: it will be overwritten on
+   the next paint. Edit the palette. */
+.hl-com   { color: var(--hl-com, #008000); font-style: italic; }
+.hl-str   { color: var(--hl-str, #a31515); }
+.hl-kw    { color: var(--hl-kw, #0000ff); }
+.hl-const { color: var(--hl-const, #0000ff); }
+.hl-num   { color: var(--hl-num, #098658); }
+.hl-fn    { color: var(--hl-fn, #795e26); font-weight: 500; }
+.hl-call  { color: var(--hl-call, #795e26); }
+.hl-bi    { color: var(--hl-bi, #795e26); }
+.hl-cls   { color: var(--hl-cls, #267f99); }
+.hl-dec   { color: var(--hl-dec, #af00db); }
+.hl-self  { color: var(--hl-self, #001080); }
 .prose-problem strong { @apply font-semibold text-ink; }
 .prose-problem table { @apply my-3 w-full border-collapse text-sm; }
 .prose-problem p.note { @apply my-3 rounded-lg bg-surface-alt px-3 py-2 text-[13px] text-muted; }
@@ -319,19 +474,18 @@ body {
 
 /* A live session is a different mode from practising alone, so the room's own
    chrome is a dark band instead of the near white surfaces used everywhere
-   else. Solid colour, not a gradient: the band is a signal, not decoration. */
-:root {
-  --room-bar: #15181c;
-  --room-bar-raised: #1c2126;
-  --room-bar-line: rgb(255 255 255 / 0.1);
-  --room-bar-text: #eceff2;
-  --room-bar-dim: #969ea6;
-}
+   else. Solid colour, not a gradient: the band is a signal, not decoration.
+
+   In the dark theme that contrast is gone, because the page is dark too. So the
+   signal changes medium rather than value: the band keeps a near black fill and
+   gains an amber top edge, which is the one axis still free once everything is
+   dark. Both tokens are at the top of this file. */
 
 .room-bar {
   background: var(--room-bar);
   color: var(--room-bar-text);
-  border-bottom: 1px solid #0e1114;
+  border-top: 2px solid var(--room-bar-edge);
+  border-bottom: 1px solid var(--room-bar-under);
 }
 
 .room-dim { color: var(--room-bar-dim); }
@@ -367,12 +521,17 @@ body {
 .room-btn-run {
   background: var(--color-brand);
   border-color: var(--color-brand);
-  color: #1a1200;
+  color: var(--color-on-brand);
   font-weight: 600;
 }
 .room-btn-run:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
 .room-btn-run:disabled { background: rgb(255 255 255 / 0.06); border-color: var(--room-bar-line); color: var(--room-bar-dim); }
 
+/* The three literals in this section are deliberate, and they are the only
+   ones left in the file. Everything on the band sits on a near black fill in
+   both themes, so a token that flips would be wrong here: --color-brand-ring
+   darkens for the dark theme, which is right on a dark page and unreadable on
+   this band. Same for the white name over a live video frame further down. */
 .room-btn-danger {
   background: rgb(239 71 67 / 0.14);
   border-color: rgb(239 71 67 / 0.42);
@@ -417,7 +576,7 @@ body {
   border: 1px solid var(--room-bar-line);
   border-radius: 0.5rem;
   background: var(--room-bar-raised);
-  color: #fff;
+  color: var(--room-code-text);
   padding: 0.28rem 0.35rem 0.28rem 0.65rem;
   font-family: var(--font-mono);
   font-size: 15px;
@@ -425,7 +584,7 @@ body {
   letter-spacing: 0.26em;
   transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-.room-code:hover { border-color: var(--color-brand-ring); background: #232a30; }
+.room-code:hover { border-color: var(--color-brand-ring); background: var(--room-code-hover); }
 .room-code:active { transform: translateY(1px) scale(0.99); }
 .room-code[data-copied='true'] {
   border-color: var(--color-brand);
@@ -486,7 +645,7 @@ body {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 0.5rem;
-  background: #101317;
+  background: var(--room-tile-bg);
 }
 
 /* Pads a row of tiles out to a complete rectangle. A lone tile stretched
@@ -500,7 +659,7 @@ body {
 
 .room-tile-off {
   background-color: var(--color-surface-alt);
-  background-image: radial-gradient(rgb(31 35 40 / 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(var(--room-tile-dot) 1px, transparent 1px);
   background-size: 7px 7px;
   background-position: -1px -1px;
 }
@@ -517,7 +676,7 @@ body {
   box-shadow: inset 0 0 0 1.5px var(--seat, var(--color-line));
 }
 .room-tile-ring[data-live='false'] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seat, var(--color-line)) 42%, #ffffff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seat, var(--color-line)) 42%, var(--color-surface));
 }
 
 .room-tile-name {
@@ -546,8 +705,8 @@ body {
 
 .room-skel {
   border-radius: 4px;
-  background-color: #e9ecef;
-  background-image: linear-gradient(90deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.85) 45%, rgb(255 255 255 / 0) 90%);
+  background-color: var(--room-skel-bg);
+  background-image: linear-gradient(90deg, transparent 0%, var(--room-skel-sheen) 45%, transparent 90%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
   animation: room-shimmer 1.35s linear infinite;
@@ -579,10 +738,9 @@ body {
 
 /* ---------- interview room, second pass ---------- */
 
-/* The room sits on a slightly deeper ground than the practice pages, so the
-   drag seams and the gap in the stacked layout read as a frame around the work
-   surfaces rather than as cracks in one white sheet. */
-:root { --room-ground: #e9ebee; }
+/* The room sits on a deeper ground than the practice pages, so the drag seams
+   and the gap in the stacked layout read as a frame around the work surfaces
+   rather than as cracks in one sheet. */
 
 .room-ground { background: var(--room-ground); }
 
@@ -605,7 +763,7 @@ body {
 /* Dropped in once the scroller reaches the end, so the seam is an affordance
    while there is more to read and nothing once there is not. */
 .room-fade-b {
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.97));
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-surface) 97%, transparent));
 }
 
 /* ---------- a graded submission ---------- */
@@ -633,9 +791,9 @@ body {
   font-weight: 600;
   color: var(--color-muted);
 }
-.grade-ratio[data-tone='pass'] .grade-ratio-passed { color: #0f766e; }
-.grade-ratio[data-tone='part'] .grade-ratio-passed { color: #8a5a00; }
-.grade-ratio[data-tone='fail'] .grade-ratio-passed { color: #c4302c; }
+.grade-ratio[data-tone='pass'] .grade-ratio-passed { color: var(--color-grade-pass); }
+.grade-ratio[data-tone='part'] .grade-ratio-passed { color: var(--color-grade-part); }
+.grade-ratio[data-tone='fail'] .grade-ratio-passed { color: var(--color-grade-fail); }
 
 .grade-verdict {
   display: inline-flex;
@@ -651,17 +809,17 @@ body {
 .grade-verdict[data-tone='pass'] {
   border-color: rgb(20 184 166 / 0.4);
   background: rgb(20 184 166 / 0.1);
-  color: #0f766e;
+  color: var(--color-grade-pass);
 }
 .grade-verdict[data-tone='part'] {
   border-color: rgb(240 165 0 / 0.45);
   background: rgb(240 165 0 / 0.12);
-  color: #8a5a00;
+  color: var(--color-grade-part);
 }
 .grade-verdict[data-tone='fail'] {
   border-color: rgb(239 71 67 / 0.4);
   background: rgb(239 71 67 / 0.1);
-  color: #c4302c;
+  color: var(--color-grade-fail);
 }
 
 .grade-row {
@@ -680,8 +838,8 @@ body {
   width: 1.05rem;
   border-radius: 999px;
 }
-.grade-mark[data-passed='true'] { background: rgb(20 184 166 / 0.16); color: #0f766e; }
-.grade-mark[data-passed='false'] { background: rgb(239 71 67 / 0.16); color: #c4302c; }
+.grade-mark[data-passed='true'] { background: rgb(20 184 166 / 0.16); color: var(--color-grade-pass); }
+.grade-mark[data-passed='false'] { background: rgb(239 71 67 / 0.16); color: var(--color-grade-fail); }
 
 /* Side by side once the console is wide enough to hold two columns of code,
    stacked when it is not. The console is a draggable pane, so this follows the
@@ -717,7 +875,7 @@ body {
   box-shadow: inset 2px 0 0 rgb(239 71 67 / 0.55);
 }
 .grade-diff-line[data-missing='true'] {
-  background: rgb(31 35 40 / 0.05);
+  background: var(--diff-missing);
   box-shadow: inset 2px 0 0 rgb(124 132 140 / 0.5);
 }
 .grade-diff-num {
@@ -761,7 +919,7 @@ body {
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
-  color: #1a1200;
+  color: var(--color-on-brand);
 }
 .authoring-mode[data-on='true'] .authoring-mode-tick {
   border-color: var(--color-brand);

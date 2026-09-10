@@ -116,9 +116,9 @@ function fingerprint(userId: string): number {
 }
 
 const DIFFICULTY: Record<Difficulty, string> = {
-  Easy: 'border-easy/40 bg-easy/10 text-[#0f766e]',
-  Medium: 'border-medium/45 bg-medium/12 text-[#8a5a00]',
-  Hard: 'border-hard/40 bg-hard/10 text-[#c4302c]',
+  Easy: 'border-easy/40 bg-easy/10 text-grade-pass',
+  Medium: 'border-medium/45 bg-medium/12 text-grade-part',
+  Hard: 'border-hard/40 bg-hard/10 text-grade-fail',
 }
 
 export function InterviewRoomPage() {
@@ -692,7 +692,7 @@ export function InterviewRoomPage() {
         onClick={() => void submit()}
         disabled={grading || running || !live || !canSubmit}
         title={submitHint}
-        className="btn-brand press room-focus shrink-0 gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1a1200]"
+        className="btn-brand press room-focus shrink-0 gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-brand"
       >
         {grading ? <SpinIcon /> : <GradeIcon />}
         {grading
@@ -756,8 +756,8 @@ export function InterviewRoomPage() {
                 <span
                   className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tabular-nums ${
                     graded
-                      ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
-                      : 'border-hard/40 bg-hard/10 text-[#c4302c]'
+                      ? 'border-easy/40 bg-easy/10 text-grade-pass'
+                      : 'border-hard/40 bg-hard/10 text-grade-fail'
                   }`}
                 >
                   {report.passed}/{report.total}
@@ -794,8 +794,8 @@ export function InterviewRoomPage() {
                 <span
                   className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
                     outcome.ok
-                      ? 'border-easy/40 bg-easy/10 text-[#0f766e]'
-                      : 'border-hard/40 bg-hard/10 text-[#c4302c]'
+                      ? 'border-easy/40 bg-easy/10 text-grade-pass'
+                      : 'border-hard/40 bg-hard/10 text-grade-fail'
                   }`}
                 >
                   {outcome.ok ? 'Ran' : 'Failed'}
@@ -1179,7 +1179,7 @@ export function InterviewRoomPage() {
         </span>
         <span className="room-eyebrow shrink-0 text-muted">Problem</span>
         <span className="truncate text-[13px] font-semibold text-ink">{authoredTitle}</span>
-        <span className="shrink-0 rounded border border-brand-ring bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-[#8a5a00] uppercase">
+        <span className="shrink-0 rounded border border-brand-ring bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-grade-part uppercase">
           In room
         </span>
         <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">

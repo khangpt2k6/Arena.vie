@@ -6,6 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Luyen thiet ke huong doi tuong bang cach viet code va chay test ngay tren trinh duyet." />
     <title>OOP Arena</title>
+    <!--
+      Runs before the first paint, so a dark session never flashes a white page
+      on the way in. It only stamps the attribute; everything that reads a
+      colour is in index.css, and src/lib/theme.ts fills in the rest once the
+      bundle is up. The key is kept in step with THEME_KEY in that file.
+
+      No value stored means system, which the stylesheet answers on its own
+      through prefers-color-scheme, so there is nothing to stamp for it.
+    -->
+    <script>
+      try {
+        var choice = localStorage.getItem('oop-arena.theme')
+        if (choice === 'light' || choice === 'dark') {
+          document.documentElement.setAttribute('data-theme', choice)
+          document.documentElement.style.colorScheme = choice
+        }
+      } catch (e) {
+        /* Site data blocked. System it is. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -13,8 +13,8 @@ import type { ClassEdge, ClassMap } from '../problems/types'
 /** Tint by depth, so the facade and the leaves never read as the same thing. */
 const DEPTH_TONE = [
   { card: 'border-brand-ring bg-brand-soft', name: 'text-brand-dark', dot: 'bg-brand' },
-  { card: 'border-sky-200 bg-sky-50', name: 'text-sky-800', dot: 'bg-sky-500' },
-  { card: 'border-violet-200 bg-violet-50', name: 'text-violet-800', dot: 'bg-violet-500' },
+  { card: 'border-accent-1/30 bg-accent-1/10', name: 'text-accent-1', dot: 'bg-accent-1/100' },
+  { card: 'border-accent-2/30 bg-accent-2/10', name: 'text-accent-2', dot: 'bg-accent-2/100' },
   { card: 'border-easy/40 bg-easy/10', name: 'text-easy', dot: 'bg-easy' },
 ]
 

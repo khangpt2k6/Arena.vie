@@ -65,7 +65,7 @@ export function AuthoredStatement({
       <div ref={ref} onScroll={read} className="h-full overflow-y-auto px-4 pt-3 pb-6">
         {error && (
           <div className="mb-3 rounded-lg border-l-2 border-hard/60 bg-hard/5 px-3 py-2">
-            <p className="text-[12px] font-semibold text-[#c4302c]">
+            <p className="text-[12px] font-semibold text-grade-fail">
               Could not read the problem
             </p>
             <p className="mt-0.5 font-mono text-[11px] leading-5 break-words text-ink-soft">

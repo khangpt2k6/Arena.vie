@@ -41,12 +41,12 @@ const LANGUAGE_LABEL: Record<string, string> = {
 
 /** Each language gets its own chip colour so a mixed list reads at a glance. */
 const LANGUAGE_TONE: Record<string, string> = {
-  python: 'bg-sky-50 text-sky-700 ring-sky-200',
-  java: 'bg-amber-50 text-amber-700 ring-amber-200',
-  cpp: 'bg-violet-50 text-violet-700 ring-violet-200',
+  python: 'bg-accent-1/10 text-accent-1 ring-accent-1/30',
+  java: 'bg-accent-3/10 text-accent-3 ring-accent-3/30',
+  cpp: 'bg-accent-2/10 text-accent-2 ring-accent-2/30',
 }
 
-const LANGUAGE_FALLBACK_TONE = 'bg-slate-100 text-slate-600 ring-slate-200'
+const LANGUAGE_FALLBACK_TONE = 'bg-accent-4/15 text-accent-4 ring-accent-4/30'
 
 function when(value: number): string {
   return new Date(value).toLocaleString(undefined, {

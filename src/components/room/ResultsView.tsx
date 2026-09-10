@@ -109,7 +109,7 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
     return (
       <div className="animate-fade-up px-3 py-3">
         <div className="rounded-lg border-l-2 border-hard/60 bg-hard/5 px-3 py-2">
-          <p className="text-[12px] font-semibold text-[#c4302c]">Could not grade that</p>
+          <p className="text-[12px] font-semibold text-grade-fail">Could not grade that</p>
           <p className="mt-0.5 font-mono text-[11px] leading-5 break-words text-ink-soft">
             {error}
           </p>
@@ -293,7 +293,7 @@ function CaseRow({
           {entry.label}
         </span>
         {entry.crashed && (
-          <span className="shrink-0 text-[10px] font-semibold tracking-wide text-[#c4302c] uppercase">
+          <span className="shrink-0 text-[10px] font-semibold tracking-wide text-grade-fail uppercase">
             crashed
           </span>
         )}
