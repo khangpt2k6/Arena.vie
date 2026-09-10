@@ -1,0 +1,4086 @@
+[
+  {
+    "id": "ex-boxoffice-api",
+    "level": 1,
+    "name": "Hold a seat, pay for it, then let another one go",
+    "sample": true,
+    "input": "New 2 3 50 5\nRows 0\nAvail 0\nHold A1 ann 0\nStatus A1 0\nSeats ann 0\nConfirm A1 ann 2\nRevenue\nHold A2 ann 3\nRelease A2 ann 3\nRows 3\nAvail 3",
+    "expected": "rows 2\n  A ...\n  B ...\navail 6\nhold A1 ann 5\nstatus A1 held\nseats ann A1\nconfirm A1 ann 50\nrevenue 50\nhold A2 ann 8\nrelease A2 ann true\nrows 2\n  A B..\n  B ...\navail 5",
+    "steps": [
+      {
+        "cmd": "New 2 3 50 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "3",
+              "50",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 0",
+        "out": [
+          "rows 2",
+          "  A ...",
+          "  B ..."
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "0"
+            ],
+            "returns": "['A ...', 'B ...']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 6"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 0",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "0"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 0",
+        "out": [
+          "seats ann A1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "0"
+            ],
+            "returns": "['A1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 2",
+        "out": [
+          "confirm A1 ann 50"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "2"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 50"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A2 ann 3",
+        "out": [
+          "hold A2 ann 8"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "3"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Release A2 ann 3",
+        "out": [
+          "release A2 ann true"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "release",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 3",
+        "out": [
+          "rows 2",
+          "  A B..",
+          "  B ..."
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "3"
+            ],
+            "returns": "['A B..', 'B ...']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 3",
+        "out": [
+          "avail 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "3"
+            ],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-002",
+    "level": 1,
+    "name": "A hold runs out on its own, and the seat comes back",
+    "sample": true,
+    "input": "New 1 3 20 4 \nHold A1 ann 0\nStatus A1 3\nStatus A1 4\nStatus A1 9\nAvail 4\nHold A1 bob 4\nStatus A1 4\nSeats ann 4\nSeats bob 4",
+    "expected": "hold A1 ann 4\nstatus A1 held\nstatus A1 free\nstatus A1 free\navail 3\nhold A1 bob 8\nstatus A1 held\nseats ann -\nseats bob A1",
+    "steps": [
+      {
+        "cmd": "New 1 3 20 4 ",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "3",
+              "20",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 4"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 3",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "3"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 4",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "4"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 9",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "9"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 4",
+        "out": [
+          "avail 3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "4"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 bob 4",
+        "out": [
+          "hold A1 bob 8"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "4"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 4",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "4"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 4",
+        "out": [
+          "seats ann -"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "4"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats bob 4",
+        "out": [
+          "seats bob A1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'bob'",
+              "4"
+            ],
+            "returns": "['A1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-003",
+    "level": 1,
+    "name": "Two people going for the same seat",
+    "sample": true,
+    "input": "New 1 2 30 5\nHold A1 ann 0\nTryHold A1 bob 1\nTryConfirm A1 bob 1\nStatus A1 1\nConfirm A1 ann 1\nTryHold A1 bob 2\nStatus A1 2\nRevenue",
+    "expected": "hold A1 ann 5\ntryhold error seat is held by someone else\ntryconfirm error no live hold to confirm\nstatus A1 held\nconfirm A1 ann 30\ntryhold error seat is already booked\nstatus A1 booked\nrevenue 30",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "TryHold A1 bob 1",
+        "out": [
+          "tryhold error seat is held by someone else"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryConfirm A1 bob 1",
+        "out": [
+          "tryconfirm error no live hold to confirm"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status A1 1",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "1"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "TryHold A1 bob 2",
+        "out": [
+          "tryhold error seat is already booked"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status A1 2",
+        "out": [
+          "status A1 booked"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "2"
+            ],
+            "returns": "'booked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-004",
+    "level": 1,
+    "name": "A sale cannot be undone",
+    "sample": true,
+    "input": "New 1 2 30 5\nHold A1 ann 0\nConfirm A1 ann 1\nRelease A1 ann 2\nTryHold A1 ann 2\nTryConfirm A1 ann 2\nStatus A1 2\nAvail 2\nRevenue",
+    "expected": "hold A1 ann 5\nconfirm A1 ann 30\nrelease A1 ann false\ntryhold error seat is already booked\ntryconfirm error seat is already booked\nstatus A1 booked\navail 1\nrevenue 30",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Release A1 ann 2",
+        "out": [
+          "release A1 ann false"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "release",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "2"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryHold A1 ann 2",
+        "out": [
+          "tryhold error seat is already booked"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryConfirm A1 ann 2",
+        "out": [
+          "tryconfirm error seat is already booked"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status A1 2",
+        "out": [
+          "status A1 booked"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "2"
+            ],
+            "returns": "'booked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 2",
+        "out": [
+          "avail 1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "2"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-005",
+    "level": 1,
+    "name": "Everything the box office refuses",
+    "sample": true,
+    "input": "New 2 2 40 3\nTryNew 0 2 40 3\nTryNew 2 0 40 3\nTryNew 2 2 -1 3\nTryNew 2 2 40 0\nTryNew 27 2 40 3\nTryStatus Z9 0\nTryStatus A1 -1\nTryHold A1 ann 0\nRevenue",
+    "expected": "trynew error rows must be at least 1\ntrynew error seats per row must be at least 1\ntrynew error price must be at least 0\ntrynew error hold ticks must be at least 1\ntrynew error rows must be at most 26\ntrystatus error unknown seat\ntrystatus error time must not be negative\ntryhold ok\nrevenue 0",
+    "steps": [
+      {
+        "cmd": "New 2 2 40 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "40",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryNew 0 2 40 3",
+        "out": [
+          "trynew error rows must be at least 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 2 0 40 3",
+        "out": [
+          "trynew error seats per row must be at least 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 2 2 -1 3",
+        "out": [
+          "trynew error price must be at least 0"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 2 2 40 0",
+        "out": [
+          "trynew error hold ticks must be at least 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 27 2 40 3",
+        "out": [
+          "trynew error rows must be at most 26"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryStatus Z9 0",
+        "out": [
+          "trystatus error unknown seat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryStatus A1 -1",
+        "out": [
+          "trystatus error time must not be negative"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryHold A1 ann 0",
+        "out": [
+          "tryhold ok"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-006",
+    "level": 1,
+    "name": "Holding your own seat again pushes the expiry out",
+    "sample": true,
+    "input": "New 1 2 25 4\nHold A1 ann 0\nHold A1 ann 2\nStatus A1 4\nStatus A1 6\nConfirm A1 ann 5\nRevenue\nSeats ann 5",
+    "expected": "hold A1 ann 4\nhold A1 ann 6\nstatus A1 held\nstatus A1 free\nconfirm A1 ann 25\nrevenue 25\nseats ann A1",
+    "steps": [
+      {
+        "cmd": "New 1 2 25 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "25",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 4"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 2",
+        "out": [
+          "hold A1 ann 6"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "2"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 4",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "4"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 6",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "6"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 5",
+        "out": [
+          "confirm A1 ann 25"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "5"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 25"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 5",
+        "out": [
+          "seats ann A1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "5"
+            ],
+            "returns": "['A1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-007",
+    "level": 1,
+    "name": "The seating plan as it fills",
+    "sample": true,
+    "input": "New 3 4 15 6\nRows 0\nHold B2 ann 0\nHold C4 bob 0\nConfirm C4 bob 1\nRows 1\nAvail 1\nSeats ann 1\nSeats bob 1\nRevenue",
+    "expected": "rows 3\n  A ....\n  B ....\n  C ....\nhold B2 ann 6\nhold C4 bob 6\nconfirm C4 bob 15\nrows 3\n  A ....\n  B .h..\n  C ...B\navail 10\nseats ann B2\nseats bob C4\nrevenue 15",
+    "steps": [
+      {
+        "cmd": "New 3 4 15 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "3",
+              "4",
+              "15",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 0",
+        "out": [
+          "rows 3",
+          "  A ....",
+          "  B ....",
+          "  C ...."
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "0"
+            ],
+            "returns": "['A ....', 'B ....', 'C ....']"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold B2 ann 0",
+        "out": [
+          "hold B2 ann 6"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'B2'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold C4 bob 0",
+        "out": [
+          "hold C4 bob 6"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'C4'",
+              "'bob'",
+              "0"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm C4 bob 1",
+        "out": [
+          "confirm C4 bob 15"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'C4'",
+              "'bob'",
+              "1"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 1",
+        "out": [
+          "rows 3",
+          "  A ....",
+          "  B .h..",
+          "  C ...B"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "1"
+            ],
+            "returns": "['A ....', 'B .h..', 'C ...B']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 1",
+        "out": [
+          "avail 10"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "1"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 1",
+        "out": [
+          "seats ann B2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "1"
+            ],
+            "returns": "['B2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats bob 1",
+        "out": [
+          "seats bob C4"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'bob'",
+              "1"
+            ],
+            "returns": "['C4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 15"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "15"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-008",
+    "level": 1,
+    "name": "A hold that has run out cannot be confirmed",
+    "sample": false,
+    "input": "New 1 2 30 3\nHold A1 ann 0\nTryConfirm A1 ann 3\nStatus A1 3\nAvail 3\nRevenue\nTryConfirm A1 ann 10",
+    "expected": "hold A1 ann 3\ntryconfirm error no live hold to confirm\nstatus A1 free\navail 2\nrevenue 0\ntryconfirm error no live hold to confirm",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "TryConfirm A1 ann 3",
+        "out": [
+          "tryconfirm error no live hold to confirm"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status A1 3",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "3"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 3",
+        "out": [
+          "avail 2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "3"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "TryConfirm A1 ann 10",
+        "out": [
+          "tryconfirm error no live hold to confirm"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "cb-009",
+    "level": 1,
+    "name": "Releasing a seat you do not hold changes nothing",
+    "sample": false,
+    "input": "New 1 3 30 5\nRelease A1 ann 0\nHold A2 ann 0\nRelease A2 bob 1\nStatus A2 1\nRelease A2 ann 1\nStatus A2 1\nAvail 1",
+    "expected": "release A1 ann false\nhold A2 ann 5\nrelease A2 bob false\nstatus A2 held\nrelease A2 ann true\nstatus A2 free\navail 3",
+    "steps": [
+      {
+        "cmd": "New 1 3 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "3",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Release A1 ann 0",
+        "out": [
+          "release A1 ann false"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "release",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A2 ann 0",
+        "out": [
+          "hold A2 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Release A2 bob 1",
+        "out": [
+          "release A2 bob false"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "release",
+            "args": [
+              "'A2'",
+              "'bob'",
+              "1"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A2 1",
+        "out": [
+          "status A2 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A2'",
+              "1"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Release A2 ann 1",
+        "out": [
+          "release A2 ann true"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "release",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A2 1",
+        "out": [
+          "status A2 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A2'",
+              "1"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 1",
+        "out": [
+          "avail 3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-010",
+    "level": 1,
+    "name": "Revenue only counts seats actually paid for",
+    "sample": false,
+    "input": "New 2 2 45 5\nHold A1 ann 0\nHold A2 ann 0\nRevenue\nConfirm A1 ann 1\nRevenue\nConfirm A2 ann 1\nRevenue\nHold B1 bob 1\nRevenue",
+    "expected": "hold A1 ann 5\nhold A2 ann 5\nrevenue 0\nconfirm A1 ann 45\nrevenue 45\nconfirm A2 ann 45\nrevenue 90\nhold B1 bob 6\nrevenue 90",
+    "steps": [
+      {
+        "cmd": "New 2 2 45 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "45",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A2 ann 0",
+        "out": [
+          "hold A2 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 45"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 45"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A2 ann 1",
+        "out": [
+          "confirm A2 ann 45"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 90"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "90"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold B1 bob 1",
+        "out": [
+          "hold B1 bob 6"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'B1'",
+              "'bob'",
+              "1"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 90"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "90"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-011",
+    "level": 1,
+    "name": "One holder across several seats",
+    "sample": false,
+    "input": "New 2 3 10 5\nHold A1 ann 0\nHold A3 ann 0\nHold B2 ann 0\nSeats ann 0\nConfirm A3 ann 1\nSeats ann 1\nSeats ann 6\nAvail 6",
+    "expected": "hold A1 ann 5\nhold A3 ann 5\nhold B2 ann 5\nseats ann A1,A3,B2\nconfirm A3 ann 10\nseats ann A1,A3,B2\nseats ann A3\navail 5",
+    "steps": [
+      {
+        "cmd": "New 2 3 10 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "3",
+              "10",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A3 ann 0",
+        "out": [
+          "hold A3 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A3'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold B2 ann 0",
+        "out": [
+          "hold B2 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'B2'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 0",
+        "out": [
+          "seats ann A1,A3,B2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "0"
+            ],
+            "returns": "['A1', 'A3', 'B2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A3 ann 1",
+        "out": [
+          "confirm A3 ann 10"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A3'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 1",
+        "out": [
+          "seats ann A1,A3,B2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "1"
+            ],
+            "returns": "['A1', 'A3', 'B2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 6",
+        "out": [
+          "seats ann A3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "6"
+            ],
+            "returns": "['A3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 6",
+        "out": [
+          "avail 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "6"
+            ],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-012",
+    "level": 1,
+    "name": "An expired hold frees the seat for anyone",
+    "sample": false,
+    "input": "New 1 2 30 2\nHold A1 ann 0\nStatus A1 1\nStatus A1 2\nHold A1 bob 2\nConfirm A1 bob 3\nStatus A1 3\nSeats ann 3\nSeats bob 3\nRevenue",
+    "expected": "hold A1 ann 2\nstatus A1 held\nstatus A1 free\nhold A1 bob 4\nconfirm A1 bob 30\nstatus A1 booked\nseats ann -\nseats bob A1\nrevenue 30",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 1",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "1"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 2",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "2"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 bob 2",
+        "out": [
+          "hold A1 bob 4"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "2"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 bob 3",
+        "out": [
+          "confirm A1 bob 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "3"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 3",
+        "out": [
+          "status A1 booked"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "3"
+            ],
+            "returns": "'booked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 3",
+        "out": [
+          "seats ann -"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "3"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats bob 3",
+        "out": [
+          "seats bob A1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'bob'",
+              "3"
+            ],
+            "returns": "['A1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-013",
+    "level": 1,
+    "name": "The whole house sells out",
+    "sample": false,
+    "input": "New 1 3 20 9\nHold A1 ann 0\nHold A2 ann 0\nHold A3 ann 0\nConfirm A1 ann 1\nConfirm A2 ann 1\nConfirm A3 ann 1\nAvail 1\nRows 1\nRevenue",
+    "expected": "hold A1 ann 9\nhold A2 ann 9\nhold A3 ann 9\nconfirm A1 ann 20\nconfirm A2 ann 20\nconfirm A3 ann 20\navail 0\nrows 1\n  A BBB\nrevenue 60",
+    "steps": [
+      {
+        "cmd": "New 1 3 20 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "3",
+              "20",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 9"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A2 ann 0",
+        "out": [
+          "hold A2 ann 9"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A3 ann 0",
+        "out": [
+          "hold A3 ann 9"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A3'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 20"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A2 ann 1",
+        "out": [
+          "confirm A2 ann 20"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A3 ann 1",
+        "out": [
+          "confirm A3 ann 20"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A3'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 1",
+        "out": [
+          "avail 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "1"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 1",
+        "out": [
+          "rows 1",
+          "  A BBB"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "1"
+            ],
+            "returns": "['A BBB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 60"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "60"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-014",
+    "level": 1,
+    "name": "An unknown seat is refused everywhere it is named",
+    "sample": false,
+    "input": "New 2 2 30 5\nTryStatus C1 0\nTryStatus A3 0\nTryHold C1 ann 0\nTryConfirm A9 ann 0\nTryStatus A1 0\nTryStatus B2 0",
+    "expected": "trystatus error unknown seat\ntrystatus error unknown seat\ntryhold error unknown seat\ntryconfirm error unknown seat\ntrystatus ok\ntrystatus ok",
+    "steps": [
+      {
+        "cmd": "New 2 2 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryStatus C1 0",
+        "out": [
+          "trystatus error unknown seat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryStatus A3 0",
+        "out": [
+          "trystatus error unknown seat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryHold C1 ann 0",
+        "out": [
+          "tryhold error unknown seat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryConfirm A9 ann 0",
+        "out": [
+          "tryconfirm error unknown seat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryStatus A1 0",
+        "out": [
+          "trystatus ok"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryStatus B2 0",
+        "out": [
+          "trystatus ok"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'B2'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-015",
+    "level": 1,
+    "name": "A price of zero is allowed and earns nothing",
+    "sample": false,
+    "input": "New 1 2 0 5\nTryNew 1 2 0 5\nHold A1 ann 0\nConfirm A1 ann 1\nRevenue\nStatus A1 1\nAvail 1",
+    "expected": "trynew ok\nhold A1 ann 5\nconfirm A1 ann 0\nrevenue 0\nstatus A1 booked\navail 1",
+    "steps": [
+      {
+        "cmd": "New 1 2 0 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "0",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryNew 1 2 0 5",
+        "out": [
+          "trynew ok"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "0",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 1",
+        "out": [
+          "status A1 booked"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "1"
+            ],
+            "returns": "'booked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 1",
+        "out": [
+          "avail 1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-016",
+    "level": 1,
+    "name": "Two holders never collide on different seats",
+    "sample": false,
+    "input": "New 1 4 12 5\nHold A1 ann 0\nHold A2 bob 0\nHold A3 ann 0\nHold A4 bob 0\nSeats ann 0\nSeats bob 0\nAvail 0\nRows 0",
+    "expected": "hold A1 ann 5\nhold A2 bob 5\nhold A3 ann 5\nhold A4 bob 5\nseats ann A1,A3\nseats bob A2,A4\navail 0\nrows 1\n  A hhhh",
+    "steps": [
+      {
+        "cmd": "New 1 4 12 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "4",
+              "12",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A2 bob 0",
+        "out": [
+          "hold A2 bob 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A2'",
+              "'bob'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A3 ann 0",
+        "out": [
+          "hold A3 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A3'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A4 bob 0",
+        "out": [
+          "hold A4 bob 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A4'",
+              "'bob'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 0",
+        "out": [
+          "seats ann A1,A3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "0"
+            ],
+            "returns": "['A1', 'A3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats bob 0",
+        "out": [
+          "seats bob A2,A4"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'bob'",
+              "0"
+            ],
+            "returns": "['A2', 'A4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 0",
+        "out": [
+          "rows 1",
+          "  A hhhh"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "0"
+            ],
+            "returns": "['A hhhh']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-017",
+    "level": 1,
+    "name": "Expiry is half open at the exact tick",
+    "sample": false,
+    "input": "New 1 1 30 5\nHold A1 ann 10\nStatus A1 14\nStatus A1 15\nStatus A1 16\nTryConfirm A1 ann 15\nHold A1 bob 15\nStatus A1 15",
+    "expected": "hold A1 ann 15\nstatus A1 held\nstatus A1 free\nstatus A1 free\ntryconfirm error no live hold to confirm\nhold A1 bob 20\nstatus A1 held",
+    "steps": [
+      {
+        "cmd": "New 1 1 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 10",
+        "out": [
+          "hold A1 ann 15"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "10"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 14",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "14"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 15",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "15"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 16",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "16"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryConfirm A1 ann 15",
+        "out": [
+          "tryconfirm error no live hold to confirm"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Hold A1 bob 15",
+        "out": [
+          "hold A1 bob 20"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "15"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 15",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "15"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-018",
+    "level": 1,
+    "name": "Seats of a holder who has none",
+    "sample": false,
+    "input": "New 1 2 30 5\nSeats ann 0\nHold A1 bob 0\nSeats ann 0\nSeats bob 0\nSeats ann 99",
+    "expected": "seats ann -\nhold A1 bob 5\nseats ann -\nseats bob A1\nseats ann -",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 0",
+        "out": [
+          "seats ann -"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "0"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 bob 0",
+        "out": [
+          "hold A1 bob 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 0",
+        "out": [
+          "seats ann -"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "0"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats bob 0",
+        "out": [
+          "seats bob A1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'bob'",
+              "0"
+            ],
+            "returns": "['A1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 99",
+        "out": [
+          "seats ann -"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "99"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-019",
+    "level": 1,
+    "name": "A held seat is not available but is not sold",
+    "sample": false,
+    "input": "New 1 3 30 5\nAvail 0\nHold A1 ann 0\nAvail 0\nRevenue\nStatus A1 0\nConfirm A1 ann 1\nAvail 1\nRevenue",
+    "expected": "avail 3\nhold A1 ann 5\navail 2\nrevenue 0\nstatus A1 held\nconfirm A1 ann 30\navail 2\nrevenue 30",
+    "steps": [
+      {
+        "cmd": "New 1 3 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "3",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 0",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "0"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 1",
+        "out": [
+          "avail 2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-020",
+    "level": 1,
+    "name": "A big house with a single sale",
+    "sample": false,
+    "input": "New 5 8 60 10\nAvail 0\nHold C5 ann 0\nConfirm C5 ann 2\nAvail 2\nRevenue\nRows 2\nSeats ann 2",
+    "expected": "avail 40\nhold C5 ann 10\nconfirm C5 ann 60\navail 39\nrevenue 60\nrows 5\n  A ........\n  B ........\n  C ....B...\n  D ........\n  E ........\nseats ann C5",
+    "steps": [
+      {
+        "cmd": "New 5 8 60 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "5",
+              "8",
+              "60",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 40"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold C5 ann 0",
+        "out": [
+          "hold C5 ann 10"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'C5'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm C5 ann 2",
+        "out": [
+          "confirm C5 ann 60"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'C5'",
+              "'ann'",
+              "2"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 2",
+        "out": [
+          "avail 39"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "2"
+            ],
+            "returns": "39"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 60"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 2",
+        "out": [
+          "rows 5",
+          "  A ........",
+          "  B ........",
+          "  C ....B...",
+          "  D ........",
+          "  E ........"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "2"
+            ],
+            "returns": "['A ........', 'B ........', 'C ....B...', 'D ........', 'E ........']"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats ann 2",
+        "out": [
+          "seats ann C5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "2"
+            ],
+            "returns": "['C5']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-021",
+    "level": 1,
+    "name": "Holding again after your own hold expired",
+    "sample": false,
+    "input": "New 1 2 30 3\nHold A1 ann 0\nStatus A1 3\nHold A1 ann 3\nStatus A1 3\nConfirm A1 ann 5\nRevenue\nStatus A1 5",
+    "expected": "hold A1 ann 3\nstatus A1 free\nhold A1 ann 6\nstatus A1 held\nconfirm A1 ann 30\nrevenue 30\nstatus A1 booked",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 3",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "3"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 3",
+        "out": [
+          "hold A1 ann 6"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "3"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 3",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "3"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A1 ann 5",
+        "out": [
+          "confirm A1 ann 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 5",
+        "out": [
+          "status A1 booked"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "5"
+            ],
+            "returns": "'booked'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-022",
+    "level": 1,
+    "name": "Release then hold by someone else",
+    "sample": false,
+    "input": "New 1 2 30 9\nHold A1 ann 0\nRelease A1 ann 1\nStatus A1 1\nHold A1 bob 1\nStatus A1 1\nTryHold A1 ann 2\nConfirm A1 bob 2\nSeats bob 2",
+    "expected": "hold A1 ann 9\nrelease A1 ann true\nstatus A1 free\nhold A1 bob 10\nstatus A1 held\ntryhold error seat is held by someone else\nconfirm A1 bob 30\nseats bob A1",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 9"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Release A1 ann 1",
+        "out": [
+          "release A1 ann true"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "release",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 1",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "1"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 bob 1",
+        "out": [
+          "hold A1 bob 10"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "1"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 1",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "1"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryHold A1 ann 2",
+        "out": [
+          "tryhold error seat is held by someone else"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Confirm A1 bob 2",
+        "out": [
+          "confirm A1 bob 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "2"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Seats bob 2",
+        "out": [
+          "seats bob A1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'bob'",
+              "2"
+            ],
+            "returns": "['A1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-023",
+    "level": 1,
+    "name": "Every seat in a row reads free on a fresh house",
+    "sample": false,
+    "input": "New 2 4 30 5\nStatus A1 0\nStatus A4 0\nStatus B1 0\nStatus B4 0\nAvail 0\nRows 0\nRevenue",
+    "expected": "status A1 free\nstatus A4 free\nstatus B1 free\nstatus B4 free\navail 8\nrows 2\n  A ....\n  B ....\nrevenue 0",
+    "steps": [
+      {
+        "cmd": "New 2 4 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "4",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 0",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A4 0",
+        "out": [
+          "status A4 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A4'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status B1 0",
+        "out": [
+          "status B1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'B1'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status B4 0",
+        "out": [
+          "status B4 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'B4'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 8"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 0",
+        "out": [
+          "rows 2",
+          "  A ....",
+          "  B ...."
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "0"
+            ],
+            "returns": "['A ....', 'B ....']"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-024",
+    "level": 1,
+    "name": "The plan shows held and booked apart",
+    "sample": false,
+    "input": "New 2 3 30 5\nHold A1 ann 0\nHold A2 bob 0\nConfirm A2 bob 1\nRows 1\nRows 6\nAvail 6",
+    "expected": "hold A1 ann 5\nhold A2 bob 5\nconfirm A2 bob 30\nrows 2\n  A hB.\n  B ...\nrows 2\n  A .B.\n  B ...\navail 5",
+    "steps": [
+      {
+        "cmd": "New 2 3 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "2",
+              "3",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A2 bob 0",
+        "out": [
+          "hold A2 bob 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A2'",
+              "'bob'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm A2 bob 1",
+        "out": [
+          "confirm A2 bob 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A2'",
+              "'bob'",
+              "1"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 1",
+        "out": [
+          "rows 2",
+          "  A hB.",
+          "  B ..."
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "1"
+            ],
+            "returns": "['A hB.', 'B ...']"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 6",
+        "out": [
+          "rows 2",
+          "  A .B.",
+          "  B ..."
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "6"
+            ],
+            "returns": "['A .B.', 'B ...']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 6",
+        "out": [
+          "avail 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "6"
+            ],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-025",
+    "level": 1,
+    "name": "A one seat house",
+    "sample": false,
+    "input": "New 1 1 99 2\nAvail 0\nHold A1 ann 0\nAvail 0\nTryHold A1 bob 0\nConfirm A1 ann 1\nAvail 1\nRevenue\nRows 1",
+    "expected": "avail 1\nhold A1 ann 2\navail 0\ntryhold error seat is held by someone else\nconfirm A1 ann 99\navail 0\nrevenue 99\nrows 1\n  A B",
+    "steps": [
+      {
+        "cmd": "New 1 1 99 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "99",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 0",
+        "out": [
+          "hold A1 ann 2"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "TryHold A1 bob 0",
+        "out": [
+          "tryhold error seat is held by someone else"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Confirm A1 ann 1",
+        "out": [
+          "confirm A1 ann 99"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "99"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 1",
+        "out": [
+          "avail 0"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "1"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 99"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "99"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows 1",
+        "out": [
+          "rows 1",
+          "  A B"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "rows",
+            "args": [
+              "1"
+            ],
+            "returns": "['A B']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-026",
+    "level": 1,
+    "name": "Time asked about out of order still reads the same hold",
+    "sample": false,
+    "input": "New 1 2 30 5\nHold A1 ann 10\nStatus A1 12\nStatus A1 0\nStatus A1 20\nStatus A1 11",
+    "expected": "hold A1 ann 15\nstatus A1 held\nstatus A1 held\nstatus A1 free\nstatus A1 held",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 ann 10",
+        "out": [
+          "hold A1 ann 15"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "10"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 12",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "12"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 0",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "0"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 20",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "20"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status A1 11",
+        "out": [
+          "status A1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "11"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-027",
+    "level": 1,
+    "name": "Confirming a seat nobody holds",
+    "sample": false,
+    "input": "New 1 2 30 5\nTryConfirm A1 ann 0\nStatus A1 0\nHold A1 bob 0\nTryConfirm A1 ann 1\nConfirm A1 bob 1\nRevenue",
+    "expected": "tryconfirm error no live hold to confirm\nstatus A1 free\nhold A1 bob 5\ntryconfirm error no live hold to confirm\nconfirm A1 bob 30\nrevenue 30",
+    "steps": [
+      {
+        "cmd": "New 1 2 30 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "30",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryConfirm A1 ann 0",
+        "out": [
+          "tryconfirm error no live hold to confirm"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status A1 0",
+        "out": [
+          "status A1 free"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'A1'",
+              "0"
+            ],
+            "returns": "'free'"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold A1 bob 0",
+        "out": [
+          "hold A1 bob 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "TryConfirm A1 ann 1",
+        "out": [
+          "tryconfirm error no live hold to confirm"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Confirm A1 bob 1",
+        "out": [
+          "confirm A1 bob 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'A1'",
+              "'bob'",
+              "1"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 30"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cb-028",
+    "level": 1,
+    "name": "Rows and seats per row at their smallest and largest here",
+    "sample": false,
+    "input": "New 26 1 5 3\nAvail 0\nHold Z1 ann 0\nStatus Z1 0\nTryStatus AA1 0\nSeats ann 0\nConfirm Z1 ann 1\nRevenue",
+    "expected": "avail 26\nhold Z1 ann 3\nstatus Z1 held\ntrystatus error unknown seat\nseats ann Z1\nconfirm Z1 ann 5\nrevenue 5",
+    "steps": [
+      {
+        "cmd": "New 26 1 5 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "__init__",
+            "args": [
+              "26",
+              "1",
+              "5",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 0",
+        "out": [
+          "avail 26"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "available",
+            "args": [
+              "0"
+            ],
+            "returns": "26"
+          }
+        ]
+      },
+      {
+        "cmd": "Hold Z1 ann 0",
+        "out": [
+          "hold Z1 ann 3"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "hold",
+            "args": [
+              "'Z1'",
+              "'ann'",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Status Z1 0",
+        "out": [
+          "status Z1 held"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "status",
+            "args": [
+              "'Z1'",
+              "0"
+            ],
+            "returns": "'held'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryStatus AA1 0",
+        "out": [
+          "trystatus error unknown seat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Seats ann 0",
+        "out": [
+          "seats ann Z1"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "seats_of",
+            "args": [
+              "'ann'",
+              "0"
+            ],
+            "returns": "['Z1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Confirm Z1 ann 1",
+        "out": [
+          "confirm Z1 ann 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "confirm",
+            "args": [
+              "'Z1'",
+              "'ann'",
+              "1"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 5"
+        ],
+        "calls": [
+          {
+            "target": "BoxOffice",
+            "method": "revenue",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  }
+]
