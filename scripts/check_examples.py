@@ -37,6 +37,21 @@ INTERNAL = {
     "composite-file-tree": {"listing"},            # render walks the tree with it
     "event-bus": {"handle"},                       # publish calls the handlers
     "expense-splitter": {"shares"},                # add_expense asks the strategy
+    # A debug starter is a whole implementation, so the list internals are all
+    # declared in it. Only the cache's own five public methods are ever called
+    # from outside. _evict is not listed: it is already excluded upstream by
+    # its leading underscore, and check() treats an exemption for a name that
+    # never reaches `wanted` as stale. Keyed by the tests.json file basename
+    # (lru-eviction), same as every other entry here, not the declared
+    # Problem.slug (debug-lru-eviction) - discover() in this file keys off
+    # the filename, and check_difficulty.py's comment about overheat-controller
+    # vs overheat-prevention-controller documents the same file/slug split.
+    "lru-eviction": {
+        "push_front",
+        "unlink",
+        "move_to_front",
+        "pop_back",
+    },
     "meeting-scheduler": {"is_free"},              # the scheduler asks each room
     "observer-stock-ticker": {"on_price_change"},  # set_price notifies observers
     # The template steps. export calls them in order, nobody else does.

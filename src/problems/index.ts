@@ -12,6 +12,7 @@ import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
 import { trafficLightIntersection } from './classic/traffic-light-intersection'
+import { debugLruEviction } from './debug/lru-eviction'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
@@ -62,6 +63,8 @@ export const problems: Problem[] = [
   dateRange,
   builderHttpRequest,
   concertSeatBooking,
+  // Reading code you did not write
+  debugLruEviction,
   // State & history
   trafficLightIntersection,
   stateVendingMachine,

@@ -1,0 +1,960 @@
+[
+  {
+    "id": "d-tour",
+    "level": 1,
+    "name": "Every method, before anything goes wrong",
+    "sample": true,
+    "regression": true,
+    "input": "New 2\nPut a 1\nPut b 2\nKeys\nSize\nGet a\nStats",
+    "expected": "keys b,a\nsize 2\nget a 1\nstats hits=1 misses=0 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys b,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['b', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-read-then-evict",
+    "level": 1,
+    "name": "A read, then an eviction",
+    "sample": true,
+    "input": "New 2\nPut a 1\nPut b 2\nGet a\nPut c 3\nKeys\nSize",
+    "expected": "get a 1\nkeys c,a\nsize 2",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-declare",
+    "level": 1,
+    "name": "Name what was wrong",
+    "sample": true,
+    "input": "Declare",
+    "expected": "bug LRUCache.get\nbug LRUCache.put\nbug RecencyList.unlink",
+    "steps": [
+      {
+        "cmd": "Declare",
+        "out": [
+          "bug LRUCache.get",
+          "bug LRUCache.put",
+          "bug RecencyList.unlink"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "d-values-only",
+    "level": 1,
+    "name": "Reads under capacity",
+    "sample": true,
+    "regression": true,
+    "input": "New 2\nPut a 1\nPut b 2\nGet a\nGet b\nGet z\nStats",
+    "expected": "get a 1\nget b 2\nget z -1\nstats hits=2 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get z",
+        "out": [
+          "get z -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'z'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=2 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 2, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-overwrite-under-capacity",
+    "level": 1,
+    "name": "Overwriting a key that is already there",
+    "sample": false,
+    "regression": true,
+    "input": "New 3\nPut a 1\nPut a 5\nGet a\nSize\nKeys",
+    "expected": "get a 5\nsize 1\nkeys a",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 5"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-empty",
+    "level": 1,
+    "name": "Reading an empty cache",
+    "sample": false,
+    "regression": true,
+    "input": "New 2\nGet a\nSize\nKeys\nStats",
+    "expected": "get a -1\nsize 0\nkeys \nstats hits=0 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-zero-capacity",
+    "level": 1,
+    "name": "A cache with no room at all",
+    "sample": false,
+    "input": "New 0\nPut a 1\nSize\nGet a\nKeys",
+    "expected": "size 0\nget a -1\nkeys ",
+    "steps": [
+      {
+        "cmd": "New 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-overwrite-then-evict",
+    "level": 1,
+    "name": "An overwrite, then an eviction",
+    "sample": false,
+    "input": "New 2\nPut a 1\nPut b 2\nPut a 9\nPut c 3\nKeys\nSize\nGet b",
+    "expected": "keys c,a\nsize 2\nget b -1",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-long-mixed",
+    "level": 1,
+    "name": "Reads and writes over a cache that keeps evicting",
+    "sample": false,
+    "input": "New 3\nPut a 1\nPut b 2\nPut c 3\nGet b\nPut d 4\nKeys\nGet a\nGet c\nPut e 5\nKeys\nSize\nStats",
+    "expected": "get b 2\nkeys d,b,c\nget a -1\nget c 3\nkeys e,c,d\nsize 3\nstats hits=2 misses=1 evictions=2",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Put d 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'d'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys d,b,c"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['d', 'b', 'c']"
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get c",
+        "out": [
+          "get c 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'c'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Put e 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'e'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys e,c,d"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['e', 'c', 'd']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=2 misses=1 evictions=2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 2, 'misses': 1, 'evictions': 2}"
+          }
+        ]
+      }
+    ]
+  }
+]
