@@ -64,6 +64,31 @@ export function isBanded(source: string): boolean {
 }
 
 /**
+ * A short digest of a scaffold, stored beside a draft so a later visit can
+ * tell whether the starter has been rewritten underneath it.
+ *
+ * A draft is a bare string and it outlives the file it was seeded from. When
+ * a starter is edited, every draft taken from the old one keeps handing that
+ * old scaffold back, forever and silently, because a draft always wins over
+ * the starter. Recording what it was seeded from is what makes that visible.
+ *
+ * FNV-1a. It only ever answers "is this the same text as before", so the
+ * weakness of a 32 bit hash costs nothing here. Line endings are normalised
+ * first, since `?raw` yields CRLF on a Windows checkout and LF elsewhere and
+ * the same scaffold must not fingerprint two ways.
+ */
+export function fingerprint(source: string): string {
+  let hash = 0x811c9dc5
+  for (const line of lines(source)) {
+    for (let index = 0; index < line.length; index += 1) {
+      hash = Math.imul(hash ^ line.charCodeAt(index), 0x01000193)
+    }
+    hash = Math.imul(hash ^ 10, 0x01000193)
+  }
+  return (hash >>> 0).toString(36)
+}
+
+/**
  * The starter as it should look to someone working on `level`, with every
  * later band removed. An unbanded starter comes back untouched, which is what
  * the twenty two single stage problems want.

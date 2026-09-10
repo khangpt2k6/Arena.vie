@@ -1,7 +1,13 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problems, getProblem } from '../problems'
-import { pendingBands, pendingStubs, starterUpTo, trimDraftTo } from '../problems/starter'
+import {
+  fingerprint,
+  pendingBands,
+  pendingStubs,
+  starterUpTo,
+  trimDraftTo,
+} from '../problems/starter'
 import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
 import { filterTests, judge } from '../lib/judge'
@@ -11,11 +17,13 @@ import { useTests } from '../lib/useTests'
 import {
   clearDraft,
   getDraft,
+  getDraftSeed,
   getPreferredLanguage,
   getProgress,
   recordDesignScore,
   recordSubmission,
   saveDraft,
+  setDraftSeed,
   setPreferredLanguage,
 } from '../lib/storage'
 import { useProblemProgress } from '../hooks/useProgress'
@@ -61,6 +69,8 @@ export function ProblemPage() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
   const [analysisRunning, setAnalysisRunning] = useState(false)
   const [notice, setNotice] = useState('')
+  // The open draft was written against a scaffold this build no longer ships.
+  const [staleSeed, setStaleSeed] = useState(false)
   const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
   const saveTimer = useRef<number | undefined>(undefined)
 
@@ -97,12 +107,49 @@ export function ProblemPage() {
     const cleared = getProgress(problem.slug)?.levelsCleared ?? 0
     const levels = Math.max(problem.levels.length, 1)
     const unlocked = Math.min(cleared + 1, levels)
+    const fresh = starterUpTo(source, unlocked)
     const draft = getDraft(problem.slug, language)
-    // A draft is trimmed to the unlocked bands as well, not just the scaffold.
-    // Drafts are older than the progress that reads them, they come back from
-    // the account through `src/lib/sync.ts`, and one written when four levels
-    // were open would otherwise reopen all four on a fresh start.
-    setCode(draft === undefined ? starterUpTo(source, unlocked) : trimDraftTo(source, unlocked, draft))
+    const seed = fingerprint(fresh)
+
+    if (draft === undefined) {
+      setCode(fresh)
+      setDraftSeed(problem.slug, language, seed)
+      setStaleSeed(false)
+    } else {
+      // A draft is trimmed to the unlocked bands as well, not just the
+      // scaffold. Drafts are older than the progress that reads them, they
+      // come back from the account through `src/lib/sync.ts`, and one written
+      // when four levels were open would otherwise reopen all four on a fresh
+      // start.
+      const kept = trimDraftTo(source, unlocked, draft)
+      const from = getDraftSeed(problem.slug, language)
+
+      if (from === seed) {
+        // Seeded from the scaffold this build ships. The ordinary path.
+        setCode(kept)
+        setStaleSeed(false)
+      } else if (from !== undefined && fingerprint(kept) === from) {
+        // Seeded from an older scaffold and never typed into. Nothing to lose,
+        // so take the current one rather than making someone ask for it.
+        //
+        // The draft is written here rather than left to the debounce below.
+        // Storage has to move from old draft plus old seed to new draft plus
+        // new seed in one step: recording only the seed leaves the old draft
+        // sitting behind a fingerprint that now says it is current, and the
+        // next run of this effect reads it straight back in.
+        saveDraft(problem.slug, language, fresh)
+        setDraftSeed(problem.slug, language, seed)
+        setCode(fresh)
+        setStaleSeed(false)
+      } else {
+        // Either the scaffold moved under real work, or the draft predates
+        // seeds being recorded at all. Both keep the draft and say so: a
+        // buffer someone spent an hour in is never thrown away to win an
+        // argument about whitespace.
+        setCode(kept)
+        setStaleSeed(fingerprint(kept) !== seed)
+      }
+    }
     setResult(null)
     setAnalysis(null)
     setNotice('')
@@ -281,6 +328,8 @@ export function ProblemPage() {
           onClick={() => {
             clearDraft(problem.slug, language)
             setCode(scaffold)
+            setDraftSeed(problem.slug, language, fingerprint(scaffold))
+            setStaleSeed(false)
             setResult(null)
           }}
           className="btn-ghost press px-2.5 py-1.5 text-xs"
@@ -340,6 +389,35 @@ export function ProblemPage() {
       {notice && (
         <div className="animate-slide-in shrink-0 border-b border-line bg-brand-soft px-3 py-2 text-xs text-brand-dark">
           {notice}
+        </div>
+      )}
+
+      {staleSeed && (
+        <div className="animate-slide-in flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-surface-alt px-3 py-2 text-xs text-ink">
+          <span>This draft was written against an older scaffold for this problem.</span>
+          <button
+            type="button"
+            onClick={() => {
+              clearDraft(problem.slug, language)
+              setCode(scaffold)
+              setDraftSeed(problem.slug, language, fingerprint(scaffold))
+              setStaleSeed(false)
+              setResult(null)
+            }}
+            className="btn-outline press px-2 py-1 text-[11px]"
+          >
+            Load the current one
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDraftSeed(problem.slug, language, fingerprint(scaffold))
+              setStaleSeed(false)
+            }}
+            className="btn-ghost press px-2 py-1 text-[11px]"
+          >
+            Keep mine
+          </button>
         </div>
       )}
 

@@ -38,12 +38,22 @@ export interface ProblemProgress {
 export interface Store {
   progress: Record<string, ProblemProgress>
   drafts: Record<string, string>
+  /**
+   * Draft key to the fingerprint of the scaffold that draft has been
+   * reconciled against: the one it was seeded from, or the one the solver
+   * chose to keep their own code over.
+   *
+   * Kept apart from `drafts` rather than boxed in with the code so the draft
+   * stays the plain string that `src/lib/sync.ts` ships to the account, and so
+   * an older build that knows nothing about this field still reads the store.
+   */
+  seeds: Record<string, string>
   language: LanguageId
   /** When the user last downloaded a backup, so we can say how stale it is. */
   lastExportAt?: number
 }
 
-const EMPTY: Store = { progress: {}, drafts: {}, language: 'python' }
+const EMPTY: Store = { progress: {}, drafts: {}, seeds: {}, language: 'python' }
 
 function read(): Store {
   try {
@@ -53,6 +63,7 @@ function read(): Store {
     return {
       progress: parsed.progress ?? {},
       drafts: parsed.drafts ?? {},
+      seeds: parsed.seeds ?? {},
       language: parsed.language ?? 'python',
       lastExportAt: parsed.lastExportAt,
     }
@@ -164,7 +175,19 @@ export function saveDraft(slug: string, language: LanguageId, code: string): voi
 export function clearDraft(slug: string, language: LanguageId): void {
   const store = read()
   delete store.drafts[draftKey(slug, language)]
+  delete store.seeds[draftKey(slug, language)]
   commit(store)
+}
+
+/** The fingerprint of the scaffold this draft was seeded from, if recorded. */
+export function getDraftSeed(slug: string, language: LanguageId): string | undefined {
+  return read().seeds[draftKey(slug, language)]
+}
+
+export function setDraftSeed(slug: string, language: LanguageId, seed: string): void {
+  const store = read()
+  store.seeds[draftKey(slug, language)] = seed
+  write(store)
 }
 
 export function getPreferredLanguage(): LanguageId {
@@ -243,6 +266,10 @@ export function importProgress(raw: string, mode: 'merge' | 'replace'): ImportOu
       ? {
           progress: incoming.progress ?? {},
           drafts: incoming.drafts ?? {},
+          // A backup written before seeds existed carries none, and a draft
+          // with no seed is treated as unknown provenance rather than as
+          // current, so the editor asks instead of assuming.
+          seeds: incoming.seeds ?? {},
           language: incoming.language ?? 'python',
         }
       : {
@@ -250,6 +277,9 @@ export function importProgress(raw: string, mode: 'merge' | 'replace'): ImportOu
           // backup can never walk your progress backwards.
           progress: mergeProgress(current.progress, incoming.progress ?? {}),
           drafts: { ...current.drafts, ...(incoming.drafts ?? {}) },
+          // Seeds follow their drafts, so an imported draft is judged against
+          // the scaffold it actually came from.
+          seeds: { ...current.seeds, ...(incoming.seeds ?? {}) },
           language: incoming.language ?? current.language,
         }
 
