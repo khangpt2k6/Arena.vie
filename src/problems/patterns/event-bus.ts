@@ -4,7 +4,7 @@ import runnerPython from './event-bus.runner.py?raw'
 import starterPython from './event-bus.starter.py?raw'
 
 const description = `
-<p>An event bus. Handlers register against a topic, and publishing a topic delivers the event to every handler registered for it. The rules that carry the weight are what happens when a handler changes the subscriptions, or raises, while a dispatch is still running.</p>
+<p>Design an event bus. Handlers register against a topic, and publishing a topic delivers the event to every handler registered for it. A handler may change the subscriptions, or raise, while a dispatch is still running, and the rules below say what happens then.</p>
 
 <h3>The handler contract</h3>
 <pre><code>name: str

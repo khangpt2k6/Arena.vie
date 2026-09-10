@@ -4,9 +4,9 @@ import runnerPython from './shopping-cart.runner.py?raw'
 import starterPython from './shopping-cart.starter.py?raw'
 
 const description = `
-<p>A shopping cart holding one line per sku. The cart owns its lines, so nothing outside it can change a quantity or a price directly.</p>
+<p>Design a shopping cart that holds one line per sku. The cart owns its lines, so nothing outside it changes a quantity or a price directly.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>Cart</code> class:</p>
 <pre><code>Cart()
 def add(self, sku: str, quantity: int, unit_price: int) -> int
 def remove(self, sku: str, quantity: int) -> int
@@ -16,7 +16,7 @@ def subtotal(self) -> int
 def lines(self) -> list[str]
 def clear(self) -> int</code></pre>
 <ul>
-  <li><code>Cart()</code> starts empty.</li>
+  <li><code>Cart()</code> creates an empty cart.</li>
   <li><code>add(sku, quantity, unit_price)</code> adds to that sku's line and returns the quantity now held.</li>
   <li><code>remove(sku, quantity)</code> takes that many off the line and returns what is left, or <code>0</code> once the line is gone.</li>
   <li><code>quantity(sku)</code> returns how many of that sku the cart holds, or <code>0</code>.</li>
@@ -31,7 +31,7 @@ def clear(self) -> int</code></pre>
   <li>Adding a sku the cart already holds adds to the quantity and takes the new price, so the newest price applies to the whole line.</li>
   <li>Adding to an existing line keeps that line's place in <code>lines()</code>. A sku the cart has never held goes on the end.</li>
   <li>A line removed down to zero is gone. Adding that sku again puts a new line on the end rather than restoring the old position.</li>
-  <li>Removing more than the line holds removes the line and returns <code>0</code>. That is not an error.</li>
+  <li>Removing more than the line holds removes the line and returns <code>0</code> rather than raising.</li>
   <li>Removing a sku the cart never held returns <code>0</code> and changes nothing.</li>
 </ul>
 

@@ -4,7 +4,7 @@ import runnerPython from './composite-file-tree.runner.py?raw'
 import starterPython from './composite-file-tree.starter.py?raw'
 
 const description = `
-<p>A file tree where a directory holds files and other directories. Every question that can be asked of a file can be asked of a directory, so a caller holding a node never has to know which kind it is.</p>
+<p>Design a file tree in which a directory holds files and other directories. Every question that can be asked of a file can be asked of a directory, so a caller holding a node never has to know which kind it holds.</p>
 
 <h3>The shared node contract</h3>
 <pre><code>name: str                                              # plain attribute

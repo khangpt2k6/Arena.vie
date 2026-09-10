@@ -4,8 +4,8 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>An in memory file hosting service. Every file has a unique name and an integer size.</p>
-<p>Implement the <code>FileHostingService</code> class. The requirements arrive in four levels that all extend the same class. Each level's methods and rules appear once the level before it is cleared.</p>
+<p>Design an in memory file hosting service. Every file has a unique name and an integer size.</p>
+<p>The requirements arrive in four levels, all on the same <code>FileHostingService</code> class. Each level's methods and rules appear once the level before it is cleared.</p>
 
 <h3>Constraints</h3>
 <ul>
@@ -37,7 +37,7 @@ export const fileHostingService: Problem = {
       goal: "Add, size, delete",
       description: "The storage layer every later level builds on.",
       statement: `
-<h4>Methods this level</h4>
+<p>Implement the <code>FileHostingService</code> class:</p>
 <pre><code>def add_file(self, name: str, size: int) -> bool
 def get_file_size(self, name: str) -> int | None
 def delete_file(self, name: str) -> int | None</code></pre>
@@ -48,7 +48,7 @@ def delete_file(self, name: str) -> int | None</code></pre>
   <li><code>get_file_size(name)</code> returns the stored size, or <code>None</code> when no file has that name.</li>
   <li><code>delete_file(name)</code> removes the file and returns the size it held, or <code>None</code> when no file has that name.</li>
 </ul>
-<p><code>add_file</code> is the only method here that reports failure as <code>False</code>. The other two report it as <code>None</code>, and the two are not interchangeable.</p>
+<p><code>add_file</code> reports failure as <code>False</code>. The other two report it as <code>None</code>. Each method returns the failure value its own signature names.</p>
 `,
     },
     {
@@ -57,7 +57,7 @@ def delete_file(self, name: str) -> int | None</code></pre>
       goal: "Filter by prefix and suffix",
       description: "Query the store with a two key ordering and a result cap.",
       statement: `
-<h4>Method this level</h4>
+<p>This level adds to the <code>FileHostingService</code> class:</p>
 <pre><code>def find_files(self, prefix: str, suffix: str) -> list[str]</code></pre>
 
 <h4>Behaviour</h4>
@@ -81,7 +81,7 @@ def delete_file(self, name: str) -> int | None</code></pre>
       goal: "Capacity accounting and account merges",
       description: "Files gain owners, and owners have a budget.",
       statement: `
-<h4>Methods this level</h4>
+<p>This level adds to the <code>FileHostingService</code> class:</p>
 <pre><code>def add_user(self, user_id: str, capacity: int) -> int | None
 def add_file_by(self, user_id: str, name: str, size: int) -> int | None
 def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
@@ -96,7 +96,7 @@ def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
 
 <h4>Ownership</h4>
 <ul>
-  <li>A file added through <code>add_file</code> has no owner and counts against nobody's capacity. Both kinds of file exist side by side.</li>
+  <li>A file added through <code>add_file</code> has no owner and counts against nobody's capacity. Owned and unowned files sit in the same store.</li>
   <li><code>delete_file</code> returns the freed space to the file's owner when it has one.</li>
 </ul>
 `,
@@ -107,7 +107,7 @@ def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
       goal: "Snapshot state and rebuild it",
       description: "Capture a user's files and put them back later.",
       statement: `
-<h4>Methods this level</h4>
+<p>This level adds to the <code>FileHostingService</code> class:</p>
 <pre><code>def backup_user(self, user_id: str) -> int | None
 def restore_user(self, user_id: str) -> int | None</code></pre>
 

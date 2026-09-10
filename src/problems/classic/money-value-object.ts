@@ -4,9 +4,9 @@ import runnerPython from './money-value-object.runner.py?raw'
 import starterPython from './money-value-object.starter.py?raw'
 
 const description = `
-<p>A <code>Money</code> value object. It holds an amount and a currency, it never changes after it is built, and every operation returns a new one.</p>
+<p>Design an immutable <code>Money</code> value object. It holds an amount and a currency, it never changes after it is built, and every operation returns a new one.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>Money</code> class:</p>
 <pre><code>Money(amount: int, currency: str)
 amount: int                                # read only property
 currency: str                              # read only property

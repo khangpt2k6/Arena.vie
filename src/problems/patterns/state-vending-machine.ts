@@ -4,10 +4,10 @@ import runnerPython from './state-vending-machine.runner.py?raw'
 import starterPython from './state-vending-machine.starter.py?raw'
 
 const description = `
-<p>A vending machine where the same operation behaves differently depending on the state the machine is in.</p>
+<p>Design a vending machine in which the same operation behaves differently depending on the state the machine is in.</p>
 <p>The machine is in one of three states: <code>'idle'</code> with no money in it, <code>'has_money'</code> with money in but no item selected, and <code>'ready'</code> with an item selected and paid for, waiting to be dispensed.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>VendingMachine</code> class:</p>
 <pre><code>VendingMachine()
 def restock(self, item: str, count: int, price: int) -> str
 def insert_coin(self, amount: int) -> str

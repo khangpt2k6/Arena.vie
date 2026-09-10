@@ -4,7 +4,7 @@ import runnerPython from './builder-http-request.runner.py?raw'
 import starterPython from './builder-http-request.starter.py?raw'
 
 const description = `
-<p>An HTTP request has a verb, a base url, path segments, query parameters, headers and possibly a body. Most of that is optional. Collect the parts one call at a time, validate once at the end, and return a finished request that can no longer change.</p>
+<p>Design a builder for HTTP requests. A request has a verb, a base url, path segments, query parameters, headers and possibly a body, and most of that is optional. Collect the parts one call at a time, validate once at the end, and return a finished request that can no longer change.</p>
 
 <h3>RequestBuilder</h3>
 <pre><code>RequestBuilder(base_url: str)

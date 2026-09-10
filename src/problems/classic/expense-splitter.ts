@@ -4,7 +4,7 @@ import runnerPython from './expense-splitter.runner.py?raw'
 import starterPython from './expense-splitter.starter.py?raw'
 
 const description = `
-<p>A group shares expenses and needs to know who owes whom. There are two parts: a set of interchangeable split rules, and a ledger that never loses a cent to rounding.</p>
+<p>Design an expense sharing ledger for a group that needs to know who owes whom. It has two parts: a set of interchangeable split rules, and a ledger that never loses a cent to rounding.</p>
 
 <h3>The split rules</h3>
 <pre><code>def shares(self, amount: int, participants: list[str]) -> list[int]</code></pre>

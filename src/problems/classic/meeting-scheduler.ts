@@ -4,9 +4,9 @@ import runnerPython from './meeting-scheduler.runner.py?raw'
 import starterPython from './meeting-scheduler.starter.py?raw'
 
 const description = `
-<p>A scheduler that assigns meetings to rooms. Two constraints govern every operation: a meeting occupies the smallest room able to hold it, and no two meetings occupy one room over overlapping intervals.</p>
+<p>Design a scheduler that assigns meetings to rooms. Two constraints govern every operation: a meeting occupies the smallest room able to hold it, and no two meetings occupy one room over overlapping intervals.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>Scheduler</code> class:</p>
 <pre><code>Scheduler()
 def add_room(self, room_id: str, capacity: int) -> bool
 def book(self, meeting_id: str, start: int, end: int, attendees: int) -> str | None

@@ -4,8 +4,8 @@ import runnerPython from './banking-system.runner.py?raw'
 import starterPython from './banking-system.starter.py?raw'
 
 const description = `
-<p>A banking backend that keeps account balances, moves money between accounts, and records what each account has spent.</p>
-<p>Implement the <code>Bank</code> class. The requirements arrive in four levels that all extend the same class. Each level's methods and rules appear once the level before it is cleared.</p>
+<p>Design a banking backend that keeps account balances, moves money between accounts, and records what each account has spent.</p>
+<p>The requirements arrive in four levels, all on the same <code>Bank</code> class. Each level's methods and rules appear once the level before it is cleared.</p>
 <p>Every method takes <code>timestamp</code> as its first argument. From level 3 on, time itself moves money, so a method has to bring the bank up to date for that timestamp before it reads or writes anything.</p>
 
 <h3>Constraints</h3>
@@ -13,7 +13,7 @@ const description = `
   <li><code>timestamp</code> is an <code>int</code> in whole seconds. Timestamps never go backwards, and two calls may share one.</li>
   <li>All money is an <code>int</code>. There are no floats and no cents, and a balance never goes negative.</li>
   <li>Account ids are <code>str</code>. An id that has been used is never available again.</li>
-  <li>No method raises. A method that cannot do what was asked returns <code>None</code> or <code>False</code>, whichever its signature allows, and the two are not interchangeable.</li>
+  <li>No method raises. A method that cannot do what was asked returns the failure value its own signature names, and <code>None</code> never stands in for <code>False</code>.</li>
 </ul>
 `
 
@@ -39,7 +39,7 @@ export const bankingSystem: Problem = {
       goal: 'Create, deposit, move money',
       description: 'The ledger every later level is built on.',
       statement: `
-<h4>Methods this level</h4>
+<p>Implement the <code>Bank</code> class:</p>
 <pre><code>def create_account(self, timestamp: int, account_id: str) -> bool
 def deposit(self, timestamp: int, account_id: str, amount: int) -> int | None
 def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) -> int | None</code></pre>
@@ -59,7 +59,7 @@ def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) 
       goal: 'Rank accounts by money sent out',
       description: 'A derived total that has to stay correct forever.',
       statement: `
-<h4>Method this level</h4>
+<p>This level adds to the <code>Bank</code> class:</p>
 <pre><code>def top_spenders(self, timestamp: int, n: int) -> list[str]</code></pre>
 
 <h4>Behaviour</h4>
@@ -83,7 +83,7 @@ def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) 
       goal: 'Money that arrives later',
       description: 'A scheduled refund that must land at the right second.',
       statement: `
-<h4>Methods this level</h4>
+<p>This level adds to the <code>Bank</code> class:</p>
 <pre><code>def pay(self, timestamp: int, account_id: str, amount: int) -> str | None
 def get_payment_status(self, timestamp: int, account_id: str, payment: str) -> str | None</code></pre>
 
@@ -111,7 +111,7 @@ get_payment_status -> 'IN_PROGRESS' or 'CASHBACK_RECEIVED'</code></pre>
       goal: 'Fold one account into another and read the past',
       description: 'Everything the earlier levels track has to move together.',
       statement: `
-<h4>Methods this level</h4>
+<p>This level adds to the <code>Bank</code> class:</p>
 <pre><code>def merge_accounts(self, timestamp: int, account_id_1: str, account_id_2: str) -> bool
 def get_balance(self, timestamp: int, account_id: str, time_at: int) -> int | None</code></pre>
 

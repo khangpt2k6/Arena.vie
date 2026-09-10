@@ -4,7 +4,7 @@ import runnerPython from './strategy-shipping-quotes.runner.py?raw'
 import starterPython from './strategy-shipping-quotes.starter.py?raw'
 
 const description = `
-<p>A shop needs shipping quotes from several pricing schemes, and the list of schemes keeps growing. Each scheme is its own class, and the quoting service calls one shared method on whichever it was given.</p>
+<p>Design a shipping quote service whose list of pricing schemes keeps growing. Each scheme is its own class, and the service calls one shared method on whichever scheme it was given.</p>
 
 <h3>The scheme contract</h3>
 <pre><code>def quote(self, weight: float, distance: float) -> float</code></pre>

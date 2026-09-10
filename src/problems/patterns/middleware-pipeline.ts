@@ -4,7 +4,7 @@ import runnerPython from './middleware-pipeline.runner.py?raw'
 import starterPython from './middleware-pipeline.starter.py?raw'
 
 const description = `
-<p>A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. A middleware wraps the rest of the pipeline, so it runs code on the way in and again on the way out.</p>
+<p>Design a middleware pipeline. A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. A middleware wraps the rest of the pipeline, so it runs code on the way in and again on the way out.</p>
 
 <h3>The middleware contract</h3>
 <pre><code>name: str

@@ -4,9 +4,9 @@ import runnerPython from './tic-tac-toe.runner.py?raw'
 import starterPython from './tic-tac-toe.starter.py?raw'
 
 const description = `
-<p>A square board of any size that owns the turn order. X moves first, and the board itself decides when the game is finished.</p>
+<p>Design a square tic tac toe board of any size that owns the turn order. X moves first, and the board decides when the game is finished.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>TicTacToe</code> class:</p>
 <pre><code>TicTacToe(size: int)
 def play(self, row: int, col: int) -> str
 def turn(self) -> str

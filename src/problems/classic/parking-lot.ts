@@ -4,9 +4,9 @@ import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
 
 const description = `
-<p>A parking lot with three spot sizes. A vehicle takes any spot of its own size or larger, and never a smaller one.</p>
+<p>Design a parking lot with three spot sizes. A vehicle takes any spot of its own size or larger, and never a smaller one.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>ParkingLot</code> class:</p>
 <pre><code>ParkingLot(small: int, medium: int, large: int)
 def park(self, plate: str, size: str) -> str
 def leave(self, plate: str, hours: int) -> str

@@ -4,9 +4,9 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>A cache that holds a fixed number of entries and evicts the least recently used one when it overflows.</p>
+<p>Design a cache that holds a fixed number of entries and evicts the least recently used entry when it overflows.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>LRUCache</code> class:</p>
 <pre><code>LRUCache(capacity: int)
 def get(self, key: str) -> int
 def put(self, key: str, value: int) -> None

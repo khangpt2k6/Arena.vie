@@ -4,7 +4,7 @@ import runnerPython from './adapter-payment-gateways.runner.py?raw'
 import starterPython from './adapter-payment-gateways.starter.py?raw'
 
 const description = `
-<p>Three payment vendors with three unrelated APIs, and one checkout path that must not depend on any of them. Wrap each vendor in a translator that speaks one shape, then route payments through that shape alone.</p>
+<p>Design one checkout path over three payment vendors whose APIs agree on nothing. Wrap each vendor in an adapter that speaks a single shape, then route payments through that shape alone.</p>
 
 <h3>The vendor APIs</h3>
 <p>The top of the starter holds <code>StripeApi</code>, <code>PayPalService</code> and <code>LegacyBankGateway</code>. They are libraries and cannot be edited. They agree on nothing.</p>

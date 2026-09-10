@@ -4,7 +4,7 @@ import runnerPython from './rate-limiter.runner.py?raw'
 import starterPython from './rate-limiter.starter.py?raw'
 
 const description = `
-<p>Three rate limiting algorithms behind one interface, plus a gateway that picks between them without knowing how any of them works. Every limiter answers two questions about a key at a timestamp, and two keys never share a budget.</p>
+<p>Design three rate limiting algorithms behind one interface, and a gateway that chooses between them without knowing how any of them works. Every limiter answers two questions about a key at a timestamp, and two keys never share a budget.</p>
 
 <h3>The limiter interface</h3>
 <pre><code>def allow(self, key: str, timestamp: float) -> bool

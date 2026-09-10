@@ -4,10 +4,10 @@ import runnerPython from './date-range.runner.py?raw'
 import starterPython from './date-range.starter.py?raw'
 
 const description = `
-<p>A <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>, that never changes after it is built. Every operation returns a new range rather than editing an existing one.</p>
+<p>Design an immutable <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>. Every operation returns a new range and leaves both operands as they were.</p>
 <p>Half open means the end day is not included, so <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap. Ranges in this form tile a timeline with no gap and no double count at a seam.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>DateRange</code> class:</p>
 <pre><code>DateRange(start: int, end: int)
 start: int                                     # read only property
 end: int                                       # read only property

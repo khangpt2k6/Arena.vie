@@ -4,9 +4,9 @@ import runnerPython from './text-editor-undo.runner.py?raw'
 import starterPython from './text-editor-undo.starter.py?raw'
 
 const description = `
-<p>A text editor with typing, backspace, cursor movement, undo and redo. It holds one document and one cursor position.</p>
+<p>Design a text editor with typing, backspace, cursor movement, undo and redo. It holds one document and one cursor position.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>TextEditor</code> class:</p>
 <pre><code>TextEditor()
 def type(self, chunk: str) -> str
 def delete(self, count: int) -> str

@@ -4,8 +4,8 @@ import runnerPython from './in-memory-database.runner.py?raw'
 import starterPython from './in-memory-database.starter.py?raw'
 
 const description = `
-<p>An in memory key value store where every key holds a set of named fields, and every field holds one string value.</p>
-<p>Implement the <code>Database</code> class. The requirements arrive in four levels that all extend the same class. Each level's methods and rules appear once the level before it is cleared.</p>
+<p>Design an in memory key value store where every key holds a set of named fields, and every field holds one string value.</p>
+<p>The requirements arrive in four levels, all on the same <code>Database</code> class. Each level's methods and rules appear once the level before it is cleared.</p>
 <p>Every method takes <code>timestamp</code> as its first argument. It has no effect on the first two levels. It is in the signature from the start because level 3 makes data expire, and by then every read has to know what time it is.</p>
 
 <h3>Constraints</h3>
@@ -38,7 +38,7 @@ export const inMemoryDatabase: Problem = {
       goal: 'Set, get, delete',
       description: 'The storage layer every later level builds on.',
       statement: `
-<h4>Methods this level</h4>
+<p>Implement the <code>Database</code> class:</p>
 <pre><code>def set(self, timestamp: int, key: str, field: str, value: str) -> None
 def get(self, timestamp: int, key: str, field: str) -> str | None
 def delete(self, timestamp: int, key: str, field: str) -> bool</code></pre>
@@ -58,7 +58,7 @@ def delete(self, timestamp: int, key: str, field: str) -> bool</code></pre>
       goal: 'Read a whole key back',
       description: 'Two read methods with one ordering rule.',
       statement: `
-<h4>Methods this level</h4>
+<p>This level adds to the <code>Database</code> class:</p>
 <pre><code>def scan(self, timestamp: int, key: str) -> list[str]
 def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</code></pre>
 
@@ -82,7 +82,7 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</co
       goal: 'Data that removes itself',
       description: 'A lifespan per field, and every read has to respect it.',
       statement: `
-<h4>Method this level</h4>
+<p>This level adds to the <code>Database</code> class:</p>
 <pre><code>def set_with_ttl(self, timestamp: int, key: str, field: str, value: str, ttl: int) -> None</code></pre>
 
 <h4>Behaviour</h4>
@@ -92,7 +92,7 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</co
   <li>A later <code>set_with_ttl</code> on the same field restarts the lifespan from the new timestamp.</li>
 </ul>
 
-<h4>What an expired field looks like</h4>
+<h4>An expired field</h4>
 <p>An expired field is invisible to every method. <code>get</code> returns <code>None</code>, <code>delete</code> returns <code>False</code>, and neither scan reports it.</p>
 <p>Nothing removes expired fields in the background. Expiry is decided at read time from the <code>timestamp</code> the caller passed in.</p>
 `,
@@ -103,7 +103,7 @@ def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -> list[str]</co
       goal: 'Snapshots that survive time travel',
       description: 'Save the whole store and replay it later.',
       statement: `
-<h4>Methods this level</h4>
+<p>This level adds to the <code>Database</code> class:</p>
 <pre><code>def backup(self, timestamp: int) -> int
 def restore(self, timestamp: int, time_to_restore: int) -> int</code></pre>
 

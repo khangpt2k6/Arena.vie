@@ -4,7 +4,7 @@ import runnerPython from './overheat-controller.runner.py?raw'
 import starterPython from './overheat-controller.starter.py?raw'
 
 const description = `
-<p>An overheat prevention controller for a multi core processor. One passive cooling budget is shared across every core, and each core has its own active cooler.</p>
+<p>Design an overheat prevention controller for a multi core processor. One passive cooling budget is shared across every core, and each core has its own active cooler.</p>
 <p>Implement the <code>Controller</code> class:</p>
 <ul>
   <li><code>Controller(passive_capacity, active_capacity, core_ids)</code> takes the shared passive cooling capacity in watts, the active cooling capacity available to each core in watts, and the core ids. The order of <code>core_ids</code> is the order every report uses.</li>
@@ -85,7 +85,7 @@ dT/dt    = 0.02 * net_heat   # degrees per second</code></pre>
       goal: "The iterative engagement loop",
       description: "Some cores switch on their own cooling, which degrades the shared budget.",
       statement: `
-<p class="note">No new methods this level. What changes is the work inside a tick.</p>
+<p class="note">This level adds no methods. What changes is the work inside a tick.</p>
 
 <h4>Vibration penalty</h4>
 <p>Active cooling vibrates the chassis and degrades passive cooling. With <code>k</code> cores actively cooled, the penalty percentage is the sum of <code>10 / fib(i)</code> for <code>i</code> from 1 to <code>k</code>, over the sequence 1, 2, 3, 5, 8 and onward.</p>
@@ -113,7 +113,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       goal: "Trip cores that reach 80 degrees",
       description: "Overheated cores drop out, and they still consume part of the budget.",
       statement: `
-<p class="note">No new methods this level. What changes is the work inside a tick.</p>
+<p class="note">This level adds no methods. What changes is the work inside a tick.</p>
 <p>A running core that reaches <code>80.0</code> degrees shuts down at once. It is marked shut down, its load is set to <code>0.0</code>, and its active cooling is turned off. Its status becomes <code>'shutdown'</code>.</p>
 <p>This check is a new step in the tick, placed after the thermal advance and before pending loads are applied.</p>
 <p>A shut down core is excluded from the active cooling selection. It still demands its <code>2.0</code> watts of passive cooling, so it keeps affecting every other core's share.</p>
@@ -125,7 +125,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
       goal: "Bring a shut down core back to work",
       description: "A cooled down core can pick up work again.",
       statement: `
-<p class="note">No new methods this level. What changes is the work inside a tick.</p>
+<p class="note">This level adds no methods. What changes is the work inside a tick.</p>
 <ul>
   <li>A shut down core with a pending load restarts when the temperature observed at the pending load step is strictly below <code>50.0</code> degrees. It stops being shut down and takes the new load.</li>
   <li>At <code>50.0</code> degrees or above, the pending load is dropped and the core stays shut down.</li>

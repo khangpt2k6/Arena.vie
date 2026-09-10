@@ -4,7 +4,7 @@ import runnerPython from './observer-stock-ticker.runner.py?raw'
 import starterPython from './observer-stock-ticker.starter.py?raw'
 
 const description = `
-<p>A stock ticker notifies several interested parties whenever a price moves. The subject that publishes knows nothing about the concrete classes that listen.</p>
+<p>Design a stock ticker that notifies several interested parties whenever a price moves. The subject that publishes knows nothing about the concrete classes that listen.</p>
 
 <h3>Stock, the subject</h3>
 <pre><code>Stock(symbol: str, price: float)

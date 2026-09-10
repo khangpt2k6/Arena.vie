@@ -4,7 +4,7 @@ import runnerPython from './factory-notification-channels.runner.py?raw'
 import starterPython from './factory-notification-channels.starter.py?raw'
 
 const description = `
-<p>A service sends notifications over several channels, and the set of channels keeps growing. Creation lives in one factory that grows by registration, so a new channel is added without editing the factory.</p>
+<p>Design a notification service whose set of channels keeps growing. Creation lives in one factory that grows by registration, so a new channel is added without editing the factory.</p>
 
 <h3>The three channels</h3>
 <p>Every channel exposes <code>send(recipient: str, message: str) -> str</code>, which returns one formatted string and prints nothing.</p>

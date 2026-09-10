@@ -4,9 +4,9 @@ import runnerPython from './elevator-system.runner.py?raw'
 import starterPython from './elevator-system.starter.py?raw'
 
 const description = `
-<p>A bank of elevators serving one building. The system dispatches hallway calls to cabins, and each cabin drives itself towards the stops it owes.</p>
+<p>Design a bank of elevators serving one building. The system dispatches hallway calls to cabins, and each cabin drives itself towards the stops it owes.</p>
 
-<h3>Methods</h3>
+<p>Implement the <code>ElevatorSystem</code> class:</p>
 <pre><code>ElevatorSystem(elevators: int, floors: int)
 def request_external(self, floor: int, direction: str) -> int
 def request_internal(self, elevator_id: int, floor: int) -> None

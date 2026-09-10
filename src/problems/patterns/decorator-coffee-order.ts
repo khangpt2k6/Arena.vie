@@ -4,7 +4,7 @@ import runnerPython from './decorator-coffee-order.runner.py?raw'
 import starterPython from './decorator-coffee-order.starter.py?raw'
 
 const description = `
-<p>A coffee shop sells three drinks and lets a customer stack any number of add ons on top. An add on has the same shape as a drink, so it can wrap a drink or another add on without knowing which it holds.</p>
+<p>Design a drinks menu that sells three drinks and lets a customer stack any number of add ons on top. An add on has the same shape as a drink, so it wraps a drink or another add on without knowing which it holds.</p>
 
 <h3>The shared contract</h3>
 <pre><code>def cost(self) -> float

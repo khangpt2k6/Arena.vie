@@ -4,7 +4,7 @@ import runnerPython from './template-report-export.runner.py?raw'
 import starterPython from './template-report-export.starter.py?raw'
 
 const description = `
-<p>A report is exported to several formats. Every format writes a header, then the rows, then possibly a footer, always in that order. Only the pieces differ, so the order lives once in a base class and each varying piece is left to a subclass.</p>
+<p>Design a report exporter that writes several formats. Every format writes a header, then the rows, then possibly a footer, always in that order. Only the pieces differ, so the order lives once in a base class and each varying piece is left to a subclass.</p>
 
 <h3>Exporter</h3>
 <pre><code>def export(self, columns: list[str], rows: list[list[str]]) -> str</code></pre>

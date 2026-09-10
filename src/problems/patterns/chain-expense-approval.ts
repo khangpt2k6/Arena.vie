@@ -4,7 +4,7 @@ import runnerPython from './chain-expense-approval.runner.py?raw'
 import starterPython from './chain-expense-approval.starter.py?raw'
 
 const description = `
-<p>An expense request moves up an approval ladder until it reaches an approver with the authority to sign it. Each rung is an object that knows only its own rule and its own successor, so the ladder is assembled at runtime rather than written into one class.</p>
+<p>Design an approval ladder that an expense request climbs until it reaches an approver with the authority to sign it. Each rung knows only its own rule and its own successor, so the ladder is assembled at runtime rather than written into one class.</p>
 <p><code>ExpenseRequest(request_id, requester, amount, category)</code> is given in the starter. It carries a <code>trail</code> attribute, a list of names, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the names and their order are part of the answer.</p>
 
 <h3>Handler</h3>
