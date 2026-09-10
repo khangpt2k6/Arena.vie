@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
-import type { AnalysisResult } from '../lib/analysis'
+import type { AnalysisResult, FixReport } from '../lib/analysis'
 import type { TestCase } from '../problems/types'
 import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
@@ -70,6 +70,8 @@ interface Props {
   progressLabel: string
   analysis: AnalysisResult | null
   analysisRunning: boolean
+  fix?: FixReport
+  bugsDeclared?: number
   onAnalyze: () => void
   history: SubmissionRecord[]
   onRestore: (code: string) => void
@@ -84,6 +86,8 @@ export function ConsolePanel({
   progressLabel,
   analysis,
   analysisRunning,
+  fix,
+  bugsDeclared,
   onAnalyze,
   history,
   onRestore,
@@ -334,7 +338,14 @@ export function ConsolePanel({
           <SubmissionsPanel history={history} tiered={tiered} onRestore={onRestore} />
         )}
 
-        {tab === 'analysis' && <AnalysisPanel result={analysis} running={analysisRunning} />}
+        {tab === 'analysis' && (
+          <AnalysisPanel
+            result={analysis}
+            running={analysisRunning}
+            fix={fix}
+            bugsDeclared={bugsDeclared}
+          />
+        )}
       </div>
     </div>
   )
