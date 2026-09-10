@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problems, getProblem } from '../problems'
-import { pendingBands, pendingStubs, starterUpTo } from '../problems/starter'
+import { pendingBands, pendingStubs, starterUpTo, trimDraftTo } from '../problems/starter'
 import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
 import { filterTests, judge } from '../lib/judge'
@@ -96,10 +96,13 @@ export function ProblemPage() {
     const source = problem.starter[language] ?? ''
     const cleared = getProgress(problem.slug)?.levelsCleared ?? 0
     const levels = Math.max(problem.levels.length, 1)
-    setCode(
-      getDraft(problem.slug, language) ??
-        starterUpTo(source, Math.min(cleared + 1, levels)),
-    )
+    const unlocked = Math.min(cleared + 1, levels)
+    const draft = getDraft(problem.slug, language)
+    // A draft is trimmed to the unlocked bands as well, not just the scaffold.
+    // Drafts are older than the progress that reads them, they come back from
+    // the account through `src/lib/sync.ts`, and one written when four levels
+    // were open would otherwise reopen all four on a fresh start.
+    setCode(draft === undefined ? starterUpTo(source, unlocked) : trimDraftTo(source, unlocked, draft))
     setResult(null)
     setAnalysis(null)
     setNotice('')

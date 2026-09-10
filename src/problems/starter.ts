@@ -117,6 +117,67 @@ export function methodsAtLevel(source: string, level: number): string[] {
 }
 
 /**
+ * A saved draft with the bands above `level` taken back out of it.
+ *
+ * A draft outlives the progress that produced it. It is written on every
+ * keystroke, it is read back ahead of the scaffold on every visit, and
+ * `src/lib/sync.ts` restores it from the account, so a draft that once held
+ * level 4 keeps handing back level 4's signatures however little of the
+ * problem is cleared now. Gating what the editor is *seeded* with is not
+ * enough on its own; the draft has to be gated on the way in too.
+ *
+ * Only untouched scaffolding is removed. A band is dropped when its lines are
+ * still the ones `starterAtLevel` renders, so anything the solver typed inside
+ * a band survives, even a band that is locked today.
+ */
+export function trimDraftTo(source: string, level: number, draft: string): string {
+  if (!isBanded(source)) return draft
+
+  let kept = lines(draft)
+  for (const band of bands(source)) {
+    if (band.marker === undefined || band.level <= level) continue
+    const wanted = lines(starterAtLevel(source, band.level))
+      .map((line) => line.replace(/\s+$/, ''))
+      .filter((line) => line.length > 0)
+    if (wanted.length === 0) continue
+
+    const span = locate(kept, wanted)
+    if (span) kept = [...kept.slice(0, span.from), ...kept.slice(span.to + 1)]
+  }
+  return kept.join('\n').replace(/\n{3,}$/, '\n\n')
+}
+
+/**
+ * Where `wanted` sits in `haystack`, as a line span, or nothing.
+ *
+ * Blank lines are skipped on both sides, so a draft that gained or lost a
+ * blank line between two stubs still matches. Any other line inside the span
+ * means the band has been edited, and an edited band is never removed.
+ */
+function locate(
+  haystack: string[],
+  wanted: string[],
+): { from: number; to: number } | undefined {
+  for (let start = 0; start < haystack.length; start += 1) {
+    if (haystack[start].replace(/\s+$/, '') !== wanted[0]) continue
+    let index = 1
+    let at = start + 1
+    while (at < haystack.length && index < wanted.length) {
+      const line = haystack[at].replace(/\s+$/, '')
+      if (line.length === 0) {
+        at += 1
+        continue
+      }
+      if (line !== wanted[index]) break
+      index += 1
+      at += 1
+    }
+    if (index === wanted.length) return { from: start, to: at - 1 }
+  }
+  return undefined
+}
+
+/**
  * The stubs to append when someone's draft predates a level they have since
  * unlocked, or is empty of it because they cleared the level in another tab.
  *

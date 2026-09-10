@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { problems } from '../src/problems'
-import { methodsAtLevel, starterUpTo } from '../src/problems/starter'
+import { methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
 import type { Problem } from '../src/problems/types'
 
 const DRIVER = `
@@ -215,6 +215,17 @@ for (const problem of selected) {
           detail: `the level ${level} scaffold already names ${leaked.join(', ')}, which level ${later} introduces`,
         })
       }
+    }
+
+    // A saved draft is the other way a locked band reaches the editor, so the
+    // trim that gates drafts on load is exercised on the real starter here.
+    const stale = trimDraftTo(starter, level, starterUpTo(starter, declared))
+    if (stale.replace(/\s+$/, '') !== shown.replace(/\s+$/, '')) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: `a draft holding every band does not trim back to the level ${level} scaffold`,
+      })
     }
   }
 
