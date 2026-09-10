@@ -35,9 +35,17 @@ for _raw in TEST_INPUT.strip().splitlines():
             emit('  ' + _line)
     elif _cmd == 'Elapsed':
         emit('elapsed %d' % junction.elapsed())
-    elif _cmd == 'Cycles':
-        emit('cycles %d' % junction.cycles())
-    elif _cmd == 'Reset':
-        emit('reset %d' % junction.reset())
+    elif _cmd == 'Request':
+        emit('request %s %d' % (_parts[1], junction.request(_parts[1])))
+    elif _cmd == 'Pending':
+        emit('pending %s' % junction.pending())
+    elif _cmd == 'Arrive':
+        emit('arrive %s %d' % (_parts[1], junction.arrive(_parts[1])))
+    elif _cmd == 'Waiting':
+        emit('waiting %s %d' % (_parts[1], junction.waiting(_parts[1])))
+    elif _cmd == 'Press':
+        emit('press %d' % junction.press())
+    elif _cmd == 'Walk':
+        emit('walk %s' % ('true' if junction.walk() else 'false'))
     else:
         raise ValueError('Unknown command: ' + _cmd)

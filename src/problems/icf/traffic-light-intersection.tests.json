@@ -1,0 +1,6622 @@
+[
+  {
+    "id": "ex-l1-cycle",
+    "level": 1,
+    "name": "One approach holds the green, then clears",
+    "sample": true,
+    "input": "New 2 1 north east\nGreen\nLights\nLight north\nTick\nGreen\nTick\nGreen\nElapsed",
+    "expected": "green north\nlights 2\n  north green\n  east red\nlight north green\ntick north green\ngreen north\ntick north yellow\ngreen -\nelapsed 2",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north green",
+          "  east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north green', 'east red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Light north",
+        "out": [
+          "light north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'north'"
+            ],
+            "returns": "'green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-002",
+    "level": 1,
+    "name": "A full turn of a two way",
+    "sample": true,
+    "input": "New 2 1 north east\nTick 6\nElapsed\nLights\nGreen",
+    "expected": "tick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\nelapsed 6\nlights 2\n  north green\n  east red\ngreen north",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 6",
+        "out": [
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 6"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north green",
+          "  east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north green', 'east red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-003",
+    "level": 1,
+    "name": "Only one approach is ever green",
+    "sample": true,
+    "input": "New 1 1 north east south west\nLights\nTick\nLights\nTick\nLights\nGreen",
+    "expected": "lights 4\n  north green\n  east red\n  south red\n  west red\ntick north yellow\nlights 4\n  north yellow\n  east red\n  south red\n  west red\ntick east green\nlights 4\n  north red\n  east green\n  south red\n  west red\ngreen east",
+    "steps": [
+      {
+        "cmd": "New 1 1 north east south west",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "['north', 'east', 'south', 'west']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 4",
+          "  north green",
+          "  east red",
+          "  south red",
+          "  west red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north green', 'east red', 'south red', 'west red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 4",
+          "  north yellow",
+          "  east red",
+          "  south red",
+          "  west red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north yellow', 'east red', 'south red', 'west red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 4",
+          "  north red",
+          "  east green",
+          "  south red",
+          "  west red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north red', 'east green', 'south red', 'west red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-004",
+    "level": 1,
+    "name": "Everything the junction refuses",
+    "sample": true,
+    "input": "New 2 1 north east\nTryNew 0 1 north\nTryNew -3 1 north\nTryNew 2 -1 north\nTryNew 2 1\nTryNew 2 1 north north\nTryLight south\nLight north\nElapsed",
+    "expected": "trynew error green ticks must be at least 1\ntrynew error green ticks must be at least 1\ntrynew error yellow ticks must be at least 0\ntrynew error there must be at least one direction\ntrynew error directions must not repeat\ntrylight error unknown direction\nlight north green\nelapsed 0",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryNew 0 1 north",
+        "out": [
+          "trynew error green ticks must be at least 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew -3 1 north",
+        "out": [
+          "trynew error green ticks must be at least 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 2 -1 north",
+        "out": [
+          "trynew error yellow ticks must be at least 0"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 2 1",
+        "out": [
+          "trynew error there must be at least one direction"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 2 1 north north",
+        "out": [
+          "trynew error directions must not repeat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryLight south",
+        "out": [
+          "trylight error unknown direction"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Light north",
+        "out": [
+          "light north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'north'"
+            ],
+            "returns": "'green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-005",
+    "level": 1,
+    "name": "A junction with no amber never shows one",
+    "sample": false,
+    "input": "New 2 0 north east\nLights\nTick\nGreen\nTick\nGreen\nLights\nElapsed",
+    "expected": "lights 2\n  north green\n  east red\ntick north green\ngreen north\ntick east green\ngreen east\nlights 2\n  north red\n  east green\nelapsed 2",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north green",
+          "  east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north green', 'east red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north red",
+          "  east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north red', 'east green']"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-006",
+    "level": 1,
+    "name": "A single approach holds the junction forever",
+    "sample": false,
+    "input": "New 2 0 north\nGreen\nTick 5\nGreen\nElapsed\nLights",
+    "expected": "green north\ntick north green\ntick north green\ntick north green\ntick north green\ntick north green\ngreen north\nelapsed 5\nlights 1\n  north green",
+    "steps": [
+      {
+        "cmd": "New 2 0 north",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 5",
+        "out": [
+          "tick north green",
+          "tick north green",
+          "tick north green",
+          "tick north green",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 5"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 1",
+          "  north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north green']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-007",
+    "level": 1,
+    "name": "Nobody holds the green during the amber",
+    "sample": false,
+    "input": "New 2 2 north east\nGreen\nTick 2\nGreen\nLight north\nLight east\nTick\nGreen",
+    "expected": "green north\ntick north green\ntick north yellow\ngreen -\nlight north yellow\nlight east red\ntick north yellow\ngreen -",
+    "steps": [
+      {
+        "cmd": "New 2 2 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light north",
+        "out": [
+          "light north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'north'"
+            ],
+            "returns": "'yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light east",
+        "out": [
+          "light east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'east'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-008",
+    "level": 1,
+    "name": "A long green and a short amber",
+    "sample": false,
+    "input": "New 5 1 north east\nTick 4\nGreen\nTick\nGreen\nTick\nGreen\nElapsed",
+    "expected": "tick north green\ntick north green\ntick north green\ntick north green\ngreen north\ntick north yellow\ngreen -\ntick east green\ngreen east\nelapsed 6",
+    "steps": [
+      {
+        "cmd": "New 5 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "5",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 4",
+        "out": [
+          "tick north green",
+          "tick north green",
+          "tick north green",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 6"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-009",
+    "level": 1,
+    "name": "Amber longer than green",
+    "sample": false,
+    "input": "New 1 3 north east\nGreen\nTick\nGreen\nTick\nGreen\nTick\nGreen\nTick\nGreen\nLights",
+    "expected": "green north\ntick north yellow\ngreen -\ntick north yellow\ngreen -\ntick north yellow\ngreen -\ntick east green\ngreen east\nlights 2\n  north red\n  east green",
+    "steps": [
+      {
+        "cmd": "New 1 3 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "1",
+              "3",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north red",
+          "  east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north red', 'east green']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-010",
+    "level": 1,
+    "name": "Six approaches take their turn in order",
+    "sample": false,
+    "input": "New 1 0 a b c d e f\nGreen\nTick\nGreen\nTick\nGreen\nTick\nGreen\nTick\nGreen\nTick\nGreen\nTick\nGreen",
+    "expected": "green a\ntick b green\ngreen b\ntick c green\ngreen c\ntick d green\ngreen d\ntick e green\ngreen e\ntick f green\ngreen f\ntick a green\ngreen a",
+    "steps": [
+      {
+        "cmd": "New 1 0 a b c d e f",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "['a', 'b', 'c', 'd', 'e', 'f']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green a"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick b green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'b green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green b"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick c green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'c green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green c"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'c'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick d green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'d green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green d"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'d'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick e green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'e green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green e"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'e'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick f green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'f green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green f"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'f'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick a green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'a green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green a"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'a'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-011",
+    "level": 1,
+    "name": "Every approach reads red while another holds green",
+    "sample": false,
+    "input": "New 3 1 north east south\nLight north\nLight east\nLight south\nTick 4\nLight north\nLight east\nLight south",
+    "expected": "light north green\nlight east red\nlight south red\ntick north green\ntick north green\ntick north yellow\ntick east green\nlight north red\nlight east green\nlight south red",
+    "steps": [
+      {
+        "cmd": "New 3 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Light north",
+        "out": [
+          "light north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'north'"
+            ],
+            "returns": "'green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light east",
+        "out": [
+          "light east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'east'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light south",
+        "out": [
+          "light south red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'south'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 4",
+        "out": [
+          "tick north green",
+          "tick north green",
+          "tick north yellow",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light north",
+        "out": [
+          "light north red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'north'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light east",
+        "out": [
+          "light east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'east'"
+            ],
+            "returns": "'green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light south",
+        "out": [
+          "light south red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'south'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-012",
+    "level": 1,
+    "name": "The clock keeps counting past many turns",
+    "sample": false,
+    "input": "New 2 1 north east\nTick 30\nElapsed\nGreen\nLights",
+    "expected": "tick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\ntick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\ntick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\ntick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\ntick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\nelapsed 30\ngreen north\nlights 2\n  north green\n  east red",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 30",
+        "out": [
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green",
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green",
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green",
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green",
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 30"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north green",
+          "  east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north green', 'east red']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-l2-request",
+    "level": 2,
+    "name": "An ambulance cuts the green short",
+    "sample": true,
+    "input": "New 3 1 north east south\nTick\nRequest south\nPending\nGreen\nTick\nGreen\nPending\nTick\nGreen\nElapsed",
+    "expected": "tick north green\nrequest south 2\npending south\ngreen -\ntick south green\ngreen south\npending -\ntick south green\ngreen south\nelapsed 3",
+    "steps": [
+      {
+        "cmd": "New 3 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-002",
+    "level": 2,
+    "name": "Requesting the approach that is already green changes nothing",
+    "sample": true,
+    "input": "New 3 1 north east\nTick\nRequest north\nPending\nGreen\nTick\nGreen\nTick\nGreen",
+    "expected": "tick north green\nrequest north 1\npending -\ngreen north\ntick north green\ngreen north\ntick north yellow\ngreen -",
+    "steps": [
+      {
+        "cmd": "New 3 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request north",
+        "out": [
+          "request north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-003",
+    "level": 2,
+    "name": "A request during the amber waits for it to finish",
+    "sample": true,
+    "input": "New 2 2 north east south\nTick 2\nGreen\nRequest south\nPending\nTick\nGreen\nTick\nGreen\nPending",
+    "expected": "tick north green\ntick north yellow\ngreen -\nrequest south 4\npending south\ntick north yellow\ngreen -\ntick south green\ngreen south\npending -",
+    "steps": [
+      {
+        "cmd": "New 2 2 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-004",
+    "level": 2,
+    "name": "With no clearing time the swap is immediate",
+    "sample": false,
+    "input": "New 3 0 north east south\nTick\nRequest south\nPending\nGreen\nTick\nGreen\nElapsed",
+    "expected": "tick north green\nrequest south 1\npending -\ngreen south\ntick south green\ngreen south\nelapsed 2",
+    "steps": [
+      {
+        "cmd": "New 3 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-005",
+    "level": 2,
+    "name": "The order carries on from the approach that was let through",
+    "sample": false,
+    "input": "New 2 1 north east south\nRequest south\nTick 3\nGreen\nTick 3\nGreen\nTick 3\nGreen",
+    "expected": "request south 1\ntick south green\ntick south green\ntick south yellow\ngreen -\ntick north green\ntick north green\ntick north yellow\ngreen -\ntick east green\ntick east green\ntick east yellow\ngreen -",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick south green",
+          "tick south green",
+          "tick south yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick north green",
+          "tick north green",
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick east green",
+          "tick east green",
+          "tick east yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-006",
+    "level": 2,
+    "name": "A second request replaces the first",
+    "sample": false,
+    "input": "New 3 2 north east south\nRequest east\nPending\nRequest south\nPending\nTick 2\nGreen\nPending",
+    "expected": "request east 2\npending east\nrequest south 2\npending south\ntick north yellow\ntick south green\ngreen south\npending -",
+    "steps": [
+      {
+        "cmd": "New 3 2 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "2",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Request east",
+        "out": [
+          "request east 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'east'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north yellow",
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-007",
+    "level": 2,
+    "name": "Nothing is pending on a junction nobody has called",
+    "sample": false,
+    "input": "New 2 1 north east\nPending\nTick 3\nPending\nGreen\nElapsed",
+    "expected": "pending -\ntick north green\ntick north yellow\ntick east green\npending -\ngreen east\nelapsed 3",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick north green",
+          "tick north yellow",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-008",
+    "level": 2,
+    "name": "An unknown approach cannot be requested",
+    "sample": false,
+    "input": "New 2 1 north east\nTryLight south\nPending\nRequest east\nPending\nGreen",
+    "expected": "trylight error unknown direction\npending -\nrequest east 1\npending east\ngreen -",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryLight south",
+        "out": [
+          "trylight error unknown direction"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request east",
+        "out": [
+          "request east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-009",
+    "level": 2,
+    "name": "A request on a single approach junction",
+    "sample": false,
+    "input": "New 2 1 north\nTick\nRequest north\nPending\nGreen\nTick\nGreen",
+    "expected": "tick north green\nrequest north 1\npending -\ngreen north\ntick north yellow\ngreen -",
+    "steps": [
+      {
+        "cmd": "New 2 1 north",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request north",
+        "out": [
+          "request north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-010",
+    "level": 2,
+    "name": "A request lands on the very first tick",
+    "sample": false,
+    "input": "New 4 1 north east south\nRequest east\nPending\nGreen\nTick\nGreen\nPending\nTick\nGreen\nElapsed",
+    "expected": "request east 1\npending east\ngreen -\ntick east green\ngreen east\npending -\ntick east green\ngreen east\nelapsed 2",
+    "steps": [
+      {
+        "cmd": "New 4 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "4",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Request east",
+        "out": [
+          "request east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-011",
+    "level": 2,
+    "name": "Two emergencies one after the other",
+    "sample": false,
+    "input": "New 2 1 north east south\nRequest south\nTick 2\nGreen\nRequest east\nTick 2\nGreen\nPending\nElapsed",
+    "expected": "request south 1\ntick south green\ntick south green\ngreen south\nrequest east 3\ntick east green\ntick east green\ngreen east\npending -\nelapsed 4",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick south green",
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Request east",
+        "out": [
+          "request east 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'east'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick east green",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-l3-demand",
+    "level": 3,
+    "name": "An empty approach is passed over",
+    "sample": true,
+    "input": "New 2 0 north east south\nArrive south\nWaiting south\nTick 2\nGreen\nWaiting south\nTick\nWaiting south\nGreen",
+    "expected": "arrive south 1\nwaiting south 1\ntick north green\ntick south green\ngreen south\nwaiting south 1\ntick south green\nwaiting south 0\ngreen south",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive south",
+        "out": [
+          "arrive south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting south",
+        "out": [
+          "waiting south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting south",
+        "out": [
+          "waiting south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting south",
+        "out": [
+          "waiting south 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'south'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-002",
+    "level": 3,
+    "name": "With nobody waiting anywhere the plain order runs",
+    "sample": true,
+    "input": "New 2 0 north east south\nWaiting north\nTick 2\nGreen\nTick 2\nGreen\nTick 2\nGreen",
+    "expected": "waiting north 0\ntick north green\ntick east green\ngreen east\ntick east green\ntick south green\ngreen south\ntick south green\ntick north green\ngreen north",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick east green",
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick south green",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-003",
+    "level": 3,
+    "name": "A green serves one vehicle per tick",
+    "sample": true,
+    "input": "New 3 0 north east\nArrive north\nArrive north\nArrive north\nWaiting north\nTick\nWaiting north\nTick\nWaiting north\nTick\nWaiting north",
+    "expected": "arrive north 1\narrive north 2\narrive north 3\nwaiting north 3\ntick north green\nwaiting north 2\ntick north green\nwaiting north 1\ntick east green\nwaiting north 0",
+    "steps": [
+      {
+        "cmd": "New 3 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive north",
+        "out": [
+          "arrive north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive north",
+        "out": [
+          "arrive north 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'north'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive north",
+        "out": [
+          "arrive north 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'north'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-004",
+    "level": 3,
+    "name": "Queues on two approaches take turns",
+    "sample": false,
+    "input": "New 1 0 north east south\nArrive north\nArrive south\nTick\nGreen\nTick\nGreen\nWaiting north\nWaiting south\nWaiting east",
+    "expected": "arrive north 1\narrive south 1\ntick south green\ngreen south\ntick north green\ngreen north\nwaiting north 0\nwaiting south 0\nwaiting east 0",
+    "steps": [
+      {
+        "cmd": "New 1 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive north",
+        "out": [
+          "arrive north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive south",
+        "out": [
+          "arrive south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting south",
+        "out": [
+          "waiting south 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'south'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-005",
+    "level": 3,
+    "name": "A queue that empties stops being skipped to",
+    "sample": false,
+    "input": "New 1 0 north east south\nArrive east\nTick\nGreen\nWaiting east\nTick\nGreen\nTick\nGreen",
+    "expected": "arrive east 1\ntick east green\ngreen east\nwaiting east 1\ntick south green\ngreen south\ntick north green\ngreen north",
+    "steps": [
+      {
+        "cmd": "New 1 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-006",
+    "level": 3,
+    "name": "Arrivals pile up on one approach",
+    "sample": false,
+    "input": "New 2 0 north east\nArrive east\nArrive east\nArrive east\nArrive east\nWaiting east\nTick 2\nGreen\nTick 2\nWaiting east",
+    "expected": "arrive east 1\narrive east 2\narrive east 3\narrive east 4\nwaiting east 4\ntick north green\ntick east green\ngreen east\ntick east green\ntick east green\nwaiting east 2",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick east green",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-007",
+    "level": 3,
+    "name": "Waiting is zero on an approach nobody arrived at",
+    "sample": false,
+    "input": "New 2 1 north east south\nWaiting north\nWaiting east\nWaiting south\nArrive east\nWaiting east\nWaiting north",
+    "expected": "waiting north 0\nwaiting east 0\nwaiting south 0\narrive east 1\nwaiting east 1\nwaiting north 0",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting south",
+        "out": [
+          "waiting south 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'south'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-008",
+    "level": 3,
+    "name": "Demand and an emergency together",
+    "sample": false,
+    "input": "New 2 0 north east south\nArrive east\nRequest south\nPending\nGreen\nTick\nGreen\nTick 2\nGreen\nWaiting east",
+    "expected": "arrive east 1\nrequest south 0\npending -\ngreen south\ntick south green\ngreen south\ntick east green\ntick east green\ngreen east\nwaiting east 0",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick east green",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting east",
+        "out": [
+          "waiting east 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'east'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-009",
+    "level": 3,
+    "name": "An arrival on the approach already green",
+    "sample": false,
+    "input": "New 3 0 north east\nArrive north\nWaiting north\nTick\nWaiting north\nGreen\nTick 2\nGreen",
+    "expected": "arrive north 1\nwaiting north 1\ntick north green\nwaiting north 0\ngreen north\ntick north green\ntick east green\ngreen east",
+    "steps": [
+      {
+        "cmd": "New 3 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "3",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive north",
+        "out": [
+          "arrive north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting north",
+        "out": [
+          "waiting north 0"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'north'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-010",
+    "level": 3,
+    "name": "Every approach has somebody, so nothing is skipped",
+    "sample": false,
+    "input": "New 1 0 north east south\nArrive north\nArrive east\nArrive south\nTick\nGreen\nTick\nGreen\nTick\nGreen",
+    "expected": "arrive north 1\narrive east 1\narrive south 1\ntick east green\ngreen east\ntick south green\ngreen south\ntick north green\ngreen north",
+    "steps": [
+      {
+        "cmd": "New 1 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive north",
+        "out": [
+          "arrive north 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'north'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive east",
+        "out": [
+          "arrive east 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'east'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive south",
+        "out": [
+          "arrive south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-l4-crossing",
+    "level": 4,
+    "name": "A pedestrian presses the button",
+    "sample": true,
+    "input": "New 2 1 north east\nPress\nWalk\nTick\nWalk\nTick\nWalk\nGreen\nTick\nWalk\nGreen\nElapsed",
+    "expected": "press 3\nwalk false\ntick north green\nwalk false\ntick north yellow\nwalk false\ngreen -\ntick - walk\nwalk true\ngreen -\nelapsed 3",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-002",
+    "level": 4,
+    "name": "The crossing closes and the order carries on",
+    "sample": true,
+    "input": "New 2 1 north east\nPress\nTick 3\nWalk\nLights\nTick 2\nWalk\nGreen\nElapsed",
+    "expected": "press 3\ntick north green\ntick north yellow\ntick - walk\nwalk true\nlights 2\n  north red\n  east red\ntick - walk\ntick east green\nwalk false\ngreen east\nelapsed 5",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick north green",
+          "tick north yellow",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north red",
+          "  east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north red', 'east red']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick - walk",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 5"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-003",
+    "level": 4,
+    "name": "Nobody holds the green while the crossing is open",
+    "sample": true,
+    "input": "New 2 0 north east\nPress\nTick 2\nWalk\nGreen\nLight north\nLight east\nLights",
+    "expected": "press 2\ntick north green\ntick - walk\nwalk true\ngreen -\nlight north red\nlight east red\nlights 2\n  north red\n  east red",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light north",
+        "out": [
+          "light north red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'north'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Light east",
+        "out": [
+          "light east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "light",
+            "args": [
+              "'east'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Lights",
+        "out": [
+          "lights 2",
+          "  north red",
+          "  east red"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "lights",
+            "args": [],
+            "returns": "['north red', 'east red']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-004",
+    "level": 4,
+    "name": "A button nobody presses inserts nothing",
+    "sample": false,
+    "input": "New 2 1 north east\nWalk\nTick 6\nWalk\nGreen\nElapsed",
+    "expected": "walk false\ntick north green\ntick north yellow\ntick east green\ntick east green\ntick east yellow\ntick north green\nwalk false\ngreen north\nelapsed 6",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 6",
+        "out": [
+          "tick north green",
+          "tick north yellow",
+          "tick east green",
+          "tick east green",
+          "tick east yellow",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 6"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-005",
+    "level": 4,
+    "name": "Pressing again while the crossing is open",
+    "sample": false,
+    "input": "New 2 0 north east\nPress\nTick 2\nWalk\nPress\nTick\nWalk\nTick\nWalk\nGreen",
+    "expected": "press 2\ntick north green\ntick - walk\nwalk true\npress 2\ntick - walk\nwalk true\ntick east green\nwalk false\ngreen east",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-006",
+    "level": 4,
+    "name": "A press during the amber",
+    "sample": false,
+    "input": "New 2 2 north east\nTick 2\nGreen\nPress\nTick 2\nWalk\nGreen\nElapsed",
+    "expected": "tick north green\ntick north yellow\ngreen -\npress 4\ntick north yellow\ntick - walk\nwalk true\ngreen -\nelapsed 4",
+    "steps": [
+      {
+        "cmd": "New 2 2 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick north yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north yellow",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north yellow'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-007",
+    "level": 4,
+    "name": "An emergency and a crossing both waiting",
+    "sample": false,
+    "input": "New 2 1 north east south\nPress\nRequest south\nPending\nTick 3\nWalk\nTick 2\nWalk\nGreen",
+    "expected": "press 3\nrequest south 1\npending south\ntick - walk\ntick - walk\ntick south green\nwalk false\ntick south green\ntick south yellow\nwalk false\ngreen -",
+    "steps": [
+      {
+        "cmd": "New 2 1 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "1",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 3"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Request south",
+        "out": [
+          "request south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "request",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "pending",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick - walk",
+          "tick - walk",
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick south green",
+          "tick south yellow"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south yellow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-008",
+    "level": 4,
+    "name": "The crossing runs for as long as a green",
+    "sample": false,
+    "input": "New 4 0 north east\nPress\nTick 4\nWalk\nTick 3\nWalk\nTick\nWalk\nGreen",
+    "expected": "press 4\ntick north green\ntick north green\ntick north green\ntick - walk\nwalk true\ntick - walk\ntick - walk\ntick - walk\nwalk true\ntick east green\nwalk false\ngreen east",
+    "steps": [
+      {
+        "cmd": "New 4 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "4",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 4"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 4",
+        "out": [
+          "tick north green",
+          "tick north green",
+          "tick north green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [
+          "tick - walk",
+          "tick - walk",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick",
+        "out": [
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-009",
+    "level": 4,
+    "name": "A crossing on a single approach junction",
+    "sample": false,
+    "input": "New 2 0 north\nPress\nTick 2\nWalk\nGreen\nTick 2\nWalk\nGreen",
+    "expected": "press 2\ntick north green\ntick - walk\nwalk true\ngreen -\ntick - walk\ntick north green\nwalk false\ngreen north",
+    "steps": [
+      {
+        "cmd": "New 2 0 north",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green -"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick - walk",
+          "tick north green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green north"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'north'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-010",
+    "level": 4,
+    "name": "Demand still steers the order after a crossing",
+    "sample": false,
+    "input": "New 2 0 north east south\nArrive south\nPress\nTick 2\nWalk\nTick 2\nWalk\nGreen\nWaiting south",
+    "expected": "arrive south 1\npress 2\ntick north green\ntick - walk\nwalk true\ntick - walk\ntick south green\nwalk false\ngreen south\nwaiting south 1",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east south",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east', 'south']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Arrive south",
+        "out": [
+          "arrive south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "arrive",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick - walk",
+          "tick south green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'south green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green south"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'south'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting south",
+        "out": [
+          "waiting south 1"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "waiting",
+            "args": [
+              "'south'"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-011",
+    "level": 4,
+    "name": "Two crossings in one run",
+    "sample": false,
+    "input": "New 2 0 north east\nPress\nTick 2\nWalk\nTick 2\nWalk\nGreen\nPress\nTick 2\nWalk\nElapsed",
+    "expected": "press 2\ntick north green\ntick - walk\nwalk true\ntick - walk\ntick east green\nwalk false\ngreen east\npress 6\ntick east green\ntick - walk\nwalk true\nelapsed 6",
+    "steps": [
+      {
+        "cmd": "New 2 0 north east",
+        "out": [],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "['north', 'east']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 2"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick north green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'north green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick - walk",
+          "tick east green"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk false"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Green",
+        "out": [
+          "green east"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "green",
+            "args": [],
+            "returns": "'east'"
+          }
+        ]
+      },
+      {
+        "cmd": "Press",
+        "out": [
+          "press 6"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "press",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [
+          "tick east green",
+          "tick - walk"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'east green'"
+          },
+          {
+            "target": "Intersection",
+            "method": "tick",
+            "args": [],
+            "returns": "'- walk'"
+          }
+        ]
+      },
+      {
+        "cmd": "Walk",
+        "out": [
+          "walk true"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "walk",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Elapsed",
+        "out": [
+          "elapsed 6"
+        ],
+        "calls": [
+          {
+            "target": "Intersection",
+            "method": "elapsed",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      }
+    ]
+  }
+]

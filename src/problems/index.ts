@@ -11,10 +11,10 @@ import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
-import { trafficLightIntersection } from './classic/traffic-light-intersection'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
+import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
@@ -63,7 +63,6 @@ export const problems: Problem[] = [
   builderHttpRequest,
   concertSeatBooking,
   // State & history
-  trafficLightIntersection,
   stateVendingMachine,
   textEditorUndo,
   elevatorSystem,
@@ -73,6 +72,7 @@ export const problems: Problem[] = [
   rateLimiter,
   eventBus,
   // Multi-level simulation
+  trafficLightIntersection,
   fileHostingService,
   inMemoryDatabase,
   bankingSystem,
