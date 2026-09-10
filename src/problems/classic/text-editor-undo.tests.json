@@ -4,8 +4,8 @@
     "level": 1,
     "name": "Typing and moving the cursor",
     "sample": true,
-    "input": "New\nType xin chao\nMove 3\nType  ban\nMove 0\nType A\nText\nCursor",
-    "expected": "> xin chao|\n> xin| chao\n> xin ban| chao\n> |xin ban chao\n> A|xin ban chao\ntext [Axin ban chao]\ncursor 1",
+    "input": "New\nType hi there\nMove 2\nType  you\nMove 0\nType A\nText\nCursor",
+    "expected": "> hi there|\n> hi| there\n> hi you| there\n> |hi you there\n> A|hi you there\ntext [Ahi you there]\ncursor 1",
     "steps": [
       {
         "cmd": "New",
@@ -20,24 +20,24 @@
         ]
       },
       {
-        "cmd": "Type xin chao",
+        "cmd": "Type hi there",
         "out": [
-          "> xin chao|"
+          "> hi there|"
         ],
         "calls": [
           {
             "target": "TextEditor",
             "method": "type",
             "args": [
-              "'xin chao'"
+              "'hi there'"
             ],
-            "returns": "'xin chao'"
+            "returns": "'hi there'"
           },
           {
             "target": "TextEditor",
             "method": "text",
             "args": [],
-            "returns": "'xin chao'"
+            "returns": "'hi there'"
           },
           {
             "target": "TextEditor",
@@ -48,65 +48,65 @@
         ]
       },
       {
-        "cmd": "Move 3",
+        "cmd": "Move 2",
         "out": [
-          "> xin| chao"
+          "> hi| there"
         ],
         "calls": [
           {
             "target": "TextEditor",
             "method": "move",
             "args": [
-              "3"
+              "2"
             ],
-            "returns": "'xin chao'"
+            "returns": "'hi there'"
           },
           {
             "target": "TextEditor",
             "method": "text",
             "args": [],
-            "returns": "'xin chao'"
+            "returns": "'hi there'"
           },
           {
             "target": "TextEditor",
             "method": "cursor",
             "args": [],
-            "returns": "3"
+            "returns": "2"
           }
         ]
       },
       {
-        "cmd": "Type  ban",
+        "cmd": "Type  you",
         "out": [
-          "> xin ban| chao"
+          "> hi you| there"
         ],
         "calls": [
           {
             "target": "TextEditor",
             "method": "type",
             "args": [
-              "' ban'"
+              "' you'"
             ],
-            "returns": "'xin ban chao'"
+            "returns": "'hi you there'"
           },
           {
             "target": "TextEditor",
             "method": "text",
             "args": [],
-            "returns": "'xin ban chao'"
+            "returns": "'hi you there'"
           },
           {
             "target": "TextEditor",
             "method": "cursor",
             "args": [],
-            "returns": "7"
+            "returns": "6"
           }
         ]
       },
       {
         "cmd": "Move 0",
         "out": [
-          "> |xin ban chao"
+          "> |hi you there"
         ],
         "calls": [
           {
@@ -115,13 +115,13 @@
             "args": [
               "0"
             ],
-            "returns": "'xin ban chao'"
+            "returns": "'hi you there'"
           },
           {
             "target": "TextEditor",
             "method": "text",
             "args": [],
-            "returns": "'xin ban chao'"
+            "returns": "'hi you there'"
           },
           {
             "target": "TextEditor",
@@ -134,7 +134,7 @@
       {
         "cmd": "Type A",
         "out": [
-          "> A|xin ban chao"
+          "> A|hi you there"
         ],
         "calls": [
           {
@@ -143,13 +143,13 @@
             "args": [
               "'A'"
             ],
-            "returns": "'Axin ban chao'"
+            "returns": "'Ahi you there'"
           },
           {
             "target": "TextEditor",
             "method": "text",
             "args": [],
-            "returns": "'Axin ban chao'"
+            "returns": "'Ahi you there'"
           },
           {
             "target": "TextEditor",
@@ -162,14 +162,14 @@
       {
         "cmd": "Text",
         "out": [
-          "text [Axin ban chao]"
+          "text [Ahi you there]"
         ],
         "calls": [
           {
             "target": "TextEditor",
             "method": "text",
             "args": [],
-            "returns": "'Axin ban chao'"
+            "returns": "'Ahi you there'"
           }
         ]
       },

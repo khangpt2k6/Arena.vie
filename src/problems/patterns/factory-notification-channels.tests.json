@@ -4,8 +4,8 @@
     "level": 1,
     "name": "Three default channels",
     "sample": true,
-    "input": "New\nKinds\nSend email an@vidu.com - chao ban\nSend sms 0900111222 - chao ban\nSend push thiet-bi-1 - chao ban",
-    "expected": "Kinds email,sms,push\nemail no-reply -> an@vidu.com: chao ban\nsms -> 0900111222: chao ban\npush[normal] -> thiet-bi-1: chao ban",
+    "input": "New\nKinds\nSend email alice@example.com - hello there\nSend sms 0900111222 - hello there\nSend push device-1 - hello there",
+    "expected": "Kinds email,sms,push\nemail no-reply -> alice@example.com: hello there\nsms -> 0900111222: hello there\npush[normal] -> device-1: hello there",
     "steps": [
       {
         "cmd": "New",
@@ -22,7 +22,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BF5F110>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9B950>"
             ],
             "returns": null
           },
@@ -31,7 +31,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BF5C300>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BA00>"
             ],
             "returns": null
           },
@@ -40,7 +40,7 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BF5C7D0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BAB0>"
             ],
             "returns": null
           }
@@ -61,9 +61,9 @@
         ]
       },
       {
-        "cmd": "Send email an@vidu.com - chao ban",
+        "cmd": "Send email alice@example.com - hello there",
         "out": [
-          "email no-reply -> an@vidu.com: chao ban"
+          "email no-reply -> alice@example.com: hello there"
         ],
         "calls": [
           {
@@ -71,18 +71,18 @@
             "method": "send",
             "args": [
               "'email'",
-              "'an@vidu.com'",
-              "'chao ban'",
+              "'alice@example.com'",
+              "'hello there'",
               "{}"
             ],
-            "returns": "'email no-reply -> an@vidu.com: chao ban'"
+            "returns": "'email no-reply -> alice@example.com: hello there'"
           }
         ]
       },
       {
-        "cmd": "Send sms 0900111222 - chao ban",
+        "cmd": "Send sms 0900111222 - hello there",
         "out": [
-          "sms -> 0900111222: chao ban"
+          "sms -> 0900111222: hello there"
         ],
         "calls": [
           {
@@ -91,17 +91,17 @@
             "args": [
               "'sms'",
               "'0900111222'",
-              "'chao ban'",
+              "'hello there'",
               "{}"
             ],
-            "returns": "'sms -> 0900111222: chao ban'"
+            "returns": "'sms -> 0900111222: hello there'"
           }
         ]
       },
       {
-        "cmd": "Send push thiet-bi-1 - chao ban",
+        "cmd": "Send push device-1 - hello there",
         "out": [
-          "push[normal] -> thiet-bi-1: chao ban"
+          "push[normal] -> device-1: hello there"
         ],
         "calls": [
           {
@@ -109,11 +109,11 @@
             "method": "send",
             "args": [
               "'push'",
-              "'thiet-bi-1'",
-              "'chao ban'",
+              "'device-1'",
+              "'hello there'",
               "{}"
             ],
-            "returns": "'push[normal] -> thiet-bi-1: chao ban'"
+            "returns": "'push[normal] -> device-1: hello there'"
           }
         ]
       }
@@ -124,8 +124,8 @@
     "level": 1,
     "name": "Config overrides the defaults",
     "sample": true,
-    "input": "New\nSend email an@vidu.com sender=bot@vidu.com xin chao\nSend push may-2 priority=high canh bao\nSend sms 0900111222 max_length=30 mot tin nhan kha dai o day",
-    "expected": "email bot@vidu.com -> an@vidu.com: xin chao\npush[high] -> may-2: canh bao\nsms -> 0900111222: mot tin nhan kha dai o day",
+    "input": "New\nSend email alice@example.com sender=bot@example.com hello\nSend push machine-2 priority=high alert raised\nSend sms 0900111222 max_length=30 a fairly long text here",
+    "expected": "email bot@example.com -> alice@example.com: hello\npush[high] -> machine-2: alert raised\nsms -> 0900111222: a fairly long text here",
     "steps": [
       {
         "cmd": "New",
@@ -142,7 +142,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC39D20>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BB60>"
             ],
             "returns": null
           },
@@ -151,7 +151,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC39A60>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9B690>"
             ],
             "returns": null
           },
@@ -160,16 +160,16 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC3BA00>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BC10>"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "Send email an@vidu.com sender=bot@vidu.com xin chao",
+        "cmd": "Send email alice@example.com sender=bot@example.com hello",
         "out": [
-          "email bot@vidu.com -> an@vidu.com: xin chao"
+          "email bot@example.com -> alice@example.com: hello"
         ],
         "calls": [
           {
@@ -177,18 +177,18 @@
             "method": "send",
             "args": [
               "'email'",
-              "'an@vidu.com'",
-              "'xin chao'",
-              "{'sender': 'bot@vidu.com'}"
+              "'alice@example.com'",
+              "'hello'",
+              "{'sender': 'bot@example.com'}"
             ],
-            "returns": "'email bot@vidu.com -> an@vidu.com: xin chao'"
+            "returns": "'email bot@example.com -> alice@example.com: hello'"
           }
         ]
       },
       {
-        "cmd": "Send push may-2 priority=high canh bao",
+        "cmd": "Send push machine-2 priority=high alert raised",
         "out": [
-          "push[high] -> may-2: canh bao"
+          "push[high] -> machine-2: alert raised"
         ],
         "calls": [
           {
@@ -196,18 +196,18 @@
             "method": "send",
             "args": [
               "'push'",
-              "'may-2'",
-              "'canh bao'",
+              "'machine-2'",
+              "'alert raised'",
               "{'priority': 'high'}"
             ],
-            "returns": "'push[high] -> may-2: canh bao'"
+            "returns": "'push[high] -> machine-2: alert raised'"
           }
         ]
       },
       {
-        "cmd": "Send sms 0900111222 max_length=30 mot tin nhan kha dai o day",
+        "cmd": "Send sms 0900111222 max_length=30 a fairly long text here",
         "out": [
-          "sms -> 0900111222: mot tin nhan kha dai o day"
+          "sms -> 0900111222: a fairly long text here"
         ],
         "calls": [
           {
@@ -216,10 +216,10 @@
             "args": [
               "'sms'",
               "'0900111222'",
-              "'mot tin nhan kha dai o day'",
+              "'a fairly long text here'",
               "{'max_length': '30'}"
             ],
-            "returns": "'sms -> 0900111222: mot tin nhan kha dai o day'"
+            "returns": "'sms -> 0900111222: a fairly long text here'"
           }
         ]
       }
@@ -248,7 +248,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC0FD70>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC96F0>"
             ],
             "returns": null
           },
@@ -257,7 +257,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC0FE20>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC97A0>"
             ],
             "returns": null
           },
@@ -266,7 +266,7 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC0FED0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC9850>"
             ],
             "returns": null
           }
@@ -355,8 +355,8 @@
     "level": 1,
     "name": "Unregistered channel",
     "sample": true,
-    "input": "New\nSend fax A - xin chao\nUnreg sms\nKinds\nSend sms A - xin chao\nSend email A - xin chao",
-    "expected": "unknown fax\nKinds email,push\nunknown sms\nemail no-reply -> A: xin chao",
+    "input": "New\nSend fax A - hello\nUnreg sms\nKinds\nSend sms A - hello\nSend email A - hello",
+    "expected": "unknown fax\nKinds email,push\nunknown sms\nemail no-reply -> A: hello",
     "steps": [
       {
         "cmd": "New",
@@ -373,7 +373,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC63E20>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2B017A0>"
             ],
             "returns": null
           },
@@ -382,7 +382,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC63ED0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2B01850>"
             ],
             "returns": null
           },
@@ -391,14 +391,14 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC6F8A0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2B01900>"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "Send fax A - xin chao",
+        "cmd": "Send fax A - hello",
         "out": [
           "unknown fax"
         ],
@@ -433,16 +433,16 @@
         ]
       },
       {
-        "cmd": "Send sms A - xin chao",
+        "cmd": "Send sms A - hello",
         "out": [
           "unknown sms"
         ],
         "calls": []
       },
       {
-        "cmd": "Send email A - xin chao",
+        "cmd": "Send email A - hello",
         "out": [
-          "email no-reply -> A: xin chao"
+          "email no-reply -> A: hello"
         ],
         "calls": [
           {
@@ -451,10 +451,10 @@
             "args": [
               "'email'",
               "'A'",
-              "'xin chao'",
+              "'hello'",
               "{}"
             ],
-            "returns": "'email no-reply -> A: xin chao'"
+            "returns": "'email no-reply -> A: hello'"
           }
         ]
       }
@@ -483,7 +483,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD69430>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2ADD380>"
             ],
             "returns": null
           },
@@ -492,7 +492,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD694E0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2ADC7D0>"
             ],
             "returns": null
           },
@@ -501,7 +501,7 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD69590>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2ADD4E0>"
             ],
             "returns": null
           }
@@ -592,8 +592,8 @@
     "level": 1,
     "name": "A channel from the judge",
     "sample": true,
-    "input": "New\nRegWebhook hook https://vidu.com/hook\nKinds\nSend hook doi-truc - trien khai xong\nSend hook doi-truc url=https://khac.com/x trien khai xong\nDistinct hook",
-    "expected": "Kinds email,sms,push,hook\nwebhook https://vidu.com/hook -> doi-truc: trien khai xong\nwebhook https://khac.com/x -> doi-truc: trien khai xong\nDistinct hook True",
+    "input": "New\nRegWebhook hook https://example.com/hook\nKinds\nSend hook oncall-team - deploy finished\nSend hook oncall-team url=https://other.com/x deploy finished\nDistinct hook",
+    "expected": "Kinds email,sms,push,hook\nwebhook https://example.com/hook -> oncall-team: deploy finished\nwebhook https://other.com/x -> oncall-team: deploy finished\nDistinct hook True",
     "steps": [
       {
         "cmd": "New",
@@ -610,7 +610,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BC73ED0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC96F0>"
             ],
             "returns": null
           },
@@ -619,7 +619,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD2C040>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC97A0>"
             ],
             "returns": null
           },
@@ -628,14 +628,14 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD2C0F0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC9850>"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "RegWebhook hook https://vidu.com/hook",
+        "cmd": "RegWebhook hook https://example.com/hook",
         "out": [],
         "calls": [
           {
@@ -643,7 +643,7 @@
             "method": "register",
             "args": [
               "'hook'",
-              "<function <lambda> at 0x000001401BD2D850>"
+              "<function <lambda> at 0x00000180A2ACAFB0>"
             ],
             "returns": null
           }
@@ -664,9 +664,9 @@
         ]
       },
       {
-        "cmd": "Send hook doi-truc - trien khai xong",
+        "cmd": "Send hook oncall-team - deploy finished",
         "out": [
-          "webhook https://vidu.com/hook -> doi-truc: trien khai xong"
+          "webhook https://example.com/hook -> oncall-team: deploy finished"
         ],
         "calls": [
           {
@@ -674,18 +674,18 @@
             "method": "send",
             "args": [
               "'hook'",
-              "'doi-truc'",
-              "'trien khai xong'",
+              "'oncall-team'",
+              "'deploy finished'",
               "{}"
             ],
-            "returns": "'webhook https://vidu.com/hook -> doi-truc: trien khai xong'"
+            "returns": "'webhook https://example.com/hook -> oncall-team: deploy finished'"
           }
         ]
       },
       {
-        "cmd": "Send hook doi-truc url=https://khac.com/x trien khai xong",
+        "cmd": "Send hook oncall-team url=https://other.com/x deploy finished",
         "out": [
-          "webhook https://khac.com/x -> doi-truc: trien khai xong"
+          "webhook https://other.com/x -> oncall-team: deploy finished"
         ],
         "calls": [
           {
@@ -693,11 +693,11 @@
             "method": "send",
             "args": [
               "'hook'",
-              "'doi-truc'",
-              "'trien khai xong'",
-              "{'url': 'https://khac.com/x'}"
+              "'oncall-team'",
+              "'deploy finished'",
+              "{'url': 'https://other.com/x'}"
             ],
-            "returns": "'webhook https://khac.com/x -> doi-truc: trien khai xong'"
+            "returns": "'webhook https://other.com/x -> oncall-team: deploy finished'"
           }
         ]
       },
@@ -734,8 +734,8 @@
     "level": 1,
     "name": "Registering over a built in channel",
     "sample": false,
-    "input": "New\nRegWebhook email https://vidu.com/mail\nKinds\nSend email ai-do - noi dung\nSend push ai-do - noi dung",
-    "expected": "Kinds email,sms,push\nwebhook https://vidu.com/mail -> ai-do: noi dung\npush[normal] -> ai-do: noi dung",
+    "input": "New\nRegWebhook email https://example.com/mail\nKinds\nSend email someone - some content\nSend push someone - some content",
+    "expected": "Kinds email,sms,push\nwebhook https://example.com/mail -> someone: some content\npush[normal] -> someone: some content",
     "steps": [
       {
         "cmd": "New",
@@ -752,7 +752,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD55DD0>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2B14460>"
             ],
             "returns": null
           },
@@ -761,7 +761,7 @@
             "method": "register",
             "args": [
               "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD54B40>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2B143B0>"
             ],
             "returns": null
           },
@@ -770,14 +770,14 @@
             "method": "register",
             "args": [
               "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x000001401BD55E80>"
+              "<function default_factory.<locals>.<lambda> at 0x00000180A2B14300>"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "RegWebhook email https://vidu.com/mail",
+        "cmd": "RegWebhook email https://example.com/mail",
         "out": [],
         "calls": [
           {
@@ -785,7 +785,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function <lambda> at 0x000001401BD57690>"
+              "<function <lambda> at 0x00000180A2ADFE20>"
             ],
             "returns": null
           }
@@ -806,9 +806,9 @@
         ]
       },
       {
-        "cmd": "Send email ai-do - noi dung",
+        "cmd": "Send email someone - some content",
         "out": [
-          "webhook https://vidu.com/mail -> ai-do: noi dung"
+          "webhook https://example.com/mail -> someone: some content"
         ],
         "calls": [
           {
@@ -816,18 +816,18 @@
             "method": "send",
             "args": [
               "'email'",
-              "'ai-do'",
-              "'noi dung'",
+              "'someone'",
+              "'some content'",
               "{}"
             ],
-            "returns": "'webhook https://vidu.com/mail -> ai-do: noi dung'"
+            "returns": "'webhook https://example.com/mail -> someone: some content'"
           }
         ]
       },
       {
-        "cmd": "Send push ai-do - noi dung",
+        "cmd": "Send push someone - some content",
         "out": [
-          "push[normal] -> ai-do: noi dung"
+          "push[normal] -> someone: some content"
         ],
         "calls": [
           {
@@ -835,11 +835,11 @@
             "method": "send",
             "args": [
               "'push'",
-              "'ai-do'",
-              "'noi dung'",
+              "'someone'",
+              "'some content'",
               "{}"
             ],
-            "returns": "'push[normal] -> ai-do: noi dung'"
+            "returns": "'push[normal] -> someone: some content'"
           }
         ]
       }

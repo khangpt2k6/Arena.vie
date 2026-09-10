@@ -670,7 +670,7 @@
     "level": 1,
     "name": "Unknown item and sold out",
     "sample": false,
-    "input": "New\nRestock cola 1 30\nCoin 100\nSelect nuoc\nSelect cola\nDispense\nCoin 100\nSelect cola\nState\nRefund",
+    "input": "New\nRestock cola 1 30\nCoin 100\nSelect water\nSelect cola\nDispense\nCoin 100\nSelect cola\nState\nRefund",
     "expected": "stocked cola 1 @ 30\nbalance 100\nunknown item\nready cola\ndispensed cola change 70\nbalance 100\nsold out\nstate has_money\nrefunded 100",
     "steps": [
       {
@@ -720,7 +720,7 @@
         ]
       },
       {
-        "cmd": "Select nuoc",
+        "cmd": "Select water",
         "out": [
           "unknown item"
         ],
@@ -729,7 +729,7 @@
             "target": "VendingMachine",
             "method": "select",
             "args": [
-              "'nuoc'"
+              "'water'"
             ],
             "returns": "'unknown item'"
           }
@@ -978,8 +978,8 @@
     "level": 1,
     "name": "Reselect and add more coins",
     "sample": true,
-    "input": "New\nRestock cola 2 75\nRestock keo 2 40\nCoin 50\nSelect cola\nSelect keo\nState\nCoin 25\nState\nSelect cola\nState\nDispense\nStock cola\nStock keo",
-    "expected": "stocked cola 2 @ 75\nstocked keo 2 @ 40\nbalance 50\nneed 25 more\nready keo\nstate ready\nbalance 75\nstate ready\nready cola\nstate ready\ndispensed cola change 0\nstock cola 1\nstock keo 2",
+    "input": "New\nRestock cola 2 75\nRestock candy 2 40\nCoin 50\nSelect cola\nSelect candy\nState\nCoin 25\nState\nSelect cola\nState\nDispense\nStock cola\nStock candy",
+    "expected": "stocked cola 2 @ 75\nstocked candy 2 @ 40\nbalance 50\nneed 25 more\nready candy\nstate ready\nbalance 75\nstate ready\nready cola\nstate ready\ndispensed cola change 0\nstock cola 1\nstock candy 2",
     "steps": [
       {
         "cmd": "New",
@@ -1012,20 +1012,20 @@
         ]
       },
       {
-        "cmd": "Restock keo 2 40",
+        "cmd": "Restock candy 2 40",
         "out": [
-          "stocked keo 2 @ 40"
+          "stocked candy 2 @ 40"
         ],
         "calls": [
           {
             "target": "VendingMachine",
             "method": "restock",
             "args": [
-              "'keo'",
+              "'candy'",
               "2",
               "40"
             ],
-            "returns": "'stocked keo 2 @ 40'"
+            "returns": "'stocked candy 2 @ 40'"
           }
         ]
       },
@@ -1062,18 +1062,18 @@
         ]
       },
       {
-        "cmd": "Select keo",
+        "cmd": "Select candy",
         "out": [
-          "ready keo"
+          "ready candy"
         ],
         "calls": [
           {
             "target": "VendingMachine",
             "method": "select",
             "args": [
-              "'keo'"
+              "'candy'"
             ],
-            "returns": "'ready keo'"
+            "returns": "'ready candy'"
           }
         ]
       },
@@ -1182,16 +1182,16 @@
         ]
       },
       {
-        "cmd": "Stock keo",
+        "cmd": "Stock candy",
         "out": [
-          "stock keo 2"
+          "stock candy 2"
         ],
         "calls": [
           {
             "target": "VendingMachine",
             "method": "stock",
             "args": [
-              "'keo'"
+              "'candy'"
             ],
             "returns": "2"
           }

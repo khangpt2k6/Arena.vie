@@ -1803,8 +1803,8 @@
     "level": 3,
     "name": "Level 1 files count against nobody",
     "sample": false,
-    "input": "New\nAddUser an 100\nAddFile shared 500\nAddFileBy an f1 100\nGetSize shared\nDelete shared\nAddFileBy an f2 10",
-    "expected": "user an 100\nadd shared True\naddby an f1 0\nsize shared 500\ndelete shared 500\naddby an f2 none",
+    "input": "New\nAddUser alice 100\nAddFile shared 500\nAddFileBy alice f1 100\nGetSize shared\nDelete shared\nAddFileBy alice f2 10",
+    "expected": "user alice 100\nadd shared True\naddby alice f1 0\nsize shared 500\ndelete shared 500\naddby alice f2 none",
     "steps": [
       {
         "cmd": "New",
@@ -1819,16 +1819,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 100",
+        "cmd": "AddUser alice 100",
         "out": [
-          "user an 100"
+          "user alice 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "100"
             ],
             "returns": "100"
@@ -1853,16 +1853,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 100",
+        "cmd": "AddFileBy alice f1 100",
         "out": [
-          "addby an f1 0"
+          "addby alice f1 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "100"
             ],
@@ -1903,16 +1903,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 10",
+        "cmd": "AddFileBy alice f2 10",
         "out": [
-          "addby an f2 none"
+          "addby alice f2 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "10"
             ],
@@ -1927,8 +1927,8 @@
     "level": 3,
     "name": "Deleting returns quota",
     "sample": false,
-    "input": "New\nAddUser an 300\nAddFileBy an f1 200\nAddFileBy an f2 200\nDelete f1\nAddFileBy an f2 200\nAddFileBy an f3 150\nDelete f9",
-    "expected": "user an 300\naddby an f1 100\naddby an f2 none\ndelete f1 200\naddby an f2 100\naddby an f3 none\ndelete f9 none",
+    "input": "New\nAddUser alice 300\nAddFileBy alice f1 200\nAddFileBy alice f2 200\nDelete f1\nAddFileBy alice f2 200\nAddFileBy alice f3 150\nDelete f9",
+    "expected": "user alice 300\naddby alice f1 100\naddby alice f2 none\ndelete f1 200\naddby alice f2 100\naddby alice f3 none\ndelete f9 none",
     "steps": [
       {
         "cmd": "New",
@@ -1943,16 +1943,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 300",
+        "cmd": "AddUser alice 300",
         "out": [
-          "user an 300"
+          "user alice 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "300"
             ],
             "returns": "300"
@@ -1960,16 +1960,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 200",
+        "cmd": "AddFileBy alice f1 200",
         "out": [
-          "addby an f1 100"
+          "addby alice f1 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "200"
             ],
@@ -1978,16 +1978,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 200",
+        "cmd": "AddFileBy alice f2 200",
         "out": [
-          "addby an f2 none"
+          "addby alice f2 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "200"
             ],
@@ -2012,16 +2012,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 200",
+        "cmd": "AddFileBy alice f2 200",
         "out": [
-          "addby an f2 100"
+          "addby alice f2 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "200"
             ],
@@ -2030,16 +2030,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f3 150",
+        "cmd": "AddFileBy alice f3 150",
         "out": [
-          "addby an f3 none"
+          "addby alice f3 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f3'",
               "150"
             ],
@@ -2070,8 +2070,8 @@
     "level": 3,
     "name": "Merge into a user with no files",
     "sample": false,
-    "input": "New\nAddUser an 100\nAddUser binh 200\nAddFileBy binh b1 150\nMerge an binh\nAddFileBy an a1 150\nAddFileBy an a2 1\nGetSize b1",
-    "expected": "user an 100\nuser binh 200\naddby binh b1 50\nmerge an binh 150\naddby an a1 0\naddby an a2 none\nsize b1 150",
+    "input": "New\nAddUser alice 100\nAddUser bob 200\nAddFileBy bob b1 150\nMerge alice bob\nAddFileBy alice a1 150\nAddFileBy alice a2 1\nGetSize b1",
+    "expected": "user alice 100\nuser bob 200\naddby bob b1 50\nmerge alice bob 150\naddby alice a1 0\naddby alice a2 none\nsize b1 150",
     "steps": [
       {
         "cmd": "New",
@@ -2086,16 +2086,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 100",
+        "cmd": "AddUser alice 100",
         "out": [
-          "user an 100"
+          "user alice 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "100"
             ],
             "returns": "100"
@@ -2103,16 +2103,16 @@
         ]
       },
       {
-        "cmd": "AddUser binh 200",
+        "cmd": "AddUser bob 200",
         "out": [
-          "user binh 200"
+          "user bob 200"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'binh'",
+              "'bob'",
               "200"
             ],
             "returns": "200"
@@ -2120,16 +2120,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy binh b1 150",
+        "cmd": "AddFileBy bob b1 150",
         "out": [
-          "addby binh b1 50"
+          "addby bob b1 50"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'binh'",
+              "'bob'",
               "'b1'",
               "150"
             ],
@@ -2138,33 +2138,33 @@
         ]
       },
       {
-        "cmd": "Merge an binh",
+        "cmd": "Merge alice bob",
         "out": [
-          "merge an binh 150"
+          "merge alice bob 150"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "merge_users",
             "args": [
-              "'an'",
-              "'binh'"
+              "'alice'",
+              "'bob'"
             ],
             "returns": "150"
           }
         ]
       },
       {
-        "cmd": "AddFileBy an a1 150",
+        "cmd": "AddFileBy alice a1 150",
         "out": [
-          "addby an a1 0"
+          "addby alice a1 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'a1'",
               "150"
             ],
@@ -2173,16 +2173,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an a2 1",
+        "cmd": "AddFileBy alice a2 1",
         "out": [
-          "addby an a2 none"
+          "addby alice a2 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'a2'",
               "1"
             ],
@@ -2213,8 +2213,8 @@
     "level": 3,
     "name": "Merging two users",
     "sample": true,
-    "input": "New\nAddUser an 400\nAddUser binh 600\nAddFileBy an a1 100\nAddFileBy binh b1 200\nAddFileBy binh b2 100\nMerge an binh\nMerge an binh\nMerge an an\nAddFileBy an a2 600\nAddFileBy an a3 601",
-    "expected": "user an 400\nuser binh 600\naddby an a1 300\naddby binh b1 400\naddby binh b2 300\nmerge an binh 600\nmerge an binh none\nmerge an an none\naddby an a2 0\naddby an a3 none",
+    "input": "New\nAddUser alice 400\nAddUser bob 600\nAddFileBy alice a1 100\nAddFileBy bob b1 200\nAddFileBy bob b2 100\nMerge alice bob\nMerge alice bob\nMerge alice alice\nAddFileBy alice a2 600\nAddFileBy alice a3 601",
+    "expected": "user alice 400\nuser bob 600\naddby alice a1 300\naddby bob b1 400\naddby bob b2 300\nmerge alice bob 600\nmerge alice bob none\nmerge alice alice none\naddby alice a2 0\naddby alice a3 none",
     "steps": [
       {
         "cmd": "New",
@@ -2229,16 +2229,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 400",
+        "cmd": "AddUser alice 400",
         "out": [
-          "user an 400"
+          "user alice 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "400"
             ],
             "returns": "400"
@@ -2246,16 +2246,16 @@
         ]
       },
       {
-        "cmd": "AddUser binh 600",
+        "cmd": "AddUser bob 600",
         "out": [
-          "user binh 600"
+          "user bob 600"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'binh'",
+              "'bob'",
               "600"
             ],
             "returns": "600"
@@ -2263,16 +2263,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an a1 100",
+        "cmd": "AddFileBy alice a1 100",
         "out": [
-          "addby an a1 300"
+          "addby alice a1 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'a1'",
               "100"
             ],
@@ -2281,16 +2281,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy binh b1 200",
+        "cmd": "AddFileBy bob b1 200",
         "out": [
-          "addby binh b1 400"
+          "addby bob b1 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'binh'",
+              "'bob'",
               "'b1'",
               "200"
             ],
@@ -2299,16 +2299,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy binh b2 100",
+        "cmd": "AddFileBy bob b2 100",
         "out": [
-          "addby binh b2 300"
+          "addby bob b2 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'binh'",
+              "'bob'",
               "'b2'",
               "100"
             ],
@@ -2317,67 +2317,67 @@
         ]
       },
       {
-        "cmd": "Merge an binh",
+        "cmd": "Merge alice bob",
         "out": [
-          "merge an binh 600"
+          "merge alice bob 600"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "merge_users",
             "args": [
-              "'an'",
-              "'binh'"
+              "'alice'",
+              "'bob'"
             ],
             "returns": "600"
           }
         ]
       },
       {
-        "cmd": "Merge an binh",
+        "cmd": "Merge alice bob",
         "out": [
-          "merge an binh none"
+          "merge alice bob none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "merge_users",
             "args": [
-              "'an'",
-              "'binh'"
+              "'alice'",
+              "'bob'"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "Merge an an",
+        "cmd": "Merge alice alice",
         "out": [
-          "merge an an none"
+          "merge alice alice none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "merge_users",
             "args": [
-              "'an'",
-              "'an'"
+              "'alice'",
+              "'alice'"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "AddFileBy an a2 600",
+        "cmd": "AddFileBy alice a2 600",
         "out": [
-          "addby an a2 0"
+          "addby alice a2 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'a2'",
               "600"
             ],
@@ -2386,16 +2386,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an a3 601",
+        "cmd": "AddFileBy alice a3 601",
         "out": [
-          "addby an a3 none"
+          "addby alice a3 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'a3'",
               "601"
             ],
@@ -2410,8 +2410,8 @@
     "level": 3,
     "name": "Quota consumed to the last byte",
     "sample": false,
-    "input": "New\nAddUser an 100\nAddFileBy an f1 60\nAddFileBy an f2 40\nAddFileBy an f3 1\nDelete f2\nAddFileBy an f3 40\nAddFileBy an f4 1",
-    "expected": "user an 100\naddby an f1 40\naddby an f2 0\naddby an f3 none\ndelete f2 40\naddby an f3 0\naddby an f4 none",
+    "input": "New\nAddUser alice 100\nAddFileBy alice f1 60\nAddFileBy alice f2 40\nAddFileBy alice f3 1\nDelete f2\nAddFileBy alice f3 40\nAddFileBy alice f4 1",
+    "expected": "user alice 100\naddby alice f1 40\naddby alice f2 0\naddby alice f3 none\ndelete f2 40\naddby alice f3 0\naddby alice f4 none",
     "steps": [
       {
         "cmd": "New",
@@ -2426,16 +2426,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 100",
+        "cmd": "AddUser alice 100",
         "out": [
-          "user an 100"
+          "user alice 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "100"
             ],
             "returns": "100"
@@ -2443,16 +2443,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 60",
+        "cmd": "AddFileBy alice f1 60",
         "out": [
-          "addby an f1 40"
+          "addby alice f1 40"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "60"
             ],
@@ -2461,16 +2461,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 40",
+        "cmd": "AddFileBy alice f2 40",
         "out": [
-          "addby an f2 0"
+          "addby alice f2 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "40"
             ],
@@ -2479,16 +2479,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f3 1",
+        "cmd": "AddFileBy alice f3 1",
         "out": [
-          "addby an f3 none"
+          "addby alice f3 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f3'",
               "1"
             ],
@@ -2513,16 +2513,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f3 40",
+        "cmd": "AddFileBy alice f3 40",
         "out": [
-          "addby an f3 0"
+          "addby alice f3 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f3'",
               "40"
             ],
@@ -2531,16 +2531,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f4 1",
+        "cmd": "AddFileBy alice f4 1",
         "out": [
-          "addby an f4 none"
+          "addby alice f4 none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f4'",
               "1"
             ],
@@ -2555,8 +2555,8 @@
     "level": 3,
     "name": "User quotas",
     "sample": true,
-    "input": "New\nAddUser an 500\nAddUser an 900\nAddFileBy an /an/1.txt 200\nAddFileBy an /an/2.txt 200\nAddFileBy an /an/3.txt 200\nAddFileBy ai-do /x 10\nAddFileBy an /an/1.txt 10\nGetSize /an/3.txt",
-    "expected": "user an 500\nuser an none\naddby an /an/1.txt 300\naddby an /an/2.txt 100\naddby an /an/3.txt none\naddby ai-do /x none\naddby an /an/1.txt none\nsize /an/3.txt none",
+    "input": "New\nAddUser alice 500\nAddUser alice 900\nAddFileBy alice /alice/1.txt 200\nAddFileBy alice /alice/2.txt 200\nAddFileBy alice /alice/3.txt 200\nAddFileBy ai-do /x 10\nAddFileBy alice /alice/1.txt 10\nGetSize /alice/3.txt",
+    "expected": "user alice 500\nuser alice none\naddby alice /alice/1.txt 300\naddby alice /alice/2.txt 100\naddby alice /alice/3.txt none\naddby ai-do /x none\naddby alice /alice/1.txt none\nsize /alice/3.txt none",
     "steps": [
       {
         "cmd": "New",
@@ -2571,16 +2571,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 500",
+        "cmd": "AddUser alice 500",
         "out": [
-          "user an 500"
+          "user alice 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "500"
             ],
             "returns": "500"
@@ -2588,16 +2588,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 900",
+        "cmd": "AddUser alice 900",
         "out": [
-          "user an none"
+          "user alice none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "900"
             ],
             "returns": null
@@ -2605,17 +2605,17 @@
         ]
       },
       {
-        "cmd": "AddFileBy an /an/1.txt 200",
+        "cmd": "AddFileBy alice /alice/1.txt 200",
         "out": [
-          "addby an /an/1.txt 300"
+          "addby alice /alice/1.txt 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
-              "'/an/1.txt'",
+              "'alice'",
+              "'/alice/1.txt'",
               "200"
             ],
             "returns": "300"
@@ -2623,17 +2623,17 @@
         ]
       },
       {
-        "cmd": "AddFileBy an /an/2.txt 200",
+        "cmd": "AddFileBy alice /alice/2.txt 200",
         "out": [
-          "addby an /an/2.txt 100"
+          "addby alice /alice/2.txt 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
-              "'/an/2.txt'",
+              "'alice'",
+              "'/alice/2.txt'",
               "200"
             ],
             "returns": "100"
@@ -2641,17 +2641,17 @@
         ]
       },
       {
-        "cmd": "AddFileBy an /an/3.txt 200",
+        "cmd": "AddFileBy alice /alice/3.txt 200",
         "out": [
-          "addby an /an/3.txt none"
+          "addby alice /alice/3.txt none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
-              "'/an/3.txt'",
+              "'alice'",
+              "'/alice/3.txt'",
               "200"
             ],
             "returns": null
@@ -2677,17 +2677,17 @@
         ]
       },
       {
-        "cmd": "AddFileBy an /an/1.txt 10",
+        "cmd": "AddFileBy alice /alice/1.txt 10",
         "out": [
-          "addby an /an/1.txt none"
+          "addby alice /alice/1.txt none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
-              "'/an/1.txt'",
+              "'alice'",
+              "'/alice/1.txt'",
               "10"
             ],
             "returns": null
@@ -2695,16 +2695,16 @@
         ]
       },
       {
-        "cmd": "GetSize /an/3.txt",
+        "cmd": "GetSize /alice/3.txt",
         "out": [
-          "size /an/3.txt none"
+          "size /alice/3.txt none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "get_file_size",
             "args": [
-              "'/an/3.txt'"
+              "'/alice/3.txt'"
             ],
             "returns": null
           }
@@ -2717,8 +2717,8 @@
     "level": 4,
     "name": "Backing up a user with no files",
     "sample": false,
-    "input": "New\nAddUser an 500\nBackup an\nAddFileBy an f1 100\nRestore an\nGetSize f1\nAddFileBy an f2 500",
-    "expected": "user an 500\nbackup an 0\naddby an f1 400\nrestore an 0\nsize f1 none\naddby an f2 0",
+    "input": "New\nAddUser alice 500\nBackup alice\nAddFileBy alice f1 100\nRestore alice\nGetSize f1\nAddFileBy alice f2 500",
+    "expected": "user alice 500\nbackup alice 0\naddby alice f1 400\nrestore alice 0\nsize f1 none\naddby alice f2 0",
     "steps": [
       {
         "cmd": "New",
@@ -2733,16 +2733,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 500",
+        "cmd": "AddUser alice 500",
         "out": [
-          "user an 500"
+          "user alice 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "500"
             ],
             "returns": "500"
@@ -2750,32 +2750,32 @@
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 0"
+          "backup alice 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "0"
           }
         ]
       },
       {
-        "cmd": "AddFileBy an f1 100",
+        "cmd": "AddFileBy alice f1 100",
         "out": [
-          "addby an f1 400"
+          "addby alice f1 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "100"
             ],
@@ -2784,16 +2784,16 @@
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an 0"
+          "restore alice 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "0"
           }
@@ -2816,16 +2816,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 500",
+        "cmd": "AddFileBy alice f2 500",
         "out": [
-          "addby an f2 0"
+          "addby alice f2 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "500"
             ],
@@ -2840,8 +2840,8 @@
     "level": 4,
     "name": "Backup and restore",
     "sample": true,
-    "input": "New\nAddUser an 500\nAddFileBy an f1 100\nAddFileBy an f2 100\nBackup an\nAddFileBy an f3 100\nDelete f1\nRestore an\nGetSize f1\nGetSize f2\nGetSize f3\nAddFileBy an f4 200",
-    "expected": "user an 500\naddby an f1 400\naddby an f2 300\nbackup an 2\naddby an f3 200\ndelete f1 100\nrestore an 2\nsize f1 100\nsize f2 100\nsize f3 none\naddby an f4 100",
+    "input": "New\nAddUser alice 500\nAddFileBy alice f1 100\nAddFileBy alice f2 100\nBackup alice\nAddFileBy alice f3 100\nDelete f1\nRestore alice\nGetSize f1\nGetSize f2\nGetSize f3\nAddFileBy alice f4 200",
+    "expected": "user alice 500\naddby alice f1 400\naddby alice f2 300\nbackup alice 2\naddby alice f3 200\ndelete f1 100\nrestore alice 2\nsize f1 100\nsize f2 100\nsize f3 none\naddby alice f4 100",
     "steps": [
       {
         "cmd": "New",
@@ -2856,16 +2856,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 500",
+        "cmd": "AddUser alice 500",
         "out": [
-          "user an 500"
+          "user alice 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "500"
             ],
             "returns": "500"
@@ -2873,16 +2873,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 100",
+        "cmd": "AddFileBy alice f1 100",
         "out": [
-          "addby an f1 400"
+          "addby alice f1 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "100"
             ],
@@ -2891,16 +2891,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 100",
+        "cmd": "AddFileBy alice f2 100",
         "out": [
-          "addby an f2 300"
+          "addby alice f2 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "100"
             ],
@@ -2909,32 +2909,32 @@
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 2"
+          "backup alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
         ]
       },
       {
-        "cmd": "AddFileBy an f3 100",
+        "cmd": "AddFileBy alice f3 100",
         "out": [
-          "addby an f3 200"
+          "addby alice f3 200"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f3'",
               "100"
             ],
@@ -2959,16 +2959,16 @@
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an 2"
+          "restore alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
@@ -3023,16 +3023,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f4 200",
+        "cmd": "AddFileBy alice f4 200",
         "out": [
-          "addby an f4 100"
+          "addby alice f4 100"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f4'",
               "200"
             ],
@@ -3047,8 +3047,8 @@
     "level": 4,
     "name": "A second backup replaces the first",
     "sample": false,
-    "input": "New\nAddUser an 500\nAddFileBy an f1 100\nBackup an\nAddFileBy an f2 100\nBackup an\nDelete f1\nDelete f2\nRestore an\nGetSize f1\nGetSize f2",
-    "expected": "user an 500\naddby an f1 400\nbackup an 1\naddby an f2 300\nbackup an 2\ndelete f1 100\ndelete f2 100\nrestore an 2\nsize f1 100\nsize f2 100",
+    "input": "New\nAddUser alice 500\nAddFileBy alice f1 100\nBackup alice\nAddFileBy alice f2 100\nBackup alice\nDelete f1\nDelete f2\nRestore alice\nGetSize f1\nGetSize f2",
+    "expected": "user alice 500\naddby alice f1 400\nbackup alice 1\naddby alice f2 300\nbackup alice 2\ndelete f1 100\ndelete f2 100\nrestore alice 2\nsize f1 100\nsize f2 100",
     "steps": [
       {
         "cmd": "New",
@@ -3063,16 +3063,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 500",
+        "cmd": "AddUser alice 500",
         "out": [
-          "user an 500"
+          "user alice 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "500"
             ],
             "returns": "500"
@@ -3080,16 +3080,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 100",
+        "cmd": "AddFileBy alice f1 100",
         "out": [
-          "addby an f1 400"
+          "addby alice f1 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "100"
             ],
@@ -3098,32 +3098,32 @@
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 1"
+          "backup alice 1"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "1"
           }
         ]
       },
       {
-        "cmd": "AddFileBy an f2 100",
+        "cmd": "AddFileBy alice f2 100",
         "out": [
-          "addby an f2 300"
+          "addby alice f2 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "100"
             ],
@@ -3132,16 +3132,16 @@
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 2"
+          "backup alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
@@ -3180,16 +3180,16 @@
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an 2"
+          "restore alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
@@ -3234,8 +3234,8 @@
     "level": 4,
     "name": "Restore what a merge brought over",
     "sample": false,
-    "input": "New\nAddUser an 300\nAddUser binh 300\nAddFileBy an a1 100\nAddFileBy binh b1 100\nMerge an binh\nBackup an\nDelete a1\nDelete b1\nRestore an\nGetSize a1\nGetSize b1",
-    "expected": "user an 300\nuser binh 300\naddby an a1 200\naddby binh b1 200\nmerge an binh 400\nbackup an 2\ndelete a1 100\ndelete b1 100\nrestore an 2\nsize a1 100\nsize b1 100",
+    "input": "New\nAddUser alice 300\nAddUser bob 300\nAddFileBy alice a1 100\nAddFileBy bob b1 100\nMerge alice bob\nBackup alice\nDelete a1\nDelete b1\nRestore alice\nGetSize a1\nGetSize b1",
+    "expected": "user alice 300\nuser bob 300\naddby alice a1 200\naddby bob b1 200\nmerge alice bob 400\nbackup alice 2\ndelete a1 100\ndelete b1 100\nrestore alice 2\nsize a1 100\nsize b1 100",
     "steps": [
       {
         "cmd": "New",
@@ -3250,16 +3250,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 300",
+        "cmd": "AddUser alice 300",
         "out": [
-          "user an 300"
+          "user alice 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "300"
             ],
             "returns": "300"
@@ -3267,16 +3267,16 @@
         ]
       },
       {
-        "cmd": "AddUser binh 300",
+        "cmd": "AddUser bob 300",
         "out": [
-          "user binh 300"
+          "user bob 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'binh'",
+              "'bob'",
               "300"
             ],
             "returns": "300"
@@ -3284,16 +3284,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an a1 100",
+        "cmd": "AddFileBy alice a1 100",
         "out": [
-          "addby an a1 200"
+          "addby alice a1 200"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'a1'",
               "100"
             ],
@@ -3302,16 +3302,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy binh b1 100",
+        "cmd": "AddFileBy bob b1 100",
         "out": [
-          "addby binh b1 200"
+          "addby bob b1 200"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'binh'",
+              "'bob'",
               "'b1'",
               "100"
             ],
@@ -3320,33 +3320,33 @@
         ]
       },
       {
-        "cmd": "Merge an binh",
+        "cmd": "Merge alice bob",
         "out": [
-          "merge an binh 400"
+          "merge alice bob 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "merge_users",
             "args": [
-              "'an'",
-              "'binh'"
+              "'alice'",
+              "'bob'"
             ],
             "returns": "400"
           }
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 2"
+          "backup alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
@@ -3385,16 +3385,16 @@
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an 2"
+          "restore alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
@@ -3439,8 +3439,8 @@
     "level": 4,
     "name": "Restore skips a claimed name",
     "sample": false,
-    "input": "New\nAddUser an 500\nAddUser binh 500\nAddFileBy an f1 100\nAddFileBy an f2 100\nBackup an\nDelete f1\nAddFileBy binh f1 50\nRestore an\nGetSize f1\nGetSize f2\nAddFileBy an f9 400",
-    "expected": "user an 500\nuser binh 500\naddby an f1 400\naddby an f2 300\nbackup an 2\ndelete f1 100\naddby binh f1 450\nrestore an 1\nsize f1 50\nsize f2 100\naddby an f9 0",
+    "input": "New\nAddUser alice 500\nAddUser bob 500\nAddFileBy alice f1 100\nAddFileBy alice f2 100\nBackup alice\nDelete f1\nAddFileBy bob f1 50\nRestore alice\nGetSize f1\nGetSize f2\nAddFileBy alice f9 400",
+    "expected": "user alice 500\nuser bob 500\naddby alice f1 400\naddby alice f2 300\nbackup alice 2\ndelete f1 100\naddby bob f1 450\nrestore alice 1\nsize f1 50\nsize f2 100\naddby alice f9 0",
     "steps": [
       {
         "cmd": "New",
@@ -3455,16 +3455,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 500",
+        "cmd": "AddUser alice 500",
         "out": [
-          "user an 500"
+          "user alice 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "500"
             ],
             "returns": "500"
@@ -3472,16 +3472,16 @@
         ]
       },
       {
-        "cmd": "AddUser binh 500",
+        "cmd": "AddUser bob 500",
         "out": [
-          "user binh 500"
+          "user bob 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'binh'",
+              "'bob'",
               "500"
             ],
             "returns": "500"
@@ -3489,16 +3489,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 100",
+        "cmd": "AddFileBy alice f1 100",
         "out": [
-          "addby an f1 400"
+          "addby alice f1 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "100"
             ],
@@ -3507,16 +3507,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f2 100",
+        "cmd": "AddFileBy alice f2 100",
         "out": [
-          "addby an f2 300"
+          "addby alice f2 300"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f2'",
               "100"
             ],
@@ -3525,16 +3525,16 @@
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 2"
+          "backup alice 2"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "2"
           }
@@ -3557,16 +3557,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy binh f1 50",
+        "cmd": "AddFileBy bob f1 50",
         "out": [
-          "addby binh f1 450"
+          "addby bob f1 450"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'binh'",
+              "'bob'",
               "'f1'",
               "50"
             ],
@@ -3575,16 +3575,16 @@
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an 1"
+          "restore alice 1"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "1"
           }
@@ -3623,16 +3623,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f9 400",
+        "cmd": "AddFileBy alice f9 400",
         "out": [
-          "addby an f9 0"
+          "addby alice f9 0"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f9'",
               "400"
             ],
@@ -3647,8 +3647,8 @@
     "level": 4,
     "name": "Restore with no backup taken",
     "sample": false,
-    "input": "New\nAddUser an 500\nAddFileBy an f1 100\nRestore an\nRestore ai-do\nBackup ai-do\nBackup an\nRestore an\nGetSize f1",
-    "expected": "user an 500\naddby an f1 400\nrestore an none\nrestore ai-do none\nbackup ai-do none\nbackup an 1\nrestore an 1\nsize f1 100",
+    "input": "New\nAddUser alice 500\nAddFileBy alice f1 100\nRestore alice\nRestore ai-do\nBackup ai-do\nBackup alice\nRestore alice\nGetSize f1",
+    "expected": "user alice 500\naddby alice f1 400\nrestore alice none\nrestore ai-do none\nbackup ai-do none\nbackup alice 1\nrestore alice 1\nsize f1 100",
     "steps": [
       {
         "cmd": "New",
@@ -3663,16 +3663,16 @@
         ]
       },
       {
-        "cmd": "AddUser an 500",
+        "cmd": "AddUser alice 500",
         "out": [
-          "user an 500"
+          "user alice 500"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_user",
             "args": [
-              "'an'",
+              "'alice'",
               "500"
             ],
             "returns": "500"
@@ -3680,16 +3680,16 @@
         ]
       },
       {
-        "cmd": "AddFileBy an f1 100",
+        "cmd": "AddFileBy alice f1 100",
         "out": [
-          "addby an f1 400"
+          "addby alice f1 400"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "add_file_by",
             "args": [
-              "'an'",
+              "'alice'",
               "'f1'",
               "100"
             ],
@@ -3698,16 +3698,16 @@
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an none"
+          "restore alice none"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": null
           }
@@ -3746,32 +3746,32 @@
         ]
       },
       {
-        "cmd": "Backup an",
+        "cmd": "Backup alice",
         "out": [
-          "backup an 1"
+          "backup alice 1"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "backup_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "1"
           }
         ]
       },
       {
-        "cmd": "Restore an",
+        "cmd": "Restore alice",
         "out": [
-          "restore an 1"
+          "restore alice 1"
         ],
         "calls": [
           {
             "target": "FileHostingService",
             "method": "restore_user",
             "args": [
-              "'an'"
+              "'alice'"
             ],
             "returns": "1"
           }
