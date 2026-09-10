@@ -1,0 +1,4364 @@
+[
+  {
+    "id": "ex-dispenser-api",
+    "level": 1,
+    "name": "Load the machine, ask what it holds, then take money out",
+    "sample": true,
+    "input": "New 50 20 10\nLoad 50 2\nLoad 20 3\nLoad 10 4\nTotal\nNotes\nInv\nCan 80\nDraw 80\nCount 50\nInv\nEmpty\nTotal",
+    "expected": "load 50 2\nload 20 3\nload 10 4\ntotal 200\nnotes 9\ninv 3\n  50 x2\n  20 x3\n  10 x4\ncan 80 true\ndraw 80 3\n  50 x1\n  20 x1\n  10 x1\ncount 50 1\ninv 3\n  50 x1\n  20 x2\n  10 x3\nempty 120\ntotal 0",
+    "steps": [
+      {
+        "cmd": "New 50 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 2",
+        "out": [
+          "load 50 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 3",
+        "out": [
+          "load 20 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 4",
+        "out": [
+          "load 10 4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "4"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 200"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 9"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 3",
+          "  50 x2",
+          "  20 x3",
+          "  10 x4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['50 x2', '20 x3', '10 x4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 80",
+        "out": [
+          "can 80 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "80"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 80",
+        "out": [
+          "draw 80 3",
+          "  50 x1",
+          "  20 x1",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "80"
+            ],
+            "returns": "['50 x1', '20 x1', '10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 50",
+        "out": [
+          "count 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "50"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 3",
+          "  50 x1",
+          "  20 x2",
+          "  10 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['50 x1', '20 x2', '10 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Empty",
+        "out": [
+          "empty 120"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "empty",
+            "args": [],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-002",
+    "level": 1,
+    "name": "Starting with the largest note is sometimes the wrong move",
+    "sample": true,
+    "input": "New 4 3\nLoad 4 1\nLoad 3 2\nCan 6\nDraw 6\nInv\nTotal",
+    "expected": "load 4 1\nload 3 2\ncan 6 true\ndraw 6 1\n  3 x2\ninv 1\n  4 x1\ntotal 4",
+    "steps": [
+      {
+        "cmd": "New 4 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[4, 3]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 4 1",
+        "out": [
+          "load 4 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "4",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 3 2",
+        "out": [
+          "load 3 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "3",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 6",
+        "out": [
+          "can 6 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "6"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 6",
+        "out": [
+          "draw 6 1",
+          "  3 x2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "6"
+            ],
+            "returns": "['3 x2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 1",
+          "  4 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['4 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-003",
+    "level": 1,
+    "name": "Everything the machine refuses",
+    "sample": true,
+    "input": "New 50 20\nLoad 50 1\nTryDraw 30\nTryDraw 0\nTryDraw -5\nTryLoad 5 1\nTryLoad 50 0\nTryCount 5\nTryNew\nTryNew 50 50\nTryNew 0\nTotal",
+    "expected": "load 50 1\ntrydraw error cannot dispense that amount\ntrydraw error amount must be positive\ntrydraw error amount must be positive\ntryload error unknown denomination\ntryload error count must be positive\ntrycount error unknown denomination\ntrynew error there must be at least one denomination\ntrynew error denominations must not repeat\ntrynew error denominations must be positive\ntotal 50",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 30",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryDraw 0",
+        "out": [
+          "trydraw error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryDraw -5",
+        "out": [
+          "trydraw error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryLoad 5 1",
+        "out": [
+          "tryload error unknown denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryLoad 50 0",
+        "out": [
+          "tryload error count must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryCount 5",
+        "out": [
+          "trycount error unknown denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew",
+        "out": [
+          "trynew error there must be at least one denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 50 50",
+        "out": [
+          "trynew error denominations must not repeat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 0",
+        "out": [
+          "trynew error denominations must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 50"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "50"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-004",
+    "level": 1,
+    "name": "A refused withdrawal leaves the drawer untouched",
+    "sample": true,
+    "input": "New 100 50 20\nLoad 100 1\nLoad 50 1\nLoad 20 1\nInv\nTryDraw 130\nInv\nTotal\nNotes\nDraw 170\nInv",
+    "expected": "load 100 1\nload 50 1\nload 20 1\ninv 3\n  100 x1\n  50 x1\n  20 x1\ntrydraw error cannot dispense that amount\ninv 3\n  100 x1\n  50 x1\n  20 x1\ntotal 170\nnotes 3\ndraw 170 3\n  100 x1\n  50 x1\n  20 x1\ninv 0",
+    "steps": [
+      {
+        "cmd": "New 100 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[100, 50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 100 1",
+        "out": [
+          "load 100 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "100",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 1",
+        "out": [
+          "load 20 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 3",
+          "  100 x1",
+          "  50 x1",
+          "  20 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['100 x1', '50 x1', '20 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 130",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 3",
+          "  100 x1",
+          "  50 x1",
+          "  20 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['100 x1', '50 x1', '20 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 170"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "170"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 170",
+        "out": [
+          "draw 170 3",
+          "  100 x1",
+          "  50 x1",
+          "  20 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "170"
+            ],
+            "returns": "['100 x1', '50 x1', '20 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-005",
+    "level": 1,
+    "name": "The machine empties itself and then can dispense nothing",
+    "sample": true,
+    "input": "New 20 10\nLoad 20 3\nLoad 10 1\nCan 70\nDraw 70\nInv\nNotes\nCan 10\nTryDraw 10",
+    "expected": "load 20 3\nload 10 1\ncan 70 true\ndraw 70 2\n  20 x3\n  10 x1\ninv 0\nnotes 0\ncan 10 false\ntrydraw error cannot dispense that amount",
+    "steps": [
+      {
+        "cmd": "New 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 3",
+        "out": [
+          "load 20 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 1",
+        "out": [
+          "load 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 70",
+        "out": [
+          "can 70 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "70"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 70",
+        "out": [
+          "draw 70 2",
+          "  20 x3",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "70"
+            ],
+            "returns": "['20 x3', '10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 10",
+        "out": [
+          "can 10 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "10"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 10",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "a-006",
+    "level": 1,
+    "name": "A machine with one denomination",
+    "sample": true,
+    "input": "New 25\nLoad 25 4\nTotal\nCan 75\nDraw 75\nCount 25\nCan 30\nTryDraw 30\nInv",
+    "expected": "load 25 4\ntotal 100\ncan 75 true\ndraw 75 1\n  25 x3\ncount 25 1\ncan 30 false\ntrydraw error cannot dispense that amount\ninv 1\n  25 x1",
+    "steps": [
+      {
+        "cmd": "New 25",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[25]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 25 4",
+        "out": [
+          "load 25 4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "25",
+              "4"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 100"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 75",
+        "out": [
+          "can 75 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "75"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 75",
+        "out": [
+          "draw 75 1",
+          "  25 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "75"
+            ],
+            "returns": "['25 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 25",
+        "out": [
+          "count 25 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "25"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 30",
+        "out": [
+          "can 30 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "30"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 30",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 1",
+          "  25 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['25 x1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-007",
+    "level": 1,
+    "name": "Asking whether a withdrawal would work takes nothing out",
+    "sample": true,
+    "input": "New 50 20 10\nLoad 50 1\nLoad 20 1\nLoad 10 1\nCan 80\nNotes\nTotal\nCan 80\nTryCan 0\nDraw 80\nNotes",
+    "expected": "load 50 1\nload 20 1\nload 10 1\ncan 80 true\nnotes 3\ntotal 80\ncan 80 true\ntrycan error amount must be positive\ndraw 80 3\n  50 x1\n  20 x1\n  10 x1\nnotes 0",
+    "steps": [
+      {
+        "cmd": "New 50 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 1",
+        "out": [
+          "load 20 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 1",
+        "out": [
+          "load 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 80",
+        "out": [
+          "can 80 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "80"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 80"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "80"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 80",
+        "out": [
+          "can 80 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "80"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryCan 0",
+        "out": [
+          "trycan error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Draw 80",
+        "out": [
+          "draw 80 3",
+          "  50 x1",
+          "  20 x1",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "80"
+            ],
+            "returns": "['50 x1', '20 x1', '10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-008",
+    "level": 1,
+    "name": "Backing off the largest note twice over",
+    "sample": false,
+    "input": "New 7 5 3\nLoad 7 1\nLoad 5 1\nLoad 3 3\nCan 9\nDraw 9\nInv\nTotal",
+    "expected": "load 7 1\nload 5 1\nload 3 3\ncan 9 true\ndraw 9 1\n  3 x3\ninv 2\n  7 x1\n  5 x1\ntotal 12",
+    "steps": [
+      {
+        "cmd": "New 7 5 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[7, 5, 3]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 7 1",
+        "out": [
+          "load 7 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "7",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 5 1",
+        "out": [
+          "load 5 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "5",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 3 3",
+        "out": [
+          "load 3 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 9",
+        "out": [
+          "can 9 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "9"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 9",
+        "out": [
+          "draw 9 1",
+          "  3 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "9"
+            ],
+            "returns": "['3 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  7 x1",
+          "  5 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['7 x1', '5 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 12"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "12"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-009",
+    "level": 1,
+    "name": "An amount larger than everything held",
+    "sample": false,
+    "input": "New 50 20\nLoad 50 2\nLoad 20 2\nTotal\nCan 200\nTryDraw 200\nInv",
+    "expected": "load 50 2\nload 20 2\ntotal 140\ncan 200 false\ntrydraw error cannot dispense that amount\ninv 2\n  50 x2\n  20 x2",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 2",
+        "out": [
+          "load 50 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 2",
+        "out": [
+          "load 20 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 140"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "140"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 200",
+        "out": [
+          "can 200 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "200"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 200",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  50 x2",
+          "  20 x2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['50 x2', '20 x2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-010",
+    "level": 1,
+    "name": "Taking out exactly everything the machine holds",
+    "sample": false,
+    "input": "New 100 20\nLoad 100 2\nLoad 20 3\nTotal\nDraw 260\nInv\nNotes\nTotal",
+    "expected": "load 100 2\nload 20 3\ntotal 260\ndraw 260 2\n  100 x2\n  20 x3\ninv 0\nnotes 0\ntotal 0",
+    "steps": [
+      {
+        "cmd": "New 100 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[100, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 100 2",
+        "out": [
+          "load 100 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "100",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 3",
+        "out": [
+          "load 20 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 260"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "260"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 260",
+        "out": [
+          "draw 260 2",
+          "  100 x2",
+          "  20 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "260"
+            ],
+            "returns": "['100 x2', '20 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-011",
+    "level": 1,
+    "name": "Loading the same denomination twice adds up",
+    "sample": false,
+    "input": "New 50 10\nLoad 50 2\nLoad 50 3\nCount 50\nLoad 10 1\nNotes\nTotal\nInv",
+    "expected": "load 50 2\nload 50 5\ncount 50 5\nload 10 1\nnotes 6\ntotal 260\ninv 2\n  50 x5\n  10 x1",
+    "steps": [
+      {
+        "cmd": "New 50 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 2",
+        "out": [
+          "load 50 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 3",
+        "out": [
+          "load 50 5"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "3"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 50",
+        "out": [
+          "count 50 5"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "50"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 1",
+        "out": [
+          "load 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 6"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 260"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "260"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  50 x5",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['50 x5', '10 x1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-012",
+    "level": 1,
+    "name": "Emptying a machine that was never loaded",
+    "sample": false,
+    "input": "New 50 20 10\nEmpty\nTotal\nNotes\nInv\nCount 20",
+    "expected": "empty 0\ntotal 0\nnotes 0\ninv 0\ncount 20 0",
+    "steps": [
+      {
+        "cmd": "New 50 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Empty",
+        "out": [
+          "empty 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "empty",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 20",
+        "out": [
+          "count 20 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "20"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-013",
+    "level": 1,
+    "name": "The inventory leaves out a denomination it holds none of",
+    "sample": false,
+    "input": "New 100 50 20 10\nLoad 100 1\nLoad 20 2\nInv\nCount 50\nCount 10\nNotes",
+    "expected": "load 100 1\nload 20 2\ninv 2\n  100 x1\n  20 x2\ncount 50 0\ncount 10 0\nnotes 3",
+    "steps": [
+      {
+        "cmd": "New 100 50 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[100, 50, 20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 100 1",
+        "out": [
+          "load 100 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "100",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 2",
+        "out": [
+          "load 20 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  100 x1",
+          "  20 x2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['100 x1', '20 x2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 50",
+        "out": [
+          "count 50 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "50"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 10",
+        "out": [
+          "count 10 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "10"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-014",
+    "level": 1,
+    "name": "Denominations given out of order still read largest first",
+    "sample": false,
+    "input": "New 10 100 20 50\nLoad 10 1\nLoad 20 1\nLoad 50 1\nLoad 100 1\nInv\nDraw 180\nInv",
+    "expected": "load 10 1\nload 20 1\nload 50 1\nload 100 1\ninv 4\n  100 x1\n  50 x1\n  20 x1\n  10 x1\ndraw 180 4\n  100 x1\n  50 x1\n  20 x1\n  10 x1\ninv 0",
+    "steps": [
+      {
+        "cmd": "New 10 100 20 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[10, 100, 20, 50]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 1",
+        "out": [
+          "load 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 1",
+        "out": [
+          "load 20 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 100 1",
+        "out": [
+          "load 100 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "100",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 4",
+          "  100 x1",
+          "  50 x1",
+          "  20 x1",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['100 x1', '50 x1', '20 x1', '10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 180",
+        "out": [
+          "draw 180 4",
+          "  100 x1",
+          "  50 x1",
+          "  20 x1",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "180"
+            ],
+            "returns": "['100 x1', '50 x1', '20 x1', '10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-015",
+    "level": 1,
+    "name": "Largest note first, even when fewer notes were possible",
+    "sample": false,
+    "input": "New 6 5 1\nLoad 6 1\nLoad 5 2\nLoad 1 10\nDraw 10\nInv\nTotal",
+    "expected": "load 6 1\nload 5 2\nload 1 10\ndraw 10 2\n  6 x1\n  1 x4\ninv 2\n  5 x2\n  1 x6\ntotal 16",
+    "steps": [
+      {
+        "cmd": "New 6 5 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[6, 5, 1]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 6 1",
+        "out": [
+          "load 6 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "6",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 5 2",
+        "out": [
+          "load 5 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 1 10",
+        "out": [
+          "load 1 10"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 10",
+        "out": [
+          "draw 10 2",
+          "  6 x1",
+          "  1 x4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "10"
+            ],
+            "returns": "['6 x1', '1 x4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  5 x2",
+          "  1 x6"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['5 x2', '1 x6']"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 16"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "16"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-016",
+    "level": 1,
+    "name": "Two notes of the same denomination in one withdrawal",
+    "sample": false,
+    "input": "New 10 5 1\nLoad 10 2\nLoad 5 2\nLoad 1 5\nDraw 25\nInv\nNotes",
+    "expected": "load 10 2\nload 5 2\nload 1 5\ndraw 25 2\n  10 x2\n  5 x1\ninv 2\n  5 x1\n  1 x5\nnotes 6",
+    "steps": [
+      {
+        "cmd": "New 10 5 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[10, 5, 1]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 2",
+        "out": [
+          "load 10 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 5 2",
+        "out": [
+          "load 5 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 1 5",
+        "out": [
+          "load 1 5"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 25",
+        "out": [
+          "draw 25 2",
+          "  10 x2",
+          "  5 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "25"
+            ],
+            "returns": "['10 x2', '5 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  5 x1",
+          "  1 x5"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['5 x1', '1 x5']"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 6"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-017",
+    "level": 1,
+    "name": "An amount no combination reaches",
+    "sample": false,
+    "input": "New 11 7 5\nLoad 11 2\nLoad 7 2\nLoad 5 2\nTotal\nCan 13\nTryDraw 13\nInv",
+    "expected": "load 11 2\nload 7 2\nload 5 2\ntotal 46\ncan 13 false\ntrydraw error cannot dispense that amount\ninv 3\n  11 x2\n  7 x2\n  5 x2",
+    "steps": [
+      {
+        "cmd": "New 11 7 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[11, 7, 5]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 11 2",
+        "out": [
+          "load 11 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "11",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 7 2",
+        "out": [
+          "load 7 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "7",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 5 2",
+        "out": [
+          "load 5 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "5",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 46"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "46"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 13",
+        "out": [
+          "can 13 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "13"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 13",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 3",
+          "  11 x2",
+          "  7 x2",
+          "  5 x2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['11 x2', '7 x2', '5 x2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-018",
+    "level": 1,
+    "name": "Withdrawals one after another until nothing is left",
+    "sample": false,
+    "input": "New 50 20\nLoad 50 2\nLoad 20 2\nDraw 50\nNotes\nDraw 70\nNotes\nDraw 20\nInv\nTotal",
+    "expected": "load 50 2\nload 20 2\ndraw 50 1\n  50 x1\nnotes 3\ndraw 70 2\n  50 x1\n  20 x1\nnotes 1\ndraw 20 1\n  20 x1\ninv 0\ntotal 0",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 2",
+        "out": [
+          "load 50 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 2",
+        "out": [
+          "load 20 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 50",
+        "out": [
+          "draw 50 1",
+          "  50 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "50"
+            ],
+            "returns": "['50 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 70",
+        "out": [
+          "draw 70 2",
+          "  50 x1",
+          "  20 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "70"
+            ],
+            "returns": "['50 x1', '20 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 20",
+        "out": [
+          "draw 20 1",
+          "  20 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "20"
+            ],
+            "returns": "['20 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-019",
+    "level": 1,
+    "name": "What was dispensable stops being dispensable",
+    "sample": false,
+    "input": "New 50 20\nLoad 50 1\nLoad 20 1\nCan 70\nDraw 50\nCan 70\nCan 20\nTryDraw 70\nInv",
+    "expected": "load 50 1\nload 20 1\ncan 70 true\ndraw 50 1\n  50 x1\ncan 70 false\ncan 20 true\ntrydraw error cannot dispense that amount\ninv 1\n  20 x1",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 1",
+        "out": [
+          "load 20 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 70",
+        "out": [
+          "can 70 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "70"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 50",
+        "out": [
+          "draw 50 1",
+          "  50 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "50"
+            ],
+            "returns": "['50 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 70",
+        "out": [
+          "can 70 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "70"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 20",
+        "out": [
+          "can 20 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "20"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 70",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 1",
+          "  20 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['20 x1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-020",
+    "level": 1,
+    "name": "A single note out of a full drawer",
+    "sample": false,
+    "input": "New 500 200 100 50 20 10\nLoad 500 2\nLoad 200 2\nLoad 100 2\nLoad 50 2\nLoad 20 2\nLoad 10 2\nTotal\nNotes\nDraw 10\nNotes\nCount 10",
+    "expected": "load 500 2\nload 200 2\nload 100 2\nload 50 2\nload 20 2\nload 10 2\ntotal 1760\nnotes 12\ndraw 10 1\n  10 x1\nnotes 11\ncount 10 1",
+    "steps": [
+      {
+        "cmd": "New 500 200 100 50 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[500, 200, 100, 50, 20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 500 2",
+        "out": [
+          "load 500 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "500",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 200 2",
+        "out": [
+          "load 200 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "200",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 100 2",
+        "out": [
+          "load 100 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "100",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 2",
+        "out": [
+          "load 50 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 2",
+        "out": [
+          "load 20 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 2",
+        "out": [
+          "load 10 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1760"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "1760"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 12"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "12"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 10",
+        "out": [
+          "draw 10 1",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "10"
+            ],
+            "returns": "['10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 11"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 10",
+        "out": [
+          "count 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "10"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-021",
+    "level": 1,
+    "name": "A six denomination drawer settling an awkward amount",
+    "sample": false,
+    "input": "New 500 200 100 50 20 10\nLoad 500 1\nLoad 200 1\nLoad 100 1\nLoad 50 1\nLoad 20 1\nLoad 10 1\nTotal\nDraw 880\nInv\nTotal",
+    "expected": "load 500 1\nload 200 1\nload 100 1\nload 50 1\nload 20 1\nload 10 1\ntotal 880\ndraw 880 6\n  500 x1\n  200 x1\n  100 x1\n  50 x1\n  20 x1\n  10 x1\ninv 0\ntotal 0",
+    "steps": [
+      {
+        "cmd": "New 500 200 100 50 20 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[500, 200, 100, 50, 20, 10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 500 1",
+        "out": [
+          "load 500 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "500",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 200 1",
+        "out": [
+          "load 200 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "200",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 100 1",
+        "out": [
+          "load 100 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "100",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 1",
+        "out": [
+          "load 20 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 1",
+        "out": [
+          "load 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 880"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "880"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 880",
+        "out": [
+          "draw 880 6",
+          "  500 x1",
+          "  200 x1",
+          "  100 x1",
+          "  50 x1",
+          "  20 x1",
+          "  10 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "880"
+            ],
+            "returns": "['500 x1', '200 x1', '100 x1', '50 x1', '20 x1', '10 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-022",
+    "level": 1,
+    "name": "Notes of one is always dispensable",
+    "sample": false,
+    "input": "New 1\nLoad 1 7\nCan 7\nDraw 4\nCount 1\nCan 3\nDraw 3\nInv\nCan 1",
+    "expected": "load 1 7\ncan 7 true\ndraw 4 1\n  1 x4\ncount 1 3\ncan 3 true\ndraw 3 1\n  1 x3\ninv 0\ncan 1 false",
+    "steps": [
+      {
+        "cmd": "New 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[1]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 1 7",
+        "out": [
+          "load 1 7"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "1",
+              "7"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 7",
+        "out": [
+          "can 7 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "7"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 4",
+        "out": [
+          "draw 4 1",
+          "  1 x4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "4"
+            ],
+            "returns": "['1 x4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 1",
+        "out": [
+          "count 1 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 3",
+        "out": [
+          "can 3 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 3",
+        "out": [
+          "draw 3 1",
+          "  1 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "3"
+            ],
+            "returns": "['1 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 1",
+        "out": [
+          "can 1 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "1"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-023",
+    "level": 1,
+    "name": "Loading after emptying starts the tally again",
+    "sample": false,
+    "input": "New 50 20\nLoad 50 2\nEmpty\nCount 50\nLoad 50 1\nCount 50\nTotal\nInv",
+    "expected": "load 50 2\nempty 100\ncount 50 0\nload 50 1\ncount 50 1\ntotal 50\ninv 1\n  50 x1",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 2",
+        "out": [
+          "load 50 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Empty",
+        "out": [
+          "empty 100"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "empty",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 50",
+        "out": [
+          "count 50 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "50"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 50",
+        "out": [
+          "count 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "50"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 50"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 1",
+          "  50 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['50 x1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-024",
+    "level": 1,
+    "name": "Every denomination refuses a count that is not positive",
+    "sample": false,
+    "input": "New 50 20\nTryLoad 50 0\nTryLoad 50 -3\nTryLoad 20 -1\nCount 50\nCount 20\nTotal",
+    "expected": "tryload error count must be positive\ntryload error count must be positive\ntryload error count must be positive\ncount 50 0\ncount 20 0\ntotal 0",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryLoad 50 0",
+        "out": [
+          "tryload error count must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryLoad 50 -3",
+        "out": [
+          "tryload error count must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryLoad 20 -1",
+        "out": [
+          "tryload error count must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Count 50",
+        "out": [
+          "count 50 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "50"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 20",
+        "out": [
+          "count 20 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "20"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-025",
+    "level": 1,
+    "name": "An unknown denomination is refused on both ways in",
+    "sample": false,
+    "input": "New 50 20\nTryLoad 100 1\nTryCount 100\nTryLoad 0 1\nTryCount -20\nTotal",
+    "expected": "tryload error unknown denomination\ntrycount error unknown denomination\ntryload error unknown denomination\ntrycount error unknown denomination\ntotal 0",
+    "steps": [
+      {
+        "cmd": "New 50 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50, 20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryLoad 100 1",
+        "out": [
+          "tryload error unknown denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryCount 100",
+        "out": [
+          "trycount error unknown denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryLoad 0 1",
+        "out": [
+          "tryload error unknown denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryCount -20",
+        "out": [
+          "trycount error unknown denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-026",
+    "level": 1,
+    "name": "Amounts of zero and below are refused before anything else",
+    "sample": false,
+    "input": "New 50\nLoad 50 1\nTryDraw 0\nTryCan 0\nTryDraw -50\nTryCan -1\nNotes",
+    "expected": "load 50 1\ntrydraw error amount must be positive\ntrycan error amount must be positive\ntrydraw error amount must be positive\ntrycan error amount must be positive\nnotes 1",
+    "steps": [
+      {
+        "cmd": "New 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[50]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 50 1",
+        "out": [
+          "load 50 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "50",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 0",
+        "out": [
+          "trydraw error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryCan 0",
+        "out": [
+          "trycan error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryDraw -50",
+        "out": [
+          "trydraw error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryCan -1",
+        "out": [
+          "trycan error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-027",
+    "level": 1,
+    "name": "A denomination that divides no other",
+    "sample": false,
+    "input": "New 30 7\nLoad 30 2\nLoad 7 4\nTotal\nCan 44\nDraw 44\nInv\nCan 8\nTryDraw 8",
+    "expected": "load 30 2\nload 7 4\ntotal 88\ncan 44 true\ndraw 44 2\n  30 x1\n  7 x2\ninv 2\n  30 x1\n  7 x2\ncan 8 false\ntrydraw error cannot dispense that amount",
+    "steps": [
+      {
+        "cmd": "New 30 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[30, 7]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 30 2",
+        "out": [
+          "load 30 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "30",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 7 4",
+        "out": [
+          "load 7 4"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "7",
+              "4"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 88"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "88"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 44",
+        "out": [
+          "can 44 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "44"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 44",
+        "out": [
+          "draw 44 2",
+          "  30 x1",
+          "  7 x2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "44"
+            ],
+            "returns": "['30 x1', '7 x2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 2",
+          "  30 x1",
+          "  7 x2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['30 x1', '7 x2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 8",
+        "out": [
+          "can 8 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "8"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 8",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "a-028",
+    "level": 1,
+    "name": "Backing off when only the smallest notes can finish it",
+    "sample": false,
+    "input": "New 25 10 1\nLoad 25 1\nLoad 10 2\nLoad 1 3\nCan 23\nDraw 23\nInv\nTotal",
+    "expected": "load 25 1\nload 10 2\nload 1 3\ncan 23 true\ndraw 23 2\n  10 x2\n  1 x3\ninv 1\n  25 x1\ntotal 25",
+    "steps": [
+      {
+        "cmd": "New 25 10 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[25, 10, 1]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 25 1",
+        "out": [
+          "load 25 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "25",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 2",
+        "out": [
+          "load 10 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 1 3",
+        "out": [
+          "load 1 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 23",
+        "out": [
+          "can 23 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "23"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 23",
+        "out": [
+          "draw 23 2",
+          "  10 x2",
+          "  1 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "23"
+            ],
+            "returns": "['10 x2', '1 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 1",
+          "  25 x1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['25 x1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 25"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-029",
+    "level": 1,
+    "name": "The whole drawer goes out in one withdrawal",
+    "sample": false,
+    "input": "New 3 2\nLoad 3 2\nLoad 2 3\nTotal\nDraw 12\nInv\nNotes",
+    "expected": "load 3 2\nload 2 3\ntotal 12\ndraw 12 2\n  3 x2\n  2 x3\ninv 0\nnotes 0",
+    "steps": [
+      {
+        "cmd": "New 3 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[3, 2]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 3 2",
+        "out": [
+          "load 3 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "3",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 2 3",
+        "out": [
+          "load 2 3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "2",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 12"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "12"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 12",
+        "out": [
+          "draw 12 2",
+          "  3 x2",
+          "  2 x3"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "12"
+            ],
+            "returns": "['3 x2', '2 x3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 0"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-030",
+    "level": 1,
+    "name": "One denomination held in quantity",
+    "sample": false,
+    "input": "New 20\nLoad 20 50\nTotal\nNotes\nDraw 640\nCount 20\nCan 15\nTryDraw 15\nInv",
+    "expected": "load 20 50\ntotal 1000\nnotes 50\ndraw 640 1\n  20 x32\ncount 20 18\ncan 15 false\ntrydraw error cannot dispense that amount\ninv 1\n  20 x18",
+    "steps": [
+      {
+        "cmd": "New 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[20]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 20 50",
+        "out": [
+          "load 20 50"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "20",
+              "50"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1000"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "1000"
+          }
+        ]
+      },
+      {
+        "cmd": "Notes",
+        "out": [
+          "notes 50"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "notes",
+            "args": [],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Draw 640",
+        "out": [
+          "draw 640 1",
+          "  20 x32"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "withdraw",
+            "args": [
+              "640"
+            ],
+            "returns": "['20 x32']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count 20",
+        "out": [
+          "count 20 18"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "count",
+            "args": [
+              "20"
+            ],
+            "returns": "18"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 15",
+        "out": [
+          "can 15 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "15"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDraw 15",
+        "out": [
+          "trydraw error cannot dispense that amount"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Inv",
+        "out": [
+          "inv 1",
+          "  20 x18"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "inventory",
+            "args": [],
+            "returns": "['20 x18']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-031",
+    "level": 1,
+    "name": "A drawer that can pay some amounts and not their neighbours",
+    "sample": false,
+    "input": "New 9 4\nLoad 9 2\nLoad 4 2\nCan 13\nCan 14\nCan 17\nCan 22\nCan 26\nTotal",
+    "expected": "load 9 2\nload 4 2\ncan 13 true\ncan 14 false\ncan 17 true\ncan 22 true\ncan 26 true\ntotal 26",
+    "steps": [
+      {
+        "cmd": "New 9 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[9, 4]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 9 2",
+        "out": [
+          "load 9 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "9",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Load 4 2",
+        "out": [
+          "load 4 2"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "4",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 13",
+        "out": [
+          "can 13 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "13"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 14",
+        "out": [
+          "can 14 false"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "14"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 17",
+        "out": [
+          "can 17 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "17"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 22",
+        "out": [
+          "can 22 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "22"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Can 26",
+        "out": [
+          "can 26 true"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "can_dispense",
+            "args": [
+              "26"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 26"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "26"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-032",
+    "level": 1,
+    "name": "Building a machine the caller got wrong",
+    "sample": false,
+    "input": "New 10\nTryNew\nTryNew 10 20 10\nTryNew -1\nTryNew 0 10\nTryNew 10 20 30\nLoad 10 1\nTotal",
+    "expected": "trynew error there must be at least one denomination\ntrynew error denominations must not repeat\ntrynew error denominations must be positive\ntrynew error denominations must be positive\ntrynew ok\nload 10 1\ntotal 10",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[10]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryNew",
+        "out": [
+          "trynew error there must be at least one denomination"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 10 20 10",
+        "out": [
+          "trynew error denominations must not repeat"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew -1",
+        "out": [
+          "trynew error denominations must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 0 10",
+        "out": [
+          "trynew error denominations must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryNew 10 20 30",
+        "out": [
+          "trynew ok"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "__init__",
+            "args": [
+              "[10, 20, 30]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Load 10 1",
+        "out": [
+          "load 10 1"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "load",
+            "args": [
+              "10",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 10"
+        ],
+        "calls": [
+          {
+            "target": "ATM",
+            "method": "total",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { dateRange } from './classic/date-range'
 import { elevatorSystem } from './classic/elevator-system'
 import { expenseSplitter } from './classic/expense-splitter'
@@ -43,6 +44,7 @@ export const problems: Problem[] = [
   lruCache,
   parkingLot,
   meetingScheduler,
+  atmCashDispenser,
   // Program to an interface
   observerStockTicker,
   strategyShippingQuotes,
