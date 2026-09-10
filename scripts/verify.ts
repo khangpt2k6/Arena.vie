@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { problems } from '../src/problems'
+import { methodsAtLevel, starterUpTo } from '../src/problems/starter'
 import type { Problem } from '../src/problems/types'
 
 const DRIVER = `
@@ -195,6 +196,26 @@ for (const problem of selected) {
       test: '-',
       detail: `Declares ${declared} levels but tests cover ${levels.size}`,
     })
+  }
+
+  // The editor may only ever hold the bands a solver has unlocked. A locked
+  // band's signatures give away as much as its statement does, so the scaffold
+  // for level N is checked against every band above it.
+  const starter = problem.starter.python ?? ''
+  for (let level = 1; level < declared; level += 1) {
+    const shown = starterUpTo(starter, level)
+    for (let later = level + 1; later <= declared; later += 1) {
+      const leaked = methodsAtLevel(starter, later).filter((name) =>
+        shown.includes(`def ${name}(`),
+      )
+      if (leaked.length > 0) {
+        failures.push({
+          problem: problem.slug,
+          test: '-',
+          detail: `the level ${level} scaffold already names ${leaked.join(', ')}, which level ${later} introduces`,
+        })
+      }
+    }
   }
 
   const mark = passed === tests.length ? 'OK ' : 'FAIL'
