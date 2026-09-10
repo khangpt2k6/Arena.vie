@@ -1,3 +1,13 @@
+class Node:
+    """One node in the doubly linked list. It only knows its neighbours."""
+
+    def __init__(self, key=None, value=None):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+
 class LRUCache:
     """Evicts the least recently used entry.
 

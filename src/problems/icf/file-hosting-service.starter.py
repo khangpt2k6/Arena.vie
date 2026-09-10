@@ -1,3 +1,12 @@
+class File:
+    """One stored file. An owner arrives with users, in a later level."""
+
+    def __init__(self, name: str, size: int, owner=None) -> None:
+        self.name = name
+        self.size = int(size)
+        self.owner = owner
+
+
 class FileHostingService:
     def __init__(self) -> None:
         raise NotImplementedError
