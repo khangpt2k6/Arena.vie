@@ -9,7 +9,8 @@ import 'monaco-editor/esm/vs/editor/editor.all.js'
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution.js'
 import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
-import { EDITOR_THEME, registerEditorTheme } from '../lib/editorTheme'
+import { editorThemeName, registerEditorTheme } from '../lib/editorTheme'
+import { useResolvedTheme } from '../hooks/useTheme'
 
 self.MonacoEnvironment = { getWorker: () => new editorWorker() }
 registerEditorTheme(monaco)
@@ -28,13 +29,17 @@ interface Props {
 }
 
 export default function CodeEditor({ value, language, onChange, readOnly }: Props) {
+  // Both themes are defined at registration, so a flip is a re-render with a
+  // different name rather than anything that touches the model or the caret.
+  const theme = useResolvedTheme()
+
   return (
     <Editor
       height="100%"
       language={language}
       value={value}
       onChange={(next) => onChange(next ?? '')}
-      theme={EDITOR_THEME}
+      theme={editorThemeName(theme)}
       loading={<span className="text-xs text-muted">Loading the editor</span>}
       // Monaco writes a hard pixel width onto its own root and re-measures the
       // element it sits in. The wrapper is a grid item, so it defaults to

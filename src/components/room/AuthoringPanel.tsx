@@ -197,7 +197,7 @@ export function AuthoringPanel({
               <BangIcon />
             </span>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[#c4302c]">That edit did not save</p>
+              <p className="text-[12px] font-semibold text-grade-fail">That edit did not save</p>
               <p className="mt-0.5 font-mono text-[11px] leading-5 break-words text-ink-soft">
                 {save.why}
               </p>
@@ -444,7 +444,7 @@ function CaseEditor({
             onChange={(event) =>
               void run(() => updateCase(entry.id, { hidden: event.target.checked }))
             }
-            className="room-focus h-3.5 w-3.5 accent-[#1f2328]"
+            className="room-focus h-3.5 w-3.5 accent-ink"
           />
           Hidden
         </label>
@@ -453,7 +453,7 @@ function CaseEditor({
             <button
               type="button"
               onClick={() => void run(() => deleteCase(entry.id))}
-              className="press room-focus rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#c4302c] hover:bg-hard/10"
+              className="press room-focus rounded px-1.5 py-0.5 text-[11px] font-semibold text-grade-fail hover:bg-hard/10"
             >
               Delete
             </button>
@@ -545,14 +545,14 @@ function SaveMark({ save }: { save: Save }) {
   }
   if (save.state === 'done') {
     return (
-      <span className="animate-fade-up flex items-center gap-1 text-[11px] font-medium text-[#0f766e]">
+      <span className="animate-fade-up flex items-center gap-1 text-[11px] font-medium text-grade-pass">
         <TickIcon />
         Saved
       </span>
     )
   }
   if (save.state === 'bad') {
-    return <span className="text-[11px] font-semibold text-[#c4302c]">Not saved</span>
+    return <span className="text-[11px] font-semibold text-grade-fail">Not saved</span>
   }
   return <span className="text-[11px] text-muted">Saves as you type</span>
 }

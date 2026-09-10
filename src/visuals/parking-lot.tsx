@@ -20,14 +20,14 @@ const INITIAL: Record<Size, string> = { small: 'S', medium: 'M', large: 'L' }
 
 const TONE: Record<Size, { taken: string; free: string; row: string }> = {
   small: {
-    taken: 'border-sky-400 bg-sky-100 text-sky-900',
-    free: 'border-sky-200',
-    row: 'text-sky-700',
+    taken: 'border-accent-1/60 bg-accent-1/20 text-accent-1',
+    free: 'border-accent-1/30',
+    row: 'text-accent-1',
   },
   medium: {
-    taken: 'border-violet-400 bg-violet-100 text-violet-900',
-    free: 'border-violet-200',
-    row: 'text-violet-700',
+    taken: 'border-accent-2/60 bg-accent-2/20 text-accent-2',
+    free: 'border-accent-2/30',
+    row: 'text-accent-2',
   },
   large: {
     taken: 'border-brand bg-brand-soft text-brand-dark',
