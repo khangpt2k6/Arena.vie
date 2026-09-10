@@ -8,6 +8,7 @@ import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
+import { ticTacToe } from './classic/tic-tac-toe'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
@@ -38,6 +39,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 export const problems: Problem[] = [
   // Encapsulation & modelling
   shoppingCart,
+  ticTacToe,
   lruCache,
   parkingLot,
   meetingScheduler,
