@@ -467,9 +467,12 @@ def review_fix(starter_source, submission_source):
     removed = sorted(set(before) - set(after))
 
     # Either half of this is a rewrite. Keeping the class names and gutting the
-    # bodies is the version that would otherwise slip through.
+    # bodies is the version that would otherwise slip through, and so is
+    # keeping the class names and replacing every method with new ones: a
+    # starter function that no longer exists differs at least as much as one
+    # whose body changed, so removals count toward the total same as touches.
     classes_changed = _class_names(before_tree) != _class_names(after_tree)
-    most_of_it = len(before) > 0 and len(touched) * 2 > len(before)
+    most_of_it = len(before) > 0 and (len(touched) + len(removed)) * 2 > len(before)
 
     return json.dumps(
         {

@@ -88,6 +88,50 @@ def check_report():
     if not got.get("rewritten"):
         failures.append("gutting every body should read as a rewrite")
 
+    """Renaming every method is a rewrite even with the classes kept.
+
+    This is the hole the plan's first draft had: touched only counts names
+    that exist in both trees, so replacing every method with a same shaped
+    one under a new name reported touched: [] and rewritten: false. A
+    starter function that no longer exists differs at least as much as one
+    whose body changed, so it has to count too.
+    """
+    renamed = BASE
+    for before_name, after_name in (
+        ("def __init__(self):\n        self.items = []", "def setup(self):\n        self.items = []"),
+        ("def unlink(self, key):", "def discard(self, key):"),
+        ("def push(self, key):\n        self.items.insert(0, key)", "def bump(self, key):\n        self.items.insert(0, key)"),
+        ("def __init__(self, cap):", "def setup(self, cap):"),
+        ("def get(self, key):", "def fetch(self, key):"),
+        ("def put(self, key, value):", "def store(self, key, value):"),
+    ):
+        renamed = renamed.replace(before_name, after_name, 1)
+    got = report(BASE, renamed)
+    if not got.get("rewritten"):
+        failures.append("renaming every method should read as a rewrite, got {}".format(got))
+    if got.get("touched"):
+        failures.append("a rename has no name in common to touch, got {}".format(got.get("touched")))
+    expected_removed = [
+        "Cache.__init__",
+        "Cache.get",
+        "Cache.put",
+        "Recency.__init__",
+        "Recency.push",
+        "Recency.unlink",
+    ]
+    expected_added = [
+        "Cache.fetch",
+        "Cache.setup",
+        "Cache.store",
+        "Recency.bump",
+        "Recency.discard",
+        "Recency.setup",
+    ]
+    if got.get("removed") != expected_removed:
+        failures.append("renaming should drop the old names, expected {} got {}".format(expected_removed, got.get("removed")))
+    if got.get("added") != expected_added:
+        failures.append("renaming should introduce the new names, expected {} got {}".format(expected_added, got.get("added")))
+
     """A syntax error is reported, not raised."""
     got = report(BASE, "class Broken(:\n")
     if got.get("ok") is not False:
