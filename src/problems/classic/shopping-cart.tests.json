@@ -1,5 +1,135 @@
 [
   {
+    "id": "ex-cart-api",
+    "level": 1,
+    "name": "One cart from the first add to the clear",
+    "sample": true,
+    "input": "New\nAdd apple 3 150\nRem apple 1\nQty apple\nCount\nSub\nLines\nClear",
+    "expected": "add apple 3\nrem apple 2\nqty apple 2\ncount 2\nsub 300\nlines 1\n  apple x2 @150\nclear 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 3 150",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "3",
+              "150"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem apple 1",
+        "out": [
+          "rem apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Qty apple",
+        "out": [
+          "qty apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "quantity",
+            "args": [
+              "'apple'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "300"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1",
+          "  apple x2 @150"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x2 @150']"
+          }
+        ]
+      },
+      {
+        "cmd": "Clear",
+        "out": [
+          "clear 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "clear",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "An empty cart answers everything with nothing",

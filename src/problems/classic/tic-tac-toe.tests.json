@@ -1,5 +1,150 @@
 [
   {
+    "id": "ex-board-api",
+    "level": 1,
+    "name": "One move, then the board reports itself",
+    "sample": true,
+    "input": "New 3\nPlay 0 0\nTurn\nCell 0 0\nRows\nMoves\nWinner\nOver\nReset",
+    "expected": "play ok\nturn O\ncell 0 0 X\nrows 3\n  X..\n  ...\n  ...\nmoves 1\nwinner -\nover false\nreset 1",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cell 0 0",
+        "out": [
+          "cell 0 0 X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "cell",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 3",
+          "  X..",
+          "  ...",
+          "  ..."
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['X..', '...', '...']"
+          }
+        ]
+      },
+      {
+        "cmd": "Moves",
+        "out": [
+          "moves 1"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "moves",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner -"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over false"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 1"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "reset",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "t-001",
     "level": 1,
     "name": "A fresh board has nothing on it and nobody has won",

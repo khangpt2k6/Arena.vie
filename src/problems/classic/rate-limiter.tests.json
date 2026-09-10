@@ -1,5 +1,123 @@
 [
   {
+    "id": "ex-limiter-api",
+    "level": 1,
+    "name": "A limiter alone, then the same limiter behind a gateway",
+    "sample": true,
+    "input": "Fixed f 2 60\nAllow f alice 0\nRem f alice 0\nGateway g\nRule g read f\nReq g 0 alice read\nStats g",
+    "expected": "allow f alice yes\nrem f alice 1\nreq alice read allow\nstats allowed=1 rejected=0",
+    "steps": [
+      {
+        "cmd": "Fixed f 2 60",
+        "out": [],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "__init__",
+            "args": [
+              "2",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Allow f alice 0",
+        "out": [
+          "allow f alice yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'alice'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem f alice 0",
+        "out": [
+          "rem f alice 1"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'alice'",
+              "0"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Gateway g",
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rule g read f",
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'read'",
+              "<FixedWindow>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Req g 0 alice read",
+        "out": [
+          "req alice read allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "0",
+              "'alice'",
+              "'read'"
+            ],
+            "returns": "'allow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=1 rejected=0"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=1 rejected=0'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "fixed-window-basics",
     "level": 1,
     "name": "A fixed window counts and then resets",

@@ -16,8 +16,12 @@ Display data only. Nothing here touches judging.
 import ast
 import io
 import sys
+import types
 
 MAX_REPR = 120
+
+# The "class" a module level function is logged under.
+MODULE = ""
 
 
 def show(value):
@@ -29,6 +33,10 @@ def show(value):
         text = repr(value)
     elif isinstance(value, (list, tuple, set, frozenset, dict)):
         text = _container(value)
+    elif isinstance(value, types.FunctionType):
+        # A judge supplied builder is passed as a lambda, and the default repr
+        # of one is a memory address. Nothing about it is worth showing.
+        text = "<function>"
     elif hasattr(value, "__class__") and type(value).__module__ == "solution":
         text = "<{}>".format(type(value).__name__)
     else:
@@ -48,18 +56,74 @@ def _container(value):
     return "{" + inner + "}" if inner else "set()"
 
 
+def returns_value(function):
+    """Whether the signature promises a value, so a `None` result is an answer.
+
+    `-> int | None` returning `None` is the failure answer half the statements
+    are built around, and a log that drops it shows a bare call that reads like
+    a void one. An unannotated method is treated as void, which is the older
+    behaviour and the safe way round: an arrow that says nothing is worse than
+    no arrow.
+    """
+    annotation = function.returns
+    if annotation is None:
+        return False
+    if isinstance(annotation, ast.Constant) and annotation.value is None:
+        return False
+    return True
+
+
 def contract(starter_source):
-    """(class, method) pairs the starter hands to the solver."""
+    """(class, method) -> whether that method returns a value, per the starter.
+
+    A method the starter declares on a base class counts for every subclass
+    the starter derives from it. `Directory(Node)` is handed `size` through
+    `Node`, and a solver overrides it there, so a log that only wrapped what
+    each class declares in its own body missed every call into a composite.
+    """
     tree = ast.parse(starter_source)
-    pairs = set()
+    declared = {}
+    bases = {}
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef):
             continue
+        own = {}
         for item in node.body:
             if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if item.name.startswith("_") and item.name != "__init__":
                     continue
-                pairs.add((node.name, item.name))
+                own[item.name] = returns_value(item)
+        declared[node.name] = own
+        bases[node.name] = [
+            base.id for base in node.bases if isinstance(base, ast.Name)
+        ]
+
+    def inherited(name, seen):
+        """Every method visible on `name`, its own declarations winning."""
+        if name in seen:
+            return {}
+        seen.add(name)
+        merged = {}
+        for base in bases.get(name, []):
+            merged.update(inherited(base, seen))
+        merged.update(declared.get(name, {}))
+        return merged
+
+    pairs = {}
+    for name in declared:
+        for method, valued in inherited(name, set()).items():
+            # A constructor is only ever the class's own.
+            if method == "__init__" and method not in declared[name]:
+                continue
+            pairs[(name, method)] = valued
+
+    # A module level entry point is part of the same contract. `default_factory`
+    # is how the factory problem is meant to be built, so it belongs in the log
+    # next to the methods.
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if not node.name.startswith("_"):
+                pairs[(MODULE, node.name)] = returns_value(node)
     return pairs
 
 
@@ -67,7 +131,7 @@ class _Depth:
     value = 0
 
 
-def _wrap(cls_name, name, function, log, depth):
+def _wrap(cls_name, name, function, log, depth, valued):
     def recorder(self, *args, **kwargs):
         depth.value += 1
         try:
@@ -77,12 +141,46 @@ def _wrap(cls_name, name, function, log, depth):
         if depth.value == 0:
             rendered = [show(a) for a in args]
             rendered += ["{}={}".format(k, show(v)) for k, v in kwargs.items()]
+            if name == "__init__" or (result is None and not valued):
+                returns = None
+            else:
+                returns = show(result)
             log.append(
                 {
                     "target": cls_name,
                     "method": name,
                     "args": rendered,
-                    "returns": None if name == "__init__" or result is None else show(result),
+                    "returns": returns,
+                }
+            )
+        return result
+
+    return recorder
+
+
+def _wrap_plain(target, name, function, log, depth, valued):
+    """A classmethod or a module level function: no instance goes in front.
+
+    `DateRange.merge_all` and `default_factory` are as much part of the API as
+    any instance method, so leaving them out of the log left a required method
+    with nowhere to be seen.
+    """
+
+    def recorder(*args, **kwargs):
+        depth.value += 1
+        try:
+            result = function(*args, **kwargs)
+        finally:
+            depth.value -= 1
+        if depth.value == 0:
+            rendered = [show(a) for a in args]
+            rendered += ["{}={}".format(k, show(v)) for k, v in kwargs.items()]
+            log.append(
+                {
+                    "target": target,
+                    "method": name,
+                    "args": rendered,
+                    "returns": None if result is None and not valued else show(result),
                 }
             )
         return result
@@ -113,19 +211,48 @@ def _wrap_property(cls_name, name, prop, log, depth):
 
 
 def instrument(namespace, pairs, log, depth):
+    for key, value in list(namespace.items()):
+        if (MODULE, key) in pairs and isinstance(value, types.FunctionType):
+            namespace[key] = _wrap_plain(
+                MODULE, key, value, log, depth, pairs[(MODULE, key)]
+            )
+
     for value in list(namespace.values()):
         if not isinstance(value, type):
             continue
         for name, member in list(vars(value).items()):
             if (value.__name__, name) not in pairs:
                 continue
+            valued = pairs[(value.__name__, name)]
             try:
                 if isinstance(member, property) and member.fget is not None:
                     setattr(value, name, _wrap_property(value.__name__, name, member, log, depth))
                     continue
-                if not callable(member) or isinstance(member, (staticmethod, classmethod)):
+                if isinstance(member, (staticmethod, classmethod)):
+                    inner = member.__func__
+                    if isinstance(member, classmethod):
+                        # Bound to the class here, so the implicit first
+                        # argument never shows up in the log as an argument.
+                        call = _wrap_plain(
+                            value.__name__, name, inner.__get__(value), log, depth, valued
+                        )
+                        setattr(
+                            value,
+                            name,
+                            classmethod(lambda cls, *a, _call=call, **k: _call(*a, **k)),
+                        )
+                    else:
+                        setattr(
+                            value,
+                            name,
+                            staticmethod(
+                                _wrap_plain(value.__name__, name, inner, log, depth, valued)
+                            ),
+                        )
                     continue
-                setattr(value, name, _wrap(value.__name__, name, member, log, depth))
+                if not callable(member):
+                    continue
+                setattr(value, name, _wrap(value.__name__, name, member, log, depth, valued))
             except (AttributeError, TypeError):
                 continue
 

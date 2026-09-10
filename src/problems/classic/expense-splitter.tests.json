@@ -1,5 +1,131 @@
 [
   {
+    "id": "ex-splitter-api",
+    "level": 1,
+    "name": "One expense, then settling up",
+    "sample": true,
+    "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nBal alice\nNet alice\nSettle bob alice 200\nSimplify",
+    "expected": "bal alice bob=500\nnet alice 500\nsettle bob -> alice 200\nsimplify 1\n  bob pays alice 300",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1000",
+              "['alice', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=500"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=500'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 500"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "500"
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob alice 200",
+        "out": [
+          "settle bob -> alice 200"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'alice'",
+              "200"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 1",
+          "  bob pays alice 300"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 300']"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "equal-split-clean",
     "level": 1,
     "name": "An equal split that divides evenly",

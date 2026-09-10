@@ -80,6 +80,32 @@ export function starterAtLevel(source: string, level: number): string {
   return chosen.length === 0 ? '' : render(chosen)
 }
 
+/**
+ * Every public method the starter declares, in file order.
+ *
+ * The API a single stage problem asks for, which is also the list its worked
+ * example has to demonstrate. Dunders and underscore helpers are not part of
+ * the contract, so they are left out.
+ */
+export function publicMethods(source: string): string[] {
+  const names: string[] = []
+  for (const line of lines(source)) {
+    const match = /^\s*def\s+([A-Za-z_]\w*)/.exec(line)
+    if (match && !match[1].startsWith('_')) names.push(match[1])
+  }
+  return names
+}
+
+/**
+ * The methods a solver on `level` is being asked to write.
+ *
+ * A tiered starter answers with just that level's band. An unbanded one has
+ * one level and the whole class belongs to it.
+ */
+export function methodsRequiredAt(source: string, level: number): string[] {
+  return isBanded(source) ? methodsAtLevel(source, level) : publicMethods(source)
+}
+
 /** Every method name a band introduces, in file order. */
 export function methodsAtLevel(source: string, level: number): string[] {
   const names: string[] = []

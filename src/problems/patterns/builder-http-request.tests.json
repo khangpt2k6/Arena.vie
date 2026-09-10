@@ -1,5 +1,161 @@
 [
   {
+    "id": "ex-builder-api",
+    "level": 1,
+    "name": "Build a request, then read it back",
+    "sample": true,
+    "input": "New b https://api.test\nMethod b post\nPath b v1\nQuery b page 2\nHeader b accept application/json\nBody b {\"item\": 7}\nBuild r b\nUrl r\nHeaders r\nRender r",
+    "expected": "url r https://api.test/v1?page=2\nheaders r Accept=application/json\nrender r\n  POST https://api.test/v1?page=2\n  Accept: application/json\n  \n  {\"item\": 7}",
+    "steps": [
+      {
+        "cmd": "New b https://api.test",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "__init__",
+            "args": [
+              "'https://api.test'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Method b post",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "method",
+            "args": [
+              "'post'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
+      },
+      {
+        "cmd": "Path b v1",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "path",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
+      },
+      {
+        "cmd": "Query b page 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "query",
+            "args": [
+              "'page'",
+              "'2'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
+      },
+      {
+        "cmd": "Header b accept application/json",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "header",
+            "args": [
+              "'accept'",
+              "'application/json'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
+      },
+      {
+        "cmd": "Body b {\"item\": 7}",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "body",
+            "args": [
+              "'{\"item\": 7}'"
+            ],
+            "returns": "<RequestBuilder>"
+          }
+        ]
+      },
+      {
+        "cmd": "Build r b",
+        "out": [],
+        "calls": [
+          {
+            "target": "RequestBuilder",
+            "method": "build",
+            "args": [],
+            "returns": "<Request>"
+          }
+        ]
+      },
+      {
+        "cmd": "Url r",
+        "out": [
+          "url r https://api.test/v1?page=2"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "url",
+            "args": [],
+            "property": true,
+            "returns": "'https://api.test/v1?page=2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Headers r",
+        "out": [
+          "headers r Accept=application/json"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "headers",
+            "args": [],
+            "property": true,
+            "returns": "{'Accept': 'application/json'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Render r",
+        "out": [
+          "render r",
+          "  POST https://api.test/v1?page=2",
+          "  Accept: application/json",
+          "  ",
+          "  {\"item\": 7}"
+        ],
+        "calls": [
+          {
+            "target": "Request",
+            "method": "render",
+            "args": [],
+            "returns": "'POST https://api.test/v1?page=2\\nAccept: application/json\\n\\n{\"item\": 7}'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "defaults-to-get",
     "level": 1,
     "name": "A bare builder produces a GET",

@@ -1,5 +1,115 @@
 [
   {
+    "id": "ex-factory-api",
+    "level": 1,
+    "name": "Register a channel, send through it, then drop a built in one",
+    "sample": true,
+    "input": "New\nKinds\nRegWebhook hook https://example.com/hook\nSend hook oncall-team - deploy finished\nDistinct hook\nUnreg sms",
+    "expected": "Kinds email,sms,push\nwebhook https://example.com/hook -> oncall-team: deploy finished\nDistinct hook True",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "",
+            "method": "default_factory",
+            "args": [],
+            "returns": "<NotificationFactory>"
+          }
+        ]
+      },
+      {
+        "cmd": "Kinds",
+        "out": [
+          "Kinds email,sms,push"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "kinds",
+            "args": [],
+            "returns": "['email', 'sms', 'push']"
+          }
+        ]
+      },
+      {
+        "cmd": "RegWebhook hook https://example.com/hook",
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "register",
+            "args": [
+              "'hook'",
+              "<function>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Send hook oncall-team - deploy finished",
+        "out": [
+          "webhook https://example.com/hook -> oncall-team: deploy finished"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "send",
+            "args": [
+              "'hook'",
+              "'oncall-team'",
+              "'deploy finished'",
+              "{}"
+            ],
+            "returns": "'webhook https://example.com/hook -> oncall-team: deploy finished'"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct hook",
+        "out": [
+          "Distinct hook True"
+        ],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'hook'",
+              "{}"
+            ],
+            "returns": "<WebhookNotification>"
+          },
+          {
+            "target": "NotificationFactory",
+            "method": "create",
+            "args": [
+              "'hook'",
+              "{}"
+            ],
+            "returns": "<WebhookNotification>"
+          }
+        ]
+      },
+      {
+        "cmd": "Unreg sms",
+        "out": [],
+        "calls": [
+          {
+            "target": "NotificationFactory",
+            "method": "unregister",
+            "args": [
+              "'sms'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "three-default-kinds",
     "level": 1,
     "name": "Three default channels",
@@ -12,37 +122,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9B950>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BA00>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BAB0>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -132,37 +215,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BB60>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9B690>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2A9BC10>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -238,37 +294,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC96F0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC97A0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC9850>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -363,37 +392,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2B017A0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2B01850>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2B01900>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -473,37 +475,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2ADD380>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2ADC7D0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2ADD4E0>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -600,37 +575,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC96F0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC97A0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2AC9850>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -643,7 +591,7 @@
             "method": "register",
             "args": [
               "'hook'",
-              "<function <lambda> at 0x00000180A2ACAFB0>"
+              "<function>"
             ],
             "returns": null
           }
@@ -742,37 +690,10 @@
         "out": [],
         "calls": [
           {
-            "target": "NotificationFactory",
-            "method": "__init__",
+            "target": "",
+            "method": "default_factory",
             "args": [],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'email'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2B14460>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'sms'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2B143B0>"
-            ],
-            "returns": null
-          },
-          {
-            "target": "NotificationFactory",
-            "method": "register",
-            "args": [
-              "'push'",
-              "<function default_factory.<locals>.<lambda> at 0x00000180A2B14300>"
-            ],
-            "returns": null
+            "returns": "<NotificationFactory>"
           }
         ]
       },
@@ -785,7 +706,7 @@
             "method": "register",
             "args": [
               "'email'",
-              "<function <lambda> at 0x00000180A2ADFE20>"
+              "<function>"
             ],
             "returns": null
           }

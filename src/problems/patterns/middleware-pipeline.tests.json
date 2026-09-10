@@ -1,5 +1,95 @@
 [
   {
+    "id": "ex-pipeline-api",
+    "level": 1,
+    "name": "One layer wrapped around the terminal",
+    "sample": true,
+    "input": "Pipe p api\nTag t outer\nUse p t\nNames p\nRun p hi",
+    "expected": "names p outer\nrun hi <outer>api:hi</outer>",
+    "steps": [
+      {
+        "cmd": "Pipe p api",
+        "out": [],
+        "calls": [
+          {
+            "target": "Terminal",
+            "method": "__init__",
+            "args": [
+              "'api'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Pipeline",
+            "method": "__init__",
+            "args": [
+              "<Terminal>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tag t outer",
+        "out": [],
+        "calls": [
+          {
+            "target": "TagMiddleware",
+            "method": "__init__",
+            "args": [
+              "'outer'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Use p t",
+        "out": [],
+        "calls": [
+          {
+            "target": "Pipeline",
+            "method": "use",
+            "args": [
+              "<TagMiddleware>"
+            ],
+            "returns": "<Pipeline>"
+          }
+        ]
+      },
+      {
+        "cmd": "Names p",
+        "out": [
+          "names p outer"
+        ],
+        "calls": [
+          {
+            "target": "Pipeline",
+            "method": "names",
+            "args": [],
+            "returns": "'outer'"
+          }
+        ]
+      },
+      {
+        "cmd": "Run p hi",
+        "out": [
+          "run hi <outer>api:hi</outer>"
+        ],
+        "calls": [
+          {
+            "target": "Pipeline",
+            "method": "handle",
+            "args": [
+              "'hi'"
+            ],
+            "returns": "'<outer>api:hi</outer>'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "An empty pipeline reaches the terminal",

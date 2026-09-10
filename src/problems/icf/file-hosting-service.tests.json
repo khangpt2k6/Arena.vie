@@ -98,7 +98,7 @@
             "args": [
               "'/a/zzz.txt'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -130,7 +130,7 @@
             "args": [
               "'/a/c.txt'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -146,7 +146,7 @@
             "args": [
               "'/a/c.txt'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -283,7 +283,7 @@
             "args": [
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -420,7 +420,7 @@
             "args": [
               "'f1'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -452,7 +452,7 @@
             "args": [
               "'f3'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -606,7 +606,7 @@
             "args": [
               "'b'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -638,7 +638,7 @@
             "args": [
               "'d'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -775,7 +775,7 @@
             "args": [
               "'empty'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -1916,7 +1916,7 @@
               "'f2'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -1991,7 +1991,7 @@
               "'f2'",
               "200"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2043,7 +2043,7 @@
               "'f3'",
               "150"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2059,7 +2059,7 @@
             "args": [
               "'f9'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -2186,7 +2186,7 @@
               "'a2'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2346,7 +2346,7 @@
               "'alice'",
               "'bob'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2363,7 +2363,7 @@
               "'alice'",
               "'alice'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2399,7 +2399,7 @@
               "'a3'",
               "601"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -2492,7 +2492,7 @@
               "'f3'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2544,7 +2544,7 @@
               "'f4'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -2600,7 +2600,7 @@
               "'alice'",
               "900"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2654,7 +2654,7 @@
               "'/alice/3.txt'",
               "200"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2672,7 +2672,7 @@
               "'/x'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2690,7 +2690,7 @@
               "'/alice/1.txt'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2706,7 +2706,7 @@
             "args": [
               "'/alice/3.txt'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -2811,7 +2811,7 @@
             "args": [
               "'f1'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3018,7 +3018,7 @@
             "args": [
               "'f3'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3709,7 +3709,7 @@
             "args": [
               "'alice'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3725,7 +3725,7 @@
             "args": [
               "'ai-do'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3741,7 +3741,7 @@
             "args": [
               "'ai-do'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },

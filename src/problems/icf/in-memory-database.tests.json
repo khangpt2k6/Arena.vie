@@ -2,10 +2,10 @@
   {
     "id": "l1-set-and-get",
     "level": 1,
-    "name": "Two fields on one key",
+    "name": "Set two fields, read them, delete one",
     "sample": true,
-    "input": "New\nSet 1 k a 1\nSet 2 k b 2\nGet 3 k a\nGet 3 k b",
-    "expected": "get k a 1\nget k b 2",
+    "input": "New\nSet 1 k a 1\nSet 2 k b 2\nGet 3 k a\nGet 3 k b\nDel 4 k b",
+    "expected": "get k a 1\nget k b 2\ndel k b true",
     "steps": [
       {
         "cmd": "New",
@@ -86,6 +86,24 @@
               "'b'"
             ],
             "returns": "'2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Del 4 k b",
+        "out": [
+          "del k b true"
+        ],
+        "calls": [
+          {
+            "target": "Database",
+            "method": "delete",
+            "args": [
+              "4",
+              "'k'",
+              "'b'"
+            ],
+            "returns": "True"
           }
         ]
       }
@@ -216,7 +234,7 @@
               "'k'",
               "'b'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -234,7 +252,7 @@
               "'j'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -327,7 +345,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -491,7 +509,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -592,10 +610,10 @@
   {
     "id": "l2-scan-is-sorted",
     "level": 2,
-    "name": "A scan is ordered by field name",
+    "name": "A scan is ordered by field name, and a prefix narrows it",
     "sample": true,
-    "input": "New\nSet 1 k zeta 3\nSet 1 k alpha 1\nSet 1 k mid 2\nScan 2 k",
-    "expected": "scan k alpha(1) mid(2) zeta(3)",
+    "input": "New\nSet 1 k zeta 3\nSet 1 k alpha 1\nSet 1 k mid 2\nScan 2 k\nScanP 2 k al",
+    "expected": "scan k alpha(1) mid(2) zeta(3)\nscanp k al alpha(1)",
     "steps": [
       {
         "cmd": "New",
@@ -674,6 +692,24 @@
               "'k'"
             ],
             "returns": "['alpha(1)', 'mid(2)', 'zeta(3)']"
+          }
+        ]
+      },
+      {
+        "cmd": "ScanP 2 k al",
+        "out": [
+          "scanp k al alpha(1)"
+        ],
+        "calls": [
+          {
+            "target": "Database",
+            "method": "scan_by_prefix",
+            "args": [
+              "2",
+              "'k'",
+              "'al'"
+            ],
+            "returns": "['alpha(1)']"
           }
         ]
       }
@@ -1293,7 +1329,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -1311,7 +1347,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -1387,7 +1423,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -1590,7 +1626,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -1828,7 +1864,7 @@
               "'k'",
               "'b'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -2475,7 +2511,7 @@
               "'k'",
               "'a'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },

@@ -1,5 +1,158 @@
 [
   {
+    "id": "ex-tree-api",
+    "level": 1,
+    "name": "A directory answers for everything under it",
+    "sample": true,
+    "input": "Dir root root\nFile f1 notes.txt 120\nAdd root f1\nSize root\nCount root\nFind root notes.txt\nLargest root 1\nRender root\nRemove root notes.txt",
+    "expected": "size root 120\ncount root 1\nfind notes.txt notes.txt 120\nlargest notes.txt(120)\nrender root\n  root/\n    notes.txt (120)\nremove notes.txt true",
+    "steps": [
+      {
+        "cmd": "Dir root root",
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "'root'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "File f1 notes.txt 120",
+        "out": [],
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "__init__",
+            "args": [
+              "'notes.txt'",
+              "120"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add root f1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "add",
+            "args": [
+              "<FileNode>"
+            ],
+            "returns": "<FileNode>"
+          }
+        ]
+      },
+      {
+        "cmd": "Size root",
+        "out": [
+          "size root 120"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Count root",
+        "out": [
+          "count root 1"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Find root notes.txt",
+        "out": [
+          "find notes.txt notes.txt 120"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "find",
+            "args": [
+              "'notes.txt'"
+            ],
+            "returns": "<FileNode>"
+          },
+          {
+            "target": "FileNode",
+            "method": "size",
+            "args": [],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Largest root 1",
+        "out": [
+          "largest notes.txt(120)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "largest",
+            "args": [
+              "1"
+            ],
+            "returns": "['notes.txt(120)']"
+          }
+        ]
+      },
+      {
+        "cmd": "Render root",
+        "out": [
+          "render root",
+          "  root/",
+          "    notes.txt (120)"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['root/', '  notes.txt (120)']"
+          }
+        ]
+      },
+      {
+        "cmd": "Remove root notes.txt",
+        "out": [
+          "remove notes.txt true"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "remove",
+            "args": [
+              "'notes.txt'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "flat-directory",
     "level": 1,
     "name": "One directory holding two files",
@@ -84,14 +237,28 @@
         "out": [
           "size root 150"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "150"
+          }
+        ]
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 2"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
       },
       {
         "cmd": "Render root",
@@ -101,7 +268,16 @@
           "    notes.txt (120)",
           "    todo.txt (30)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['root/', '  notes.txt (120)', '  todo.txt (30)']"
+          }
+        ]
       }
     ]
   },
@@ -247,28 +423,56 @@
         "out": [
           "size root 790"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "790"
+          }
+        ]
       },
       {
         "cmd": "Size src",
         "out": [
           "size src 750"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "750"
+          }
+        ]
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 3"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "3"
+          }
+        ]
       },
       {
         "cmd": "Count src",
         "out": [
           "count src 2"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
       }
     ]
   },
@@ -327,14 +531,28 @@
         "out": [
           "size root 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
       },
       {
         "cmd": "Render root",
@@ -343,7 +561,16 @@
           "  root/",
           "    empty/"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['root/', '  empty/']"
+          }
+        ]
       },
       {
         "cmd": "Largest root 3",
@@ -509,7 +736,16 @@
           "    mid.txt (10)",
           "    zeta/"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['root/', '  alpha/', '    inner.txt (5)', '  mid.txt (10)', '  zeta/']"
+          }
+        ]
       }
     ]
   },
@@ -633,6 +869,12 @@
               "'src'"
             ],
             "returns": "<Directory>"
+          },
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "500"
           }
         ]
       },
@@ -649,6 +891,12 @@
               "'src/nested'"
             ],
             "returns": "<Directory>"
+          },
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "500"
           }
         ]
       },
@@ -665,6 +913,12 @@
               "'src/nested/main.py'"
             ],
             "returns": "<FileNode>"
+          },
+          {
+            "target": "FileNode",
+            "method": "size",
+            "args": [],
+            "returns": "500"
           }
         ]
       },
@@ -801,7 +1055,14 @@
         "out": [
           "size root 500"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "500"
+          }
+        ]
       },
       {
         "cmd": "TryAdd src b",
@@ -847,14 +1108,28 @@
         "out": [
           "size root 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 0"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
       }
     ]
   },
@@ -1205,14 +1480,28 @@
         "out": [
           "size root 1501"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "1501"
+          }
+        ]
       },
       {
         "cmd": "Count root",
         "out": [
           "count root 3"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "3"
+          }
+        ]
       },
       {
         "cmd": "Render root",
@@ -1223,7 +1512,16 @@
           "    src/",
           "      main.py (500)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['root/', '  backup [1001]', '  src/', '    main.py (500)']"
+          }
+        ]
       },
       {
         "cmd": "Largest root 4",
@@ -1383,14 +1681,28 @@
         "out": [
           "size d0 7"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "size",
+            "args": [],
+            "returns": "7"
+          }
+        ]
       },
       {
         "cmd": "Count d0",
         "out": [
           "count d0 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Find d0 b/c/d/leaf.txt",
@@ -1405,6 +1717,12 @@
               "'b/c/d/leaf.txt'"
             ],
             "returns": "<FileNode>"
+          },
+          {
+            "target": "FileNode",
+            "method": "size",
+            "args": [],
+            "returns": "7"
           }
         ]
       },
@@ -1434,7 +1752,16 @@
           "        d/",
           "          leaf.txt (7)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['a/', '  b/', '    c/', '      d/', '        leaf.txt (7)']"
+          }
+        ]
       }
     ]
   },
@@ -1466,14 +1793,28 @@
         "out": [
           "size f 120"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "size",
+            "args": [],
+            "returns": "120"
+          }
+        ]
       },
       {
         "cmd": "Count f",
         "out": [
           "count f 1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
       },
       {
         "cmd": "Render f",
@@ -1481,7 +1822,16 @@
           "render f",
           "  notes.txt (120)"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "FileNode",
+            "method": "render",
+            "args": [
+              "0"
+            ],
+            "returns": "['notes.txt (120)']"
+          }
+        ]
       }
     ]
   }

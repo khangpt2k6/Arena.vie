@@ -1,5 +1,191 @@
 [
   {
+    "id": "ex-editor-api",
+    "level": 1,
+    "name": "Type, delete, then take it back",
+    "sample": true,
+    "input": "New\nType hello\nDelete 2\nMove 0\nUndo\nRedo\nText\nCursor",
+    "expected": "> hello|\n> hel|\n> |hel\nundo hello|\nredo hel|\ntext [hel]\ncursor 3",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Type hello",
+        "out": [
+          "> hello|"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "type",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "'hello'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "text",
+            "args": [],
+            "returns": "'hello'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "cursor",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 2",
+        "out": [
+          "> hel|"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "2"
+            ],
+            "returns": "'hel'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "text",
+            "args": [],
+            "returns": "'hel'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "cursor",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "> |hel"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'hel'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "text",
+            "args": [],
+            "returns": "'hel'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "cursor",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo hello|"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'hello'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "text",
+            "args": [],
+            "returns": "'hello'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "cursor",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo hel|"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'hel'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "text",
+            "args": [],
+            "returns": "'hel'"
+          },
+          {
+            "target": "TextEditor",
+            "method": "cursor",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Text",
+        "out": [
+          "text [hel]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "text",
+            "args": [],
+            "returns": "'hel'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cursor",
+        "out": [
+          "cursor 3"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cursor",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "type-and-move",
     "level": 1,
     "name": "Typing and moving the cursor",

@@ -1,5 +1,125 @@
 [
   {
+    "id": "ex-adapter-api",
+    "level": 1,
+    "name": "One adapter directly, then the same one through the router",
+    "sample": true,
+    "input": "Stripe a\nCharge a 1250 USD\nRefund a ch_1\nRouter r\nAdd r a\nNames r\nPay r 1250 USD",
+    "expected": "charge a ok ch_1\nrefund a ok re_ch_1\nnames stripe\npay stripe ok ch_2",
+    "steps": [
+      {
+        "cmd": "Stripe a",
+        "out": [],
+        "calls": [
+          {
+            "target": "StripeApi",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "StripeAdapter",
+            "method": "__init__",
+            "args": [
+              "<StripeApi>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Charge a 1250 USD",
+        "out": [
+          "charge a ok ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "charge",
+            "args": [
+              "1250",
+              "'USD'"
+            ],
+            "returns": "'ok ch_1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund a ch_1",
+        "out": [
+          "refund a ok re_ch_1"
+        ],
+        "calls": [
+          {
+            "target": "StripeAdapter",
+            "method": "refund",
+            "args": [
+              "'ch_1'"
+            ],
+            "returns": "'ok re_ch_1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Router r",
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add r a",
+        "out": [],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "add",
+            "args": [
+              "<StripeAdapter>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Names r",
+        "out": [
+          "names stripe"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "names",
+            "args": [],
+            "returns": "'stripe'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay r 1250 USD",
+        "out": [
+          "pay stripe ok ch_2"
+        ],
+        "calls": [
+          {
+            "target": "PaymentRouter",
+            "method": "pay",
+            "args": [
+              "1250",
+              "'USD'"
+            ],
+            "returns": "'stripe ok ch_2'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "three-vendors-one-call",
     "level": 1,
     "name": "The same call reaches three different SDKs",

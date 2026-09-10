@@ -1,5 +1,127 @@
 [
   {
+    "id": "ex-elevator-api",
+    "level": 1,
+    "name": "A hall call, a cabin button and a cabin withdrawn",
+    "sample": true,
+    "input": "New 2 5\nExt 3 up\nStep 2\nStatus\nInt 1 5\nOos 1\nIns 1",
+    "expected": "ext 3 up E0\nstep E0 move 2 up\nstep E0 move 3 up\nstatus E0 3 up 3 | E1 1 idle -",
+    "steps": [
+      {
+        "cmd": "New 2 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "__init__",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Ext 3 up",
+        "out": [
+          "ext 3 up E0"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_external",
+            "args": [
+              "3",
+              "'up'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 2",
+        "out": [
+          "step E0 move 2 up",
+          "step E0 move 3 up"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 2 up']"
+          },
+          {
+            "target": "ElevatorSystem",
+            "method": "step",
+            "args": [],
+            "returns": "['E0 move 3 up']"
+          }
+        ]
+      },
+      {
+        "cmd": "Status",
+        "out": [
+          "status E0 3 up 3 | E1 1 idle -"
+        ],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "status",
+            "args": [],
+            "returns": "'E0 3 up 3 | E1 1 idle -'"
+          }
+        ]
+      },
+      {
+        "cmd": "Int 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "request_internal",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Oos 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "1",
+              "False"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Ins 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ElevatorSystem",
+            "method": "set_service",
+            "args": [
+              "1",
+              "True"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "idle-cabin-answers",
     "level": 1,
     "name": "An idle cabin takes the call and drives to it",

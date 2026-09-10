@@ -1,5 +1,99 @@
 [
   {
+    "id": "ex-observer-api",
+    "level": 1,
+    "name": "A logger subscribes, then stops",
+    "sample": true,
+    "input": "Stock ACME 100.0\nLogger log1\nSub ACME log1\nSetPrice ACME 101.5\nPrice ACME\nUnsub ACME log1",
+    "expected": "Price ACME 101.50",
+    "steps": [
+      {
+        "cmd": "Stock ACME 100.0",
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "__init__",
+            "args": [
+              "'ACME'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Logger log1",
+        "out": [],
+        "calls": [
+          {
+            "target": "PriceLogger",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Sub ACME log1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "subscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "SetPrice ACME 101.5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "set_price",
+            "args": [
+              "101.5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Price ACME",
+        "out": [
+          "Price ACME 101.50"
+        ],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "price",
+            "args": [],
+            "property": true,
+            "returns": "101.5"
+          }
+        ]
+      },
+      {
+        "cmd": "Unsub ACME log1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Stock",
+            "method": "unsubscribe",
+            "args": [
+              "<PriceLogger>"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "one-logger",
     "level": 1,
     "name": "A single logger",

@@ -1,5 +1,136 @@
 [
   {
+    "id": "ex-bus-api",
+    "level": 1,
+    "name": "One subscription, one publish, then drop it",
+    "sample": true,
+    "input": "New\nRec a\nSub s1 news a\nPub news hello\nCount news\nTopics\nFailures\nDrop s1",
+    "expected": "sub s1 s1\npub news hello ran=1\ncount news 1\ntopics news\nfailures 0\ndrop s1 true",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rec a",
+        "out": [],
+        "calls": [
+          {
+            "target": "Recorder",
+            "method": "__init__",
+            "args": [
+              "'a'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Sub s1 news a",
+        "out": [
+          "sub s1 s1"
+        ],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "subscribe",
+            "args": [
+              "'news'",
+              "<Recorder>",
+              "0"
+            ],
+            "returns": "'s1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pub news hello",
+        "out": [
+          "pub news hello ran=1"
+        ],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "publish",
+            "args": [
+              "'news'",
+              "'hello'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count news",
+        "out": [
+          "count news 1"
+        ],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "count",
+            "args": [
+              "'news'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Topics",
+        "out": [
+          "topics news"
+        ],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "topics",
+            "args": [],
+            "returns": "['news']"
+          }
+        ]
+      },
+      {
+        "cmd": "Failures",
+        "out": [
+          "failures 0"
+        ],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "failures",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Drop s1",
+        "out": [
+          "drop s1 true"
+        ],
+        "calls": [
+          {
+            "target": "EventBus",
+            "method": "unsubscribe",
+            "args": [
+              "'s1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "An empty bus delivers nothing",

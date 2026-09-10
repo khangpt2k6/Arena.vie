@@ -1,5 +1,111 @@
 [
   {
+    "id": "ex-lot-api",
+    "level": 1,
+    "name": "One vehicle in, and out three hours later",
+    "sample": true,
+    "input": "New 1 1 1\nPark 51A small\nFind 51A\nAvail small\nOcc\nLeave 51A 3",
+    "expected": "park 51A S1\nfind 51A S1\navail small 2\nocc S 1/1 M 0/1 L 0/1\nleave 51A S1 15",
+    "steps": [
+      {
+        "cmd": "New 1 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park 51A small",
+        "out": [
+          "park 51A S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'51A'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find 51A",
+        "out": [
+          "find 51A S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'51A'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/1 M 0/1 L 0/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 0/1 L 0/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave 51A 3",
+        "out": [
+          "leave 51A S1 15"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'51A'",
+              "3"
+            ],
+            "returns": "'S1 15'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "smallest-fitting-spot",
     "level": 1,
     "name": "Picks the smallest fitting spot",

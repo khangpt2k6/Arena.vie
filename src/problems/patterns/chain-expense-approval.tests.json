@@ -1,5 +1,108 @@
 [
   {
+    "id": "ex-chain-api",
+    "level": 1,
+    "name": "A request walks the chain to the pool",
+    "sample": true,
+    "input": "Amount a lead 1000\nBudget p pool 2000\nChain a p\nReq r1 alice 4000 travel\nHandle a r1\nRemaining p",
+    "expected": "handle r1 DENIED\n  trail lead pool\nremaining p 2000",
+    "steps": [
+      {
+        "cmd": "Amount a lead 1000",
+        "out": [],
+        "calls": [
+          {
+            "target": "AmountApprover",
+            "method": "__init__",
+            "args": [
+              "'lead'",
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Budget p pool 2000",
+        "out": [],
+        "calls": [
+          {
+            "target": "BudgetPool",
+            "method": "__init__",
+            "args": [
+              "'pool'",
+              "2000"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Chain a p",
+        "out": [],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "set_next",
+            "args": [
+              "<BudgetPool>"
+            ],
+            "returns": "<BudgetPool>"
+          }
+        ]
+      },
+      {
+        "cmd": "Req r1 alice 4000 travel",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseRequest",
+            "method": "__init__",
+            "args": [
+              "'r1'",
+              "'alice'",
+              "4000",
+              "'travel'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Handle a r1",
+        "out": [
+          "handle r1 DENIED",
+          "  trail lead pool"
+        ],
+        "calls": [
+          {
+            "target": "Handler",
+            "method": "handle",
+            "args": [
+              "<ExpenseRequest>"
+            ],
+            "returns": "'DENIED'"
+          }
+        ]
+      },
+      {
+        "cmd": "Remaining p",
+        "out": [
+          "remaining p 2000"
+        ],
+        "calls": [
+          {
+            "target": "BudgetPool",
+            "method": "remaining",
+            "args": [],
+            "property": true,
+            "returns": "2000"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "first-link-approves",
     "level": 1,
     "name": "The first approver with enough authority takes it",

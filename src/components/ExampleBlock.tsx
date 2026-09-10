@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { methodsAtLevel } from '../problems/starter'
+import { methodsAtLevel, methodsRequiredAt } from '../problems/starter'
 import type { TestCase, TraceCall } from '../problems/types'
 
 /**
@@ -23,12 +23,29 @@ function callText(call: TraceCall): string {
   return `${head}(${call.args.join(', ')})`
 }
 
-/** How many call lines an example shows before it stops being read. */
-const LINE_CAP = 5
+/**
+ * How many call lines an example shows when nothing forces it wider.
+ *
+ * The example grows past this only to fit one call per method the level asks
+ * for, which is the whole point of it: a reader has to be able to see every
+ * method they are about to write being called.
+ */
+const MIN_LINES = 5
+
+/** Stands in for a run of calls left out between two shown lines. */
+const GAP = '...'
+
+/** How far over budget a trace may run before it is trimmed at all. */
+const SLACK = 2
+
+interface Line {
+  method: string
+  text: string
+}
 
 interface Split {
   /** Calls to the methods this level introduces. The point of the example. */
-  focus: string[]
+  focus: Line[]
   /** Everything that only put the object into the right state first. */
   setup: string[]
 }
@@ -38,16 +55,16 @@ interface Split {
  *
  * A full trace runs to ten or more lines, and nine of them can be the same
  * `add_file(...) -> True` over and over. Leading with the calls this level is
- * actually about keeps the example to a few lines; the setup is still there
- * behind the toggle, because a return value nobody can trace back to a state
- * teaches nothing.
+ * actually about keeps the example short; the setup is still there behind the
+ * toggle, because a return value nobody can trace back to a state teaches
+ * nothing.
  *
  * A problem with no level bands has no way to tell the two apart, so every
  * call is focus and there is nothing to collapse.
  */
 function split(sample: TestCase, starter: string, level: number): Split {
   const own = new Set(methodsAtLevel(starter, level))
-  const focus: string[] = []
+  const focus: Line[] = []
   const setup: string[] = []
 
   const calls: TraceCall[] = []
@@ -61,16 +78,71 @@ function split(sample: TestCase, starter: string, level: number): Split {
     0,
     ...calls.filter((call) => call.returns).map((call) => callText(call).length),
   )
-  const line = (call: TraceCall) => {
+  const text = (call: TraceCall) => {
     const head = callText(call)
     return call.returns ? `${head.padEnd(width)}  ->  ${call.returns}` : head
   }
 
   for (const call of calls) {
     const isSetup = own.size > 0 && !own.has(call.method)
-    ;(isSetup ? setup : focus).push(line(call))
+    if (isSetup) setup.push(text(call))
+    else focus.push({ method: call.method, text: text(call) })
   }
   return { focus, setup }
+}
+
+/**
+ * The lines to print, chosen so every method the level asks for appears once.
+ *
+ * Taking the first handful of calls is what a trace-shaped example wants and
+ * it hid the method the example was named after: a level 3 sample opens with
+ * two `add_user` calls and three `add_file_by` calls, so a five line window
+ * stopped one call short of the `merge_users` the whole case exists to show.
+ * So the first call of every required method is kept first, and the budget
+ * that is left over is spent on the calls around them, in trace order.
+ *
+ * Order is trace order, always. These lines are a run of calls against one
+ * object, and a return value only makes sense after the calls that led to it.
+ * Where a run is dropped the block says so with a `...` line rather than
+ * quietly splicing two distant calls together.
+ */
+function choose(focus: Line[], required: string[]): { lines: string[]; hidden: number } {
+  const wanted = new Set(required)
+  const keep = new Set<number>()
+
+  const seen = new Set<string>()
+  focus.forEach((line, index) => {
+    if (seen.has(line.method)) return
+    seen.add(line.method)
+    // The constructor is kept for the same reason the methods are: it is the
+    // line that names the class and shows what building one takes.
+    if (line.method === '__init__' || wanted.has(line.method)) keep.add(index)
+  })
+
+  // Two lines over budget read better than a `...` dropped into the middle of
+  // a short trace, so a trace that nearly fits is shown whole.
+  const cap = Math.max(MIN_LINES, keep.size)
+  const budget = focus.length <= cap + SLACK ? focus.length : cap
+  for (let index = 0; index < focus.length && keep.size < budget; index += 1) {
+    keep.add(index)
+  }
+
+  const chosen = [...keep].sort((a, b) => a - b)
+  const printed = new Set(chosen.map((index) => focus[index].method))
+  const lines: string[] = []
+  let previous = -1
+  for (const index of chosen) {
+    // A gap is worth marking when it hides a call the reader cannot see
+    // anywhere else. A dropped repeat of a method that is already on screen,
+    // which is what most of these are, would only add noise.
+    const dropped = focus.slice(previous + 1, index)
+    if (previous >= 0 && dropped.some((line) => !printed.has(line.method))) {
+      lines.push(GAP)
+    }
+    lines.push(focus[index].text)
+    previous = index
+  }
+  return { lines, hidden: focus.length - chosen.length }
 }
 
 function Block({ lines }: { lines: string[] }) {
@@ -111,13 +183,11 @@ export function ExampleBlock({
   level: number
 }) {
   const { focus, setup } = useMemo(() => split(sample, starter, level), [level, sample, starter])
+  const required = useMemo(() => methodsRequiredAt(starter, level), [level, starter])
+  const { lines, hidden } = useMemo(() => choose(focus, required), [focus, required])
   const [setupOpen, setSetupOpen] = useState(false)
 
-  // An example earns its place by being read, and a fifteen line one is
-  // skipped. A handful of calls carries the shape; the console has the rest.
-  const body = focus.length > 0 ? focus : setup
-  const shown = body.slice(0, LINE_CAP)
-  const hidden = body.length - shown.length
+  const shown = lines.length > 0 ? lines : setup
 
   return (
     <section className="mt-4">

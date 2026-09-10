@@ -1,5 +1,102 @@
 [
   {
+    "id": "ex-cache-api",
+    "level": 1,
+    "name": "A write, a read and the counters",
+    "sample": true,
+    "input": "New 2\nPut a 1\nGet a\nKeys\nSize\nStats",
+    "expected": "get a 1\nkeys a\nsize 1\nstats hits=1 misses=0 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "basic-put-get",
     "level": 1,
     "name": "Basic read and write",

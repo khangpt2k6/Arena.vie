@@ -2,10 +2,10 @@
   {
     "id": "l1-create-and-deposit",
     "level": 1,
-    "name": "Create accounts and put money in",
+    "name": "Create accounts, deposit, and transfer between them",
     "sample": true,
-    "input": "New\nCreate 1 alice\nCreate 2 bob\nDeposit 3 alice 500\nDeposit 4 alice 200\nDeposit 5 bob 100",
-    "expected": "create alice true\ncreate bob true\ndeposit alice 500\ndeposit alice 700\ndeposit bob 100",
+    "input": "New\nCreate 1 alice\nCreate 2 bob\nDeposit 3 alice 500\nDeposit 4 alice 200\nDeposit 5 bob 100\nTransfer 5 alice bob 200",
+    "expected": "create alice true\ncreate bob true\ndeposit alice 500\ndeposit alice 700\ndeposit bob 100\ntransfer alice 500",
     "steps": [
       {
         "cmd": "New",
@@ -106,6 +106,25 @@
             "returns": "100"
           }
         ]
+      },
+      {
+        "cmd": "Transfer 5 alice bob 200",
+        "out": [
+          "transfer alice 500"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "transfer",
+            "args": [
+              "5",
+              "'alice'",
+              "'bob'",
+              "200"
+            ],
+            "returns": "500"
+          }
+        ]
       }
     ]
   },
@@ -195,7 +214,7 @@
               "'carol'",
               "100"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -417,7 +436,7 @@
               "'bob'",
               "101"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -436,7 +455,7 @@
               "'carol'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -455,7 +474,7 @@
               "'alice'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -474,7 +493,7 @@
               "'bob'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -861,7 +880,7 @@
               "'b'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -1960,7 +1979,7 @@
               "'a'",
               "101"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -1978,7 +1997,7 @@
               "'b'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2178,7 +2197,7 @@
               "'a'",
               "'payment2'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2214,7 +2233,7 @@
               "'c'",
               "'payment1'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2232,7 +2251,7 @@
               "'a'",
               "'payment9'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -2606,10 +2625,10 @@
   {
     "id": "l4-merge-adds-both-sides",
     "level": 4,
-    "name": "A merge carries the balance and the spending",
+    "name": "A merge carries the balance, the spending and the history",
     "sample": true,
-    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 a 1000\nDeposit 2 b 500\nTransfer 3 a b 100\nTransfer 4 b a 50\nMerge 5 a b\nDeposit 6 a 0\nDeposit 6 b 0\nTop 7 5",
-    "expected": "create a true\ncreate b true\ndeposit a 1000\ndeposit b 500\ntransfer a 900\ntransfer b 550\nmerge a b true\ndeposit a 1500\ndeposit b none\ntop a(150)",
+    "input": "New\nCreate 1 a\nCreate 1 b\nDeposit 2 a 1000\nDeposit 2 b 500\nTransfer 3 a b 100\nTransfer 4 b a 50\nMerge 5 a b\nDeposit 6 a 0\nDeposit 6 b 0\nTop 7 5\nBalance 8 a 3",
+    "expected": "create a true\ncreate b true\ndeposit a 1000\ndeposit b 500\ntransfer a 900\ntransfer b 550\nmerge a b true\ndeposit a 1500\ndeposit b none\ntop a(150)\nbalance a 3 900",
     "steps": [
       {
         "cmd": "New",
@@ -2781,7 +2800,7 @@
               "'b'",
               "0"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -2799,6 +2818,24 @@
               "5"
             ],
             "returns": "['a(150)']"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance 8 a 3",
+        "out": [
+          "balance a 3 900"
+        ],
+        "calls": [
+          {
+            "target": "Bank",
+            "method": "get_balance",
+            "args": [
+              "8",
+              "'a'",
+              "3"
+            ],
+            "returns": "900"
           }
         ]
       }
@@ -2980,7 +3017,7 @@
               "'b'",
               "'payment1'"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3272,7 +3309,7 @@
               "'a'",
               "5"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3508,7 +3545,7 @@
               "'b'",
               "10"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3526,7 +3563,7 @@
               "'b'",
               "20"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3562,7 +3599,7 @@
               "'zzz'",
               "5"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }

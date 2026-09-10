@@ -1,5 +1,138 @@
 [
   {
+    "id": "ex-strategy-api",
+    "level": 1,
+    "name": "Register two schemes, quote them, drop one",
+    "sample": true,
+    "input": "New\nReg std standard\nReg exp express\nNames\nQuote std 10 100\nAll 10 100\nCheapest 10 100\nUnreg exp",
+    "expected": "Names std,exp\nQuote std 15.00\n  std 15.00\n  exp 42.00\nCheapest std 15.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reg std standard",
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'std'",
+              "<StandardShipping>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reg exp express",
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "register",
+            "args": [
+              "'exp'",
+              "<ExpressShipping>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Names",
+        "out": [
+          "Names std,exp"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "names",
+            "args": [],
+            "returns": "['std', 'exp']"
+          }
+        ]
+      },
+      {
+        "cmd": "Quote std 10 100",
+        "out": [
+          "Quote std 15.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote",
+            "args": [
+              "'std'",
+              "10",
+              "100"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "All 10 100",
+        "out": [
+          "  std 15.00",
+          "  exp 42.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "quote_all",
+            "args": [
+              "10",
+              "100"
+            ],
+            "returns": "[('std', 15), ('exp', 42)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Cheapest 10 100",
+        "out": [
+          "Cheapest std 15.00"
+        ],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "cheapest",
+            "args": [
+              "10",
+              "100"
+            ],
+            "returns": "('std', 15)"
+          }
+        ]
+      },
+      {
+        "cmd": "Unreg exp",
+        "out": [],
+        "calls": [
+          {
+            "target": "ShippingCalculator",
+            "method": "unregister",
+            "args": [
+              "'exp'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "three-builtin-quotes",
     "level": 1,
     "name": "Three built in schemes",

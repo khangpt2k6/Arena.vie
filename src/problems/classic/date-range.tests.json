@@ -1,5 +1,278 @@
 [
   {
+    "id": "ex-range-api",
+    "level": 1,
+    "name": "One span measured against another",
+    "sample": true,
+    "input": "New a 3 7\nNew b 5 9\nBounds a\nDays a\nFmt a\nHas a 5\nCovers a b\nOver a b\nTouch a b\nCut c a b\nJoin d a b\nMinus a b\nShift e a 2\nMergeAll a,b",
+    "expected": "bounds a 3 7\ndays a 4\nfmt a [3,7)\nhas a 5 true\ncovers a b false\nover a b true\ntouch a b false\ncut c [5,7)\njoin d [3,9)\nminus a b 1\n  [3,5)\nshift e [5,9)\nmergeall 1\n  [3,9)\n  covered 6",
+    "steps": [
+      {
+        "cmd": "New a 3 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "__init__",
+            "args": [
+              "3",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "New b 5 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "__init__",
+            "args": [
+              "5",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Bounds a",
+        "out": [
+          "bounds a 3 7"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "start",
+            "args": [],
+            "property": true,
+            "returns": "3"
+          },
+          {
+            "target": "DateRange",
+            "method": "end",
+            "args": [],
+            "property": true,
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Days a",
+        "out": [
+          "days a 4"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "days",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Fmt a",
+        "out": [
+          "fmt a [3,7)"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "format",
+            "args": [],
+            "returns": "'[3,7)'"
+          }
+        ]
+      },
+      {
+        "cmd": "Has a 5",
+        "out": [
+          "has a 5 true"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "contains",
+            "args": [
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Covers a b",
+        "out": [
+          "covers a b false"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "covers",
+            "args": [
+              "<DateRange>"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Over a b",
+        "out": [
+          "over a b true"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "overlaps",
+            "args": [
+              "<DateRange>"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Touch a b",
+        "out": [
+          "touch a b false"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "touches",
+            "args": [
+              "<DateRange>"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut c a b",
+        "out": [
+          "cut c [5,7)"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "intersect",
+            "args": [
+              "<DateRange>"
+            ],
+            "returns": "<DateRange>"
+          },
+          {
+            "target": "DateRange",
+            "method": "format",
+            "args": [],
+            "returns": "'[5,7)'"
+          }
+        ]
+      },
+      {
+        "cmd": "Join d a b",
+        "out": [
+          "join d [3,9)"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "union",
+            "args": [
+              "<DateRange>"
+            ],
+            "returns": "<DateRange>"
+          },
+          {
+            "target": "DateRange",
+            "method": "format",
+            "args": [],
+            "returns": "'[3,9)'"
+          }
+        ]
+      },
+      {
+        "cmd": "Minus a b",
+        "out": [
+          "minus a b 1",
+          "  [3,5)"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "difference",
+            "args": [
+              "<DateRange>"
+            ],
+            "returns": "[<DateRange>]"
+          },
+          {
+            "target": "DateRange",
+            "method": "format",
+            "args": [],
+            "returns": "'[3,5)'"
+          }
+        ]
+      },
+      {
+        "cmd": "Shift e a 2",
+        "out": [
+          "shift e [5,9)"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "shift",
+            "args": [
+              "2"
+            ],
+            "returns": "<DateRange>"
+          },
+          {
+            "target": "DateRange",
+            "method": "format",
+            "args": [],
+            "returns": "'[5,9)'"
+          }
+        ]
+      },
+      {
+        "cmd": "MergeAll a,b",
+        "out": [
+          "mergeall 1",
+          "  [3,9)",
+          "  covered 6"
+        ],
+        "calls": [
+          {
+            "target": "DateRange",
+            "method": "merge_all",
+            "args": [
+              "[<DateRange>, <DateRange>]"
+            ],
+            "returns": "[<DateRange>]"
+          },
+          {
+            "target": "DateRange",
+            "method": "format",
+            "args": [],
+            "returns": "'[3,9)'"
+          },
+          {
+            "target": "DateRange",
+            "method": "days",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "Bounds and length read back",
@@ -3080,214 +3353,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "25"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "40"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "41"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "4"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "25"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "20",
-              "25"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "40"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "41"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "40",
-              "41"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -3408,161 +3478,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "25"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "4"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "25"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "20",
-              "25"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -3601,161 +3521,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "25"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "4"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "25"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "20",
-              "25"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -3818,40 +3588,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "3",
-              "9"
+              "[<DateRange>]"
             ],
-            "returns": null
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -3877,70 +3618,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "3",
-              "9"
+              "[<DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -4036,130 +3718,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "15"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "10"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -4242,146 +3805,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "2"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "5",
-              "6"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "9",
-              "10"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -4433,146 +3861,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "2"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "5",
-              "6"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "9",
-              "10"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -4677,100 +3970,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "30"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -4796,100 +4000,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "30"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "30"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -4955,78 +4070,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "4"
+              "[<DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -5080,78 +4128,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "4"
+              "[<DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -5233,131 +4214,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "0"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-10",
-              "-5"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "3",
-              "6"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -5396,131 +4257,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "0"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-10",
-              "-5"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "3",
-              "6"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -6481,70 +5222,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "1",
-              "10"
+              "[<DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -7241,229 +5923,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-7"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "13"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-7"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-12",
-              "-7"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "1",
-              "4"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "7",
-              "9"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "13"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "11",
-              "13"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -7968,153 +6432,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-3"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "18"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-12",
-              "-9"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "18"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "9",
-              "18"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -8549,229 +6871,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "17"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-7"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-7"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-12",
-              "-7"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "1",
-              "2"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "5",
-              "6"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "7",
-              "9"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -9252,320 +7356,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-11"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "17"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-7"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "15"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-11"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-12",
-              "-11"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-7"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "-8",
-              "-7"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "-1",
-              "2"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "8",
-              "11"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "15"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "12",
-              "15"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -10136,266 +7931,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "12"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "12"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-12",
-              "-10"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "-5",
-              "-4"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "-1",
-              "8"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -11002,213 +8542,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "17"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "3",
-              "4"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "17"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "12",
-              "17"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -11691,146 +9029,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "17"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "3"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "2",
-              "3"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "8",
-              "9"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "17"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "14",
-              "17"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -12383,191 +9586,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "0"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "15"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "15"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "0"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "0",
-              "9"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "11",
-              "14"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -13042,123 +10065,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "23"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "23"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-1",
-              "4"
+              "[<DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "23"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "14",
-              "23"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -13563,206 +10474,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "29"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "13"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-1",
-              "4"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "6"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "5",
-              "6"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "13"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "13",
-              "22"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -14206,206 +10922,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-11"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-10"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "9"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "29"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-12"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-11"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-12",
-              "-11"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "7",
-              "8"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "29"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "20",
-              "29"
-            ],
-            "returns": null
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -14956,198 +11477,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "0"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "14"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "0"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-5",
-              "0"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>]"
           },
           {
             "target": "DateRange",
@@ -15764,153 +12098,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-2"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "29"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "-2"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-5",
-              "-2"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "22"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "20",
-              "22"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",
@@ -16405,266 +12597,11 @@
         "calls": [
           {
             "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "21"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "21"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "5"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "7"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "2"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "4"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "13"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "-1"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "8"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
+            "method": "merge_all",
             "args": [
-              "-1",
-              "8"
+              "[<DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>, <DateRange>]"
             ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "11"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "13"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "11",
-              "13"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "touches",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "False"
-          },
-          {
-            "target": "DateRange",
-            "method": "start",
-            "args": [],
-            "property": true,
-            "returns": "20"
-          },
-          {
-            "target": "DateRange",
-            "method": "end",
-            "args": [],
-            "property": true,
-            "returns": "21"
-          },
-          {
-            "target": "DateRange",
-            "method": "__init__",
-            "args": [
-              "20",
-              "21"
-            ],
-            "returns": null
-          },
-          {
-            "target": "DateRange",
-            "method": "overlaps",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "True"
-          },
-          {
-            "target": "DateRange",
-            "method": "union",
-            "args": [
-              "<DateRange>"
-            ],
-            "returns": "<DateRange>"
+            "returns": "[<DateRange>, <DateRange>, <DateRange>]"
           },
           {
             "target": "DateRange",

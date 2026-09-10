@@ -1,5 +1,125 @@
 [
   {
+    "id": "ex-template-api",
+    "level": 1,
+    "name": "One report through the registry, and the hooks it defaults",
+    "sample": true,
+    "input": "New\nReg csv\nNames\nCols name|city\nRow ada|london\nExport csv\nHooks csv",
+    "expected": "reg csv\nnames csv\ncols 2\nrow 1\nexport csv\n  |name,city\n  |ada,london\nhooks csv sep='\\n' footer=false escape=\"a,b\"\"c|d\"",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExportRegistry",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reg csv",
+        "out": [
+          "reg csv"
+        ],
+        "calls": [
+          {
+            "target": "ExportRegistry",
+            "method": "register",
+            "args": [
+              "<CsvExporter>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Names",
+        "out": [
+          "names csv"
+        ],
+        "calls": [
+          {
+            "target": "ExportRegistry",
+            "method": "names",
+            "args": [],
+            "returns": "['csv']"
+          }
+        ]
+      },
+      {
+        "cmd": "Cols name|city",
+        "out": [
+          "cols 2"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Row ada|london",
+        "out": [
+          "row 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Export csv",
+        "out": [
+          "export csv",
+          "  |name,city",
+          "  |ada,london"
+        ],
+        "calls": [
+          {
+            "target": "ExportRegistry",
+            "method": "export",
+            "args": [
+              "'csv'",
+              "['name', 'city']",
+              "[['ada', 'london']]"
+            ],
+            "returns": "'name,city\\nada,london'"
+          }
+        ]
+      },
+      {
+        "cmd": "Hooks csv",
+        "out": [
+          "hooks csv sep='\\n' footer=false escape=\"a,b\"\"c|d\""
+        ],
+        "calls": [
+          {
+            "target": "Exporter",
+            "method": "row_separator",
+            "args": [],
+            "returns": "'\\n'"
+          },
+          {
+            "target": "CsvExporter",
+            "method": "include_footer",
+            "args": [],
+            "returns": "False"
+          },
+          {
+            "target": "CsvExporter",
+            "method": "include_footer",
+            "args": [],
+            "returns": "False"
+          },
+          {
+            "target": "CsvExporter",
+            "method": "escape",
+            "args": [
+              "'a,b\"c|d'"
+            ],
+            "returns": "'\"a,b\"\"c|d\"'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "The three formats over the same report",

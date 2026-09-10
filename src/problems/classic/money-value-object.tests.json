@@ -1,5 +1,264 @@
 [
   {
+    "id": "ex-money-api",
+    "level": 1,
+    "name": "One amount through every operation",
+    "sample": true,
+    "input": "New a 1234 USD\nNew b 266 USD\nAmount a\nCurrency a\nFmt a\nPlus c a b\nMinus d a b\nTimes e a 3\nNeg f a\nSplit a 3\nZero a\nCmp a b",
+    "expected": "amount a 1234\ncurrency a USD\nfmt a USD 12.34\nplus c USD 15.00\nminus d USD 9.68\ntimes e USD 37.02\nneg f USD -12.34\nsplit a 3\n  USD 4.12\n  USD 4.11\n  USD 4.11\n  sum 1234\nzero a false\ncmp a b 1",
+    "steps": [
+      {
+        "cmd": "New a 1234 USD",
+        "out": [],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1234",
+              "'USD'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "New b 266 USD",
+        "out": [],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "266",
+              "'USD'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Amount a",
+        "out": [
+          "amount a 1234"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "1234"
+          }
+        ]
+      },
+      {
+        "cmd": "Currency a",
+        "out": [
+          "currency a USD"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "currency",
+            "args": [],
+            "property": true,
+            "returns": "'USD'"
+          }
+        ]
+      },
+      {
+        "cmd": "Fmt a",
+        "out": [
+          "fmt a USD 12.34"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 12.34'"
+          }
+        ]
+      },
+      {
+        "cmd": "Plus c a b",
+        "out": [
+          "plus c USD 15.00"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "plus",
+            "args": [
+              "<Money>"
+            ],
+            "returns": "<Money>"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 15.00'"
+          }
+        ]
+      },
+      {
+        "cmd": "Minus d a b",
+        "out": [
+          "minus d USD 9.68"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "minus",
+            "args": [
+              "<Money>"
+            ],
+            "returns": "<Money>"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 9.68'"
+          }
+        ]
+      },
+      {
+        "cmd": "Times e a 3",
+        "out": [
+          "times e USD 37.02"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "times",
+            "args": [
+              "3"
+            ],
+            "returns": "<Money>"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 37.02'"
+          }
+        ]
+      },
+      {
+        "cmd": "Neg f a",
+        "out": [
+          "neg f USD -12.34"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "negate",
+            "args": [],
+            "returns": "<Money>"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD -12.34'"
+          }
+        ]
+      },
+      {
+        "cmd": "Split a 3",
+        "out": [
+          "split a 3",
+          "  USD 4.12",
+          "  USD 4.11",
+          "  USD 4.11",
+          "  sum 1234"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "split",
+            "args": [
+              "3"
+            ],
+            "returns": "[<Money>, <Money>, <Money>]"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 4.12'"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 4.11'"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 4.11'"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "412"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "411"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "411"
+          }
+        ]
+      },
+      {
+        "cmd": "Zero a",
+        "out": [
+          "zero a false"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "is_zero",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Cmp a b",
+        "out": [
+          "cmp a b 1"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "compare",
+            "args": [
+              "<Money>"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "Amount and currency read back",

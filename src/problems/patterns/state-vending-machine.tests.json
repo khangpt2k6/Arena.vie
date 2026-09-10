@@ -1,5 +1,135 @@
 [
   {
+    "id": "ex-vending-api",
+    "level": 1,
+    "name": "Pay, select, dispense, then ask for a refund",
+    "sample": true,
+    "input": "New\nRestock cola 2 75\nStock cola\nCoin 100\nSelect cola\nState\nDispense\nRefund",
+    "expected": "stocked cola 2 @ 75\nstock cola 2\nbalance 100\nready cola\nstate ready\ndispensed cola change 25\nrefunded 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 75",
+        "out": [
+          "stocked cola 2 @ 75"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "75"
+            ],
+            "returns": "'stocked cola 2 @ 75'"
+          }
+        ]
+      },
+      {
+        "cmd": "Stock cola",
+        "out": [
+          "stock cola 2"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "stock",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Coin 100",
+        "out": [
+          "balance 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert_coin",
+            "args": [
+              "100"
+            ],
+            "returns": "'balance 100'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select cola",
+        "out": [
+          "ready cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "select",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "'ready cola'"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state ready"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "state_name",
+            "args": [],
+            "returns": "'ready'"
+          }
+        ]
+      },
+      {
+        "cmd": "Dispense",
+        "out": [
+          "dispensed cola change 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "dispense",
+            "args": [],
+            "returns": "'dispensed cola change 25'"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refunded 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "'refunded 0'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "happy-path",
     "level": 1,
     "name": "The normal purchase flow",
