@@ -1,5 +1,6 @@
+import { FixPanel } from './FixPanel'
 import { SEVERITY_CLASS, SEVERITY_LABEL, scoreLabel } from '../lib/analysis'
-import type { AnalysisResult } from '../lib/analysis'
+import type { AnalysisResult, FixReport } from '../lib/analysis'
 
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
@@ -19,12 +20,26 @@ function scoreTone(score: number): string {
 export function AnalysisPanel({
   result,
   running,
+  fix,
+  bugsDeclared = 0,
 }: {
   result: AnalysisResult | null
   running: boolean
+  /** Present only on a debug problem, where the design below was handed over. */
+  fix?: FixReport
+  bugsDeclared?: number
 }) {
   return (
     <div className="px-4 py-3">
+      {fix && (
+        <div className="mb-3 space-y-2">
+          <FixPanel report={fix} bugsDeclared={bugsDeclared} />
+          <p className="text-[13px] text-muted">
+            The design report below describes the whole file, most of which was handed to you.
+          </p>
+        </div>
+      )}
+
       {!result && !running && (
         <p className="py-8 text-center text-sm text-muted">
           No analysis yet. Hit Analyze design to see how your classes are shaped.

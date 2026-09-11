@@ -10,12 +10,13 @@ type Incoming =
   | { type: 'init' }
   | { type: 'run'; id: number; userCode: string; runnerCode: string; input: string }
   | { type: 'runIo'; id: number; userCode: string; input: string }
-  | { type: 'analyze'; id: number; userCode: string }
+  | { type: 'analyze'; id: number; userCode: string; starterCode?: string }
 
 interface PyModule {
   oop_arena_run?: (a: string, b: string, c: string) => string
   oop_arena_run_io?: (a: string, b: string) => string
   analyze?: (a: string) => string
+  review_fix?: (starter: string, submission: string) => string
 }
 
 let harness: PyModule | null = null
@@ -81,8 +82,12 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
       const raw = harness!.oop_arena_run_io!(message.userCode, message.input)
       post({ type: 'runResult', id, payload: raw })
     } else {
-      const raw = analyzer!.analyze!(message.userCode)
-      post({ type: 'analyzeResult', id, payload: raw })
+      const analysis = JSON.parse(analyzer!.analyze!(message.userCode))
+      const payload: { analysis: unknown; fix?: unknown } = { analysis }
+      if (message.starterCode) {
+        payload.fix = JSON.parse(analyzer!.review_fix!(message.starterCode, message.userCode))
+      }
+      post({ type: 'analyzeResult', id, payload: JSON.stringify(payload) })
     }
   } catch (error) {
     post({ type: 'failure', id, message: describe(error) })

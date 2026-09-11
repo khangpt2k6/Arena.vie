@@ -143,3 +143,35 @@ they are deliberately excluded.
 - [Top 10 Object-Oriented Design Interview Questions (Educative on DEV)](https://dev.to/educative/top-10-object-oriented-design-interview-questions-19ld) - frequency ranking
 - [Object-Oriented Design Problems (Codemia)](https://codemia.io/object-oriented-design) - problem bank
 - [Design a Parking Lot (ByteByteGo)](https://bytebytego.com/courses/object-oriented-design-interview/design-a-parking-lot) - canonical treatment of the most asked prompt
+
+## Track D: debugging round
+
+Code you did not write, with bugs planted in it. Three variants are in real use:
+Amazon runs snippet sets, five to seven blocks with one logic error each in
+twenty minutes; Retool hands over a small repository with failing tests; Stripe
+drops you into a real library for forty five minutes. Every variant scores the
+same rubric, and it is the process rather than the fix: reproduce first, change
+one variable at a time, trace to a root cause.
+
+| # | Problem | What it tests | Status |
+| --- | --- | --- | --- |
+| 1 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
+| 2 | Debug: Cart Totals | Off by one in a loop, discount applied before tax, a mutable default argument accumulating across carts | queued |
+| 3 | Debug: Booking Overlap | An inclusive comparison where it should be exclusive, an offset applied twice, a cancel that leaves a stale index | queued |
+| 4 | Debug: Retry Storm | A retry counter on the class instead of the instance, backoff that never resets, a dedupe set keyed by a mutable object | queued |
+
+## Track E: integration round
+
+A system you do not control, injected by the judge. The basic band is an HTTP
+API that paginates, rate limits and sometimes lies. The AI band swaps that for a
+language model and the work is the same shape: call it, refuse to trust it,
+validate, retry, stay in budget, degrade instead of crash.
+
+| # | Problem | What it tests | Status |
+| --- | --- | --- | --- |
+| 1 | Paginated Directory | Cursor pagination, retry with Retry-After on a virtual clock, dedupe across pages, a per record cache | shipped |
+| 2 | Webhook Ledger | Duplicate and out of order events, idempotency keys, reconstructing the correct final state | queued |
+| 3 | Rate Limited Sync | A client side token bucket, backoff under a wall clock budget | queued |
+| 4 | Structured Extraction | Fenced and malformed JSON, schema validation, a repair retry, a partial fallback | queued |
+| 5 | Tool Calling Agent | A loop over judge written tools, an iteration cap, a tool that raises, a tool that does not exist | queued |
+| 6 | Eval Harness | A judge written scorer, pass rate over a case set, catching a regression between two prompt versions inside a token budget | queued |

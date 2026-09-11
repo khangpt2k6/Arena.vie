@@ -15,7 +15,12 @@ import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
 import { scoreLabel } from '../lib/analysis'
 
-const CATEGORIES: Category[] = ['pattern', 'classic', 'icf']
+const CATEGORIES = ['pattern', 'classic', 'icf', 'debug', 'integration'] as const
+
+// A missing category here is invisible at runtime, so make it a build error.
+export const _progressCategoriesExhaustive: Exclude<Category, (typeof CATEGORIES)[number]> extends never
+  ? 1
+  : never = 1
 
 function formatDate(value: number): string {
   return new Date(value).toLocaleString(undefined, {

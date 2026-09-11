@@ -11,11 +11,13 @@ import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
+import { debugLruEviction } from './debug/lru-eviction'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
+import { paginatedDirectory } from './integration/paginated-directory'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
@@ -62,6 +64,8 @@ export const problems: Problem[] = [
   dateRange,
   builderHttpRequest,
   concertSeatBooking,
+  // Reading code you did not write
+  debugLruEviction,
   // State & history
   stateVendingMachine,
   textEditorUndo,
@@ -77,6 +81,8 @@ export const problems: Problem[] = [
   inMemoryDatabase,
   bankingSystem,
   overheatController,
+  // Integrating what you do not control
+  paginatedDirectory,
 ]
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))
@@ -89,7 +95,12 @@ export const allTopics: string[] = [
   ...new Set(problems.flatMap((problem) => problem.topics)),
 ].sort((a, b) => a.localeCompare(b, 'vi'))
 
-export const allCategories: Category[] = ['icf', 'classic', 'pattern']
+export const allCategories = ['icf', 'classic', 'pattern', 'debug', 'integration'] as const
+
+// A missing category here is invisible at runtime, so make it a build error.
+export const _allCategoriesExhaustive: Exclude<Category, (typeof allCategories)[number]> extends never
+  ? 1
+  : never = 1
 
 export const allDifficulties: Difficulty[] = ['Easy', 'Medium', 'Hard']
 

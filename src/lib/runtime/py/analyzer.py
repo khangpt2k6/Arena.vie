@@ -403,3 +403,83 @@ def analyze(source):
             ),
         }
     )
+
+
+def _qualified_functions(tree):
+    """Every function in the module, keyed by the name a bug report would use.
+
+    Methods come back as `Class.method` and module level functions bare, which
+    is the spelling a solver writes into BUGS.
+    """
+    found = {}
+    for node in tree.body:
+        if isinstance(node, FUNCTION_NODES):
+            found[node.name] = node
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, FUNCTION_NODES):
+                    found["{}.{}".format(node.name, item.name)] = item
+    return found
+
+
+def _body_shape(node):
+    """The body with positions and formatting dropped.
+
+    ast.dump omits line numbers unless asked for them, so reindenting or adding
+    a blank line does not read as a change. Renaming a local does, which is
+    correct: that is an edit to the function.
+    """
+    return ast.dump(ast.Module(body=node.body, type_ignores=[]), annotate_fields=False)
+
+
+def _class_names(tree):
+    return {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
+
+
+def review_fix(starter_source, submission_source):
+    """Report how surgical a debug fix was.
+
+    A debug problem hands over a working design with bugs planted in it, so the
+    design score says more about the problem author than about the solver. This
+    is the number that is actually about the solver: how much of the file they
+    had to touch to fix what was wrong with it.
+    """
+    try:
+        before_tree = ast.parse(starter_source)
+        after_tree = ast.parse(submission_source)
+    except SyntaxError as exc:
+        return json.dumps(
+            {
+                "ok": False,
+                "error": "Syntax error on line {}: {}".format(exc.lineno or 0, exc.msg),
+            }
+        )
+
+    before = _qualified_functions(before_tree)
+    after = _qualified_functions(after_tree)
+
+    touched = sorted(
+        name
+        for name in set(before) & set(after)
+        if _body_shape(before[name]) != _body_shape(after[name])
+    )
+    added = sorted(set(after) - set(before))
+    removed = sorted(set(before) - set(after))
+
+    # Either half of this is a rewrite. Keeping the class names and gutting the
+    # bodies is the version that would otherwise slip through, and so is
+    # keeping the class names and replacing every method with new ones: a
+    # starter function that no longer exists differs at least as much as one
+    # whose body changed, so removals count toward the total same as touches.
+    classes_changed = _class_names(before_tree) != _class_names(after_tree)
+    most_of_it = len(before) > 0 and (len(touched) + len(removed)) * 2 > len(before)
+
+    return json.dumps(
+        {
+            "ok": True,
+            "touched": touched,
+            "added": added,
+            "removed": removed,
+            "rewritten": classes_changed or most_of_it,
+        }
+    )

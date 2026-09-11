@@ -184,6 +184,61 @@ for (const problem of selected) {
     passed += 1
   }
 
+  // A debug problem's starter is a complete, runnable, wrong implementation
+  // rather than a skeleton, so it gets a run of its own. Two things are being
+  // proved: the planted bugs are real, and the cases marked as regressions
+  // were actually green before the fix.
+  if (problem.category === 'debug') {
+    const starterSource = problem.starter.python ?? ''
+    const starterRuns = runProblem(
+      starterSource,
+      runner,
+      tests.map((test) => ({ id: test.id, input: test.input })),
+    )
+    const starterById = new Map(starterRuns.map((run) => [run.id, run]))
+    // The Declare case is excluded from both counts below: it is never green
+    // on a starter whose BUGS list is empty, so counting it would keep
+    // brokeOnStarter permanently above zero and the gate would never fire.
+    const graded = tests.filter((test) => test.input.trim() !== 'Declare')
+    const regressions = graded.filter((test) => test.regression)
+    let brokeOnStarter = 0
+
+    for (const test of graded) {
+      const run = starterById.get(test.id)
+      const green = run?.ok === true && normalize(run.stdout) === normalize(test.expected)
+      if (test.regression && !green) {
+        failures.push({
+          problem: problem.slug,
+          test: test.id,
+          detail: 'marked regression, but it does not pass on the starter either',
+        })
+      }
+      if (!test.regression && !green) brokeOnStarter += 1
+    }
+
+    if (brokeOnStarter === 0) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: 'every case passes on the buggy starter, so nothing here is actually broken',
+      })
+    }
+    if (regressions.length * 3 < graded.length) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: `only ${regressions.length} of ${graded.length} cases are regressions, needs a third`,
+      })
+    }
+    if (starterSource.includes('NotImplementedError')) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: 'a debug starter is a working implementation, not a skeleton with stubs',
+      })
+    }
+  }
+
   if (samples === 0) {
     failures.push({ problem: problem.slug, test: '-', detail: 'No sample test cases' })
   }

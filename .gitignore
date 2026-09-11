@@ -8,6 +8,9 @@ docs/superpowers/
 __pycache__/
 *.pyc
 
+# tsc -b incremental state, rewritten on every build in every worktree
+*.tsbuildinfo
+
 .vercel
 
 # Browser automation leftovers and one-off screenshots

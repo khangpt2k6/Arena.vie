@@ -42,8 +42,14 @@ export interface LanguageRuntime {
    * the candidate's own prints are the answer.
    */
   runIo(request: { userCode: string; input: string; timeoutMs: number }): Promise<RunResult>
-  /** Runs the static OOP analyzer. Returns null when unsupported. */
-  analyze(userCode: string): Promise<string | null>
+  /**
+   * Runs the static OOP analyzer. Returns null when unsupported.
+   *
+   * `starterCode` is only passed for a debug problem, where the submission is
+   * an edit of a file the solver was handed rather than something they wrote.
+   * When it is present the payload also carries a `fix` report.
+   */
+  analyze(userCode: string, starterCode?: string): Promise<string | null>
   /** Drops the underlying worker so the next run starts clean. */
   reset(): void
 }

@@ -12,7 +12,7 @@ import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
 import { filterTests, judge } from '../lib/judge'
 import type { CaseResult, JudgeResult } from '../lib/judge'
-import type { AnalysisResult } from '../lib/analysis'
+import type { AnalysisResult, AnalyzePayload, FixReport } from '../lib/analysis'
 import { useTests } from '../lib/useTests'
 import {
   clearDraft,
@@ -38,6 +38,20 @@ import { SplitPane } from '../components/SplitPane'
 
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
 const CodeEditor = lazy(() => import('../components/CodeEditor'))
+
+/**
+ * How many bugs the solver claims. Counted off the BUGS literal by counting
+ * tuple-opening lines rather than every "(" in the block, because a
+ * parenthesis inside a reason string would otherwise inflate the count. The
+ * problem statement asks for one tuple per line, so this assumes that format.
+ * The panel renders before a run, so this reads the source rather than
+ * executing anything.
+ */
+function countDeclaredBugs(source: string): number {
+  const block = /BUGS\s*=\s*\[([\s\S]*?)\]/.exec(source)
+  if (!block) return 0
+  return block[1].split('\n').filter((line) => /^\s*\(/.test(line)).length
+}
 
 /** Small inline spinner so a slow first run never looks frozen. */
 function Spinner() {
@@ -68,6 +82,7 @@ export function ProblemPage() {
   const [liveCases, setLiveCases] = useState<CaseResult[]>([])
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
   const [analysisRunning, setAnalysisRunning] = useState(false)
+  const [fix, setFix] = useState<FixReport | undefined>(undefined)
   const [notice, setNotice] = useState('')
   // The open draft was written against a scaffold this build no longer ships.
   const [staleSeed, setStaleSeed] = useState(false)
@@ -152,6 +167,7 @@ export function ProblemPage() {
     }
     setResult(null)
     setAnalysis(null)
+    setFix(undefined)
     setNotice('')
   }, [language, problem])
 
@@ -260,14 +276,23 @@ export function ProblemPage() {
     }
     setAnalysisRunning(true)
     try {
-      const raw = await runtime.analyze(code)
+      // A debug problem's submission is an edit of a file the solver was handed,
+      // so the analyzer gets the starter too and answers a second question:
+      // how much of it did they have to touch.
+      const starterCode = problem.category === 'debug' ? problem.starter.python : undefined
+      const raw = await runtime.analyze(code, starterCode)
       if (!raw) {
         setAnalysis({ ok: false, error: 'This runtime cannot analyze code.' })
         return
       }
-      const parsed = JSON.parse(raw) as AnalysisResult
-      setAnalysis(parsed)
-      if (parsed.ok) recordDesignScore(problem.slug, parsed.score)
+      const parsed = JSON.parse(raw) as AnalyzePayload
+      setAnalysis(parsed.analysis)
+      setFix(parsed.fix)
+      // The design score for a debug problem is mostly a score of the starter,
+      // so it is not worth recording against the solver's progress.
+      if (parsed.analysis.ok && problem.category !== 'debug') {
+        recordDesignScore(problem.slug, parsed.analysis.score)
+      }
     } catch (error) {
       setAnalysis({ ok: false, error: error instanceof Error ? error.message : String(error) })
     } finally {
@@ -463,6 +488,8 @@ export function ProblemPage() {
       progressLabel={progressLabel}
       analysis={analysis}
       analysisRunning={analysisRunning}
+      fix={fix}
+      bugsDeclared={countDeclaredBugs(code)}
       onAnalyze={analyze}
       history={progress?.history ?? []}
       onRestore={setCode}
