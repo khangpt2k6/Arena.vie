@@ -60,8 +60,6 @@ INTERNAL = {
     "paginated-directory": {"should_retry", "wait_for"},
     # The template steps. export calls them in order, nobody else does.
     "template-report-export": {"header", "row", "footer"},
-    # The document under the editor. A command edits it, the caller never does.
-    "text-editor-undo": {"insert", "remove"},
 }
 
 BAND = re.compile(r"^[ \t]*#[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$", re.IGNORECASE)

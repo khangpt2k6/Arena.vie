@@ -1,18 +1,3 @@
-class Document:
-    """Holds the contents and the cursor. It knows nothing about undo."""
-
-    def __init__(self) -> None:
-        self.text = ''
-        self.cursor = 0
-
-    def insert(self, position: int, chunk: str) -> None:
-        raise NotImplementedError
-
-    def remove(self, position: int, length: int) -> str:
-        """Remove and return the span that was cut."""
-        raise NotImplementedError
-
-
 class TextEditor:
     def __init__(self) -> None:
         raise NotImplementedError
