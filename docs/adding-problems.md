@@ -150,6 +150,32 @@ leave a test exactly as red as it was. That is realistic and it is the reason
 the round rewards changing one variable at a time. Say so in the editorial
 instead of contorting the bugs to be independent.
 
+## The integration track
+
+A problem in `src/problems/integration` hands the solver a collaborator the
+judge wrote. The runner defines the client class and passes an instance into the
+solver's constructor, which works because `oop_arena_run` execs the submission
+and then the runner in one namespace.
+
+- The test input is the wire script. One scripted response per line, consumed in
+  order per path, so a case is readable and the trace table shows what the wire
+  did.
+- The client owns a virtual clock. `sleep` advances a number the runner emits.
+  Never sleep for real: it makes the suite slow and flaky and still does not
+  prove the wait was the right length.
+- Judge more than the answer. Emit the call count and the clock alongside it, or
+  a solution that refetches everything passes.
+- Make an unscripted call raise. A path the script has run out of responses for
+  is a call the problem told the solver not to make, so it should fail loudly.
+- The starter must not define the client and must not import anything network
+  shaped. `npm run check-integration` enforces both.
+
+The AI band of this track is the same shape with `ModelClient.complete(prompt)`
+at the far end instead of `get(path)`: fenced JSON, trailing commas, refusals,
+drifted keys, a raised rate limit, a response over the token budget. Prompt text
+is never judged. What is judged is whether bad output was detected, whether the
+retry count was right, and whether the run degraded instead of crashing.
+
 ## 5. The test cases
 
 Write `tests.json` with no `expected` field. The generator fills it in.

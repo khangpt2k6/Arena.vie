@@ -17,6 +17,7 @@ import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { overheatController } from './icf/overheat-controller'
+import { paginatedDirectory } from './integration/paginated-directory'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
@@ -80,6 +81,8 @@ export const problems: Problem[] = [
   inMemoryDatabase,
   bankingSystem,
   overheatController,
+  // Integrating what you do not control
+  paginatedDirectory,
 ]
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))

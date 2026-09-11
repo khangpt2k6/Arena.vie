@@ -1,0 +1,496 @@
+[
+  {
+    "id": "i-tour",
+    "level": 1,
+    "name": "Two pages, one rate limit, one cached read",
+    "sample": true,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}\nResp /users?cursor=c1 429 retry_after=2\nResp /users?cursor=c1 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":null}\nResp /users/u2 200 {\"id\":\"u2\",\"name\":\"Bo\",\"team\":\"ops\"}\nRun\nFetch u2\nFetch u2",
+    "expected": "users u1,u2\ncalls 3\nslept 2\nuser {\"id\": \"u2\", \"name\": \"Bo\", \"team\": \"ops\"}\ncalls 4\nuser {\"id\": \"u2\", \"name\": \"Bo\", \"team\": \"ops\"}\ncalls 4",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 429 retry_after=2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users/u2 200 {\"id\":\"u2\",\"name\":\"Bo\",\"team\":\"ops\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1,u2",
+          "calls 3",
+          "slept 2"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1', 'u2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Fetch u2",
+        "out": [
+          "user {\"id\": \"u2\", \"name\": \"Bo\", \"team\": \"ops\"}",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "fetch_user",
+            "args": [
+              "'u2'"
+            ],
+            "returns": "{'id': 'u2', 'name': 'Bo', 'team': 'ops'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Fetch u2",
+        "out": [
+          "user {\"id\": \"u2\", \"name\": \"Bo\", \"team\": \"ops\"}",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "fetch_user",
+            "args": [
+              "'u2'"
+            ],
+            "returns": "{'id': 'u2', 'name': 'Bo', 'team': 'ops'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-single-page",
+    "level": 1,
+    "name": "One page and done",
+    "sample": true,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":null}\nRun",
+    "expected": "users u1,u2\ncalls 1\nslept 0",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1,u2",
+          "calls 1",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1', 'u2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-five-hundred-then-ok",
+    "level": 1,
+    "name": "A page that fails once",
+    "sample": true,
+    "input": "Resp /users?cursor=0 500\nResp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":null}\nRun",
+    "expected": "users u1\ncalls 2\nslept 0",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1",
+          "calls 2",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-duplicates-across-pages",
+    "level": 1,
+    "name": "The same id on three pages",
+    "sample": false,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":\"c1\"}\nResp /users?cursor=c1 200 {\"users\":[{\"id\":\"u2\",\"name\":\"Bo\"},{\"id\":\"u3\",\"name\":\"Cy\"}],\"next\":\"c2\"}\nResp /users?cursor=c2 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u3\",\"name\":\"Cy\"}],\"next\":null}\nRun",
+    "expected": "users u1,u2,u3\ncalls 3\nslept 0",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":\"c1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 200 {\"users\":[{\"id\":\"u2\",\"name\":\"Bo\"},{\"id\":\"u3\",\"name\":\"Cy\"}],\"next\":\"c2\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c2 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"},{\"id\":\"u3\",\"name\":\"Cy\"}],\"next\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1,u2,u3",
+          "calls 3",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1', 'u2', 'u3']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-two-rate-limits",
+    "level": 1,
+    "name": "Rate limited twice, with different waits",
+    "sample": false,
+    "input": "Resp /users?cursor=0 429 retry_after=3\nResp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}\nResp /users?cursor=c1 429 retry_after=5\nResp /users?cursor=c1 200 {\"users\":[{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":null}\nRun",
+    "expected": "users u1,u2\ncalls 4\nslept 8",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 429 retry_after=3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 429 retry_after=5",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 200 {\"users\":[{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1,u2",
+          "calls 4",
+          "slept 8"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1', 'u2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-gives-up",
+    "level": 1,
+    "name": "A page that never recovers",
+    "sample": false,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}\nResp /users?cursor=c1 500\nResp /users?cursor=c1 500\nResp /users?cursor=c1 500\nRun",
+    "expected": "users u1\ncalls 4\nslept 0",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1",
+          "calls 4",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-malformed-page",
+    "level": 1,
+    "name": "A page that is not an object",
+    "sample": false,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}\nResp /users?cursor=c1 200 !malformed\nRun",
+    "expected": "users u1\ncalls 2\nslept 0",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 200 !malformed",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1",
+          "calls 2",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-cursor-loop",
+    "level": 1,
+    "name": "A cursor that points back at a page already read",
+    "sample": false,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}\nResp /users?cursor=c1 200 {\"users\":[{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":\"0\"}\nRun",
+    "expected": "users u1,u2\ncalls 2\nslept 0",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":\"c1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users?cursor=c1 200 {\"users\":[{\"id\":\"u2\",\"name\":\"Bo\"}],\"next\":\"0\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1,u2",
+          "calls 2",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1', 'u2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-fetch-unseen",
+    "level": 1,
+    "name": "Fetching an id no page mentioned",
+    "sample": false,
+    "input": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":null}\nResp /users/u9 200 {\"id\":\"u9\",\"name\":\"Zed\",\"team\":\"infra\"}\nRun\nFetch u9\nFetch u9",
+    "expected": "users u1\ncalls 1\nslept 0\nuser {\"id\": \"u9\", \"name\": \"Zed\", \"team\": \"infra\"}\ncalls 2\nuser {\"id\": \"u9\", \"name\": \"Zed\", \"team\": \"infra\"}\ncalls 2",
+    "steps": [
+      {
+        "cmd": "Resp /users?cursor=0 200 {\"users\":[{\"id\":\"u1\",\"name\":\"Ann\"}],\"next\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /users/u9 200 {\"id\":\"u9\",\"name\":\"Zed\",\"team\":\"infra\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run",
+        "out": [
+          "users u1",
+          "calls 1",
+          "slept 0"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Directory",
+            "method": "all_user_ids",
+            "args": [],
+            "returns": "['u1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Fetch u9",
+        "out": [
+          "user {\"id\": \"u9\", \"name\": \"Zed\", \"team\": \"infra\"}",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "fetch_user",
+            "args": [
+              "'u9'"
+            ],
+            "returns": "{'id': 'u9', 'name': 'Zed', 'team': 'infra'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Fetch u9",
+        "out": [
+          "user {\"id\": \"u9\", \"name\": \"Zed\", \"team\": \"infra\"}",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Directory",
+            "method": "fetch_user",
+            "args": [
+              "'u9'"
+            ],
+            "returns": "{'id': 'u9', 'name': 'Zed', 'team': 'infra'}"
+          }
+        ]
+      }
+    ]
+  }
+]

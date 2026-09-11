@@ -54,6 +54,10 @@ INTERNAL = {
     },
     "meeting-scheduler": {"is_free"},              # the scheduler asks each room
     "observer-stock-ticker": {"on_price_change"},  # set_price notifies observers
+    # The retry rule. Directory._get asks it on every failed call, and the
+    # test input is a wire script, so nothing outside the solution can reach
+    # them. _get and _remember are already excluded by their leading underscore.
+    "paginated-directory": {"should_retry", "wait_for"},
     # The template steps. export calls them in order, nobody else does.
     "template-report-export": {"header", "row", "footer"},
     # The document under the editor. A command edits it, the caller never does.
