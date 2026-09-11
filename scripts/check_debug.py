@@ -140,6 +140,71 @@ def check_report():
 
 check_report()
 
+BUGS_LITERAL = re.compile(r"BUGS\s*=\s*\[(.*?)\]", re.S)
+ENTRY = re.compile(r"\(\s*['\"]([^'\"]+)['\"]")
+
+
+def declared_bugs(source):
+    block = BUGS_LITERAL.search(source)
+    if not block:
+        return None
+    return sorted(ENTRY.findall(block.group(1)))
+
+
+def debug_slugs():
+    found = []
+    for path in glob.glob(os.path.join(PROBLEMS, "debug", "*.tests.json")):
+        found.append(os.path.basename(path)[: -len(".tests.json")])
+    return sorted(found)
+
+
+def check_problems():
+    for slug in debug_slugs():
+        folder = os.path.join(PROBLEMS, "debug")
+        starter = open(os.path.join(folder, slug + ".starter.py"), encoding="utf-8").read()
+        reference = open(os.path.join(folder, slug + ".reference.py"), encoding="utf-8").read()
+
+        names = declared_bugs(reference)
+        if not names:
+            failures.append("{}: the reference declares no BUGS".format(slug))
+            continue
+        if declared_bugs(starter):
+            failures.append("{}: the starter ships BUGS already filled in".format(slug))
+
+        got = report(starter, reference)
+        if not got.get("ok"):
+            failures.append("{}: {}".format(slug, got.get("error")))
+            continue
+        if got.get("touched") != names:
+            failures.append(
+                "{}: BUGS names {} but the diff touches {}".format(slug, names, got.get("touched"))
+            )
+        if got.get("rewritten"):
+            failures.append("{}: the reference reads as a rewrite of its own starter".format(slug))
+        if got.get("added") or got.get("removed"):
+            failures.append(
+                "{}: the reference adds or removes functions, so it is not just a fix".format(slug)
+            )
+
+        # A name nobody can act on is worse than no name. Every one has to
+        # resolve to something that exists.
+        real = set()
+        tree = ast.parse(reference)
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                real.add(node.name)
+            elif isinstance(node, ast.ClassDef):
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        real.add("{}.{}".format(node.name, item.name))
+        for name in names:
+            if name not in real:
+                failures.append("{}: BUGS names {}, which does not exist".format(slug, name))
+
+
+check_problems()
+
+
 if failures:
     for line in failures:
         print("FAIL " + line)

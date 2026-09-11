@@ -115,6 +115,41 @@ ever needs active cooling, which means a partial and a complete solution agree.
 phrase that must not appear in the output at or below a level, and a phrase that must appear at the
 level that introduces it.
 
+## The debug track
+
+A problem in `src/problems/debug` inverts what the starter is. It is not a
+skeleton: it is a complete, runnable, wrong implementation, and the solver's job
+is diagnosis. `reference.py` is that same file with the bugs fixed and nothing
+else changed.
+
+- `levels` is `[]`. A debugging round is not tiered. A harder problem carries
+  more bugs, not more levels.
+- The starter opens with `BUGS = []` and a comment on the format. The reference
+  ships it filled in, one `(name, reason)` tuple per bug, and that list is the
+  manifest.
+- The runner gets a `Declare` command that emits `bug <name>` for each entry,
+  sorted. The name is judged. The reason is not, because free text cannot be
+  diffed, but the trace records it and it is what an interviewer reads.
+- Mark every case that passes on the buggy starter with `"regression": true`.
+  They have to be at least a third of the suite, counting every case except
+  `Declare`. Writing them takes care: an input that reaches a planted bug is
+  not a regression case.
+- The starter must not contain `NotImplementedError`.
+
+`npm run verify` runs the suite against the starter as well as the reference and
+fails if a regression case is not green there, or if every case is. `npm run
+check-debug` holds the reference's `BUGS` list to the actual diff, so a bug that
+was planted and never declared, or declared and never planted, fails the build.
+
+A debug starter declares every internal method, and no worked example can call
+one, so add an entry to the `INTERNAL` map in `scripts/check_examples.py`
+listing them.
+
+One thing to design for rather than fight. Bugs mask each other, so a fix can
+leave a test exactly as red as it was. That is realistic and it is the reason
+the round rewards changing one variable at a time. Say so in the editorial
+instead of contorting the bugs to be independent.
+
 ## 5. The test cases
 
 Write `tests.json` with no `expected` field. The generator fills it in.
