@@ -1,5 +1,5 @@
 # One entry per bug you fix: (function or method name, one line on the root cause)
-# Methods are written Class.method, for example ('Cart.put', 'why').
+# Methods are written Class.method, for example ('Cart.clear', 'why').
 BUGS = []
 
 

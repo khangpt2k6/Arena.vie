@@ -155,10 +155,10 @@ one variable at a time, trace to a root cause.
 
 | # | Problem | What it tests | Status |
 | --- | --- | --- | --- |
-| 1 | Debug: Cart Totals | A complete shopping cart with two bugs in it. Find them, fix them, and name them. | shipped |
+| 1 | Debug: Cart Totals | A repeat add that keeps the old unit price, an off by one boundary in remove that leaves a zero line | shipped |
 | 2 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
-| 3 | Debug: Snapshot Ledger | A ledger with snapshots, three bugs, and two of them on the same path. | shipped |
-| 4 | Debug: Task Scheduler | A priority scheduler with dependencies and four bugs, one of which needs size to show. | shipped |
+| 3 | Debug: Snapshot Ledger | A snapshot that aliases the live list, a restore that leaves the cached balance stale, an except clause wider than its error | shipped |
+| 4 | Debug: Task Scheduler | A sift that ignores the right child, a tie-break that ignores insertion order, a double release after cancel, a missing empty guard | shipped |
 | 5 | Debug: Booking Overlap | An inclusive comparison where it should be exclusive, an offset applied twice, a cancel that leaves a stale index | queued |
 | 6 | Debug: Retry Storm | A retry counter on the class instead of the instance, backoff that never resets, a dedupe set keyed by a mutable object | queued |
 

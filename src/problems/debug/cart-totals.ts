@@ -6,7 +6,7 @@ import starterPython from './cart-totals.starter.py?raw'
 const description = `
 <p>This editor already holds a complete shopping cart. It runs, and it is wrong.</p>
 
-<p>Two bugs are planted in it. Most of the tests pass right now and have to keep
+<p>Two bugs are planted in it. Some of the tests pass right now and have to keep
 passing, which is the part that makes this harder than writing the class from
 scratch: the fix must not break what already works.</p>
 

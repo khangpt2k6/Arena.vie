@@ -141,14 +141,20 @@ fails if a regression case is not green there, or if every case is. `npm run
 check-debug` holds the reference's `BUGS` list to the actual diff, so a bug that
 was planted and never declared, or declared and never planted, fails the build.
 
-A debug starter declares every internal method, and no worked example can call
-one, so add an entry to the `INTERNAL` map in `scripts/check_examples.py`
-listing them.
+Add an entry to the `INTERNAL` map in `scripts/check_examples.py` only when the
+starter declares a public method that no worked example can call. Underscore
+prefixed helpers and `__init__` never need one, because `publicMethods` in
+`src/problems/starter.ts` already skips them.
 
 One thing to design for rather than fight. Bugs mask each other, so a fix can
 leave a test exactly as red as it was. That is realistic and it is the reason
 the round rewards changing one variable at a time. Say so in the editorial
 instead of contorting the bugs to be independent.
+
+Any statement or editorial sentence that counts something, how many classes
+hold bugs, how many tests already pass, which tests stay red, has to be
+checked against an actual run of the starter. The build gates check the code
+and never the prose, so a wrong count sails through `npm run verify` clean.
 
 ## The integration track
 

@@ -7,7 +7,7 @@ const description = `
 <p>This editor already holds a complete task scheduler. It runs, and it is
 wrong.</p>
 
-<p>Four bugs are planted in it, spread across three classes. Some of the tests
+<p>Four bugs are planted in it, spread across two of its three classes. Some of the tests
 pass right now and have to keep passing, which is the part that makes this harder
 than writing the class from scratch: the fix must not break what already
 works.</p>
@@ -72,7 +72,7 @@ export const debugTaskScheduler: Problem = {
     'A binary heap node has two children. Read the loop in _sift_down and count how many it is willing to look at.',
     'Two tasks at the same priority have to come out in the order they were added. Read _less and ask what it compares when the priorities are equal.',
     'A cancelled task never runs. Read complete and ask what it does when it is handed a task that was already cancelled.',
-    'If fixing the tie-break did not move the ordering tests, that is information. Something upstream is putting the wrong node at the front before the tie-break is ever consulted.',
+    'If fixing the tie-break did not move the ordering tests that need more than three tasks, that is information. Something upstream is putting the wrong node at the front before the tie-break is ever consulted.',
   ],
   editorial: `
 <p>Four bugs, one per layer plus a missing guard, which is roughly how a real
@@ -118,9 +118,9 @@ exactly that reason.</p>
 <h3>Why fixing the tie-break changed nothing</h3>
 <p><code>_sift_down</code> and <code>_less</code> both sit on the comparison
 path, and the sift runs first. Repair the tie-break on its own and the ordering
-tests stay exactly as red, because the wrong node is already at the front by the
-time the tie-break is consulted. Two bugs on one path is the most common reason a
-correct fix looks like a failed one.</p>
+tests that need more than three tasks stay exactly as red, because the wrong
+node is already at the front by the time the tie-break is consulted. Two bugs
+on one path is the most common reason a correct fix looks like a failed one.</p>
 `,
   starter: { python: starterPython },
   runner: { python: runnerPython },
