@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AllowlistGate } from './components/AllowlistGate'
 import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
+import { Walkthrough } from './components/Walkthrough'
 import { ProblemListPage } from './pages/ProblemListPage'
 import { ProblemPage } from './pages/ProblemPage'
 import { ProgressPage } from './pages/ProgressPage'
@@ -16,6 +17,7 @@ export default function App() {
     <div className="flex h-full flex-col">
       <Navbar />
       <StorageBanner />
+      <Walkthrough />
       <main className="min-h-0 flex-1">
         <Routes>
           <Route path="/" element={<ProblemListPage />} />

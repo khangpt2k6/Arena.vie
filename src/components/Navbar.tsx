@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
 import { AccountMenu } from './AccountMenu'
+import { openWalkthrough } from '../lib/walkthrough'
 import { SoundToggle } from './SoundToggle'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -53,6 +54,24 @@ export function Navbar() {
               {solved}/{problems.length} solved
             </span>
           </div>
+          <button
+            type="button"
+            onClick={openWalkthrough}
+            className="press grid h-8 w-8 place-items-center rounded-lg text-ink-soft hover:bg-surface-alt hover:text-ink"
+            title="How to work a problem"
+            aria-label="How to work a problem"
+          >
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.3" stroke="currentColor" strokeWidth="1.4" />
+              <path
+                d="M6.2 6.1a1.9 1.9 0 1 1 2.2 2.1v1"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+              <circle cx="8.4" cy="11.3" r="0.8" fill="currentColor" />
+            </svg>
+          </button>
           <SoundToggle />
           <ThemeToggle />
           <AccountMenu />
