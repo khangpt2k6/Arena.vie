@@ -81,8 +81,9 @@ change how it stores things and nobody notices.</p>`,
       reveal: `
 <pre><code>def is_present(self, name):
     return name in self._present</code></pre>
-<p>One line, and it is the only line in the program that knows the register uses
-a list.</p>`,
+<p>One line, and no code outside the class has to know the register uses a list.
+Look at what the line itself does not depend on: <code>in</code> reads the same
+on a set or a dict, so the day the storage changes, this method does not.</p>`,
     },
     {
       level: 3,

@@ -140,12 +140,12 @@
     ]
   },
   {
-    "id": "s1-single",
+    "id": "s1-lookalike-names",
     "level": 1,
-    "name": "One person, on their own",
+    "name": "Names that share a prefix are still different names",
     "sample": false,
-    "input": "New\nIn ana",
-    "expected": "in ana yes",
+    "input": "New\nIn ana\nIn anabel\nIn ana\nIn an\nIn anabel",
+    "expected": "in ana yes\nin anabel yes\nin ana no\nin an yes\nin anabel no",
     "steps": [
       {
         "cmd": "New",
@@ -172,6 +172,70 @@
               "'ana'"
             ],
             "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In anabel",
+        "out": [
+          "in anabel yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In an",
+        "out": [
+          "in an yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'an'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In anabel",
+        "out": [
+          "in anabel no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "False"
           }
         ]
       }
@@ -554,12 +618,12 @@
     ]
   },
   {
-    "id": "s2-everyone",
+    "id": "s2-case-matters",
     "level": 2,
-    "name": "Asking about every name in turn",
+    "name": "Asking with the wrong capitalisation",
     "sample": false,
-    "input": "New\nIn ana\nIn ben\nPresent ana\nPresent ben\nPresent cleo",
-    "expected": "in ana yes\nin ben yes\npresent ana yes\npresent ben yes\npresent cleo no",
+    "input": "New\nIn Ana\nIn ana\nPresent ana\nPresent Ana\nPresent ANA",
+    "expected": "in Ana yes\nin ana yes\npresent ana yes\npresent Ana yes\npresent ANA no",
     "steps": [
       {
         "cmd": "New",
@@ -574,6 +638,22 @@
         ]
       },
       {
+        "cmd": "In Ana",
+        "out": [
+          "in Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
         "cmd": "In ana",
         "out": [
           "in ana yes"
@@ -584,22 +664,6 @@
             "method": "check_in",
             "args": [
               "'ana'"
-            ],
-            "returns": "True"
-          }
-        ]
-      },
-      {
-        "cmd": "In ben",
-        "out": [
-          "in ben yes"
-        ],
-        "calls": [
-          {
-            "target": "Register",
-            "method": "check_in",
-            "args": [
-              "'ben'"
             ],
             "returns": "True"
           }
@@ -622,32 +686,32 @@
         ]
       },
       {
-        "cmd": "Present ben",
+        "cmd": "Present Ana",
         "out": [
-          "present ben yes"
+          "present Ana yes"
         ],
         "calls": [
           {
             "target": "Register",
             "method": "is_present",
             "args": [
-              "'ben'"
+              "'Ana'"
             ],
             "returns": "True"
           }
         ]
       },
       {
-        "cmd": "Present cleo",
+        "cmd": "Present ANA",
         "out": [
-          "present cleo no"
+          "present ANA no"
         ],
         "calls": [
           {
             "target": "Register",
             "method": "is_present",
             "args": [
-              "'cleo'"
+              "'ANA'"
             ],
             "returns": "False"
           }
@@ -1154,12 +1218,12 @@
     ]
   },
   {
-    "id": "s3-one-at-a-time",
+    "id": "s3-lookalikes",
     "level": 3,
-    "name": "The count after every arrival",
+    "name": "Counting three names that look alike",
     "sample": false,
-    "input": "New\nIn ana\nCount\nIn ben\nCount\nIn cleo\nCount",
-    "expected": "in ana yes\ncount 1\nin ben yes\ncount 2\nin cleo yes\ncount 3",
+    "input": "New\nIn ana\nIn Ana\nIn anabel\nCount\nPresent Ana\nPresent an\nPresent anabel",
+    "expected": "in ana yes\nin Ana yes\nin anabel yes\ncount 3\npresent Ana yes\npresent an no\npresent anabel yes",
     "steps": [
       {
         "cmd": "New",
@@ -1190,60 +1254,32 @@
         ]
       },
       {
-        "cmd": "Count",
+        "cmd": "In Ana",
         "out": [
-          "count 1"
-        ],
-        "calls": [
-          {
-            "target": "Register",
-            "method": "count",
-            "args": [],
-            "returns": "1"
-          }
-        ]
-      },
-      {
-        "cmd": "In ben",
-        "out": [
-          "in ben yes"
+          "in Ana yes"
         ],
         "calls": [
           {
             "target": "Register",
             "method": "check_in",
             "args": [
-              "'ben'"
+              "'Ana'"
             ],
             "returns": "True"
           }
         ]
       },
       {
-        "cmd": "Count",
+        "cmd": "In anabel",
         "out": [
-          "count 2"
-        ],
-        "calls": [
-          {
-            "target": "Register",
-            "method": "count",
-            "args": [],
-            "returns": "2"
-          }
-        ]
-      },
-      {
-        "cmd": "In cleo",
-        "out": [
-          "in cleo yes"
+          "in anabel yes"
         ],
         "calls": [
           {
             "target": "Register",
             "method": "check_in",
             "args": [
-              "'cleo'"
+              "'anabel'"
             ],
             "returns": "True"
           }
@@ -1260,6 +1296,54 @@
             "method": "count",
             "args": [],
             "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Present Ana",
+        "out": [
+          "present Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present an",
+        "out": [
+          "present an no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'an'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Present anabel",
+        "out": [
+          "present anabel yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "True"
           }
         ]
       }
@@ -3461,7 +3545,7 @@
     "id": "s7-everything",
     "level": 7,
     "name": "Every method, end to end",
-    "sample": false,
+    "sample": true,
     "input": "New\nIn ana\nIn ben\nPresent ana\nCount\nOut ben\nRoll\nTamper\nAbsent ana ben\nReset\nCount\nAbsent ana ben",
     "expected": "in ana yes\nin ben yes\npresent ana yes\ncount 2\nout ben yes\nroll ana\ntamper ana\nabsent ben\nreset 1\ncount 0\nabsent ana,ben",
     "steps": [
