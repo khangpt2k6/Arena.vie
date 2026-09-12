@@ -11,6 +11,7 @@ import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
+import { debugCartTotals } from './debug/cart-totals'
 import { debugLruEviction } from './debug/lru-eviction'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
@@ -65,6 +66,7 @@ export const problems: Problem[] = [
   builderHttpRequest,
   concertSeatBooking,
   // Reading code you did not write
+  debugCartTotals,
   debugLruEviction,
   // State & history
   stateVendingMachine,
