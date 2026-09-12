@@ -221,6 +221,19 @@ body {
 
   .card { @apply rounded-xl border border-line bg-surface; }
 
+  /*
+   * A row that scrolls sideways without showing a scrollbar for it.
+   *
+   * The navbar links use this on a phone. A visible bar inside a 56px header
+   * costs more than it explains, and the row is short enough that the cut off
+   * link at the edge is the affordance.
+   */
+  .scroll-strip {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scroll-strip::-webkit-scrollbar { display: none; }
+
   .tab {
     @apply cursor-pointer border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors;
   }
@@ -393,6 +406,46 @@ body {
 .press:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 
 .row-hover { transition: background-color 140ms ease, box-shadow 140ms ease; }
+
+/* ---------- guide bot ---------- */
+
+/* The robot in the corner of the scoring page. Two loops, both deliberately
+   slow: a float of three units, and a blink that spends ninety percent of its
+   cycle open. Anything quicker reads as an advert rather than a character.
+
+   The shadow is on its own loop so it can stay on the ground and tighten while
+   the head lifts. That is the part that sells it as floating rather than
+   sliding, and it is why the shadow sits outside the group that moves.
+
+   Both stop at the reduced motion block below, which is the reason they are
+   here rather than inline on the component. */
+
+@keyframes bot-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+@keyframes bot-shade {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50%      { transform: scaleX(0.88); opacity: 0.65; }
+}
+
+@keyframes bot-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94%, 96%      { transform: scaleY(0.1); }
+}
+
+.bot-float { animation: bot-float 3.6s ease-in-out infinite; }
+
+/* fill-box, or the origin is the whole viewBox and the eyes close upwards. */
+.bot-shade,
+.bot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bot-shade { animation: bot-shade 3.6s ease-in-out infinite; }
+.bot-eyes { animation: bot-blink 5.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

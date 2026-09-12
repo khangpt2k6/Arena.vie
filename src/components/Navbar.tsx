@@ -19,15 +19,23 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface">
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-6 px-4">
-        <NavLink to="/" className="press flex items-center gap-2">
+      {/*
+        Five links and four controls do not fit a phone. Rather than hide a
+        section, the links scroll inside their own strip: the row keeps its
+        width, so nothing pushes the page sideways and every destination is
+        still reachable by swiping the strip.
+      */}
+      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-4 sm:gap-6">
+        <NavLink to="/" className="press flex shrink-0 items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-[15px] font-bold text-white">
             O
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-ink">OOP Arena</span>
+          <span className="hidden text-[15px] font-semibold tracking-tight text-ink sm:inline">
+            OOP Arena
+          </span>
         </NavLink>
 
-        <nav className="flex items-center gap-1">
+        <nav className="scroll-strip flex min-w-0 items-center gap-1 overflow-x-auto">
           <NavLink to="/" end className={linkClass}>
             Problems
           </NavLink>
@@ -37,12 +45,15 @@ export function Navbar() {
           <NavLink to="/progress" className={linkClass}>
             Progress
           </NavLink>
+          <NavLink to="/guide" className={linkClass}>
+            Scoring
+          </NavLink>
           <NavLink to="/interview" className={linkClass}>
             Interview
           </NavLink>
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-3">
           <div className="hidden items-center gap-2 sm:flex">
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-alt">
               <div
