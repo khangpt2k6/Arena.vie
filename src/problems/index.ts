@@ -13,6 +13,7 @@ import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
 import { debugCartTotals } from './debug/cart-totals'
 import { debugLruEviction } from './debug/lru-eviction'
+import { debugSnapshotLedger } from './debug/snapshot-ledger'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
@@ -68,6 +69,7 @@ export const problems: Problem[] = [
   // Reading code you did not write
   debugCartTotals,
   debugLruEviction,
+  debugSnapshotLedger,
   // State & history
   stateVendingMachine,
   textEditorUndo,
