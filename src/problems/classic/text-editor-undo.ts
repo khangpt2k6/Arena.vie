@@ -45,31 +45,24 @@ export const textEditorUndo: Problem = {
   difficulty: 'Medium',
   category: 'classic',
   group: 'state',
-  topics: ['Command', 'History', 'Encapsulation'],
+  topics: ['History', 'Encapsulation', 'Command'],
   oopFocus: [
-    'Turn an operation into an object',
-    'Let each command know how to reverse itself',
-    'Separate document data from operation history',
+    'Model a change as data instead of a special case',
+    'Make undo and redo mirror images of one mutator',
+    'Know when splitting into more classes earns its keep',
   ],
   summary:
-    'Build a small editor with undo and redo using the Command pattern. Each change is an object that can reverse itself.',
+    'Build a small editor with undo and redo. Every change is stored as a replaced span, so undo is the same change applied backwards.',
   description,
   levels: [],
   hints: [
-    'A command needs to remember the cursor position from before it ran. That is the only thing that lets undo restore the cursor correctly.',
-    'The delete command must capture the removed string at run time. Reading it back from the document during undo is too late.',
-    'Clamp the delete count inside the command constructor using the cursor position. Everything after that gets simpler.',
-    'Two stacks are enough. Running a new command pushes onto the done stack and clears the undone stack.',
+    'Typing and deleting are the same operation underneath: replace a span of the document with a different string. Typing replaces nothing with something, deleting replaces something with nothing.',
+    'So an edit is three things: the position it happened at, the text that was there before, and the text that is there now. Nothing else needs storing.',
+    'Undo is that same triple applied with before and after swapped. Write one private mutator and both directions go through it.',
+    'Clamp the delete count against the cursor before you slice. Doing it afterwards means you have already read a slice with a negative start.',
+    'Two stacks are enough. A new edit pushes onto the done stack and clears the undone stack.',
   ],
   editorial: `
-<h3>One class passes, and that is fine</h3>
-<ul>
-  <li>The statement asks for <code>TextEditor</code> and the judge calls nothing else. A single class of about forty five lines clears every case, and in a forty five minute screen that is the answer to write.</li>
-  <li>Store a change as the position it happened at, the text that went in, and the text that came out. Undo is the same triple applied with those two swapped, so there is one mutator rather than an apply and a revert.</li>
-  <li>The solution below is not that. It is the decomposition the follow-up walks you into, and it is here because the split is the part worth learning, not because the problem demands five classes.</li>
-  <li>Knowing when the shorter version is the right call is part of the skill. Reach for the split when a second kind of change is coming, and say so rather than building it up front.</li>
-</ul>
-
 <h3>Clarify before you write anything</h3>
 <ul>
   <li><strong>Is moving the cursor undoable?</strong> No. Only content changes go into history, which is the first modelling decision.</li>
@@ -77,183 +70,117 @@ export const textEditorUndo: Problem = {
   <li><strong>Does delete work backwards from the cursor?</strong> Yes, like backspace, and it clamps at the start of the document.</li>
   <li><strong>Is undo on an empty history an error?</strong> No, it is a no-op that returns the current text.</li>
   <li><strong>Do consecutive keystrokes merge into one undo step?</strong> Not here. Every real editor does merge, and saying so is worth a point.</li>
-  <li><strong>Is history bounded?</strong> Not here. In production it is, and the bound interacts with memory per command.</li>
+  <li><strong>Is history bounded?</strong> Not here. In production it is, and the bound interacts with memory per edit.</li>
 </ul>
 
 <h3>What kind of problem is this</h3>
 <ul>
-  <li>An operation that must be reversible is a <strong>Command</strong>: an object that knows how to apply itself and how to take itself back.</li>
-  <li>The alternative, snapshotting the whole document per keystroke, is simpler and costs memory proportional to the document on every edit. Say both and pick.</li>
-  <li>Undo and redo are then two stacks of the same objects, and the Memento pattern shows up inside the delete command, which must remember the text it removed.</li>
+  <li>The statement asks for one class and the judge calls nothing else, so one class is what to write. About forty lines clears every case.</li>
+  <li>The idea that carries it is not a class, it is a representation. Typing and deleting look like opposites, but both replace a span of the document with a different string. Typing puts something in and takes nothing out, deleting does the reverse.</li>
+  <li>Once a change is stored as data rather than handled as a branch, undo stops being new logic. It is the same change with two fields swapped.</li>
+  <li>The alternative, snapshotting the whole document per keystroke, is simpler still and costs memory proportional to the document on every edit. Say both and pick.</li>
 </ul>
 
 <h3>Entities and who owns what</h3>
 <table>
-  <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
-  <tr><td>Document</td><td>the text and the cursor</td><td>insert here, remove this span, clamp a position</td></tr>
-  <tr><td>Command (contract)</td><td>nothing</td><td>apply and revert</td></tr>
-  <tr><td>TypeCommand</td><td>the chunk and the cursor before</td><td>insert on apply, remove the same span on revert</td></tr>
-  <tr><td>DeleteCommand</td><td>the cursor before, the count, and the removed text</td><td>remove on apply, put the removed text back on revert</td></tr>
-  <tr><td>TextEditor</td><td>the document and two stacks</td><td>run a command, walk history</td></tr>
+  <tr><th>Thing</th><th>Owns</th><th>Answers</th></tr>
+  <tr><td>TextEditor</td><td>the text, the cursor, a done stack and an undone stack</td><td>every method in the statement</td></tr>
+  <tr><td>an edit, stored as a tuple</td><td>a position, the text before, the text after</td><td>what changed, and therefore how to take it back</td></tr>
 </table>
-<p>Document knows nothing about undo. That is what lets the same document be driven by a command stack, a script, or a network stream without change.</p>
+<p>The edit is a value, not an object with behaviour. It carries no methods because there is only one thing anybody does with it, and the editor is the one doing it. Reaching for a class here spends time you need later.</p>
 
 <h3>The thinking process, in order</h3>
 <ol>
-  <li>Separate the thing being changed from the record of changes. Two objects, and neither imports the other's concerns.</li>
-  <li>For each operation ask what has to be remembered to reverse it. Typing needs the position and the length. Deleting needs the text itself.</li>
-  <li>Realise that delete cannot capture its own data at construction, because the document may change before apply. Capture it inside apply.</li>
-  <li>Write a single private run method so every command goes through one place that pushes to done and clears undone.</li>
-  <li>Check the symmetry: redo is apply plus push to done, undo is revert plus push to undone. If they are not mirror images, something is in the wrong class.</li>
+  <li>Write the state first: a string, an integer cursor, two lists. If any of the four is missing, some method below will not be writable.</li>
+  <li>Find the operation the two mutating methods share. Replacing a span covers insert and delete both, so write that one private method and let nothing else touch the string.</li>
+  <li>For each method ask what has to be remembered to reverse it. Once the answer is the same triple for both, the history is a list of triples.</li>
+  <li>Check the cursor separately from the text. Restoring the text and leaving the caret somewhere else passes a careless test and fails a careful one.</li>
+  <li>Check the symmetry: undo pops from done and pushes to undone, redo is the mirror. If they are not mirror images, something is in the wrong place.</li>
 </ol>
 
 <h3>The code that carries the idea</h3>
-<pre><code>def _run(self, command):
-    command.apply(self._document)
-    self._done.append(command)
-    self._undone.clear()          # a new edit invalidates the redo branch
-    return self.text()
+<pre><code>def _splice(self, position, old, new):
+    """Swap one span of the document and leave the caret after the new text."""
+    self._text = self._text[:position] + new + self._text[position + len(old):]
+    self._cursor = position + len(new)
 
-class DeleteCommand(Command):
-    def apply(self, document):
-        self.removed = document.remove(self.start, self.count)   # captured here
-        document.cursor = self.start
+def type(self, chunk):
+    return self._record(self._cursor, "", chunk)          # nothing out, chunk in
 
-    def revert(self, document):
-        document.insert(self.start, self.removed)
-        document.cursor = self.cursor_before</code></pre>
+def delete(self, count):
+    count = max(0, min(int(count), self._cursor))         # clamp before slicing
+    start = self._cursor - count
+    return self._record(start, self._text[start:self._cursor], "")
+
+def undo(self):
+    if self._done:
+        edit = self._done.pop()
+        position, before, after = edit
+        self._splice(position, after, before)             # swapped, and that is the whole trick
+        self._undone.append(edit)
+    return self._text</code></pre>
 <ul>
-  <li>Capturing <code>removed</code> during apply and not during construction is the subtle part. A command built now and applied later would otherwise store the wrong text.</li>
-  <li>Both commands restore the cursor as well as the text, because a user who undoes expects the caret back where it was.</li>
-  <li><code>self._undone.clear()</code> in one place is why the redo rule cannot be forgotten on some path.</li>
+  <li><code>_splice</code> leaving the caret after the new text is what makes the cursor come out right for free. Undoing a type puts nothing in, so the caret lands on the position, which is where it started. Undoing a delete puts the removed text back, so the caret lands at the far end of it, which is also where it started. The history stores no cursor field at all.</li>
+  <li>The clamp lives in <code>delete</code>, ahead of the slice. Moving it after means <code>self._text[start:...]</code> has already been read with a negative <code>start</code>.</li>
+  <li><code>_record</code> is the one place that pushes to done and clears undone, which is why the redo rule cannot go missing on some path.</li>
 </ul>
 
 <h3>Complexity</h3>
 <ul>
   <li><code>type</code> and <code>delete</code>: O(n) in the document length, because Python strings are immutable and every edit rebuilds. A gap buffer or a rope makes it O(1) amortised near the cursor.</li>
   <li><code>undo</code> and <code>redo</code>: O(n) for the same reason, plus O(1) stack work.</li>
-  <li>Memory: O(1) per type command beyond the chunk, and O(k) per delete command for the text it saved. Compare that with O(n) per edit for whole document snapshots.</li>
+  <li><code>move</code>, <code>text</code> and <code>cursor</code>: O(1).</li>
+  <li>Memory: O(k) per edit, where k is the length of the text that went in or came out. Compare that with O(n) per edit for whole document snapshots.</li>
 </ul>
 
 <h3>Common traps</h3>
 <ul>
   <li>Forgetting to clear the redo stack after a new edit, which lets a user redo into a branch that no longer exists.</li>
   <li>Recording cursor moves in history, so undo walks the caret instead of the text.</li>
-  <li>Capturing the deleted text at construction rather than at apply.</li>
+  <li>Restoring the text on undo but not the cursor.</li>
   <li>Not clamping the delete count at the start of the document, which produces a negative slice index and a silently wrong result.</li>
-  <li>Putting undo state inside Document, which couples the data to one particular history policy.</li>
+  <li>Writing separate undo paths for type and delete. Two paths is two places for the redo rule to go missing.</li>
 </ul>
+
+<h3>When to split this into commands</h3>
+<p>The version above is what to write in a forty five minute screen. The split below is what to describe when the interviewer adds a second kind of change, and knowing which of the two the moment calls for is most of the skill.</p>
+<ul>
+  <li>An operation that must be reversible is a <strong>Command</strong>: an object that knows how to apply itself and how to take itself back. It pays off once there are more operations than the two here, or once one of them needs state that a triple cannot hold.</li>
+  <li>A separate <code>Document</code> then owns the text and the cursor and knows nothing about undo. That is what lets the same document be driven by a command stack, a script, or a network stream without change.</li>
+  <li>The delete command has to capture the removed text inside <code>apply</code> rather than in its constructor. A command built now and applied later would otherwise store the wrong text. That subtlety is part of the price of the split.</li>
+</ul>
+<pre><code>class Command:
+    def apply(self, document): raise NotImplementedError
+    def revert(self, document): raise NotImplementedError
+
+
+class DeleteCommand(Command):
+    def apply(self, document):
+        self._removed = document.remove(self.start, self._count)   # captured here, not earlier
+        document.cursor = self.start
+
+    def revert(self, document):
+        document.insert(self.start, self._removed)
+        document.cursor = self._cursor_before
+
+
+class TextEditor:
+    def _run(self, command):
+        command.apply(self._document)
+        self._done.append(command)
+        self._undone.clear()
+        return self.text()</code></pre>
+<p>Five classes where one passes is a cost, and it is worth paying only when you can name the change that is coming. Say that out loud rather than building it up front.</p>
 
 <h3>Follow-ups the interviewer will reach for</h3>
 <ul>
-  <li><strong>Coalescing.</strong> Merging consecutive typing into one undo step needs a merge method on the command and a time or boundary rule.</li>
-  <li><strong>Bounded history.</strong> Dropping the oldest command is easy. Making that safe means commands must be independent of each other, which they are here.</li>
-  <li><strong>Macros.</strong> A command that holds a list of commands and applies them in order, reverting in reverse, is Composite over Command.</li>
-  <li><strong>Persistence.</strong> Serialising commands gives you a replayable edit log, which is how collaborative editors start.</li>
+  <li><strong>Coalescing.</strong> Merging consecutive typing into one undo step needs a rule about boundaries or time, plus a way to extend the edit on top of the done stack instead of pushing a new one.</li>
+  <li><strong>Bounded history.</strong> Dropping the oldest edit is easy here because edits do not depend on each other. Say why that independence is what makes it safe.</li>
+  <li><strong>Macros.</strong> Grouping several edits into one undo step is where the command split starts to pay, because a command can hold a list of commands.</li>
+  <li><strong>Persistence.</strong> Serialising the edit list gives you a replayable log, which is how collaborative editors start. A list of triples serialises with no work at all.</li>
   <li><strong>Concurrent editing.</strong> Two users editing the same span is where operational transforms or CRDTs replace a simple stack.</li>
 </ul>
 `,
-  classMap: {
-    nodes: [
-      {
-        name: 'TextEditor',
-        owns: [
-          'the document',
-          'an undo stack and a redo stack',
-          'the cursor'
-        ],
-        answers: [
-          'what happens when you undo'
-        ]
-      },
-      {
-        name: 'Command',
-        owns: [
-          'enough to put itself back'
-        ],
-        answers: [
-          'apply me',
-          'revert me'
-        ]
-      },
-      {
-        name: 'TypeCommand',
-        owns: [
-          'where it typed and what'
-        ],
-        answers: [
-          'remove exactly what I inserted'
-        ]
-      },
-      {
-        name: 'DeleteCommand',
-        owns: [
-          'where it deleted and the text it took'
-        ],
-        answers: [
-          'put back exactly what I removed'
-        ]
-      },
-      {
-        name: 'Document',
-        owns: [
-          'the text, and nothing else'
-        ],
-        answers: [
-          'what does the text look like now'
-        ]
-      }
-    ],
-    edges: [
-      {
-        from: 'TextEditor',
-        to: 'Command',
-        label: 'two stacks of'
-      },
-      {
-        from: 'Command',
-        to: 'TypeCommand',
-        label: 'implemented by'
-      },
-      {
-        from: 'Command',
-        to: 'DeleteCommand',
-        label: 'implemented by'
-      },
-      {
-        from: 'Command',
-        to: 'Document',
-        label: 'edits'
-      },
-      {
-        from: 'TextEditor',
-        to: 'Document',
-        label: 'owns 1'
-      }
-    ],
-    flows: {
-      type: [
-        'TextEditor',
-        'Command',
-        'TypeCommand'
-      ],
-      delete: [
-        'TextEditor',
-        'Command',
-        'DeleteCommand'
-      ],
-      undo: [
-        'TextEditor',
-        'Command',
-        'Document'
-      ],
-      redo: [
-        'TextEditor',
-        'Command',
-        'Document'
-      ]
-    }
-  },
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
