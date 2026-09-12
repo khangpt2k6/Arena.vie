@@ -85,24 +85,24 @@ export const atmCashDispenser: Problem = {
     'One tally per denomination is the only state worth keeping. Every other answer the machine gives can be derived from it.',
     'Decide the whole withdrawal before taking a single note. A plan that turns out to be impossible half way through has already damaged the drawer.',
     'Work the denominations largest first, and at each one try taking as many as possible, then one fewer, then one fewer again.',
-    'A machine holding one 4 and two 3s has to pay 6 with the two 3s. Taking the 4 is the natural first move and it is a dead end, so the search has to be able to hand it back.',
-    'Remember the dead ends. A remainder the denominations from here down could not finish will not finish the next time it comes up either, and without that memory the search walks the same tail over and over.',
+    'A machine holding one 4 and two 3s must pay 6 with the two 3s. Taking the 4 is the natural first move and a dead end. The search has to be able to hand it back.',
+    'Remember the dead ends. A remainder the denominations from here down could not finish will not finish later either. Without that memory the search walks the same tail over and over.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>Does the machine have to pay exactly?</strong> Ask. Exact payment is what makes this more than a subtraction, and it is the assumption everything else rests on.</li>
-  <li><strong>Which combination when several work?</strong> Pin it down before writing anything. Largest notes first and fewest notes are two different rules that disagree on real inputs, and a suite written against one fails the other.</li>
-  <li><strong>Is a refused withdrawal an error or a zero?</strong> An error here. A caller who asked for 130 and silently got nothing has no way to tell that apart from a machine that is working.</li>
-  <li><strong>Can the machine dispense partially?</strong> No, and saying so is what forces the plan to exist before any note moves.</li>
-  <li><strong>Are denominations fixed?</strong> Fixing them at construction is worth stating, because a machine that grows a new denomination mid life invalidates nothing here but changes what <code>load</code> has to accept.</li>
+  <li><strong>Does the machine have to pay exactly?</strong> Ask. Exact payment makes this more than a subtraction. Everything else rests on that answer.</li>
+  <li><strong>Which combination when several work?</strong> Pin it down first. Largest notes first and fewest notes are different rules. They disagree on real inputs, and a suite written against one fails the other.</li>
+  <li><strong>Is a refused withdrawal an error or a zero?</strong> An error. A caller who asked for 130 and silently got nothing cannot tell that from a working machine.</li>
+  <li><strong>Can the machine dispense partially?</strong> No. That answer forces the plan to exist before any note moves.</li>
+  <li><strong>Are denominations fixed?</strong> Fix them at construction, and say so. A machine that gains a denomination later invalidates nothing here, but it changes what <code>load</code> must accept.</li>
 </ul>
 
 <h3>What kind of problem is this</h3>
 <ul>
-  <li>A small object wrapped around a search. The modelling is a dict of tallies and eight methods that read it. The interesting half is the ninth thing, which is not a method the statement names: the routine that decides whether an amount can be paid at all.</li>
-  <li>Most people write the greedy loop first, and the greedy loop is wrong. Noticing that on your own, before the interviewer offers the counterexample, is most of what this problem is asking.</li>
-  <li>It is also a clean example of separating a decision from its effect. <code>can_dispense</code> and <code>withdraw</code> want exactly the same answer, and only one of them is allowed to change anything.</li>
+  <li>A small object wrapped around a search. The modelling is a dict of tallies and eight methods that read it. A ninth routine carries the difficulty, and the statement never names it: the one that decides whether an amount can be paid.</li>
+  <li>Most people write the greedy loop first. It is wrong. Noticing that before the interviewer offers the counterexample is most of the exercise.</li>
+  <li>The problem also separates a decision from its effect. <code>can_dispense</code> and <code>withdraw</code> need the same answer. Only one of them may change anything.</li>
 </ul>
 
 <h3>Plan, then apply</h3>
@@ -112,9 +112,9 @@ if plan is None:
 for denomination, count in plan.items():
     self._held[denomination] -= count</code></pre>
 <ul>
-  <li>Nothing is deducted until the whole combination is known to exist. That single ordering is what makes a refused withdrawal a true no-op, and it is why <code>can_dispense</code> costs one line.</li>
-  <li>The alternative, deducting as you search and putting notes back when you back off, is correct too and much easier to get wrong. Every early return has to restore, and one that forgets leaves the drawer short.</li>
-  <li><code>_plan</code> returning <code>None</code> rather than raising keeps the decision reusable. A query that raises cannot be asked speculatively.</li>
+  <li>Nothing is deducted until the whole combination is known to exist. That ordering makes a refused withdrawal a true no-op, and it drops <code>can_dispense</code> to one line.</li>
+  <li>Deducting as you search and restoring on the way back out also works. It is harder to get right. Every early return must restore, and one that forgets leaves the drawer short.</li>
+  <li><code>_plan</code> returns <code>None</code> rather than raising. A query that raises cannot be asked speculatively.</li>
 </ul>
 
 <h3>Why greedy needs to back off</h3>
@@ -122,44 +122,44 @@ for denomination, count in plan.items():
 for count in range(most, -1, -1):
     ...</code></pre>
 <ul>
-  <li>Starting at <code>most</code> and counting down is what makes the answer the large note heavy one. The first combination the search completes is the one the rule asks for, so it can return immediately.</li>
-  <li>Denominations of 4 and 3 paying 6 is the smallest counterexample worth carrying into an interview. Greedy takes the 4, cannot make 2, and has nowhere to go. Real note sets rarely do this, which is exactly why a greedy solution passes a casual test and fails in production.</li>
-  <li>Note sets where greedy always works are called canonical. Most currencies are, which is why the bug survives. The machine here does not get to assume it.</li>
+  <li>Starting at <code>most</code> and counting down yields the large-note-heavy answer. The first combination the search completes is the one the rule asks for, so it returns immediately.</li>
+  <li>Denominations of 4 and 3 paying 6 is the smallest counterexample. Greedy takes the 4, cannot make 2, and stops. Real note sets rarely do this, so a greedy solution passes a casual test and fails in production.</li>
+  <li>Note sets where greedy always works are called canonical. Most currencies are canonical, and the bug survives on that. This machine does not get to assume it.</li>
 </ul>
 
 <h3>What the memo is for</h3>
 <ul>
-  <li>Without it the search is exponential. The same remainder gets reached by many different prefixes, and each one re-walks the entire tail of denominations below it.</li>
-  <li>Recording a failed <code>(index, left)</code> pair collapses that to one visit per pair, so the work is bounded by the number of pairs rather than by the number of paths.</li>
-  <li>Only failures need remembering. A success returns straight out through every frame, so it is never asked twice.</li>
+  <li>Without it the search is exponential. Many prefixes reach the same remainder, and each one re-walks the whole tail of denominations below it.</li>
+  <li>Recording a failed <code>(index, left)</code> pair collapses that to one visit per pair. Work is then bounded by the pair count, not by the path count.</li>
+  <li>Only failures need recording. A success returns straight out through every frame and is never asked twice.</li>
 </ul>
 
 <h3>Complexity</h3>
 <ul>
   <li><code>load</code> and <code>count</code>: O(1), one dict lookup.</li>
-  <li><code>total</code>, <code>notes</code>, <code>inventory</code> and <code>empty</code>: O(d) in the number of denominations, since each reads every tally.</li>
-  <li><code>can_dispense</code> and <code>withdraw</code>: bounded by the number of distinct <code>(denomination index, remainder)</code> pairs, which is O(d times amount), with each pair trying up to as many notes of that denomination as are held.</li>
-  <li>Memory is O(d) for the tallies, plus the dead end set for the length of one search.</li>
+  <li><code>total</code>, <code>notes</code>, <code>inventory</code> and <code>empty</code>: O(d) in the number of denominations. Each reads every tally.</li>
+  <li><code>can_dispense</code> and <code>withdraw</code>: O(d times amount) distinct <code>(denomination index, remainder)</code> pairs. Each pair tries up to as many notes of that denomination as are held.</li>
+  <li>Memory: O(d) for the tallies, plus the dead-end set for the length of one search.</li>
 </ul>
 
 <h3>Common traps</h3>
 <ul>
-  <li>A pure greedy loop, which is right on every ordinary note set and wrong on the one the interviewer asks about.</li>
-  <li>Deducting notes during the search and forgetting to restore them on one of the paths back out.</li>
-  <li>Letting <code>can_dispense</code> mutate anything, so asking the question twice gives two answers.</li>
-  <li>Dropping the memo, which turns a fast search into one that hangs on a drawer full of small notes.</li>
-  <li>Leaving a zero count in the inventory, so a denomination the machine ran out of still appears.</li>
-  <li>Returning the internal tally dict, letting a caller load notes without going through <code>load</code>.</li>
-  <li>Validating the amount after searching for a plan, so a negative amount does a pointless search first.</li>
+  <li>A pure greedy loop. Right on every ordinary note set, wrong on the one the interviewer asks about.</li>
+  <li>Deducting notes during the search and forgetting to restore them on one path back out.</li>
+  <li>Letting <code>can_dispense</code> mutate anything. Asking twice then gives two answers.</li>
+  <li>Dropping the memo. A fast search then hangs on a drawer full of small notes.</li>
+  <li>Leaving a zero count in the inventory, so a sold-out denomination still appears.</li>
+  <li>Returning the internal tally dict, so a caller can load notes without going through <code>load</code>.</li>
+  <li>Validating the amount after the search, so a negative amount searches first for nothing.</li>
 </ul>
 
 <h3>Follow-ups the interviewer will reach for</h3>
 <ul>
-  <li><strong>Fewest notes instead of largest first.</strong> This is the most likely follow-up and it is a different algorithm: bounded coin change, solved with a table over amounts rather than a search over denominations. Worth naming even if there is no time to write it.</li>
-  <li><strong>Keep the drawer balanced.</strong> A real machine avoids spending its small notes, because the next customer may need them. That turns one right answer into a scoring function over several.</li>
-  <li><strong>Accounts and limits.</strong> The moment a card and a daily limit arrive, the machine stops being one object and the cash drawer becomes a collaborator rather than the whole thing.</li>
-  <li><strong>Two withdrawals at once.</strong> The plan and the deduction stop being safe together, and the gap between deciding and applying becomes a lock or a compare-and-swap.</li>
-  <li><strong>A jammed cassette.</strong> Notes that are held but not dispensable split one tally into two, which is the point where a <code>Cassette</code> class earns its place.</li>
+  <li><strong>Fewest notes instead of largest first.</strong> The most likely follow-up, and a different algorithm: bounded coin change over a table of amounts, not a search over denominations. Worth naming even with no time to write it.</li>
+  <li><strong>Keep the drawer balanced.</strong> A real machine hoards its small notes for the next customer. One right answer becomes a scoring function over several.</li>
+  <li><strong>Accounts and limits.</strong> Once a card and a daily limit arrive, the machine stops being one object. The cash drawer becomes a collaborator.</li>
+  <li><strong>Two withdrawals at once.</strong> Plan and deduction stop being safe together. The gap between deciding and applying becomes a lock or a compare-and-swap.</li>
+  <li><strong>A jammed cassette.</strong> Notes held but not dispensable split one tally into two. A <code>Cassette</code> class earns its place there.</li>
 </ul>
 `,
   starter: { python: starterPython },
