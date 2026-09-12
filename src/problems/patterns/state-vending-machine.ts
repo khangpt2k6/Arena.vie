@@ -7,6 +7,24 @@ const description = `
 <p>Design a vending machine in which the same operation behaves differently depending on the state the machine is in.</p>
 <p>The machine is in one of three states: <code>'idle'</code> with no money in it, <code>'has_money'</code> with money in but no item selected, and <code>'ready'</code> with an item selected and paid for, waiting to be dispensed.</p>
 
+<h3>The state classes</h3>
+<p>Each state is a class, not a string stored on the machine. Implement all four:</p>
+<pre><code>class State                  # the base, and the default answer to every action
+class IdleState(State)
+class HasMoneyState(State)
+class ReadyState(State)
+
+def insert_coin(self, machine, amount: int) -> str
+def select(self, machine, item: str) -> str
+def dispense(self, machine) -> str
+def refund(self, machine) -> str</code></pre>
+<ul>
+  <li>A state holds no data of its own. Every method takes the machine, which owns the slots, the balance, the selection and the current state.</li>
+  <li><code>State</code> carries the default behaviour, which is to refuse, plus <code>refund</code>, which is legal in every state. A concrete state overrides only what it actually allows.</li>
+  <li><code>IdleState</code> allows a coin. <code>HasMoneyState</code> allows coins and selection. <code>ReadyState</code> allows everything has money does, plus dispensing.</li>
+  <li>The judge constructs <code>VendingMachine</code> and nothing else, so a mode string plus an if chain also passes. It is the design this problem exists to replace, and it is what the follow-up questions are aimed at.</li>
+</ul>
+
 <p>Implement the <code>VendingMachine</code> class:</p>
 <pre><code>VendingMachine()
 def restock(self, item: str, count: int, price: int) -> str
