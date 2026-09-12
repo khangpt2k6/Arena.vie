@@ -1,5 +1,5 @@
 /**
- * A small Python highlighter for the read only code the panels render.
+ * A small Python highlighter for the read-only code the panels render.
  *
  * The editor already colours what you type, through Monaco's `vs` theme. This
  * exists so the reference solution and every snippet in a statement look the

@@ -61,7 +61,7 @@ export const factoryNotificationChannels: Problem = {
   description,
   levels: [],
   hints: [
-    'Store builders, not classes. That way a kind with unusual construction arguments stays self contained inside its own builder.',
+    'Store builders, not classes. That way a kind with unusual construction arguments stays self-contained inside its own builder.',
     'Copy the config dict inside create before passing it along, so the caller cannot mutate your internal state.',
     'Do not cache created objects. The spec requires a fresh object from every create call.',
     'The sms rule is cut to max_length minus 3 then append three dots, and only when the message is longer than max_length.',
@@ -135,7 +135,7 @@ factory.register('sms', lambda cfg: SmsNotification(int(cfg.get('max_length', 20
   <li>Reading defaults inside create, which puts channel specific knowledge back into the factory.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Discovery.</strong> Auto registration through a decorator or an entry point removes the explicit register call, and with it any guarantee about ordering.</li>
   <li><strong>Validation.</strong> Where does an unknown config key get rejected? In the builder is the only place that knows the shape.</li>

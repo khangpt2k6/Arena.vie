@@ -143,7 +143,7 @@ class Mocha(Condiment):
   <li>Building the description by walking a list of labels, which cannot express where the discount sat.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Size.</strong> A large that scales the base but not the syrups is a decorator that has to sit in a specific place. Ask where.</li>
   <li><strong>Constraints.</strong> No whip on an iced drink is a rule that no single wrapper can see. That usually means a validator over the finished chain.</li>

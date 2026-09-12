@@ -45,7 +45,7 @@ def schedule(self, room_id: str) -> list[str]</code></pre>
 <h3>Constraints</h3>
 <ul>
   <li>Times, capacities and attendee counts are <code>int</code>, never floats and never clock strings, so <code>9</code> denotes hour 9.</li>
-  <li>An interval is half open, <code>[start, end)</code>, so 9 to 10 and 10 to 11 do not clash.</li>
+  <li>An interval is half-open, <code>[start, end)</code>, so 9 to 10 and 10 to 11 do not clash.</li>
   <li>Room ids and meeting ids are <code>str</code>.</li>
 </ul>
 `
@@ -76,7 +76,7 @@ export const meetingScheduler: Problem = {
   editorial: `
 <h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>Are intervals half open?</strong> Yes, start inclusive and end exclusive, so 9 to 10 and 10 to 11 do not clash. Establish this before writing the overlap test.</li>
+  <li><strong>Are intervals half-open?</strong> Yes, start inclusive and end exclusive, so 9 to 10 and 10 to 11 do not clash. Establish this before writing the overlap test.</li>
   <li><strong>Which room do we pick when several are free?</strong> The smallest that fits, then the lowest id. First free is a different policy and a worse one.</li>
   <li><strong>Can a meeting be moved?</strong> Yes, and it must not clash with itself. This is the requirement that makes the problem more than an interval check.</li>
   <li><strong>What happens when a move fails?</strong> The meeting stays exactly where it was. Ask, because losing the booking is the natural bug.</li>
@@ -102,7 +102,7 @@ export const meetingScheduler: Problem = {
 
 <h3>The thinking process, in order</h3>
 <ol>
-  <li>Write the overlap predicate once, on the room, and state the half open convention next to it.</li>
+  <li>Write the overlap predicate once, on the room, and state the half-open convention next to it.</li>
   <li>Split candidate selection from candidate filtering. Filtering is capacity plus availability, selection is the sort key.</li>
   <li>Express the two preference rules as one sort key, the pair of capacity and room id.</li>
   <li>Keep a meeting id to booking index so cancel is O(1) rather than a search.</li>
@@ -150,13 +150,13 @@ def move(self, meeting_id, start, end):
   <li>Letting a failed move drop the meeting on the floor, or leave its times updated in the old room.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Recurring meetings.</strong> Do you store every occurrence or a rule plus exceptions? Both are defensible and the trade is storage against query cost.</li>
   <li><strong>Attendee availability.</strong> A person becomes a second resource, and now booking is a constraint satisfaction over two calendars.</li>
   <li><strong>Time zones.</strong> Store instants, render in a zone. Saying that early avoids a whole class of bugs.</li>
   <li><strong>Suggest a slot.</strong> Finding the earliest window where a room and everyone is free is a sweep over merged busy intervals.</li>
-  <li><strong>Concurrency.</strong> Two people booking the last room at once needs either a single writer per room or a compare and set on the room version.</li>
+  <li><strong>Concurrency.</strong> Two people booking the last room at once needs either a single writer per room or a compare-and-set on the room version.</li>
 </ul>
 `,
   classMap: {

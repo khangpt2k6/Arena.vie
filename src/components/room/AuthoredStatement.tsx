@@ -7,7 +7,7 @@ import { renderStatement } from './markdown'
  *
  * The same component draws the candidate's panel and the interviewer's
  * preview, so a preview cannot drift from the thing it previews. It sits in
- * the statement column the built in problems use, with the same scroll region
+ * the statement column the built-in problems use, with the same scroll region
  * and the same bottom fade, because a problem written in the room is not a
  * second class problem.
  */

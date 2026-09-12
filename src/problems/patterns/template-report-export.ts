@@ -155,7 +155,7 @@ def escape(self, value):
   <li>Escaping the quote before the backslash in JSON, which double escapes.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Streaming.</strong> Yielding lines instead of returning a string keeps the same step order and makes the export work on a report larger than memory.</li>
   <li><strong>Template Method against Strategy.</strong> The same variation as injected objects removes the inheritance, and costs a parameter per step. Worth being able to argue either way.</li>

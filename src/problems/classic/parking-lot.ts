@@ -149,12 +149,12 @@ def leave(self, plate, hours):
   <li>Billing zero hours as zero instead of applying the one hour minimum.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Multiple floors.</strong> The group abstraction already generalises. If your spots are a flat list, this question hurts.</li>
   <li><strong>Reservations.</strong> A spot now has a state beyond free and taken, which pushes it toward a small state machine.</li>
   <li><strong>Pricing rules.</strong> Weekend rates, day maximums and season tickets are Strategy over the fee calculation, not more branches in leave.</li>
-  <li><strong>Concurrency.</strong> Two cars racing for the last spot is the classic follow up. Ask whether allocation is a single writer or needs compare and set.</li>
+  <li><strong>Concurrency.</strong> Two cars racing for the last spot is the classic follow-up. Ask whether allocation is a single writer or needs compare-and-set.</li>
   <li><strong>Very large lots.</strong> Finding the first free spot per group in constant time means a free list or a heap per group, not a scan.</li>
 </ul>
 `,

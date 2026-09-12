@@ -144,7 +144,7 @@ def _check(quantity, unit_price=None):
   <li>Treating <code>remove</code> of an unknown sku as an error, which makes every caller wrap it in a try.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>A line as its own object.</strong> Once a line grows a discount, a tax rate or a note, the pair in a dict stops being enough and <code>Line</code> becomes a class with its own <code>total()</code>.</li>
   <li><strong>Money as a value object.</strong> Integer cents scattered through a cart is how currency bugs start. A <code>Money</code> type carries the currency with the amount.</li>

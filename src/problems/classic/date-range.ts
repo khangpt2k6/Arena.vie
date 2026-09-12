@@ -4,7 +4,7 @@ import runnerPython from './date-range.runner.py?raw'
 import starterPython from './date-range.starter.py?raw'
 
 const description = `
-<p>Design an immutable <code>DateRange</code> value object: a half open span of days, <code>[start, end)</code>. Every operation returns a new range and leaves both operands as they were.</p>
+<p>Design an immutable <code>DateRange</code> value object: a half-open span of days, <code>[start, end)</code>. Every operation returns a new range and leaves both operands as they were.</p>
 <p>Half open means the end day is not included, so <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap. Ranges in this form tile a timeline with no gap and no double count at a seam.</p>
 
 <p>Implement the <code>DateRange</code> class:</p>
@@ -35,7 +35,7 @@ def format(self) -> str</code></pre>
   <li><code>difference(other)</code> returns what is left once the other is taken out: zero, one or two ranges.</li>
   <li><code>shift(days)</code> returns a range of the same length moved along the timeline.</li>
   <li><code>merge_all(ranges)</code> is a <code>classmethod</code>. It folds overlapping and touching ranges into the fewest ranges that cover the same days, earliest first.</li>
-  <li><code>format()</code> returns the bounds in half open notation, such as <code>'[3,7)'</code>.</li>
+  <li><code>format()</code> returns the bounds in half-open notation, such as <code>'[3,7)'</code>.</li>
   <li><code>__eq__</code> and <code>__hash__</code> make two ranges with the same bounds one value, so a range can be a dictionary key.</li>
 </ul>
 
@@ -68,12 +68,12 @@ export const dateRange: Problem = {
   group: 'invariants',
   topics: ['Value object', 'Immutability', 'Intervals', 'Equality'],
   oopFocus: [
-    'Pick a representation that removes a whole class of off by one bugs',
+    'Pick a representation that removes a whole class of off-by-one bugs',
     'Refuse an impossible state at construction',
     'Return new values instead of editing in place',
   ],
   summary:
-    'Build an immutable half open day range with intersect, union, difference and a merge that folds a list into the fewest spans.',
+    'Build an immutable half-open day range with intersect, union, difference and a merge that folds a list into the fewest spans.',
   description,
   levels: [],
   hints: [
@@ -86,7 +86,7 @@ export const dateRange: Problem = {
   editorial: `
 <h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>Half open or closed?</strong> Ask, and then argue for half open. With <code>[start, end]</code> the length is <code>end - start + 1</code>, neighbours differ by one, and every comparison grows a <code>+1</code> or a <code>-1</code> that someone eventually gets wrong.</li>
+  <li><strong>Half open or closed?</strong> Ask, and then argue for half-open. With <code>[start, end]</code> the length is <code>end - start + 1</code>, neighbours differ by one, and every comparison grows a <code>+1</code> or a <code>-1</code> that someone eventually gets wrong.</li>
   <li><strong>Can a range be empty?</strong> Not here. Say why: an empty range makes <code>contains</code> and <code>overlaps</code> answer nonsense, and every caller then needs a special case.</li>
   <li><strong>What should union do across a gap?</strong> Return nothing. The alternative, widening to cover the gap, silently claims days that were never in either range.</li>
   <li><strong>Are days dates?</strong> Not in this problem. Integer day numbers keep the interval algebra separate from calendars, which is the right seam: leap years and time zones belong to a different object.</li>
@@ -104,7 +104,7 @@ export const dateRange: Problem = {
 <pre><code>def overlaps(self, other):
     return self._start &lt; other.end and other.start &lt; self._end</code></pre>
 <ul>
-  <li>Two half open spans share a day exactly when each starts strictly before the other ends. That is the whole rule, and it is symmetric, so <code>a.overlaps(b)</code> and <code>b.overlaps(a)</code> agree by construction.</li>
+  <li>Two half-open spans share a day exactly when each starts strictly before the other ends. That is the whole rule, and it is symmetric, so <code>a.overlaps(b)</code> and <code>b.overlaps(a)</code> agree by construction.</li>
   <li>Note the strict <code>&lt;</code>. With <code>&lt;=</code> the seam case <code>[1,4)</code> against <code>[4,9)</code> would report an overlap that shares no day.</li>
   <li>Enumerating the six ways two intervals can sit relative to each other is the trap. It is six branches to get wrong, and it says nothing about why.</li>
 </ul>
@@ -156,7 +156,7 @@ for span in ordered:
   <li>Returning <code>self</code> from <code>difference</code> or <code>shift</code>, which hands callers a shared reference to lean on.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>A set of ranges as its own type.</strong> <code>merge_all</code> is really a constructor for a normalised range set, which would then own union, intersection and difference over whole collections.</li>
   <li><strong>Real dates.</strong> Swapping day numbers for dates keeps every method the same, which is the point: the interval algebra never knew about calendars.</li>

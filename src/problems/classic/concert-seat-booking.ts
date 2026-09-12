@@ -30,7 +30,7 @@ def rows(self, at: int) -> list[str]</code></pre>
 
 <h3>Holds</h3>
 <ul>
-  <li>A hold placed at <code>t</code> runs out at <code>t + hold_ticks</code>. The window is half open: at exactly that tick the hold is already gone and the seat reads <code>'free'</code>.</li>
+  <li>A hold placed at <code>t</code> runs out at <code>t + hold_ticks</code>. The window is half-open: at exactly that tick the hold is already gone and the seat reads <code>'free'</code>.</li>
   <li>Nothing sweeps expired holds. A hold is live only when the tick being asked about is still before its expiry, so the same stored hold reads live at one tick and gone at a later one.</li>
   <li>Holding a seat you already hold live replaces the claim and pushes the expiry out from the new tick.</li>
   <li>Holding a seat someone else holds live: <code>ValueError('seat is held by someone else')</code>. Once their hold runs out, the seat is yours to take.</li>
@@ -122,7 +122,7 @@ export const concertSeatBooking: Problem = {
   <li>One helper is the only place the boundary is decided, so <code>hold</code>, <code>confirm</code>, <code>release</code> and <code>status</code> cannot disagree about what expired means.</li>
   <li>A lapsed hold is never deleted and never needs to be. The dictionary keeps a dead entry until the seat is claimed again, which costs one entry per seat at worst and no background work at all.</li>
   <li>The alternative is a timer per hold, or a sweep on a schedule. Both put correctness in the hands of something that has to actually run, and both are untestable at the boundary. Say this out loud, because a sweep is the answer an interviewer expects you to reach for first.</li>
-  <li><code>&lt;=</code> rather than <code>&lt;</code> is what makes the window half open, so a hold placed at <code>0</code> with four ticks is gone at <code>4</code> and lasted exactly four.</li>
+  <li><code>&lt;=</code> rather than <code>&lt;</code> is what makes the window half-open, so a hold placed at <code>0</code> with four ticks is gone at <code>4</code> and lasted exactly four.</li>
 </ul>
 
 <h3>Two claims, not one</h3>
@@ -152,9 +152,9 @@ export const concertSeatBooking: Problem = {
   <li>Storing free as a state, which gives three stored states where two and an absence would do.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
-  <li><strong>Two people confirming at the same instant.</strong> The one everybody asks. Nothing here is thread safe, and the honest answer names where the check and the write have to become atomic: a lock per seat, a compare and swap, or a unique constraint in the database doing it for you.</li>
+  <li><strong>Two people confirming at the same instant.</strong> The one everybody asks. Nothing here is thread-safe, and the honest answer names where the check and the write have to become atomic: a lock per seat, a compare-and-swap, or a unique constraint in the database doing it for you.</li>
   <li><strong>Best available seats.</strong> Asking for three seats together turns lookup into a search over runs of free seats in a row, which is a genuinely different problem sitting on the same model.</li>
   <li><strong>Seating tiers and pricing.</strong> One price becomes a price per seat or per band, and <code>revenue</code> stops being a count times a constant.</li>
   <li><strong>Many shows.</strong> The box office becomes one per show, and something above it owns the calendar. This is the point where the class stops being the system.</li>

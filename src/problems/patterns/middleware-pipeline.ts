@@ -146,7 +146,7 @@ def _link(middleware, nxt):
   <li>Giving the terminal a <code>nxt</code> parameter it cannot use, instead of letting it be the one thing with a different shape.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Error handling.</strong> A layer that wraps <code>nxt</code> in a try and turns an exception into a 500 response is the same shape again, and it has to be outermost to catch anything.</li>
   <li><strong>Async.</strong> When <code>nxt</code> returns a future, every layer has to await it, and a layer that forgets breaks the whole pipeline silently.</li>

@@ -4,7 +4,7 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>Design an in memory file hosting service. Every file has a unique name and an integer size.</p>
+<p>Design an in-memory file hosting service. Every file has a unique name and an integer size.</p>
 <p>The requirements arrive in four levels, all on the same <code>FileHostingService</code> class. Each level's methods and rules appear once the level before it is cleared.</p>
 
 <h3>Constraints</h3>
@@ -143,9 +143,9 @@ def restore_user(self, user_id: str) -> int | None</code></pre>
   <li><strong>Can a restore overwrite somebody else's file?</strong> No, it skips the name, so a restore can bring back fewer files than it saved.</li>
 </ul>
 
-<h3>How to approach a multi level assessment</h3>
+<h3>How to approach a multi-level assessment</h3>
 <ul>
-  <li>Read all four levels first. A multi level simulation is not testing algorithms, it is testing whether your level 1 can survive level 4.</li>
+  <li>Read all four levels first. A multi-level simulation is not testing algorithms, it is testing whether your level 1 can survive level 4.</li>
   <li>Write down what each level adds to the model: storage, then a query, then ownership, then a snapshot.</li>
   <li>Pick the representation that the last level needs, then implement the first level with it.</li>
   <li>Keep every level's behaviour reachable. Level 1 cases run again after level 4 is written.</li>
@@ -223,7 +223,7 @@ def merge_users(self, target_id, source_id):
   <li>Rebuilding a restore by hand instead of going through delete_file and add, which duplicates the accounting rules.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Real paths.</strong> The moment names become paths, this becomes a tree and Composite arrives.</li>
   <li><strong>Multiple backups.</strong> One snapshot per user is a simplification. Keeping several turns it into the point in time restore problem.</li>

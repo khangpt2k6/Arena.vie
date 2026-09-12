@@ -91,7 +91,7 @@ export class SessionRecorder {
     // Everything goes in, ours and everyone else's, because the log has to
     // reconstruct the document rather than only our half of it. Two people
     // recording the same room writes each update twice, and Yjs applies a
-    // duplicate as a no op, so the replay is still correct.
+    // duplicate as a no-op, so the replay is still correct.
     void origin
     this.pending.push(update)
     if (this.timer === null) this.timer = setTimeout(this.flush, FLUSH_MS)

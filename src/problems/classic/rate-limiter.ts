@@ -77,7 +77,7 @@ export const rateLimiter: Problem = {
   <li><strong>Are timestamps monotonic?</strong> Yes, they never go backwards. Ask, because a token bucket with clock skew needs a guard.</li>
   <li><strong>Is a rejected request recorded?</strong> No. Only allowed requests consume budget, in all three algorithms.</li>
   <li><strong>What happens to a route with no rule?</strong> It is allowed and still counted. Silence there is a real product decision.</li>
-  <li><strong>Do we need distributed correctness?</strong> Not here, single process. Say it, because it is the first follow up.</li>
+  <li><strong>Do we need distributed correctness?</strong> Not here, single process. Say it, because it is the first follow-up.</li>
 </ul>
 
 <h3>What kind of problem is this</h3>
@@ -154,7 +154,7 @@ def remaining(self, key, timestamp):
   <li>Keying the gateway by client only, so one route starves another.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Distributed.</strong> Three processes each allowing the limit means three times the traffic. Redis with an atomic script, or a central token service, and both have a latency cost.</li>
   <li><strong>Memory.</strong> A key per client per route grows without bound. Expiring idle keys is required, and it interacts with correctness for the sliding log.</li>

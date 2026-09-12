@@ -149,7 +149,7 @@ def __hash__(self):
   <li>Comparing currencies without normalising case, so <code>'usd'</code> and <code>'USD'</code> refuse to add.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Currencies with other exponents.</strong> JPY has no minor unit and KWD has three. The scale belongs to the currency, not to Money, which is a second value object.</li>
   <li><strong>Allocation by ratio.</strong> Splitting 100 by weights 1:1:1 has the same never-lose-a-cent requirement as <code>split</code>, and is what a real invoice needs.</li>

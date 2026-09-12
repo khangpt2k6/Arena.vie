@@ -112,7 +112,7 @@ if plan is None:
 for denomination, count in plan.items():
     self._held[denomination] -= count</code></pre>
 <ul>
-  <li>Nothing is deducted until the whole combination is known to exist. That single ordering is what makes a refused withdrawal a true no op, and it is why <code>can_dispense</code> costs one line.</li>
+  <li>Nothing is deducted until the whole combination is known to exist. That single ordering is what makes a refused withdrawal a true no-op, and it is why <code>can_dispense</code> costs one line.</li>
   <li>The alternative, deducting as you search and putting notes back when you back off, is correct too and much easier to get wrong. Every early return has to restore, and one that forgets leaves the drawer short.</li>
   <li><code>_plan</code> returning <code>None</code> rather than raising keeps the decision reusable. A query that raises cannot be asked speculatively.</li>
 </ul>
@@ -153,12 +153,12 @@ for count in range(most, -1, -1):
   <li>Validating the amount after searching for a plan, so a negative amount does a pointless search first.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
-  <li><strong>Fewest notes instead of largest first.</strong> This is the most likely follow up and it is a different algorithm: bounded coin change, solved with a table over amounts rather than a search over denominations. Worth naming even if there is no time to write it.</li>
+  <li><strong>Fewest notes instead of largest first.</strong> This is the most likely follow-up and it is a different algorithm: bounded coin change, solved with a table over amounts rather than a search over denominations. Worth naming even if there is no time to write it.</li>
   <li><strong>Keep the drawer balanced.</strong> A real machine avoids spending its small notes, because the next customer may need them. That turns one right answer into a scoring function over several.</li>
   <li><strong>Accounts and limits.</strong> The moment a card and a daily limit arrive, the machine stops being one object and the cash drawer becomes a collaborator rather than the whole thing.</li>
-  <li><strong>Two withdrawals at once.</strong> The plan and the deduction stop being safe together, and the gap between deciding and applying becomes a lock or a compare and swap.</li>
+  <li><strong>Two withdrawals at once.</strong> The plan and the deduction stop being safe together, and the gap between deciding and applying becomes a lock or a compare-and-swap.</li>
   <li><strong>A jammed cassette.</strong> Notes that are held but not dispensable split one tally into two, which is the point where a <code>Cassette</code> class earns its place.</li>
 </ul>
 `,

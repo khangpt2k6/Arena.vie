@@ -158,7 +158,7 @@ export function DescriptionPanel({
               dangerouslySetInnerHTML={{ __html: description }}
             />
 
-            {/* A single stage problem has one example, and it belongs with the
+            {/* A single-stage problem has one example, and it belongs with the
                 one statement. A tiered one gets one per level instead, so the
                 example never demonstrates a method the reader cannot see. */}
             {!tiered && flatExample && (

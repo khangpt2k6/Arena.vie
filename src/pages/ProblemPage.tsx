@@ -179,7 +179,7 @@ export function ProblemPage() {
     return () => window.clearTimeout(saveTimer.current)
   }, [code, language, problem])
 
-  // An empty levels array means a plain single stage problem.
+  // An empty levels array means a plain single-stage problem.
   const totalLevels = Math.max(problem?.levels.length ?? 0, 1)
   const levelsCleared = progress?.levelsCleared ?? 0
   const activeLevel = Math.min(levelsCleared + 1, totalLevels)

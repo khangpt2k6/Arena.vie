@@ -159,7 +159,7 @@ def insert_coin(self, amount):        # on VendingMachine
   <li>Returning change from the balance without zeroing it, which pays the next customer twice.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Change availability.</strong> A machine that cannot make change needs a coin inventory, and the selection check grows a new failure mode.</li>
   <li><strong>Transaction timeout.</strong> Auto refunding after thirty idle seconds adds a time driven transition, which no user action triggers.</li>

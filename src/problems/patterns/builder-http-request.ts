@@ -85,7 +85,7 @@ export const builderHttpRequest: Problem = {
   <li><strong>Is the product immutable?</strong> Yes. That is the reason a builder exists at all rather than a constructor with eight optional arguments.</li>
   <li><strong>Can a builder be reused after build?</strong> Yes, and a request already built must not change. This is the single hardest requirement here.</li>
   <li><strong>When is validation allowed to fail?</strong> Only at build. Setting a body and then switching to POST is a legal sequence.</li>
-  <li><strong>Are header names case sensitive?</strong> No. They canonicalise, and the last write for a name wins.</li>
+  <li><strong>Are header names case-sensitive?</strong> No. They canonicalise, and the last write for a name wins.</li>
   <li><strong>Can a query key repeat?</strong> Yes, so query parameters are a list of pairs, not a dict.</li>
   <li><strong>Do we percent encode?</strong> Not here. Ask, because in production the answer is always yes.</li>
 </ul>
@@ -144,7 +144,7 @@ export const builderHttpRequest: Problem = {
   <li>Concatenating the url as segments arrive, which leaves nowhere correct to put the query string.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Required fields.</strong> If a base url were mandatory, does the builder refuse to construct or does build refuse? A typed step builder can make it a compile time error in a language that has one.</li>
   <li><strong>Copy on write.</strong> A <code>to_builder</code> on the product gives you cheap variants of an existing request, which is how most real HTTP clients work.</li>

@@ -125,7 +125,7 @@ export const strategyShippingQuotes: Problem = {
   <li>Instantiating a fresh strategy per quote, which is harmless here and expensive the moment a strategy loads a rate table.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Rules from config.</strong> If a rule is data rather than code, one parameterised strategy replaces three classes. Ask when that trade is worth it.</li>
   <li><strong>Composite pricing.</strong> A surcharge that applies to every rule is Decorator wrapped around Strategy, not a fourth class.</li>

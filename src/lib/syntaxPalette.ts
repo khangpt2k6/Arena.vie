@@ -2,7 +2,7 @@
  * The Python token colours, for both themes, in one place.
  *
  * Three surfaces paint the same tokens: Monaco in the editor, the `hl-` classes
- * in every read only panel, and src/lib/highlight.ts which produces those class
+ * in every read-only panel, and src/lib/highlight.ts which produces those class
  * names. Monaco needs literal hex in `defineTheme` and cannot read a CSS
  * variable, so the values live here and this module feeds both consumers. The
  * editor theme imports them directly; applyTheme stamps them onto :root as
@@ -48,7 +48,7 @@ export const SYNTAX: Record<ThemeName, Record<TokenId, string>> = {
     plain: '#1f2328',
   },
   // Monaco's `vs-dark`. Taken as it ships rather than invented, because the
-  // read only panels have to match the editor exactly and this is the pairing
+  // read-only panels have to match the editor exactly and this is the pairing
   // anyone who has opened a Python file in a dark editor already knows.
   dark: {
     com: '#6a9955',

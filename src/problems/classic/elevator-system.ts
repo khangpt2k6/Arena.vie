@@ -86,7 +86,7 @@ export const elevatorSystem: Problem = {
     'Recompute derived state in one place, never at every call site',
   ],
   summary:
-    'A multi cabin elevator bank with a scored dispatcher, a sweeping cabin, and stops that get reassigned when a cabin goes out of service.',
+    'A multi-cabin elevator bank with a scored dispatcher, a sweeping cabin, and stops that get reassigned when a cabin goes out of service.',
   description,
   levels: [],
   hints: [
@@ -174,7 +174,7 @@ def step(self):
   <li>Reusing the dispatch score for reassignment, where there is no call direction to compare against.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Starvation.</strong> Pure SCAN can leave a call waiting while a cabin sweeps forever. Aging or a deadline term in the score fixes it and costs throughput.</li>
   <li><strong>Capacity.</strong> Once cabins hold people, a full cabin must skip a hall call, and the score needs a load term.</li>

@@ -135,7 +135,7 @@ def decide(self, request):
   <li>Type checking a successor, which breaks the moment somebody splices in a handler you did not write.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Cycles.</strong> Nothing stops a to b to a. A visited set on the request, or a check in set_next, is the fix, and each has a cost.</li>
   <li><strong>Parallel handlers.</strong> When two rungs are independent, a strict chain over serialises them. That is where a pipeline or a rules engine takes over.</li>

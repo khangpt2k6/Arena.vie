@@ -8,7 +8,7 @@
  * the grammar below splits the same categories highlight.ts uses.
  *
  * The colours themselves are not here. They live in src/lib/syntaxPalette.ts,
- * which is also what stamps the `hl-` custom properties the read only panels
+ * which is also what stamps the `hl-` custom properties the read-only panels
  * read, so the editor and the panels cannot drift apart. Monaco needs literals
  * in `defineTheme` and cannot read a CSS variable, which is why that module is
  * TypeScript rather than CSS.

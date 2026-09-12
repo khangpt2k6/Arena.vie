@@ -148,7 +148,7 @@ def get_balance(self, timestamp: int, account_id: str, time_at: int) -> int | No
   <li><strong>Can time go backwards?</strong> No, timestamps are non decreasing, and two calls may share one. This is what makes the lazy scheme safe.</li>
 </ul>
 
-<h3>How to approach a multi level assessment</h3>
+<h3>How to approach a multi-level assessment</h3>
 <ul>
   <li>These assessments are not testing algorithms. They test whether the thing you wrote in the first fifteen minutes can absorb three more requirements without a rewrite.</li>
   <li>Read all four levels first, then design for level 4 and implement level 1.</li>
@@ -168,7 +168,7 @@ def get_balance(self, timestamp: int, account_id: str, time_at: int) -> int | No
 <h3>Time is a method, not a field</h3>
 <ul>
   <li>The cleanest way to handle level 3 is one advance step at the top of every entry point. It drains whatever cashback has come due and does nothing else.</li>
-  <li>Every method then works with an up to date world and never has to think about scheduling again.</li>
+  <li>Every method then works with an up-to-date world and never has to think about scheduling again.</li>
   <li>Skipping it in a read only method like top_spenders or get_balance is the usual bug, and it only shows up in a case where nobody wrote anything for a day.</li>
 </ul>
 
@@ -217,7 +217,7 @@ def merge_accounts(self, timestamp, target_id, source_id):
   <li><code>_advance</code>: O(p) in the pending payments as written, because it scans the list. A min heap keyed by due time makes it O(k log p) for the k that actually fire.</li>
   <li><code>top_spenders</code>: O(a log a) in the accounts. A heap of size n makes it O(a log n) when n is small.</li>
   <li><code>merge_accounts</code>: O(P) in all payments ever, since it scans to repoint. Keeping a per account payment list makes it O(p) in that account's payments.</li>
-  <li><code>get_balance</code>: O(h) linear scan of history. Binary search makes it O(log h), which is the natural follow up.</li>
+  <li><code>get_balance</code>: O(h) linear scan of history. Binary search makes it O(log h), which is the natural follow-up.</li>
 </ul>
 
 <h3>Common traps</h3>
@@ -230,7 +230,7 @@ def merge_accounts(self, timestamp, target_id, source_id):
   <li>Skipping advance in a read only method, so a query reports a stale balance.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Durability.</strong> A balance plus a history is already event sourcing in miniature. Ask whether the log or the balance is the source of truth.</li>
   <li><strong>Scheduled transfers.</strong> Same machinery as cashback, which is a good argument for making the pending queue generic rather than cashback specific.</li>

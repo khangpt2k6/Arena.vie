@@ -146,7 +146,7 @@ class Directory(Node):
   <li>Counting directories in count, which makes an empty folder weigh one.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Move a subtree.</strong> Detach and attach. Because paths are built by parents, nothing inside the subtree needs touching, which is the payoff of that design choice.</li>
   <li><strong>Cached sizes.</strong> Store a size on the directory and push a delta to the parent on every change. Now every node needs a parent pointer, which is a real cost.</li>

@@ -62,7 +62,7 @@ def reset(self) -> int</code></pre>
 <ul>
   <li>The board is square and <code>size</code> is at least <code>1</code>. A board of size <code>1</code> is won by the first move.</li>
   <li>Marks are the single characters <code>'X'</code> and <code>'O'</code>. A free cell is <code>'.'</code>, and the absence of a player is <code>'-'</code>.</li>
-  <li><code>row</code> and <code>col</code> are zero based, with <code>(0, 0)</code> in the top left.</li>
+  <li><code>row</code> and <code>col</code> are zero-based, with <code>(0, 0)</code> in the top left.</li>
   <li>The board can be large enough that rescanning a line after each move is too slow. <code>play</code> is expected to settle a move in constant time.</li>
 </ul>
 `
@@ -94,8 +94,8 @@ export const ticTacToe: Problem = {
 <h3>Clarify before you write anything</h3>
 <ul>
   <li><strong>Who tracks the turn, the board or the caller?</strong> Ask. If <code>play</code> took a mark argument the class could no longer promise that turns alternate, and every caller would have to get it right instead.</li>
-  <li><strong>Is the board always three by three?</strong> Say <code>n</code> by <code>n</code> and the win test stops being four hard coded triples. It is also the difference between a solution that survives the first follow up and one that gets rewritten.</li>
-  <li><strong>Is playing an occupied cell an error or a no op?</strong> An error here. Unlike removing a sku that was never in a cart, there is no sensible thing to do with the move, and silently dropping it would desynchronise a caller counting turns.</li>
+  <li><strong>Is the board always three by three?</strong> Say <code>n</code> by <code>n</code> and the win test stops being four hard-coded triples. It is also the difference between a solution that survives the first follow-up and one that gets rewritten.</li>
+  <li><strong>Is playing an occupied cell an error or a no-op?</strong> An error here. Unlike removing a sku that was never in a cart, there is no sensible thing to do with the move, and silently dropping it would desynchronise a caller counting turns.</li>
   <li><strong>What does the game do after it ends?</strong> Refusing further moves is the answer worth stating, because it forces a decision about what <code>turn()</code> reports when nobody is on turn.</li>
   <li><strong>Does a winning last move count as a win or a draw?</strong> Pin this down. It is the one case that separates the orderings of two checks, and it is a real bug in most first drafts.</li>
 </ul>
@@ -153,9 +153,9 @@ if self._moves == self._size * self._size:
   <li>Letting the game continue after it is won, because nothing checks.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
-  <li><strong>Connect four, or k in a row.</strong> The tally trick stops working once a line is shorter than the board, and the win test becomes a scan outward from the placed cell. This is the most common follow up and the one worth having an answer ready for.</li>
+  <li><strong>Connect four, or k in a row.</strong> The tally trick stops working once a line is shorter than the board, and the win test becomes a scan outward from the placed cell. This is the most common follow-up and the one worth having an answer ready for.</li>
   <li><strong>More than two players.</strong> A signed total only separates two marks. Three players needs a count per mark per line, which is the moment the tallies want to be their own class.</li>
   <li><strong>Undo.</strong> Every field is incrementally maintained, so undo means folding the move back out with the opposite step and restoring the previous winner. Doable, and a good argument for a small <code>Move</code> record.</li>
   <li><strong>A very large sparse board.</strong> The grid becomes a dict keyed by coordinate, and the tallies become dicts too, so memory follows the moves rather than the board.</li>

@@ -3,7 +3,7 @@ import { escapeHtml } from '../../lib/highlight'
 /**
  * Light markdown for a statement an interviewer types during the interview.
  *
- * The built in problems ship hand written HTML. An authored problem is typed
+ * The built-in problems ship hand written HTML. An authored problem is typed
  * into a textarea mid interview, so it gets the few marks anybody reaches for
  * without thinking: headings, bold, italics, code, fences, lists, rules.
  *

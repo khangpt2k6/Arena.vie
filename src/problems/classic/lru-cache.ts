@@ -4,7 +4,7 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Design a cache that holds a fixed number of entries and evicts the least recently used entry when it overflows.</p>
+<p>Design a cache that holds a fixed number of entries and evicts the least-recently-used entry when it overflows.</p>
 
 <p>Implement the <code>LRUCache</code> class:</p>
 <pre><code>LRUCache(capacity: int)
@@ -16,7 +16,7 @@ def stats(self) -> dict[str, int]</code></pre>
 <ul>
   <li><code>LRUCache(capacity)</code> builds a cache of that capacity, which may be <code>0</code>.</li>
   <li><code>get(key)</code> returns the value held for the key, or <code>-1</code> when the key is absent. Finding a key marks it most recently used.</li>
-  <li><code>put(key, value)</code> replaces the value when the key is present and inserts the pair when it is not. Either way the key becomes most recently used. When an insert takes the cache over capacity, the least recently used key is evicted.</li>
+  <li><code>put(key, value)</code> replaces the value when the key is present and inserts the pair when it is not. Either way the key becomes most recently used. When an insert takes the cache over capacity, the least-recently-used key is evicted.</li>
   <li><code>size()</code> returns how many entries the cache holds.</li>
   <li><code>keys()</code> returns every key held, most recently used first. The order is part of the answer.</li>
   <li><code>stats()</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>, those three keys exactly and no others.</li>
@@ -32,7 +32,7 @@ def stats(self) -> dict[str, int]</code></pre>
 <h3>Constraints</h3>
 <ul>
   <li>Keys are <code>str</code> and values are <code>int</code>. No method raises.</li>
-  <li><code>get</code> and <code>put</code> run in O(1) average time, which rules out scanning for the least recently used key. <code>keys</code> is O(n), because it returns n items.</li>
+  <li><code>get</code> and <code>put</code> run in O(1) average time, which rules out scanning for the least-recently-used key. <code>keys</code> is O(n), because it returns n items.</li>
   <li>With <code>capacity == 0</code> the cache holds nothing: <code>put</code> stores nothing, <code>get</code> returns <code>-1</code> and counts a miss, and the eviction count stays at <code>0</code>.</li>
 </ul>
 `
@@ -140,7 +140,7 @@ export const lruCache: Problem = {
   <li>Forgetting the capacity zero case, which usually shows up as an exception rather than a wrong answer.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Why not OrderedDict.</strong> It is the right production answer in Python and it hides the exact structure the interview is asking about. Say both.</li>
   <li><strong>Thread safety.</strong> Every operation mutates the list, so a plain lock serialises the whole cache. Sharding by key hash is the usual next step.</li>

@@ -4,7 +4,7 @@ import runnerPython from './overheat-controller.runner.py?raw'
 import starterPython from './overheat-controller.starter.py?raw'
 
 const description = `
-<p>Design an overheat prevention controller for a multi core processor. One passive cooling budget is shared across every core, and each core has its own active cooler.</p>
+<p>Design an overheat prevention controller for a multi-core processor. One passive cooling budget is shared across every core, and each core has its own active cooler.</p>
 <p>Implement the <code>Controller</code> class:</p>
 <ul>
   <li><code>Controller(passive_capacity, active_capacity, core_ids)</code> takes the shared passive cooling capacity in watts, the active cooling capacity available to each core in watts, and the core ids. The order of <code>core_ids</code> is the order every report uses.</li>
@@ -49,7 +49,7 @@ export const overheatController: Problem = {
     'Keep the tick order stable as rules pile up',
   ],
   summary:
-    'A multi core thermal simulation with shared passive cooling, active cooling that carries a vibration penalty, thermal shutdown and restart.',
+    'A multi-core thermal simulation with shared passive cooling, active cooling that carries a vibration penalty, thermal shutdown and restart.',
   description,
   levels: [
     {
@@ -152,7 +152,7 @@ k = 3  ->  15% + 3.333...% = 18.333...%</code></pre>
   <li><strong>Which temperature does a restart check?</strong> The one observed at the pending load step, not at the start of the tick.</li>
 </ul>
 
-<h3>How to approach a multi level assessment</h3>
+<h3>How to approach a multi-level assessment</h3>
 <ul>
   <li>This is the hardest format in the set, because later levels do not add methods. They insert steps into a sequence you already wrote.</li>
   <li>So write the tick as a list of named private steps from the start, even when two of them are empty.</li>
@@ -232,7 +232,7 @@ def _select_active_cooling(self):
   <li>Forgetting the 20 degree floor after the drift, which lets an idle cooled core go below ambient.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Convergence.</strong> Does the cooling loop always terminate? Yes, because the candidate set only grows and is bounded by the core count. Being able to argue that is the point.</li>
   <li><strong>Variable tick size.</strong> The drift is linear in dt, which is only accurate for small steps. A large jump needs sub stepping.</li>

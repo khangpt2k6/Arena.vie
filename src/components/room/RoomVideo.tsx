@@ -3,7 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { Peer } from '../../lib/room/useRoomSession'
 
 /**
- * Four way video as a WebRTC mesh, signalled over the room's broadcast channel.
+ * Four-way video as a WebRTC mesh, signalled over the room's broadcast channel.
  *
  * A mesh means every pair holds its own connection: four people is six
  * connections and three uploads each, which a laptop handles. It stops scaling

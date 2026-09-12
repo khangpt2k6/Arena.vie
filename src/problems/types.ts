@@ -24,7 +24,7 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
 /**
  * `icf` mirrors the multi-level industry coding assessments, `classic` covers
- * the well known object modelling exercises, `pattern` drills a single design
+ * the well-known object modelling exercises, `pattern` drills a single design
  * pattern until it is muscle memory, `debug` hands over code that already runs
  * and is wrong, `integration` hands over a collaborator the solver does not
  * control and cannot trust.
@@ -120,7 +120,7 @@ export interface ClassMap {
 
 /**
  * The design skill a problem is meant to build, and the axis the roadmap is
- * drawn on. `topics` stays as the fine grained tags for search; a group is the
+ * drawn on. `topics` stays as the fine-grained tags for search; a group is the
  * coarse bucket, and there are deliberately few of them so the roadmap reads
  * at a glance.
  *

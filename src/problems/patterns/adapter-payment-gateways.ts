@@ -150,13 +150,13 @@ export const adapterPaymentGateways: Problem = {
   <li>Putting the fallback order inside an adapter, which couples a vendor to the existence of the others.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Idempotency.</strong> Retrying a charge without an idempotency key double charges. This is the first thing a payments interviewer asks.</li>
   <li><strong>Partial failure.</strong> The vendor call times out but succeeded. Now you need reconciliation, not a retry.</li>
   <li><strong>Circuit breaking.</strong> A processor failing every call should be skipped, which is a Decorator over the processor interface rather than a change to the router.</li>
   <li><strong>Testing.</strong> Because the router depends only on the interface, a fake processor is a test double with no mocking framework required.</li>
-  <li><strong>Two way adapters.</strong> Webhooks arrive in vendor shape too, so the same boundary has to translate inbound events, not just outbound calls.</li>
+  <li><strong>Two-way adapters.</strong> Webhooks arrive in vendor shape too, so the same boundary has to translate inbound events, not just outbound calls.</li>
 </ul>
 `,
   classMap: {

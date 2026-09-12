@@ -7,7 +7,7 @@ import { judge, normalize } from '../judge'
  * The two kinds of problem a room can be running, and one grader that covers
  * both.
  *
- * A built in problem has a runner that drives the solver's classes and judges
+ * A built-in problem has a runner that drives the solver's classes and judges
  * what that runner emits, and it has a suite of hand written and generated
  * cases. Grading it means calling the same judge the practice pages use, so a
  * pass in a room means exactly what a pass on the problem page means.
@@ -223,7 +223,7 @@ export async function gradeAuthored(
 }
 
 /**
- * Runs a built in problem through the same judge the practice pages use.
+ * Runs a built-in problem through the same judge the practice pages use.
  *
  * The room used to only exec the file, which told nobody whether the answer
  * was right. This is the app's own suite, hundreds of cases on some problems,
@@ -260,7 +260,7 @@ export async function gradeBuiltin(
     by,
     cases: result.cases.map((entry) => ({
       label: entry.test.name,
-      // Every case of a built in problem is readable, so nothing is withheld;
+      // Every case of a built-in problem is readable, so nothing is withheld;
       // sample is what the candidate would have seen before submitting.
       hidden: !entry.test.sample,
       passed: entry.status === 'passed',

@@ -91,7 +91,7 @@ export function fingerprint(source: string): string {
 /**
  * The starter as it should look to someone working on `level`, with every
  * later band removed. An unbanded starter comes back untouched, which is what
- * the twenty two single stage problems want.
+ * the twenty two single-stage problems want.
  */
 export function starterUpTo(source: string, level: number): string {
   if (!isBanded(source)) return source
@@ -108,7 +108,7 @@ export function starterAtLevel(source: string, level: number): string {
 /**
  * Every public method the starter declares, in file order.
  *
- * The API a single stage problem asks for, which is also the list its worked
+ * The API a single-stage problem asks for, which is also the list its worked
  * example has to demonstrate. Dunders and underscore helpers are not part of
  * the contract, so they are left out.
  */

@@ -70,7 +70,7 @@ const RUN_EVENT = 'run-result'
 const GRADE_EVENT = 'grade-result'
 
 /**
- * Which levels a submission is graded against on a tiered built in problem.
+ * Which levels a submission is graded against on a tiered built-in problem.
  *
  * Four is every level, so Submit means the whole problem. When the room grows
  * a per level unlock this becomes the unlocked level instead.
@@ -166,7 +166,7 @@ export function InterviewRoomPage() {
   const authored = useAuthoredProblem(roomId)
   const usesAuthored = authored.enabled
   const authoredTitle = authored.problem?.title.trim() || 'Untitled problem'
-  // The built in problem is only the room's problem while the authored one is
+  // The built-in problem is only the room's problem while the authored one is
   // switched off, so everything downstream reads this rather than the slug.
   const problem = usesAuthored ? undefined : builtin
 
@@ -390,7 +390,7 @@ export function InterviewRoomPage() {
   const submitHint = !canSubmit
     ? usesAuthored
       ? 'The interviewer has not written any cases yet, so there is nothing to grade against.'
-      : 'The room is on a blank sheet. Submit needs a problem: the host can load a built in one from the top bar or write their own.'
+      : 'The room is on a blank sheet. Submit needs a problem: the host can load a built-in one from the top bar or write their own.'
     : usesAuthored
       ? `Submit runs the file once per case, compares what it printed, and puts the same verdict on every seat. ${authored.counts.hidden > 0 ? 'The hidden cases cannot be read from this seat, so they are reported as not run.' : ''}`.trim()
       : 'Submit grades the document against the whole built in suite, not just the sample cases, and puts the same verdict on every seat.'
@@ -466,7 +466,7 @@ export function InterviewRoomPage() {
    *
    * Run only execs the file, which says whether it crashed and nothing about
    * whether it is right. This is the other half: the built in suite for a
-   * built in problem, the interviewer's cases for an authored one, and the
+   * built-in problem, the interviewer's cases for an authored one, and the
    * same report on every seat when it finishes.
    */
   const submit = async () => {
@@ -1141,7 +1141,7 @@ export function InterviewRoomPage() {
    * What the left pane holds.
    *
    * An authored statement goes in the same column, with the same scroll and
-   * the same fade, as a built in one. A problem written during the interview
+   * the same fade, as a built-in one. A problem written during the interview
    * is not a second class problem, and putting it in a lesser panel would say
    * that it is.
    */
@@ -1266,7 +1266,7 @@ export function InterviewRoomPage() {
             document survives, because the document is the source of truth, but
             Monaco's model is disposed and rebuilt under it, and the caret, the
             selection and the undo stack all go with it. The room switches
-            between a built in problem, an authored one and a blank sheet while
+            between a built-in problem, an authored one and a blank sheet while
             somebody is typing, so this is a swap that would really happen. */}
         <SplitPane
           // Beside the editor, not above it. A statement reads in a column

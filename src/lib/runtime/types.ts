@@ -37,7 +37,7 @@ export interface LanguageRuntime {
   /**
    * Runs the file as an online judge would: stdin in, stdout judged.
    *
-   * The built in problems have a runner that drives the solver's classes and
+   * The built-in problems have a runner that drives the solver's classes and
    * calls emit. A problem an interviewer writes in a room has no runner, so
    * the candidate's own prints are the answer.
    */

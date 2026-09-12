@@ -164,7 +164,7 @@ def _transfer(self, debtor, creditor, amount):
   <li>Simplifying pairwise, which produces correct but unnecessary transfers. If alice is owed 1000 by bob and bob is owed 1000 by carol, no payment between alice and bob should happen at all.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Audit.</strong> Net balances cannot answer why. Keeping an append only expense log alongside the net map gives you both, at the cost of two things to keep in step.</li>
   <li><strong>Multiple currencies.</strong> Now a balance is a vector and simplify needs a rate at a point in time.</li>

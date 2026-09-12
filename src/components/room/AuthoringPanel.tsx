@@ -15,9 +15,9 @@ import { AuthoredStatement } from './AuthoredStatement'
 /**
  * Where the interviewer writes the problem.
  *
- * Twenty six built in problems is a library, not a syllabus. An interviewer
+ * Twenty six built-in problems is a library, not a syllabus. An interviewer
  * who wants to ask their own question should not have to pick the nearest
- * built in one and talk around it, so this panel is the whole path: switch the
+ * built-in one and talk around it, so this panel is the whole path: switch the
  * room onto your own problem, write the statement, write the cases, mark the
  * ones the candidate must not see, and look at exactly what they will read.
  *
@@ -29,7 +29,7 @@ import { AuthoredStatement } from './AuthoredStatement'
 interface Props {
   roomId: string
   state: AuthoredState
-  /** The built in problem the room would fall back to, for the mode switch. */
+  /** The built-in problem the room would fall back to, for the mode switch. */
   builtinTitle: string | null
   /** Drops the starter into the shared document, replacing what is there. */
   onSeedStarter: (starter: string) => void
@@ -360,7 +360,7 @@ function ModeSwitch({
         <ModeCard
           on={!on}
           onClick={() => flip(false)}
-          title="A built in problem"
+          title="A built-in problem"
           body={builtinTitle ? `Currently ${builtinTitle}.` : 'Nothing loaded, blank editor.'}
         />
         <ModeCard

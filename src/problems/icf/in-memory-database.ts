@@ -4,7 +4,7 @@ import runnerPython from './in-memory-database.runner.py?raw'
 import starterPython from './in-memory-database.starter.py?raw'
 
 const description = `
-<p>Design an in memory key value store where every key holds a set of named fields, and every field holds one string value.</p>
+<p>Design an in-memory key-value store where every key holds a set of named fields, and every field holds one string value.</p>
 <p>The requirements arrive in four levels, all on the same <code>Database</code> class. Each level's methods and rules appear once the level before it is cleared.</p>
 <p>Every method takes <code>timestamp</code> as its first argument. It has no effect on the first two levels. It is in the signature from the start because level 3 makes data expire, and by then every read has to know what time it is.</p>
 
@@ -29,7 +29,7 @@ export const inMemoryDatabase: Problem = {
     'Snapshot relative state so it can be replayed at a new time',
   ],
   summary:
-    'A four level key value store: fields on a key, ordered scans, per field expiry, then backup and restore with lifespans that survive the trip.',
+    'A four level key-value store: fields on a key, ordered scans, per field expiry, then backup and restore with lifespans that survive the trip.',
   description,
   levels: [
     {
@@ -139,7 +139,7 @@ def restore(self, timestamp: int, time_to_restore: int) -> int</code></pre>
   <li><strong>What if there is no backup at or before the requested moment?</strong> Nothing happens. Silence is a decision, so state it.</li>
 </ul>
 
-<h3>How to approach a multi level assessment</h3>
+<h3>How to approach a multi-level assessment</h3>
 <ul>
   <li>Read every level before writing anything. The levels are published, and the design is chosen by the last one, not the first.</li>
   <li>Ask what each level adds to the data model. Here: fields, then ordering, then a lifetime, then a snapshot.</li>
@@ -210,7 +210,7 @@ def scan(self, timestamp, key):
   <li>Restoring the newest backup rather than the newest one at or before the requested moment.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Active expiry.</strong> Lazy expiry never frees memory for keys nobody reads. Redis samples randomly, which is a nice thing to know.</li>
   <li><strong>Incremental backups.</strong> Full snapshots are O(n) each. Copy on write or a delta log is the production answer.</li>

@@ -12,7 +12,7 @@ from scratch: the fix must not break what already works.</p>
 
 <h3>What the cache is supposed to do</h3>
 <pre><code>get(key)    -&gt; the value, or -1 when the key is absent. A read counts as use.
-put(key, v) -&gt; store it. At capacity, drop the least recently used key first.
+put(key, v) -&gt; store it. At capacity, drop the least-recently-used key first.
 size()      -&gt; how many keys are held.
 keys()      -&gt; every key held, most recently used first.
 stats()     -&gt; {"hits": int, "misses": int, "evictions": int}</code></pre>

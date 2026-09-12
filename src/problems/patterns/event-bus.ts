@@ -168,7 +168,7 @@ except Exception:
   <li>Reusing a token number after an unsubscribe, so a stale token silently cancels a new registration.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Weak references.</strong> Holding handlers weakly fixes the listener leak and introduces a new question: what happens when a handler is collected mid dispatch.</li>
   <li><strong>Topic hierarchies.</strong> <code>'order.created'</code> matching a subscription on <code>'order.*'</code> turns the dictionary lookup into a prefix match, and the wildcard stops being a special case.</li>

@@ -197,7 +197,7 @@ def walk(self) -> bool</code></pre>
 <ul>
   <li>A state machine that grows. The whole point is not the first design but how much of it survives three rounds of new requirements, which is what an interviewer is actually testing when they say "now suppose".</li>
   <li>Level 1 can be solved with no state at all beyond a counter, and that solution is elegant and correct. It is also a trap: it is the design most likely to be thrown away at level 2.</li>
-  <li>Choosing the storing design at level 1, when the deriving one is shorter, is a bet on the follow up. Saying out loud that you would derive if the cycle were truly fixed, and store because it is about to stop being fixed, is a better answer than either design on its own.</li>
+  <li>Choosing the storing design at level 1, when the deriving one is shorter, is a bet on the follow-up. Saying out loud that you would derive if the cycle were truly fixed, and store because it is about to stop being fixed, is a better answer than either design on its own.</li>
 </ul>
 
 <h3>Why the arithmetic solution dies at level 2</h3>
@@ -226,9 +226,9 @@ within = position % self._span</code></pre>
 
 <h3>Keeping level 1 alive at level 4</h3>
 <ul>
-  <li>Every later feature is opt in. No request, no arrival and no press means <code>_pending</code> is <code>None</code>, every count is zero and <code>_walk_wanted</code> is false, so the machine walks the plain cycle.</li>
+  <li>Every later feature is opt-in. No request, no arrival and no press means <code>_pending</code> is <code>None</code>, every count is zero and <code>_walk_wanted</code> is false, so the machine walks the plain cycle.</li>
   <li>The skipping rule is the one that nearly breaks it. "Skip an empty approach" on its own skips every approach on a junction nobody has arrived at. "Skip an empty approach when somebody is waiting somewhere" is the same rule with level 1 still standing underneath it.</li>
-  <li>This is worth saying in an interview, because it is the difference between a feature and a regression, and it is the thing a follow up most often breaks.</li>
+  <li>This is worth saying in an interview, because it is the difference between a feature and a regression, and it is the thing a follow-up most often breaks.</li>
 </ul>
 
 <h3>Complexity</h3>
@@ -250,7 +250,7 @@ within = position % self._span</code></pre>
   <li>Spreading the transition rules across <code>tick</code>, <code>request</code> and <code>press</code>, where they cannot be seen interacting.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Two junctions in a green wave.</strong> Coordination needs an offset per junction and a shared clock, and it is where a <code>Corridor</code> above the junctions earns its place.</li>
   <li><strong>Turn arrows.</strong> An approach stops being one light, and the safety rule becomes a table of which movements may run together rather than one approach at a time.</li>

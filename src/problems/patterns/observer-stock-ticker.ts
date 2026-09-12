@@ -133,7 +133,7 @@ export const observerStockTicker: Problem = {
   <li>Putting the threshold rule inside the subject, so every new alert type edits the subject.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>A listener raises.</strong> Should one broken subscriber silence the rest? Wrap each call and collect failures, or let it propagate and say why.</li>
   <li><strong>Memory leaks.</strong> A subscriber that is never unsubscribed keeps the object alive. Weak references solve it and change the ordering guarantees.</li>
