@@ -138,8 +138,6 @@ def check_report():
         failures.append("a syntax error should come back as ok false, got {}".format(got))
 
 
-check_report()
-
 BUGS_LITERAL = re.compile(r"BUGS\s*=\s*\[(.*?)\]", re.S)
 ENTRY = re.compile(r"\(\s*['\"]([^'\"]+)['\"]")
 
@@ -202,12 +200,13 @@ def check_problems():
                 failures.append("{}: BUGS names {}, which does not exist".format(slug, name))
 
 
-check_problems()
+if __name__ == "__main__":
+    check_report()
+    check_problems()
 
+    if failures:
+        for line in failures:
+            print("FAIL " + line)
+        raise SystemExit("{} problem(s) with the debug track".format(len(failures)))
 
-if failures:
-    for line in failures:
-        print("FAIL " + line)
-    raise SystemExit("{} problem(s) with the debug track".format(len(failures)))
-
-print("debug track checks passed")
+    print("debug track checks passed")
