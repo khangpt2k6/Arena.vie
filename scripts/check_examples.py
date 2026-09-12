@@ -58,6 +58,12 @@ INTERNAL = {
     # test input is a wire script, so nothing outside the solution can reach
     # them. _get and _remember are already excluded by their leading underscore.
     "paginated-directory": {"should_retry", "wait_for"},
+    # MinHeap.push is the scheduler's own, reached only from inside
+    # Scheduler.add and Scheduler._release, and record_calls only logs the
+    # outermost call, so it can never appear in a trace. MinHeap.pop shares
+    # its name with Scheduler.pop, which the runner does call from outside,
+    # so pop is not exempt and the example still has to show it.
+    "task-scheduler": {"push"},
     # The template steps. export calls them in order, nobody else does.
     "template-report-export": {"header", "row", "footer"},
 }

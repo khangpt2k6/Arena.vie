@@ -14,6 +14,7 @@ import { ticTacToe } from './classic/tic-tac-toe'
 import { debugCartTotals } from './debug/cart-totals'
 import { debugLruEviction } from './debug/lru-eviction'
 import { debugSnapshotLedger } from './debug/snapshot-ledger'
+import { debugTaskScheduler } from './debug/task-scheduler'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
@@ -70,6 +71,7 @@ export const problems: Problem[] = [
   debugCartTotals,
   debugLruEviction,
   debugSnapshotLedger,
+  debugTaskScheduler,
   // State & history
   stateVendingMachine,
   textEditorUndo,
