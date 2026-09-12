@@ -41,6 +41,25 @@ LEVEL_ENTRY = re.compile(r"\blevel:\s*(\d+)")
 FIELD = re.compile(r"\b(why|reveal|title|description):\s*(`|'|\")")
 
 
+def _closing(text, start, quote):
+    """The index of the delimiter that closes the one opened at start, or None.
+
+    A backslash escapes the next character, including the delimiter itself.
+    A template literal can span many lines, so this does not stop at a
+    newline the way a single or double quoted string would in valid source.
+    """
+    i = start
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == quote:
+            return i
+        i += 1
+    return None
+
+
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()
@@ -81,7 +100,21 @@ def level_entries(meta):
 
 
 def fields_present(text):
-    return {match.group(1) for match in FIELD.finditer(text)}
+    """Field names that are present with actual content, not just a delimiter pair.
+
+    ``why: `` `` and ``title: ''`` both match FIELD, but there is nothing
+    between the delimiters for a learner to ever read, so neither counts.
+    """
+    present = set()
+    for match in FIELD.finditer(text):
+        name, quote = match.group(1), match.group(2)
+        start = match.end()
+        end = _closing(text, start, quote)
+        if end is None:
+            continue
+        if text[start:end].strip():
+            present.add(name)
+    return present
 
 
 def slugs_in(folder):
@@ -147,6 +180,30 @@ PUNCTUATED_LEVELS = """
 """
 
 
+EMPTY_FIELD_LEVELS = """
+  levels: [
+    {
+      level: 1,
+      title: 'One',
+      goal: 'g',
+      description: 'd',
+      statement: `<p>s</p>`,
+      why: ``,
+      reveal: `   `,
+    },
+    {
+      level: 2,
+      title: '',
+      goal: 'g',
+      description: 'd',
+      statement: `<p>s</p>`,
+      why: `<p>w</p>`,
+      reveal: `<p>r</p>`,
+    },
+  ],
+"""
+
+
 def check_parser():
     """The level parser has to find every level and every field on it."""
     found = level_entries(GOOD_LEVELS)
@@ -157,6 +214,28 @@ def check_parser():
         missing = {"why", "reveal", "title", "description"} - fields_present(text)
         if missing:
             failures.append("level {} should have every field, missing {}".format(number, sorted(missing)))
+
+    """A field present as an empty or whitespace only pair of delimiters does not count.
+
+    ``why: `` `` and ``title: ''`` both match a naive "name, then a quote"
+    regex, but there is nothing a learner would ever read there. A blank
+    panel is not teaching prose, so it has to fail the same way a missing
+    field does.
+    """
+    empty = level_entries(EMPTY_FIELD_LEVELS)
+    if sorted(empty) != [1, 2]:
+        failures.append(
+            "the level parser should find levels [1, 2] in the empty-field fixture, got {}".format(
+                sorted(empty)
+            )
+        )
+    else:
+        if "why" in fields_present(empty[1]):
+            failures.append("an empty why (``) should not count as present")
+        if "reveal" in fields_present(empty[1]):
+            failures.append("a whitespace only reveal should not count as present")
+        if "title" in fields_present(empty[2]):
+            failures.append("an empty title ('') should not count as present")
 
     """A level missing why is reported, not skipped."""
     stripped = GOOD_LEVELS.replace("      why: `<p>w</p>`,\n", "", 1)
@@ -196,9 +275,6 @@ def check_parser():
                         number, sorted(missing)
                     )
                 )
-
-
-check_parser()
 
 
 # ----------------------------------------------------------------- problems
@@ -250,7 +326,10 @@ def check_problems():
                 )
                 continue
             if not any(case.get("sample") for case in at):
-                failures.append("{}: step {} has no sample case".format(slug, number))
+                failures.append(
+                    "{}: step {} has no sample case, so a learner gets nothing worked "
+                    "for them before they have to clear it".format(slug, number)
+                )
 
         starter_bands = bands(starter)
         if starter_bands:
@@ -299,9 +378,6 @@ def check_problems():
                 )
 
 
-check_problems()
-
-
 # ------------------------------------------------------- every other category
 
 def check_no_leaks():
@@ -322,12 +398,14 @@ def check_no_leaks():
                     )
 
 
-check_no_leaks()
+if __name__ == "__main__":
+    check_parser()
+    check_problems()
+    check_no_leaks()
 
+    if failures:
+        for line in failures:
+            print("FAIL " + line)
+        raise SystemExit("{} problem(s) with the tutorial track".format(len(failures)))
 
-if failures:
-    for line in failures:
-        print("FAIL " + line)
-    raise SystemExit("{} problem(s) with the tutorial track".format(len(failures)))
-
-print("tutorial track checks passed")
+    print("tutorial track checks passed")
