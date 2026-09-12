@@ -159,6 +159,8 @@ one variable at a time, trace to a root cause.
 | 2 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
 | 3 | Debug: Snapshot Ledger | A ledger with snapshots, three bugs, and two of them on the same path. | shipped |
 | 4 | Debug: Task Scheduler | A priority scheduler with dependencies and four bugs, one of which needs size to show. | shipped |
+| 5 | Debug: Booking Overlap | An inclusive comparison where it should be exclusive, an offset applied twice, a cancel that leaves a stale index | queued |
+| 6 | Debug: Retry Storm | A retry counter on the class instead of the instance, backoff that never resets, a dedupe set keyed by a mutable object | queued |
 
 ## Track E: integration round
 
