@@ -62,12 +62,20 @@ export const textEditorUndo: Problem = {
     'Two stacks are enough. Running a new command pushes onto the done stack and clears the undone stack.',
   ],
   editorial: `
+<h3>One class passes, and that is fine</h3>
+<ul>
+  <li>The statement asks for <code>TextEditor</code> and the judge calls nothing else. A single class of about forty five lines clears every case, and in a forty five minute screen that is the answer to write.</li>
+  <li>Store a change as the position it happened at, the text that went in, and the text that came out. Undo is the same triple applied with those two swapped, so there is one mutator rather than an apply and a revert.</li>
+  <li>The solution below is not that. It is the decomposition the follow-up walks you into, and it is here because the split is the part worth learning, not because the problem demands five classes.</li>
+  <li>Knowing when the shorter version is the right call is part of the skill. Reach for the split when a second kind of change is coming, and say so rather than building it up front.</li>
+</ul>
+
 <h3>Clarify before you write anything</h3>
 <ul>
   <li><strong>Is moving the cursor undoable?</strong> No. Only content changes go into history, which is the first modelling decision.</li>
   <li><strong>What happens to redo after a new edit?</strong> It is cleared. Ask, because keeping it produces a history tree, not a stack.</li>
   <li><strong>Does delete work backwards from the cursor?</strong> Yes, like backspace, and it clamps at the start of the document.</li>
-  <li><strong>Is undo on an empty history an error?</strong> No, it is a no op that returns the current text.</li>
+  <li><strong>Is undo on an empty history an error?</strong> No, it is a no-op that returns the current text.</li>
   <li><strong>Do consecutive keystrokes merge into one undo step?</strong> Not here. Every real editor does merge, and saying so is worth a point.</li>
   <li><strong>Is history bounded?</strong> Not here. In production it is, and the bound interacts with memory per command.</li>
 </ul>
@@ -136,7 +144,7 @@ class DeleteCommand(Command):
   <li>Putting undo state inside Document, which couples the data to one particular history policy.</li>
 </ul>
 
-<h3>Follow ups the interviewer will reach for</h3>
+<h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>Coalescing.</strong> Merging consecutive typing into one undo step needs a merge method on the command and a time or boundary rule.</li>
   <li><strong>Bounded history.</strong> Dropping the oldest command is easy. Making that safe means commands must be independent of each other, which they are here.</li>
