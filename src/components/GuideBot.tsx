@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { DimensionId } from '../lib/interviewGuide'
 
 /**
@@ -21,6 +21,17 @@ import type { DimensionId } from '../lib/interviewGuide'
  * motion block at the bottom of that file switch them off for free. The line
  * swap is the one piece of motion this file has to handle itself, because the
  * text has to still change when the fade is gone.
+ *
+ * The bubble gives way. `clearOf` names an element it is never allowed to sit
+ * on, which on the scoring page is the paragraph saying the percentages are not
+ * odds. A mascot covering the one honest sentence on the page is worse than no
+ * mascot. It fades out while the two rectangles overlap and comes back when
+ * they stop, so the reader never has to dismiss it to read that paragraph.
+ *
+ * It fades rather than unmounts, and that is load bearing. Pulling it out of
+ * the flow would shrink the box being measured, the overlap would stop, and it
+ * would come straight back: a loop, once a frame. Holding the layout still
+ * keeps the measurement honest.
  */
 
 const IDLE = 'Pick a row and I will tell you what a panel is actually watching for.'
@@ -123,13 +134,63 @@ function Bot() {
 const RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
-export function GuideBot({ active }: { active: DimensionId | null }) {
+export function GuideBot({
+  active,
+  clearOf,
+}: {
+  active: DimensionId | null
+  /** Id of an element the bubble must never cover. */
+  clearOf?: string
+}) {
   const reduced = usePrefersReducedMotion()
   const [away, setAway] = useState(dismissed)
+  const hostRef = useRef<HTMLDivElement>(null)
+  const [clear, setClear] = useState(true)
 
   const line = active ? LINES[active] : IDLE
   const [shown, setShown] = useState(line)
   const [fading, setFading] = useState(false)
+
+  /**
+   * Two rectangles, checked on scroll and on resize and nowhere else. The line
+   * is in the deps because a longer sentence is a taller bubble, which is a
+   * different rectangle.
+   */
+  useEffect(() => {
+    if (away || !clearOf) return
+    let frame = 0
+
+    const measure = () => {
+      frame = 0
+      const host = hostRef.current
+      const guard = document.getElementById(clearOf)
+      if (!host || !guard) {
+        setClear(true)
+        return
+      }
+      const bot = host.getBoundingClientRect()
+      const text = guard.getBoundingClientRect()
+      setClear(
+        bot.right <= text.left ||
+          bot.left >= text.right ||
+          bot.bottom <= text.top ||
+          bot.top >= text.bottom,
+      )
+    }
+
+    const queue = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure)
+    }
+
+    measure()
+    window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('resize', queue)
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', queue)
+      window.removeEventListener('resize', queue)
+    }
+  }, [away, clearOf, shown])
 
   /**
    * Out, swap, in. Under reduced motion it is a straight swap: the reader still
@@ -166,8 +227,15 @@ export function GuideBot({ active }: { active: DimensionId | null }) {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-2.5">
-      <div className="relative w-[260px] max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface py-2.5 pl-3 pr-8 shadow-lg">
+    <div
+      ref={hostRef}
+      className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-2.5"
+    >
+      <div
+        className={`relative w-[260px] max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface py-2.5 pl-3 pr-8 shadow-lg transition-opacity duration-200 ${
+          clear ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
         <p
           aria-live="polite"
           className={`text-[12px] leading-5 text-ink-soft transition-opacity duration-150 ${
@@ -183,6 +251,8 @@ export function GuideBot({ active }: { active: DimensionId | null }) {
             setAway(true)
             remember(true)
           }}
+          // Faded out is still in the tab order, so take it out by hand.
+          tabIndex={clear ? undefined : -1}
           aria-label="Hide the guide"
           className={`press absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-md text-muted hover:bg-surface-alt hover:text-ink ${RING}`}
         >
