@@ -21,6 +21,7 @@ import {
   getPreferredLanguage,
   getProgress,
   recordDesignScore,
+  recordReveal,
   recordSubmission,
   saveDraft,
   setDraftSeed,
@@ -35,6 +36,8 @@ import type { CelebrationDetails } from '../components/Celebration'
 import { ConsolePanel } from '../components/ConsolePanel'
 import { DescriptionPanel } from '../components/DescriptionPanel'
 import { SplitPane } from '../components/SplitPane'
+import { StepResults } from '../components/StepResults'
+import { TutorialPanel } from '../components/TutorialPanel'
 
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
 const CodeEditor = lazy(() => import('../components/CodeEditor'))
@@ -51,6 +54,139 @@ function countDeclaredBugs(source: string): number {
   const block = /BUGS\s*=\s*\[([\s\S]*?)\]/.exec(source)
   if (!block) return 0
   return block[1].split('\n').filter((line) => /^\s*\(/.test(line)).length
+}
+
+/** `    # ---- level 2 ----------------------------------------------------` */
+const LEVEL_BAND = /^[ \t]*#[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$/i
+
+/** `?raw` yields CRLF on a Windows checkout and LF everywhere else. */
+function sourceLines(source: string): string[] {
+  return source.replace(/\r\n?/g, '\n').split('\n')
+}
+
+/**
+ * The lines one tutorial step owns.
+ *
+ * `starterAtLevel` cannot answer this for step 1, because step 1 has no
+ * `# ---- level 1 ----` marker: it is everything above the first marker, the
+ * class header and `__init__` included. The escape hatch has to work on step 1
+ * like every other step, so the head of the file is read as band 1 here.
+ */
+function bandLines(source: string, level: number): string[] {
+  const kept: string[] = []
+  let current = 1
+  for (const line of sourceLines(source)) {
+    const match = LEVEL_BAND.exec(line)
+    if (match) {
+      current = Number(match[1])
+      continue
+    }
+    if (current === level) kept.push(line)
+  }
+  return kept
+}
+
+interface MethodBlock {
+  name: string
+  /** Index of the `def` line. */
+  from: number
+  /** Index of the last line indented under it. Equal to `from` for an empty body. */
+  to: number
+  /** Columns of indentation on the `def` line. */
+  indent: number
+}
+
+/**
+ * Every `def` in these lines, with the span of the body indented under it.
+ *
+ * Blank lines never end a block, because a method with a blank line in the
+ * middle of it is ordinary. A line indented no further than the `def` does.
+ */
+function methodBlocks(all: string[]): MethodBlock[] {
+  const blocks: MethodBlock[] = []
+  for (let index = 0; index < all.length; index += 1) {
+    const match = /^([ \t]*)def[ \t]+([A-Za-z_]\w*)[ \t]*\(/.exec(all[index])
+    if (!match) continue
+    let to = index
+    for (let next = index + 1; next < all.length; next += 1) {
+      const line = all[next]
+      if (line.trim().length === 0) continue
+      if (line.length - line.trimStart().length <= match[1].length) break
+      to = next
+    }
+    blocks.push({ name: match[2], from: index, to, indent: match[1].length })
+  }
+  return blocks
+}
+
+/**
+ * True when nothing has been written into this method body yet: a docstring, a
+ * `pass`, a comment, and nothing else.
+ *
+ * This is the guard on the escape hatch. Somebody half way through writing the
+ * method is the common case for pressing it, and overwriting what they typed is
+ * as unwelcome as appending a second copy of their own signature would be. When
+ * this is false the hatch leaves the buffer alone and the panel's prose is the
+ * whole of the answer.
+ */
+function isUntouchedStub(body: string[]): boolean {
+  const meaningful = body.filter((line) => line.trim().length > 0)
+  let index = 0
+  const first = meaningful[0]?.trim() ?? ''
+  const quote = first.startsWith('"""') ? '"""' : first.startsWith("'''") ? "'''" : ''
+  if (quote) {
+    index = 1
+    // A one line docstring opens and closes on the same line; anything else
+    // runs until the closing delimiter turns up.
+    if (!(first.length > 3 && first.endsWith(quote))) {
+      while (index < meaningful.length && !meaningful[index].includes(quote)) index += 1
+      index += 1
+    }
+  }
+  return meaningful
+    .slice(index)
+    .every((line) => {
+      const text = line.trim()
+      return text === 'pass' || text === '...' || text.startsWith('#')
+    })
+}
+
+/** Move a line by `shift` columns, leaving blank lines alone. */
+function reindent(line: string, shift: number): string {
+  if (shift === 0 || line.trim().length === 0) return line
+  if (shift > 0) return ' '.repeat(shift) + line
+  const drop = -shift
+  return line.startsWith(' '.repeat(drop)) ? line.slice(drop) : line.trimStart()
+}
+
+/**
+ * Write the reference's version of `names` into the solver's buffer.
+ *
+ * A name the buffer does not declare at all is appended, which is the only
+ * place a signature is ever inserted. A name it does declare is filled in
+ * place, so the hatch never leaves two copies of the same `def` behind, and
+ * only when `isUntouchedStub` says there is nothing there to lose.
+ */
+function writeAnswer(current: string, reference: string, names: string[]): string {
+  const answerLines = sourceLines(reference)
+  const answers = methodBlocks(answerLines)
+  let lines = sourceLines(current)
+
+  for (const name of names) {
+    const source = answers.find((block) => block.name === name)
+    if (!source) continue
+    const text = answerLines.slice(source.from, source.to + 1)
+    const mine = methodBlocks(lines).find((block) => block.name === name)
+
+    if (!mine) {
+      lines = [...sourceLines(lines.join('\n').replace(/\s+$/, '')), '', ...text]
+      continue
+    }
+    if (!isUntouchedStub(lines.slice(mine.from + 1, mine.to + 1))) continue
+    const body = text.slice(1).map((line) => reindent(line, mine.indent - source.indent))
+    lines = [...lines.slice(0, mine.from + 1), ...body, ...lines.slice(mine.to + 1)]
+  }
+  return lines.join('\n')
 }
 
 /** Small inline spinner so a slow first run never looks frozen. */
@@ -87,7 +223,30 @@ export function ProblemPage() {
   // The open draft was written against a scaffold this build no longer ships.
   const [staleSeed, setStaleSeed] = useState(false)
   const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
+  /**
+   * Runs on the current step that did not clear it.
+   *
+   * Component state on purpose. It resets on reload, and that is fine: it
+   * exists to avoid offering help before somebody has actually tried, not to
+   * stop anybody getting help. A reload to make the button appear sooner is not
+   * a cheat, because the button is the help.
+   */
+  const [missedRuns, setMissedRuns] = useState(0)
+  /** The hatch was pressed for the active step in this session. */
+  const [revealHere, setRevealHere] = useState(false)
+  /**
+   * Three columns need room. Under this width the results column folds and the
+   * layout falls back to the two column shape every other problem uses.
+   *
+   * Folded rather than unmounted: `SplitPane`'s `collapse` keeps both children
+   * in the tree, which matters because one of them is Monaco.
+   */
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 1100,
+  )
   const saveTimer = useRef<number | undefined>(undefined)
+  /** Slug, language and step the tutorial stubs were last handed over for. */
+  const stubbedAt = useRef('')
 
   const runtime = getRuntime(language)
 
@@ -96,6 +255,14 @@ export function ProblemPage() {
   useEffect(() => {
     prewarm(language)
   }, [language])
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1099px)')
+    const sync = () => setNarrow(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
 
   const { session } = useAuth()
   // A build with no Supabase credentials has no way to sign anyone in, so it
@@ -184,6 +351,15 @@ export function ProblemPage() {
   const levelsCleared = progress?.levelsCleared ?? 0
   const activeLevel = Math.min(levelsCleared + 1, totalLevels)
 
+  // A tutorial step IS a level, so the gate above is the whole of the gating.
+  // What is added below is presentation and one escape hatch.
+  const isTutorial = problem?.category === 'tutorial'
+  const revealed = progress?.revealed ?? []
+  // The prose stays up after a reload, not just for the session that pressed
+  // the button. Losing the answer to a refresh, with the button gone because
+  // the counter went with it, would be a worse place than before pressing it.
+  const revealShown = revealHere || revealed.includes(activeLevel)
+
   // What Reset hands back, and what a fresh visit opens with: the starter
   // trimmed to the bands this solver has unlocked. A locked band's signatures
   // are as much of a spoiler as its requirements are.
@@ -196,6 +372,32 @@ export function ProblemPage() {
     () => pendingBands(starter, activeLevel, code),
     [activeLevel, code, starter],
   )
+
+  /**
+   * A tutorial's next step arrives with its signature already in the editor.
+   *
+   * Every other category offers those stubs on a button, and should: someone
+   * who has moved their methods around wants to say where a new one goes. A
+   * tutorial is the one place that argument does not apply. The step names one
+   * method, the scaffold has one shape, and asking somebody to press a button
+   * to be handed the signature the step just asked for is a step backwards in a
+   * guided problem.
+   *
+   * Once per step, tracked on a ref rather than off `code`, so a solver who
+   * deletes the signature on purpose is not fought over it on the next
+   * keystroke. `pendingStubs` answers with nothing once the `def` is there, so
+   * nothing is ever appended twice.
+   */
+  useEffect(() => {
+    if (!isTutorial || !problem) return
+    const key = `${problem.slug}:${language}:${activeLevel}`
+    if (stubbedAt.current === key) return
+    stubbedAt.current = key
+    setCode((current) => {
+      const stubs = current ? pendingStubs(starter, activeLevel, current) : ''
+      return stubs ? `${current.replace(/\s+$/, '')}\n\n${stubs}` : current
+    })
+  }, [activeLevel, isTutorial, language, problem, starter])
 
   const tests = useTests(problem)
   const samples = useMemo(
@@ -232,6 +434,17 @@ export function ProblemPage() {
           onCase: (entry) => setLiveCases((current) => [...current, entry]),
         })
         setResult(outcome)
+        if (isTutorial) {
+          if (!sampleOnly && outcome.levelsCleared >= activeLevel) {
+            // The step opened. Start the next one with a clean slate.
+            setMissedRuns(0)
+            setRevealHere(false)
+          } else if (outcome.status !== 'accepted') {
+            // Run counts as well as Submit. The statement promises a button
+            // after three runs, and somebody stuck on a step presses Run.
+            setMissedRuns((count) => count + 1)
+          }
+        }
         if (!sampleOnly) {
           recordSubmission(problem.slug, {
             at: Date.now(),
@@ -265,8 +478,45 @@ export function ProblemPage() {
         setProgressLabel('')
       }
     },
-    [activeLevel, code, language, locked, problem, running, runtime, supported, totalLevels],
+    [
+      activeLevel,
+      code,
+      isTutorial,
+      language,
+      locked,
+      problem,
+      running,
+      runtime,
+      supported,
+      totalLevels,
+    ],
   )
+
+  /**
+   * Hand over this step's answer.
+   *
+   * The band the step introduces is written into the editor from the reference,
+   * because a build up tutorial has a defined place for it to go. Only the
+   * methods that are still untouched stubs are filled: a method the solver has
+   * started is left exactly as they left it, and the panel's prose carries the
+   * answer for that one instead.
+   *
+   * Either way the gate does not move. `recordReveal` writes `revealed` and
+   * nothing else, so revealing is not clearing: the next step still takes a
+   * green run.
+   */
+  const reveal = useCallback(() => {
+    if (!problem) return
+    const answer = problem.reference[language] ?? ''
+    const names = methodBlocks(bandLines(problem.starter[language] ?? '', activeLevel)).map(
+      (block) => block.name,
+    )
+    if (answer && names.length > 0) {
+      setCode((current) => writeAnswer(current, answer, names))
+    }
+    setRevealHere(true)
+    recordReveal(problem.slug, activeLevel)
+  }, [activeLevel, language, problem])
 
   const analyze = useCallback(async () => {
     if (!problem || analysisRunning) return
@@ -496,38 +746,124 @@ export function ProblemPage() {
     />
   )
 
+  // Live cases while a run is in flight, the judged ones once it lands. The
+  // same element is used in the third column and, when narrow, in the console
+  // pane: it holds no state, so rendering it twice costs nothing.
+  const stepResults = (
+    <StepResults
+      activeLevel={activeLevel}
+      totalLevels={totalLevels}
+      cases={result?.cases ?? liveCases}
+      running={running}
+      cleared={levelsCleared >= activeLevel}
+    />
+  )
+
+  /**
+   * The tutorial's console column.
+   *
+   * Under 1100px the results column folds, and the step results move here
+   * rather than being lost. That is the call: per step feedback is the one
+   * thing a guided problem cannot afford to drop, and folding the column away
+   * with nowhere for it to go makes the tutorial unusable on a phone. The
+   * console covering it was the alternative and it is not good enough, because
+   * the console reports the whole run and the step is about one thing.
+   *
+   * The wrapper is rendered narrow or not, so crossing the breakpoint moves
+   * `StepResults` in and out without `ConsolePanel` changing its place in the
+   * tree and remounting.
+   */
+  const tutorialConsolePane = (
+    <div className="flex h-full min-h-0 flex-col">
+      {narrow ? (
+        <div className="h-1/2 min-h-0 shrink-0 border-b border-line">{stepResults}</div>
+      ) : null}
+      <div className="min-h-0 flex-1">{consolePane}</div>
+    </div>
+  )
+
   return (
     <div className="h-full">
-      <SplitPane
-        direction="horizontal"
-        initial={42}
-        min={25}
-        max={65}
-        storageKey="problem.columns"
-        label="Resize the statement and the editor"
-        first={
-          <div className="h-full border-r border-line">
-            <DescriptionPanel
-              problem={problem}
-              tests={tests}
-              levelsCleared={levelsCleared}
-              activeLevel={activeLevel}
+      {isTutorial ? (
+        // Three columns: the step, the editor, and just this step's cases. Its
+        // own storage keys throughout, so dragging a tutorial's dividers does
+        // not move them on every ordinary problem.
+        <SplitPane
+          direction="horizontal"
+          initial={30}
+          min={20}
+          max={45}
+          storageKey="tutorial.columns"
+          label="Resize the step and the editor"
+          first={
+            <div className="h-full border-r border-line">
+              <TutorialPanel
+                problem={problem}
+                levelsCleared={levelsCleared}
+                activeLevel={activeLevel}
+                revealed={revealed}
+                onReveal={missedRuns >= 3 ? reveal : null}
+                revealShown={revealShown}
+              />
+            </div>
+          }
+          second={
+            <SplitPane
+              direction="horizontal"
+              initial={64}
+              min={40}
+              max={80}
+              storageKey="tutorial.editorResults"
+              label="Resize the editor and the step results"
+              collapse={narrow ? 'second' : 'none'}
+              first={
+                <SplitPane
+                  direction="vertical"
+                  initial={58}
+                  min={25}
+                  max={80}
+                  storageKey="tutorial.editorConsole"
+                  label="Resize the editor and the console"
+                  first={editorPane}
+                  second={tutorialConsolePane}
+                />
+              }
+              second={<div className="h-full border-l border-line">{stepResults}</div>}
             />
-          </div>
-        }
-        second={
-          <SplitPane
-            direction="vertical"
-            initial={58}
-            min={25}
-            max={80}
-            storageKey="problem.editorConsole"
-            label="Resize the editor and the console"
-            first={editorPane}
-            second={consolePane}
-          />
-        }
-      />
+          }
+        />
+      ) : (
+        <SplitPane
+          direction="horizontal"
+          initial={42}
+          min={25}
+          max={65}
+          storageKey="problem.columns"
+          label="Resize the statement and the editor"
+          first={
+            <div className="h-full border-r border-line">
+              <DescriptionPanel
+                problem={problem}
+                tests={tests}
+                levelsCleared={levelsCleared}
+                activeLevel={activeLevel}
+              />
+            </div>
+          }
+          second={
+            <SplitPane
+              direction="vertical"
+              initial={58}
+              min={25}
+              max={80}
+              storageKey="problem.editorConsole"
+              label="Resize the editor and the console"
+              first={editorPane}
+              second={consolePane}
+            />
+          }
+        />
+      )}
 
       <Celebration
         details={celebration}
