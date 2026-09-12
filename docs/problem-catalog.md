@@ -155,10 +155,10 @@ one variable at a time, trace to a root cause.
 
 | # | Problem | What it tests | Status |
 | --- | --- | --- | --- |
-| 1 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
-| 2 | Debug: Cart Totals | Off by one in a loop, discount applied before tax, a mutable default argument accumulating across carts | queued |
-| 3 | Debug: Booking Overlap | An inclusive comparison where it should be exclusive, an offset applied twice, a cancel that leaves a stale index | queued |
-| 4 | Debug: Retry Storm | A retry counter on the class instead of the instance, backoff that never resets, a dedupe set keyed by a mutable object | queued |
+| 1 | Debug: Cart Totals | A complete shopping cart with two bugs in it. Find them, fix them, and name them. | shipped |
+| 2 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
+| 3 | Debug: Snapshot Ledger | A ledger with snapshots, three bugs, and two of them on the same path. | shipped |
+| 4 | Debug: Task Scheduler | A priority scheduler with dependencies and four bugs, one of which needs size to show. | shipped |
 
 ## Track E: integration round
 
