@@ -1228,8 +1228,8 @@
     "name": "A task waiting on two things, one of them cancelled then completed",
     "sample": false,
     "regression": false,
-    "input": "New\nAdd alpha 1\nAdd beta 1\nAdd gamma 5 alpha beta\nCancel alpha\nComplete alpha\nPop\nOrder\nComplete beta\nDrain\nPending",
-    "expected": "add alpha 0\nadd beta 0\nadd gamma 2\ncancel alpha yes\ncomplete alpha 0\npop beta\norder beta\ncomplete beta 1\ndrain beta,gamma\npending 1",
+    "input": "New\nAdd alpha 1\nAdd beta 1\nAdd gamma 0 alpha beta\nCancel alpha\nComplete alpha\nPop\nOrder\nComplete beta\nTryPop\nPending",
+    "expected": "add alpha 0\nadd beta 0\nadd gamma 2\ncancel alpha yes\ncomplete alpha 0\npop beta\norder beta\ncomplete beta 1\ntrypop gamma\npending 1",
     "steps": [
       {
         "cmd": "New",
@@ -1280,7 +1280,7 @@
         ]
       },
       {
-        "cmd": "Add gamma 5 alpha beta",
+        "cmd": "Add gamma 0 alpha beta",
         "out": [
           "add gamma 2"
         ],
@@ -1290,7 +1290,7 @@
             "method": "add",
             "args": [
               "'gamma'",
-              "5",
+              "0",
               "['alpha', 'beta']"
             ],
             "returns": "2"
@@ -1374,9 +1374,9 @@
         ]
       },
       {
-        "cmd": "Drain",
+        "cmd": "TryPop",
         "out": [
-          "drain beta,gamma"
+          "trypop gamma"
         ],
         "calls": [
           {
@@ -1384,18 +1384,6 @@
             "method": "pop",
             "args": [],
             "returns": "'gamma'"
-          },
-          {
-            "target": "Scheduler",
-            "method": "pop",
-            "args": [],
-            "returns": null
-          },
-          {
-            "target": "Scheduler",
-            "method": "order",
-            "args": [],
-            "returns": "['beta', 'gamma']"
           }
         ]
       },

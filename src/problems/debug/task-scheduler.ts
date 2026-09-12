@@ -39,10 +39,11 @@ root cause. Methods are written <code>Class.method</code>. The
 because naming a bug is the thing a debugging round is actually asking for.</p>
 
 <h3>One of these only shows up at size</h3>
-<p>Every small script in this suite passes on the code as it stands. One of the
-four bugs cannot fire until the structure is big enough to have a shape, so
-reaching for the smallest possible reproduction will hide it rather than find it.
-When a small case passes and a large one fails, the size is the clue.</p>
+<p>The ordering scripts that only ever hold a task or two pass on the code as it
+stands. One of the four bugs cannot fire until the structure is big enough to
+have a shape, so reaching for the smallest possible reproduction will hide it
+rather than find it. When a small case passes and a large one fails, the size is
+the clue.</p>
 
 <h3>And one bug hides another</h3>
 <p>Two of the four sit on the same code path. Fixing one can leave a test just as
@@ -66,11 +67,11 @@ export const debugTaskScheduler: Problem = {
   description,
   levels: [],
   hints: [
+    'Pop the last task, then pop again. Read what the scheduler does when the heap is empty, and compare it with what the statement says pop returns. Fix this one first: until it is fixed, every case that drains the scheduler dies on the way and hides whatever else it was going to show you.',
     'Start with the tests that already pass, and notice what they have in common: none of them ever hold more than two runnable tasks at once.',
     'A binary heap node has two children. Read the loop in _sift_down and count how many it is willing to look at.',
     'Two tasks at the same priority have to come out in the order they were added. Read _less and ask what it compares when the priorities are equal.',
     'A cancelled task never runs. Read complete and ask what it does when it is handed a task that was already cancelled.',
-    'Pop the last task, then pop again. Read what the scheduler does when the heap is empty, and compare it with what the statement says pop returns.',
     'If fixing the tie-break did not move the ordering tests, that is information. Something upstream is putting the wrong node at the front before the tie-break is ever consulted.',
   ],
   editorial: `
@@ -97,10 +98,15 @@ deterministic queue into an arbitrary one.</p>
 <h3>Scheduler.complete</h3>
 <p>A cancelled task already released its dependents on the way out, in
 <code>cancel</code>. Completing it afterwards released them a second time, which
-drives a waiting task's blocker count below zero. With one blocker that is only a
-wrong return value. With two, the waiting task is pushed onto the heap while its
-other dependency is still outstanding, and it runs early. A count that is allowed
-to go negative is almost always a missing guard somewhere upstream.</p>
+drives a waiting task's blocker count below zero. A task waiting on one thing
+survives it, because <code>cancel</code> had already taken the count to zero and
+pushed it, so the second release only takes the count to minus one and nothing
+visible changes. A task waiting on two does not: the second release takes it to
+zero after only one of its dependencies has cleared, so it is pushed onto the
+heap while the other is still outstanding and it runs early.
+<code>d-two-blockers</code> is the case that shows it, with <code>gamma</code>
+coming out before <code>beta</code> has been completed at all. A count that is
+allowed to go negative is almost always a missing guard somewhere upstream.</p>
 
 <h3>Scheduler.pop</h3>
 <p>The degenerate case. Without the empty check the loop asked the heap for an
