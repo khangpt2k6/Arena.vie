@@ -33,6 +33,7 @@ import { observerStockTicker } from './patterns/observer-stock-ticker'
 import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
 import { templateReportExport } from './patterns/template-report-export'
+import { tutorialAttendanceRegister } from './tutorial/attendance-register'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
@@ -46,6 +47,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
  */
 export const problems: Problem[] = [
   // Encapsulation & modelling
+  tutorialAttendanceRegister,
   shoppingCart,
   ticTacToe,
   lruCache,
