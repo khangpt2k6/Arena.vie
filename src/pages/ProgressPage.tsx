@@ -15,7 +15,7 @@ import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
 import { scoreLabel } from '../lib/analysis'
 
-const CATEGORIES = ['pattern', 'classic', 'icf', 'debug', 'integration'] as const
+const CATEGORIES = ['pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial'] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
 export const _progressCategoriesExhaustive: Exclude<Category, (typeof CATEGORIES)[number]> extends never

@@ -101,7 +101,7 @@ export const allTopics: string[] = [
   ...new Set(problems.flatMap((problem) => problem.topics)),
 ].sort((a, b) => a.localeCompare(b, 'vi'))
 
-export const allCategories = ['icf', 'classic', 'pattern', 'debug', 'integration'] as const
+export const allCategories = ['icf', 'classic', 'pattern', 'debug', 'integration', 'tutorial'] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
 export const _allCategoriesExhaustive: Exclude<Category, (typeof allCategories)[number]> extends never

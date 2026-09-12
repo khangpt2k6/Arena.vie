@@ -27,9 +27,10 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
  * the well-known object modelling exercises, `pattern` drills a single design
  * pattern until it is muscle memory, `debug` hands over code that already runs
  * and is wrong, `integration` hands over a collaborator the solver does not
- * control and cannot trust.
+ * control and cannot trust, and `tutorial` walks one design a step at a time
+ * and does not open the next step until the current one passes.
  */
-export type Category = 'icf' | 'classic' | 'pattern' | 'debug' | 'integration'
+export type Category = 'icf' | 'classic' | 'pattern' | 'debug' | 'integration' | 'tutorial'
 
 /** One real call the command made into the solver's classes. */
 export interface TraceCall {
@@ -85,6 +86,21 @@ export interface LevelSpec {
   description: string
   /** Full requirements, as HTML. Hidden until the level is unlocked. */
   statement: string
+  /**
+   * Why this step exists, as HTML, read before it asks for any code.
+   *
+   * Tutorials only, and required on every level of one. `statement` is the
+   * requirement the tests judge; this is the teaching. Folding the two into one
+   * field loses the distinction and leaves the step panel nothing to lay out.
+   * `scripts/check_tutorial.py` rejects it on any other category, so it cannot
+   * drift into a general field nobody maintains.
+   */
+  why?: string
+  /**
+   * What the escape hatch shows: the answer to this step and why it is the
+   * answer, as HTML. Tutorials only, and required on every level of one.
+   */
+  reveal?: string
 }
 
 /** One box in the class map: what it holds and what it alone can answer. */
@@ -247,6 +263,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   pattern: 'Design pattern drill',
   debug: 'Debugging round',
   integration: 'Integration round',
+  tutorial: 'Guided tutorial',
 }
 
 export const DIFFICULTY_ORDER: Record<Difficulty, number> = {
