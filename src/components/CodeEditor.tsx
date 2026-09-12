@@ -10,6 +10,7 @@ import 'monaco-editor/esm/vs/basic-languages/java/java.contribution.js'
 import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import { editorThemeName, registerEditorTheme } from '../lib/editorTheme'
+import { playKey } from '../lib/sound'
 import { useResolvedTheme } from '../hooks/useTheme'
 
 self.MonacoEnvironment = { getWorker: () => new editorWorker() }
@@ -39,6 +40,13 @@ export default function CodeEditor({ value, language, onChange, readOnly }: Prop
       language={language}
       value={value}
       onChange={(next) => onChange(next ?? '')}
+      // Keyed off the editor rather than `onChange`, so an arrow key still
+      // clicks and a paste of forty lines is one sound rather than forty.
+      // Monaco disposes its own listeners with the editor, so nothing here
+      // outlives the component.
+      onMount={(instance) => {
+        instance.onKeyDown(() => playKey())
+      }}
       theme={editorThemeName(theme)}
       loading={<span className="text-xs text-muted">Loading the editor</span>}
       // Monaco writes a hard pixel width onto its own root and re-measures the

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
 import { AccountMenu } from './AccountMenu'
+import { SoundToggle } from './SoundToggle'
 import { ThemeToggle } from './ThemeToggle'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -52,6 +53,7 @@ export function Navbar() {
               {solved}/{problems.length} solved
             </span>
           </div>
+          <SoundToggle />
           <ThemeToggle />
           <AccountMenu />
         </div>
