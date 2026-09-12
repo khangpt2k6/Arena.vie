@@ -49,6 +49,13 @@ export interface CelebrationDetails {
   firstSolve: boolean
   /** Set when there is still a level to go, so this is a checkpoint not a finish. */
   unlockedLevel?: number
+  /**
+   * A tutorial calls a level a step, and reads that step out of its own Step
+   * tab rather than the Description tab every other category has. The wording
+   * below is the only place that difference reaches this dialog, so it is a
+   * flag rather than a second component.
+   */
+  tutorial?: boolean
 }
 
 export function Celebration({
@@ -106,10 +113,12 @@ export function Celebration({
 
         <h2 className="relative mt-5 text-xl font-semibold tracking-tight text-ink">
           {details.unlockedLevel
-            ? `Level ${details.levelsCleared} cleared`
+            ? `${details.tutorial ? 'Step' : 'Level'} ${details.levelsCleared} cleared`
             : details.firstSolve
               ? 'Solved for the first time'
-              : 'All levels passed'}
+              : details.tutorial
+                ? 'Every step cleared'
+                : 'All levels passed'}
         </h2>
         <p className="relative mt-1 text-sm text-ink-soft">{details.title}</p>
 
@@ -123,7 +132,7 @@ export function Celebration({
             ...(details.totalLevels > 1
               ? [
                   {
-                    label: 'Levels',
+                    label: details.tutorial ? 'Steps' : 'Levels',
                     value: `${details.levelsCleared}/${details.totalLevels}`,
                   },
                 ]
@@ -139,7 +148,9 @@ export function Celebration({
 
         <p className="relative mt-5 text-[13px] leading-6 text-muted">
           {details.unlockedLevel
-            ? `Level ${details.unlockedLevel} just unlocked. Its requirements are now in the Description tab, and they build on what you already wrote.`
+            ? details.tutorial
+              ? `Step ${details.unlockedLevel} just unlocked. It is open in the Step tab, and the method it asks for is already waiting in the editor.`
+              : `Level ${details.unlockedLevel} just unlocked. Its requirements are now in the Description tab, and they build on what you already wrote.`
             : 'Passing is only half of it. Open the Analysis tab to see how your class design holds up.'}
         </p>
 
@@ -149,7 +160,7 @@ export function Celebration({
           </button>
           {details.unlockedLevel ? (
             <button type="button" onClick={onClose} className="btn-brand press">
-              Start level {details.unlockedLevel}
+              Start {details.tutorial ? 'step' : 'level'} {details.unlockedLevel}
             </button>
           ) : (
             onNext && (

@@ -140,6 +140,11 @@ function isUntouchedStub(body: string[]): boolean {
     // runs until the closing delimiter turns up.
     if (!(first.length > 3 && first.endsWith(quote))) {
       while (index < meaningful.length && !meaningful[index].includes(quote)) index += 1
+      // The docstring never closes, so the file is mid edit and whatever is
+      // under it was typed by hand. Treat that as touched. Scanning off the end
+      // instead leaves an empty remainder, and `every` on nothing is true, which
+      // would hand the reference body straight over the top of their work.
+      if (index >= meaningful.length) return false
       index += 1
     }
   }
@@ -360,6 +365,26 @@ export function ProblemPage() {
   // the counter went with it, would be a worse place than before pressing it.
   const revealShown = revealHere || revealed.includes(activeLevel)
 
+  /**
+   * The hatch is armed per step, and disarmed by every way a step can change.
+   *
+   * The problem is a dependency too, because `src/App.tsx` mounts this page
+   * without a key: two tutorials share one component instance, so a counter
+   * carried across a slug change would arrive at the next tutorial's first step
+   * already armed, and a `revealHere` carried with it would show that step's
+   * answer without anybody asking. Progress landing from another tab or from a
+   * sync moves the step here as well, which a reset written into the run
+   * handler would miss.
+   *
+   * Keyed on `levelsCleared` rather than `activeLevel` because `activeLevel`
+   * saturates: clearing the last step leaves it where it was, and the hatch
+   * would stay armed on a step that has just been solved.
+   */
+  useEffect(() => {
+    setMissedRuns(0)
+    setRevealHere(false)
+  }, [levelsCleared, problem])
+
   // What Reset hands back, and what a fresh visit opens with: the starter
   // trimmed to the bands this solver has unlocked. A locked band's signatures
   // are as much of a spoiler as its requirements are.
@@ -434,16 +459,13 @@ export function ProblemPage() {
           onCase: (entry) => setLiveCases((current) => [...current, entry]),
         })
         setResult(outcome)
-        if (isTutorial) {
-          if (!sampleOnly && outcome.levelsCleared >= activeLevel) {
-            // The step opened. Start the next one with a clean slate.
-            setMissedRuns(0)
-            setRevealHere(false)
-          } else if (outcome.status !== 'accepted') {
-            // Run counts as well as Submit. The statement promises a button
-            // after three runs, and somebody stuck on a step presses Run.
-            setMissedRuns((count) => count + 1)
-          }
+        // A run that did not go green arms the hatch one notch. Run counts as
+        // well as Submit, because the statement promises a button after three
+        // runs and somebody stuck on a step presses Run. There is no reset
+        // here: the effect on `activeLevel` covers every way a step can open,
+        // not just the submit that happened to be in this handler.
+        if (isTutorial && outcome.status !== 'accepted') {
+          setMissedRuns((count) => count + 1)
         }
         if (!sampleOnly) {
           recordSubmission(problem.slug, {
@@ -466,6 +488,7 @@ export function ProblemPage() {
               levelsCleared: outcome.levelsCleared,
               totalLevels,
               firstSolve: !wasSolved,
+              tutorial: isTutorial,
               unlockedLevel:
                 outcome.levelsCleared < totalLevels ? outcome.levelsCleared + 1 : undefined,
             })

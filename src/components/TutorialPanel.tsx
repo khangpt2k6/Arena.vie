@@ -61,7 +61,13 @@ export function TutorialPanel({
   revealed: number[]
   /** Null until the hatch is armed by three runs that did not clear the step. */
   onReveal: (() => void) | null
-  /** True once the hatch has been pressed for the active step this session. */
+  /**
+   * True once this step's answer has been handed over: pressed this session, or
+   * recorded against the step in progress on an earlier visit. It reads
+   * progress and not just session state on purpose, because the counter behind
+   * `onReveal` is session state, and a refresh that took the prose away would
+   * take the button with it.
+   */
   revealShown: boolean
 }) {
   const [tab, setTab] = useState<Tab>('step')
