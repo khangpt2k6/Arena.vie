@@ -99,22 +99,48 @@ def level_entries(meta):
     return found
 
 
+def top_level_values(text):
+    """Each field's raw value, keyed by name, counting only the real top level key.
+
+    A single walk over the text, using the same delimiter and escape rules as
+    _closing for every string it meets. Whenever a string is found, whether it
+    is a tracked field's value or some other key's (goal, statement, the level
+    number's quote if any), the whole span from its opening delimiter to its
+    closing one is consumed in one jump. Nothing inside a value is ever handed
+    back to the scan, so a name like "title:" turning up inside another
+    field's own prose (its reveal describing an object literal, say) is never
+    read as a second key: by the time that text would be reached, it has
+    already been skipped as part of the value that contains it.
+    """
+    found = {}
+    i = 0
+    n = len(text)
+    while i < n:
+        match = FIELD.match(text, i)
+        if match:
+            name, quote = match.group(1), match.group(2)
+            start = match.end()
+            end = _closing(text, start, quote)
+            if end is None:
+                break
+            found[name] = text[start:end]
+            i = end + 1
+            continue
+        if text[i] in "'\"`":
+            end = _closing(text, i + 1, text[i])
+            i = (end + 1) if end is not None else n
+            continue
+        i += 1
+    return found
+
+
 def fields_present(text):
     """Field names that are present with actual content, not just a delimiter pair.
 
     ``why: `` `` and ``title: ''`` both match FIELD, but there is nothing
     between the delimiters for a learner to ever read, so neither counts.
     """
-    present = set()
-    for match in FIELD.finditer(text):
-        name, quote = match.group(1), match.group(2)
-        start = match.end()
-        end = _closing(text, start, quote)
-        if end is None:
-            continue
-        if text[start:end].strip():
-            present.add(name)
-    return present
+    return {name for name, value in top_level_values(text).items() if value.strip()}
 
 
 def slugs_in(folder):
@@ -204,6 +230,36 @@ EMPTY_FIELD_LEVELS = """
 """
 
 
+# A key name that recurs inside another field's own prose has to stay inert.
+# Level 1's top level title is genuinely empty, but its reveal's HTML happens
+# to describe an object literal that itself reads as "title: 'X'". Level 2 is
+# the mirror: title is genuinely populated, and reveal separately mentions
+# "title:" in prose too, so the fix must not overcorrect into ignoring a real
+# value just because the name shows up again elsewhere.
+NESTED_KEY_LEVELS = """
+  levels: [
+    {
+      level: 1,
+      title: '',
+      goal: 'g',
+      description: 'd',
+      statement: `<p>s</p>`,
+      why: `<p>w</p>`,
+      reveal: `<p>See { title: 'X' } example.</p>`,
+    },
+    {
+      level: 2,
+      title: 'Real Title',
+      goal: 'g',
+      description: 'd',
+      statement: `<p>s</p>`,
+      why: `<p>w</p>`,
+      reveal: `<p>See { title: 'Y' } inside prose too.</p>`,
+    },
+  ],
+"""
+
+
 def check_parser():
     """The level parser has to find every level and every field on it."""
     found = level_entries(GOOD_LEVELS)
@@ -236,6 +292,33 @@ def check_parser():
             failures.append("a whitespace only reveal should not count as present")
         if "title" in fields_present(empty[2]):
             failures.append("an empty title ('') should not count as present")
+
+    """A key name that recurs inside another field's own value is not a key.
+
+    finditer alone cannot tell a real top level key from the same name
+    turning up again inside another field's quoted or backtick prose, so a
+    field scan that just unions every match is exactly the bug the
+    non-empty check was meant to close. It has to name the real key and
+    ignore the rest.
+    """
+    nested = level_entries(NESTED_KEY_LEVELS)
+    if sorted(nested) != [1, 2]:
+        failures.append(
+            "the level parser should find levels [1, 2] in the nested-key fixture, got {}".format(
+                sorted(nested)
+            )
+        )
+    else:
+        if "title" in fields_present(nested[1]):
+            failures.append(
+                "an empty top level title should not count as present just because reveal's "
+                "prose mentions title:"
+            )
+        if "title" not in fields_present(nested[2]):
+            failures.append(
+                "a populated top level title should still count as present even when reveal's "
+                "prose also mentions title:"
+            )
 
     """A level missing why is reported, not skipped."""
     stripped = GOOD_LEVELS.replace("      why: `<p>w</p>`,\n", "", 1)
