@@ -99,12 +99,20 @@ export function InterviewLobbyPage() {
             recorded, so you can replay it afterwards.
           </p>
         </div>
-        <Link
-          to="/interview/history"
-          className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
-        >
-          Past interviews
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/guide"
+            className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
+          >
+            How the hour is scored
+          </Link>
+          <Link
+            to="/interview/history"
+            className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
+          >
+            Past interviews
+          </Link>
+        </div>
       </div>
 
       {error && (

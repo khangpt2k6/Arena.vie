@@ -6,6 +6,7 @@ import { Walkthrough } from './components/Walkthrough'
 import { ProblemListPage } from './pages/ProblemListPage'
 import { ProblemPage } from './pages/ProblemPage'
 import { ProgressPage } from './pages/ProgressPage'
+import { InterviewGuidePage } from './pages/InterviewGuidePage'
 import { InterviewLobbyPage } from './pages/InterviewLobbyPage'
 import { InterviewHistoryPage } from './pages/InterviewHistoryPage'
 import { InterviewReviewPage } from './pages/InterviewReviewPage'
@@ -24,6 +25,8 @@ export default function App() {
           <Route path="/problem/:slug" element={<ProblemPage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          {/* Reading matter, not a room, so it sits outside the allowlist gate. */}
+          <Route path="/guide" element={<InterviewGuidePage />} />
           <Route
             path="/interview"
             element={
