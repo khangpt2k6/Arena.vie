@@ -255,9 +255,11 @@ steps are written.
 verify` runs it as part of the full build. Either one is the gate.
 
 Close a tutorial's editorial with a link to the unguided problem it leads
-into. `tutorial-attendance-register` links to Shopping Cart,
-`tutorial-first-debug` links to Debug: Cart Totals, and both shipped
-tutorials do this.
+into. The router is `/problem/:slug`, singular, not `/problems/:slug`: a raw
+`<a href>` to the wrong shape falls through to the catch all route and bounces
+the solver to the problem list with no explanation. `tutorial-attendance-register`
+links to `/problem/shopping-cart`, `tutorial-first-debug` links to
+`/problem/debug-cart-totals`, and both shipped tutorials do this.
 
 One more thing worth a sentence here too: the build gates check the code and
 never the prose. The note at the end of the debug track section above holds

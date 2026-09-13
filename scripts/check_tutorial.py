@@ -451,7 +451,7 @@ def check_problems():
                 )
             if got.get("rewritten"):
                 failures.append("{}: the reference reads as a rewrite of its own starter".format(slug))
-            graded = [case for case in tests if "Declare" not in case["input"]]
+            graded = [case for case in tests if case["input"].strip() != "Declare"]
             regressions = [case for case in graded if case.get("regression")]
             if len(regressions) * 3 < len(graded):
                 failures.append(
@@ -465,7 +465,12 @@ def check_problems():
 
 def check_no_leaks():
     """why and reveal render nowhere but a tutorial, so they belong nowhere else."""
-    for folder in ("classic", "icf", "patterns", "debug", "integration"):
+    folders = sorted(
+        name
+        for name in os.listdir(PROBLEMS)
+        if name != "tutorial" and os.path.isdir(os.path.join(PROBLEMS, name))
+    )
+    for folder in folders:
         for slug in slugs_in(folder):
             path = os.path.join(PROBLEMS, folder, slug + ".ts")
             if not os.path.exists(path):

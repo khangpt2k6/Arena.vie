@@ -65,10 +65,10 @@ class, because this step's inputs do not reach either bug.</p>`,
       description: 'Use the tests that pass to shrink where a bug can hide.',
       statement: `
 <p>Change nothing. Press Run.</p>
-<p>This step's cases feed in mixed case text, and in several of them the same
-word is typed more than one way. Between them they check <code>lines()</code>,
-<code>total()</code>, <code>distinct()</code> and a <code>count()</code> asked
-entirely in lowercase. They pass.</p>
+<p>This step's cases type words in something other than lowercase, and in
+several of them the same word is typed more than one way. Between them they
+check <code>lines()</code>, <code>total()</code>, <code>distinct()</code> and
+a <code>count()</code> asked entirely in lowercase. They pass.</p>
 <p>Before moving on, say to yourself what that rules out.</p>`,
       why: `
 <p>A passing test is evidence, and most people throw it away.</p>
@@ -209,7 +209,7 @@ means asking what input would make it visible, not staring harder at the
 code.</p>
 
 <h3>Where to go next</h3>
-<p><a href="/problems/debug-cart-totals">Debug: Cart Totals</a> is the same round
+<p><a href="/problem/debug-cart-totals">Debug: Cart Totals</a> is the same round
 with nobody walking you through it: two planted bugs in a shopping cart, one
 statement, and no step telling you which method to look at.</p>
 `,

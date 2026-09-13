@@ -2644,8 +2644,8 @@
     "name": "One script where both bugs would fire",
     "sample": false,
     "regression": false,
-    "input": "New\nLine Owl owl HAWK hawk crow\nDistinct\nTotal\nCount Owl\nCount HAWK\nCount Crow\nTop 3",
-    "expected": "line 3\ndistinct 3\ntotal 5\ncount Owl 2\ncount HAWK 2\ncount Crow 1\ntop hawk,owl,crow",
+    "input": "New\nLine Owl owl HAWK hawk crow\nLines\nDistinct\nTotal\nCount Owl\nCount HAWK\nCount Crow\nTop 3",
+    "expected": "line 3\nlines 1\ndistinct 3\ntotal 5\ncount Owl 2\ncount HAWK 2\ncount Crow 1\ntop hawk,owl,crow",
     "steps": [
       {
         "cmd": "New",
@@ -2672,6 +2672,20 @@
               "'Owl owl HAWK hawk crow'"
             ],
             "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "1"
           }
         ]
       },

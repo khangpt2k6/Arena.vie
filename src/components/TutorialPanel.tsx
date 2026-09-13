@@ -193,13 +193,22 @@ export function TutorialPanel({
           editorialShown ? (
             <div className="prose-problem" dangerouslySetInnerHTML={{ __html: editorial }} />
           ) : (
-            <button
-              type="button"
-              onClick={() => setEditorialShown(true)}
-              className="btn-brand press"
-            >
-              Show the solution
-            </button>
+            <div className="rounded-lg border border-line px-5 py-8 text-center">
+              <p className="text-sm text-ink-soft">
+                The solution walks through the answer to every step and why it works. It
+                covers every step, including ones you have not unlocked.
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Reading it early gives up most of the value of the tutorial.
+              </p>
+              <button
+                type="button"
+                onClick={() => setEditorialShown(true)}
+                className="btn-outline press mt-4"
+              >
+                Show me anyway
+              </button>
+            </div>
           )
         ) : null}
       </div>

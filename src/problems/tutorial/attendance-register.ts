@@ -94,9 +94,9 @@ on a set or a dict, so the day the storage changes, this method does not.</p>`,
 <p>Write <code>count()</code>. Return how many names are in the room.</p>`,
       why: `
 <p>This is the same argument as step 2 with the stakes raised. A caller who wants
-a count could ask for the list and take its length. That works right up until the
-register starts holding people who have left but not been removed, and then every
-caller counts them and every caller is wrong in the same way.</p>
+a count could ask for the list and take its length. If the register ever started
+holding people who have left but had not been removed, that shortcut would count
+them anyway, and every caller who took it would be wrong in the same way.</p>
 <p>A count that lives inside the class has one definition. A count that lives in
 the callers has as many definitions as there are callers.</p>`,
       reveal: `
@@ -223,7 +223,7 @@ bug or a double-click, and a method that raises has decided that for every calle
 it will ever have.</p>
 
 <h3>Where to go next</h3>
-<p><a href="/problems/shopping-cart">Shopping Cart</a> is this same lesson with
+<p><a href="/problem/shopping-cart">Shopping Cart</a> is this same lesson with
 the guide rails taken off: one class, its own lines, and a statement that tells
 you what it must do without telling you how to get there.</p>
 `,
