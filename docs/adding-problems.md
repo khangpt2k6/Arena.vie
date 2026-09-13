@@ -182,6 +182,89 @@ drifted keys, a raised rate limit, a response over the token budget. Prompt text
 is never judged. What is judged is whether bad output was detected, whether the
 retry count was right, and whether the run degraded instead of crashing.
 
+## The tutorial track
+
+A problem in `src/problems/tutorial` is not a new mechanism. A tutorial step
+IS a level: `activeLevel`, `filterTests({ maxLevel })`, `countClearedLevels`,
+the banded starter, the draft trimming and the progress sync all already
+existed for the multi-level track, and a tutorial only walks them one step at
+a time. Nothing new gates anything.
+
+- At least 5 levels. Fewer than that is a tiered problem wearing a badge, and
+  `check_tutorial.py` rejects it.
+- `hints: []`. A tutorial's steps are its hints.
+- Every level carries `why` and `reveal`, and both need real content, not an
+  empty template literal. `check_tutorial.py` parses each level object and
+  checks for text between the delimiters, not just that the key is present.
+  Both fields are also forbidden on every other category: a `classic`, `icf`,
+  `patterns`, `debug` or `integration` level that defines either one fails
+  the same script, because nothing outside a tutorial renders them.
+
+Three fields do three different jobs, and the split is deliberate:
+
+- `statement` is the requirement the tests judge. It is the only thing a step
+  is actually graded on.
+- `why` is the teaching. It renders before the solver is asked to write
+  anything, so it can explain a decision rather than describe code that is
+  not on screen yet.
+- `reveal` is what the escape hatch shows. Write it assuming the solver has
+  already read `why` and is stuck anyway.
+
+**Two kinds of tutorial, and two different hatches.**
+
+A build-up tutorial has a banded starter, the same `# ---- level N ----`
+markers the multi-level track uses, and each step opens one more band of
+stubs. Its hatch inserts the next band straight from the reference into the
+editor, so the reference has to carry the exact same band markers as the
+starter, in the same order: `check_tutorial.py` compares the two band lists
+and fails if they differ.
+
+A fix-up tutorial has an unbanded starter that is a complete, runnable, WRONG
+implementation, the same shape the debug track uses. Its hatch never touches
+the editor: it only shows the fix as prose, because there is no band to
+insert into a file that is already whole. A fix-up tutorial is held to the
+debug track's rules on top of the tutorial ones: a `BUGS` manifest, a
+`Declare` runner command, at least a third of the graded cases marked
+`regression` and green on the starter, and no `NotImplementedError` anywhere
+in the starter. `check_tutorial.py` tells the two kinds apart by whether the
+starter carries a band marker at all. When it does not, it reuses
+`check_debug`'s bug-diffing to hold the reference's `BUGS` list to the actual
+diff, and checks the regression floor itself.
+
+`scripts/verify.ts` runs the suite against the STARTER for a fix-up tutorial
+the same way it does for a debug problem, told apart by the starter carrying
+a `BUGS` manifest rather than by category name, because a build-up
+tutorial's starter is `NotImplementedError` stubs and would fail every case
+if it were run the same way.
+
+The `Declare` case is special in both tracks: its `input` has to be exactly
+`Declare`, one line, nothing else. `scripts/verify.ts` excludes it from
+grading with `test.input.trim() !== 'Declare'`. Anything else in that field
+and the case counts as a graded case, which throws off the regression floor
+it is supposed to sit outside of.
+
+**The floor that actually costs you cases.** `scripts/check_levels.py` sets
+`MIN_CASES_PER_LEVEL = 5` and applies it to every multi-level suite, and a
+tutorial is a multi-level suite as far as that script is concerned. A 7 step
+tutorial needs 35 cases, a 5 step one needs 25, and there is no lighter
+version of the rule for a tutorial's smaller steps. Both shipped tutorials
+sit exactly on that floor. Budget for it rather than discovering it after the
+steps are written.
+
+`npm run check-tutorial` runs `check_tutorial.py` on its own; `npm run
+verify` runs it as part of the full build. Either one is the gate.
+
+Close a tutorial's editorial with a link to the unguided problem it leads
+into. `tutorial-attendance-register` links to Shopping Cart,
+`tutorial-first-debug` links to Debug: Cart Totals, and both shipped
+tutorials do this.
+
+One more thing worth a sentence here too: the build gates check the code and
+never the prose. The note at the end of the debug track section above holds
+just as well for a tutorial's `why`, `reveal` and `statement`: anything that
+counts something has to be checked against a real run, because nothing in
+`npm run verify` will catch a wrong count on its own.
+
 ## 5. The test cases
 
 Write `tests.json` with no `expected` field. The generator fills it in.

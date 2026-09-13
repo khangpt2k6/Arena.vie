@@ -177,3 +177,17 @@ validate, retry, stay in budget, degrade instead of crash.
 | 4 | Structured Extraction | Fenced and malformed JSON, schema validation, a repair retry, a partial fallback | queued |
 | 5 | Tool Calling Agent | A loop over judge written tools, an iteration cap, a tool that raises, a tool that does not exist | queued |
 | 6 | Eval Harness | A judge written scorer, pass rate over a case set, catching a regression between two prompt versions inside a token budget | queued |
+
+## Track F: tutorial track
+
+A guided problem where a step is a level: one small requirement at a time, a
+short reason before any code is asked for, and an escape hatch that appears
+after a few missed runs. The gating is not new, it is the multi-level track's
+own. What is new is the two shapes a step can take, a build-up and a fix-up,
+and both entries below link out to the unguided problem they are training a
+solver toward.
+
+| # | Problem | What it tests | Status |
+| --- | --- | --- | --- |
+| 1 | Tutorial: Attendance Register | Encapsulation across seven guided steps: owning a private list, answering questions about it instead of handing it over, and returning a copy from `roll()` rather than the live list | shipped |
+| 2 | Tutorial: Your First Debugging Round | The reproduce, narrow, fix, fix, name sequence over two planted bugs: a lookup in `count()` that was never lowercased to match storage, and a tie-break in `top()` that sorted by count alone instead of a total order | shipped |
