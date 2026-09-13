@@ -234,8 +234,8 @@ diff, and checks the regression floor itself.
 `scripts/verify.ts` runs the suite against the STARTER for a fix-up tutorial
 the same way it does for a debug problem, told apart by the starter carrying
 a `BUGS` manifest rather than by category name, because a build-up
-tutorial's starter is `NotImplementedError` stubs and would fail every case
-if it were run the same way.
+tutorial's starter is unfinished stubs, a docstring and no body, and would
+fail every case if it were run the same way.
 
 The `Declare` case is special in both tracks: its `input` has to be exactly
 `Declare`, one line, nothing else. `scripts/verify.ts` excludes it from
@@ -369,3 +369,6 @@ one problem, or no argument at all to do every problem.
 - For a tiered problem, the starter stops at level 1 and later levels state their own signatures
 - `npm run verify` is green
 - The generated expected outputs actually look right
+- For a tutorial, `hints: []` and every level has `why` and `reveal` with real content
+- For a build-up tutorial, the starter's band markers match the reference's, in the same order
+- `npm run check-tutorial` is green
