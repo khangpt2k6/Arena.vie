@@ -34,7 +34,14 @@ function Dots({ total, active, cleared }: { total: number; active: number; clear
       {Array.from({ length: total }, (_unused, index) => {
         const level = index + 1
         const state = level <= cleared ? 'bg-easy' : level === active ? 'bg-brand' : 'bg-line'
-        return <span key={level} className={`h-1.5 w-1.5 rounded-full ${state}`} />
+        // The colour change is the only thing marking progress up here, and an
+        // instant swap reads as a repaint rather than as a step being taken.
+        return (
+          <span
+            key={level}
+            className={`h-1.5 w-1.5 rounded-full transition-colors duration-500 ${state}`}
+          />
+        )
       })}
     </div>
   )
@@ -54,6 +61,8 @@ export function TutorialPanel({
   revealed,
   onReveal,
   revealShown,
+  justCleared,
+  onNextStep,
 }: {
   problem: Problem
   levelsCleared: number
@@ -69,6 +78,17 @@ export function TutorialPanel({
    * take the button with it.
    */
   revealShown: boolean
+  /**
+   * The step a run has just cleared, or null.
+   *
+   * Non-null means the panel holds that step's win instead of swapping straight
+   * to the next one. Clearing a step moves `activeLevel` on the same render, so
+   * without this the only sign of passing is that the prose being read is
+   * replaced by different prose.
+   */
+  justCleared: number | null
+  /** Move on from the held step. */
+  onNextStep: () => void
 }) {
   const [tab, setTab] = useState<Tab>('step')
   const [editorialShown, setEditorialShown] = useState(false)
@@ -76,6 +96,8 @@ export function TutorialPanel({
   const step = problem.levels.find((level) => level.level === activeLevel)
   const total = problem.levels.length
   const done = levelsCleared >= total
+  const clearedStep =
+    justCleared === null ? undefined : problem.levels.find((level) => level.level === justCleared)
 
   // Authored HTML is static per problem, so colour it once rather than per render.
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
@@ -112,7 +134,43 @@ export function TutorialPanel({
       </div>
 
       <div key={tab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        {tab === 'step' && step ? (
+        {/*
+          A step that has just been cleared holds the column until the solver
+          moves on. This is the hand-off: it names what they passed, says what
+          the next step is about, and puts the move itself under their finger.
+          Without it the panel swaps to the next step's prose in the same render
+          that cleared this one, and nothing anywhere says they got it right.
+        */}
+        {tab === 'step' && clearedStep ? (
+          <div className="animate-pop-in space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-easy">Step {clearedStep.level} cleared</span>
+              <Dots total={total} active={activeLevel} cleared={levelsCleared} />
+            </div>
+
+            <h2 className="text-sm font-semibold text-ink">{clearedStep.title}</h2>
+
+            {step && clearedStep.level < total ? (
+              <div className="rounded-lg border border-line bg-surface-alt p-3">
+                <p className="text-xs font-medium text-muted">
+                  Next, step {step.level} of {total}
+                </p>
+                <p className="mt-1 text-sm font-medium text-ink">{step.title}</p>
+                <p className="mt-1 text-xs text-muted">{step.description}</p>
+              </div>
+            ) : null}
+
+            {clearedStep.level < total ? (
+              <button type="button" onClick={onNextStep} className="btn-brand press px-4 py-2 text-sm">
+                Start step {clearedStep.level + 1}
+              </button>
+            ) : (
+              <button type="button" onClick={onNextStep} className="btn-outline press px-4 py-2 text-sm">
+                Back to the last step
+              </button>
+            )}
+          </div>
+        ) : tab === 'step' && step ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted">

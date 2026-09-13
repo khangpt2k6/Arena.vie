@@ -248,6 +248,28 @@ export function ProblemPage() {
     setRevealHere(false)
   }, [levelsCleared, problem])
 
+  /**
+   * The step a run has just cleared, held until the solver moves on.
+   *
+   * Clearing a step advances `levelsCleared`, which advances `activeLevel`,
+   * which swaps the panel to the next step on the same render. Without this the
+   * swap is the only feedback there is: the prose they were reading vanishes,
+   * new prose takes its place, and nothing says they passed. Holding the step
+   * number here keeps the cleared view up until they press on, so the tutorial
+   * hands over rather than jump-cutting.
+   */
+  const [justCleared, setJustCleared] = useState<number | null>(null)
+
+  /** Lines the page put into the editor itself, flashed once so they are seen. */
+  const [highlight, setHighlight] = useState<{ from: number; to: number } | null>(null)
+
+  // Same argument as the hatch reset: one component instance serves every
+  // problem, so anything held about a step has to go when the problem does.
+  useEffect(() => {
+    setJustCleared(null)
+    setHighlight(null)
+  }, [problem])
+
   // What Reset hands back, and what a fresh visit opens with: the starter
   // trimmed to the bands this solver has unlocked. A locked band's signatures
   // are as much of a spoiler as its requirements are.
@@ -286,6 +308,28 @@ export function ProblemPage() {
       return stubs ? `${current.replace(/\s+$/, '')}\n\n${stubs}` : current
     })
   }, [activeLevel, isTutorial, language, problem, starter])
+
+  /**
+   * Where this step's band sits in the buffer right now, as a 1-based range.
+   *
+   * Located rather than remembered. The stubs go in the moment a step opens,
+   * which is while the solver is still reading that they cleared the last one,
+   * and a flash nobody is looking at is a flash nobody saw. So the range is
+   * worked out at the moment it is wanted instead of being carried from the
+   * append - which also keeps the append's state updater pure, and a state
+   * updater that sets other state does not reliably run at all.
+   */
+  const findBand = useCallback(
+    (level: number) => {
+      const band = bandLines(starter, level).filter((line) => line.trim().length > 0)
+      if (band.length === 0) return null
+      const lines = code.split('\n')
+      const at = lines.findIndex((line) => line.trim() === band[0].trim())
+      if (at < 0) return null
+      return { from: at + 1, to: at + band.length }
+    },
+    [code, starter],
+  )
 
   const tests = useTests(problem)
   const samples = useMemo(
@@ -343,18 +387,30 @@ export function ProblemPage() {
             code,
           })
           if (outcome.status === 'accepted') {
-            setCelebration({
-              title: problem.title,
-              passed: outcome.passed,
-              total: outcome.total,
-              timeMs: outcome.totalTimeMs,
-              levelsCleared: outcome.levelsCleared,
-              totalLevels,
-              firstSolve: !wasSolved,
-              tutorial: isTutorial,
-              unlockedLevel:
-                outcome.levelsCleared < totalLevels ? outcome.levelsCleared + 1 : undefined,
-            })
+            // A modal BETWEEN two steps is a door to close, not a hand-off: it
+            // covers the prose, and dismissing it drops the solver on the next
+            // step with nothing saying they passed the last one. So a tutorial
+            // holds the cleared view in the step panel instead, with the move
+            // on as its own button. The last step is different - that is the
+            // end of the walk rather than a seam in it, and it earns the modal
+            // the same as any other problem.
+            const midWalk = isTutorial && outcome.levelsCleared < totalLevels
+            if (midWalk) {
+              setJustCleared(activeLevel)
+            } else {
+              setCelebration({
+                title: problem.title,
+                passed: outcome.passed,
+                total: outcome.total,
+                timeMs: outcome.totalTimeMs,
+                levelsCleared: outcome.levelsCleared,
+                totalLevels,
+                firstSolve: !wasSolved,
+                tutorial: isTutorial,
+                unlockedLevel:
+                  outcome.levelsCleared < totalLevels ? outcome.levelsCleared + 1 : undefined,
+              })
+            }
           }
         }
       } catch (error) {
@@ -399,10 +455,14 @@ export function ProblemPage() {
     )
     if (answer && names.length > 0) {
       setCode((current) => writeAnswer(current, answer, names))
+      // The answer lands somewhere in a file long enough to scroll, and the
+      // solver pressing this button is by definition not sure where to look.
+      // Flash the band so the code they were just given is the code they see.
+      setHighlight(findBand(activeLevel))
     }
     setRevealHere(true)
     recordReveal(problem.slug, activeLevel)
-  }, [activeLevel, language, problem])
+  }, [activeLevel, findBand, language, problem])
 
   const analyze = useCallback(async () => {
     if (!problem || analysisRunning) return
@@ -436,16 +496,18 @@ export function ProblemPage() {
     }
   }, [analysisRunning, code, language, problem, runtime])
 
-  // Ctrl or Cmd plus Enter runs, adding Shift submits.
+  // Ctrl or Cmd plus Enter runs, adding Shift submits. A tutorial has one
+  // button and therefore one action, so both spellings do the graded run there
+  // rather than leaving Shift as the only way to actually clear a step.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.key !== 'Enter') return
       event.preventDefault()
-      void execute(!event.shiftKey)
+      void execute(isTutorial ? false : !event.shiftKey)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [execute])
+  }, [execute, isTutorial])
 
   if (!problem) {
     return (
@@ -517,33 +579,66 @@ export function ProblemPage() {
 
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden text-[11px] text-muted xl:block">Ctrl + Enter to run</span>
-          <button
-            type="button"
-            onClick={() => execute(true)}
-            disabled={running || locked}
-            title={locked ? 'Sign in to run your code' : undefined}
-            className="btn-outline press px-3 py-1.5 text-xs"
-          >
-            Run
-          </button>
-          <button
-            type="button"
-            onClick={() => execute(false)}
-            disabled={running || locked}
-            title={locked ? 'Sign in to submit' : undefined}
-            className={`btn-brand press px-4 py-1.5 text-xs ${
-              running ? 'animate-ring-pulse' : ''
-            }`}
-          >
-            {running ? (
-              <>
-                <Spinner />
-                Judging
-              </>
-            ) : (
-              'Submit'
-            )}
-          </button>
+          {/*
+            A tutorial gets one button, not two.
+            Run and Submit are a competition-site convention: try the visible
+            cases, then commit to the whole suite. A guided step has five cases
+            at one level and no reason to split them, and the split actively
+            misleads here - only Submit records progress, so a step whose
+            statement says "press Run" cannot be cleared by pressing Run. One
+            button that does the thing the step is asking for removes the trap
+            rather than documenting it.
+          */}
+          {isTutorial ? (
+            <button
+              type="button"
+              onClick={() => execute(false)}
+              disabled={running || locked}
+              title={locked ? 'Sign in to run your code' : undefined}
+              className={`btn-brand press px-4 py-1.5 text-xs ${
+                running ? 'animate-ring-pulse' : ''
+              }`}
+            >
+              {running ? (
+                <>
+                  <Spinner />
+                  Running
+                </>
+              ) : (
+                `Run step ${activeLevel}`
+              )}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => execute(true)}
+                disabled={running || locked}
+                title={locked ? 'Sign in to run your code' : undefined}
+                className="btn-outline press px-3 py-1.5 text-xs"
+              >
+                Run
+              </button>
+              <button
+                type="button"
+                onClick={() => execute(false)}
+                disabled={running || locked}
+                title={locked ? 'Sign in to submit' : undefined}
+                className={`btn-brand press px-4 py-1.5 text-xs ${
+                  running ? 'animate-ring-pulse' : ''
+                }`}
+              >
+                {running ? (
+                  <>
+                    <Spinner />
+                    Judging
+                  </>
+                ) : (
+                  'Submit'
+                )}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -595,6 +690,7 @@ export function ProblemPage() {
             language={runtime.monacoLanguage}
             onChange={setCode}
             readOnly={running || locked}
+            highlight={highlight}
           />
         </Suspense>
 
@@ -642,6 +738,7 @@ export function ProblemPage() {
       cases={result?.cases ?? liveCases}
       running={running}
       cleared={levelsCleared >= activeLevel}
+      justCleared={justCleared}
     />
   )
 
@@ -690,6 +787,13 @@ export function ProblemPage() {
                 revealed={revealed}
                 onReveal={missedRuns >= 3 ? reveal : null}
                 revealShown={revealShown}
+                justCleared={justCleared}
+                onNextStep={() => {
+                  setJustCleared(null)
+                  // Now they are looking at the editor, so now the newly opened
+                  // step's stubs get their flash.
+                  setHighlight(findBand(activeLevel))
+                }}
               />
             </div>
           }

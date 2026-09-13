@@ -372,6 +372,22 @@ body {
 .animate-ring-pulse { animation: ring-pulse 1.4s ease-out 2; }
 .animate-backdrop-in { animation: backdrop-in 180ms ease-out both; }
 
+/*
+ * The flash on lines a tutorial put into the editor itself.
+ *
+ * Monaco owns the line's background, so this is a whole-line decoration that
+ * fades its own colour out rather than a class that sets one and leaves it.
+ * Held long enough to catch the eye after a step opens, short enough that it is
+ * gone before the solver starts typing over it.
+ */
+@keyframes stub-drop {
+  0% { background: var(--color-brand-soft); }
+  70% { background: var(--color-brand-soft); }
+  100% { background: transparent; }
+}
+
+.stub-drop { animation: stub-drop 2.2s ease-out both; }
+
 .animate-bar-grow {
   transform-origin: left;
   animation: bar-grow 600ms cubic-bezier(0.22, 1, 0.36, 1) both;

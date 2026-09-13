@@ -1,4 +1,5 @@
-import Editor, { loader } from '@monaco-editor/react'
+import { useEffect, useRef } from 'react'
+import Editor, { loader, type OnMount } from '@monaco-editor/react'
 // Only the editor core plus the three grammars this app offers. Importing the
 // `monaco-editor` barrel would also bundle every other language and the
 // TypeScript, JSON, HTML and CSS language services.
@@ -27,12 +28,62 @@ interface Props {
   language: string
   onChange: (value: string) => void
   readOnly?: boolean
+  /**
+   * Lines to flash once, as a 1-based inclusive range, or null.
+   *
+   * A tutorial step can put code into the buffer that the solver did not type:
+   * the stubs a newly opened step brings, and the answer the escape hatch hands
+   * over. Both land silently in a file long enough to scroll, so without this
+   * the change is something they have to go and find. Passing a new object
+   * replays the flash; passing null does nothing.
+   */
+  highlight?: { from: number; to: number } | null
 }
 
-export default function CodeEditor({ value, language, onChange, readOnly }: Props) {
+export default function CodeEditor({
+  value,
+  language,
+  onChange,
+  readOnly,
+  highlight,
+}: Props) {
   // Both themes are defined at registration, so a flip is a re-render with a
   // different name rather than anything that touches the model or the caret.
   const theme = useResolvedTheme()
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
+  const decorationsRef = useRef<string[]>([])
+
+  /**
+   * Paint the range, scroll it into view, and take the paint back off.
+   *
+   * The decoration is removed after the animation rather than left in place, so
+   * a line the solver later edits does not keep wearing a highlight that was
+   * about something that happened two steps ago.
+   */
+  useEffect(() => {
+    const editor = editorRef.current
+    if (!editor || !highlight) return
+
+    editor.revealLineInCenterIfOutsideViewport(highlight.from)
+    decorationsRef.current = editor.deltaDecorations(decorationsRef.current, [
+      {
+        range: {
+          startLineNumber: highlight.from,
+          startColumn: 1,
+          endLineNumber: highlight.to,
+          endColumn: 1,
+        },
+        options: { isWholeLine: true, className: 'stub-drop' },
+      },
+    ])
+
+    const timer = window.setTimeout(() => {
+      if (editorRef.current) {
+        decorationsRef.current = editorRef.current.deltaDecorations(decorationsRef.current, [])
+      }
+    }, 2200)
+    return () => window.clearTimeout(timer)
+  }, [highlight])
 
   return (
     <Editor
@@ -45,6 +96,7 @@ export default function CodeEditor({ value, language, onChange, readOnly }: Prop
       // Monaco disposes its own listeners with the editor, so nothing here
       // outlives the component.
       onMount={(instance) => {
+        editorRef.current = instance
         instance.onKeyDown(() => playKey())
       }}
       theme={editorThemeName(theme)}
