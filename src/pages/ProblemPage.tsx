@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problems, getProblem } from '../problems'
 import {
   fingerprint,
+  isBanded,
   pendingBands,
   pendingStubs,
   starterUpTo,
@@ -71,8 +72,18 @@ function sourceLines(source: string): string[] {
  * `# ---- level 1 ----` marker: it is everything above the first marker, the
  * class header and `__init__` included. The escape hatch has to work on step 1
  * like every other step, so the head of the file is read as band 1 here.
+ *
+ * A source with no markers at all owns nothing, and answering with the whole
+ * file would be worse than useless. That is a fix-up tutorial, whose starter is
+ * a finished implementation with bugs in it: every step is about code that is
+ * already there, so there is nothing for a step to introduce and nowhere for
+ * the hatch to write. Reading the head of the file as band 1 is right only when
+ * there is a band 2 for it to be the head of. Without this, step 1 of a fix-up
+ * would answer with every method in the class and hand over the reference's
+ * fixed versions, which are the answers to the later steps.
  */
 function bandLines(source: string, level: number): string[] {
+  if (!isBanded(source)) return []
   const kept: string[] = []
   let current = 1
   for (const line of sourceLines(source)) {

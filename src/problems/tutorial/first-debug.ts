@@ -65,8 +65,8 @@ class, because this step's inputs do not reach either bug.</p>`,
       description: 'Use the tests that pass to shrink where a bug can hide.',
       statement: `
 <p>Change nothing. Press Run.</p>
-<p>This step's cases feed in text where the same word turns up in several
-different cases. Between them they check <code>lines()</code>,
+<p>This step's cases feed in mixed case text, and in several of them the same
+word is typed more than one way. Between them they check <code>lines()</code>,
 <code>total()</code>, <code>distinct()</code> and a <code>count()</code> asked
 entirely in lowercase. They pass.</p>
 <p>Before moving on, say to yourself what that rules out.</p>`,
@@ -123,8 +123,9 @@ were seen the same number of times.</p>
       why: `
 <p>This bug was there the whole time and nothing you ran in steps 1 to 3 showed
 it. Those steps did call <code>top()</code>, and every time they did, the words
-it had to rank sat on different counts, so there was never anything for the tie
-rule to decide.</p>
+that came back sat on different counts, with no tie straddling the place the
+list was cut. Some of that text did hold tied words further down, and the
+answer never reached them.</p>
 <p>That is the normal case, not the exception. A bug does not announce itself: it
 waits for input with the right shape. When you are hunting one, the question is
 not only what the code does, it is what input would make the code's mistake
@@ -200,9 +201,12 @@ these two bugs.</p>
 <p>Step 2 is the one people skip. A passing test told you the counting side was
 sound and cut the search in half before a single line was read.</p>
 <p>Step 4's bug is worth one more look. It was in the file the whole time, and
-every <code>top()</code> call in steps 1 to 3 ranked words that sat on different
-counts, so it never had a chance to show. Finding a bug like that means asking
-what input would make it visible, not staring harder at the code.</p>
+every <code>top()</code> call in steps 1 to 3 handed back words on different
+counts, with no tie straddling the cut, so it never had a chance to show. Step 1
+even had a tie in its text, between <code>cat</code> and <code>dog</code> on one
+each, and a <code>Top 2</code> that stopped above it. Finding a bug like that
+means asking what input would make it visible, not staring harder at the
+code.</p>
 
 <h3>Where to go next</h3>
 <p><a href="/problems/debug-cart-totals">Debug: Cart Totals</a> is the same round

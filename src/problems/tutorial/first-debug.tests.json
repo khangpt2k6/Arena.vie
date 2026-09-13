@@ -2487,10 +2487,10 @@
   {
     "id": "t4-reverse",
     "level": 4,
-    "name": "Alphabetical is the exact reverse of the order they arrived in",
+    "name": "Alphabetical, arrival and reverse arrival are three different orders",
     "sample": false,
     "regression": false,
-    "input": "New\nLine yak yak\nLine wolf wolf\nLine vole vole\nLine urchin urchin\nTop 1\nTop 2\nTop 4",
+    "input": "New\nLine vole vole\nLine yak yak\nLine urchin urchin\nLine wolf wolf\nTop 1\nTop 2\nTop 4",
     "expected": "line 1\nline 2\nline 3\nline 4\ntop urchin\ntop urchin,vole\ntop urchin,vole,wolf,yak",
     "steps": [
       {
@@ -2506,7 +2506,7 @@
         ]
       },
       {
-        "cmd": "Line yak yak",
+        "cmd": "Line vole vole",
         "out": [
           "line 1"
         ],
@@ -2515,14 +2515,14 @@
             "target": "WordCount",
             "method": "add_line",
             "args": [
-              "'yak yak'"
+              "'vole vole'"
             ],
             "returns": "1"
           }
         ]
       },
       {
-        "cmd": "Line wolf wolf",
+        "cmd": "Line yak yak",
         "out": [
           "line 2"
         ],
@@ -2531,14 +2531,14 @@
             "target": "WordCount",
             "method": "add_line",
             "args": [
-              "'wolf wolf'"
+              "'yak yak'"
             ],
             "returns": "2"
           }
         ]
       },
       {
-        "cmd": "Line vole vole",
+        "cmd": "Line urchin urchin",
         "out": [
           "line 3"
         ],
@@ -2547,14 +2547,14 @@
             "target": "WordCount",
             "method": "add_line",
             "args": [
-              "'vole vole'"
+              "'urchin urchin'"
             ],
             "returns": "3"
           }
         ]
       },
       {
-        "cmd": "Line urchin urchin",
+        "cmd": "Line wolf wolf",
         "out": [
           "line 4"
         ],
@@ -2563,7 +2563,7 @@
             "target": "WordCount",
             "method": "add_line",
             "args": [
-              "'urchin urchin'"
+              "'wolf wolf'"
             ],
             "returns": "4"
           }

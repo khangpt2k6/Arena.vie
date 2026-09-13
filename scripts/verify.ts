@@ -240,7 +240,9 @@ for (const problem of selected) {
       failures.push({
         problem: problem.slug,
         test: '-',
-        detail: 'a debug starter is a working implementation, not a skeleton with stubs',
+        detail:
+          'a debug or fix-up tutorial starter is a working implementation, ' +
+          'not a skeleton with stubs',
       })
     }
   }
