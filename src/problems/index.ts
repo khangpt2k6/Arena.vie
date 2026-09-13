@@ -34,6 +34,7 @@ import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
 import { templateReportExport } from './patterns/template-report-export'
 import { tutorialAttendanceRegister } from './tutorial/attendance-register'
+import { tutorialFirstDebug } from './tutorial/first-debug'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
@@ -70,6 +71,7 @@ export const problems: Problem[] = [
   builderHttpRequest,
   concertSeatBooking,
   // Reading code you did not write
+  tutorialFirstDebug,
   debugCartTotals,
   debugLruEviction,
   debugSnapshotLedger,
