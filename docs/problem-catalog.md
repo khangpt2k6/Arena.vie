@@ -155,10 +155,12 @@ one variable at a time, trace to a root cause.
 
 | # | Problem | What it tests | Status |
 | --- | --- | --- | --- |
-| 1 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
-| 2 | Debug: Cart Totals | Off by one in a loop, discount applied before tax, a mutable default argument accumulating across carts | queued |
-| 3 | Debug: Booking Overlap | An inclusive comparison where it should be exclusive, an offset applied twice, a cancel that leaves a stale index | queued |
-| 4 | Debug: Retry Storm | A retry counter on the class instead of the instance, backoff that never resets, a dedupe set keyed by a mutable object | queued |
+| 1 | Debug: Cart Totals | A repeat add that keeps the old unit price, an off by one boundary in remove that leaves a zero line | shipped |
+| 2 | Debug: LRU Eviction | Doubly linked list pointer repair, promotion on read, a degenerate capacity guard | shipped |
+| 3 | Debug: Snapshot Ledger | A snapshot that aliases the live list, a restore that leaves the cached balance stale, an except clause wider than its error | shipped |
+| 4 | Debug: Task Scheduler | A sift that ignores the right child, a tie-break that ignores insertion order, a double release after cancel, a missing empty guard | shipped |
+| 5 | Debug: Booking Overlap | An inclusive comparison where it should be exclusive, an offset applied twice, a cancel that leaves a stale index | queued |
+| 6 | Debug: Retry Storm | A retry counter on the class instead of the instance, backoff that never resets, a dedupe set keyed by a mutable object | queued |
 
 ## Track E: integration round
 
@@ -175,3 +177,17 @@ validate, retry, stay in budget, degrade instead of crash.
 | 4 | Structured Extraction | Fenced and malformed JSON, schema validation, a repair retry, a partial fallback | queued |
 | 5 | Tool Calling Agent | A loop over judge written tools, an iteration cap, a tool that raises, a tool that does not exist | queued |
 | 6 | Eval Harness | A judge written scorer, pass rate over a case set, catching a regression between two prompt versions inside a token budget | queued |
+
+## Track F: tutorial track
+
+A guided problem where a step is a level: one small requirement at a time, a
+short reason before any code is asked for, and an escape hatch that appears
+after a few missed runs. The gating is not new, it is the multi-level track's
+own. What is new is the two shapes a step can take, a build-up and a fix-up,
+and both entries below link out to the unguided problem they are training a
+solver toward.
+
+| # | Problem | What it tests | Status |
+| --- | --- | --- | --- |
+| 1 | Tutorial: Attendance Register | Encapsulation across seven guided steps: owning a private list, answering questions about it instead of handing it over, and returning a copy from `roll()` rather than the live list | shipped |
+| 2 | Tutorial: Your First Debugging Round | The reproduce, narrow, fix, fix, name sequence over two planted bugs: a lookup in `count()` that was never lowercased to match storage, and a tie-break in `top()` that sorted by count alone instead of a total order | shipped |

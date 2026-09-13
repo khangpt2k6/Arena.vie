@@ -11,7 +11,10 @@ import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
+import { debugCartTotals } from './debug/cart-totals'
 import { debugLruEviction } from './debug/lru-eviction'
+import { debugSnapshotLedger } from './debug/snapshot-ledger'
+import { debugTaskScheduler } from './debug/task-scheduler'
 import { bankingSystem } from './icf/banking-system'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
@@ -30,6 +33,8 @@ import { observerStockTicker } from './patterns/observer-stock-ticker'
 import { stateVendingMachine } from './patterns/state-vending-machine'
 import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
 import { templateReportExport } from './patterns/template-report-export'
+import { tutorialAttendanceRegister } from './tutorial/attendance-register'
+import { tutorialFirstDebug } from './tutorial/first-debug'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
@@ -43,6 +48,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
  */
 export const problems: Problem[] = [
   // Encapsulation & modelling
+  tutorialAttendanceRegister,
   shoppingCart,
   ticTacToe,
   lruCache,
@@ -65,7 +71,11 @@ export const problems: Problem[] = [
   builderHttpRequest,
   concertSeatBooking,
   // Reading code you did not write
+  tutorialFirstDebug,
+  debugCartTotals,
   debugLruEviction,
+  debugSnapshotLedger,
+  debugTaskScheduler,
   // State & history
   stateVendingMachine,
   textEditorUndo,
@@ -95,7 +105,7 @@ export const allTopics: string[] = [
   ...new Set(problems.flatMap((problem) => problem.topics)),
 ].sort((a, b) => a.localeCompare(b, 'vi'))
 
-export const allCategories = ['icf', 'classic', 'pattern', 'debug', 'integration'] as const
+export const allCategories = ['icf', 'classic', 'pattern', 'debug', 'integration', 'tutorial'] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
 export const _allCategoriesExhaustive: Exclude<Category, (typeof allCategories)[number]> extends never

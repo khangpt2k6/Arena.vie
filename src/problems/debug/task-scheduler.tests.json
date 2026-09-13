@@ -1,0 +1,2145 @@
+[
+  {
+    "id": "d-tour",
+    "level": 1,
+    "name": "Every method, on two tasks that cannot trip anything",
+    "sample": true,
+    "regression": true,
+    "input": "New\nAdd build 1\nAdd test 2 build\nPending\nPop\nComplete build\nPop\nComplete test\nPending\nOrder\nCancel build",
+    "expected": "add build 0\nadd test 1\npending 2\npop build\ncomplete build 1\npop test\ncomplete test 0\npending 0\norder build,test\ncancel build no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add build 1",
+        "out": [
+          "add build 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'build'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add test 2 build",
+        "out": [
+          "add test 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'test'",
+              "2",
+              "['build']"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 2"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop build"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'build'"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete build",
+        "out": [
+          "complete build 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'build'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop test"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'test'"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete test",
+        "out": [
+          "complete test 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'test'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order build,test"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['build', 'test']"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel build",
+        "out": [
+          "cancel build no"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'build'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-right-child",
+    "level": 1,
+    "name": "Six tasks, which forces a right child comparison",
+    "sample": true,
+    "regression": false,
+    "input": "New\nAdd a 5\nAdd b 3\nAdd c 9\nAdd d 1\nAdd e 7\nAdd f 2\nDrain",
+    "expected": "add a 0\nadd b 0\nadd c 0\nadd d 0\nadd e 0\nadd f 0\ndrain d,f,b,a,e,c",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 5",
+        "out": [
+          "add a 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'a'",
+              "5",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 3",
+        "out": [
+          "add b 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'b'",
+              "3",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 9",
+        "out": [
+          "add c 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'c'",
+              "9",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add d 1",
+        "out": [
+          "add d 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'d'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add e 7",
+        "out": [
+          "add e 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'e'",
+              "7",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add f 2",
+        "out": [
+          "add f 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'f'",
+              "2",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Drain",
+        "out": [
+          "drain d,f,b,a,e,c"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'d'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'f'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'b'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'a'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'e'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'c'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['d', 'f', 'b', 'a', 'e', 'c']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-fifo",
+    "level": 1,
+    "name": "Three tasks at one priority, which must come out in order added",
+    "sample": true,
+    "regression": false,
+    "input": "New\nAdd first 4\nAdd second 4\nAdd third 4\nDrain",
+    "expected": "add first 0\nadd second 0\nadd third 0\ndrain first,second,third",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add first 4",
+        "out": [
+          "add first 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'first'",
+              "4",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add second 4",
+        "out": [
+          "add second 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'second'",
+              "4",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add third 4",
+        "out": [
+          "add third 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'third'",
+              "4",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Drain",
+        "out": [
+          "drain first,second,third"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'first'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'second'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'third'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['first', 'second', 'third']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-cancel-then-complete",
+    "level": 1,
+    "name": "Completing a task that was already cancelled",
+    "sample": true,
+    "regression": false,
+    "input": "New\nAdd setup 1\nAdd other 1\nAdd ship 2 setup other\nCancel setup\nComplete setup\nPop\nComplete other\nOrder\nPending",
+    "expected": "add setup 0\nadd other 0\nadd ship 2\ncancel setup yes\ncomplete setup 0\npop other\ncomplete other 1\norder other\npending 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add setup 1",
+        "out": [
+          "add setup 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'setup'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add other 1",
+        "out": [
+          "add other 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'other'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add ship 2 setup other",
+        "out": [
+          "add ship 2"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'ship'",
+              "2",
+              "['setup', 'other']"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel setup",
+        "out": [
+          "cancel setup yes"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'setup'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete setup",
+        "out": [
+          "complete setup 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'setup'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop other"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'other'"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete other",
+        "out": [
+          "complete other 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'other'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order other"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['other']"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-empty-pop",
+    "level": 1,
+    "name": "Popping a scheduler with nothing left",
+    "sample": true,
+    "regression": false,
+    "input": "New\nAdd only 1\nPop\nTryPop\nTryPop",
+    "expected": "add only 0\npop only\ntrypop -\ntrypop -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add only 1",
+        "out": [
+          "add only 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'only'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop only"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'only'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPop",
+        "out": [
+          "trypop -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryPop",
+        "out": [
+          "trypop -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-mask-order",
+    "level": 1,
+    "name": "Ordering with ties, at a size the heap has to rebalance",
+    "sample": false,
+    "regression": false,
+    "input": "New\nAdd a 2\nAdd b 1\nAdd c 2\nAdd d 1\nAdd e 3\nAdd f 1\nAdd g 2\nDrain",
+    "expected": "add a 0\nadd b 0\nadd c 0\nadd d 0\nadd e 0\nadd f 0\nadd g 0\ndrain b,d,f,a,c,g,e",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 2",
+        "out": [
+          "add a 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'a'",
+              "2",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 1",
+        "out": [
+          "add b 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'b'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 2",
+        "out": [
+          "add c 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'c'",
+              "2",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add d 1",
+        "out": [
+          "add d 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'d'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add e 3",
+        "out": [
+          "add e 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'e'",
+              "3",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add f 1",
+        "out": [
+          "add f 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'f'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add g 2",
+        "out": [
+          "add g 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'g'",
+              "2",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Drain",
+        "out": [
+          "drain b,d,f,a,c,g,e"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'b'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'d'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'f'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'a'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'c'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'g'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'e'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['b', 'd', 'f', 'a', 'c', 'g', 'e']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-deep-heap",
+    "level": 1,
+    "name": "Ten tasks, descending priority, so every push sinks",
+    "sample": false,
+    "regression": false,
+    "input": "New\nAdd t9 9\nAdd t8 8\nAdd t7 7\nAdd t6 6\nAdd t5 5\nAdd t4 4\nAdd t3 3\nAdd t2 2\nAdd t1 1\nAdd t0 0\nDrain",
+    "expected": "add t9 0\nadd t8 0\nadd t7 0\nadd t6 0\nadd t5 0\nadd t4 0\nadd t3 0\nadd t2 0\nadd t1 0\nadd t0 0\ndrain t0,t1,t2,t3,t4,t5,t6,t7,t8,t9",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add t9 9",
+        "out": [
+          "add t9 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t9'",
+              "9",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t8 8",
+        "out": [
+          "add t8 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t8'",
+              "8",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t7 7",
+        "out": [
+          "add t7 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t7'",
+              "7",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t6 6",
+        "out": [
+          "add t6 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t6'",
+              "6",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t5 5",
+        "out": [
+          "add t5 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t5'",
+              "5",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t4 4",
+        "out": [
+          "add t4 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t4'",
+              "4",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t3 3",
+        "out": [
+          "add t3 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t3'",
+              "3",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t2 2",
+        "out": [
+          "add t2 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t2'",
+              "2",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t1 1",
+        "out": [
+          "add t1 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t1'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add t0 0",
+        "out": [
+          "add t0 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'t0'",
+              "0",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Drain",
+        "out": [
+          "drain t0,t1,t2,t3,t4,t5,t6,t7,t8,t9"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t0'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t1'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t2'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t3'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t4'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t5'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t6'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t7'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t8'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'t9'"
+          },
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-two-blockers",
+    "level": 1,
+    "name": "A task waiting on two things, one of them cancelled then completed",
+    "sample": false,
+    "regression": false,
+    "input": "New\nAdd alpha 1\nAdd beta 1\nAdd gamma 0 alpha beta\nCancel alpha\nComplete alpha\nPop\nOrder\nComplete beta\nTryPop\nPending",
+    "expected": "add alpha 0\nadd beta 0\nadd gamma 2\ncancel alpha yes\ncomplete alpha 0\npop beta\norder beta\ncomplete beta 1\ntrypop gamma\npending 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add alpha 1",
+        "out": [
+          "add alpha 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'alpha'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add beta 1",
+        "out": [
+          "add beta 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'beta'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add gamma 0 alpha beta",
+        "out": [
+          "add gamma 2"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'gamma'",
+              "0",
+              "['alpha', 'beta']"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel alpha",
+        "out": [
+          "cancel alpha yes"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'alpha'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete alpha",
+        "out": [
+          "complete alpha 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'alpha'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop beta"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'beta'"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order beta"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['beta']"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete beta",
+        "out": [
+          "complete beta 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'beta'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPop",
+        "out": [
+          "trypop gamma"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'gamma'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-empty-from-new",
+    "level": 1,
+    "name": "Popping a scheduler that never had anything",
+    "sample": false,
+    "regression": false,
+    "input": "New\nTryPop\nPending\nOrder",
+    "expected": "trypop -\npending 0\norder ",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryPop",
+        "out": [
+          "trypop -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order "
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-two-tasks",
+    "level": 1,
+    "name": "Two tasks, distinct priorities, no dependencies",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd slow 9\nAdd quick 1\nPop\nPop\nOrder\nPending",
+    "expected": "add slow 0\nadd quick 0\npop quick\npop slow\norder quick,slow\npending 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add slow 9",
+        "out": [
+          "add slow 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'slow'",
+              "9",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add quick 1",
+        "out": [
+          "add quick 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'quick'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop quick"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'quick'"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop slow"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'slow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order quick,slow"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['quick', 'slow']"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 2"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-chain",
+    "level": 1,
+    "name": "A straight chain of three, completed in order",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd one 1\nAdd two 1 one\nAdd three 1 two\nPop\nComplete one\nPop\nComplete two\nPop\nComplete three\nOrder\nPending",
+    "expected": "add one 0\nadd two 1\nadd three 1\npop one\ncomplete one 1\npop two\ncomplete two 1\npop three\ncomplete three 0\norder one,two,three\npending 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add one 1",
+        "out": [
+          "add one 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'one'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add two 1 one",
+        "out": [
+          "add two 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'two'",
+              "1",
+              "['one']"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add three 1 two",
+        "out": [
+          "add three 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'three'",
+              "1",
+              "['two']"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop one"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete one",
+        "out": [
+          "complete one 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'one'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop two"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete two",
+        "out": [
+          "complete two 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'two'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop three"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'three'"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete three",
+        "out": [
+          "complete three 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'three'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order one,two,three"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['one', 'two', 'three']"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-cancel-only",
+    "level": 1,
+    "name": "Cancelling, without completing anything afterwards",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd keep 1\nAdd drop 2\nCancel drop\nCancel drop\nPending\nPop\nOrder",
+    "expected": "add keep 0\nadd drop 0\ncancel drop yes\ncancel drop no\npending 1\npop keep\norder keep",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add keep 1",
+        "out": [
+          "add keep 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'keep'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add drop 2",
+        "out": [
+          "add drop 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'drop'",
+              "2",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel drop",
+        "out": [
+          "cancel drop yes"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'drop'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel drop",
+        "out": [
+          "cancel drop no"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'drop'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop keep"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'keep'"
+          }
+        ]
+      },
+      {
+        "cmd": "Order",
+        "out": [
+          "order keep"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "order",
+            "args": [],
+            "returns": "['keep']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-unknown-names",
+    "level": 1,
+    "name": "Completing and cancelling names that were never added",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd real 1\nComplete ghost\nCancel ghost\nPending\nPop",
+    "expected": "add real 0\ncomplete ghost 0\ncancel ghost no\npending 1\npop real",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add real 1",
+        "out": [
+          "add real 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'real'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Complete ghost",
+        "out": [
+          "complete ghost 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "complete",
+            "args": [
+              "'ghost'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel ghost",
+        "out": [
+          "cancel ghost no"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'ghost'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pop",
+        "out": [
+          "pop real"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pop",
+            "args": [],
+            "returns": "'real'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-add-reports-blockers",
+    "level": 1,
+    "name": "What add returns, before anything is popped",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd a 1\nAdd b 1 a\nAdd c 1 a b\nAdd d 1 missing\nPending",
+    "expected": "add a 0\nadd b 1\nadd c 2\nadd d 0\npending 4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 1",
+        "out": [
+          "add a 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'a'",
+              "1",
+              "[]"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 1 a",
+        "out": [
+          "add b 1"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'b'",
+              "1",
+              "['a']"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 1 a b",
+        "out": [
+          "add c 2"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'c'",
+              "1",
+              "['a', 'b']"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add d 1 missing",
+        "out": [
+          "add d 0"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add",
+            "args": [
+              "'d'",
+              "1",
+              "['missing']"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Pending",
+        "out": [
+          "pending 4"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "pending",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-declare",
+    "level": 1,
+    "name": "Declare",
+    "sample": true,
+    "regression": false,
+    "input": "Declare",
+    "expected": "bug MinHeap._less\nbug MinHeap._sift_down\nbug Scheduler.complete\nbug Scheduler.pop",
+    "steps": [
+      {
+        "cmd": "Declare",
+        "out": [
+          "bug MinHeap._less",
+          "bug MinHeap._sift_down",
+          "bug Scheduler.complete",
+          "bug Scheduler.pop"
+        ],
+        "calls": []
+      }
+    ]
+  }
+]

@@ -17,10 +17,17 @@
  * Clarifying is five minutes of the slot and fifteen percent of the mark. The
  * rate is the lesson, so the page shows both bars against each other.
  *
- * The colours are the categorical accents plus brand, which the biggest row
- * takes because owning state is what this app is for. Brand and accent-3 are
- * both amber once the dark theme lifts them, so those two are kept three slots
- * apart and every row carries its name. Colour is never the only cue here.
+ * The colours are the four categorical accents plus brand, and which row gets
+ * which is decided by one collision. Brand and accent-3 are both amber once the
+ * dark theme lifts them, near enough that a reader taking in the strip at a
+ * glance cannot separate them. Keeping them apart in the order was not enough,
+ * because the stacked list underneath is scanned top to bottom.
+ *
+ * So the two amber values go to the two rows that carry the same number. They
+ * are clarifying and complexity, fifteen each, and confusing one for the other
+ * costs the reader nothing: the proportion they walk away with is right either
+ * way. The three rows a reader has to tell apart, thirty and the two twenties,
+ * get blue, violet and slate, which are distinct in both themes.
  */
 
 /**
@@ -74,8 +81,8 @@ export const DIMENSIONS: Dimension[] = [
       'Only asking things the statement already answers.',
       'Finding the ambiguity at minute thirty, then rewriting.',
     ],
-    tint: 'bg-accent-1',
-    edge: 'border-l-accent-1',
+    tint: 'bg-brand',
+    edge: 'border-l-brand',
   },
   {
     id: 'entities',
@@ -94,8 +101,8 @@ export const DIMENSIONS: Dimension[] = [
       'A caller reaches through two objects to get at a third.',
       'A pattern applied because it is known, not because it is needed.',
     ],
-    tint: 'bg-brand',
-    edge: 'border-l-brand',
+    tint: 'bg-accent-1',
+    edge: 'border-l-accent-1',
   },
   {
     id: 'code',
@@ -135,8 +142,8 @@ export const DIMENSIONS: Dimension[] = [
       'Quoting a figure without saying what n counts.',
       'Saying nothing until asked.',
     ],
-    tint: 'bg-accent-4',
-    edge: 'border-l-accent-4',
+    tint: 'bg-accent-3',
+    edge: 'border-l-accent-3',
   },
   {
     id: 'followups',
@@ -156,8 +163,8 @@ export const DIMENSIONS: Dimension[] = [
       'Reaching for a queue or a service before the object model is settled.',
       'Running out of time, because the first thirty minutes went on typing.',
     ],
-    tint: 'bg-accent-3',
-    edge: 'border-l-accent-3',
+    tint: 'bg-accent-4',
+    edge: 'border-l-accent-4',
   },
 ]
 

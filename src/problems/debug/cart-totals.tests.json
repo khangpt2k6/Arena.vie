@@ -1,0 +1,909 @@
+[
+  {
+    "id": "d-tour",
+    "level": 1,
+    "name": "Every method, before anything goes wrong",
+    "sample": true,
+    "regression": true,
+    "input": "New\nAdd apple 3 150\nAdd pear 2 90\nQty apple\nCount\nSub\nLines\nRem pear 1\nClear\nTryAdd plum 2 60\nTryRem plum 1",
+    "expected": "add apple 3\nadd pear 2\nqty apple 3\ncount 5\nsub 630\nlines 2\n  apple x3 @150\n  pear x2 @90\nrem pear 1\nclear 2\ntryadd ok\ntryrem ok",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 3 150",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "3",
+              "150"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Add pear 2 90",
+        "out": [
+          "add pear 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'pear'",
+              "2",
+              "90"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Qty apple",
+        "out": [
+          "qty apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "quantity",
+            "args": [
+              "'apple'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 5"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 630"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "630"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2",
+          "  apple x3 @150",
+          "  pear x2 @90"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x3 @150', 'pear x2 @90']"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem pear 1",
+        "out": [
+          "rem pear 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'pear'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Clear",
+        "out": [
+          "clear 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "clear",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "TryAdd plum 2 60",
+        "out": [
+          "tryadd ok"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'plum'",
+              "2",
+              "60"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "TryRem plum 1",
+        "out": [
+          "tryrem ok"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'plum'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-reprice",
+    "level": 1,
+    "name": "Adding a sku again at a new price",
+    "sample": true,
+    "regression": false,
+    "input": "New\nAdd apple 2 150\nAdd apple 1 200\nSub\nLines",
+    "expected": "add apple 2\nadd apple 3\nsub 600\nlines 1\n  apple x3 @200",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 2 150",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "2",
+              "150"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 200",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "200"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1",
+          "  apple x3 @200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x3 @200']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-exact-remove",
+    "level": 1,
+    "name": "Removing exactly what the line holds",
+    "sample": true,
+    "regression": false,
+    "input": "New\nAdd apple 3 150\nRem apple 3\nLines\nCount\nQty apple",
+    "expected": "add apple 3\nrem apple 0\nlines 0\ncount 0\nqty apple 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 3 150",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "3",
+              "150"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem apple 3",
+        "out": [
+          "rem apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "3"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Qty apple",
+        "out": [
+          "qty apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "quantity",
+            "args": [
+              "'apple'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-reprice-many",
+    "level": 1,
+    "name": "Three prices on one line",
+    "sample": false,
+    "regression": false,
+    "input": "New\nAdd apple 1 100\nAdd apple 1 200\nAdd apple 1 50\nSub\nLines",
+    "expected": "add apple 1\nadd apple 2\nadd apple 3\nsub 150\nlines 1\n  apple x3 @50",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 100",
+        "out": [
+          "add apple 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "100"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 200",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "200"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 50",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "50"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 150"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1",
+          "  apple x3 @50"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x3 @50']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-ghost-then-add",
+    "level": 1,
+    "name": "A ghost line takes the place a new line should have",
+    "sample": false,
+    "regression": false,
+    "input": "New\nAdd apple 2 150\nAdd pear 1 90\nRem apple 2\nAdd apple 1 300\nLines",
+    "expected": "add apple 2\nadd pear 1\nrem apple 0\nadd apple 1\nlines 2\n  pear x1 @90\n  apple x1 @300",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 2 150",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "2",
+              "150"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add pear 1 90",
+        "out": [
+          "add pear 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'pear'",
+              "1",
+              "90"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem apple 2",
+        "out": [
+          "rem apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "2"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 300",
+        "out": [
+          "add apple 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "300"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2",
+          "  pear x1 @90",
+          "  apple x1 @300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['pear x1 @90', 'apple x1 @300']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-partial",
+    "level": 1,
+    "name": "Partial removes, which neither bug touches",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd apple 5 150\nRem apple 2\nQty apple\nCount\nSub",
+    "expected": "add apple 5\nrem apple 3\nqty apple 3\ncount 3\nsub 450",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 5 150",
+        "out": [
+          "add apple 5"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "5",
+              "150"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem apple 2",
+        "out": [
+          "rem apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "2"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Qty apple",
+        "out": [
+          "qty apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "quantity",
+            "args": [
+              "'apple'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 450"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "450"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-overshoot",
+    "level": 1,
+    "name": "Removing more than the line holds, and a sku never held",
+    "sample": false,
+    "regression": true,
+    "input": "New\nAdd apple 2 150\nRem apple 9\nQty apple\nRem plum 1\nLines\nCount",
+    "expected": "add apple 2\nrem apple 0\nqty apple 0\nrem plum 0\nlines 0\ncount 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 2 150",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "2",
+              "150"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem apple 9",
+        "out": [
+          "rem apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "9"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Qty apple",
+        "out": [
+          "qty apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "quantity",
+            "args": [
+              "'apple'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem plum 1",
+        "out": [
+          "rem plum 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'plum'",
+              "1"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-validation",
+    "level": 1,
+    "name": "The ValueError paths",
+    "sample": false,
+    "regression": true,
+    "input": "New\nTryAdd apple 0 150\nTryAdd apple 1 -5\nTryRem apple 0\nAdd apple 1 150\nCount",
+    "expected": "tryadd error quantity must be positive\ntryadd error price must not be negative\ntryrem error quantity must be positive\nadd apple 1\ncount 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "TryAdd apple 0 150",
+        "out": [
+          "tryadd error quantity must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryAdd apple 1 -5",
+        "out": [
+          "tryadd error price must not be negative"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryRem apple 0",
+        "out": [
+          "tryrem error quantity must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 1 150",
+        "out": [
+          "add apple 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "150"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d-declare",
+    "level": 1,
+    "name": "Declare",
+    "sample": true,
+    "regression": false,
+    "input": "Declare",
+    "expected": "bug Cart.add\nbug Cart.remove",
+    "steps": [
+      {
+        "cmd": "Declare",
+        "out": [
+          "bug Cart.add",
+          "bug Cart.remove"
+        ],
+        "calls": []
+      }
+    ]
+  }
+]

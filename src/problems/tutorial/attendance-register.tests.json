@@ -1,0 +1,4054 @@
+[
+  {
+    "id": "s1-first",
+    "level": 1,
+    "name": "Checking two people in",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben",
+    "expected": "in ana yes\nin ben yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s1-repeat",
+    "level": 1,
+    "name": "The same name twice",
+    "sample": false,
+    "input": "New\nIn ana\nIn ana\nIn ben\nIn ana",
+    "expected": "in ana yes\nin ana no\nin ben yes\nin ana no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s1-lookalike-names",
+    "level": 1,
+    "name": "Names that share a prefix are still different names",
+    "sample": false,
+    "input": "New\nIn ana\nIn anabel\nIn ana\nIn an\nIn anabel",
+    "expected": "in ana yes\nin anabel yes\nin ana no\nin an yes\nin anabel no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In anabel",
+        "out": [
+          "in anabel yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In an",
+        "out": [
+          "in an yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'an'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In anabel",
+        "out": [
+          "in anabel no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s1-queue",
+    "level": 1,
+    "name": "A queue at the door, with two people trying twice",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nIn dane\nIn ben\nIn dane\nIn eli",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nin dane yes\nin ben no\nin dane no\nin eli yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In dane",
+        "out": [
+          "in dane yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'dane'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In dane",
+        "out": [
+          "in dane no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'dane'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In eli",
+        "out": [
+          "in eli yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'eli'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s1-distinct",
+    "level": 1,
+    "name": "Names that only differ by case are different names",
+    "sample": false,
+    "input": "New\nIn Ana\nIn ana\nIn ANA\nIn Ana",
+    "expected": "in Ana yes\nin ana yes\nin ANA yes\nin Ana no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In Ana",
+        "out": [
+          "in Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ANA",
+        "out": [
+          "in ANA yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ANA'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In Ana",
+        "out": [
+          "in Ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s2-asking",
+    "level": 2,
+    "name": "Asking about someone in and someone out",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben\nPresent ana\nPresent cleo",
+    "expected": "in ana yes\nin ben yes\npresent ana yes\npresent cleo no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present cleo",
+        "out": [
+          "present cleo no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s2-empty",
+    "level": 2,
+    "name": "Asking an empty room",
+    "sample": false,
+    "input": "New\nPresent ana\nIn ana\nPresent ana",
+    "expected": "present ana no\nin ana yes\npresent ana yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s2-case-matters",
+    "level": 2,
+    "name": "Asking with the wrong capitalisation",
+    "sample": false,
+    "input": "New\nIn Ana\nIn ana\nPresent ana\nPresent Ana\nPresent ANA",
+    "expected": "in Ana yes\nin ana yes\npresent ana yes\npresent Ana yes\npresent ANA no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In Ana",
+        "out": [
+          "in Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present Ana",
+        "out": [
+          "present Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ANA",
+        "out": [
+          "present ANA no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ANA'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s2-refused",
+    "level": 2,
+    "name": "A refused check-in leaves the answer alone",
+    "sample": false,
+    "input": "New\nIn ana\nIn ana\nPresent ana\nIn ana\nPresent ana",
+    "expected": "in ana yes\nin ana no\npresent ana yes\nin ana no\npresent ana yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s2-asking-twice",
+    "level": 2,
+    "name": "Asking the same question before and after they arrive",
+    "sample": false,
+    "input": "New\nPresent zed\nPresent zed\nIn zed\nPresent zed\nPresent zed",
+    "expected": "present zed no\npresent zed no\nin zed yes\npresent zed yes\npresent zed yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Present zed",
+        "out": [
+          "present zed no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'zed'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Present zed",
+        "out": [
+          "present zed no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'zed'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In zed",
+        "out": [
+          "in zed yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'zed'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present zed",
+        "out": [
+          "present zed yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'zed'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present zed",
+        "out": [
+          "present zed yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'zed'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s3-counting",
+    "level": 3,
+    "name": "Counting as people arrive",
+    "sample": true,
+    "input": "New\nCount\nIn ana\nCount\nIn ben\nIn ana\nCount\nPresent ben",
+    "expected": "count 0\nin ana yes\ncount 1\nin ben yes\nin ana no\ncount 2\npresent ben yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ben",
+        "out": [
+          "present ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s3-zero",
+    "level": 3,
+    "name": "A room nobody has entered",
+    "sample": false,
+    "input": "New\nCount\nPresent ana\nCount",
+    "expected": "count 0\npresent ana no\ncount 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s3-duplicates",
+    "level": 3,
+    "name": "A name checked in three times is counted once",
+    "sample": false,
+    "input": "New\nIn ana\nIn ana\nIn ana\nCount\nPresent ana",
+    "expected": "in ana yes\nin ana no\nin ana no\ncount 1\npresent ana yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s3-lookalikes",
+    "level": 3,
+    "name": "Counting three names that look alike",
+    "sample": false,
+    "input": "New\nIn ana\nIn Ana\nIn anabel\nCount\nPresent Ana\nPresent an\nPresent anabel",
+    "expected": "in ana yes\nin Ana yes\nin anabel yes\ncount 3\npresent Ana yes\npresent an no\npresent anabel yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In Ana",
+        "out": [
+          "in Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In anabel",
+        "out": [
+          "in anabel yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 3"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Present Ana",
+        "out": [
+          "present Ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present an",
+        "out": [
+          "present an no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'an'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Present anabel",
+        "out": [
+          "present anabel yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'anabel'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s3-asked-twice",
+    "level": 3,
+    "name": "Asking for the count twice does not change it",
+    "sample": false,
+    "input": "New\nCount\nCount\nIn ana\nCount\nCount",
+    "expected": "count 0\ncount 0\nin ana yes\ncount 1\ncount 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s4-leaving",
+    "level": 4,
+    "name": "Someone leaves, someone who was never here leaves",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben\nOut ana\nCount\nPresent ana\nOut cleo\nCount",
+    "expected": "in ana yes\nin ben yes\nout ana yes\ncount 1\npresent ana no\nout cleo no\ncount 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Out cleo",
+        "out": [
+          "out cleo no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s4-return",
+    "level": 4,
+    "name": "Leaving and coming back",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nOut ana\nIn ana\nCount\nPresent ana\nOut ana\nOut ana",
+    "expected": "in ana yes\nin ben yes\nout ana yes\nin ana yes\ncount 2\npresent ana yes\nout ana yes\nout ana no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s4-empty-room",
+    "level": 4,
+    "name": "Checking out of a room nobody is in",
+    "sample": false,
+    "input": "New\nOut ana\nCount\nPresent ana\nOut ana",
+    "expected": "out ana no\ncount 0\npresent ana no\nout ana no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s4-everyone-out",
+    "level": 4,
+    "name": "The room empties one by one",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nOut ana\nCount\nOut ben\nCount\nOut cleo\nCount\nOut cleo",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nout ana yes\ncount 2\nout ben yes\ncount 1\nout cleo yes\ncount 0\nout cleo no",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ben",
+        "out": [
+          "out ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Out cleo",
+        "out": [
+          "out cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Out cleo",
+        "out": [
+          "out cleo no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s4-half-out",
+    "level": 4,
+    "name": "One name out of three, asked about from both sides",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nOut ben\nPresent ben\nPresent ana\nCount\nIn ben\nCount",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nout ben yes\npresent ben no\npresent ana yes\ncount 2\nin ben yes\ncount 3",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ben",
+        "out": [
+          "out ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ben",
+        "out": [
+          "present ben no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 3"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s5-order",
+    "level": 5,
+    "name": "The roll, in arrival order",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nOut ben\nRoll\nIn ben\nRoll",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nout ben yes\nroll ana,cleo\nin ben yes\nroll ana,cleo,ben",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ben",
+        "out": [
+          "out ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana,cleo,ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'cleo', 'ben']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s5-tamper",
+    "level": 5,
+    "name": "Editing the list the register handed back",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nTamper\nCount\nRoll",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\ntamper ana,ben,cleo\ncount 3\nroll ana,ben,cleo",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tamper",
+        "out": [
+          "tamper ana,ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben', 'cleo']"
+          },
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 3"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana,ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben', 'cleo']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s5-tamper-twice",
+    "level": 5,
+    "name": "Tampering twice, then asking again",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nTamper\nTamper\nRoll\nCount\nPresent ana",
+    "expected": "in ana yes\nin ben yes\ntamper ana,ben\ntamper ana,ben\nroll ana,ben\ncount 2\npresent ana yes",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tamper",
+        "out": [
+          "tamper ana,ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben']"
+          },
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tamper",
+        "out": [
+          "tamper ana,ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben']"
+          },
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben']"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana,ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s5-first-name",
+    "level": 5,
+    "name": "The roll after the first arrival leaves",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nRoll\nOut ana\nRoll\nTamper\nRoll",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nroll ana,ben,cleo\nout ana yes\nroll ben,cleo\ntamper ben,cleo\nroll ben,cleo",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana,ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana', 'ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tamper",
+        "out": [
+          "tamper ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          },
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s5-empty-roll",
+    "level": 5,
+    "name": "The roll of a room nobody is in",
+    "sample": false,
+    "input": "New\nCount\nRoll\nIn ana\nRoll\nOut ana\nRoll",
+    "expected": "count 0\nroll \nin ana yes\nroll ana\nout ana yes\nroll ",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll "
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana']"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll "
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s6-clearing",
+    "level": 6,
+    "name": "Emptying the room and filling it again",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben\nReset\nCount\nRoll\nIn cleo\nRoll\nReset\nReset",
+    "expected": "in ana yes\nin ben yes\nreset 2\ncount 0\nroll \nin cleo yes\nroll cleo\nreset 1\nreset 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll "
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s6-reset-empty",
+    "level": 6,
+    "name": "Resetting a room that is already empty",
+    "sample": false,
+    "input": "New\nReset\nCount\nIn ana\nReset\nCount",
+    "expected": "reset 0\ncount 0\nin ana yes\nreset 1\ncount 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s6-three-dropped",
+    "level": 6,
+    "name": "What reset reports it dropped",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nReset\nCount\nPresent ana\nRoll",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nreset 3\ncount 0\npresent ana no\nroll ",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 3"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana no"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll "
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s6-after-leaving",
+    "level": 6,
+    "name": "Reset counts who is left, not who ever arrived",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nIn cleo\nOut ben\nReset\nCount\nIn ana\nRoll",
+    "expected": "in ana yes\nin ben yes\nin cleo yes\nout ben yes\nreset 2\ncount 0\nin ana yes\nroll ana",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ben",
+        "out": [
+          "out ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s6-reset-then-tamper",
+    "level": 6,
+    "name": "Tampering after a reset and a refill",
+    "sample": false,
+    "input": "New\nIn ana\nReset\nIn ben\nIn cleo\nTamper\nRoll\nCount",
+    "expected": "in ana yes\nreset 1\nin ben yes\nin cleo yes\ntamper ben,cleo\nroll ben,cleo\ncount 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Tamper",
+        "out": [
+          "tamper ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          },
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s7-absent",
+    "level": 7,
+    "name": "Who on the roster is missing",
+    "sample": true,
+    "input": "New\nIn ben\nIn ana\nAbsent ana ben cleo dane\nOut ana\nAbsent ana ben cleo dane",
+    "expected": "in ben yes\nin ana yes\nabsent cleo,dane\nout ana yes\nabsent ana,cleo,dane",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben cleo dane",
+        "out": [
+          "absent cleo,dane"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben', 'cleo', 'dane']"
+            ],
+            "returns": "['cleo', 'dane']"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben cleo dane",
+        "out": [
+          "absent ana,cleo,dane"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben', 'cleo', 'dane']"
+            ],
+            "returns": "['ana', 'cleo', 'dane']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s7-everything",
+    "level": 7,
+    "name": "Every method, end to end",
+    "sample": true,
+    "input": "New\nIn ana\nIn ben\nPresent ana\nCount\nOut ben\nRoll\nTamper\nAbsent ana ben\nReset\nCount\nAbsent ana ben",
+    "expected": "in ana yes\nin ben yes\npresent ana yes\ncount 2\nout ben yes\nroll ana\ntamper ana\nabsent ben\nreset 1\ncount 0\nabsent ana,ben",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Present ana",
+        "out": [
+          "present ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "is_present",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ben",
+        "out": [
+          "out ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll ana"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tamper",
+        "out": [
+          "tamper ana"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana']"
+          },
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['ana']"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben",
+        "out": [
+          "absent ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben']"
+            ],
+            "returns": "['ben']"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 1"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben",
+        "out": [
+          "absent ana,ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben']"
+            ],
+            "returns": "['ana', 'ben']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s7-nobody-missing",
+    "level": 7,
+    "name": "A roster where everyone turned up",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nAbsent ana ben\nOut ana\nAbsent ana ben",
+    "expected": "in ana yes\nin ben yes\nabsent \nout ana yes\nabsent ana",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben",
+        "out": [
+          "absent "
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben']"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Out ana",
+        "out": [
+          "out ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_out",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben",
+        "out": [
+          "absent ana"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben']"
+            ],
+            "returns": "['ana']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s7-roster-order",
+    "level": 7,
+    "name": "The answer follows the roster, not the arrival order",
+    "sample": false,
+    "input": "New\nIn cleo\nIn ana\nRoll\nAbsent dane cleo ben ana\nAbsent ana ben cleo dane",
+    "expected": "in cleo yes\nin ana yes\nroll cleo,ana\nabsent dane,ben\nabsent ben,dane",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In cleo",
+        "out": [
+          "in cleo yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'cleo'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Roll",
+        "out": [
+          "roll cleo,ana"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "roll",
+            "args": [],
+            "returns": "['cleo', 'ana']"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent dane cleo ben ana",
+        "out": [
+          "absent dane,ben"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['dane', 'cleo', 'ben', 'ana']"
+            ],
+            "returns": "['dane', 'ben']"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben cleo dane",
+        "out": [
+          "absent ben,dane"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben', 'cleo', 'dane']"
+            ],
+            "returns": "['ben', 'dane']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s7-empty-room",
+    "level": 7,
+    "name": "A roster against a room that has been cleared",
+    "sample": false,
+    "input": "New\nIn ana\nIn ben\nAbsent ana ben cleo\nReset\nAbsent ana ben cleo\nCount",
+    "expected": "in ana yes\nin ben yes\nabsent cleo\nreset 2\nabsent ana,ben,cleo\ncount 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In ana",
+        "out": [
+          "in ana yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In ben",
+        "out": [
+          "in ben yes"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "check_in",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben cleo",
+        "out": [
+          "absent cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben', 'cleo']"
+            ],
+            "returns": "['cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset",
+        "out": [
+          "reset 2"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "reset",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Absent ana ben cleo",
+        "out": [
+          "absent ana,ben,cleo"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "absent",
+            "args": [
+              "['ana', 'ben', 'cleo']"
+            ],
+            "returns": "['ana', 'ben', 'cleo']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 0"
+        ],
+        "calls": [
+          {
+            "target": "Register",
+            "method": "count",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  }
+]

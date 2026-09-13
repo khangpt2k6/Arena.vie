@@ -188,7 +188,13 @@ for (const problem of selected) {
   // rather than a skeleton, so it gets a run of its own. Two things are being
   // proved: the planted bugs are real, and the cases marked as regressions
   // were actually green before the fix.
-  if (problem.category === 'debug') {
+  //
+  // A fix-up tutorial is the same thing with a guide rail, so it gets the same
+  // run. It is told apart from a build-up tutorial by its starter carrying a
+  // BUGS manifest, which is the one thing only a fix-up has.
+  const fixUpTutorial =
+    problem.category === 'tutorial' && /BUGS\s*=\s*\[/.test(problem.starter.python ?? '')
+  if (problem.category === 'debug' || fixUpTutorial) {
     const starterSource = problem.starter.python ?? ''
     const starterRuns = runProblem(
       starterSource,
@@ -234,7 +240,9 @@ for (const problem of selected) {
       failures.push({
         problem: problem.slug,
         test: '-',
-        detail: 'a debug starter is a working implementation, not a skeleton with stubs',
+        detail:
+          'a debug or fix-up tutorial starter is a working implementation, ' +
+          'not a skeleton with stubs',
       })
     }
   }

@@ -17,6 +17,7 @@ const CATEGORY_STYLE: Record<Category, string> = {
   pattern: 'bg-surface-alt text-ink-soft',
   debug: 'bg-surface-alt text-ink-soft',
   integration: 'bg-surface-alt text-ink-soft',
+  tutorial: 'bg-surface-alt text-ink-soft',
 }
 
 const CATEGORY_SHORT: Record<Category, string> = {
@@ -25,6 +26,7 @@ const CATEGORY_SHORT: Record<Category, string> = {
   pattern: 'Design pattern',
   debug: 'Debugging',
   integration: 'Integration',
+  tutorial: 'Tutorial',
 }
 
 export function CategoryBadge({ value }: { value: Category }) {

@@ -24,6 +24,12 @@ import type { Dimension, DimensionId } from '../lib/interviewGuide'
  * the two fail to line up is the whole argument for slowing down at the start.
  */
 
+/**
+ * The paragraph that keeps the percentages honest. Named because the bot has to
+ * know which element it is never allowed to sit on.
+ */
+const HONESTY = 'scoring-honesty'
+
 function Mark({ good }: { good: boolean }) {
   return (
     <svg
@@ -197,7 +203,10 @@ export function InterviewGuidePage() {
           ))}
         </ol>
 
-        <p className="mt-4 rounded-lg bg-surface-alt px-3 py-2.5 text-[12px] leading-5 text-muted">
+        <p
+          id={HONESTY}
+          className="mt-4 rounded-lg bg-surface-alt px-3 py-2.5 text-[12px] leading-5 text-muted"
+        >
           These are shares of the score, not odds. They say where a panel puts its attention when
           the debrief gets written, and nothing at all about whether an offer follows. That turns
           on the level you are hired at, the rest of the loop, and who else sat that week. No two
@@ -285,7 +294,7 @@ export function InterviewGuidePage() {
         </div>
       </section>
 
-      <GuideBot active={lit} />
+      <GuideBot active={lit} clearOf={HONESTY} />
     </div>
   )
 }

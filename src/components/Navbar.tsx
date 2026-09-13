@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
 import { AccountMenu } from './AccountMenu'
@@ -16,6 +17,35 @@ export function Navbar() {
   const progress = useProgress()
   const solved = problems.filter((problem) => progress[problem.slug]?.status === 'solved').length
   const percent = Math.round((solved / problems.length) * 100)
+
+  const strip = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+
+  /**
+   * Bring the current page's link into the strip.
+   *
+   * Once the links scroll, landing on a page whose link sits off the right hand
+   * end means the highlight exists and nobody sees it, which reads as no page
+   * being current at all. Only when the strip actually overflows: on a desktop
+   * everything fits, and calling this there can still nudge the page.
+   */
+  useEffect(() => {
+    const row = strip.current
+    if (!row || row.scrollWidth <= row.clientWidth) return
+
+    const here = row.querySelector('[aria-current="page"]')
+    if (!(here instanceof HTMLElement)) return
+
+    let smooth = true
+    try {
+      smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    } catch {
+      // Keep the slide. It is the same distance either way.
+    }
+
+    // nearest on both axes, so the strip scrolls sideways and the page holds still.
+    here.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: smooth ? 'smooth' : 'auto' })
+  }, [pathname])
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface">
@@ -35,7 +65,7 @@ export function Navbar() {
           </span>
         </NavLink>
 
-        <nav className="scroll-strip flex min-w-0 items-center gap-1 overflow-x-auto">
+        <nav ref={strip} className="scroll-strip flex min-w-0 items-center gap-1 overflow-x-auto">
           <NavLink to="/" end className={linkClass}>
             Problems
           </NavLink>

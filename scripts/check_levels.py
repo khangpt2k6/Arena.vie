@@ -44,6 +44,17 @@ RULES = {
         "forbidden": {1: ["scan"], 3: ["backup ", "restore "]},
         "required": {2: "scan ", 4: "restore "},
     },
+    "attendance-register": {
+        "forbidden": {
+            1: ["count ", "roll ", "absent "],
+            2: ["roll ", "absent "],
+            3: ["roll ", "absent "],
+            4: ["roll ", "absent "],
+            5: ["absent "],
+            6: ["absent "],
+        },
+        "required": {3: "count ", 5: "roll ", 7: "absent "},
+    },
 }
 
 MIN_CASES_PER_LEVEL = 5

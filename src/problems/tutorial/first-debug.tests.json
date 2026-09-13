@@ -1,0 +1,3355 @@
+[
+  {
+    "id": "t1-run",
+    "level": 1,
+    "name": "Every method, on text that hides nothing",
+    "sample": true,
+    "regression": true,
+    "input": "New\nLine the cat sat\nLine the dog sat the\nLines\nTotal\nDistinct\nCount sat\nTop 2",
+    "expected": "line 3\nline 4\nlines 2\ntotal 7\ndistinct 4\ncount sat 2\ntop the,sat",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line the cat sat",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'the cat sat'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line the dog sat the",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'the dog sat the'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 7"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Count sat",
+        "out": [
+          "count sat 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'sat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top the,sat"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "['the', 'sat']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t1-empty",
+    "level": 1,
+    "name": "Before any line is added",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLines\nTotal\nDistinct\nCount cat",
+    "expected": "lines 0\ntotal 0\ndistinct 0\ncount cat 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count cat",
+        "out": [
+          "count cat 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'cat'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t1-repeats",
+    "level": 1,
+    "name": "The same word three times on one line",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine bee bee bee\nLine ant bee\nLines\nTotal\nDistinct\nCount bee\nCount ant\nTop 2",
+    "expected": "line 1\nline 2\nlines 2\ntotal 5\ndistinct 2\ncount bee 4\ncount ant 1\ntop bee,ant",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line bee bee bee",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'bee bee bee'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Line ant bee",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'ant bee'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 5"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count bee",
+        "out": [
+          "count bee 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'bee'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Count ant",
+        "out": [
+          "count ant 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'ant'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top bee,ant"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "['bee', 'ant']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t1-unseen",
+    "level": 1,
+    "name": "A word that was never there, and a top as wide as the register",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine sun sun moon\nLine star star star\nLines\nTotal\nDistinct\nCount comet\nCount sun\nTop 3",
+    "expected": "line 2\nline 3\nlines 2\ntotal 6\ndistinct 3\ncount comet 0\ncount sun 2\ntop star,sun,moon",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line sun sun moon",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'sun sun moon'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line star star star",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'star star star'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 6"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count comet",
+        "out": [
+          "count comet 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'comet'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count sun",
+        "out": [
+          "count sun 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'sun'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top star,sun,moon"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "['star', 'sun', 'moon']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t1-spacing",
+    "level": 1,
+    "name": "Runs of spaces between the words",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine  red   green  red\nLines\nTotal\nDistinct\nCount red\nCount green\nTop 2",
+    "expected": "line 2\nlines 1\ntotal 3\ndistinct 2\ncount red 2\ncount green 1\ntop red,green",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line  red   green  red",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "' red   green  red'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count red",
+        "out": [
+          "count red 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'red'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count green",
+        "out": [
+          "count green 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'green'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top red,green"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "['red', 'green']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t2-narrow",
+    "level": 2,
+    "name": "The same word in two cases, counted but not queried",
+    "sample": true,
+    "regression": true,
+    "input": "New\nLine The cat sat\nLine the cat ran\nDistinct\nTotal\nCount cat",
+    "expected": "line 3\nline 4\ndistinct 4\ntotal 6\ncount cat 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line The cat sat",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'The cat sat'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line the cat ran",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'the cat ran'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 6"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Count cat",
+        "out": [
+          "count cat 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'cat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t2-lines",
+    "level": 2,
+    "name": "Line and word totals, which are not in question",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine One Two THREE\nLine four FIVE\nLines\nTotal\nDistinct",
+    "expected": "line 3\nline 5\nlines 2\ntotal 5\ndistinct 5",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line One Two THREE",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'One Two THREE'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line four FIVE",
+        "out": [
+          "line 5"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'four FIVE'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 5"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 5"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t2-folded",
+    "level": 2,
+    "name": "Three lines of the same two words, and the register still knows two",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine Dog Cat\nLine DOG cat\nLine dog CAT\nLines\nTotal\nDistinct\nCount dog\nCount cat",
+    "expected": "line 2\nline 2\nline 2\nlines 3\ntotal 6\ndistinct 2\ncount dog 3\ncount cat 3",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Dog Cat",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Dog Cat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line DOG cat",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'DOG cat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line dog CAT",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'dog CAT'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 6"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count dog",
+        "out": [
+          "count dog 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'dog'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count cat",
+        "out": [
+          "count cat 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'cat'"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t2-ranked",
+    "level": 2,
+    "name": "Folding decides the ranking, and no two counts are equal",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine Sun sun SUN\nLine moon moon\nLine star\nLines\nTotal\nDistinct\nCount sun\nCount moon\nCount star\nTop 3",
+    "expected": "line 1\nline 2\nline 3\nlines 3\ntotal 6\ndistinct 3\ncount sun 3\ncount moon 2\ncount star 1\ntop sun,moon,star",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Sun sun SUN",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Sun sun SUN'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Line moon moon",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'moon moon'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line star",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'star'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 6"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count sun",
+        "out": [
+          "count sun 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'sun'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count moon",
+        "out": [
+          "count moon 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'moon'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count star",
+        "out": [
+          "count star 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'star'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top sun,moon,star"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "['sun', 'moon', 'star']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t2-caps",
+    "level": 2,
+    "name": "Every word typed in capitals, every question asked in lowercase",
+    "sample": false,
+    "regression": true,
+    "input": "New\nLine RED GREEN RED\nLine BLUE\nLines\nTotal\nDistinct\nCount red\nCount green\nCount blue\nCount black",
+    "expected": "line 2\nline 3\nlines 2\ntotal 4\ndistinct 3\ncount red 2\ncount green 1\ncount blue 1\ncount black 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line RED GREEN RED",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'RED GREEN RED'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line BLUE",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'BLUE'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count red",
+        "out": [
+          "count red 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'red'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count green",
+        "out": [
+          "count green 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'green'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count blue",
+        "out": [
+          "count blue 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'blue'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count black",
+        "out": [
+          "count black 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'black'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t3-case",
+    "level": 3,
+    "name": "Asking for a word with a capital letter",
+    "sample": true,
+    "regression": false,
+    "input": "New\nLine The cat sat\nLine the cat ran\nCount The\nCount Cat\nCount cat\nCount CAT",
+    "expected": "line 3\nline 4\ncount The 2\ncount Cat 2\ncount cat 2\ncount CAT 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line The cat sat",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'The cat sat'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line the cat ran",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'the cat ran'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Count The",
+        "out": [
+          "count The 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'The'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Cat",
+        "out": [
+          "count Cat 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Cat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count cat",
+        "out": [
+          "count cat 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'cat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count CAT",
+        "out": [
+          "count CAT 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'CAT'"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t3-case-more",
+    "level": 3,
+    "name": "Mixed case, asked every way round",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine Ana BEN ana\nCount Ana\nCount ana\nCount ANA\nCount Ben\nCount ben\nCount nobody",
+    "expected": "line 2\ncount Ana 2\ncount ana 2\ncount ANA 2\ncount Ben 1\ncount ben 1\ncount nobody 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Ana BEN ana",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Ana BEN ana'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Ana",
+        "out": [
+          "count Ana 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Ana'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count ana",
+        "out": [
+          "count ana 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'ana'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count ANA",
+        "out": [
+          "count ANA 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'ANA'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Ben",
+        "out": [
+          "count Ben 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Ben'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count ben",
+        "out": [
+          "count ben 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count nobody",
+        "out": [
+          "count nobody 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'nobody'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t3-prefix",
+    "level": 3,
+    "name": "Words that begin with one another",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine Cat cats CAT catalog\nCount Cat\nCount Cats\nCount CATALOG\nCount ca\nDistinct\nTotal",
+    "expected": "line 3\ncount Cat 2\ncount Cats 1\ncount CATALOG 1\ncount ca 0\ndistinct 3\ntotal 4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Cat cats CAT catalog",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Cat cats CAT catalog'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Cat",
+        "out": [
+          "count Cat 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Cat'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Cats",
+        "out": [
+          "count Cats 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Cats'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count CATALOG",
+        "out": [
+          "count CATALOG 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'CATALOG'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count ca",
+        "out": [
+          "count ca 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'ca'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t3-counts-differ",
+    "level": 3,
+    "name": "Three capitalised questions, three different answers",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine Ash ash ASH birch Birch cedar\nLines\nDistinct\nTotal\nCount Ash\nCount BIRCH\nCount Cedar\nCount Elm",
+    "expected": "line 3\nlines 1\ndistinct 3\ntotal 6\ncount Ash 3\ncount BIRCH 2\ncount Cedar 1\ncount Elm 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Ash ash ASH birch Birch cedar",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Ash ash ASH birch Birch cedar'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 6"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Ash",
+        "out": [
+          "count Ash 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Ash'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Count BIRCH",
+        "out": [
+          "count BIRCH 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'BIRCH'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Cedar",
+        "out": [
+          "count Cedar 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Cedar'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Elm",
+        "out": [
+          "count Elm 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Elm'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t3-across-lines",
+    "level": 3,
+    "name": "Capitals over three lines, with a top that has no tie in it",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine Fig fig FIG fig\nLine Date date\nLine Plum\nLines\nDistinct\nTotal\nCount FIG\nCount Date\nCount Plum\nTop 3",
+    "expected": "line 1\nline 2\nline 3\nlines 3\ndistinct 3\ntotal 7\ncount FIG 4\ncount Date 2\ncount Plum 1\ntop fig,date,plum",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Fig fig FIG fig",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Fig fig FIG fig'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Line Date date",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Date date'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line Plum",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Plum'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 7"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Count FIG",
+        "out": [
+          "count FIG 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'FIG'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Date",
+        "out": [
+          "count Date 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Date'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Plum",
+        "out": [
+          "count Plum 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Plum'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top fig,date,plum"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "['fig', 'date', 'plum']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t4-ties",
+    "level": 4,
+    "name": "Words that tie have to come out alphabetically",
+    "sample": true,
+    "regression": false,
+    "input": "New\nLine pear apple pear\nLine fig apple date\nLine date fig\nTop 3\nTop 5",
+    "expected": "line 2\nline 4\nline 4\ntop apple,date,fig\ntop apple,date,fig,pear",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line pear apple pear",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'pear apple pear'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line fig apple date",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'fig apple date'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Line date fig",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'date fig'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top apple,date,fig"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "['apple', 'date', 'fig']"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 5",
+        "out": [
+          "top apple,date,fig,pear"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "5"
+            ],
+            "returns": "['apple', 'date', 'fig', 'pear']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t4-all-tie",
+    "level": 4,
+    "name": "Every word seen once",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine zebra apple mango\nLine kiwi\nTop 4\nTop 2\nCount Apple",
+    "expected": "line 3\nline 4\ntop apple,kiwi,mango,zebra\ntop apple,kiwi\ncount Apple 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line zebra apple mango",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'zebra apple mango'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line kiwi",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'kiwi'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top apple,kiwi,mango,zebra"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "['apple', 'kiwi', 'mango', 'zebra']"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top apple,kiwi"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "['apple', 'kiwi']"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Apple",
+        "out": [
+          "count Apple 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Apple'"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t4-tiebreak",
+    "level": 4,
+    "name": "One word out in front, and the cut falls inside the tie behind it",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine sky sky sky\nLine oak elm oak\nLine elm ivy\nLine ivy\nTop 2\nTop 3\nTop 4",
+    "expected": "line 1\nline 3\nline 4\nline 4\ntop sky,elm\ntop sky,elm,ivy\ntop sky,elm,ivy,oak",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line sky sky sky",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'sky sky sky'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Line oak elm oak",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'oak elm oak'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line elm ivy",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'elm ivy'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Line ivy",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'ivy'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top sky,elm"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "['sky', 'elm']"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top sky,elm,ivy"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "['sky', 'elm', 'ivy']"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top sky,elm,ivy,oak"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "['sky', 'elm', 'ivy', 'oak']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t4-overshoot",
+    "level": 4,
+    "name": "Asking for more words than the register holds",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine wren wren robin\nLine robin crow\nLine crow crow\nLines\nDistinct\nTotal\nTop 9",
+    "expected": "line 2\nline 3\nline 3\nlines 3\ndistinct 3\ntotal 7\ntop crow,robin,wren",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line wren wren robin",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'wren wren robin'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line robin crow",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'robin crow'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line crow crow",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'crow crow'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 7"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 9",
+        "out": [
+          "top crow,robin,wren"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "9"
+            ],
+            "returns": "['crow', 'robin', 'wren']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t4-reverse",
+    "level": 4,
+    "name": "Alphabetical, arrival and reverse arrival are three different orders",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine vole vole\nLine yak yak\nLine urchin urchin\nLine wolf wolf\nTop 1\nTop 2\nTop 4",
+    "expected": "line 1\nline 2\nline 3\nline 4\ntop urchin\ntop urchin,vole\ntop urchin,vole,wolf,yak",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line vole vole",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'vole vole'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Line yak yak",
+        "out": [
+          "line 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'yak yak'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Line urchin urchin",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'urchin urchin'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line wolf wolf",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'wolf wolf'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top urchin"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "['urchin']"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top urchin,vole"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "['urchin', 'vole']"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top urchin,vole,wolf,yak"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "['urchin', 'vole', 'wolf', 'yak']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t5-declare",
+    "level": 5,
+    "name": "Declare",
+    "sample": true,
+    "regression": false,
+    "input": "Declare",
+    "expected": "bug WordCount.count\nbug WordCount.top",
+    "steps": [
+      {
+        "cmd": "Declare",
+        "out": [
+          "bug WordCount.count",
+          "bug WordCount.top"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "t5-both",
+    "level": 5,
+    "name": "One script where both bugs would fire",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine Owl owl HAWK hawk crow\nLines\nDistinct\nTotal\nCount Owl\nCount HAWK\nCount Crow\nTop 3",
+    "expected": "line 3\nlines 1\ndistinct 3\ntotal 5\ncount Owl 2\ncount HAWK 2\ncount Crow 1\ntop hawk,owl,crow",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Owl owl HAWK hawk crow",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Owl owl HAWK hawk crow'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 5"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Owl",
+        "out": [
+          "count Owl 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Owl'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count HAWK",
+        "out": [
+          "count HAWK 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'HAWK'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Crow",
+        "out": [
+          "count Crow 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Crow'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top hawk,owl,crow"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "['hawk', 'owl', 'crow']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t5-longer",
+    "level": 5,
+    "name": "Eight words, a six way tie, and the cut inside it",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine To be or not to be\nLine THAT is the question\nLines\nTotal\nDistinct\nCount To\nCount BE\nCount That\nCount question\nTop 4",
+    "expected": "line 4\nline 8\nlines 2\ntotal 10\ndistinct 8\ncount To 2\ncount BE 2\ncount That 1\ncount question 1\ntop be,to,is,not",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line To be or not to be",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'To be or not to be'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Line THAT is the question",
+        "out": [
+          "line 8"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'THAT is the question'"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 10"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 8"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Count To",
+        "out": [
+          "count To 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'To'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count BE",
+        "out": [
+          "count BE 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'BE'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count That",
+        "out": [
+          "count That 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'That'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count question",
+        "out": [
+          "count question 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'question'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top be,to,is,not"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "['be', 'to', 'is', 'not']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t5-rebuild",
+    "level": 5,
+    "name": "A second register, started from nothing",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine Apple apple\nCount Apple\nLines\nTotal\nNew\nLines\nTotal\nDistinct\nCount Apple\nLine Pear PEAR pear\nCount Pear\nDistinct\nTop 1",
+    "expected": "line 1\ncount Apple 2\nlines 1\ntotal 2\nlines 0\ntotal 0\ndistinct 0\ncount Apple 0\nline 1\ncount Pear 3\ndistinct 1\ntop pear",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line Apple apple",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Apple apple'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Apple",
+        "out": [
+          "count Apple 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Apple'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Apple",
+        "out": [
+          "count Apple 0"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Apple'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Line Pear PEAR pear",
+        "out": [
+          "line 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Pear PEAR pear'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Pear",
+        "out": [
+          "count Pear 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Pear'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top pear"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "['pear']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t5-prefix-order",
+    "level": 5,
+    "name": "Ties between words that are prefixes of one another",
+    "sample": false,
+    "regression": false,
+    "input": "New\nLine anted ante ant anted ante ant\nLine Anteater\nLines\nDistinct\nTotal\nCount Ant\nCount ANTE\nCount anted\nCount Anteater\nTop 4",
+    "expected": "line 3\nline 4\nlines 2\ndistinct 4\ntotal 7\ncount Ant 2\ncount ANTE 2\ncount anted 2\ncount Anteater 1\ntop ant,ante,anted,anteater",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Line anted ante ant anted ante ant",
+        "out": [
+          "line 3"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'anted ante ant anted ante ant'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Line Anteater",
+        "out": [
+          "line 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "add_line",
+            "args": [
+              "'Anteater'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "lines",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Distinct",
+        "out": [
+          "distinct 4"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "distinct",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 7"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "total",
+            "args": [],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Ant",
+        "out": [
+          "count Ant 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Ant'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count ANTE",
+        "out": [
+          "count ANTE 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'ANTE'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count anted",
+        "out": [
+          "count anted 2"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'anted'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Count Anteater",
+        "out": [
+          "count Anteater 1"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "count",
+            "args": [
+              "'Anteater'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top ant,ante,anted,anteater"
+        ],
+        "calls": [
+          {
+            "target": "WordCount",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "['ant', 'ante', 'anted', 'anteater']"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -32,6 +32,15 @@ export interface ProblemProgress {
   solvedAt?: number
   bestTimeMs?: number
   designScore?: number
+  /**
+   * Tutorial steps whose answer was shown.
+   *
+   * Seen is not the same as solved, and the two are reported apart at the end
+   * of a tutorial. Optional on read because records written before this field
+   * existed have no array, so every reader goes through `mergeRevealed` or
+   * defaults to an empty list.
+   */
+  revealed?: number[]
   history: SubmissionRecord[]
 }
 
@@ -114,12 +123,27 @@ function trimHistory(history: SubmissionRecord[]): SubmissionRecord[] {
   })
 }
 
+/**
+ * Two reveal lists, combined.
+ *
+ * Always a union, in both the import and the sync path. A step whose answer was
+ * shown on one device cannot be un-shown by solving it on another, because the
+ * mark is an honest record of how the tutorial went and not a score to defend.
+ */
+export function mergeRevealed(
+  mine: number[] | undefined,
+  theirs: number[] | undefined,
+): number[] {
+  return [...new Set([...(mine ?? []), ...(theirs ?? [])])].sort((a, b) => a - b)
+}
+
 export function recordSubmission(slug: string, record: SubmissionRecord): void {
   const store = read()
   const current: ProblemProgress = store.progress[slug] ?? {
     status: 'todo',
     levelsCleared: 0,
     attempts: 0,
+    revealed: [],
     history: [],
   }
 
@@ -154,6 +178,33 @@ export function recordDesignScore(slug: string, score: number): void {
     }
   } else {
     store.progress[slug] = { ...current, designScore: score }
+  }
+  commit(store)
+}
+
+/**
+ * Mark a tutorial step as shown.
+ *
+ * Revealing hands over the answer, it does not open the next step: that still
+ * takes a green run. So this touches `revealed` and nothing else, and in
+ * particular it does not move `levelsCleared`.
+ */
+export function recordReveal(slug: string, level: number): void {
+  const store = read()
+  const current = store.progress[slug]
+  if (!current) {
+    store.progress[slug] = {
+      status: 'attempted',
+      levelsCleared: 0,
+      attempts: 0,
+      revealed: [level],
+      history: [],
+    }
+  } else {
+    store.progress[slug] = {
+      ...current,
+      revealed: mergeRevealed(current.revealed, [level]),
+    }
   }
   commit(store)
 }
@@ -315,6 +366,7 @@ function mergeProgress(
         entry.bestTimeMs ?? Number.POSITIVE_INFINITY,
       ),
       designScore: Math.max(mine.designScore ?? 0, entry.designScore ?? 0) || undefined,
+      revealed: mergeRevealed(mine.revealed, entry.revealed),
       history: trimHistory(history),
     }
   }
@@ -421,6 +473,7 @@ export function applyRemote(
       solvedAt: solvedAts.length ? Math.min(...solvedAts) : undefined,
       bestTimeMs: times.length ? Math.min(...times) : undefined,
       designScore: Math.max(mine.designScore ?? 0, theirs.designScore ?? 0) || undefined,
+      revealed: mergeRevealed(mine.revealed, theirs.revealed),
       history: trimHistory(history),
     }
   }
