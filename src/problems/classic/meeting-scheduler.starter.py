@@ -1,8 +1,7 @@
 class Room:
-    def __init__(self, room_id: str, capacity: int) -> None:
-        raise NotImplementedError
+    """One room. It owns its capacity and its own calendar."""
 
-    def is_free(self, start: int, end: int) -> bool:
+    def __init__(self, room_id: str, capacity: int) -> None:
         raise NotImplementedError
 
 

@@ -22,7 +22,7 @@ def schedule(self, room_id: str) -> list[str]</code></pre>
   <li><code>availability(start, end, attendees)</code> returns the ids of the rooms that could accept that booking, sorted ascending.</li>
   <li><code>schedule(room_id)</code> returns that room's bookings formatted as <code>'m1 9-10'</code>, earliest start first. A room with no bookings and an unknown room both return <code>[]</code>.</li>
 </ul>
-<p>The <code>Room</code> class in the starter is open to redesign. The tests call only the <code>Scheduler</code> methods above.</p>
+<p>The <code>Room</code> class in the starter is yours to shape. The tests call only the <code>Scheduler</code> methods above.</p>
 
 <h3>Room selection</h3>
 <p>The candidates are the rooms with sufficient capacity that are free for the whole interval. Select the candidate with the smallest capacity, breaking a tie on the room id ascending.</p>

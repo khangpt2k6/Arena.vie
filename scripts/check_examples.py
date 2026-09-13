@@ -52,7 +52,6 @@ INTERNAL = {
         "move_to_front",
         "pop_back",
     },
-    "meeting-scheduler": {"is_free"},              # the scheduler asks each room
     "observer-stock-ticker": {"on_price_change"},  # set_price notifies observers
     # The retry rule. Directory._get asks it on every failed call, and the
     # test input is a wire script, so nothing outside the solution can reach
