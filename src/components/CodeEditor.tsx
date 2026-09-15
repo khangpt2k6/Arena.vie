@@ -10,7 +10,7 @@ import 'monaco-editor/esm/vs/editor/editor.all.js'
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution.js'
 import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
-import { editorThemeName, registerEditorTheme } from '../lib/editorTheme'
+import { EDITOR_FONT, editorThemeName, registerEditorTheme } from '../lib/editorTheme'
 import { useResolvedTheme } from '../hooks/useTheme'
 
 self.MonacoEnvironment = { getWorker: () => new editorWorker() }
@@ -104,9 +104,9 @@ export default function CodeEditor({
       wrapperProps={{ className: 'min-w-0' }}
       options={{
         readOnly,
-        fontSize: 13,
-        lineHeight: 21,
-        fontFamily: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
+        fontSize: 14,
+        lineHeight: 22,
+        fontFamily: EDITOR_FONT,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         padding: { top: 12, bottom: 12 },

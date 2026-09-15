@@ -22,6 +22,22 @@ import { EDITOR_CHROME, SYNTAX } from './syntaxPalette'
 import type { ThemeName } from './syntaxPalette'
 
 /** The Monaco theme name for a resolved theme. */
+/**
+ * The font both code editors type in.
+ *
+ * Consolas leads on purpose rather than `ui-monospace`: the generic keyword
+ * lets the browser pick, which on Windows lands on whatever mono it feels like
+ * that release, and the answer is worth pinning. Consolas is the clearest of
+ * what ships there - a slashed zero, an l with a tail, a 1 with a base - and
+ * SF Mono and Menlo cover macOS behind it.
+ *
+ * Monaco measures one character and multiplies, so everything in this list has
+ * to be monospace. A proportional face renders, but the caret and the
+ * selection drift further from the glyphs with every column.
+ */
+export const EDITOR_FONT =
+  'Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace'
+
 export function editorThemeName(theme: ThemeName): string {
   return theme === 'dark' ? 'oop-arena-dark' : 'oop-arena-light'
 }

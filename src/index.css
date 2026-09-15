@@ -48,7 +48,7 @@
   --color-accent-4: #475569;
 
   --font-sans: Arial, Helvetica, "Liberation Sans", ui-sans-serif, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --font-mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
 }
 
 /* Everything below was a literal hex somewhere in this file. Naming them is

@@ -5,7 +5,7 @@ import type { Monaco } from '@monaco-editor/react'
 import * as Y from 'yjs'
 import type { Awareness } from 'y-protocols/awareness'
 import { MonacoBinding } from 'y-monaco'
-import { editorThemeName } from '../../lib/editorTheme'
+import { EDITOR_FONT, editorThemeName } from '../../lib/editorTheme'
 import { useResolvedTheme } from '../../hooks/useTheme'
 
 interface Props {
@@ -94,9 +94,9 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
       wrapperProps={{ className: 'min-w-0' }}
       options={{
         readOnly,
-        fontSize: 13,
-        lineHeight: 21,
-        fontFamily: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
+        fontSize: 14,
+        lineHeight: 22,
+        fontFamily: EDITOR_FONT,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         padding: { top: 12, bottom: 12 },
