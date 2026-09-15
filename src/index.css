@@ -47,7 +47,7 @@
   --color-accent-3: #b45309;
   --color-accent-4: #475569;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: Arial, Helvetica, "Liberation Sans", ui-sans-serif, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
 }
 

@@ -4,7 +4,6 @@ import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
 import { AccountMenu } from './AccountMenu'
 import { openWalkthrough } from '../lib/walkthrough'
-import { SoundToggle } from './SoundToggle'
 import { ThemeToggle } from './ThemeToggle'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -113,7 +112,6 @@ export function Navbar() {
               <circle cx="8.4" cy="11.3" r="0.8" fill="currentColor" />
             </svg>
           </button>
-          <SoundToggle />
           <ThemeToggle />
           <AccountMenu />
         </div>

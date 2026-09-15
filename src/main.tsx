@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import { listenForClicks } from './lib/sound'
 import { initTheme } from './lib/theme'
 import './index.css'
 
@@ -10,10 +9,6 @@ import './index.css'
 // `data-theme` the inline script in index.html already stamped. That script
 // handles the first paint; this handles everything that reads the value.
 initTheme()
-
-// One capture phase listener for every button in the app. It outlives the
-// React tree, so there is nothing to tear down.
-listenForClicks()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
