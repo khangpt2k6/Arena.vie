@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="OOP Arena">
+  <title>OOP Arena</title>
+  <!--
+    Transparent behind everything, so the mark drops onto the navbar, a dark
+    theme or a tab strip without carrying a panel of its own.
+  -->
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hexes behind the main one: the cluster the objects live in. -->
+    <polygon points="50,32 39,51.05 17,51.05 6,32 17,12.95 39,12.95" stroke="#2F80ED" stroke-width="4.5"/>
+    <polygon points="93,44 83.5,60.45 64.5,60.45 55,44 64.5,27.55 83.5,27.55" stroke="#1F6FD6" stroke-width="4.5"/>
+    <polygon points="42,62 33,77.59 15,77.59 6,62 15,46.41 33,46.41" stroke="#F5A623" stroke-width="4"/>
+
+    <!-- Two linked nodes, top right. -->
+    <circle cx="78" cy="18" r="9" stroke="#F5A623" stroke-width="3.5"/>
+  </g>
+  <circle cx="88" cy="25" r="6.5" fill="#FFC14D"/>
+
+  <!-- Keyhole, bottom right. -->
+  <circle cx="78" cy="79" r="7" fill="none" stroke="#F5A623" stroke-width="3.5"/>
+  <path d="M74.5 93 L76.8 84.5 h2.4 L81.5 93 Z" fill="#F5A623"/>
+
+  <!-- Three lines of code, bottom left. -->
+  <g fill="#2F80ED">
+    <rect x="9" y="80" width="17" height="3.6" rx="1.8"/>
+    <rect x="9" y="85.5" width="11" height="3.6" rx="1.8"/>
+    <rect x="9" y="91" width="14" height="3.6" rx="1.8"/>
+  </g>
+
+  <!-- The main hexagon, three rings deep so it reads as a recessed well. -->
+  <polygon points="78,50 63,75.98 33,75.98 18,50 33,24.02 63,24.02" fill="#3B8BF0"/>
+  <polygon points="74,50 61,72.52 35,72.52 22,50 35,27.48 61,27.48" fill="#1F6FD6"/>
+  <polygon points="69.5,50 58.75,68.62 37.25,68.62 26.5,50 37.25,31.38 58.75,31.38" fill="#11458C"/>
+
+  <!-- Arrow up, braces beside it. -->
+  <path d="M42 34 L51 46 H46 V64 H38 V46 H33 Z" fill="#7CB8F7"/>
+  <g fill="none" stroke="#F5A623" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57.5 44c-2.2 0-2.5 1.4-2.5 3.2v1.4c0 1.6-1 1.9-1.9 1.9.9 0 1.9.3 1.9 1.9v1.4c0 1.8.3 3.2 2.5 3.2"/>
+    <path d="M60.5 44c2.2 0 2.5 1.4 2.5 3.2v1.4c0 1.6 1 1.9 1.9 1.9-.9 0-1.9.3-1.9 1.9v1.4c0 1.8-.3 3.2-2.5 3.2"/>
+  </g>
+</svg>
