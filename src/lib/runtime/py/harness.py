@@ -23,10 +23,8 @@ def _is_frame_line(part):
 
 
 RUNNER_ONLY_NOTE = (
-    "The judge itself crashed while handling a value your code returned, so the "
-    "traceback below points at the judge rather than at your code. Check the "
-    "return type of the method this command calls. The table underneath shows "
-    "what it was supposed to return." + chr(10) * 2
+    "This traceback is the judge, not your code. Check what this command's "
+    "method returns." + chr(10) * 2
 )
 
 
