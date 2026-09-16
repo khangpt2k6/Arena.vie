@@ -56,7 +56,7 @@ export function Navbar() {
       */}
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-4 sm:gap-6">
         <NavLink to="/" className="press flex shrink-0 items-center gap-2">
-          <img src="/logo.svg" alt="" aria-hidden="true" className="h-9 w-9 shrink-0" />
+          <img src="/logo-full.svg" alt="" aria-hidden="true" className="h-10 w-10 shrink-0" />
           <span className="hidden text-[15px] font-semibold tracking-tight text-ink sm:inline">
             OOP Arena
           </span>

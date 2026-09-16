@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="OOP Arena">
   <title>OOP Arena</title>
   <!--
-    The primary mark: the hexagon, the arrow and the braces, nothing else.
-    It is drawn at 32px in the navbar and 16px in a tab, and at those sizes
-    the satellite hexes, nodes and keyhole of logo-full.svg turn into noise
-    around the shape people actually recognise.
+    The centre of the mark on its own: the hexagon, the arrow and the braces.
+
+    Nothing currently uses this. The navbar and the tab icon both point at
+    logo-full.svg, because the ring of hexes around the centre is the logo,
+    not decoration behind it, and cropping to the middle throws the shape away.
+    It is kept for a place that is genuinely too small for the full cluster,
+    which at the moment there is not one of.
   -->
   <polygon points="92,48 70,86.1 26,86.1 4,48 26,9.9 70,9.9" fill="#3B8BF0"/>
   <polygon points="86,48 67,80.9 29,80.9 10,48 29,15.1 67,15.1" fill="#1F6FD6"/>
