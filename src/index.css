@@ -1001,3 +1001,125 @@ body {
   background: rgb(255 161 22 / 0.2);
   color: #ffd28a;
 }
+
+/* ---------- duck mascot ---------- */
+
+/* Four states, and the split between them is deliberate. Idle and running
+   loop because the duck is waiting on you or on the judge, and both of those
+   last an unknown length of time. Pass and fail run once: a verdict happened,
+   the duck reacts, and then it holds the result rather than nagging about it.
+
+   Everything is slow enough to read as a character. The waddle is the fastest
+   thing here at 620ms and that is already near the ceiling before it starts
+   looking frantic instead of busy.
+
+   The parts turn about their own joints, which is what fill-box buys. Without
+   it the origin is the whole viewBox and the wing swings from the duck's feet.
+
+   All of it stops at the reduced motion block further up this file. */
+
+.duck {
+  color: var(--color-ink);
+  overflow: visible;
+}
+
+.duck-wing,
+.duck-eye,
+.duck-foot,
+.duck-shade {
+  transform-box: fill-box;
+}
+
+/* The shoulder and the ankle are both the top right of their own boxes. */
+.duck-wing,
+.duck-foot {
+  transform-origin: right top;
+}
+
+.duck-eye,
+.duck-shade {
+  transform-origin: center;
+}
+
+@keyframes duck-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-3px) rotate(-1.5deg); }
+}
+
+@keyframes duck-shade-soft {
+  0%, 100% { transform: scaleX(1); opacity: 0.25; }
+  50%      { transform: scaleX(0.88); opacity: 0.16; }
+}
+
+/* Most of the cycle is eyes open. The shut frames are a sliver, which is what
+   makes it read as a blink rather than a wink. */
+@keyframes duck-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97%      { transform: scaleY(0.08); }
+}
+
+/* Lean into the step, then out of it. The duck rocks over the standing foot
+   the way a real one does, so the rotation is off centre at the toes. */
+@keyframes duck-waddle {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  25%      { transform: rotate(0deg) translateY(-2px); }
+  50%      { transform: rotate(6deg) translateY(0); }
+  75%      { transform: rotate(0deg) translateY(-2px); }
+}
+
+@keyframes duck-step {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-9px) rotate(-12deg); }
+}
+
+@keyframes duck-flap {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-26deg); }
+}
+
+/* Three hops, each shorter than the last, so it lands rather than stops. */
+@keyframes duck-hop {
+  0%   { transform: translateY(0) scaleY(0.86) scaleX(1.1); }
+  18%  { transform: translateY(-26px) scaleY(1.08) scaleX(0.95); }
+  36%  { transform: translateY(0) scaleY(0.9) scaleX(1.07); }
+  52%  { transform: translateY(-15px) scaleY(1.05) scaleX(0.97); }
+  68%  { transform: translateY(0) scaleY(0.93) scaleX(1.05); }
+  82%  { transform: translateY(-6px) scaleY(1.02); }
+  100% { transform: translateY(0) scaleY(1) scaleX(1); }
+}
+
+@keyframes duck-cheer {
+  0%, 100% { transform: rotate(-8deg); }
+  20%      { transform: rotate(-64deg); }
+  45%      { transform: rotate(-14deg); }
+  70%      { transform: rotate(-52deg); }
+}
+
+/* No loop and no bounce. It sags once and stays sagged, which is the whole
+   point: a failed run is not an event to animate, it is a mood to hold. */
+@keyframes duck-slump {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(3px) rotate(4deg); }
+}
+
+@keyframes duck-wing-droop {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(16deg); }
+}
+
+.duck-idle .duck-body  { animation: duck-bob 3.4s ease-in-out infinite; }
+.duck-idle .duck-shade { animation: duck-shade-soft 3.4s ease-in-out infinite; }
+.duck-idle .duck-eye   { animation: duck-blink 6s linear infinite; }
+
+.duck-running .duck-body  { animation: duck-waddle 620ms ease-in-out infinite; }
+.duck-running .duck-wing  { animation: duck-flap 310ms ease-in-out infinite; }
+.duck-running .duck-foot  { animation: duck-step 620ms ease-in-out infinite; }
+.duck-running .duck-shade { animation: duck-shade-soft 620ms ease-in-out infinite; }
+
+.duck-pass .duck-body  { animation: duck-hop 1.15s cubic-bezier(0.3, 0.9, 0.4, 1) 1 both; }
+.duck-pass .duck-wing  { animation: duck-cheer 1.15s ease-in-out 1 both; }
+.duck-pass .duck-shade { animation: duck-shade-soft 575ms ease-in-out 2; }
+
+.duck-fail .duck-body { animation: duck-slump 420ms ease-out 1 both; }
+.duck-fail .duck-wing { animation: duck-wing-droop 420ms ease-out 1 both; }
+.duck-fail .duck-eye  { animation: duck-blink 5s linear infinite; }

@@ -7,6 +7,7 @@ import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
 import { StepTable, buildRows } from './StepTable'
+import { DuckMascot } from './DuckMascot'
 import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
 
 type Tab = 'cases' | 'result' | 'submissions' | 'analysis'
@@ -101,12 +102,16 @@ export function ConsolePanel({
   const [tab, setTab] = useState<Tab>('cases')
   const [sampleIndex, setSampleIndex] = useState(0)
   const [resultIndex, setResultIndex] = useState(0)
+  const [runSeq, setRunSeq] = useState(0)
 
   useEffect(() => {
     if (!result) return
     setTab('result')
     const firstBad = result.cases.findIndex((entry) => entry.status !== 'passed')
     setResultIndex(firstBad >= 0 ? firstBad : 0)
+    // The hop and the slump both run once. Remounting the duck on a fresh
+    // verdict is what lets the second run react as loudly as the first.
+    setRunSeq((n) => n + 1)
   }, [result])
 
   useEffect(() => {
@@ -209,7 +214,8 @@ export function ConsolePanel({
           <div className="px-4 py-3">
             {running ? (
               <div className="animate-fade-up space-y-3 py-4">
-                <div className="flex items-center gap-2 text-sm text-ink">
+                <div className="flex items-center gap-3 text-sm text-ink">
+                  <DuckMascot state="running" size={44} />
                   <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
                   {progressLabel || 'Judging'}
                 </div>
@@ -230,16 +236,24 @@ export function ConsolePanel({
                 )}
               </div>
             ) : !result ? (
-              <p className="py-8 text-center text-sm text-muted">
-                Hit Run to try the sample tests, or Submit to run the full suite.
-                <br />
-                <span className="text-[12px]">
-                  print() is safe here. It shows up as Stdout and never affects judging.
-                </span>
-              </p>
+              <div className="animate-fade-up flex flex-col items-center gap-2 py-6">
+                <DuckMascot state="idle" size={78} />
+                <p className="text-center text-sm text-muted">
+                  Hit Run to try the sample tests, or Submit to run the full suite.
+                  <br />
+                  <span className="text-[12px]">
+                    print() is safe here. It shows up as Stdout and never affects judging.
+                  </span>
+                </p>
+              </div>
             ) : (
               <div className="space-y-3">
-                <div className="animate-fade-up flex flex-wrap items-baseline gap-3">
+                <div className="animate-fade-up flex flex-wrap items-center gap-3">
+                  <DuckMascot
+                    key={runSeq}
+                    state={result.status === 'accepted' ? 'pass' : 'fail'}
+                    size={40}
+                  />
                   <span className={`text-base font-semibold ${STATUS_CLASS[result.status]}`}>
                     {STATUS_TEXT[result.status]}
                   </span>
