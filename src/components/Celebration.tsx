@@ -97,21 +97,30 @@ export function Celebration({
       >
         <Confetti />
 
-        <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-easy/10">
-          <svg viewBox="0 0 32 32" className="h-9 w-9 text-easy" aria-hidden>
-            <path
-              className="draw-check"
-              d="M8 16.5l5.5 5.5L24 11"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+        {/* The duck is rendered here rather than drawn, which is the opposite
+            of the call made everywhere else. A GIF cannot be stopped by the
+            reduced motion block, so the source below swaps it for a still
+            frame when the reader asks for that, and a picture element is the
+            only way to make that swap without shipping both to everyone.
 
-        <h2 className="relative mt-5 text-xl font-semibold tracking-tight text-ink">
+            The intrinsic size is stated so the dialog does not jump a frame
+            after it opens, and the still is the same pixels either way. */}
+        <picture>
+          <source
+            media="(prefers-reduced-motion: reduce)"
+            srcSet="/duck-celebrate.png"
+          />
+          <img
+            src="/duck-celebrate.gif"
+            alt=""
+            width={210}
+            height={200}
+            className="relative mx-auto h-[150px] w-[158px] object-contain"
+            aria-hidden
+          />
+        </picture>
+
+        <h2 className="relative mt-1 text-xl font-semibold tracking-tight text-ink">
           {details.unlockedLevel
             ? `${details.tutorial ? 'Step' : 'Level'} ${details.levelsCleared} cleared`
             : details.firstSolve
