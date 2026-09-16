@@ -8,12 +8,6 @@ for _raw in TEST_INPUT.strip().splitlines():
 
     if _cmd == 'New':
         game = TicTacToe(int(_parts[1]))
-    elif _cmd == 'TryNew':
-        try:
-            TicTacToe(int(_parts[1]))
-            emit('trynew ok')
-        except ValueError as _exc:
-            emit('trynew error %s' % _exc)
     elif _cmd == 'Play':
         emit('play %s' % game.play(int(_parts[1]), int(_parts[2])))
     elif _cmd == 'TryPlay':

@@ -9,8 +9,6 @@ class Money:
     __slots__ = ('_amount', '_currency')
 
     def __init__(self, amount, currency):
-        if not isinstance(amount, int) or isinstance(amount, bool):
-            raise ValueError('amount must be whole cents')
         code = str(currency).upper()
         if len(code) != 3 or not code.isalpha():
             raise ValueError('bad currency: ' + str(currency))
@@ -45,16 +43,12 @@ class Money:
         return Money(self._amount - other.amount, self._currency)
 
     def times(self, factor):
-        if not isinstance(factor, int) or isinstance(factor, bool):
-            raise ValueError('factor must be a whole number')
         return Money(self._amount * factor, self._currency)
 
     def negate(self):
         return Money(-self._amount, self._currency)
 
     def split(self, ways):
-        if not isinstance(ways, int) or isinstance(ways, bool) or ways <= 0:
-            raise ValueError('ways must be positive')
         # Floor division leaves a non negative leftover for negative amounts
         # too, so one formula covers both signs.
         base = self._amount // ways

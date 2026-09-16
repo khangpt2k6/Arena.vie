@@ -39,14 +39,8 @@ def empty(self) -> int</code></pre>
 
 <h3>Validation</h3>
 <ul>
-  <li>No denominations at all: <code>ValueError('there must be at least one denomination')</code>.</li>
-  <li>A denomination of zero or less: <code>ValueError('denominations must be positive')</code>.</li>
   <li>The same denomination twice: <code>ValueError('denominations must not repeat')</code>.</li>
-  <li>A denomination that is not a whole number: <code>ValueError('denominations must be whole numbers')</code>.</li>
   <li>A denomination the machine does not accept, on <code>load</code> or <code>count</code>: <code>ValueError('unknown denomination')</code>.</li>
-  <li>A count of zero or less on <code>load</code>: <code>ValueError('count must be positive')</code>.</li>
-  <li>An amount of zero or less, on <code>withdraw</code> or <code>can_dispense</code>: <code>ValueError('amount must be positive')</code>.</li>
-  <li>A count or an amount that is not a whole number: <code>ValueError('count must be a whole number')</code> and <code>ValueError('amount must be a whole number')</code>.</li>
   <li>An amount no combination of held notes reaches: <code>ValueError('cannot dispense that amount')</code>.</li>
 </ul>
 
@@ -58,7 +52,7 @@ def empty(self) -> int</code></pre>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Denominations are positive whole numbers, each given once, and fixed for the life of the machine.</li>
+  <li>Denominations are positive whole numbers, fixed for the life of the machine.</li>
   <li>Amounts and note counts are positive whole numbers. There is no fractional note and no float anywhere in this problem.</li>
   <li>The machine holds no accounts, no cards and no limits. Notes are the only scarce thing in it.</li>
   <li>An empty machine returns <code>[]</code> from <code>inventory()</code> and <code>0</code> from <code>total()</code>, <code>notes()</code> and <code>empty()</code>.</li>

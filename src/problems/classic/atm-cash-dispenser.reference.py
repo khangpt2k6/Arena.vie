@@ -9,15 +9,9 @@ class ATM:
     def __init__(self, denominations):
         seen = []
         for denomination in denominations:
-            if not isinstance(denomination, int) or isinstance(denomination, bool):
-                raise ValueError('denominations must be whole numbers')
-            if denomination <= 0:
-                raise ValueError('denominations must be positive')
             if denomination in seen:
                 raise ValueError('denominations must not repeat')
             seen.append(denomination)
-        if not seen:
-            raise ValueError('there must be at least one denomination')
         # Descending, because every decision here is made largest note first.
         self._denominations = sorted(seen, reverse=True)
         self._held = {denomination: 0 for denomination in self._denominations}
@@ -25,13 +19,6 @@ class ATM:
     def _require_denomination(self, denomination):
         if denomination not in self._held:
             raise ValueError('unknown denomination')
-
-    @staticmethod
-    def _require_positive(value, subject):
-        if not isinstance(value, int) or isinstance(value, bool):
-            raise ValueError('%s must be a whole number' % subject)
-        if value <= 0:
-            raise ValueError('%s must be positive' % subject)
 
     def _plan(self, amount):
         """The most large note heavy way to make `amount`, or None.
@@ -70,7 +57,6 @@ class ATM:
     def load(self, denomination, count):
         """Add notes of one denomination and report the tally now held."""
         self._require_denomination(denomination)
-        self._require_positive(count, 'count')
         self._held[denomination] += count
         return self._held[denomination]
 
@@ -94,12 +80,10 @@ class ATM:
         ]
 
     def can_dispense(self, amount):
-        self._require_positive(amount, 'amount')
         return self._plan(amount) is not None
 
     def withdraw(self, amount):
         """Hand out the notes for `amount`, or refuse and change nothing."""
-        self._require_positive(amount, 'amount')
         plan = self._plan(amount)
         if plan is None:
             raise ValueError('cannot dispense that amount')

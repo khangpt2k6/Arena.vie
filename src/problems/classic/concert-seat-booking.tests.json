@@ -674,8 +674,8 @@
     "level": 1,
     "name": "Everything the box office refuses",
     "sample": true,
-    "input": "New 2 2 40 3\nTryNew 0 2 40 3\nTryNew 2 0 40 3\nTryNew 2 2 -1 3\nTryNew 2 2 40 0\nTryNew 27 2 40 3\nTryStatus Z9 0\nTryStatus A1 -1\nTryHold A1 ann 0\nRevenue",
-    "expected": "trynew error rows must be at least 1\ntrynew error seats per row must be at least 1\ntrynew error price must be at least 0\ntrynew error hold ticks must be at least 1\ntrynew error rows must be at most 26\ntrystatus error unknown seat\ntrystatus error time must not be negative\ntryhold ok\nrevenue 0",
+    "input": "New 2 2 40 3\nTryNew 27 2 40 3\nTryStatus Z9 0\nTryHold A1 ann 0\nRevenue",
+    "expected": "trynew error rows must be at most 26\ntrystatus error unknown seat\ntryhold ok\nrevenue 0",
     "steps": [
       {
         "cmd": "New 2 2 40 3",
@@ -695,34 +695,6 @@
         ]
       },
       {
-        "cmd": "TryNew 0 2 40 3",
-        "out": [
-          "trynew error rows must be at least 1"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 2 0 40 3",
-        "out": [
-          "trynew error seats per row must be at least 1"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 2 2 -1 3",
-        "out": [
-          "trynew error price must be at least 0"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 2 2 40 0",
-        "out": [
-          "trynew error hold ticks must be at least 1"
-        ],
-        "calls": []
-      },
-      {
         "cmd": "TryNew 27 2 40 3",
         "out": [
           "trynew error rows must be at most 26"
@@ -733,13 +705,6 @@
         "cmd": "TryStatus Z9 0",
         "out": [
           "trystatus error unknown seat"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryStatus A1 -1",
-        "out": [
-          "trystatus error time must not be negative"
         ],
         "calls": []
       },

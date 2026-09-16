@@ -12,10 +12,6 @@ class TicTacToe:
     NOBODY = '-'
 
     def __init__(self, size):
-        if not isinstance(size, int) or isinstance(size, bool):
-            raise ValueError('size must be a whole number')
-        if size < 1:
-            raise ValueError('size must be at least 1')
         self._size = size
         self._clear()
 
@@ -34,8 +30,6 @@ class TicTacToe:
 
     def _require_cell(self, row, col):
         for value in (row, col):
-            if not isinstance(value, int) or isinstance(value, bool):
-                raise ValueError('coordinates must be whole numbers')
             if not 0 <= value < self._size:
                 raise ValueError('coordinates must be on the board')
 

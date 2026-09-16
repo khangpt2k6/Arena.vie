@@ -8,10 +8,6 @@ class DateRange:
     __slots__ = ('_start', '_end')
 
     def __init__(self, start, end):
-        if not isinstance(start, int) or isinstance(start, bool):
-            raise ValueError('start must be a whole day')
-        if not isinstance(end, int) or isinstance(end, bool):
-            raise ValueError('end must be a whole day')
         if end <= start:
             raise ValueError('end must be after start: %d..%d' % (start, end))
         object.__setattr__(self, '_start', start)
@@ -69,8 +65,6 @@ class DateRange:
         return pieces
 
     def shift(self, days):
-        if not isinstance(days, int) or isinstance(days, bool):
-            raise ValueError('days must be a whole number')
         return DateRange(self._start + days, self._end + days)
 
     @classmethod

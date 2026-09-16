@@ -340,8 +340,8 @@
     "level": 1,
     "name": "Everything the machine refuses",
     "sample": true,
-    "input": "New 50 20\nLoad 50 1\nTryDraw 30\nTryDraw 0\nTryDraw -5\nTryLoad 5 1\nTryLoad 50 0\nTryCount 5\nTryNew\nTryNew 50 50\nTryNew 0\nTotal",
-    "expected": "load 50 1\ntrydraw error cannot dispense that amount\ntrydraw error amount must be positive\ntrydraw error amount must be positive\ntryload error unknown denomination\ntryload error count must be positive\ntrycount error unknown denomination\ntrynew error there must be at least one denomination\ntrynew error denominations must not repeat\ntrynew error denominations must be positive\ntotal 50",
+    "input": "New 50 20\nLoad 50 1\nTryDraw 30\nTryLoad 5 1\nTryCount 5\nTryNew 50 50\nTotal",
+    "expected": "load 50 1\ntrydraw error cannot dispense that amount\ntryload error unknown denomination\ntrycount error unknown denomination\ntrynew error denominations must not repeat\ntotal 50",
     "steps": [
       {
         "cmd": "New 50 20",
@@ -382,30 +382,9 @@
         "calls": []
       },
       {
-        "cmd": "TryDraw 0",
-        "out": [
-          "trydraw error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryDraw -5",
-        "out": [
-          "trydraw error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
         "cmd": "TryLoad 5 1",
         "out": [
           "tryload error unknown denomination"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryLoad 50 0",
-        "out": [
-          "tryload error count must be positive"
         ],
         "calls": []
       },
@@ -417,23 +396,9 @@
         "calls": []
       },
       {
-        "cmd": "TryNew",
-        "out": [
-          "trynew error there must be at least one denomination"
-        ],
-        "calls": []
-      },
-      {
         "cmd": "TryNew 50 50",
         "out": [
           "trynew error denominations must not repeat"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 0",
-        "out": [
-          "trynew error denominations must be positive"
         ],
         "calls": []
       },
@@ -920,8 +885,8 @@
     "level": 1,
     "name": "Asking whether a withdrawal would work takes nothing out",
     "sample": true,
-    "input": "New 50 20 10\nLoad 50 1\nLoad 20 1\nLoad 10 1\nCan 80\nNotes\nTotal\nCan 80\nTryCan 0\nDraw 80\nNotes",
-    "expected": "load 50 1\nload 20 1\nload 10 1\ncan 80 true\nnotes 3\ntotal 80\ncan 80 true\ntrycan error amount must be positive\ndraw 80 3\n  50 x1\n  20 x1\n  10 x1\nnotes 0",
+    "input": "New 50 20 10\nLoad 50 1\nLoad 20 1\nLoad 10 1\nCan 80\nNotes\nTotal\nCan 80\nDraw 80\nNotes",
+    "expected": "load 50 1\nload 20 1\nload 10 1\ncan 80 true\nnotes 3\ntotal 80\ncan 80 true\ndraw 80 3\n  50 x1\n  20 x1\n  10 x1\nnotes 0",
     "steps": [
       {
         "cmd": "New 50 20 10",
@@ -1047,13 +1012,6 @@
             "returns": "True"
           }
         ]
-      },
-      {
-        "cmd": "TryCan 0",
-        "out": [
-          "trycan error amount must be positive"
-        ],
-        "calls": []
       },
       {
         "cmd": "Draw 80",
@@ -3334,8 +3292,8 @@
     "level": 1,
     "name": "Every denomination refuses a count that is not positive",
     "sample": false,
-    "input": "New 50 20\nTryLoad 50 0\nTryLoad 50 -3\nTryLoad 20 -1\nCount 50\nCount 20\nTotal",
-    "expected": "tryload error count must be positive\ntryload error count must be positive\ntryload error count must be positive\ncount 50 0\ncount 20 0\ntotal 0",
+    "input": "New 50 20\nCount 50\nCount 20\nTotal",
+    "expected": "count 50 0\ncount 20 0\ntotal 0",
     "steps": [
       {
         "cmd": "New 50 20",
@@ -3350,27 +3308,6 @@
             "returns": null
           }
         ]
-      },
-      {
-        "cmd": "TryLoad 50 0",
-        "out": [
-          "tryload error count must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryLoad 50 -3",
-        "out": [
-          "tryload error count must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryLoad 20 -1",
-        "out": [
-          "tryload error count must be positive"
-        ],
-        "calls": []
       },
       {
         "cmd": "Count 50",
@@ -3491,8 +3428,8 @@
     "level": 1,
     "name": "Amounts of zero and below are refused before anything else",
     "sample": false,
-    "input": "New 50\nLoad 50 1\nTryDraw 0\nTryCan 0\nTryDraw -50\nTryCan -1\nNotes",
-    "expected": "load 50 1\ntrydraw error amount must be positive\ntrycan error amount must be positive\ntrydraw error amount must be positive\ntrycan error amount must be positive\nnotes 1",
+    "input": "New 50\nLoad 50 1\nNotes",
+    "expected": "load 50 1\nnotes 1",
     "steps": [
       {
         "cmd": "New 50",
@@ -3524,34 +3461,6 @@
             "returns": "1"
           }
         ]
-      },
-      {
-        "cmd": "TryDraw 0",
-        "out": [
-          "trydraw error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryCan 0",
-        "out": [
-          "trycan error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryDraw -50",
-        "out": [
-          "trydraw error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryCan -1",
-        "out": [
-          "trycan error amount must be positive"
-        ],
-        "calls": []
       },
       {
         "cmd": "Notes",
@@ -4267,8 +4176,8 @@
     "level": 1,
     "name": "Building a machine the caller got wrong",
     "sample": false,
-    "input": "New 10\nTryNew\nTryNew 10 20 10\nTryNew -1\nTryNew 0 10\nTryNew 10 20 30\nLoad 10 1\nTotal",
-    "expected": "trynew error there must be at least one denomination\ntrynew error denominations must not repeat\ntrynew error denominations must be positive\ntrynew error denominations must be positive\ntrynew ok\nload 10 1\ntotal 10",
+    "input": "New 10\nTryNew 10 20 10\nTryNew 10 20 30\nLoad 10 1\nTotal",
+    "expected": "trynew error denominations must not repeat\ntrynew ok\nload 10 1\ntotal 10",
     "steps": [
       {
         "cmd": "New 10",
@@ -4285,30 +4194,9 @@
         ]
       },
       {
-        "cmd": "TryNew",
-        "out": [
-          "trynew error there must be at least one denomination"
-        ],
-        "calls": []
-      },
-      {
         "cmd": "TryNew 10 20 10",
         "out": [
           "trynew error denominations must not repeat"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew -1",
-        "out": [
-          "trynew error denominations must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 0 10",
-        "out": [
-          "trynew error denominations must be positive"
         ],
         "calls": []
       },

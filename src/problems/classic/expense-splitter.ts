@@ -41,8 +41,6 @@ def simplify(self) -> list[str]</code></pre>
 <h3>Validation</h3>
 <ul>
   <li>An unknown user anywhere: <code>ValueError('unknown user: dave')</code>.</li>
-  <li>An amount of zero or less: <code>ValueError('amount must be positive')</code>.</li>
-  <li>No participants at all: <code>ValueError('no participants')</code>.</li>
   <li>Shares that do not add up to the amount: <code>ValueError('shares do not add up')</code>. The ledger performs this check, not the rule that produced the shares.</li>
 </ul>
 <p>A rejected expense leaves the ledger exactly as it was.</p>

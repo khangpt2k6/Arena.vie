@@ -12,14 +12,10 @@ class Cart:
 
     @staticmethod
     def _check(quantity, unit_price=None):
-        if not isinstance(quantity, int) or isinstance(quantity, bool):
-            raise ValueError('quantity must be a whole number')
         if quantity <= 0:
             raise ValueError('quantity must be positive')
         if unit_price is None:
             return
-        if not isinstance(unit_price, int) or isinstance(unit_price, bool):
-            raise ValueError('price must be whole cents')
         if unit_price < 0:
             raise ValueError('price must not be negative')
 

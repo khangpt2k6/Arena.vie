@@ -20,17 +20,13 @@ const description = `
 
 <h3>Validation</h3>
 <ul>
-  <li>No directions at all: <code>ValueError('there must be at least one direction')</code>.</li>
   <li>The same direction twice: <code>ValueError('directions must not repeat')</code>.</li>
-  <li>A <code>green_ticks</code> below <code>1</code>: <code>ValueError('green ticks must be at least 1')</code>.</li>
-  <li>A <code>yellow_ticks</code> below <code>0</code>: <code>ValueError('yellow ticks must be at least 0')</code>.</li>
-  <li>A timing that is not a whole number: <code>ValueError('green ticks must be a whole number')</code> and <code>ValueError('yellow ticks must be a whole number')</code>.</li>
   <li>An approach the junction does not have: <code>ValueError('unknown direction')</code>.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Ticks are whole numbers. There is no wall clock and no timer.</li>
+  <li>Ticks are whole numbers. <code>green_ticks</code> is at least 1, <code>yellow_ticks</code> at least 0, and there is at least one approach. There is no wall clock and no timer.</li>
   <li>A junction of one approach is allowed.</li>
   <li>The clock only ever moves forward, and only when the caller moves it.</li>
 </ul>

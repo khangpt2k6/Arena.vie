@@ -39,8 +39,6 @@ def clear(self) -> int</code></pre>
 <ul>
   <li>A quantity of zero or less, on <code>add</code> or <code>remove</code>: <code>ValueError('quantity must be positive')</code>.</li>
   <li>A negative price: <code>ValueError('price must not be negative')</code>. A price of <code>0</code> is permitted.</li>
-  <li>A quantity that is not a whole number: <code>ValueError('quantity must be a whole number')</code>.</li>
-  <li>A price that is not a whole number: <code>ValueError('price must be whole cents')</code>.</li>
 </ul>
 
 <h3>Output format</h3>
@@ -96,8 +94,6 @@ export const shoppingCart: Problem = {
 <h3>One validation, two callers</h3>
 <pre><code>@staticmethod
 def _check(quantity, unit_price=None):
-    if not isinstance(quantity, int) or isinstance(quantity, bool):
-        raise ValueError('quantity must be a whole number')
     if quantity &lt;= 0:
         raise ValueError('quantity must be positive')
     if unit_price is None:
@@ -105,7 +101,6 @@ def _check(quantity, unit_price=None):
     ...</code></pre>
 <ul>
   <li><code>add</code> and <code>remove</code> both need the quantity rule, and only <code>add</code> needs the price rule. One helper with an optional second argument beats two helpers that agree today and disagree in a month.</li>
-  <li>The <code>isinstance(quantity, bool)</code> guard is there because <code>True</code> is an <code>int</code> in Python, so <code>add('apple', True, 100)</code> would otherwise put one apple in the cart.</li>
   <li>It raises before touching anything. A rejected call has to leave the cart exactly as it was, and the easiest way to guarantee that is to fail before the first write.</li>
 </ul>
 

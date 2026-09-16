@@ -68,11 +68,6 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Shift':
         _slots[_parts[1]] = _slots[_parts[2]].shift(int(_parts[3]))
         emit('shift %s %s' % (_parts[1], _slots[_parts[1]].format()))
-    elif _cmd == 'TryShift':
-        try:
-            emit('tryshift ok %s' % _slots[_parts[1]].shift(int(_parts[2])).format())
-        except ValueError as _exc:
-            emit('tryshift error %s' % _exc)
     elif _cmd == 'MergeAll':
         # MergeAll a,b,c: a classmethod, so it is called on the class itself.
         _spans = [_slots[_name] for _name in _parts[1].split(',')]

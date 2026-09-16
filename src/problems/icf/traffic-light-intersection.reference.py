@@ -42,15 +42,11 @@ class Intersection:
     NOBODY = '-'
 
     def __init__(self, green_ticks, yellow_ticks, directions):
-        self._require_count(green_ticks, 'green ticks', 1)
-        self._require_count(yellow_ticks, 'yellow ticks', 0)
         ordered = []
         for direction in directions:
             if direction in ordered:
                 raise ValueError('directions must not repeat')
             ordered.append(direction)
-        if not ordered:
-            raise ValueError('there must be at least one direction')
         self._green_ticks = green_ticks
         self._yellow_ticks = yellow_ticks
         self._directions = ordered
@@ -61,13 +57,6 @@ class Intersection:
         self._left = green_ticks
         self._pending = None
         self._walk_wanted = False
-
-    @staticmethod
-    def _require_count(value, subject, least):
-        if not isinstance(value, int) or isinstance(value, bool):
-            raise ValueError('%s must be a whole number' % subject)
-        if value < least:
-            raise ValueError('%s must be at least %d' % (subject, least))
 
     def _require_direction(self, direction):
         if not self._demand.knows(direction):

@@ -1770,8 +1770,8 @@
     "level": 1,
     "name": "Bad inputs are rejected before the ledger moves",
     "sample": true,
-    "input": "New\nUser alice,bob\nTryExpense alice 1000 alice,dave equal\nTryExpense alice 0 alice,bob equal\nTryExpense alice 1000 alice,bob exact 400,400\nTryExpense alice 1000 alice,bob percent 40,50\nTryExpense alice 1000 alice,bob exact 400,600\nBal alice",
-    "expected": "tryexpense error unknown user: dave\ntryexpense error amount must be positive\ntryexpense error shares do not add up\ntryexpense error percentages must add up to 100\ntryexpense ok\nbal alice bob=600",
+    "input": "New\nUser alice,bob\nTryExpense alice 1000 alice,dave equal\nTryExpense alice 1000 alice,bob exact 400,400\nTryExpense alice 1000 alice,bob percent 40,50\nTryExpense alice 1000 alice,bob exact 400,600\nBal alice",
+    "expected": "tryexpense error unknown user: dave\ntryexpense error shares do not add up\ntryexpense error percentages must add up to 100\ntryexpense ok\nbal alice bob=600",
     "steps": [
       {
         "cmd": "New",
@@ -1811,13 +1811,6 @@
         "cmd": "TryExpense alice 1000 alice,dave equal",
         "out": [
           "tryexpense error unknown user: dave"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryExpense alice 0 alice,bob equal",
-        "out": [
-          "tryexpense error amount must be positive"
         ],
         "calls": []
       },
@@ -4530,8 +4523,8 @@
     "level": 1,
     "name": "A non positive amount is rejected",
     "sample": false,
-    "input": "New\nUser alice,bob\nTryExpense alice 0 alice,bob equal\nTryExpense alice -50 alice,bob equal\nNet alice\nNet bob",
-    "expected": "tryexpense error amount must be positive\ntryexpense error amount must be positive\nnet alice 0\nnet bob 0",
+    "input": "New\nUser alice,bob\nNet alice\nNet bob",
+    "expected": "net alice 0\nnet bob 0",
     "steps": [
       {
         "cmd": "New",
@@ -4566,20 +4559,6 @@
             "returns": null
           }
         ]
-      },
-      {
-        "cmd": "TryExpense alice 0 alice,bob equal",
-        "out": [
-          "tryexpense error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryExpense alice -50 alice,bob equal",
-        "out": [
-          "tryexpense error amount must be positive"
-        ],
-        "calls": []
       },
       {
         "cmd": "Net alice",
@@ -4620,8 +4599,8 @@
     "level": 1,
     "name": "A rejected expense leaves the ledger untouched",
     "sample": false,
-    "input": "New\nUser alice,bob\nExpense alice 100 alice,bob equal\nNet alice\nTryExpense alice 0 alice,bob equal\nTryExpense ghost 100 alice,bob equal\nTryExpense alice 100 alice,bob exact 1,2\nNet alice\nNet bob\nBal alice",
-    "expected": "net alice 50\ntryexpense error amount must be positive\ntryexpense error unknown user: ghost\ntryexpense error shares do not add up\nnet alice 50\nnet bob -50\nbal alice bob=50",
+    "input": "New\nUser alice,bob\nExpense alice 100 alice,bob equal\nNet alice\nTryExpense ghost 100 alice,bob equal\nTryExpense alice 100 alice,bob exact 1,2\nNet alice\nNet bob\nBal alice",
+    "expected": "net alice 50\ntryexpense error unknown user: ghost\ntryexpense error shares do not add up\nnet alice 50\nnet bob -50\nbal alice bob=50",
     "steps": [
       {
         "cmd": "New",
@@ -4689,13 +4668,6 @@
             "returns": "50"
           }
         ]
-      },
-      {
-        "cmd": "TryExpense alice 0 alice,bob equal",
-        "out": [
-          "tryexpense error amount must be positive"
-        ],
-        "calls": []
       },
       {
         "cmd": "TryExpense ghost 100 alice,bob equal",
@@ -5333,8 +5305,8 @@
     "level": 1,
     "name": "Settle rejects an unknown user and a bad amount",
     "sample": true,
-    "input": "New\nUser alice,bob\nTrySettle ghost alice 10\nTrySettle alice ghost 10\nTrySettle alice bob 0\nTrySettle alice bob -5\nNet alice\nNet bob",
-    "expected": "trysettle error unknown user: ghost\ntrysettle error unknown user: ghost\ntrysettle error amount must be positive\ntrysettle error amount must be positive\nnet alice 0\nnet bob 0",
+    "input": "New\nUser alice,bob\nTrySettle ghost alice 10\nTrySettle alice ghost 10\nNet alice\nNet bob",
+    "expected": "trysettle error unknown user: ghost\ntrysettle error unknown user: ghost\nnet alice 0\nnet bob 0",
     "steps": [
       {
         "cmd": "New",
@@ -5381,20 +5353,6 @@
         "cmd": "TrySettle alice ghost 10",
         "out": [
           "trysettle error unknown user: ghost"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TrySettle alice bob 0",
-        "out": [
-          "trysettle error amount must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TrySettle alice bob -5",
-        "out": [
-          "trysettle error amount must be positive"
         ],
         "calls": []
       },

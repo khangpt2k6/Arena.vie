@@ -387,8 +387,8 @@
     "level": 1,
     "name": "Everything the junction refuses",
     "sample": true,
-    "input": "New 2 1 north east\nTryNew 0 1 north\nTryNew -3 1 north\nTryNew 2 -1 north\nTryNew 2 1\nTryNew 2 1 north north\nTryLight south\nLight north\nElapsed",
-    "expected": "trynew error green ticks must be at least 1\ntrynew error green ticks must be at least 1\ntrynew error yellow ticks must be at least 0\ntrynew error there must be at least one direction\ntrynew error directions must not repeat\ntrylight error unknown direction\nlight north green\nelapsed 0",
+    "input": "New 2 1 north east\nTryNew 2 1 north north\nTryLight south\nLight north\nElapsed",
+    "expected": "trynew error directions must not repeat\ntrylight error unknown direction\nlight north green\nelapsed 0",
     "steps": [
       {
         "cmd": "New 2 1 north east",
@@ -405,34 +405,6 @@
             "returns": null
           }
         ]
-      },
-      {
-        "cmd": "TryNew 0 1 north",
-        "out": [
-          "trynew error green ticks must be at least 1"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew -3 1 north",
-        "out": [
-          "trynew error green ticks must be at least 1"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 2 -1 north",
-        "out": [
-          "trynew error yellow ticks must be at least 0"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 2 1",
-        "out": [
-          "trynew error there must be at least one direction"
-        ],
-        "calls": []
       },
       {
         "cmd": "TryNew 2 1 north north",

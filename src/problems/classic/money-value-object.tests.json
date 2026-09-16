@@ -3198,8 +3198,8 @@
     "level": 1,
     "name": "Split refuses zero or fewer ways",
     "sample": true,
-    "input": "New a 100 USD\nTrySplit a 0\nTrySplit a -1\nTrySplit a -100\nTrySplit a 1\nFmt a",
-    "expected": "trysplit error ways must be positive\ntrysplit error ways must be positive\ntrysplit error ways must be positive\ntrysplit ok 1\nfmt a USD 1.00",
+    "input": "New a 100 USD\nFmt a",
+    "expected": "fmt a USD 1.00",
     "steps": [
       {
         "cmd": "New a 100 USD",
@@ -3213,43 +3213,6 @@
               "'USD'"
             ],
             "returns": null
-          }
-        ]
-      },
-      {
-        "cmd": "TrySplit a 0",
-        "out": [
-          "trysplit error ways must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TrySplit a -1",
-        "out": [
-          "trysplit error ways must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TrySplit a -100",
-        "out": [
-          "trysplit error ways must be positive"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TrySplit a 1",
-        "out": [
-          "trysplit ok 1"
-        ],
-        "calls": [
-          {
-            "target": "Money",
-            "method": "split",
-            "args": [
-              "1"
-            ],
-            "returns": "[<Money>]"
           }
         ]
       },

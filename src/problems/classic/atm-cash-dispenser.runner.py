@@ -43,12 +43,6 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Can':
         emit('can %s %s' % (
             _parts[1], 'true' if atm.can_dispense(int(_parts[1])) else 'false'))
-    elif _cmd == 'TryCan':
-        try:
-            atm.can_dispense(int(_parts[1]))
-            emit('trycan ok')
-        except ValueError as _exc:
-            emit('trycan error %s' % _exc)
     elif _cmd == 'Draw':
         _handed = atm.withdraw(int(_parts[1]))
         emit('draw %s %d' % (_parts[1], len(_handed)))

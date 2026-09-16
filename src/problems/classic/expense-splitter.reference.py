@@ -69,10 +69,6 @@ class ExpenseSharing:
 
     def add_expense(self, paid_by: str, amount: int, participants: list, strategy) -> None:
         self._require(paid_by)
-        if amount <= 0:
-            raise ValueError('amount must be positive')
-        if not participants:
-            raise ValueError('no participants')
         for participant in participants:
             self._require(participant)
         shares = strategy.shares(amount, participants)
@@ -84,8 +80,6 @@ class ExpenseSharing:
     def settle(self, payer: str, payee: str, amount: int) -> None:
         self._require(payer)
         self._require(payee)
-        if amount <= 0:
-            raise ValueError('amount must be positive')
         self._transfer(payer, payee, -amount)
 
     def _pairwise(self, user_id: str, other: str) -> int:

@@ -48,12 +48,6 @@ for _raw in TEST_INPUT.strip().splitlines():
         for _piece in _parts_out:
             emit('  ' + _piece.format())
         emit('  sum %d' % sum(_piece.amount for _piece in _parts_out))
-    elif _cmd == 'TrySplit':
-        try:
-            _pieces = _slots[_parts[1]].split(int(_parts[2]))
-            emit('trysplit ok %d' % len(_pieces))
-        except ValueError as _exc:
-            emit('trysplit error %s' % _exc)
     elif _cmd == 'Zero':
         emit('zero %s %s' % (_parts[1], _show_bool(_slots[_parts[1]].is_zero())))
     elif _cmd == 'Cmp':

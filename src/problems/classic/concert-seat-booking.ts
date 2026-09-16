@@ -46,13 +46,8 @@ def rows(self, at: int) -> list[str]</code></pre>
 
 <h3>Validation</h3>
 <ul>
-  <li><code>rows</code> or <code>per_row</code> below <code>1</code>: <code>ValueError('rows must be at least 1')</code> and <code>ValueError('seats per row must be at least 1')</code>.</li>
   <li>More than 26 rows: <code>ValueError('rows must be at most 26')</code>, since rows are named by a single letter.</li>
-  <li>A negative price: <code>ValueError('price must be at least 0')</code>. A price of <code>0</code> is allowed.</li>
-  <li><code>hold_ticks</code> below <code>1</code>: <code>ValueError('hold ticks must be at least 1')</code>.</li>
   <li>A seat this house does not have: <code>ValueError('unknown seat')</code>.</li>
-  <li>An empty holder: <code>ValueError('holder must not be empty')</code>.</li>
-  <li>A negative tick: <code>ValueError('time must not be negative')</code>. Any of these that is not a whole number: <code>ValueError('&lt;subject&gt; must be a whole number')</code>.</li>
 </ul>
 
 <h3>Output format</h3>

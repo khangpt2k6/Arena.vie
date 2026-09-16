@@ -24,7 +24,7 @@ def format(self) -> str</code></pre>
   <li><code>plus(other)</code> and <code>minus(other)</code> return a new Money. Neither operand is changed.</li>
   <li><code>times(factor)</code> multiplies by a whole number, which may be <code>0</code> or negative.</li>
   <li><code>negate()</code> returns the same amount with the opposite sign.</li>
-  <li><code>split(ways)</code> divides the amount into that many parts that add up to the original exactly. Leftover cents go one each to the parts at the front.</li>
+  <li><code>split(ways)</code> divides the amount into that many parts that add up to the original exactly, for <code>ways</code> of at least 1. Leftover cents go one each to the parts at the front.</li>
   <li><code>is_zero()</code> returns whether the amount is <code>0</code>.</li>
   <li><code>compare(other)</code> returns <code>-1</code>, <code>0</code> or <code>1</code>.</li>
   <li><code>format()</code> returns the code, a space, then the amount in major units with exactly two decimals, such as <code>'USD 12.34'</code>.</li>
@@ -33,10 +33,8 @@ def format(self) -> str</code></pre>
 
 <h3>Validation</h3>
 <ul>
-  <li>An amount that is not a whole number: <code>ValueError('amount must be whole cents')</code>.</li>
   <li>A code that is not three letters: <code>ValueError('bad currency: usdd')</code>.</li>
   <li><code>plus</code>, <code>minus</code> or <code>compare</code> across two currencies: <code>ValueError('currency mismatch: USD and EUR')</code>.</li>
-  <li><code>split</code> into zero or fewer ways: <code>ValueError('ways must be positive')</code>.</li>
 </ul>
 
 <h3>Immutability</h3>
@@ -96,14 +94,11 @@ export const moneyValueObject: Problem = {
 
 <h3>Why validation belongs in the constructor</h3>
 <pre><code>def __init__(self, amount, currency):
-    if not isinstance(amount, int) or isinstance(amount, bool):
-        raise ValueError('amount must be whole cents')
     code = str(currency).upper()
     if len(code) != 3 or not code.isalpha():
         raise ValueError('bad currency: ' + str(currency))</code></pre>
 <ul>
   <li>Once this passes, every method can assume it holds a legal amount of a legal currency. No method re-checks, and there is no path that produces a broken Money.</li>
-  <li>The <code>isinstance(amount, bool)</code> guard is there because <code>True</code> is an <code>int</code> in Python, and <code>Money(True, 'USD')</code> would otherwise be one cent.</li>
   <li>Normalising the code to uppercase here, rather than in a comparison later, means <code>'usd'</code> and <code>'USD'</code> can never end up as two different currencies in the same ledger.</li>
 </ul>
 

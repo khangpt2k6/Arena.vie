@@ -695,8 +695,8 @@
     "level": 1,
     "name": "The board refuses what it cannot do",
     "sample": true,
-    "input": "New 3\nTryNew 0\nPlay 1 1\nTryPlay 1 1\nTryPlay 3 0\nTryPlay 0 -1\nTryCell 3 3\nCell 1 1\nMoves",
-    "expected": "trynew error size must be at least 1\nplay ok\ntryplay error cell is taken\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntrycell error coordinates must be on the board\ncell 1 1 X\nmoves 1",
+    "input": "New 3\nPlay 1 1\nTryPlay 1 1\nTryPlay 3 0\nTryPlay 0 -1\nTryCell 3 3\nCell 1 1\nMoves",
+    "expected": "play ok\ntryplay error cell is taken\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntrycell error coordinates must be on the board\ncell 1 1 X\nmoves 1",
     "steps": [
       {
         "cmd": "New 3",
@@ -711,13 +711,6 @@
             "returns": null
           }
         ]
-      },
-      {
-        "cmd": "TryNew 0",
-        "out": [
-          "trynew error size must be at least 1"
-        ],
-        "calls": []
       },
       {
         "cmd": "Play 1 1",
@@ -3317,8 +3310,8 @@
     "level": 1,
     "name": "The size has to be at least one",
     "sample": false,
-    "input": "New 3\nTryNew 0\nTryNew -5\nTryNew 1\nMoves",
-    "expected": "trynew error size must be at least 1\ntrynew error size must be at least 1\ntrynew ok\nmoves 0",
+    "input": "New 3\nMoves",
+    "expected": "moves 0",
     "steps": [
       {
         "cmd": "New 3",
@@ -3329,36 +3322,6 @@
             "method": "__init__",
             "args": [
               "3"
-            ],
-            "returns": null
-          }
-        ]
-      },
-      {
-        "cmd": "TryNew 0",
-        "out": [
-          "trynew error size must be at least 1"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew -5",
-        "out": [
-          "trynew error size must be at least 1"
-        ],
-        "calls": []
-      },
-      {
-        "cmd": "TryNew 1",
-        "out": [
-          "trynew ok"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "__init__",
-            "args": [
-              "1"
             ],
             "returns": null
           }

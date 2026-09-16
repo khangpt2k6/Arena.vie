@@ -44,10 +44,7 @@ def reset(self) -> int</code></pre>
 
 <h3>Validation</h3>
 <ul>
-  <li>A size below <code>1</code>: <code>ValueError('size must be at least 1')</code>.</li>
-  <li>A size that is not a whole number: <code>ValueError('size must be a whole number')</code>.</li>
   <li>A row or column outside the board, on <code>play</code> or on <code>cell</code>: <code>ValueError('coordinates must be on the board')</code>.</li>
-  <li>A row or column that is not a whole number: <code>ValueError('coordinates must be whole numbers')</code>.</li>
   <li><code>play</code> on an occupied cell: <code>ValueError('cell is taken')</code>.</li>
   <li><code>play</code> on a finished game: <code>ValueError('the game is over')</code>, checked before the coordinates are.</li>
 </ul>

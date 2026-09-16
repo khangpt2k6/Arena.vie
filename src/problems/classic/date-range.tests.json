@@ -3065,8 +3065,8 @@
     "level": 1,
     "name": "Shift refuses a non whole number",
     "sample": true,
-    "input": "New a 3 8\nTryShift a 5\nTryShift a -5\nFmt a",
-    "expected": "tryshift ok [8,13)\ntryshift ok [-2,3)\nfmt a [3,8)",
+    "input": "New a 3 8\nFmt a",
+    "expected": "fmt a [3,8)",
     "steps": [
       {
         "cmd": "New a 3 8",
@@ -3080,50 +3080,6 @@
               "8"
             ],
             "returns": null
-          }
-        ]
-      },
-      {
-        "cmd": "TryShift a 5",
-        "out": [
-          "tryshift ok [8,13)"
-        ],
-        "calls": [
-          {
-            "target": "DateRange",
-            "method": "shift",
-            "args": [
-              "5"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "format",
-            "args": [],
-            "returns": "'[8,13)'"
-          }
-        ]
-      },
-      {
-        "cmd": "TryShift a -5",
-        "out": [
-          "tryshift ok [-2,3)"
-        ],
-        "calls": [
-          {
-            "target": "DateRange",
-            "method": "shift",
-            "args": [
-              "-5"
-            ],
-            "returns": "<DateRange>"
-          },
-          {
-            "target": "DateRange",
-            "method": "format",
-            "args": [],
-            "returns": "'[-2,3)'"
           }
         ]
       },

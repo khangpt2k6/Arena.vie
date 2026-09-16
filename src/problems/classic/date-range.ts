@@ -45,7 +45,6 @@ def format(self) -> str</code></pre>
 <h3>Validation</h3>
 <ul>
   <li>An end at or before the start: <code>ValueError('end must be after start: 5..5')</code>. An empty range is never built.</li>
-  <li>A start that is not a whole number: <code>ValueError('start must be a whole day')</code>, and the matching message for <code>end</code> and for the argument to <code>shift</code>.</li>
 </ul>
 
 <h3>Output format</h3>
