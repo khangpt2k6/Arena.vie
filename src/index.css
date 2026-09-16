@@ -1123,3 +1123,48 @@ body {
 .duck-fail .duck-body { animation: duck-slump 420ms ease-out 1 both; }
 .duck-fail .duck-wing { animation: duck-wing-droop 420ms ease-out 1 both; }
 .duck-fail .duck-eye  { animation: duck-blink 5s linear infinite; }
+
+/* ---------- empty state critters ---------- */
+
+/* A sleeping animal only needs two signals: a chest that moves and something
+   drifting off it. Both are slow. The breath is six seconds because a faster
+   one reads as panting, and the zeds are on a nine second cycle offset from
+   each other so they never leave in a row.
+
+   currentColor carries the shadow and the zeds, so the caller sets the tone
+   with a text class and both follow the theme. */
+
+.critter {
+  overflow: visible;
+}
+
+.critter-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: critter-breathe 6s ease-in-out infinite;
+}
+
+@keyframes critter-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.015, 1.035); }
+}
+
+/* Up and gone. The fade is most of the travel, so they thin out rather than
+   blink off at the top. */
+@keyframes zzz-drift {
+  0%   { opacity: 0; transform: translate(0, 6px) scale(0.8); }
+  25%  { opacity: 0.6; }
+  70%  { opacity: 0.32; }
+  100% { opacity: 0; transform: translate(9px, -20px) scale(1.15); }
+}
+
+.zzz-a,
+.zzz-b,
+.zzz-c {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zzz-drift 9s ease-out infinite;
+}
+
+.zzz-b { animation-delay: 3s; }
+.zzz-c { animation-delay: 6s; }

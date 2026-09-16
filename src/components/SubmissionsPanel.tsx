@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SleepingCat } from './Critters'
 import type { ComponentType } from 'react'
 import { CODE_SNAPSHOTS } from '../lib/storage'
 import type { SubmissionRecord } from '../lib/storage'
@@ -300,10 +301,8 @@ export function SubmissionsPanel({
 
   if (history.length === 0) {
     return (
-      <div className="flex flex-col items-center px-4 py-12 text-center">
-        <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-dark ring-1 ring-brand-ring">
-          <ClockIcon className="h-6 w-6" />
-        </span>
+      <div className="animate-fade-up flex flex-col items-center px-4 py-10 text-center">
+        <SleepingCat size={120} className="mb-2 text-ink" />
         <p className="text-sm font-medium text-ink">No submissions yet</p>
         <p className="mt-1 max-w-xs text-[13px] text-muted">
           Everything you submit is kept in this browser, including the code.
