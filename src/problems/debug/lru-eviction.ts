@@ -40,6 +40,7 @@ export const debugLruEviction: Problem = {
   slug: 'debug-lru-eviction',
   title: 'Debug: LRU Eviction',
   difficulty: 'Medium',
+  budgetMinutes: 30,
   category: 'debug',
   group: 'debugging',
   topics: ['Debugging', 'Linked list', 'Cache'],

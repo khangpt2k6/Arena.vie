@@ -77,6 +77,7 @@ export const eventBus: Problem = {
   slug: 'event-bus',
   title: 'Event Bus',
   difficulty: 'Hard',
+  budgetMinutes: 60,
   category: 'pattern',
   group: 'pluggable',
   topics: ['Observer', 'Publish subscribe', 'Priority', 'Open closed principle'],

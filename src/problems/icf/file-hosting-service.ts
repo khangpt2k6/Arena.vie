@@ -19,6 +19,7 @@ export const fileHostingService: Problem = {
   slug: 'file-hosting-service',
   title: 'File Hosting Service',
   difficulty: 'Medium',
+  budgetMinutes: 50,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Quotas', 'Sorting'],

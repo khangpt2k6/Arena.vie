@@ -228,6 +228,22 @@ export interface Problem {
   slug: string
   title: string
   difficulty: Difficulty
+  /**
+   * How long this problem is worth spending, in minutes, and what the
+   * countdown on the problem page starts at.
+   *
+   * Weighed the way `difficulty` is, but not derived from it: a four level
+   * simulation and a pattern drill can rate the same difficulty and still cost
+   * an hour apart, because a level is a whole read-think-write cycle and a
+   * drill is one idea. Levels, classes you have to invent and reference length
+   * all push it up; a statement that spells every method out pulls it down.
+   *
+   * It is a suggestion, not a rule. A solver who finds it wrong for them edits
+   * it on the problem page, and that override is what is counted against from
+   * then on. `scripts/check_budget.py` keeps the authored numbers inside their
+   * difficulty's band so they cannot drift apart from the ratings.
+   */
+  budgetMinutes: number
   category: Category
   /** Which roadmap group this problem belongs to. */
   group: TopicGroupId

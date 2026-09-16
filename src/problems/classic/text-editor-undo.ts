@@ -43,6 +43,7 @@ export const textEditorUndo: Problem = {
   slug: 'text-editor-undo',
   title: 'Text Editor With Undo',
   difficulty: 'Medium',
+  budgetMinutes: 30,
   category: 'classic',
   group: 'state',
   topics: ['History', 'Encapsulation', 'Command'],

@@ -23,6 +23,7 @@ export const tutorialAttendanceRegister: Problem = {
   slug: 'tutorial-attendance-register',
   title: 'Tutorial: Attendance Register',
   difficulty: 'Easy',
+  budgetMinutes: 30,
   category: 'tutorial',
   group: 'modelling',
   topics: ['Tutorial', 'Encapsulation', 'Collections'],

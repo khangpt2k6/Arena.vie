@@ -1,4 +1,5 @@
 import type { LanguageId } from './runtime/types'
+import { mergeSessions, mergeSpent } from './clock'
 import type { SubmissionStatus } from './judge'
 
 const NAMESPACE = 'oop-arena.v1'
@@ -41,6 +42,19 @@ export interface ProblemProgress {
    * defaults to an empty list.
    */
   revealed?: number[]
+  /**
+   * Wall clock milliseconds spent on this problem, summed over every sitting.
+   *
+   * Not `bestTimeMs`, which is how long the tests took to execute. This is the
+   * number the countdown is about. Optional on read because records written
+   * before the clock existed have none, and an absent value means zero rather
+   * than unknown.
+   */
+  spentMs?: number
+  /** How many separate sittings the clock has run for. */
+  sessions?: number
+  /** This solver's own budget, overriding the problem's authored one. */
+  targetMinutes?: number
   history: SubmissionRecord[]
 }
 
@@ -179,6 +193,61 @@ export function recordDesignScore(slug: string, score: number): void {
   } else {
     store.progress[slug] = { ...current, designScore: score }
   }
+  commit(store)
+}
+
+/**
+ * Bank time against a problem, and count the sitting if this is a new one.
+ *
+ * Called on a timer while the clock runs rather than once when it stops, so a
+ * closed tab or a crashed browser loses at most one interval instead of the
+ * whole sitting. That makes it the most frequent write in the app, which is
+ * why it takes a delta and does no reading of its own beyond the one row.
+ *
+ * `fresh` is the page saying this is a sitting it has not counted yet. The
+ * clock component sets it once per mount, so reloading a problem three times
+ * is three sittings and pausing twice within one is still one.
+ */
+export function recordClock(slug: string, addMs: number, fresh = false): void {
+  if (addMs <= 0 && !fresh) return
+  const store = read()
+  const current: ProblemProgress = store.progress[slug] ?? {
+    status: 'todo',
+    levelsCleared: 0,
+    attempts: 0,
+    revealed: [],
+    history: [],
+  }
+  store.progress[slug] = {
+    ...current,
+    spentMs: (current.spentMs ?? 0) + Math.max(0, addMs),
+    sessions: (current.sessions ?? 0) + (fresh ? 1 : 0),
+  }
+  commit(store)
+}
+
+/**
+ * Set this solver's own budget for a problem, or clear it.
+ *
+ * Clearing stores nothing rather than storing the authored number, so a
+ * problem that is later re-rated moves this solver's countdown with it. A
+ * solver who genuinely wants today's figure pinned can type it in, which is
+ * the difference between having no opinion and having the same one.
+ */
+export function setTargetMinutes(slug: string, minutes: number | undefined): void {
+  const store = read()
+  const current: ProblemProgress = store.progress[slug] ?? {
+    status: 'todo',
+    levelsCleared: 0,
+    attempts: 0,
+    revealed: [],
+    history: [],
+  }
+  const clean =
+    typeof minutes === 'number' && Number.isFinite(minutes) && minutes > 0
+      ? Math.round(minutes)
+      : undefined
+  store.progress[slug] = { ...current, targetMinutes: clean }
   commit(store)
 }
 
@@ -357,6 +426,9 @@ function mergeProgress(
       status: mine.status === 'solved' || entry.status === 'solved' ? 'solved' : mine.status,
       levelsCleared: Math.max(mine.levelsCleared, entry.levelsCleared),
       attempts: mine.attempts + entry.attempts,
+      spentMs: (mine.spentMs ?? 0) + (entry.spentMs ?? 0),
+      sessions: (mine.sessions ?? 0) + (entry.sessions ?? 0),
+      targetMinutes: mine.targetMinutes ?? entry.targetMinutes,
       solvedAt: Math.min(
         mine.solvedAt ?? Number.POSITIVE_INFINITY,
         entry.solvedAt ?? Number.POSITIVE_INFINITY,
@@ -470,6 +542,12 @@ export function applyRemote(
       status: solved ? 'solved' : attempted ? 'attempted' : 'todo',
       levelsCleared: Math.max(mine.levelsCleared, theirs.levelsCleared),
       attempts: Math.max(mine.attempts, theirs.attempts),
+      spentMs: mergeSpent(mine.spentMs, theirs.spentMs),
+      sessions: mergeSessions(mine.sessions, theirs.sessions),
+      // A target is an intent rather than a count, so there is nothing to
+      // reconcile. Whatever this browser last set wins, and the server only
+      // fills in a problem this browser never set one on.
+      targetMinutes: mine.targetMinutes ?? theirs.targetMinutes,
       solvedAt: solvedAts.length ? Math.min(...solvedAts) : undefined,
       bestTimeMs: times.length ? Math.min(...times) : undefined,
       designScore: Math.max(mine.designScore ?? 0, theirs.designScore ?? 0) || undefined,

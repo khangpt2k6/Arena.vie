@@ -55,6 +55,7 @@ export const debugTaskScheduler: Problem = {
   slug: 'debug-task-scheduler',
   title: 'Debug: Task Scheduler',
   difficulty: 'Hard',
+  budgetMinutes: 45,
   category: 'debug',
   group: 'debugging',
   topics: ['Debugging', 'Heap', 'Scheduling', 'Invariants'],

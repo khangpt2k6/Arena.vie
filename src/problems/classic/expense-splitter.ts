@@ -62,6 +62,7 @@ export const expenseSplitter: Problem = {
   slug: 'expense-splitter',
   title: 'Shared Expense Ledger',
   difficulty: 'Hard',
+  budgetMinutes: 60,
   category: 'classic',
   group: 'pluggable',
   topics: ['Ledger', 'Strategy', 'Integer money'],

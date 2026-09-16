@@ -53,6 +53,7 @@ export const parkingLot: Problem = {
   slug: 'parking-lot',
   title: 'Multi Size Parking Lot',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Resource allocation', 'Billing'],

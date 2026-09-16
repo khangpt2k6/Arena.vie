@@ -45,6 +45,7 @@ export const observerStockTicker: Problem = {
   slug: 'observer-stock-ticker',
   title: 'Observer: Stock Ticker',
   difficulty: 'Easy',
+  budgetMinutes: 20,
   category: 'pattern',
   group: 'interfaces',
   topics: ['Observer', 'Decoupling', 'Callbacks'],

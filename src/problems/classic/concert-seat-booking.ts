@@ -71,6 +71,7 @@ export const concertSeatBooking: Problem = {
   slug: 'concert-seat-booking',
   title: 'Concert Seat Booking',
   difficulty: 'Medium',
+  budgetMinutes: 40,
   category: 'classic',
   group: 'invariants',
   topics: ['Modelling', 'Invariants', 'Expiry', 'Reservations'],

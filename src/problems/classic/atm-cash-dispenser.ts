@@ -63,6 +63,7 @@ export const atmCashDispenser: Problem = {
   slug: 'atm-cash-dispenser',
   title: 'ATM Cash Dispenser',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Search', 'Backtracking', 'Integer money'],

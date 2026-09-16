@@ -44,6 +44,7 @@ export const chainExpenseApproval: Problem = {
   slug: 'chain-expense-approval',
   title: 'Chain of Responsibility: Expense Approval',
   difficulty: 'Easy',
+  budgetMinutes: 25,
   category: 'pattern',
   group: 'composition',
   topics: ['Chain of Responsibility', 'Template method', 'Delegation'],

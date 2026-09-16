@@ -41,6 +41,7 @@ export const lruCache: Problem = {
   slug: 'lru-cache',
   title: 'LRU Cache',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'classic',
   group: 'modelling',
   topics: ['Data structures', 'Linked list', 'Caching'],

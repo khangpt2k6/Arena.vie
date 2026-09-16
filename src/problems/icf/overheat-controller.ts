@@ -40,6 +40,7 @@ export const overheatController: Problem = {
   slug: 'overheat-prevention-controller',
   title: 'Overheat Prevention Controller',
   difficulty: 'Hard',
+  budgetMinutes: 70,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'State machine', 'Resource allocation'],

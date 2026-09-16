@@ -32,6 +32,7 @@ import { useProblemProgress } from '../hooks/useProgress'
 import { useAuth } from '../lib/auth'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { SignInPanel } from '../components/SignInPanel'
+import { ProblemClock } from '../components/ProblemClock'
 import { Celebration } from '../components/Celebration'
 import type { CelebrationDetails } from '../components/Celebration'
 import { ConsolePanel } from '../components/ConsolePanel'
@@ -578,6 +579,16 @@ export function ProblemPage() {
         )}
 
         <div className="ml-auto flex items-center gap-2">
+          {/*
+            The clock sits in the toolbar rather than next to the title,
+            because the title lives inside a scrolling tab panel and a
+            countdown that scrolls out of view is a countdown nobody watches.
+          */}
+          <ProblemClock
+            slug={problem.slug}
+            budgetMinutes={problem.budgetMinutes}
+            solved={progress?.status === 'solved'}
+          />
           <span className="hidden text-[11px] text-muted xl:block">Ctrl + Enter to run</span>
           {/*
             A tutorial gets one button, not two.

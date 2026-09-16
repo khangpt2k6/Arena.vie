@@ -56,6 +56,7 @@ export const moneyValueObject: Problem = {
   slug: 'money-value-object',
   title: 'Money Value Object',
   difficulty: 'Easy',
+  budgetMinutes: 25,
   category: 'classic',
   group: 'invariants',
   topics: ['Value object', 'Immutability', 'Integer money', 'Equality'],

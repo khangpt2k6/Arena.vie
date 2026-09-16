@@ -50,6 +50,7 @@ export const decoratorCoffeeOrder: Problem = {
   slug: 'decorator-coffee-order',
   title: 'Decorator: Coffee Order',
   difficulty: 'Medium',
+  budgetMinutes: 45,
   category: 'pattern',
   group: 'composition',
   topics: ['Decorator', 'Composition', 'Open closed principle'],

@@ -52,6 +52,7 @@ export const paginatedDirectory: Problem = {
   slug: 'paginated-directory',
   title: 'Paginated Directory',
   difficulty: 'Medium',
+  budgetMinutes: 40,
   category: 'integration',
   group: 'integration',
   topics: ['Pagination', 'Retry', 'Idempotence'],

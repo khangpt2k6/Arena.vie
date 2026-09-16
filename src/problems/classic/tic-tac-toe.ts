@@ -68,6 +68,7 @@ export const ticTacToe: Problem = {
   slug: 'tic-tac-toe',
   title: 'Tic Tac Toe',
   difficulty: 'Easy',
+  budgetMinutes: 25,
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Encapsulation', 'Grid', 'Incremental state'],

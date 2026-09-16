@@ -15,6 +15,7 @@ import {
 import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
 import { scoreLabel } from '../lib/analysis'
+import { formatDuration } from '../lib/clock'
 
 const CATEGORIES = ['pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial'] as const
 
@@ -61,6 +62,7 @@ export function ProgressPage() {
     setNotice(outcome.message)
   }
   const entries = problems.map((problem) => ({ problem, entry: progress[problem.slug] }))
+  const spentMs = entries.reduce((total, row) => total + (row.entry?.spentMs ?? 0), 0)
 
   const solved = entries.filter((row) => row.entry?.status === 'solved').length
   const attempted = entries.filter((row) => row.entry?.status === 'attempted').length
@@ -142,11 +144,12 @@ export function ProgressPage() {
         </p>
       )}
 
-      <div className="stagger mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="stagger mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[
           { label: 'Solved', value: `${solved}/${problems.length}` },
           { label: 'In progress', value: attempted },
           { label: 'Submissions', value: submissions },
+          { label: 'Time spent', value: spentMs ? formatDuration(spentMs) : '-' },
           { label: 'Avg design score', value: averageScore === null ? '-' : averageScore },
         ].map((card) => (
           <div key={card.label} className="card px-4 py-3">
@@ -192,6 +195,11 @@ export function ProgressPage() {
                             cleared={entry?.levelsCleared ?? 0}
                             total={problem.levels.length}
                           />
+                        </td>
+                        <td className="w-28 px-2 py-2.5 text-right font-mono text-xs tabular-nums text-muted">
+                          {entry?.spentMs
+                            ? `${formatDuration(entry.spentMs)} / ${entry.targetMinutes ?? problem.budgetMinutes}m`
+                            : `${entry?.targetMinutes ?? problem.budgetMinutes} min`}
                         </td>
                         <td className="w-44 px-4 py-2.5 text-right text-xs text-muted">
                           {typeof entry?.designScore === 'number'

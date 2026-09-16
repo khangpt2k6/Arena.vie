@@ -57,6 +57,7 @@ export const compositeFileTree: Problem = {
   slug: 'composite-file-tree',
   title: 'Composite: File Tree',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'pattern',
   group: 'composition',
   topics: ['Composite', 'Recursion', 'Tree traversal'],

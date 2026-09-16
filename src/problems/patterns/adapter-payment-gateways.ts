@@ -60,6 +60,7 @@ export const adapterPaymentGateways: Problem = {
   slug: 'adapter-payment-gateways',
   title: 'Adapter: Payment Gateways',
   difficulty: 'Hard',
+  budgetMinutes: 75,
   category: 'pattern',
   group: 'composition',
   topics: ['Adapter', 'Anti corruption layer', 'Integration'],

@@ -43,6 +43,7 @@ export const debugCartTotals: Problem = {
   slug: 'debug-cart-totals',
   title: 'Debug: Cart Totals',
   difficulty: 'Easy',
+  budgetMinutes: 20,
   category: 'debug',
   group: 'debugging',
   topics: ['Debugging', 'Encapsulation', 'Collections'],

@@ -60,6 +60,7 @@ export const templateReportExport: Problem = {
   slug: 'template-report-export',
   title: 'Template Method: Report Export',
   difficulty: 'Medium',
+  budgetMinutes: 45,
   category: 'pattern',
   group: 'interfaces',
   topics: ['Template method', 'Inheritance', 'Hooks', 'Open closed principle'],

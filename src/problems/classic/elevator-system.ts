@@ -77,6 +77,7 @@ export const elevatorSystem: Problem = {
   slug: 'elevator-system',
   title: 'Elevator Bank',
   difficulty: 'Hard',
+  budgetMinutes: 60,
   category: 'classic',
   group: 'state',
   topics: ['Simulation', 'State machine', 'Dispatch'],

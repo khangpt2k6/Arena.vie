@@ -49,6 +49,7 @@ export const debugSnapshotLedger: Problem = {
   slug: 'debug-snapshot-ledger',
   title: 'Debug: Snapshot Ledger',
   difficulty: 'Medium',
+  budgetMinutes: 30,
   category: 'debug',
   group: 'debugging',
   topics: ['Debugging', 'Aliasing', 'Caching'],

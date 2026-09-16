@@ -26,6 +26,7 @@ export const tutorialFirstDebug: Problem = {
   slug: 'tutorial-first-debug',
   title: 'Tutorial: Your First Debugging Round',
   difficulty: 'Easy',
+  budgetMinutes: 25,
   category: 'tutorial',
   group: 'debugging',
   topics: ['Tutorial', 'Debugging'],

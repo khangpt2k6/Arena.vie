@@ -60,6 +60,7 @@ export const builderHttpRequest: Problem = {
   slug: 'builder-http-request',
   title: 'Builder: HTTP Request',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'pattern',
   group: 'invariants',
   topics: ['Builder', 'Immutability', 'Fluent API'],

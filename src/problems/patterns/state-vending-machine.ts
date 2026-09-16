@@ -77,6 +77,7 @@ export const stateVendingMachine: Problem = {
   slug: 'state-vending-machine',
   title: 'State: Vending Machine',
   difficulty: 'Medium',
+  budgetMinutes: 45,
   category: 'pattern',
   group: 'state',
   topics: ['State', 'State machine', 'Delegation'],

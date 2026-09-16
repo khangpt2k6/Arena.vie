@@ -63,6 +63,7 @@ export const dateRange: Problem = {
   slug: 'date-range',
   title: 'Half Open Date Range',
   difficulty: 'Easy',
+  budgetMinutes: 25,
   category: 'classic',
   group: 'invariants',
   topics: ['Value object', 'Immutability', 'Intervals', 'Equality'],

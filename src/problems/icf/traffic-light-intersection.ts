@@ -36,6 +36,7 @@ export const trafficLightIntersection: Problem = {
   slug: 'traffic-light-intersection',
   title: 'Traffic Light Intersection',
   difficulty: 'Medium',
+  budgetMinutes: 50,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'State machine', 'Scheduling', 'Invariants'],

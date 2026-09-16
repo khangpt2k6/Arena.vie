@@ -21,6 +21,7 @@ export const bankingSystem: Problem = {
   slug: 'banking-system',
   title: 'Banking System',
   difficulty: 'Hard',
+  budgetMinutes: 75,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Scheduling', 'Ranking'],

@@ -57,6 +57,7 @@ export const middlewarePipeline: Problem = {
   slug: 'middleware-pipeline',
   title: 'Middleware Pipeline',
   difficulty: 'Medium',
+  budgetMinutes: 40,
   category: 'pattern',
   group: 'pluggable',
   topics: ['Middleware', 'Composition', 'Closures', 'Open closed principle'],

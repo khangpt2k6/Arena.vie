@@ -56,6 +56,7 @@ export const shoppingCart: Problem = {
   slug: 'shopping-cart',
   title: 'Shopping Cart',
   difficulty: 'Easy',
+  budgetMinutes: 20,
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Encapsulation', 'Integer money', 'Ordering'],

@@ -45,6 +45,7 @@ export const strategyShippingQuotes: Problem = {
   slug: 'strategy-shipping-quotes',
   title: 'Strategy: Shipping Quotes',
   difficulty: 'Easy',
+  budgetMinutes: 25,
   category: 'pattern',
   group: 'interfaces',
   topics: ['Strategy', 'Polymorphism', 'Open closed principle'],

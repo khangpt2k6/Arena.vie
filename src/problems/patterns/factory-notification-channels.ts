@@ -48,6 +48,7 @@ export const factoryNotificationChannels: Problem = {
   slug: 'factory-notification-channels',
   title: 'Factory: Notification Channels',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'pattern',
   group: 'interfaces',
   topics: ['Factory', 'Registry', 'Configuration'],

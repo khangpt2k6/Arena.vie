@@ -26,6 +26,9 @@ interface ProgressRow {
   solved_at: string | null
   best_time_ms: number | null
   design_score: number | null
+  spent_ms: number | null
+  sessions: number | null
+  target_minutes: number | null
 }
 
 interface SubmissionRow {
@@ -96,6 +99,11 @@ export async function pullFromCloud(id: string): Promise<void> {
       solvedAt: row.solved_at ? Date.parse(row.solved_at) : undefined,
       bestTimeMs: row.best_time_ms ?? undefined,
       designScore: row.design_score ?? undefined,
+      // Defaulted to 0 in Postgres, so a null here is a row written before the
+      // clock existed rather than a row with nothing spent. Both read as zero.
+      spentMs: row.spent_ms ?? 0,
+      sessions: row.sessions ?? 0,
+      targetMinutes: row.target_minutes ?? undefined,
       history: historyBySlug.get(row.slug) ?? [],
     }
   }
@@ -152,6 +160,9 @@ async function run(): Promise<void> {
       solved_at: entry.solvedAt ? new Date(entry.solvedAt).toISOString() : null,
       best_time_ms: entry.bestTimeMs ?? null,
       design_score: entry.designScore ?? null,
+      spent_ms: entry.spentMs ?? 0,
+      sessions: entry.sessions ?? 0,
+      target_minutes: entry.targetMinutes ?? null,
     }))
     if (progressRows.length) {
       const { error } = await supabase

@@ -54,6 +54,7 @@ export const meetingScheduler: Problem = {
   slug: 'meeting-scheduler',
   title: 'Meeting Room Scheduler',
   difficulty: 'Medium',
+  budgetMinutes: 35,
   category: 'classic',
   group: 'modelling',
   topics: ['Intervals', 'Allocation', 'Modelling'],

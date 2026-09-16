@@ -50,6 +50,7 @@ export const rateLimiter: Problem = {
   slug: 'rate-limiter',
   title: 'Rate Limiter',
   difficulty: 'Hard',
+  budgetMinutes: 60,
   category: 'classic',
   group: 'pluggable',
   topics: ['Rate limiting', 'Strategy', 'Time windows'],

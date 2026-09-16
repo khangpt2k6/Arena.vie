@@ -3,6 +3,7 @@ import { problems } from '../problems'
 import type { Problem } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
 import { CategoryBadge, DifficultyBadge, LevelPips, StatusDot } from './badges'
+import { formatDuration } from '../lib/clock'
 
 /**
  * The problem table, shared by the list page and the roadmap.
@@ -12,7 +13,7 @@ import { CategoryBadge, DifficultyBadge, LevelPips, StatusDot } from './badges'
  * listed.
  */
 
-const GRID = 'grid grid-cols-[36px_1fr_130px_90px_92px] items-center gap-3'
+const GRID = 'grid grid-cols-[36px_1fr_130px_90px_92px_88px] items-center gap-3'
 
 export function ProblemRows({
   items,
@@ -33,6 +34,7 @@ export function ProblemRows({
         <span className="hidden lg:block">Track</span>
         <span>Difficulty</span>
         <span className="hidden sm:block">Levels</span>
+        <span className="hidden md:block">Time</span>
       </div>
 
       <div className="stagger">
@@ -56,6 +58,16 @@ export function ProblemRows({
               <DifficultyBadge value={problem.difficulty} />
               <span className="hidden sm:block">
                 <LevelPips cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
+              </span>
+              {/*
+                The target until time has gone into it, then what has gone in
+                against the target. A problem nobody has opened shows what it
+                is expected to cost, which is the question being browsed for.
+              */}
+              <span className="hidden font-mono text-[11px] tabular-nums text-muted md:block">
+                {entry?.spentMs
+                  ? `${formatDuration(entry.spentMs)} / ${entry.targetMinutes ?? problem.budgetMinutes}m`
+                  : `${entry?.targetMinutes ?? problem.budgetMinutes} min`}
               </span>
             </Link>
           )
