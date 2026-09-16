@@ -172,12 +172,16 @@ enable_refresh_token_rotation = true
 # Requires enable_refresh_token_rotation = true.
 refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project.
-# Off. Nobody new needs an account here, and a signup that cannot reach
-# anything is still a row someone else created in your project.
-enable_signup = false
+# On. Anyone may make an account and use the platform. What a new account can
+# reach is decided in Postgres, not here: the solo tables are keyed to
+# auth.uid() and the rooms are keyed to holding a seat.
+enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
-# Off. An anonymous sign-in is an account with no address, and the allowlist
-# has nothing to check one against. This was the front door into the rooms.
+# Off, deliberately, even now that signups are open. An anonymous session still
+# carries the `authenticated` Postgres role, so any check written against the
+# role rather than against auth.uid() would wave it through, and progress tied
+# to an account nobody can sign back into is progress that is lost the moment
+# the browser is cleared.
 enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false

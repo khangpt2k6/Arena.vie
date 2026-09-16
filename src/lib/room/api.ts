@@ -28,22 +28,20 @@ function client() {
  */
 
 /**
- * The session a room runs on, which now has to be a real one.
+ * The session a room runs on, which has to be a real one.
  *
  * This used to call signInAnonymously, so a code was the only thing anyone
  * needed: the browser minted itself an account on the spot, with no address
- * and nothing to check it against. That is the door the allowlist exists to
- * shut, and leaving the call here would only move the failure later, to a
- * confusing permission error after a room appeared to open.
- *
- * Letting candidates in again is a matter of adding their address to
- * private.allowed_emails and to ALLOWED_EMAILS, not of restoring this.
+ * behind it. Anyone may make an account now, so there is nothing left to keep
+ * out, but a room still needs its seats and its history to belong to somebody
+ * who can sign back in tomorrow and be the same person. Restoring the
+ * anonymous call would give every reload a new stranger.
  */
 export async function ensureSession(): Promise<string> {
   const api = client()
   const { data } = await api.auth.getSession()
   if (!data.session) {
-    throw new Error('Sign in with an approved account to use the interview rooms.')
+    throw new Error('Sign in to use the interview rooms.')
   }
   if (!data.session.user.email) {
     throw new Error('This session has no verified email, so it cannot join a room.')

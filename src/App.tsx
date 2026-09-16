@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { AllowlistGate } from './components/AllowlistGate'
+import { SignedInGate } from './components/SignedInGate'
 import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
 import { Walkthrough } from './components/Walkthrough'
@@ -25,38 +25,38 @@ export default function App() {
           <Route path="/problem/:slug" element={<ProblemPage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/progress" element={<ProgressPage />} />
-          {/* Reading matter, not a room, so it sits outside the allowlist gate. */}
+          {/* Reading matter, not a room, so it sits outside the sign in gate. */}
           <Route path="/guide" element={<InterviewGuidePage />} />
           <Route
             path="/interview"
             element={
-              <AllowlistGate>
+              <SignedInGate>
                 <InterviewLobbyPage />
-              </AllowlistGate>
+              </SignedInGate>
             }
           />
           <Route
             path="/interview/history"
             element={
-              <AllowlistGate>
+              <SignedInGate>
                 <InterviewHistoryPage />
-              </AllowlistGate>
+              </SignedInGate>
             }
           />
           <Route
             path="/interview/history/:roomId"
             element={
-              <AllowlistGate>
+              <SignedInGate>
                 <InterviewReviewPage />
-              </AllowlistGate>
+              </SignedInGate>
             }
           />
           <Route
             path="/interview/:roomId"
             element={
-              <AllowlistGate>
+              <SignedInGate>
                 <InterviewRoomPage />
-              </AllowlistGate>
+              </SignedInGate>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
