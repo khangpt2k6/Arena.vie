@@ -218,6 +218,7 @@ export function ProblemPage() {
   // An empty levels array means a plain single-stage problem.
   const totalLevels = Math.max(problem?.levels.length ?? 0, 1)
   const levelsCleared = progress?.levelsCleared ?? 0
+  const [timeUp, setTimeUp] = useState(false)
   const activeLevel = Math.min(levelsCleared + 1, totalLevels)
 
   // A tutorial step IS a level, so the gate above is the whole of the gating.
@@ -525,6 +526,25 @@ export function ProblemPage() {
 
   const editorPane = (
     <div className="flex h-full min-w-0 flex-col overflow-hidden bg-surface">
+      {/*
+        Raised once when the budget runs out, and dismissible. It blocks
+        nothing and pauses nothing: the budget is a guide, and a modal that
+        interrupts somebody mid-thought costs more than running over does.
+      */}
+      {timeUp && (
+        <div className="animate-slide-in flex shrink-0 items-center gap-3 border-b border-line bg-hard/10 px-3 py-2 text-[12px] text-hard">
+          <span className="flex-1">
+            Time is up on this one. Keep going if you are close, or open the Solution tab.
+          </span>
+          <button
+            type="button"
+            onClick={() => setTimeUp(false)}
+            className="press shrink-0 rounded px-1.5 py-0.5 text-[11px] text-hard/80 hover:bg-hard/10"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <select
           value={language}
@@ -588,6 +608,7 @@ export function ProblemPage() {
             slug={problem.slug}
             budgetMinutes={problem.budgetMinutes}
             solved={progress?.status === 'solved'}
+            onTimeUp={() => setTimeUp(true)}
           />
           <span className="hidden text-[11px] text-muted xl:block">Ctrl + Enter to run</span>
           {/*

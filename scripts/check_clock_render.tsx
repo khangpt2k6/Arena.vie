@@ -49,8 +49,9 @@ const markup = renderToStaticMarkup(
 )
 
 check('mounts without throwing', markup.length > 0)
-check('opens at the authored budget', markup.includes('35:00 left'), markup.slice(0, 200))
-check('shows the target beside the countdown', markup.includes('/ 35m'))
+check('opens at the authored budget', markup.includes('35:00'), markup.slice(0, 200))
+check('says left rather than over while inside it', markup.includes('>left<'), markup.slice(0, 300))
+check('shows the target under the countdown', markup.includes('of 35m'))
 check('no override star until the solver sets one', !markup.includes('35m*'))
 check('offers a pause once it is running', markup.includes('Pause the clock'))
 

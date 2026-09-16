@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { elapsedMs, formatDuration, readout } from '../lib/clock'
+import { elapsedMs, formatDuration, readout, remainingMs } from '../lib/clock'
 import type { ClockState } from '../lib/clock'
 import { recordClock, setTargetMinutes } from '../lib/storage'
 import { useProblemProgress } from '../hooks/useProgress'
@@ -43,12 +43,20 @@ export function ProblemClock({
   slug,
   budgetMinutes,
   solved,
+  onTimeUp,
 }: {
   slug: string
   /** The problem's authored budget, used whenever this solver has set none. */
   budgetMinutes: number
   /** A solved problem stops counting. Nothing is being spent on it. */
   solved: boolean
+  /**
+   * Fired once, the first time this sitting crosses the target. The banner it
+   * raises belongs to the page rather than the toolbar, and nothing about the
+   * clock changes: it keeps counting the overrun, because how far past you are
+   * is the more useful number once you are past.
+   */
+  onTimeUp?: () => void
 }) {
   const progress = useProblemProgress(slug)
   const target = progress?.targetMinutes ?? budgetMinutes
@@ -106,7 +114,22 @@ export function ProblemClock({
   }, [solved])
 
   const elapsed = elapsedMs(state.current, Date.now())
-  const { text, over } = readout(target, elapsed)
+  const { over } = readout(target, elapsed)
+  const remaining = remainingMs(target, elapsed)
+
+  // Once per crossing, not once per repaint. Editing the target back upwards
+  // rearms it, which is the behaviour somebody who just gave themselves ten
+  // more minutes expects.
+  const announced = useRef(false)
+  useEffect(() => {
+    if (!over) {
+      announced.current = false
+      return
+    }
+    if (announced.current) return
+    announced.current = true
+    onTimeUp?.()
+  }, [over, onTimeUp])
 
   const commitTarget = () => {
     const value = Number(draft)
@@ -116,7 +139,11 @@ export function ProblemClock({
   }
 
   return (
-    <div className="flex items-center gap-1.5 text-[11px]">
+    <div
+      className={`flex items-center gap-2 rounded-lg border px-2 py-1 ${
+        over ? 'border-hard/40 bg-hard/10' : 'border-line bg-surface-alt'
+      }`}
+    >
       <button
         type="button"
         onClick={() => setRunning((on) => !on)}
@@ -127,12 +154,19 @@ export function ProblemClock({
       </button>
 
       <span
-        className={`font-mono tabular-nums ${
-          over ? 'text-hard' : running ? 'text-ink' : 'text-muted'
-        }`}
+        className="leading-none"
         title={`${formatDuration(elapsed)} spent this sitting`}
       >
-        {text}
+        <span
+          className={`block font-mono text-[15px] font-semibold tabular-nums ${
+            over ? 'text-hard' : running ? 'text-ink' : 'text-muted'
+          }`}
+        >
+          {formatDuration(remaining)}
+        </span>
+        <span className={`block text-[10px] ${over ? 'text-hard' : 'text-muted'}`}>
+          {over ? 'over' : 'left'}
+        </span>
       </span>
 
       {editing ? (
@@ -162,9 +196,9 @@ export function ProblemClock({
               ? `Your target. The problem suggests ${budgetMinutes} min. Empty the box to go back to it.`
               : 'Edit your target for this problem'
           }
-          className="press rounded px-1 py-px text-muted transition-colors hover:text-ink"
+          className="press rounded px-1 py-0.5 text-[11px] leading-none text-muted transition-colors hover:text-ink"
         >
-          / {target}m{progress?.targetMinutes ? '*' : ''}
+          of {target}m{progress?.targetMinutes ? '*' : ''}
         </button>
       )}
 
