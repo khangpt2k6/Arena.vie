@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { CritterGif } from '../components/CritterGif'
 import { Link } from 'react-router-dom'
 import { problems } from '../problems'
 import { CATEGORY_LABEL } from '../problems/types'
@@ -211,7 +212,10 @@ export function ProgressPage() {
             Recent submissions
           </div>
           {history.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted">Nothing submitted yet.</p>
+            <div className="animate-fade-up flex flex-col items-center gap-1 px-4 py-6">
+              <CritterGif name="paws-trail" alt="" width={116} mono />
+              <p className="text-center text-sm text-muted">Nothing submitted yet.</p>
+            </div>
           ) : (
             <ul className="divide-y divide-line">
               {history.map(({ title, record }) => (

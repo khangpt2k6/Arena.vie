@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { CritterGif } from './CritterGif'
 
 const COLORS = ['#ffa116', '#14b8a6', '#f0a500', '#ef4743', '#6366f1', '#22c55e']
 
@@ -111,20 +112,32 @@ export function Celebration({
 
             The intrinsic size is stated so the dialog does not jump a frame
             after it opens, and the still is the same pixels either way. */}
-        <picture>
-          <source
-            media="(prefers-reduced-motion: reduce)"
-            srcSet="/duck-celebrate.png"
-          />
-          <img
-            src="/duck-celebrate.gif"
-            alt=""
-            width={210}
-            height={200}
-            className="relative mx-auto h-[150px] w-[158px] object-contain"
-            aria-hidden
-          />
-        </picture>
+        {/* Two clips, because the two endings are not the same size of news.
+            A cleared level is a checkpoint with more to do, and it gets the
+            duck this whole app is built around. Passing the last one is the
+            end of the problem, and it gets something louder that is only ever
+            seen there. Showing the loud one at every checkpoint would spend it
+            long before the reader reaches the end. */}
+        <div className="relative mx-auto grid h-[150px] place-items-center">
+          {details.unlockedLevel ? (
+            <picture>
+              <source
+                media="(prefers-reduced-motion: reduce)"
+                srcSet="/duck-celebrate.png"
+              />
+              <img
+                src="/duck-celebrate.gif"
+                alt=""
+                width={210}
+                height={200}
+                className="h-[150px] w-[158px] object-contain"
+                aria-hidden
+              />
+            </picture>
+          ) : (
+            <CritterGif name="parrot-dance" alt="" width={156} />
+          )}
+        </div>
 
         <h2 className="relative mt-1 text-xl font-semibold tracking-tight text-ink">
           {details.unlockedLevel

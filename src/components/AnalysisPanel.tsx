@@ -1,4 +1,5 @@
 import { FixPanel } from './FixPanel'
+import { CritterGif } from './CritterGif'
 import { SEVERITY_CLASS, SEVERITY_LABEL, scoreLabel } from '../lib/analysis'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
 
@@ -41,9 +42,12 @@ export function AnalysisPanel({
       )}
 
       {!result && !running && (
-        <p className="py-8 text-center text-sm text-muted">
-          No analysis yet. Hit Analyze design to see how your classes are shaped.
-        </p>
+        <div className="animate-fade-up flex flex-col items-center gap-1 py-6">
+          <CritterGif name="giraffe-peek" alt="" width={148} />
+          <p className="text-center text-sm text-muted">
+            No analysis yet. Hit Analyze design to see how your classes are shaped.
+          </p>
+        </div>
       )}
 
       {running && !result && (

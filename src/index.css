@@ -1181,3 +1181,23 @@ body {
 
 .zzz-b { animation-delay: 3s; }
 .zzz-c { animation-delay: 6s; }
+
+/* ---------- downloaded clips ---------- */
+
+/* Height follows the clip's own aspect, so only the width is ever set. */
+.critter-gif {
+  height: auto;
+}
+
+/* Monochrome clips only. A dark ink drawing is invisible on the dark surface,
+   and inverting it is lossless when there is no hue to invert. Never put this
+   on colour art: it turns a brown puppy blue. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .critter-gif-mono {
+    filter: invert(1);
+  }
+}
+
+:root[data-theme='dark'] .critter-gif-mono {
+  filter: invert(1);
+}

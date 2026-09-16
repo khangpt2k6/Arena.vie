@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SleepingCat } from '../components/Critters'
+import { CritterGif } from '../components/CritterGif'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import {
@@ -302,7 +302,7 @@ export function InterviewHistoryPage() {
 
       {rows && rows.length === 0 && !error && (
         <div className="animate-fade-up mt-6 rounded-xl border border-dashed border-line px-5 py-8 text-center">
-          <SleepingCat size={128} className="mx-auto mb-2 text-ink" />
+          <CritterGif name="puppy-sleep" alt="" width={190} className="mx-auto" />
           <p className="text-sm font-medium text-ink">Nothing here yet</p>
           <p className="mx-auto mt-1 max-w-[48ch] text-[13px] leading-6 text-muted">
             Rooms start being recorded the moment somebody joins one. Open a room, write some code
