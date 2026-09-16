@@ -48,11 +48,17 @@ const CASE_TONE: Record<CaseResult['status'], string> = {
   timeout: 'bg-medium',
 }
 
-function Block({ label, body }: { label: string; body: string }) {
+function Block({ label, body, tone }: { label: string; body: string; tone?: 'bad' }) {
   return (
     <div>
       <div className="mb-1 text-[11px] font-medium text-muted">{label}</div>
-      <pre className="overflow-x-auto rounded-lg bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 text-ink">
+      <pre
+        className={`overflow-x-auto whitespace-pre-wrap break-words rounded-lg px-3 py-2 font-mono text-[12px] leading-5 ${
+          tone === 'bad'
+            ? 'border-l-2 border-hard/50 bg-hard/5 text-hard'
+            : 'bg-surface-alt text-ink'
+        }`}
+      >
         {body.length > 0 ? body : ' '}
       </pre>
     </div>
@@ -292,7 +298,7 @@ export function ConsolePanel({
                       {tiered ? `Level ${selected.test.level} · ` : ''}
                       {selected.test.name} · {selected.timeMs} ms
                     </div>
-                    {selected.stderr && <Block label="Error" body={selected.stderr} />}
+                    {selected.stderr && <Block label="Error" body={selected.stderr} tone="bad" />}
                     {selected.debug && (
                       <Block label="Stdout from your code, not judged" body={selected.debug} />
                     )}
