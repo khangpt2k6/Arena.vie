@@ -33,7 +33,7 @@ challenge such as merging entities or querying history.
 | 5 | In-Memory File System | Directory tree, path resolution, recursive listing, copy and move, disk usage rollup | queued |
 | 6 | Cloud Storage Service | Object put and get, per user capacity, prefix queries, versioning, lifecycle rules | backlog |
 | 7 | Inventory Management System | Stock levels, reservations, restock thresholds, supplier ordering, warehouse transfers | backlog |
-| 8 | Task Scheduler | Job queue, priorities, dependencies, retries with backoff, cancellation | backlog |
+| 8 | Build Scheduler | Priority queue over an injected clock, prerequisites and cycle refusal, retry with backoff and a clock that skips ahead, a backoff rule the judge writes | shipped |
 | 9 | Ride Dispatch Simulator | Driver and rider matching, surge pricing, trip lifecycle, cancellation policy | backlog |
 | 10 | Order Fulfilment Pipeline | Cart to order, payment states, partial shipment, refund queue, spending limits | backlog |
 

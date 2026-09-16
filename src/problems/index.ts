@@ -16,6 +16,7 @@ import { debugLruEviction } from './debug/lru-eviction'
 import { debugSnapshotLedger } from './debug/snapshot-ledger'
 import { debugTaskScheduler } from './debug/task-scheduler'
 import { bankingSystem } from './icf/banking-system'
+import { buildScheduler } from './icf/build-scheduler'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
@@ -91,6 +92,7 @@ export const problems: Problem[] = [
   inMemoryDatabase,
   bankingSystem,
   overheatController,
+  buildScheduler,
   // Integrating what you do not control
   paginatedDirectory,
 ]

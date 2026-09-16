@@ -1,0 +1,4766 @@
+[
+  {
+    "id": "l1-tour",
+    "level": 1,
+    "name": "Three steps, highest priority first",
+    "sample": true,
+    "input": "New\nSubmit compile 3 5\nSubmit lint 1 2\nSubmit test 2 5\nReport\nStep\nStatus compile\nStep 2\nReport\nStep\nNow\nMoves 5",
+    "expected": "submit compile 1\nsubmit lint 2\nsubmit test 3\nreport 3\n  compile waiting\n  lint waiting\n  test waiting\nstep run compile 3\nstatus compile done\nstep run test 5\nstep run lint 6\nreport 3\n  compile done\n  lint done\n  test done\nstep idle\nnow 6\nmoves lean",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit compile 3 5",
+        "out": [
+          "submit compile 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'compile'",
+              "3",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit lint 1 2",
+        "out": [
+          "submit lint 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'lint'",
+              "1",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit test 2 5",
+        "out": [
+          "submit test 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'test'",
+              "2",
+              "5"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 3",
+          "  compile waiting",
+          "  lint waiting",
+          "  test waiting"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['compile waiting', 'lint waiting', 'test waiting']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run compile 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run compile 3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status compile",
+        "out": [
+          "status compile done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'compile'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 2",
+        "out": [
+          "step run test 5",
+          "step run lint 6"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run test 5'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run lint 6'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 3",
+          "  compile done",
+          "  lint done",
+          "  test done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['compile done', 'lint done', 'test done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 6"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Moves 5",
+        "out": [
+          "moves lean"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l1-priority-order",
+    "level": 1,
+    "name": "A tie falls back to who was submitted first",
+    "sample": true,
+    "input": "New\nSubmit a 1 1\nSubmit b 1 9\nSubmit c 1 9\nSubmit d 1 5\nStep 4\nReport",
+    "expected": "submit a 1\nsubmit b 2\nsubmit c 3\nsubmit d 4\nstep run b 1\nstep run c 2\nstep run d 3\nstep run a 4\nreport 4\n  a done\n  b done\n  c done\n  d done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 9",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "9"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit c 1 9",
+        "out": [
+          "submit c 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'c'",
+              "1",
+              "9"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit d 1 5",
+        "out": [
+          "submit d 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'d'",
+              "1",
+              "5"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 4",
+        "out": [
+          "step run b 1",
+          "step run c 2",
+          "step run d 3",
+          "step run a 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 1'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run c 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run d 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 4",
+          "  a done",
+          "  b done",
+          "  c done",
+          "  d done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done', 'c done', 'd done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-errors",
+    "level": 1,
+    "name": "A name used twice, and a name that is not there",
+    "sample": true,
+    "input": "New\nSubmit build 2 1\nTrySubmit build 5 9\nTryStatus ghost\nTrySubmit other 1 1\nStatus build\nStep\nStatus build",
+    "expected": "submit build 1\ntrysubmit error duplicate job\ntrystatus error unknown job\ntrysubmit ok\nstatus build waiting\nstep run build 2\nstatus build done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit build 2 1",
+        "out": [
+          "submit build 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'build'",
+              "2",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "TrySubmit build 5 9",
+        "out": [
+          "trysubmit error duplicate job"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryStatus ghost",
+        "out": [
+          "trystatus error unknown job"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TrySubmit other 1 1",
+        "out": [
+          "trysubmit ok"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'other'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Status build",
+        "out": [
+          "status build waiting"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'build'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run build 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run build 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status build",
+        "out": [
+          "status build done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'build'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-empty",
+    "level": 1,
+    "name": "Nothing submitted",
+    "sample": false,
+    "input": "New\nReport\nStep\nStep\nNow\nMoves 0",
+    "expected": "report 0\nstep idle\nstep idle\nnow 0\nmoves lean",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 0"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 0"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Moves 0",
+        "out": [
+          "moves lean"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l1-zero-duration",
+    "level": 1,
+    "name": "A step that costs nothing leaves the clock alone",
+    "sample": false,
+    "input": "New\nSubmit a 0 1\nSubmit b 0 2\nStep 2\nNow\nMoves 2\nReport",
+    "expected": "submit a 1\nsubmit b 2\nstep run b 0\nstep run a 0\nnow 0\nmoves lean\nreport 2\n  a done\n  b done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 0 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "0",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 0 2",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "0",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 2",
+        "out": [
+          "step run b 0",
+          "step run a 0"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 0'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 0'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 0"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Moves 2",
+        "out": [
+          "moves lean"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  a done",
+          "  b done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-unfinished-count",
+    "level": 1,
+    "name": "Submitting reports what is left, not what was added",
+    "sample": false,
+    "input": "New\nSubmit a 1 1\nSubmit b 1 1\nSubmit c 1 1\nStep\nSubmit d 1 1\nStep 3\nSubmit e 1 1\nReport",
+    "expected": "submit a 1\nsubmit b 2\nsubmit c 3\nstep run a 1\nsubmit d 3\nstep run b 2\nstep run c 3\nstep run d 4\nsubmit e 1\nreport 5\n  a done\n  b done\n  c done\n  d done\n  e waiting",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 1",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit c 1 1",
+        "out": [
+          "submit c 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'c'",
+              "1",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit d 1 1",
+        "out": [
+          "submit d 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'d'",
+              "1",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 3",
+        "out": [
+          "step run b 2",
+          "step run c 3",
+          "step run d 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run c 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run d 4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit e 1 1",
+        "out": [
+          "submit e 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'e'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 5",
+          "  a done",
+          "  b done",
+          "  c done",
+          "  d done",
+          "  e waiting"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done', 'c done', 'd done', 'e waiting']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-late-arrival",
+    "level": 1,
+    "name": "A step submitted after the queue started running",
+    "sample": false,
+    "input": "New\nSubmit low 2 1\nStep\nSubmit high 1 9\nSubmit mid 1 5\nStep 3\nNow",
+    "expected": "submit low 1\nstep run low 2\nsubmit high 1\nsubmit mid 2\nstep run high 3\nstep run mid 4\nstep idle\nnow 4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit low 2 1",
+        "out": [
+          "submit low 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'low'",
+              "2",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run low 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run low 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit high 1 9",
+        "out": [
+          "submit high 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'high'",
+              "1",
+              "9"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit mid 1 5",
+        "out": [
+          "submit mid 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'mid'",
+              "1",
+              "5"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 3",
+        "out": [
+          "step run high 3",
+          "step run mid 4",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run high 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run mid 4'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 4"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l2-tour",
+    "level": 2,
+    "name": "A chain of three, released one at a time",
+    "sample": true,
+    "input": "New\nSubmit compile 2 5\nSubmit test 1 5\nSubmit deploy 1 9\nRequire test compile\nRequire deploy test\nReady\nStatus deploy\nReport\nStep\nReady\nStep 2\nReport",
+    "expected": "submit compile 1\nsubmit test 2\nsubmit deploy 3\nrequire test 1\nrequire deploy 1\nready compile\nstatus deploy blocked\nreport 3\n  compile waiting\n  test blocked\n  deploy blocked\nstep run compile 2\nready test\nstep run test 3\nstep run deploy 4\nreport 3\n  compile done\n  test done\n  deploy done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit compile 2 5",
+        "out": [
+          "submit compile 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'compile'",
+              "2",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit test 1 5",
+        "out": [
+          "submit test 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'test'",
+              "1",
+              "5"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit deploy 1 9",
+        "out": [
+          "submit deploy 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'deploy'",
+              "1",
+              "9"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Require test compile",
+        "out": [
+          "require test 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'test'",
+              "'compile'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require deploy test",
+        "out": [
+          "require deploy 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'deploy'",
+              "'test'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready compile"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['compile']"
+          }
+        ]
+      },
+      {
+        "cmd": "Status deploy",
+        "out": [
+          "status deploy blocked"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'deploy'"
+            ],
+            "returns": "'blocked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 3",
+          "  compile waiting",
+          "  test blocked",
+          "  deploy blocked"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['compile waiting', 'test blocked', 'deploy blocked']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run compile 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run compile 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready test"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['test']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 2",
+        "out": [
+          "step run test 3",
+          "step run deploy 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run test 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run deploy 4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 3",
+          "  compile done",
+          "  test done",
+          "  deploy done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['compile done', 'test done', 'deploy done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-fanout",
+    "level": 2,
+    "name": "One step releases three, and priority decides the order",
+    "sample": true,
+    "input": "New\nSubmit root 1 1\nSubmit a 1 3\nSubmit b 1 7\nSubmit c 1 5\nRequire a root\nRequire b root\nRequire c root\nReady\nStep\nReady\nStep 3\nReport\nNow",
+    "expected": "submit root 1\nsubmit a 2\nsubmit b 3\nsubmit c 4\nrequire a 1\nrequire b 1\nrequire c 1\nready root\nstep run root 1\nready b,c,a\nstep run b 2\nstep run c 3\nstep run a 4\nreport 4\n  root done\n  a done\n  b done\n  c done\nnow 4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit root 1 1",
+        "out": [
+          "submit root 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'root'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 3",
+        "out": [
+          "submit a 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "3"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 7",
+        "out": [
+          "submit b 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "7"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit c 1 5",
+        "out": [
+          "submit c 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'c'",
+              "1",
+              "5"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Require a root",
+        "out": [
+          "require a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'a'",
+              "'root'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b root",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'root'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require c root",
+        "out": [
+          "require c 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'c'",
+              "'root'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready root"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['root']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run root 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run root 1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready b,c,a"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['b', 'c', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 3",
+        "out": [
+          "step run b 2",
+          "step run c 3",
+          "step run a 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run c 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 4",
+          "  root done",
+          "  a done",
+          "  b done",
+          "  c done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['root done', 'a done', 'b done', 'c done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 4"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l2-cycle-errors",
+    "level": 2,
+    "name": "A loop, a step waiting on itself, and a name that is not there",
+    "sample": true,
+    "input": "New\nSubmit a 1 1\nSubmit b 1 1\nSubmit c 1 1\nRequire b a\nRequire c b\nTryRequire a c\nTryRequire a a\nTryRequire a ghost\nTryRequire ghost a\nReady",
+    "expected": "submit a 1\nsubmit b 2\nsubmit c 3\nrequire b 1\nrequire c 1\ntryrequire error cycle\ntryrequire error cycle\ntryrequire error unknown job\ntryrequire error unknown job\nready a",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 1",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit c 1 1",
+        "out": [
+          "submit c 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'c'",
+              "1",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b a",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require c b",
+        "out": [
+          "require c 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'c'",
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "TryRequire a c",
+        "out": [
+          "tryrequire error cycle"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryRequire a a",
+        "out": [
+          "tryrequire error cycle"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryRequire a ghost",
+        "out": [
+          "tryrequire error unknown job"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryRequire ghost a",
+        "out": [
+          "tryrequire error unknown job"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready a"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['a']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-diamond",
+    "level": 2,
+    "name": "Two paths that join again at the bottom",
+    "sample": false,
+    "input": "New\nSubmit top 1 1\nSubmit left 1 4\nSubmit right 1 6\nSubmit bottom 1 9\nRequire left top\nRequire right top\nRequire bottom left\nRequire bottom right\nStatus bottom\nStep\nReady\nStep\nStatus bottom\nStep 3\nReport",
+    "expected": "submit top 1\nsubmit left 2\nsubmit right 3\nsubmit bottom 4\nrequire left 1\nrequire right 1\nrequire bottom 1\nrequire bottom 2\nstatus bottom blocked\nstep run top 1\nready right,left\nstep run right 2\nstatus bottom blocked\nstep run left 3\nstep run bottom 4\nstep idle\nreport 4\n  top done\n  left done\n  right done\n  bottom done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit top 1 1",
+        "out": [
+          "submit top 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'top'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit left 1 4",
+        "out": [
+          "submit left 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'left'",
+              "1",
+              "4"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit right 1 6",
+        "out": [
+          "submit right 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'right'",
+              "1",
+              "6"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit bottom 1 9",
+        "out": [
+          "submit bottom 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'bottom'",
+              "1",
+              "9"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Require left top",
+        "out": [
+          "require left 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'left'",
+              "'top'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require right top",
+        "out": [
+          "require right 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'right'",
+              "'top'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require bottom left",
+        "out": [
+          "require bottom 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'bottom'",
+              "'left'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require bottom right",
+        "out": [
+          "require bottom 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'bottom'",
+              "'right'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Status bottom",
+        "out": [
+          "status bottom blocked"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'bottom'"
+            ],
+            "returns": "'blocked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run top 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run top 1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready right,left"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['right', 'left']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run right 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run right 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status bottom",
+        "out": [
+          "status bottom blocked"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'bottom'"
+            ],
+            "returns": "'blocked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 3",
+        "out": [
+          "step run left 3",
+          "step run bottom 4",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run left 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run bottom 4'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 4",
+          "  top done",
+          "  left done",
+          "  right done",
+          "  bottom done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['top done', 'left done', 'right done', 'bottom done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-blocked-high-priority",
+    "level": 2,
+    "name": "The most urgent step still waits its turn",
+    "sample": false,
+    "input": "New\nSubmit slow 1 1\nSubmit urgent 1 9\nRequire urgent slow\nReady\nStep\nReady\nStep\nReport\nNow",
+    "expected": "submit slow 1\nsubmit urgent 2\nrequire urgent 1\nready slow\nstep run slow 1\nready urgent\nstep run urgent 2\nreport 2\n  slow done\n  urgent done\nnow 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit slow 1 1",
+        "out": [
+          "submit slow 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'slow'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit urgent 1 9",
+        "out": [
+          "submit urgent 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'urgent'",
+              "1",
+              "9"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Require urgent slow",
+        "out": [
+          "require urgent 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'urgent'",
+              "'slow'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready slow"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['slow']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run slow 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run slow 1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready urgent"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['urgent']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run urgent 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run urgent 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  slow done",
+          "  urgent done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['slow done', 'urgent done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 2"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l2-repeat-require",
+    "level": 2,
+    "name": "The same prerequisite asked for three times",
+    "sample": false,
+    "input": "New\nSubmit a 1 1\nSubmit b 1 1\nRequire b a\nRequire b a\nRequire b a\nStatus b\nStep 2\nReport",
+    "expected": "submit a 1\nsubmit b 2\nrequire b 1\nrequire b 1\nrequire b 1\nstatus b blocked\nstep run a 1\nstep run b 2\nreport 2\n  a done\n  b done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 1",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b a",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b a",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b a",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Status b",
+        "out": [
+          "status b blocked"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'blocked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 2",
+        "out": [
+          "step run a 1",
+          "step run b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 1'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  a done",
+          "  b done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-require-after-done",
+    "level": 2,
+    "name": "A prerequisite added to a step that has already run",
+    "sample": false,
+    "input": "New\nSubmit a 1 9\nSubmit b 1 1\nStep\nRequire a b\nStatus a\nReady\nStep\nReport",
+    "expected": "submit a 1\nsubmit b 2\nstep run a 1\nrequire a 1\nstatus a done\nready b\nstep run b 2\nreport 2\n  a done\n  b done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 9",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "9"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 1",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Require a b",
+        "out": [
+          "require a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'a'",
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Status a",
+        "out": [
+          "status a done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready b"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['b']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  a done",
+          "  b done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-tour",
+    "level": 3,
+    "name": "One bad go, then it works",
+    "sample": true,
+    "input": "New\nSubmit build 2 5\nFlaky build 1\nAttempts build\nStep\nStatus build\nAttempts build\nNow\nStep\nStatus build\nAttempts build\nNow\nMoves 6\nReport",
+    "expected": "submit build 1\nflaky build 1\nattempts build 0\nstep retry build 3\nstatus build backoff\nattempts build 1\nnow 2\nstep run build 5\nstatus build done\nattempts build 2\nnow 5\nmoves lean\nreport 1\n  build done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit build 2 5",
+        "out": [
+          "submit build 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'build'",
+              "2",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky build 1",
+        "out": [
+          "flaky build 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'build'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts build",
+        "out": [
+          "attempts build 0"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'build'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step retry build 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry build 3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status build",
+        "out": [
+          "status build backoff"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'build'"
+            ],
+            "returns": "'backoff'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts build",
+        "out": [
+          "attempts build 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'build'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 2"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run build 5"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run build 5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status build",
+        "out": [
+          "status build done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'build'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts build",
+        "out": [
+          "attempts build 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'build'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 5"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Moves 6",
+        "out": [
+          "moves lean"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 1",
+          "  build done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['build done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-give-up",
+    "level": 3,
+    "name": "Three bad goes, and what it takes down with it",
+    "sample": true,
+    "input": "New\nSubmit unit 1 5\nSubmit pack 1 9\nRequire pack unit\nFlaky unit 5\nStep 4\nStatus unit\nStatus pack\nAttempts unit\nReport\nNow",
+    "expected": "submit unit 1\nsubmit pack 2\nrequire pack 1\nflaky unit 5\nstep retry unit 2\nstep retry unit 5\nstep fail unit 6\nstep idle\nstatus unit failed\nstatus pack skipped\nattempts unit 3\nreport 2\n  unit failed\n  pack skipped\nnow 6",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit unit 1 5",
+        "out": [
+          "submit unit 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'unit'",
+              "1",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit pack 1 9",
+        "out": [
+          "submit pack 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'pack'",
+              "1",
+              "9"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Require pack unit",
+        "out": [
+          "require pack 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'pack'",
+              "'unit'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky unit 5",
+        "out": [
+          "flaky unit 5"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'unit'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 4",
+        "out": [
+          "step retry unit 2",
+          "step retry unit 5",
+          "step fail unit 6",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry unit 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry unit 5'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'fail unit 6'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status unit",
+        "out": [
+          "status unit failed"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'unit'"
+            ],
+            "returns": "'failed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status pack",
+        "out": [
+          "status pack skipped"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'pack'"
+            ],
+            "returns": "'skipped'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts unit",
+        "out": [
+          "attempts unit 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'unit'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  unit failed",
+          "  pack skipped"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['unit failed', 'pack skipped']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 6"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l3-other-runs-first",
+    "level": 3,
+    "name": "A step waiting out its delay does not hold up the queue",
+    "sample": false,
+    "input": "New\nSubmit a 1 9\nSubmit b 1 1\nFlaky a 1\nStep\nReady\nStep\nNow\nStep\nReport\nNow",
+    "expected": "submit a 1\nsubmit b 2\nflaky a 1\nstep retry a 2\nready b\nstep run b 2\nnow 2\nstep run a 3\nreport 2\n  a done\n  b done\nnow 3",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 9",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "9"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 1",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky a 1",
+        "out": [
+          "flaky a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step retry a 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry a 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready b"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['b']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 2"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run a 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  a done",
+          "  b done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 3"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l3-jump",
+    "level": 3,
+    "name": "The clock moves to the next go when nothing else can run",
+    "sample": false,
+    "input": "New\nSubmit solo 1 1\nFlaky solo 2\nStep\nNow\nStep\nNow\nStep\nNow\nStatus solo\nAttempts solo\nMoves 8",
+    "expected": "submit solo 1\nflaky solo 2\nstep retry solo 2\nnow 1\nstep retry solo 5\nnow 3\nstep run solo 6\nnow 6\nstatus solo done\nattempts solo 3\nmoves lean",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit solo 1 1",
+        "out": [
+          "submit solo 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'solo'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky solo 2",
+        "out": [
+          "flaky solo 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'solo'",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step retry solo 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry solo 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step retry solo 5"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry solo 5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 3"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run solo 6"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run solo 6'"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 6"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status solo",
+        "out": [
+          "status solo done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts solo",
+        "out": [
+          "attempts solo 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Moves 8",
+        "out": [
+          "moves lean"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l3-skip-chain",
+    "level": 3,
+    "name": "One failure two steps upstream",
+    "sample": false,
+    "input": "New\nSubmit a 1 1\nSubmit b 1 1\nSubmit c 1 1\nRequire b a\nRequire c b\nFlaky a 9\nStep 5\nReport\nStatus c",
+    "expected": "submit a 1\nsubmit b 2\nsubmit c 3\nrequire b 1\nrequire c 1\nflaky a 9\nstep retry a 2\nstep retry a 5\nstep fail a 6\nstep idle\nstep idle\nreport 3\n  a failed\n  b skipped\n  c skipped\nstatus c skipped",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 1",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit c 1 1",
+        "out": [
+          "submit c 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'c'",
+              "1",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b a",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Require c b",
+        "out": [
+          "require c 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'c'",
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky a 9",
+        "out": [
+          "flaky a 9"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'a'",
+              "9"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 5",
+        "out": [
+          "step retry a 2",
+          "step retry a 5",
+          "step fail a 6",
+          "step idle",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry a 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry a 5'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'fail a 6'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 3",
+          "  a failed",
+          "  b skipped",
+          "  c skipped"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a failed', 'b skipped', 'c skipped']"
+          }
+        ]
+      },
+      {
+        "cmd": "Status c",
+        "out": [
+          "status c skipped"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'skipped'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-recover-unblocks",
+    "level": 3,
+    "name": "A step that recovers releases what was waiting on it",
+    "sample": false,
+    "input": "New\nSubmit a 1 5\nSubmit b 1 5\nRequire b a\nFlaky a 1\nReady\nStep\nStatus b\nStep\nStatus a\nReady\nStep\nReport\nNow",
+    "expected": "submit a 1\nsubmit b 2\nrequire b 1\nflaky a 1\nready a\nstep retry a 2\nstatus b blocked\nstep run a 3\nstatus a done\nready b\nstep run b 4\nreport 2\n  a done\n  b done\nnow 4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 5",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 5",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "5"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Require b a",
+        "out": [
+          "require b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'b'",
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky a 1",
+        "out": [
+          "flaky a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready a"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step retry a 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry a 2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status b",
+        "out": [
+          "status b blocked"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'blocked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run a 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status a",
+        "out": [
+          "status a done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ready",
+        "out": [
+          "ready b"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "ready",
+            "args": [],
+            "returns": "['b']"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run b 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  a done",
+          "  b done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 4"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l3-flaky-zero",
+    "level": 3,
+    "name": "Arming nothing changes nothing",
+    "sample": false,
+    "input": "New\nSubmit a 1 1\nFlaky a 0\nAttempts a\nStep\nStatus a\nAttempts a\nStep\nMoves 3",
+    "expected": "submit a 1\nflaky a 0\nattempts a 0\nstep run a 1\nstatus a done\nattempts a 1\nstep idle\nmoves lean",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 1",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky a 0",
+        "out": [
+          "flaky a 0"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts a",
+        "out": [
+          "attempts a 0"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'a'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step run a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status a",
+        "out": [
+          "status a done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts a",
+        "out": [
+          "attempts a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Step",
+        "out": [
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Moves 3",
+        "out": [
+          "moves lean"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l4-tour",
+    "level": 4,
+    "name": "A rule from outside replaces the built-in one",
+    "sample": true,
+    "input": "New\nSubmit deploy 1 5\nPlan deploy\nPolicy deploy const 10 4\nPlan deploy\nFlaky deploy 2\nStep 3\nStatus deploy\nAttempts deploy\nNow\nReport",
+    "expected": "submit deploy 1\nplan deploy 1,2\npolicy deploy 1\nplan deploy 10,10,10\nflaky deploy 2\nstep retry deploy 11\nstep retry deploy 22\nstep run deploy 23\nstatus deploy done\nattempts deploy 3\nnow 23\nreport 1\n  deploy done",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit deploy 1 5",
+        "out": [
+          "submit deploy 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'deploy'",
+              "1",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan deploy",
+        "out": [
+          "plan deploy 1,2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'deploy'"
+            ],
+            "returns": "[1, 2]"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy deploy const 10 4",
+        "out": [
+          "policy deploy 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'deploy'",
+              "<ConstantBackoff>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan deploy",
+        "out": [
+          "plan deploy 10,10,10"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'deploy'"
+            ],
+            "returns": "[10, 10, 10]"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky deploy 2",
+        "out": [
+          "flaky deploy 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'deploy'",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 3",
+        "out": [
+          "step retry deploy 11",
+          "step retry deploy 22",
+          "step run deploy 23"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry deploy 11'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry deploy 22'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run deploy 23'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status deploy",
+        "out": [
+          "status deploy done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'deploy'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts deploy",
+        "out": [
+          "attempts deploy 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'deploy'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 23"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 1",
+          "  deploy done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['deploy done']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-never",
+    "level": 4,
+    "name": "A rule that allows no second go at all",
+    "sample": true,
+    "input": "New\nSubmit once 1 5\nSubmit next 1 9\nRequire next once\nPolicy once never\nPlan once\nFlaky once 1\nStep 2\nStatus once\nStatus next\nReport\nNow",
+    "expected": "submit once 1\nsubmit next 2\nrequire next 1\npolicy once 1\nplan once -\nflaky once 1\nstep fail once 1\nstep idle\nstatus once failed\nstatus next skipped\nreport 2\n  once failed\n  next skipped\nnow 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit once 1 5",
+        "out": [
+          "submit once 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'once'",
+              "1",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit next 1 9",
+        "out": [
+          "submit next 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'next'",
+              "1",
+              "9"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Require next once",
+        "out": [
+          "require next 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "require",
+            "args": [
+              "'next'",
+              "'once'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy once never",
+        "out": [
+          "policy once 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'once'",
+              "<NoRetry>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan once",
+        "out": [
+          "plan once -"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'once'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky once 1",
+        "out": [
+          "flaky once 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'once'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 2",
+        "out": [
+          "step fail once 1",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'fail once 1'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status once",
+        "out": [
+          "status once failed"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'once'"
+            ],
+            "returns": "'failed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status next",
+        "out": [
+          "status next skipped"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'next'"
+            ],
+            "returns": "'skipped'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  once failed",
+          "  next skipped"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['once failed', 'next skipped']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 1"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l4-scripted",
+    "level": 4,
+    "name": "Delays spelled out one by one",
+    "sample": false,
+    "input": "New\nSubmit job 2 1\nPolicy job scripted 3 7\nPlan job\nFlaky job 3\nStep 4\nStatus job\nAttempts job\nNow",
+    "expected": "submit job 1\npolicy job 1\nplan job 3,7\nflaky job 3\nstep retry job 5\nstep retry job 14\nstep fail job 16\nstep idle\nstatus job failed\nattempts job 3\nnow 16",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit job 2 1",
+        "out": [
+          "submit job 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'job'",
+              "2",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy job scripted 3 7",
+        "out": [
+          "policy job 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'job'",
+              "<ScriptedBackoff>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan job",
+        "out": [
+          "plan job 3,7"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'job'"
+            ],
+            "returns": "[3, 7]"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky job 3",
+        "out": [
+          "flaky job 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'job'",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 4",
+        "out": [
+          "step retry job 5",
+          "step retry job 14",
+          "step fail job 16",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry job 5'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry job 14'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'fail job 16'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status job",
+        "out": [
+          "status job failed"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "status",
+            "args": [
+              "'job'"
+            ],
+            "returns": "'failed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts job",
+        "out": [
+          "attempts job 3"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'job'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 16"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l4-default-unchanged",
+    "level": 4,
+    "name": "A step with no rule attached behaves exactly as before",
+    "sample": false,
+    "input": "New\nSubmit a 1 5\nSubmit b 1 5\nPolicy b const 4 2\nPlan a\nPlan b\nFlaky a 1\nFlaky b 1\nStep 4\nReport\nNow",
+    "expected": "submit a 1\nsubmit b 2\npolicy b 1\nplan a 1,2\nplan b 4\nflaky a 1\nflaky b 1\nstep retry a 2\nstep retry b 6\nstep run a 3\nstep run b 7\nreport 2\n  a done\n  b done\nnow 7",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit a 1 5",
+        "out": [
+          "submit a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'a'",
+              "1",
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit b 1 5",
+        "out": [
+          "submit b 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'b'",
+              "1",
+              "5"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy b const 4 2",
+        "out": [
+          "policy b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'b'",
+              "<ConstantBackoff>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan a",
+        "out": [
+          "plan a 1,2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'a'"
+            ],
+            "returns": "[1, 2]"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan b",
+        "out": [
+          "plan b 4"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'b'"
+            ],
+            "returns": "[4]"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky a 1",
+        "out": [
+          "flaky a 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky b 1",
+        "out": [
+          "flaky b 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'b'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 4",
+        "out": [
+          "step retry a 2",
+          "step retry b 6",
+          "step run a 3",
+          "step run b 7"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry a 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry b 6'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run a 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run b 7'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  a done",
+          "  b done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['a done', 'b done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Now",
+        "out": [
+          "now 7"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "l4-mixed-rules",
+    "level": 4,
+    "name": "Two steps, two different rules, one queue",
+    "sample": false,
+    "input": "New\nSubmit fast 1 9\nSubmit slow 1 1\nPolicy fast scripted 1\nPolicy slow const 2 5\nPlan fast\nPlan slow\nFlaky fast 2\nFlaky slow 1\nStep 5\nReport\nAttempts fast\nAttempts slow",
+    "expected": "submit fast 1\nsubmit slow 2\npolicy fast 1\npolicy slow 2\nplan fast 1\nplan slow 2,2,2,2\nflaky fast 2\nflaky slow 1\nstep retry fast 2\nstep retry slow 4\nstep fail fast 3\nstep run slow 5\nstep idle\nreport 2\n  fast failed\n  slow done\nattempts fast 2\nattempts slow 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit fast 1 9",
+        "out": [
+          "submit fast 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'fast'",
+              "1",
+              "9"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Submit slow 1 1",
+        "out": [
+          "submit slow 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'slow'",
+              "1",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy fast scripted 1",
+        "out": [
+          "policy fast 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'fast'",
+              "<ScriptedBackoff>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy slow const 2 5",
+        "out": [
+          "policy slow 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'slow'",
+              "<ConstantBackoff>"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan fast",
+        "out": [
+          "plan fast 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'fast'"
+            ],
+            "returns": "[1]"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan slow",
+        "out": [
+          "plan slow 2,2,2,2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'slow'"
+            ],
+            "returns": "[2, 2, 2, 2]"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky fast 2",
+        "out": [
+          "flaky fast 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'fast'",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Flaky slow 1",
+        "out": [
+          "flaky slow 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "flaky",
+            "args": [
+              "'slow'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Step 5",
+        "out": [
+          "step retry fast 2",
+          "step retry slow 4",
+          "step fail fast 3",
+          "step run slow 5",
+          "step idle"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry fast 2'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'retry slow 4'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'fail fast 3'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'run slow 5'"
+          },
+          {
+            "target": "BuildScheduler",
+            "method": "step",
+            "args": [],
+            "returns": "'idle'"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 2",
+          "  fast failed",
+          "  slow done"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['fast failed', 'slow done']"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts fast",
+        "out": [
+          "attempts fast 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'fast'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Attempts slow",
+        "out": [
+          "attempts slow 2"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "attempts",
+            "args": [
+              "'slow'"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-plan-cap",
+    "level": 4,
+    "name": "A rule that never gives up, read only as far as it is asked",
+    "sample": false,
+    "input": "New\nSubmit forever 1 1\nPolicy forever const 5 100\nPlan forever\nPolicy forever scripted 1 2 3 4 5 6 7 8 9 10\nPlan forever\nReport",
+    "expected": "submit forever 1\npolicy forever 1\nplan forever 5,5,5,5,5,5,5,5\npolicy forever 1\nplan forever 1,2,3,4,5,6,7,8\nreport 1\n  forever waiting",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "__init__",
+            "args": [
+              "<Clock>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Submit forever 1 1",
+        "out": [
+          "submit forever 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "submit",
+            "args": [
+              "'forever'",
+              "1",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy forever const 5 100",
+        "out": [
+          "policy forever 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'forever'",
+              "<ConstantBackoff>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan forever",
+        "out": [
+          "plan forever 5,5,5,5,5,5,5,5"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'forever'"
+            ],
+            "returns": "[5, 5, 5, 5, 5, 5, 5, 5]"
+          }
+        ]
+      },
+      {
+        "cmd": "Policy forever scripted 1 2 3 4 5 6 7 8 9 10",
+        "out": [
+          "policy forever 1"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "policy",
+            "args": [
+              "'forever'",
+              "<ScriptedBackoff>"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Plan forever",
+        "out": [
+          "plan forever 1,2,3,4,5,6,7,8"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "plan",
+            "args": [
+              "'forever'"
+            ],
+            "returns": "[1, 2, 3, 4, 5, 6, 7, 8]"
+          }
+        ]
+      },
+      {
+        "cmd": "Report",
+        "out": [
+          "report 1",
+          "  forever waiting"
+        ],
+        "calls": [
+          {
+            "target": "BuildScheduler",
+            "method": "report",
+            "args": [],
+            "returns": "['forever waiting']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-far-retry",
+    "level": 4,
+    "name": "A long wait between goes",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 6000,
+    "input": "New\nPerf 3 10000000",
+    "expected": "perf done now=30000004 goes=4 moves=lean"
+  }
+]

@@ -44,6 +44,16 @@ RULES = {
         "forbidden": {1: ["scan"], 3: ["backup ", "restore "]},
         "required": {2: "scan ", 4: "restore "},
     },
+    "build-scheduler": {
+        "forbidden": {
+            1: ["blocked", "backoff", "retry ", "fail ", "failed", "skipped",
+                "ready ", "require ", "flaky ", "attempts ", "policy ", "plan "],
+            2: ["backoff", "retry ", "fail ", "failed", "skipped",
+                "flaky ", "attempts ", "policy ", "plan "],
+            3: ["policy ", "plan "],
+        },
+        "required": {2: "blocked", 3: "retry ", 4: "policy "},
+    },
     "attendance-register": {
         "forbidden": {
             1: ["count ", "roll ", "absent "],
