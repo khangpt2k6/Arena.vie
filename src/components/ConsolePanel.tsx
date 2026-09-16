@@ -6,7 +6,7 @@ import type { TestCase } from '../problems/types'
 import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
-import { StepTable, buildRows } from './StepTable'
+import { StepTable, buildRows, buildReport } from './StepTable'
 import { DuckMascot } from './DuckMascot'
 import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
 
@@ -319,15 +319,81 @@ export function ConsolePanel({
                     {selected.test.steps ? (
                       <>
                         {(() => {
-                          const rows = buildRows(selected.test.steps, selected.actual)
+                          const { rows, lineDelta, stoppedAt, lastGood } = buildReport(
+                            selected.test.steps,
+                            selected.actual,
+                          )
                           const bad = rows.find((row) => row.diverged)
+                          const stopped = rows.some((row) => row.unchecked)
+                          const cut = stoppedAt
+                            ? rows.find((row) => row.index === stoppedAt)
+                            : undefined
+                          const worked = lastGood
+                            ? rows.find((row) => row.index === lastGood)
+                            : undefined
                           return (
                             <>
+                              {/*
+                                A run that stopped and a run that answered wrong
+                                are different accusations, and the command left
+                                without its output is usually not the broken
+                                one. Naming the last command that did finish is
+                                what narrows the search, so it is said first and
+                                said separately.
+                              */}
+                              {cut && (
+                                <div className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
+                                  <p>
+                                    Your run stopped during command {cut.index},{' '}
+                                    <span className="font-mono">{cut.cmd}</span>, which never
+                                    printed.
+                                  </p>
+                                  <p className="mt-1 text-ink-soft">
+                                    {worked ? (
+                                      <>
+                                        Command {worked.index},{' '}
+                                        <span className="font-mono">{worked.cmd}</span>, was the
+                                        last one to print what it should. The fault is at or
+                                        between those two.
+                                      </>
+                                    ) : (
+                                      <>
+                                        Nothing printed before it, so no command here is confirmed
+                                        working.
+                                      </>
+                                    )}
+                                    {selected.stderr ? ' The error above says what threw.' : ''}
+                                  </p>
+                                </div>
+                              )}
                               {bad && (
-                                <p className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
-                                  First mismatch at command {bad.index},{' '}
-                                  <span className="font-mono">{bad.cmd}</span>
-                                </p>
+                                <div className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
+                                  <p>
+                                    First mismatch at command {bad.index},{' '}
+                                    <span className="font-mono">{bad.cmd}</span>
+                                  </p>
+                                  {/* Without this the reader sees a column of
+                                      "not compared" and reads it as the judge
+                                      giving up, when it is the judge refusing
+                                      to accuse a command it can no longer line
+                                      its output up with. */}
+                                  {stopped && (
+                                    <p className="mt-1 text-ink-soft">
+                                      Commands below it are not compared. Steps are matched to your
+                                      output by counting lines, so the first wrong line count moves
+                                      every line after it into the wrong row.
+                                      {lineDelta !== 0 && (
+                                        <>
+                                          {' '}
+                                          You printed{' '}
+                                          <span className="font-mono">{Math.abs(lineDelta)}</span>{' '}
+                                          line{Math.abs(lineDelta) === 1 ? '' : 's'}{' '}
+                                          {lineDelta > 0 ? 'more' : 'fewer'} than expected.
+                                        </>
+                                      )}
+                                    </p>
+                                  )}
+                                </div>
                               )}
                               <StepTable rows={rows} showActual />
                             </>
