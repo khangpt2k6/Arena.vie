@@ -39,9 +39,9 @@ export function SleepingCat({ size = 112, className = '' }: { size?: number; cla
         <path className="zzz-c" d="M117 5 L122 5 L117 11 L122 11" />
       </g>
 
-      <g className="critter-breathe" fill="none" stroke="#111827" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M66 33 L63 21 L75 27 Z" fill="#ffffff" strokeWidth="4.5" />
-        <path d="M84 28 L92 19 L91 33 Z" fill="#ffffff" strokeWidth="4.5" />
+      <g className="critter-breathe" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M67 34 L61 18 L78 26 Z" fill="#ffffff" strokeWidth="4" />
+        <path d="M83 29 L94 16 L94 33 Z" fill="#ffffff" strokeWidth="4" />
 
         <path
           d="M18 74 C9 66 10 50 22 42 C34 33 50 31 62 35 C68 27 82 26 89 34 C97 43 95 57 87 64 C92 68 94 71 93 74 Z"

@@ -103,6 +103,12 @@ export function Celebration({
             frame when the reader asks for that, and a picture element is the
             only way to make that swap without shipping both to everyone.
 
+            One caveat that is worth knowing rather than fixing: a picture
+            element picks its source when it loads and does not pick again, so
+            turning the system preference on while this tab is open leaves the
+            GIF running until a reload. The preference is set before the page
+            opens in every case that matters.
+
             The intrinsic size is stated so the dialog does not jump a frame
             after it opens, and the still is the same pixels either way. */}
         <picture>

@@ -279,8 +279,23 @@ export function InterviewHistoryPage() {
 
       {rows === null && (
         <div className="mt-6 space-y-2">
+          {/* Shaped like the row it is standing in for, rather than a plain
+              block. The shimmer is the one the room already uses, so the two
+              waits look like the same product waiting. The stagger is small on
+              purpose: enough to read as a list filling in, not as a queue. */}
           {[0, 1, 2].map((index) => (
-            <div key={index} className="h-[86px] animate-pulse rounded-xl border border-line bg-surface-alt/60" />
+            <div
+              key={index}
+              className="animate-fade-up flex h-[86px] items-center gap-4 rounded-xl border border-line px-4"
+              style={{ animationDelay: `${index * 70}ms` }}
+            >
+              <div className="room-skel h-9 w-9 shrink-0 rounded-lg" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="room-skel h-3.5 w-[42%] rounded" />
+                <div className="room-skel h-3 w-[64%] rounded" />
+              </div>
+              <div className="room-skel h-3 w-16 shrink-0 rounded" />
+            </div>
           ))}
         </div>
       )}

@@ -54,7 +54,7 @@ export function DuckMascot({
           tighten while the body is in the air. */}
       <ellipse className="duck-shade" cx="66" cy="126" rx="28" ry="5" fill="currentColor" opacity="0.25" />
 
-      <g className="duck-body" fill="none" stroke="#111827" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      <g className="duck-body" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M72 108 L73 119" stroke="#f0820a" />
         <path d="M73 119 C66 120 60 123 57 127 C66 129 80 129 89 126 C84 122 79 120 73 119 Z" fill="#ff7a00" strokeWidth="3.5" />
         <path d="M72 121 L70 127" strokeWidth="2.5" />

@@ -16,6 +16,10 @@
   --color-line: #e6e8eb;
   --color-surface: #ffffff;
   --color-surface-alt: #f7f8fa;
+  /* The mascots' outline. It has to stay dark on their white bodies and still
+     part from the page behind them, so dark mode drops it below the surface
+     rather than lifting it. */
+  --critter-ink: #111827;
 
   --color-easy: #14b8a6;
   --color-medium: #f0a500;
@@ -95,6 +99,7 @@
     --color-line: #2a2f36;
     --color-surface: #1d2126;
     --color-surface-alt: #15171a;
+    --critter-ink: #05070b;
 
     /* Lifted, because the light theme's teal, amber and red are all too dark
        to read as a badge on a dark card. */
@@ -140,6 +145,7 @@
   --color-line: #2a2f36;
   --color-surface: #1d2126;
   --color-surface-alt: #15171a;
+  --critter-ink: #05070b;
 
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
@@ -1021,6 +1027,13 @@ body {
 .duck {
   color: var(--color-ink);
   overflow: visible;
+}
+
+/* Set here rather than as an attribute on the group, so the token reaches it.
+   Children that name their own stroke (the beak, the feet) keep theirs. */
+.duck-body,
+.critter-breathe {
+  stroke: var(--critter-ink);
 }
 
 .duck-wing,
