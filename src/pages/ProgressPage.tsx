@@ -9,7 +9,6 @@ import {
   importProgress,
   lastExportAt,
   resetEverything,
-  storageOrigin,
   storageUsage,
 } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
@@ -86,31 +85,23 @@ export function ProgressPage() {
     <div className="mx-auto max-w-[1180px] px-4 py-8">
       <div className="animate-fade-up mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Your progress</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-soft">
-            Saved in this browser under localStorage, scoped to{' '}
-            <code className="rounded bg-surface-alt px-1 py-0.5 text-[12px]">
-              {storageOrigin()}
-            </code>
-            . A different address is a different store, so moving between localhost and a deployed
-            site starts empty. Export a backup and import it there.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Progress</h1>
+          <p className="mt-1 max-w-2xl text-sm text-ink-soft">Saved in this browser only.</p>
           <p className="mt-1 text-xs text-muted">
-            {formatBytes(usage.bytes)} used · {usage.problems} problems · {usage.submissions}{' '}
-            submissions kept · last backup{' '}
+            {formatBytes(usage.bytes)} used · last backup{' '}
             {backupAt ? formatDate(backupAt) : <span className="text-hard">never</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" onClick={download} className="btn-outline press text-xs">
-            Export backup
+            Export
           </button>
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
             className="btn-outline press text-xs"
           >
-            Import backup
+            Import
           </button>
           <input
             ref={fileInput}
@@ -128,7 +119,7 @@ export function ProgressPage() {
             onClick={() => {
               if (window.confirm('Erase all progress and saved code?')) {
                 resetEverything()
-                setNotice('Everything cleared.')
+                setNotice('Cleared.')
               }
             }}
             className="btn-outline press text-xs"

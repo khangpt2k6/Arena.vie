@@ -96,8 +96,8 @@ export function Navbar() {
             type="button"
             onClick={openWalkthrough}
             className="press grid h-8 w-8 place-items-center rounded-lg text-ink-soft hover:bg-surface-alt hover:text-ink"
-            title="How to work a problem"
-            aria-label="How to work a problem"
+            title="How it works"
+            aria-label="How it works"
           >
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
               <circle cx="8" cy="8" r="6.3" stroke="currentColor" strokeWidth="1.4" />

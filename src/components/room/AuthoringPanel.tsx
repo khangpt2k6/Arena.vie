@@ -197,14 +197,11 @@ export function AuthoringPanel({
               <BangIcon />
             </span>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-grade-fail">That edit did not save</p>
+              <p className="text-[12px] font-semibold text-grade-fail">Not saved</p>
               <p className="mt-0.5 font-mono text-[11px] leading-5 break-words text-ink-soft">
                 {save.why}
               </p>
-              <p className="mt-1 text-[11px] leading-5 text-muted">
-                Only the seat that created the room may write the problem. Everything below is
-                still your local text, so nothing you typed is lost.
-              </p>
+              <p className="mt-1 text-[11px] leading-5 text-muted">Only the host can edit.</p>
             </div>
             <button
               type="button"
@@ -238,7 +235,7 @@ export function AuthoringPanel({
           />
 
           <div className="mt-4 space-y-3">
-            <Field label="Title" hint="Shown on the statement panel and on the verdict.">
+            <Field label="Title">
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
@@ -247,26 +244,18 @@ export function AuthoringPanel({
               />
             </Field>
 
-            <Field
-              label="Statement"
-              hint="Plain text. # heading, **bold**, `code`, ``` fences, - lists."
-            >
+            <Field label="Statement" hint="Markdown works">
               <textarea
                 value={statement}
                 onChange={(event) => setStatement(event.target.value)}
                 spellCheck
                 rows={12}
-                placeholder={
-                  'Read two integers from stdin, one per line.\n\nPrint their sum.\n\n- The input always has exactly two lines\n- Both fit in 64 bits'
-                }
+                placeholder="Read two ints from stdin, print their sum."
                 className="room-focus w-full resize-y rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:bg-surface"
               />
             </Field>
 
-            <Field
-              label="Starter code"
-              hint="What you want in the editor when the candidate arrives."
-            >
+            <Field label="Starter code">
               <textarea
                 value={starter}
                 onChange={(event) => setStarter(event.target.value)}
@@ -279,10 +268,10 @@ export function AuthoringPanel({
                 type="button"
                 onClick={() => onSeedStarter(starter)}
                 disabled={!starter.trim()}
-                title="Replaces whatever is in the shared editor right now"
+                title="Replaces editor contents"
                 className="press room-focus mt-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:bg-surface-alt disabled:opacity-40"
               >
-                Put this in the shared editor
+                Load into editor
               </button>
             </Field>
           </div>
@@ -304,12 +293,7 @@ export function AuthoringPanel({
             </div>
 
             {cases.length === 0 ? (
-              <p className="mt-2.5 max-w-[54ch] text-[11px] leading-5 text-muted">
-                No cases yet, so Submit has nothing to grade against. A case is stdin in and
-                expected stdout out. Mark a case hidden and the candidate can neither read it nor
-                run it, which is the point of a hidden case: grading happens in the browser of
-                whoever pressed the button.
-              </p>
+              <p className="mt-2.5 text-[11px] leading-5 text-muted">No cases yet.</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {cases.map((entry, index) => (
@@ -348,26 +332,25 @@ function ModeSwitch({
       await setRoomUsesAuthored(roomId, next)
       if ((await readUsesCustom(roomId)) !== next) {
         throw new Error(
-          'The room did not change. Only the seat that created it may switch which problem it runs.',
+          'Room did not change.',
         )
       }
     })
 
   return (
     <fieldset>
-      <legend className="room-eyebrow text-muted">What this room is running</legend>
+      <legend className="room-eyebrow text-muted">Problem</legend>
       <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
         <ModeCard
           on={!on}
           onClick={() => flip(false)}
-          title="A built-in problem"
-          body={builtinTitle ? `Currently ${builtinTitle}.` : 'Nothing loaded, blank editor.'}
+          title="Built-in"
+          body={builtinTitle ?? 'Blank editor'}
         />
         <ModeCard
           on={on}
           onClick={() => flip(true)}
-          title="My own problem"
-          body="The statement and cases below, graded on stdout."
+          title="Custom"
         />
       </div>
     </fieldset>
@@ -383,7 +366,7 @@ function ModeCard({
   on: boolean
   onClick: () => void
   title: string
-  body: string
+  body?: string
 }) {
   return (
     <button
@@ -398,7 +381,7 @@ function ModeCard({
       </span>
       <span className="min-w-0">
         <span className="block text-[12px] font-semibold text-ink">{title}</span>
-        <span className="mt-0.5 block text-[11px] leading-4 text-muted">{body}</span>
+        {body && <span className="mt-0.5 block text-[11px] leading-4 text-muted">{body}</span>}
       </span>
     </button>
   )
@@ -469,7 +452,7 @@ function CaseEditor({
           <button
             type="button"
             onClick={() => setArmed(true)}
-            title="Delete this case"
+            title="Delete case"
             aria-label={`Delete case ${index + 1}`}
             className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-hard/10 hover:text-hard"
           >
@@ -481,7 +464,7 @@ function CaseEditor({
       <div className="grid grid-cols-1 gap-2 p-2 lg:grid-cols-2">
         <label className="block min-w-0">
           <span className="mb-1 block text-[10px] font-medium tracking-wide text-muted uppercase">
-            Input, stdin
+            Stdin
           </span>
           <textarea
             value={input}
@@ -493,7 +476,7 @@ function CaseEditor({
         </label>
         <label className="block min-w-0">
           <span className="mb-1 block text-[10px] font-medium tracking-wide text-muted uppercase">
-            Expected, stdout
+            Expected stdout
           </span>
           <textarea
             value={expected}
@@ -505,11 +488,6 @@ function CaseEditor({
         </label>
       </div>
 
-      {entry.hidden && (
-        <p className="border-t border-line px-2 py-1 text-[10px] leading-4 text-muted">
-          The candidate cannot read this case, so their Submit reports it as not run.
-        </p>
-      )}
     </li>
   )
 }
@@ -520,14 +498,14 @@ function Field({
   children,
 }: {
   label: string
-  hint: string
+  hint?: string
   children: React.ReactNode
 }) {
   return (
     <label className="block">
       <span className="mb-1 flex flex-wrap items-baseline gap-x-2">
         <span className="text-[12px] font-semibold text-ink">{label}</span>
-        <span className="text-[11px] text-muted">{hint}</span>
+        {hint && <span className="text-[11px] text-muted">{hint}</span>}
       </span>
       {children}
     </label>
@@ -554,7 +532,7 @@ function SaveMark({ save }: { save: Save }) {
   if (save.state === 'bad') {
     return <span className="text-[11px] font-semibold text-grade-fail">Not saved</span>
   }
-  return <span className="text-[11px] text-muted">Saves as you type</span>
+  return <span className="text-[11px] text-muted">Autosave</span>
 }
 
 function PenIcon() {

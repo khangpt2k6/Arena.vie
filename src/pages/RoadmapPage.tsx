@@ -52,7 +52,7 @@ export function RoadmapPage() {
               onClick={() => setGroup('all')}
               className="btn-ghost press px-2.5 py-1 text-xs"
             >
-              Show all groups
+              Show all
             </button>
           )}
           <button
@@ -87,9 +87,8 @@ export function RoadmapPage() {
           <section key={topic.id}>
             <div className="mb-1.5 flex items-baseline gap-2">
               <h2 className="text-[13px] font-semibold text-ink">{topic.title}</h2>
-              <p className="min-w-0 flex-1 truncate text-[11px] text-muted">{topic.blurb}</p>
             </div>
-            <ProblemRows items={inGroup} empty="Nothing here yet." />
+            <ProblemRows items={inGroup} empty="Nothing yet." />
           </section>
         ))}
       </div>

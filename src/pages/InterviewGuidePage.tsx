@@ -101,14 +101,13 @@ function DimensionCard({
         </div>
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-ink">{item.title}</h2>
-          <p className="mt-1 max-w-[62ch] text-[13px] leading-6 text-ink-soft">{item.claim}</p>
         </div>
       </header>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            Earns the slice
+            Strong
           </h3>
           <ul className="mt-2 space-y-1.5">
             {item.strong.map((line) => (
@@ -120,7 +119,7 @@ function DimensionCard({
           </ul>
         </div>
         <div>
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Loses it</h3>
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Weak</h3>
           <ul className="mt-2 space-y-1.5">
             {item.weak.map((line) => (
               <li key={line} className="flex gap-2 text-[13px] leading-5 text-ink-soft">
@@ -133,9 +132,8 @@ function DimensionCard({
       </div>
 
       <p className="mt-4 border-t border-line pt-3 text-[11px] leading-5 text-muted">
-        Every solution page works this under{' '}
-        <span className="font-medium text-ink-soft">{item.section}</span>. It gets {item.minutes} of
-        the {SLOT_MINUTES} minutes.
+        {item.minutes} of {SLOT_MINUTES} min. Solution tab:{' '}
+        <span className="font-medium text-ink-soft">{item.section}</span>
       </p>
     </article>
   )
@@ -154,11 +152,6 @@ export function InterviewGuidePage() {
     <div className="mx-auto max-w-[960px] px-4 py-8">
       <div className="animate-fade-up">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">How the hour is scored</h1>
-        <p className="mt-1 max-w-[68ch] text-sm leading-6 text-ink-soft">
-          An object design interview is marked on five things, and they are not weighted evenly.
-          Almost all the preparation goes into the one in the middle. Here is where the weight
-          actually sits, and what a debrief tends to say about each row.
-        </p>
       </div>
 
       <section className="card animate-fade-up mt-5 p-5" aria-labelledby="weights-heading">
@@ -207,11 +200,8 @@ export function InterviewGuidePage() {
           id={HONESTY}
           className="mt-4 rounded-lg bg-surface-alt px-3 py-2.5 text-[12px] leading-5 text-muted"
         >
-          These are shares of the score, not odds. They say where a panel puts its attention when
-          the debrief gets written, and nothing at all about whether an offer follows. That turns
-          on the level you are hired at, the rest of the loop, and who else sat that week. No two
-          companies run the same rubric either, so the ordering here is firmer than the exact
-          figures. Read them as where to spend a week of preparation.
+          Shares of the score, not odds of an offer. Rubrics vary, so trust the order more than
+          the exact numbers.
         </p>
       </section>
 
@@ -228,12 +218,10 @@ export function InterviewGuidePage() {
 
       <section className="card animate-fade-up mt-8 p-5" aria-labelledby="clock-heading">
         <h2 id="clock-heading" className="text-base font-semibold tracking-tight text-ink">
-          The two bars do not line up
+          Minutes vs score
         </h2>
         <p className="mt-1 max-w-[68ch] text-[13px] leading-6 text-ink-soft">
-          Minutes are not marks. Clarifying takes five of the {SLOT_MINUTES} and carries 15 percent.
-          Writing the code takes twenty-two and carries 20. The minutes that are worth the most sit
-          at the two ends of the hour, and those are the two people skip.
+          The ends of the hour are worth the most, and people skip them.
         </p>
 
         <div className="mt-4 hidden grid-cols-[11rem_1fr_1fr] gap-x-5 sm:grid">
@@ -242,7 +230,7 @@ export function InterviewGuidePage() {
             Minutes of {SLOT_MINUTES}
           </span>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            Share of the score
+            Score
           </span>
         </div>
 
@@ -268,28 +256,24 @@ export function InterviewGuidePage() {
 
       <section className="card animate-fade-up mt-5 p-5" aria-labelledby="practise-heading">
         <h2 id="practise-heading" className="text-base font-semibold tracking-tight text-ink">
-          Where to practise it
+          Practise
         </h2>
         {solved === 0 ? (
           <p className="mt-1 max-w-[68ch] text-[13px] leading-6 text-ink-soft">
-            Nothing solved here yet. The first groups on the roadmap are all entity ownership, which
-            is the 30 percent row above and the one that moves a score furthest. Start there, and
-            read the Clarify section on a solution page before you open the editor.
+            Start with the first roadmap groups. They drill entity ownership, the 30% row.
           </p>
         ) : (
           <p className="mt-1 max-w-[68ch] text-[13px] leading-6 text-ink-soft">
-            You have solved {solved} of {problems.length} problems. Typing covers the middle row and
-            little else, so the two worth doing deliberately are the ends: write the clarifying
-            questions down before you touch the editor, and read the follow-ups at the bottom of a
-            solution page even on a problem you already passed.
+            {solved} of {problems.length} solved. Drill the ends: write questions down first, and
+            read the follow-ups even on solved problems.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to="/roadmap" className="btn-outline press text-xs">
-            Open the roadmap
+            Roadmap
           </Link>
           <Link to="/interview" className="btn-outline press text-xs">
-            Run a mock interview
+            Mock interview
           </Link>
         </div>
       </section>

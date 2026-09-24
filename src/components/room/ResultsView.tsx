@@ -97,10 +97,6 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
             />
           </div>
         )}
-        <p className="text-[11px] leading-5 text-muted">
-          Every case runs in this browser, one after another. The verdict is broadcast to every
-          seat when it lands.
-        </p>
       </div>
     )
   }
@@ -109,7 +105,7 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
     return (
       <div className="animate-fade-up px-3 py-3">
         <div className="rounded-lg border-l-2 border-hard/60 bg-hard/5 px-3 py-2">
-          <p className="text-[12px] font-semibold text-grade-fail">Could not grade that</p>
+          <p className="text-[12px] font-semibold text-grade-fail">Grading failed</p>
           <p className="mt-0.5 font-mono text-[11px] leading-5 break-words text-ink-soft">
             {error}
           </p>
@@ -121,7 +117,7 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
   if (!report) {
     return (
       <div className="space-y-1 px-3 py-3">
-        <p className="text-[12px] font-medium text-ink">Nothing has been submitted yet</p>
+        <p className="text-[12px] font-medium text-ink">No submissions yet</p>
         <p className="max-w-[56ch] text-[11px] leading-5 text-muted">{hint}</p>
       </div>
     )
@@ -155,8 +151,8 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
             </span>
           </div>
           <p className="mt-1 truncate text-[11px] text-muted">
-            {report.title} · {report.kind === 'builtin' ? 'built in suite' : 'authored cases'} ·{' '}
-            <span className="tabular-nums">{report.timeMs}</span> ms total
+            {report.title} · {report.kind === 'builtin' ? 'built-in' : 'custom'} ·{' '}
+            <span className="tabular-nums">{report.timeMs}</span> ms
           </p>
         </div>
       </div>
@@ -169,15 +165,12 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
             {report.unrunnable} {report.kind === 'authored' ? 'hidden ' : ''}
             {report.unrunnable === 1 ? 'case was' : 'cases were'} not run
           </span>
-          {report.kind === 'authored'
-            ? '. Grading happens in the browser of whoever pressed Submit, and this seat cannot read those cases, so they were neither passed nor failed. The interviewer can run them.'
-            : '. A timeout ended the run before them, so they were neither passed nor failed.'}
         </p>
       )}
 
       {report.cases.length === 0 ? (
         <p className="mt-3 text-[11px] leading-5 text-muted">
-          There was nothing this seat could run. Every case in this problem is hidden from it.
+          All cases are hidden.
         </p>
       ) : (
         <>
@@ -230,7 +223,7 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
 
           {!openAll && shown.length > rows.length && (
             <p className="mt-1.5 text-[11px] text-muted">
-              {shown.length - rows.length} more not drawn.
+              +{shown.length - rows.length} more
             </p>
           )}
         </>
@@ -300,7 +293,7 @@ function CaseRow({
         {entry.hidden && (
           <span
             className="shrink-0 rounded border border-line bg-surface-alt px-1.5 py-px text-[10px] font-medium text-muted"
-            title="Not shown to the candidate before submitting"
+            title="Hidden from candidate"
           >
             hidden
           </span>
@@ -318,15 +311,15 @@ function CaseRow({
           {entry.crashed ? (
             <div>
               <div className="mb-1 text-[11px] font-medium text-muted">
-                Case {index + 1} raised before it could print an answer
+                Case {index + 1} crashed
               </div>
               <pre className="max-h-64 overflow-auto rounded-lg border-l-2 border-hard/50 bg-hard/5 px-3 py-2 font-mono text-[11px] leading-5 whitespace-pre-wrap text-hard">
-                {entry.actual.trim() || 'No error text came back.'}
+                {entry.actual.trim() || 'No error text.'}
               </pre>
             </div>
           ) : entry.passed ? (
             <div>
-              <div className="mb-1 text-[11px] font-medium text-muted">Output, as expected</div>
+              <div className="mb-1 text-[11px] font-medium text-muted">Output</div>
               <pre className="max-h-52 overflow-auto rounded-lg bg-surface-alt px-3 py-2 font-mono text-[11px] leading-5 whitespace-pre-wrap text-ink">
                 {entry.actual.length ? entry.actual : ' '}
               </pre>
@@ -348,7 +341,7 @@ function Diff({ expected, actual }: { expected: string; actual: string }) {
     <div className="grade-diff-scope">
       <div className="mb-1 flex items-center gap-2">
         <span className="text-[11px] font-medium text-muted">
-          {first >= 0 ? `First difference on line ${first + 1}` : 'The two differ only in spacing'}
+          {first >= 0 ? `Differs at line ${first + 1}` : 'Whitespace only'}
         </span>
       </div>
       {/* Side by side on a wide console, stacked on a narrow one: two 40
@@ -367,7 +360,7 @@ function Diff({ expected, actual }: { expected: string; actual: string }) {
       </div>
       {rows.length > DIFF_CAP && (
         <p className="mt-1 text-[11px] text-muted">
-          {rows.length - DIFF_CAP} further lines not drawn.
+          +{rows.length - DIFF_CAP} more lines
         </p>
       )}
     </div>
@@ -409,7 +402,7 @@ function DiffColumn({
                 </span>
                 <span className="grade-diff-text">
                   {text === null ? (
-                    <em className="text-muted not-italic opacity-70">no line here</em>
+                    <em className="text-muted not-italic opacity-70">missing</em>
                   ) : text.length === 0 ? (
                     <span className="text-muted opacity-70">(empty)</span>
                   ) : (

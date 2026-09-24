@@ -26,7 +26,7 @@ export function AccountMenu() {
   // Without credentials the app is exactly what it was, so say that rather
   // than offering a sign in that cannot work.
   if (!isSupabaseConfigured) {
-    return <span className="hidden text-xs text-muted lg:block">Progress stays in this browser</span>
+    return <span className="hidden text-xs text-muted lg:block">Saved locally</span>
   }
 
   return (
@@ -57,7 +57,7 @@ export function AccountMenu() {
               <div className="text-sm font-medium text-ink">{session.user.email}</div>
               <p className="mt-1 text-xs text-muted">
                 {STATE_LABEL[state] ?? 'Signed in'}
-                {detail ? `: ${detail}` : '. Progress follows this account to any machine.'}
+                {detail ? `: ${detail}` : ''}
               </p>
               <button
                 type="button"
@@ -69,17 +69,10 @@ export function AccountMenu() {
               >
                 Sign out
               </button>
-              <p className="mt-2 text-[11px] leading-4 text-muted">
-                Signing out leaves this browser's copy alone. Nothing is deleted.
-              </p>
             </>
           ) : (
             <>
-              <div className="text-sm font-medium text-ink">Sign in to practise</div>
-              <p className="mt-1 mb-3 text-xs leading-5 text-muted">
-                Reading a problem needs no account. Running and submitting code does, and it is
-                what keeps your progress on every machine you use.
-              </p>
+              <div className="mb-3 text-sm font-medium text-ink">Sign in to run code</div>
               <SignInPanel compact />
             </>
           )}

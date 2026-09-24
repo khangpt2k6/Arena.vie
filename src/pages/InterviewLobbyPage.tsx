@@ -42,10 +42,7 @@ export function InterviewLobbyPage() {
     return (
       <div className="mx-auto max-w-[720px] px-4 py-10">
         <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
-        <p className="mt-2 text-[13px] leading-6 text-muted">
-          This build has no Supabase credentials, and a shared room needs a server to carry the
-          document between people. Everything else in the app works without one.
-        </p>
+        <p className="mt-2 text-[13px] leading-6 text-muted">Supabase isn't configured.</p>
       </div>
     )
   }
@@ -91,20 +88,13 @@ export function InterviewLobbyPage() {
   return (
     <div className="mx-auto max-w-[880px] px-4 py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
-          <p className="mt-1 max-w-[62ch] text-[13px] leading-6 text-muted">
-            Up to four people share one editor. Everyone types at once and nothing is lost: the
-            document is a CRDT, so edits merge whatever order they arrive in. Every session is
-            recorded, so you can replay it afterwards.
-          </p>
-        </div>
+        <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
         <div className="flex items-center gap-2">
           <Link
             to="/guide"
             className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
           >
-            How the hour is scored
+            Scoring guide
           </Link>
           <Link
             to="/interview/history"
@@ -124,9 +114,6 @@ export function InterviewLobbyPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <section className="card p-5">
           <h2 className="text-sm font-semibold text-ink">Join with a code</h2>
-          <p className="mt-1 text-xs leading-5 text-muted">
-            No account needed. Enter the six characters the interviewer read out.
-          </p>
           <div className="mt-4 space-y-2">
             <input
               value={code}
@@ -160,9 +147,6 @@ export function InterviewLobbyPage() {
           <h2 className="text-sm font-semibold text-ink">Open a room</h2>
           {session ? (
             <>
-              <p className="mt-1 text-xs leading-5 text-muted">
-                You get a code to pass on. Four seats, including yours.
-              </p>
               <div className="mt-4 space-y-2">
                 <input
                   value={title}
@@ -197,15 +181,9 @@ export function InterviewLobbyPage() {
                   {creating ? 'Opening...' : 'Open room'}
                 </button>
               </div>
-              <p className="mt-2 text-[11px] leading-4 text-muted">
-                You can swap the problem, or clear it back to a blank editor, once everyone is in.
-              </p>
             </>
           ) : (
-            <p className="mt-1 text-xs leading-5 text-muted">
-              Opening a room needs an account, so the room has an owner who can close it. Sign in
-              from the menu at the top right. Joining a room needs nothing.
-            </p>
+            <p className="mt-1 text-xs leading-5 text-muted">Sign in to open a room.</p>
           )}
         </section>
       </div>

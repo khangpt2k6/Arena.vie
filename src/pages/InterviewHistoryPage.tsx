@@ -147,7 +147,7 @@ export function InterviewHistoryPage() {
       // Drop it locally rather than refetching. The list is the only thing
       // that changed and a round trip here reads as a stutter.
       setRows((prior) => (prior ?? []).filter((one) => one.roomId !== row.roomId))
-      setNote(row.isOwner ? `Deleted ${row.title}.` : `Removed ${row.title} from your history.`)
+      setNote(row.isOwner ? `Deleted ${row.title}.` : `Removed ${row.title}.`)
     } catch (problem) {
       setError((problem as Error).message)
     } finally {
@@ -168,7 +168,7 @@ export function InterviewHistoryPage() {
       setRows(await readHistory())
       setNote(
         gone === 0
-          ? 'Nothing was cleared. An empty room is spared while somebody is still in it, or for ten minutes after it opens.'
+          ? 'Nothing to clear.'
           : `Cleared ${gone} empty room${gone === 1 ? '' : 's'}.`,
       )
     } catch (problem) {
@@ -182,10 +182,7 @@ export function InterviewHistoryPage() {
     return (
       <div className="mx-auto max-w-[720px] px-4 py-10">
         <h1 className="text-lg font-semibold tracking-tight text-ink">Past interviews</h1>
-        <p className="mt-2 text-[13px] leading-6 text-muted">
-          This build has no Supabase credentials, so there is nowhere for a session to have been
-          recorded.
-        </p>
+        <p className="mt-2 text-[13px] leading-6 text-muted">Supabase isn't configured.</p>
       </div>
     )
   }
@@ -197,7 +194,7 @@ export function InterviewHistoryPage() {
         <p className="mt-2 text-[13px] leading-6 text-muted">
           {authState === 'syncing'
             ? 'Checking your session...'
-            : 'History is tied to an account, because that is what identifies the seat you were in. Sign in from the menu at the top right.'}
+            : 'Sign in to see your history.'}
         </p>
         <Link
           to="/interview"
@@ -212,21 +209,14 @@ export function InterviewHistoryPage() {
   return (
     <div className="mx-auto max-w-[980px] px-4 py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-ink">Past interviews</h1>
-          <p className="mt-1 max-w-[62ch] text-[13px] leading-6 text-muted">
-            Every room you were seated in, whether you hosted it or joined with a code. Open one to
-            replay how the code was written, read the chat back, and see what each submission
-            scored.
-          </p>
-        </div>
+        <h1 className="text-lg font-semibold tracking-tight text-ink">Past interviews</h1>
         <div className="flex items-center gap-2">
           {empties.length > 0 && (
             <button
               type="button"
               onClick={() => void clearEmpties()}
               disabled={clearing}
-              title="Delete the rooms that hold no chat, no submissions and no replay"
+              title="Delete empty rooms"
               className="press inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:border-hard/40 hover:bg-hard/5 hover:text-hard disabled:opacity-50"
             >
               <TrashIcon />
@@ -303,11 +293,7 @@ export function InterviewHistoryPage() {
       {rows && rows.length === 0 && !error && (
         <div className="animate-fade-up mt-6 rounded-xl border border-dashed border-line px-5 py-8 text-center">
           <CritterGif name="puppy-sleep" alt="" width={190} className="mx-auto" />
-          <p className="text-sm font-medium text-ink">Nothing here yet</p>
-          <p className="mx-auto mt-1 max-w-[48ch] text-[13px] leading-6 text-muted">
-            Rooms start being recorded the moment somebody joins one. Open a room, write some code
-            in it, and it will be here afterwards.
-          </p>
+          <p className="text-sm font-medium text-ink">No rooms yet</p>
           <Link
             to="/interview"
             className="press mt-4 inline-flex rounded-lg bg-brand px-3 py-2 text-[13px] font-medium text-white"
@@ -366,7 +352,7 @@ export function InterviewHistoryPage() {
                     {asking ? (
                       <>
                         <span className="text-[11px] text-muted">
-                          {row.isOwner ? 'Delete for everyone?' : 'Remove from your list?'}
+                          {row.isOwner ? 'Delete for all?' : 'Remove?'}
                         </span>
                         <button
                           type="button"
@@ -389,10 +375,10 @@ export function InterviewHistoryPage() {
                         onClick={() => setConfirming(row.roomId)}
                         title={
                           row.isOwner
-                            ? 'Delete this session and everything recorded in it'
-                            : 'Remove this session from your history'
+                            ? 'Delete session'
+                            : 'Remove from history'
                         }
-                        aria-label={row.isOwner ? 'Delete this session' : 'Remove from your history'}
+                        aria-label={row.isOwner ? 'Delete session' : 'Remove from history'}
                         className="press rounded-md p-1 text-muted opacity-0 transition-opacity hover:bg-hard/10 hover:text-hard focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <TrashIcon />
@@ -431,7 +417,7 @@ export function InterviewHistoryPage() {
 
       {rows && rows.length > 0 && shown.length === 0 && (
         <p className="mt-6 rounded-xl border border-dashed border-line px-4 py-8 text-center text-[13px] text-muted">
-          No rooms match that filter.
+          No matches.
         </p>
       )}
     </div>

@@ -11,12 +11,12 @@ import type { Proctor } from '../../lib/room/proctor'
  */
 
 const RULES = [
-  'The room runs in fullscreen. Leaving it covers the room until you come back.',
-  'You share your whole screen for the interview. The interviewer sees it the whole time.',
-  'Switching tabs or windows is recorded with how long you were gone.',
-  'Pasting text from outside the room is blocked. Code copied inside it still pastes.',
-  'Closing, reloading and following links out of the room are blocked.',
-  'Every one of these is shown to the interviewer as it happens.',
+  'Stay in fullscreen.',
+  'Share your whole screen.',
+  'Tab switches are logged.',
+  'Outside pastes are blocked.',
+  'Leaving the page is blocked.',
+  'The interviewer sees all of it live.',
 ]
 
 export function ProctorGate({ proctor }: { proctor: Proctor }) {
@@ -32,7 +32,7 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
       <Card
         eyebrow="Proctored interview"
         title="Before you start"
-        action={document.fullscreenEnabled ? 'Enter fullscreen and start' : 'Start the interview'}
+        action={document.fullscreenEnabled ? 'Start in fullscreen' : 'Start'}
         pending={pending}
         onAction={() => act(proctor.begin)}
       >
@@ -44,10 +44,6 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[12px] leading-5 text-muted">
-          The call is separate: join it with the microphone from the panel on the right once you
-          are in.
-        </p>
       </Card>
     )
   }
@@ -55,17 +51,15 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
   if (proctor.needsScreen) {
     return (
       <Card
-        eyebrow="Share your screen"
-        title="Share your entire screen to carry on"
+        eyebrow="Screen share"
+        title="Share your entire screen"
         tone="bad"
-        action="Share the whole screen"
+        action="Share screen"
         pending={pending}
         onAction={() => act(proctor.shareScreen)}
       >
         <p className="mt-2 text-[13px] leading-5 text-ink-soft">
-          Pick <strong>Entire screen</strong> in the browser prompt, not a window or a tab. A window
-          or a single tab is not enough and the room stays covered. Stopping the share covers it
-          again, and both are recorded.
+          Pick <strong>Entire screen</strong>, not a window or tab.
         </p>
       </Card>
     )
@@ -75,17 +69,12 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
     return (
       <Card
         eyebrow="Fullscreen is off"
-        title="Go back to fullscreen to carry on"
+        title="This was logged"
         tone="bad"
         action="Return to fullscreen"
         pending={pending}
         onAction={() => act(proctor.resume)}
-      >
-        <p className="mt-2 text-[13px] leading-5 text-ink-soft">
-          The room stays covered until you do. Leaving fullscreen was recorded, and the interviewer
-          can see it.
-        </p>
-      </Card>
+      />
     )
   }
 
@@ -95,7 +84,7 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
         eyebrow="You left the room"
         title="This was flagged"
         tone="bad"
-        action="Back to the interview"
+        action="Back to interview"
         pending={pending}
         onAction={() => act(proctor.resume)}
       >
@@ -122,7 +111,7 @@ function Card({
   action: string
   pending: boolean
   onAction: () => void
-  children: React.ReactNode
+  children?: React.ReactNode
 }) {
   return (
     <div className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="proctor-title">

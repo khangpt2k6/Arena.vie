@@ -343,11 +343,11 @@ export function ProblemPage() {
     async (sampleOnly: boolean) => {
       if (!problem || running) return
       if (locked) {
-        setNotice('Sign in to run and submit. Reading the problem needs no account.')
+        setNotice('Sign in to run code.')
         return
       }
       if (!supported) {
-        setNotice(runtime.note ?? 'This language cannot run yet.')
+        setNotice(runtime.note ?? "Can't run this language yet.")
         return
       }
       setNotice('')
@@ -469,7 +469,7 @@ export function ProblemPage() {
   const analyze = useCallback(async () => {
     if (!problem || analysisRunning) return
     if (language !== 'python') {
-      setAnalysis({ ok: false, error: 'The design analyzer currently reads Python only.' })
+      setAnalysis({ ok: false, error: 'Analyzer is Python only.' })
       return
     }
     setAnalysisRunning(true)
@@ -480,7 +480,7 @@ export function ProblemPage() {
       const starterCode = problem.category === 'debug' ? problem.starter.python : undefined
       const raw = await runtime.analyze(code, starterCode)
       if (!raw) {
-        setAnalysis({ ok: false, error: 'This runtime cannot analyze code.' })
+        setAnalysis({ ok: false, error: 'Analysis not available here.' })
         return
       }
       const parsed = JSON.parse(raw) as AnalyzePayload
@@ -515,7 +515,7 @@ export function ProblemPage() {
     return (
       <div className="grid h-full place-items-center">
         <div className="animate-fade-up text-center">
-          <p className="text-sm text-ink-soft">That problem does not exist.</p>
+          <p className="text-sm text-ink-soft">Problem not found.</p>
           <Link to="/" className="btn-brand press mt-4">
             Back to problems
           </Link>
@@ -533,9 +533,7 @@ export function ProblemPage() {
       */}
       {timeUp && (
         <div className="animate-slide-in flex shrink-0 items-center gap-3 border-b border-line bg-hard/10 px-3 py-2 text-[12px] text-hard">
-          <span className="flex-1">
-            Time is up on this one. Keep going if you are close, or open the Solution tab.
-          </span>
+          <span className="flex-1">Time's up. Stuck? See the Solution tab.</span>
           <button
             type="button"
             onClick={() => setTimeUp(false)}
@@ -578,7 +576,7 @@ export function ProblemPage() {
           }}
           className="btn-ghost press px-2.5 py-1.5 text-xs"
         >
-          Reset to starter
+          Reset
         </button>
 
         {pending.length > 0 && (
@@ -593,8 +591,8 @@ export function ProblemPage() {
             className="btn-outline press animate-fade-up px-2.5 py-1.5 text-xs"
           >
             {pending.length === 1
-              ? `Add the level ${pending[0].level} stubs`
-              : `Add the level ${pending.map((band) => band.level).join(' and ')} stubs`}
+              ? `Add level ${pending[0].level} stubs`
+              : `Add level ${pending.map((band) => band.level).join(' and ')} stubs`}
           </button>
         )}
 
@@ -610,7 +608,7 @@ export function ProblemPage() {
             solved={progress?.status === 'solved'}
             onTimeUp={() => setTimeUp(true)}
           />
-          <span className="hidden text-[11px] text-muted xl:block">Ctrl + Enter to run</span>
+          <span className="hidden text-[11px] text-muted xl:block">Ctrl+Enter</span>
           {/*
             A tutorial gets one button, not two.
             Run and Submit are a competition-site convention: try the visible
@@ -626,7 +624,7 @@ export function ProblemPage() {
               type="button"
               onClick={() => execute(false)}
               disabled={running || locked}
-              title={locked ? 'Sign in to run your code' : undefined}
+              title={locked ? 'Sign in to run' : undefined}
               className={`btn-brand press px-4 py-1.5 text-xs ${
                 running ? 'animate-ring-pulse' : ''
               }`}
@@ -646,7 +644,7 @@ export function ProblemPage() {
                 type="button"
                 onClick={() => execute(true)}
                 disabled={running || locked}
-                title={locked ? 'Sign in to run your code' : undefined}
+                title={locked ? 'Sign in to run' : undefined}
                 className="btn-outline press px-3 py-1.5 text-xs"
               >
                 Run
@@ -682,7 +680,7 @@ export function ProblemPage() {
 
       {staleSeed && (
         <div className="animate-slide-in flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-surface-alt px-3 py-2 text-xs text-ink">
-          <span>This draft was written against an older scaffold for this problem.</span>
+          <span>Starter code changed.</span>
           <button
             type="button"
             onClick={() => {
@@ -694,7 +692,7 @@ export function ProblemPage() {
             }}
             className="btn-outline press px-2 py-1 text-[11px]"
           >
-            Load the current one
+            Load new
           </button>
           <button
             type="button"
@@ -713,7 +711,7 @@ export function ProblemPage() {
         <Suspense
           fallback={
             <div className="grid h-full place-items-center text-xs text-muted">
-              Loading the editor
+              Loading editor
             </div>
           }
         >
@@ -729,11 +727,7 @@ export function ProblemPage() {
         {locked && (
           <div className="absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
             <div className="animate-fade-up w-full max-w-xs rounded-xl border border-line bg-surface p-4 shadow-lg">
-              <h2 className="text-sm font-semibold text-ink">Sign in to write code</h2>
-              <p className="mt-1 mb-3 text-xs leading-5 text-muted">
-                The statement, hints, solution and visuals stay open without an account. The
-                editor and the judge need one.
-              </p>
+              <h2 className="mb-3 text-sm font-semibold text-ink">Sign in to write code</h2>
               <SignInPanel compact />
             </div>
           </div>

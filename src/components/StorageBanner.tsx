@@ -3,9 +3,8 @@ import { storageStatus } from '../lib/storage'
 import type { StorageStatus } from '../lib/storage'
 
 const MESSAGE: Record<Exclude<StorageStatus, 'ok'>, string> = {
-  unavailable:
-    'This browser is blocking site data, so nothing you do here will be remembered. A private window or a cookie blocker is the usual cause.',
-  full: 'Local storage for this site is full. New progress will not be saved until you export a backup and reset.',
+  unavailable: 'Site data is blocked. Nothing will be saved.',
+  full: 'Storage full. Export a backup and reset.',
 }
 
 /**

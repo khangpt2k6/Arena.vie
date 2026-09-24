@@ -33,8 +33,8 @@ export function SignedInGate({ children }: { children: ReactNode }) {
 
   if (!isSupabaseConfigured) {
     return (
-      <Wall title="Interview rooms are unavailable">
-        <p>This build carries no Supabase credentials, so there is nothing to connect to.</p>
+      <Wall title="Rooms unavailable">
+        <p>No backend configured.</p>
         <Link to="/" className="btn-outline press mt-4 px-3 py-1.5 text-xs">
           Back to problems
         </Link>
@@ -45,10 +45,7 @@ export function SignedInGate({ children }: { children: ReactNode }) {
   if (!session) {
     return (
       <Wall title="Sign in to continue">
-        <p className="mb-3">
-          A room needs an account so the seats, the chat and the history have somebody to belong
-          to. Any address works.
-        </p>
+        <p className="mb-3">Any email works.</p>
         <SignInPanel compact />
       </Wall>
     )

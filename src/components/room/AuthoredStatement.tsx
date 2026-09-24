@@ -33,7 +33,6 @@ export function AuthoredStatement({
   counts,
   ready,
   preview,
-  owner,
   error,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null)
@@ -74,9 +73,7 @@ export function AuthoredStatement({
       >
         {error && (
           <div className="mb-3 rounded-lg border-l-2 border-hard/60 bg-hard/5 px-3 py-2">
-            <p className="text-[12px] font-semibold text-grade-fail">
-              Could not read the problem
-            </p>
+            <p className="text-[12px] font-semibold text-grade-fail">Could not load problem</p>
             <p className="mt-0.5 font-mono text-[11px] leading-5 break-words text-ink-soft">
               {error}
             </p>
@@ -93,12 +90,7 @@ export function AuthoredStatement({
         ) : (
           <div className="rounded-lg border border-dashed border-line px-3 py-4">
             <p className="text-[13px] font-medium text-ink">
-              {preview ? 'The statement is empty' : 'The statement is on its way'}
-            </p>
-            <p className="mt-1 text-[12px] leading-5 text-muted">
-              {preview
-                ? 'Type in the statement box and this is what the candidate reads, live, while you are still typing.'
-                : 'The interviewer is writing this problem now. It appears here as they type, so there is nothing to reload.'}
+              {preview ? 'No statement yet' : 'Waiting for the problem'}
             </p>
           </div>
         )}
@@ -117,7 +109,7 @@ export function AuthoredStatement({
                   <span className="font-semibold text-ink">{counts.hidden}</span> hidden
                 </>
               )}
-              . Each case is stdin in and stdout out: read the input, print the answer.
+              . Read stdin, print to stdout.
             </p>
 
             <div className="mt-2.5 space-y-2">
@@ -147,14 +139,6 @@ export function AuthoredStatement({
                 </div>
               ))}
             </div>
-
-            {counts.hidden > 0 && (
-              <p className="mt-2.5 rounded-lg bg-surface-alt px-2.5 py-2 text-[11px] leading-5 text-muted">
-                {owner && !preview
-                  ? 'You hold the hidden cases, so your Submit grades every one of them. The candidate cannot read them, so theirs reports them as not run.'
-                  : 'The hidden cases are not readable from this seat, so pressing Submit here cannot run them. They are reported as not run, never as passed. The interviewer runs them from their own seat.'}
-              </p>
-            )}
           </section>
         )}
       </div>
