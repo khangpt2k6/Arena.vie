@@ -9,6 +9,11 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Sparkle } from '../components/brand/Sparkle'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
+import type { ImportRequest } from '../../supabase/functions/_shared/leetcode'
+import { openImportedRoom } from '../lib/room/leetcode'
+import { ProblemWheel, type LeetDifficulty } from '../components/leetcode/ProblemWheel'
+import { LeetCodeImport, type ReadyImport } from '../components/leetcode/LeetCodeImport'
+import { ScrapeIcon, WheelIcon } from '../components/leetcode/icons'
 
 const CODE_LENGTH = 6
 const CODE_HINT = 'ABC234'
@@ -117,6 +122,15 @@ export function InterviewLobbyPage() {
   const [slug, setSlug] = useState('')
   const [hostName, setHostName] = useState('')
   const [creating, setCreating] = useState(false)
+  const [imported, setImported] = useState<ReadyImport | null>(null)
+  const [wheelOpen, setWheelOpen] = useState(false)
+  // Non-null while the import modal is open. The counter remounts it fresh each time.
+  const [importRequest, setImportRequest] = useState<ImportRequest | null>(null)
+  const [importKey, setImportKey] = useState(0)
+  const openImport = (request: ImportRequest) => {
+    setImportKey((value) => value + 1)
+    setImportRequest(request)
+  }
 
   const [code, setCode] = useState('')
   const [guestName, setGuestName] = useState('')
@@ -155,7 +169,9 @@ export function InterviewLobbyPage() {
     setCreating(true)
     try {
       const name = hostName.trim() || session?.user.email?.split('@')[0] || 'Interviewer'
-      const room = await createRoom(title, slug || null, name)
+      const room = imported
+        ? await openImportedRoom({ title, displayName: name, problem: imported.problem, cases: imported.cases })
+        : await createRoom(title, slug || null, name)
       rememberSeat({ roomId: room.roomId, role: 'owner', displayName: name, code: room.code })
       navigate(`/interview/${room.roomId}`)
     } catch (problem) {
@@ -353,7 +369,48 @@ export function InterviewLobbyPage() {
                     <label htmlFor="lobby-problem" className={`block ${label}`}>
                       Problem
                     </label>
-                    <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
+                    <div className="flex gap-2">
+                      <div className="min-w-0 flex-1">
+                        {imported ? (
+                          <div className="input flex h-11 items-center gap-2">
+                            <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-dark">
+                              LeetCode
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-[14px] text-ink">
+                              {imported.problem.frontendId}. {imported.problem.title}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setImported(null)}
+                              className="btn-ghost press -mr-1 h-7 w-7 shrink-0 text-[16px]"
+                              aria-label="Clear imported problem"
+                            >
+                              {'×'}
+                            </button>
+                          </div>
+                        ) : (
+                          <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setWheelOpen(true)}
+                        className="btn-outline press h-11 w-11 shrink-0 p-0"
+                        aria-label="Spin for a problem"
+                        title="Spin"
+                      >
+                        <WheelIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openImport({ query: '' })}
+                        className="btn-outline press h-11 w-11 shrink-0 p-0"
+                        aria-label="Import from LeetCode"
+                        title="LeetCode"
+                      >
+                        <ScrapeIcon />
+                      </button>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -377,6 +434,32 @@ export function InterviewLobbyPage() {
           </div>
         </div>
       </div>
+      {wheelOpen && (
+        <ProblemWheel
+          onClose={() => setWheelOpen(false)}
+          onPickBuiltin={(picked) => {
+            setImported(null)
+            setSlug(picked)
+            setWheelOpen(false)
+          }}
+          onPickLeetCode={(difficulty: LeetDifficulty) => {
+            setWheelOpen(false)
+            openImport({ random: true, difficulty })
+          }}
+        />
+      )}
+      {importRequest && (
+        <LeetCodeImport
+          key={importKey}
+          request={importRequest}
+          onClose={() => setImportRequest(null)}
+          onUse={(ready) => {
+            setImported(ready)
+            setSlug('')
+            setImportRequest(null)
+          }}
+        />
+      )}
     </div>
   )
 }
