@@ -78,7 +78,7 @@ export function DashSidebar({
   onFavorites: () => void
 }) {
   return (
-    <nav aria-label="Sections" className="sticky top-14 flex max-h-[calc(100dvh-3.5rem)] flex-col gap-1 overflow-y-auto px-3 py-6">
+    <nav aria-label="Sections" className="sticky top-(--nav-h) flex max-h-[calc(100dvh-var(--nav-h))] flex-col gap-1 overflow-y-auto px-3 py-6">
       <button
         type="button"
         onClick={onLibrary}

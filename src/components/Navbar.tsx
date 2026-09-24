@@ -1,24 +1,59 @@
-import { useEffect, useRef } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
 import { AccountMenu } from './AccountMenu'
 import { openWalkthrough } from '../lib/walkthrough'
 import { ThemeToggle } from './ThemeToggle'
+import { Wordmark } from './brand/Wordmark'
+import { useIndicator } from './ui/useIndicator'
+
+const LINKS = [
+  { to: '/', label: 'Problems', end: true },
+  { to: '/roadmap', label: 'Roadmap' },
+  { to: '/progress', label: 'Progress' },
+  { to: '/guide', label: 'Scoring' },
+  { to: '/interview', label: 'Interview' },
+]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
-    'press rounded-lg px-3 py-1.5 text-sm font-medium',
-    isActive ? 'bg-brand-soft text-brand-dark' : 'text-ink-soft hover:bg-surface-alt',
+    'press relative z-[1] shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200',
+    'outline-none focus-visible:ring-2 focus-visible:ring-brand',
+    isActive ? 'text-ink' : 'text-ink-soft hover:text-ink',
   ].join(' ')
+
+function SolvedRing({ solved, total }: { solved: number; total: number }) {
+  const percent = total ? (solved / total) * 100 : 0
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="shrink-0">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--color-line)" strokeWidth="3" />
+      {solved > 0 && (
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="none"
+          stroke="var(--color-brand)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray="100"
+          strokeDashoffset={100 - percent}
+          transform="rotate(-90 12 12)"
+          className="animate-ring-draw transition-[stroke-dashoffset] duration-700 ease-out"
+        />
+      )}
+    </svg>
+  )
+}
 
 export function Navbar() {
   const progress = useProgress()
   const solved = problems.filter((problem) => progress[problem.slug]?.status === 'solved').length
-  const percent = Math.round((solved / problems.length) * 100)
 
-  const strip = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
+  const { ref: strip, style: pill, ready } = useIndicator<HTMLElement>('[aria-current="page"]', pathname)
 
   /**
    * Bring the current page's link into the strip.
@@ -44,58 +79,61 @@ export function Navbar() {
 
     // nearest on both axes, so the strip scrolls sideways and the page holds still.
     here.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: smooth ? 'smooth' : 'auto' })
-  }, [pathname])
+  }, [pathname, strip])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/80 backdrop-blur-md backdrop-saturate-150">
       {/*
-        Five links and four controls do not fit a phone. Rather than hide a
-        section, the links scroll inside their own strip: the row keeps its
-        width, so nothing pushes the page sideways and every destination is
-        still reachable by swiping the strip.
+        Five links and four controls do not fit a phone on one row. Rather than
+        hide a section, the links drop to a second row there and scroll inside
+        it: nothing pushes the page sideways and every destination is still one
+        swipe away. From sm up it is one 60px row.
       */}
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-4 sm:gap-6">
-        <NavLink to="/" className="press flex shrink-0 items-center gap-2">
-          <img src="/logo-full.svg" alt="" aria-hidden="true" className="h-10 w-10 shrink-0" />
-          <span className="hidden text-[15px] font-semibold tracking-tight text-ink sm:inline">
-            OOP Arena
-          </span>
-        </NavLink>
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 px-4 sm:h-[60px] sm:flex-nowrap sm:gap-x-6">
+        <Link
+          to="/"
+          className="wordmark-link press flex h-[60px] shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand sm:h-auto"
+        >
+          <Wordmark size="sm" />
+        </Link>
 
-        <nav ref={strip} className="scroll-strip flex min-w-0 items-center gap-1 overflow-x-auto">
-          <NavLink to="/" end className={linkClass}>
-            Problems
-          </NavLink>
-          <NavLink to="/roadmap" className={linkClass}>
-            Roadmap
-          </NavLink>
-          <NavLink to="/progress" className={linkClass}>
-            Progress
-          </NavLink>
-          <NavLink to="/guide" className={linkClass}>
-            Scoring
-          </NavLink>
-          <NavLink to="/interview" className={linkClass}>
-            Interview
-          </NavLink>
+        <nav
+          ref={strip}
+          aria-label="Main"
+          className="scroll-strip relative order-last -mx-4 flex h-11 w-[calc(100%+2rem)] items-center gap-0.5 overflow-x-auto px-3 pb-1.5 sm:order-none sm:mx-0 sm:h-auto sm:w-auto sm:min-w-0 sm:px-0 sm:pb-0"
+        >
+          <span
+            aria-hidden="true"
+            data-ready={ready}
+            className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_rgb(255_161_22/0.22)]"
+            style={pill}
+          />
+          {LINKS.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
+              {link.label}
+            </NavLink>
+          ))}
+          {/* A flex scroller drops its end padding, so the last pill would sit on the edge. */}
+          <span aria-hidden="true" className="w-1.5 shrink-0 self-stretch sm:hidden" />
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-          <div className="hidden items-center gap-2 sm:flex">
-            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-alt">
-              <div
-                className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-            <span className="text-xs tabular-nums text-muted">
-              {solved}/{problems.length} solved
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Link
+            to="/progress"
+            className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"
+            title={`${solved} of ${problems.length} solved`}
+            aria-label={`${solved} of ${problems.length} solved`}
+          >
+            <SolvedRing solved={solved} total={problems.length} />
+            <span className="text-[12.5px] font-bold text-ink">
+              {solved}
+              <span className="font-semibold text-muted">/{problems.length}</span>
             </span>
-          </div>
+          </Link>
           <button
             type="button"
             onClick={openWalkthrough}
-            className="press grid h-8 w-8 place-items-center rounded-lg text-ink-soft hover:bg-surface-alt hover:text-ink"
+            className="btn-icon press"
             title="How it works"
             aria-label="How it works"
           >

@@ -34,16 +34,23 @@ export function AccountMenu() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="press flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-ink-soft hover:bg-surface-alt"
+        aria-expanded={open}
+        aria-label={session ? `Account: ${session.user.email ?? 'signed in'}` : undefined}
+        title={session?.user.email ?? undefined}
+        className={`btn-icon press relative ${session ? '' : 'px-3.5'}`}
       >
         {session ? (
           <>
+            {/* An initial rather than the address: the menu says the rest. */}
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-[13px] font-bold uppercase text-brand-dark">
+              {(session.user.email ?? '?').charAt(0)}
+            </span>
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
+              aria-hidden="true"
+              className={`absolute -right-px -bottom-px h-2.5 w-2.5 rounded-full ring-2 ring-surface ${
                 state === 'ready' ? 'bg-easy' : state === 'error' ? 'bg-hard' : 'bg-brand'
               }`}
             />
-            <span className="max-w-[14ch] truncate">{session.user.email}</span>
           </>
         ) : (
           'Sign in'

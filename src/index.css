@@ -3,27 +3,32 @@
 /* The light palette, and the default. Every colour in this file resolves
    through one of these, so a theme is a redefinition of this block rather than
    a second copy of the stylesheet. The two blocks under it are the only places
-   a colour is stated twice. */
+   a colour is stated twice.
+
+   Warm paper and ink. Amber is the one accent, kept rare so it reads. */
 @theme {
   --color-brand: #ffa116;
   --color-brand-dark: #e08e0b;
-  --color-brand-soft: #fff6e5;
+  --color-brand-soft: #fff1d6;
   --color-brand-ring: #ffd28a;
 
-  --color-ink: #1f2328;
-  --color-ink-soft: #4b5259;
-  --color-muted: #7c848c;
-  --color-line: #e6e8eb;
-  --color-surface: #ffffff;
-  --color-surface-alt: #f7f8fa;
+  --color-ink: #1c1a16;
+  --color-ink-soft: #4d4840;
+  /* A shade under the #8b8478 in the design doc, which is 3.3:1 on the paper
+     and too faint for the small labels this carries. */
+  --color-muted: #7a7367;
+  --color-line: #e8e2d6;
+  --color-line-strong: #d9d1c2;
+  --color-surface: #fffdf9;
+  --color-surface-alt: #f6f3ec;
   /* The mascots' outline. It has to stay dark on their white bodies and still
      part from the page behind them, so dark mode drops it below the surface
      rather than lifting it. */
-  --critter-ink: #111827;
+  --critter-ink: #16140f;
 
-  --color-easy: #14b8a6;
-  --color-medium: #f0a500;
-  --color-hard: #ef4743;
+  --color-easy: #0f9f8f;
+  --color-medium: #e29a00;
+  --color-hard: #e5484d;
 
   /* A graded submission's three verdicts. Deeper than easy/medium/hard because
      they carry text at 11px rather than filling a badge. */
@@ -32,7 +37,7 @@
   --color-grade-fail: #c4302c;
 
   /* Ink on an amber fill. Amber is amber in both themes, so this one does not
-     flip. */
+     flip. Never white on amber. */
   --color-on-brand: #1a1200;
 
   /* A categorical set: one hue per category, where the only requirement is that
@@ -46,43 +51,83 @@
      shade: an alpha composites over the card it sits on, so one value works on
      a white card and on a near black one. That is why only the hue needs a
      dark value. */
-  --color-accent-1: #0369a1;
-  --color-accent-2: #6d28d9;
+  --color-accent-1: #1f6aa0;
+  --color-accent-2: #7446c4;
   --color-accent-3: #b45309;
-  --color-accent-4: #475569;
+  --color-accent-4: #57534a;
 
-  --font-sans: Arial, Helvetica, "Liberation Sans", ui-sans-serif, sans-serif;
-  --font-mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
+  /* The wordmark and at most one display word per page. Never body text. */
+  --font-script: "Pacifico", cursive;
 }
 
 /* Everything below was a literal hex somewhere in this file. Naming them is
    what makes a second theme a list of values rather than a second stylesheet.
    Grouped by what they belong to, not by colour. */
 :root {
-  --scroll-thumb: #d3d6da;
-  --scroll-thumb-hover: #b9bdc2;
+  --scroll-thumb: #d9d1c2;
+  --scroll-thumb-hover: #c4bba9;
+
+  /* Depth. Shadows are warm brown rather than grey so they sit on the paper. */
+  --shadow-card: 0 1px 0 rgb(28 26 22 / 0.04), 0 10px 30px -18px rgb(60 40 10 / 0.25);
+  --shadow-pop: 0 1px 0 rgb(28 26 22 / 0.05), 0 18px 36px -18px rgb(60 40 10 / 0.34);
+  --shadow-float: 0 2px 6px rgb(28 26 22 / 0.06), 0 16px 40px -14px rgb(60 40 10 / 0.3);
+  --glow-brand: 0 0 0 4px rgb(255 161 22 / 0.2);
+
+  /* The dot grid on the page ground, and the wordmark's ring and shadows. */
+  --ground-dot: rgb(28 26 22 / 0.08);
+  --wm-ring: rgb(77 72 64 / 0.55);
+  --wm-ring-back: rgb(77 72 64 / 0.3);
+  --wm-shadow: rgb(28 26 22 / 0.15);
+  --wm-glow: rgb(60 40 10 / 0.16);
+
+  /* Navbar height, for anything that sticks under it. Two rows on a phone. */
+  --nav-h: 100px;
 
   /* A live session's chrome. See the room section further down for why it is
      a dark band even in the light theme. */
-  --room-bar: #15181c;
-  --room-bar-raised: #1c2126;
+  --room-bar: #111419;
+  --room-bar-raised: #1d2228;
+  --room-bar-disc: #2a3038;
   --room-bar-line: rgb(255 255 255 / 0.1);
   --room-bar-text: #eceff2;
   --room-bar-dim: #969ea6;
-  --room-bar-under: #0e1114;
+  --room-bar-under: transparent;
   /* The band separates itself by being darker than the page. In the dark theme
      that is no longer available, so the signal moves to this edge. */
   --room-bar-edge: transparent;
-  --room-code-hover: #232a30;
+  --room-code-hover: #262c33;
   --room-code-text: #ffffff;
-  --room-ground: #e9ebee;
+
+  /* The room's graphite ramp: one cool hue, stepped by value only. Every
+     surface, line and word inside the room is one of these (the room scope
+     further down points the shared names at them), so the practice pages keep
+     their own palette. Light climbs from the recessed ground to the white
+     editor. The dark blocks keep the order, so the editor is still the most
+     raised. Contrast ratios are listed in the room section. */
+  --room-ground: #dde1e6;
+  --room-inset: #e3e7eb;
+  --room-control: #eceff2;
+  --room-hover: #e3e7eb;
+  --room-reading: #f6f7f9;
+  --room-work: #ffffff;
+  --room-line: #d4d9df;
+  --room-disc: #dfe3e8;
+  --room-ink: #171b21;
+  --room-ink-2: #434a53;
+  --room-ink-3: #5b636d;
+  --room-ink-4: #7a828c;
 
   --room-tile-bg: #101317;
-  --room-tile-dot: rgb(31 35 40 / 0.1);
-  --room-skel-bg: #e9ecef;
-  --room-skel-sheen: rgb(255 255 255 / 0.85);
+  --room-skel-bg: #ebe5d9;
+  --room-skel-sheen: rgb(255 253 249 / 0.85);
 
-  --diff-missing: rgb(31 35 40 / 0.05);
+  --diff-missing: rgb(28 26 22 / 0.05);
+}
+
+@media (min-width: 640px) {
+  :root { --nav-h: 60px; }
 }
 
 /* Dark, for a visitor who has told their operating system so and has not
@@ -93,13 +138,14 @@
     --color-brand-soft: #3a2a0c;
     --color-brand-ring: #7a5a18;
 
-    --color-ink: #e6e9ec;
-    --color-ink-soft: #b3bac1;
-    --color-muted: #868e97;
-    --color-line: #2a2f36;
-    --color-surface: #1d2126;
-    --color-surface-alt: #15171a;
-    --critter-ink: #05070b;
+    --color-ink: #f1ede4;
+    --color-ink-soft: #c2bbae;
+    --color-muted: #8f887b;
+    --color-line: #2b2822;
+    --color-line-strong: #3a362e;
+    --color-surface: #1a1814;
+    --color-surface-alt: #12110e;
+    --critter-ink: #060504;
 
     /* Lifted, because the light theme's teal, amber and red are all too dark
        to read as a badge on a dark card. */
@@ -107,28 +153,51 @@
     --color-medium: #fbbf24;
     --color-hard: #f87171;
 
-    --scroll-thumb: #3a4048;
-    --scroll-thumb-hover: #4a5158;
+    --scroll-thumb: #3a362e;
+    --scroll-thumb-hover: #4a453b;
 
-    --room-bar: #101216;
-    --room-bar-raised: #1c2126;
-    --room-bar-under: #000000;
+    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
+    --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
+    --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
+    --glow-brand: 0 0 0 4px rgb(255 161 22 / 0.22);
+
+    --ground-dot: rgb(241 237 228 / 0.06);
+    --wm-ring: rgb(194 187 174 / 0.5);
+    --wm-ring-back: rgb(194 187 174 / 0.26);
+    --wm-shadow: rgb(0 0 0 / 0.6);
+    --wm-glow: rgb(255 161 22 / 0.14);
+
+    --room-bar: #0e1115;
+    --room-bar-raised: #1c2127;
+    --room-bar-disc: #2c323a;
+    --room-bar-under: rgb(255 255 255 / 0.06);
     --room-bar-edge: rgb(255 161 22 / 0.55);
-    --room-ground: #0e1013;
 
-    --room-tile-dot: rgb(230 233 236 / 0.1);
-    --room-skel-bg: #23272d;
+    --room-ground: #08090c;
+    --room-inset: #0d0f12;
+    --room-control: #121519;
+    --room-hover: #1a1e23;
+    --room-reading: #191d22;
+    --room-work: #20252b;
+    --room-line: #2c323a;
+    --room-disc: #2e343c;
+    --room-ink: #e6e9ec;
+    --room-ink-2: #b6bdc5;
+    --room-ink-3: #8f98a2;
+    --room-ink-4: #6f7781;
+
+    --room-skel-bg: #25221c;
     --room-skel-sheen: rgb(255 255 255 / 0.07);
 
     --color-grade-pass: #2dd4bf;
     --color-grade-part: #fbbf24;
     --color-grade-fail: #f87171;
-    --diff-missing: rgb(230 233 236 / 0.06);
+    --diff-missing: rgb(241 237 228 / 0.06);
 
-    --color-accent-1: #38bdf8;
+    --color-accent-1: #5fb3ec;
     --color-accent-2: #a78bfa;
     --color-accent-3: #fbbf24;
-    --color-accent-4: #94a3b8;
+    --color-accent-4: #a8a092;
   }
 }
 
@@ -139,40 +208,64 @@
   --color-brand-soft: #3a2a0c;
   --color-brand-ring: #7a5a18;
 
-  --color-ink: #e6e9ec;
-  --color-ink-soft: #b3bac1;
-  --color-muted: #868e97;
-  --color-line: #2a2f36;
-  --color-surface: #1d2126;
-  --color-surface-alt: #15171a;
-  --critter-ink: #05070b;
+  --color-ink: #f1ede4;
+  --color-ink-soft: #c2bbae;
+  --color-muted: #8f887b;
+  --color-line: #2b2822;
+  --color-line-strong: #3a362e;
+  --color-surface: #1a1814;
+  --color-surface-alt: #12110e;
+  --critter-ink: #060504;
 
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
   --color-hard: #f87171;
 
-  --scroll-thumb: #3a4048;
-  --scroll-thumb-hover: #4a5158;
+  --scroll-thumb: #3a362e;
+  --scroll-thumb-hover: #4a453b;
 
-  --room-bar: #101216;
-  --room-bar-raised: #1c2126;
-  --room-bar-under: #000000;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
+  --glow-brand: 0 0 0 4px rgb(255 161 22 / 0.22);
+
+  --ground-dot: rgb(241 237 228 / 0.06);
+  --wm-ring: rgb(194 187 174 / 0.5);
+  --wm-ring-back: rgb(194 187 174 / 0.26);
+  --wm-shadow: rgb(0 0 0 / 0.6);
+  --wm-glow: rgb(255 161 22 / 0.14);
+
+  --room-bar: #0e1115;
+  --room-bar-raised: #1c2127;
+  --room-bar-disc: #2c323a;
+  --room-bar-under: rgb(255 255 255 / 0.06);
   --room-bar-edge: rgb(255 161 22 / 0.55);
-  --room-ground: #0e1013;
 
-  --room-tile-dot: rgb(230 233 236 / 0.1);
-  --room-skel-bg: #23272d;
+  --room-ground: #08090c;
+  --room-inset: #0d0f12;
+  --room-control: #121519;
+  --room-hover: #1a1e23;
+  --room-reading: #191d22;
+  --room-work: #20252b;
+  --room-line: #2c323a;
+  --room-disc: #2e343c;
+  --room-ink: #e6e9ec;
+  --room-ink-2: #b6bdc5;
+  --room-ink-3: #8f98a2;
+  --room-ink-4: #6f7781;
+
+  --room-skel-bg: #25221c;
   --room-skel-sheen: rgb(255 255 255 / 0.07);
 
   --color-grade-pass: #2dd4bf;
   --color-grade-part: #fbbf24;
   --color-grade-fail: #f87171;
-  --diff-missing: rgb(230 233 236 / 0.06);
+  --diff-missing: rgb(241 237 228 / 0.06);
 
-  --color-accent-1: #38bdf8;
+  --color-accent-1: #5fb3ec;
   --color-accent-2: #a78bfa;
   --color-accent-3: #fbbf24;
-  --color-accent-4: #94a3b8;
+  --color-accent-4: #a8a092;
 }
 
 html, body, #root { height: 100%; }
@@ -183,71 +276,255 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+/* A faint dot grid on the paper, gone by the bottom of the first screen so it
+   frames the top of a page and never sits behind a long list. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: max(100vh, 640px);
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--ground-dot) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 50%, transparent 100%);
+}
+
+h1, h2, h3 { letter-spacing: -0.02em; }
 
 * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
 *::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
 
+/*
+ * A row that scrolls sideways without showing a scrollbar for it.
+ *
+ * The navbar links use this on a phone. A visible bar inside the header costs
+ * more than it explains, and the row is short enough that the cut off link at
+ * the edge is the affordance. Unlayered, like the * rule above, or that rule
+ * wins and the bar comes back.
+ */
+.scroll-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-strip::-webkit-scrollbar { display: none; }
+
+/* Shadow utilities read the tokens at runtime, so they follow the theme. A
+   @theme shadow would be inlined at build time and stay light. */
+@utility shadow-card { box-shadow: var(--shadow-card); }
+@utility shadow-pop { box-shadow: var(--shadow-pop); }
+@utility shadow-float { box-shadow: var(--shadow-float); }
+
 @layer components {
+  /* Buttons. 38px tall by default; a call site can still shrink one with
+     padding and text utilities, which win over this layer. */
   .btn,
   .btn-brand,
+  .btn-amber,
   .btn-ghost,
   .btn-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
     padding: 0.5rem 1rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 500;
-    transition-property: background-color, border-color, color;
-    transition-duration: 150ms;
+    font-weight: 600;
+    transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .btn:disabled,
   .btn-brand:disabled,
+  .btn-amber:disabled,
   .btn-ghost:disabled,
-  .btn-outline:disabled {
+  .btn-outline:disabled,
+  .btn-icon:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+    box-shadow: none;
   }
 
-  .btn-brand { @apply bg-brand text-white; }
-  .btn-brand:hover:not(:disabled) { @apply bg-brand-dark; }
-
-  .btn-ghost { @apply bg-surface-alt text-ink-soft; }
-  .btn-ghost:hover:not(:disabled) { @apply bg-line; }
-
-  .btn-outline { @apply border border-line bg-surface text-ink-soft; }
-  .btn-outline:hover:not(:disabled) { @apply bg-surface-alt; }
-
-  .card { @apply rounded-xl border border-line bg-surface; }
-
-  /*
-   * A row that scrolls sideways without showing a scrollbar for it.
-   *
-   * The navbar links use this on a phone. A visible bar inside a 56px header
-   * costs more than it explains, and the row is short enough that the cut off
-   * link at the edge is the affordance.
-   */
-  .scroll-strip {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+  :is(.btn, .btn-brand, .btn-amber, .btn-ghost, .btn-outline, .btn-icon):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
-  .scroll-strip::-webkit-scrollbar { display: none; }
 
+  /* Primary. Ink, with an amber halo on hover. */
+  .btn-brand {
+    background: var(--color-ink);
+    color: var(--color-surface);
+    box-shadow: 0 1px 0 rgb(28 26 22 / 0.06);
+  }
+  .btn-brand:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--glow-brand), 0 8px 18px -10px rgb(28 26 22 / 0.55);
+  }
+  /* An older call site that asked for dark text on this button wanted the
+     amber fill. Prefer .btn-amber. */
+  .btn-brand.text-on-brand { background: var(--color-brand); }
+
+  /* The loudest action on a screen: Submit, Open a room. Use sparingly. */
+  .btn-amber {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1px 0 rgb(120 70 0 / 0.12);
+  }
+  .btn-amber:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #ffab2e;
+    box-shadow: var(--glow-brand), inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 18px -10px rgb(224 142 11 / 0.8);
+  }
+
+  .btn-outline {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface-alt);
+    color: var(--color-ink);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink-soft);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-surface-alt);
+    color: var(--color-ink);
+  }
+
+  /* A 36px round control for a single icon, or a short pill with px utilities. */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+  }
+  .btn-icon:hover:not(:disabled) {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface-alt);
+    color: var(--color-ink);
+  }
+  .btn-icon > svg { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .btn-icon:hover:not(:disabled) > svg { transform: translateY(-1px); }
+
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Add to a .card that is a link or a button. */
+  .card-hover {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .input {
+    height: 2.5rem;
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input::placeholder { color: var(--color-muted); }
+  .input:hover { border-color: var(--color-line-strong); }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-ring) 60%, transparent);
+  }
+
+  /* Text tabs. The amber underline grows in under the active one; a bar that
+     wants it to slide between tabs uses .slide-indicator and .tabs-sliding. */
   .tab {
-    @apply cursor-pointer border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors;
+    position: relative;
+    cursor: pointer;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    transition: color 150ms ease;
   }
-  .tab:hover { @apply text-ink; }
-  .tab-active { @apply border-brand text-ink; }
+  .tab::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand);
+    transform: scaleX(0);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tab:hover { color: var(--color-ink-soft); }
+  .tab-active { color: var(--color-ink); }
+  .tab-active::after { transform: scaleX(1); }
+  .tabs-sliding .tab::after { display: none; }
+
+  /* The measured highlight that slides between items. Position it with the
+     style from useIndicator; it snaps into place on the first measure. */
+  .slide-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  }
+  .slide-indicator[data-ready="false"] { transition: none; }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full bg-surface-alt px-2.5 py-0.5 text-xs font-medium text-ink-soft;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    background: var(--color-surface-alt);
+    color: var(--color-ink-soft);
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip-active {
+    background: var(--color-ink);
+    color: var(--color-surface);
   }
 }
 
@@ -424,10 +701,98 @@ body {
 .stagger > *:nth-child(8) { animation-delay: 245ms; }
 .stagger > *:nth-child(n + 9) { animation-delay: 280ms; }
 
-.press { transition: transform 120ms ease, background-color 150ms ease, color 150ms ease; }
-.press:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+.press {
+  transition: transform 120ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+    box-shadow 160ms ease, opacity 150ms ease;
+}
+.press:active:not(:disabled) { transform: scale(0.97); }
 
 .row-hover { transition: background-color 140ms ease, box-shadow 140ms ease; }
+
+/* A glyph that turns in when it changes, like the theme icon. */
+@keyframes spin-in {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+}
+.animate-spin-in { animation: spin-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* ---------- ambient motion ---------- */
+
+/* Slow loops that keep a screen alive without asking for attention. Every one
+   of them is switched off in the reduced motion block below. */
+
+/* 0 and 90 degrees are the same pose for a four point star, so the loop is
+   seamless while it keeps turning the same way. */
+@keyframes twinkle {
+  0%   { transform: rotate(0deg) scale(0.6); opacity: 0.5; }
+  50%  { transform: rotate(45deg) scale(1); opacity: 1; }
+  100% { transform: rotate(90deg) scale(0.6); opacity: 0.5; }
+}
+
+/* Along whatever offset-path the element is given. */
+@keyframes orbit-travel {
+  from { offset-distance: 0%; }
+  to   { offset-distance: 100%; }
+}
+
+/* Marching dashes on a path drawn with pathLength="100". The dash pattern has
+   to divide 100 evenly or the loop jumps. */
+@keyframes dash-flow {
+  to { stroke-dashoffset: -100; }
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33%      { transform: translate3d(5px, -6px, 0) rotate(4deg); }
+  66%      { transform: translate3d(-4px, 3px, 0) rotate(-3deg); }
+}
+
+@keyframes shimmer {
+  from { background-position: -150% 0; }
+  to   { background-position: 250% 0; }
+}
+
+/* A ring or bar that fills from nothing. The element states its own final
+   dashoffset; this only supplies the start, in pathLength="100" units. */
+@keyframes ring-draw {
+  from { stroke-dashoffset: var(--ring-from, 100); }
+}
+
+.animate-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle var(--twinkle-dur, 2.8s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+.animate-orbit {
+  offset-rotate: 0deg;
+  animation: orbit-travel var(--orbit-dur, 9s) linear var(--orbit-delay, 0s) infinite;
+}
+
+.animate-dash-flow { animation: dash-flow var(--dash-dur, 30s) linear infinite; }
+
+.animate-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-slow var(--spin-dur, 40s) linear infinite;
+}
+
+.animate-drift { animation: drift var(--drift-dur, 14s) ease-in-out var(--drift-delay, 0s) infinite; }
+
+.animate-ring-draw { animation: ring-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+
+/* A loading placeholder. Size it with utilities. */
+.skeleton {
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-alt);
+  background-image: linear-gradient(90deg, transparent 0%, var(--room-skel-sheen) 45%, transparent 90%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s linear infinite;
+}
 
 /* ---------- guide bot ---------- */
 
@@ -476,6 +841,29 @@ body {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+
+  /* The loops rest in their base pose rather than wherever one iteration
+     would leave them. The wordmark's SMIL travel is dropped in the component,
+     since this block cannot reach it. */
+  .animate-twinkle,
+  .animate-orbit,
+  .animate-dash-flow,
+  .animate-spin-slow,
+  .animate-drift,
+  .skeleton,
+  .wm-ring,
+  .wm-flicker,
+  .wm-twinkle {
+    animation: none !important;
+  }
+
+  .btn-brand:hover:not(:disabled),
+  .btn-amber:hover:not(:disabled),
+  .card-hover:hover,
+  .btn-icon:hover:not(:disabled) > svg,
+  .wordmark-link:hover .wm-ink {
+    transform: none;
   }
 }
 
@@ -554,12 +942,39 @@ body {
    In the dark theme that contrast is gone, because the page is dark too. So the
    signal changes medium rather than value: the band keeps a near black fill and
    gains an amber top edge, which is the one axis still free once everything is
-   dark. Both tokens are at the top of this file. */
+   dark. Both tokens are at the top of this file.
+
+   Under the band the room is zoned graphite: flat tiles on a darker ground,
+   told apart by value and never by shadow. Three colours, no more.
+
+   Graphite, the --room-* ramp, for every surface, line and word. From the
+   ground up: ground, control (tab strips, panel heads, action bars), reading
+   (statement, console body, call, notes, chat), work (the editor). The gaps
+   between tiles are the ground showing through, and they are the drag seams.
+
+   Amber for exactly two things, live and the primary action (Submit), plus
+   the focus ring and the caret. At most one amber fill per tile.
+
+   Red for danger and failure only: Close room, a failed grade, a proctoring
+   flag, an away seat.
+
+   Seat colours are identity data, not chrome. They appear only as small
+   marks: a caret and its name tab, a ring on an avatar or a video tile, a dot
+   or a 2px rule beside a name. Never as a fill or as the text itself.
+
+   Measured ratios, light: ink on work 17.3, ink on control 15.0, secondary
+   ink on reading 8.4, muted ink on control 5.3 (on the hover step 4.9), icon
+   ink on control 3.4. Dark: ink on work 12.6, secondary ink on work 8.1,
+   muted ink on work 5.0 and on control 5.9, icon ink on work 3.2. The band:
+   text 16.0, dim text 6.8, danger text 8.8, amber 9.1. */
 
 .room-bar {
   background: var(--room-bar);
   color: var(--room-bar-text);
   border-top: 2px solid var(--room-bar-edge);
+  /* Transparent in the light theme, where the ground under the band is
+     already far lighter. In the dark theme the two are close in value, so a
+     faint line keeps them apart. */
   border-bottom: 1px solid var(--room-bar-under);
 }
 
@@ -571,8 +986,9 @@ body {
   outline-offset: 2px;
 }
 
-/* Buttons on the dark band. Amber is reserved for Run, the one thing on the
-   band that starts work; everything else is monochrome so it stays quiet. */
+/* Buttons on the dark band. Amber is reserved for Submit, the one action that
+   answers the room's question; Run only proves the file executes, so it is
+   graphite with everything else and the band stays quiet. */
 .room-btn {
   display: inline-flex;
   align-items: center;
@@ -593,26 +1009,29 @@ body {
 .room-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .room-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.room-btn-run {
+.room-btn-primary {
   background: var(--color-brand);
   border-color: var(--color-brand);
   color: var(--color-on-brand);
   font-weight: 600;
 }
-.room-btn-run:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
-.room-btn-run:disabled { background: rgb(255 255 255 / 0.06); border-color: var(--room-bar-line); color: var(--room-bar-dim); }
+.room-btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
+.room-btn-primary:disabled { background: rgb(255 255 255 / 0.06); border-color: var(--room-bar-line); color: var(--room-bar-dim); }
 
-/* The three literals in this section are deliberate, and they are the only
-   ones left in the file. Everything on the band sits on a near black fill in
-   both themes, so a token that flips would be wrong here: --color-brand-ring
-   darkens for the dark theme, which is right on a dark page and unreadable on
-   this band. Same for the white name over a live video frame further down. */
+/* The literals in this section are deliberate. Everything on the band sits on
+   a near black fill in both themes, so a token that flips would be wrong here:
+   --color-hard lifts for the dark theme and --color-brand-ring darkens, which
+   is right on a dark page and wrong on this band. Same for the white name over
+   a live video frame further down.
+
+   Close room is red text on an outline and never a fill. It is the one control
+   on the band that cannot be undone, and red is how the room says danger. */
 .room-btn-danger {
-  background: rgb(239 71 67 / 0.14);
-  border-color: rgb(239 71 67 / 0.42);
+  background: transparent;
+  border-color: rgb(239 71 67 / 0.55);
   color: #ff9591;
 }
-.room-btn-danger:hover:not(:disabled) { background: rgb(239 71 67 / 0.24); }
+.room-btn-danger:hover:not(:disabled) { background: rgb(239 71 67 / 0.12); border-color: rgb(239 71 67 / 0.8); }
 
 .room-select {
   appearance: none;
@@ -659,11 +1078,13 @@ body {
   letter-spacing: 0.26em;
   transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-.room-code:hover { border-color: var(--color-brand-ring); background: var(--room-code-hover); }
+/* Graphite on hover and on copy. The tick and the word say the copy landed;
+   amber would claim it was live. */
+.room-code:hover { border-color: rgb(255 255 255 / 0.28); background: var(--room-code-hover); }
 .room-code:active { transform: translateY(1px) scale(0.99); }
 .room-code[data-copied='true'] {
-  border-color: var(--color-brand);
-  color: var(--color-brand);
+  border-color: rgb(255 255 255 / 0.45);
+  color: var(--room-code-text);
 }
 
 /* Live means the channel is subscribed and the document is syncing. */
@@ -696,6 +1117,8 @@ body {
   text-transform: uppercase;
 }
 
+/* A panel head that folds its panel. It sits on a control tone tile, so it
+   has no fill of its own and steps down a tone under the pointer. */
 .room-head {
   display: flex;
   width: 100%;
@@ -703,10 +1126,10 @@ body {
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   text-align: left;
-  background: var(--color-surface);
+  background: transparent;
   transition: background-color 140ms ease;
 }
-.room-head:hover { background: var(--color-surface-alt); }
+.room-head:hover { background: var(--room-hover); }
 
 .room-chevron { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .room-chevron[data-open='true'] { transform: rotate(90deg); }
@@ -719,24 +1142,24 @@ body {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 0.5rem;
+  border-radius: 0.375rem;
   background: var(--room-tile-bg);
 }
 
 /* Pads a row of tiles out to a complete rectangle. A lone tile stretched
-   across the sidebar is what made this panel read as an empty box. */
+   across the sidebar is what made this panel read as an empty box.
+
+   An open seat is recessed: the control tone, a step under the call's
+   reading surface, with no border and a quiet label. A taken seat is raised
+   to the editor's white, so the people in the room are the loud tiles. */
 .room-tile-open {
-  background: transparent;
-  border: 1px dashed var(--color-line);
+  background: var(--room-control);
   display: grid;
   place-items: center;
 }
 
 .room-tile-off {
-  background-color: var(--color-surface-alt);
-  background-image: radial-gradient(var(--room-tile-dot) 1px, transparent 1px);
-  background-size: 7px 7px;
-  background-position: -1px -1px;
+  background-color: var(--room-work);
 }
 
 /* The seat colour is the same one the roster avatar and the caret use, drawn
@@ -744,14 +1167,14 @@ body {
 .room-tile-ring {
   position: absolute;
   inset: 0;
-  border-radius: 0.5rem;
+  border-radius: 0.375rem;
   pointer-events: none;
   /* Full strength while a picture is coming through, a tint of the same
      colour while the seat is dark, so a live tile is the loud one. */
-  box-shadow: inset 0 0 0 1.5px var(--seat, var(--color-line));
+  box-shadow: inset 0 0 0 1.5px var(--seat, var(--room-line));
 }
 .room-tile-ring[data-live='false'] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seat, var(--color-line)) 42%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seat, var(--room-line)) 45%, var(--room-work));
 }
 
 .room-tile-name {
@@ -767,7 +1190,7 @@ body {
   line-height: 1rem;
 }
 .room-tile-name[data-live='true'] { color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
-.room-tile-name[data-live='false'] { color: var(--color-ink-soft); }
+.room-tile-name[data-live='false'] { color: var(--room-ink-2); }
 
 /* Whoever is talking. The ring thickens rather than changing colour, so the
    seat colour still says who it is. */
@@ -776,12 +1199,19 @@ body {
   transition: box-shadow 120ms ease-out;
 }
 
-.room-avatar { transition: box-shadow 140ms ease-out, transform 140ms ease-out; }
+/* A graphite disc with the seat colour as its ring, the same ring the band's
+   roster draws. On the call the ring gains a halo, and speaking widens it. */
+.room-avatar {
+  background: var(--room-disc);
+  color: var(--room-ink);
+  box-shadow: inset 0 0 0 2px var(--seat, var(--room-line));
+  transition: box-shadow 140ms ease-out, transform 140ms ease-out;
+}
 .room-avatar[data-call='true'] {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--seat) 35%, transparent);
+  box-shadow: inset 0 0 0 2px var(--seat), 0 0 0 2px color-mix(in srgb, var(--seat) 35%, transparent);
 }
 .room-avatar[data-speaking='true'] {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--seat) 70%, transparent),
+  box-shadow: inset 0 0 0 2px var(--seat), 0 0 0 3px color-mix(in srgb, var(--seat) 70%, transparent),
     0 0 0 7px color-mix(in srgb, var(--seat) 22%, transparent);
   transform: scale(1.06);
 }
@@ -816,7 +1246,9 @@ body {
   border-bottom: 2px solid transparent;
   transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
-.room-side-tab:hover { background: var(--color-surface-alt); }
+/* The strip is the control tone; a tab only steps down a tone on hover, and
+   the open one is marked by ink and the amber underline. */
+.room-side-tab:hover { background: var(--room-hover); }
 .room-side-tab[data-on='true'] {
   color: var(--color-ink);
   border-bottom-color: var(--color-brand);
@@ -878,7 +1310,18 @@ body {
   to   { opacity: 1; transform: none; }
 }
 
-.room-notice { animation: room-notice-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Cut from the band's graphite, so a notice parts from the code under it by
+   value rather than by a shadow. A proctoring flag is the same pill in red. */
+.room-notice {
+  border: 1px solid var(--room-bar-line);
+  background: var(--room-bar);
+  color: var(--room-bar-text);
+  animation: room-notice-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.room-notice[data-tone='flag'] {
+  border-color: rgb(239 71 67 / 0.55);
+  color: #ff9591;
+}
 
 /* ---------- remote carets ---------- */
 
@@ -891,17 +1334,104 @@ body {
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: 0.01em;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   animation: room-notice-in 160ms ease-out both;
 }
 
 /* ---------- interview room, second pass ---------- */
 
-/* The room sits on a deeper ground than the practice pages, so the drag seams
-   and the gap in the stacked layout read as a frame around the work surfaces
-   rather than as cracks in one sheet. */
+/* The room's root. It is the recessed ground every tile sits on, and it is
+   the scope that points the shared ink, line and surface names at the
+   graphite ramp, so every `text-muted` or `bg-surface-alt` inside the room
+   lands on a ramp step without each call site naming the room. The shared
+   tokens themselves are untouched, which is why the practice pages do not
+   change.
 
-.room-ground { background: var(--room-ground); }
+   Inside the room `surface` is the work tone (the editor, buttons, fields)
+   and `surface-alt` is the control tone (strips and chips). The reading
+   tone has no shared name, so its tiles name `--room-reading` directly. */
+.room-shell {
+  background: var(--room-ground);
+  --color-ink: var(--room-ink);
+  --color-ink-soft: var(--room-ink-2);
+  --color-muted: var(--room-ink-3);
+  --color-line: var(--room-line);
+  --color-line-strong: var(--room-ink-4);
+  --color-surface: var(--room-work);
+  --color-surface-alt: var(--room-control);
+  --room-skel-bg: var(--room-control);
+  --scroll-thumb: var(--room-line);
+  --scroll-thumb-hover: var(--room-ink-4);
+}
+
+/* The seam between two tiles is the ground itself. SplitPane draws it this
+   way only when the room asks (its `gutter` prop), so the practice page keeps
+   its thin rule. It paints nothing until it is touched: on hover a tone step
+   and a short graphite grip, while dragging a stronger grip, and from the
+   keyboard the amber focus ring. */
+.split-gutter {
+  border-radius: 3px;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+.split-gutter:hover,
+.split-gutter[data-dragging='true'] {
+  background: color-mix(in srgb, var(--room-ink) 7%, var(--room-ground));
+}
+.split-gutter-grip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: var(--room-ink-4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+.split-gutter[data-axis='x'] .split-gutter-grip { width: 2px; height: 1.75rem; }
+.split-gutter[data-axis='y'] .split-gutter-grip { width: 1.75rem; height: 2px; }
+.split-gutter:hover .split-gutter-grip { opacity: 0.85; }
+.split-gutter[data-dragging='true'] .split-gutter-grip { opacity: 1; background: var(--room-ink-3); }
+.split-gutter:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -1px; }
+.split-gutter:focus-visible .split-gutter-grip { opacity: 1; background: var(--color-brand); }
+
+/* The editor sheet. Monaco paints its own background from the shared theme,
+   and in the dark theme that is darker than the room's reading tiles, which
+   would sink the one surface that should be most raised. The room repaints
+   the sheet in the work tone and keeps the current line mark (the gutter
+   only, see CollabEditor) graphite. Code colours are the shared palette's,
+   exactly as on the practice page; only the chrome around them moves. */
+.room-editor .monaco-editor,
+.room-editor .monaco-editor .margin,
+.room-editor .monaco-editor-background {
+  background-color: var(--room-work);
+}
+.room-editor .monaco-editor .margin-view-overlays .current-line-margin {
+  background-color: color-mix(in srgb, var(--room-ink) 6%, var(--room-work));
+  border: none;
+}
+.room-editor .monaco-editor .line-numbers { color: var(--room-ink-4); }
+.room-editor .monaco-editor .line-numbers.active-line-number { color: var(--room-ink); }
+
+/* Submit at the foot of the console: the band's amber, and the only fill in
+   that tile. Flat like everything else in the room, so it does not borrow the
+   shared button's lift and glow. */
+.room-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.5rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  padding: 0.375rem 0.75rem;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.room-primary:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
+.room-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Session length. Monochrome on purpose: amber in the room means live or
    actionable, and a stopwatch is neither. */
@@ -922,14 +1452,17 @@ body {
 /* Dropped in once the scroller reaches the end, so the seam is an affordance
    while there is more to read and nothing once there is not. */
 .room-fade-b {
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-surface) 97%, transparent));
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--room-reading) 97%, transparent));
 }
 
 /* ---------- a graded submission ---------- */
 
 /* Run said whether the file executed. This is the panel that says whether the
    answer is right, so the ratio is the loudest thing on it. Everything else
-   here exists to keep sixty cases readable underneath that number. */
+   here exists to keep sixty cases readable underneath that number.
+
+   A pass is strong graphite with a tick, never teal: the room has no fourth
+   hue. Anything that failed is red, which is the only thing red means here. */
 
 .grade-ratio {
   display: flex;
@@ -950,13 +1483,14 @@ body {
   font-weight: 600;
   color: var(--color-muted);
 }
-.grade-ratio[data-tone='pass'] .grade-ratio-passed { color: var(--color-grade-pass); }
-.grade-ratio[data-tone='part'] .grade-ratio-passed { color: var(--color-grade-part); }
+.grade-ratio[data-tone='pass'] .grade-ratio-passed { color: var(--room-ink); }
+.grade-ratio[data-tone='part'] .grade-ratio-passed { color: var(--room-ink); }
 .grade-ratio[data-tone='fail'] .grade-ratio-passed { color: var(--color-grade-fail); }
 
 .grade-verdict {
   display: inline-flex;
   align-items: center;
+  gap: 0.25rem;
   flex: none;
   border: 1px solid transparent;
   border-radius: 0.375rem;
@@ -966,14 +1500,14 @@ body {
   letter-spacing: 0.02em;
 }
 .grade-verdict[data-tone='pass'] {
-  border-color: rgb(20 184 166 / 0.4);
-  background: rgb(20 184 166 / 0.1);
-  color: var(--color-grade-pass);
+  border-color: var(--room-ink);
+  background: var(--room-ink);
+  color: var(--room-work);
 }
 .grade-verdict[data-tone='part'] {
-  border-color: rgb(240 165 0 / 0.45);
-  background: rgb(240 165 0 / 0.12);
-  color: var(--color-grade-part);
+  border-color: rgb(239 71 67 / 0.4);
+  background: transparent;
+  color: var(--color-grade-fail);
 }
 .grade-verdict[data-tone='fail'] {
   border-color: rgb(239 71 67 / 0.4);
@@ -997,7 +1531,7 @@ body {
   width: 1.05rem;
   border-radius: 999px;
 }
-.grade-mark[data-passed='true'] { background: rgb(20 184 166 / 0.16); color: var(--color-grade-pass); }
+.grade-mark[data-passed='true'] { background: var(--room-disc); color: var(--room-ink); }
 .grade-mark[data-passed='false'] { background: rgb(239 71 67 / 0.16); color: var(--color-grade-fail); }
 
 /* Side by side once the console is wide enough to hold two columns of code,
@@ -1035,7 +1569,7 @@ body {
 }
 .grade-diff-line[data-missing='true'] {
   background: var(--diff-missing);
-  box-shadow: inset 2px 0 0 rgb(124 132 140 / 0.5);
+  box-shadow: inset 2px 0 0 var(--room-ink-4);
 }
 .grade-diff-num {
   flex: none;
@@ -1063,10 +1597,12 @@ body {
   text-align: left;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
+/* The chosen mode is marked in ink, not amber: it is a setting, and amber in
+   the room is for live and for the primary action. */
 .authoring-mode:hover { background: var(--color-surface-alt); }
 .authoring-mode[data-on='true'] {
-  border-color: var(--color-brand);
-  background: var(--color-brand-soft);
+  border-color: var(--room-ink-3);
+  background: var(--room-work);
 }
 .authoring-mode-tick {
   display: grid;
@@ -1078,18 +1614,19 @@ body {
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
-  color: var(--color-on-brand);
+  color: var(--room-work);
 }
 .authoring-mode[data-on='true'] .authoring-mode-tick {
-  border-color: var(--color-brand);
-  background: var(--color-brand);
+  border-color: var(--room-ink);
+  background: var(--room-ink);
 }
 
-/* A room control that is currently on, on the dark band. */
+/* A room control that is currently on, on the dark band: lifted a step and
+   brightened, still graphite. */
 .room-btn-toggle[data-on='true'] {
-  border-color: var(--color-brand-ring);
-  background: rgb(255 161 22 / 0.2);
-  color: #ffd28a;
+  border-color: rgb(255 255 255 / 0.38);
+  background: rgb(255 255 255 / 0.16);
+  color: var(--room-code-text);
 }
 
 /* ---------- duck mascot ---------- */
@@ -1284,4 +1821,114 @@ body {
 
 :root[data-theme='dark'] .critter-gif-mono {
   filter: invert(1);
+}
+
+/* ---------- wordmark ---------- */
+
+/* The script logotype and its orbit. Geometry lives in Wordmark.tsx; this is
+   colour, stroke weight per size, and the few loops CSS can own. Stroke
+   widths are in the SVG's own units, so each size states its own to land near
+   one screen pixel. */
+
+.wordmark {
+  display: block;
+  overflow: visible;
+  aspect-ratio: 610 / 160;
+  width: auto;
+  user-select: none;
+  --wm-stroke: 3.4px;
+  --wm-cut: 9px;
+}
+
+.wm-sm { height: 36px; }
+.wm-lg { height: 84px; --wm-stroke: 2px; --wm-cut: 6.5px; }
+
+@media (min-width: 640px) {
+  .wm-sm { height: 40px; }
+  .wm-lg { height: 120px; }
+}
+
+.wm-text {
+  font-family: var(--font-script);
+  font-size: 100px;
+}
+.wm-ink {
+  fill: var(--color-ink);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wm-shadow { fill: var(--wm-shadow); }
+.wm-glow { fill: var(--wm-glow); }
+
+/* Lifting the letters off their shadow is the hover: the print gap widens. */
+.wordmark-link:hover .wm-ink,
+.wordmark-link:focus-visible .wm-ink { transform: translate(-4px, -5px); }
+
+.wm-ring {
+  fill: none;
+  stroke: var(--wm-ring);
+  stroke-width: var(--wm-stroke);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: wm-ring-in 1.3s cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+}
+.wm-ring-back {
+  stroke: var(--wm-ring-back);
+  stroke-width: calc(var(--wm-stroke) * 0.85);
+}
+.wm-cut {
+  fill: none;
+  stroke: #000;
+  stroke-width: var(--wm-cut);
+  stroke-linecap: round;
+}
+
+.wm-trail {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-linecap: round;
+}
+.wm-trail-1 { stroke-width: calc(var(--wm-stroke) * 2.3); opacity: 0.5; }
+.wm-trail-2 { stroke-width: calc(var(--wm-stroke) * 1.6); opacity: 0.32; }
+.wm-trail-3 { stroke-width: calc(var(--wm-stroke) * 1.1); opacity: 0.2; }
+
+/* The traveller gets a hairline of page colour so it stays a shape where it
+   crosses the ink. */
+.wm-traveller {
+  fill: var(--color-brand);
+  stroke: var(--color-surface);
+  stroke-width: 2px;
+  paint-order: stroke;
+}
+.wm-star { fill: var(--color-ink); }
+.wm-dot { fill: var(--color-brand); }
+
+@keyframes wm-ring-in {
+  from { stroke-dashoffset: 100; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* The traveller's own shimmer while it rides, milder than .animate-twinkle
+   so it never vanishes at the back of the orbit. */
+@keyframes wm-flicker {
+  0%   { transform: rotate(0deg) scale(0.82); }
+  50%  { transform: rotate(45deg) scale(1.06); }
+  100% { transform: rotate(90deg) scale(0.82); }
+}
+.wm-flicker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wm-flicker 1.8s ease-in-out infinite;
+}
+
+/* The resting star and its amber dot. Never shrinks as far as a loose
+   Sparkle, since it is part of the mark. */
+@keyframes wm-twinkle {
+  0%   { transform: rotate(0deg) scale(0.78); opacity: 0.72; }
+  50%  { transform: rotate(45deg) scale(1.05); opacity: 1; }
+  100% { transform: rotate(90deg) scale(0.78); opacity: 0.72; }
+}
+.wm-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wm-twinkle var(--wm-tw-dur, 3s) ease-in-out var(--wm-tw-delay, 0s) infinite;
 }
