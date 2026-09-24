@@ -13,8 +13,10 @@ import { forgetSeat, recallSeat } from '../lib/room/handle'
 import { gradeAuthored, gradeBuiltin } from '../lib/room/problem'
 import { recordSubmission } from '../lib/room/history'
 import { recordEvent } from '../lib/room/recorder'
+import { useProctor, useProctorWatch } from '../lib/room/proctor'
 import type { GradeReport } from '../lib/room/problem'
 import { RoomVideo } from '../components/room/RoomVideo'
+import { ProctorGate } from '../components/room/ProctorGate'
 import { AuthoredStatement } from '../components/room/AuthoredStatement'
 import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
@@ -46,11 +48,12 @@ const CONSOLE_TABS: { id: ConsoleTab; label: string; icon: ComponentType }[] = [
   { id: 'results', label: 'Results', icon: GradeIcon },
 ]
 
-/** A join or a leave, shown for a few seconds and then dropped. */
+/** A join, a leave or a proctoring flag, shown for a few seconds and then dropped. */
 interface Notice {
   id: number
   colour: string
   text: string
+  tone?: 'flag'
 }
 
 /** What we know about whoever wrote a message, however we came to know it. */
@@ -345,6 +348,37 @@ export function InterviewRoomPage() {
     [],
   )
 
+  /** A notice with its own timer, for the ones that do not come from presence. */
+  const pushNotice = useCallback((text: string, colour: string, tone?: 'flag') => {
+    const id = (noticeSeq.current += 1)
+    setNotices((prior) => [...prior, { id, colour, text, tone }].slice(-3))
+    window.setTimeout(
+      () => setNotices((prior) => prior.filter((notice) => notice.id !== id)),
+      tone === 'flag' ? 6500 : 3800,
+    )
+  }, [])
+
+  // The candidate's seat is proctored from the moment the room is live. The
+  // interviewer's is not: they get the other half, every flag as it lands.
+  const proctor = useProctor({
+    enabled: Boolean(seat) && !isOwner && live,
+    roomId,
+    userId,
+    name: seat?.displayName ?? 'Guest',
+    channel: session.channel,
+    text: session.text,
+    onNotice: (text) => pushNotice(text, 'var(--color-hard)', 'flag'),
+  })
+  const watch = useProctorWatch({
+    enabled: isOwner,
+    roomId,
+    channel: session.channel,
+    onFlag: (from, name, line) => {
+      const peer = session.peers.find((entry) => entry.userId === from)
+      pushNotice(`${peer?.displayName ?? name} ${line}`, peer?.colour ?? 'var(--color-hard)', 'flag')
+    },
+  })
+
   if (seat && !userId) {
     return (
       <Shell title="Restoring your session" tone="wait">
@@ -628,7 +662,11 @@ export function InterviewRoomPage() {
           {notices.map((notice) => (
             <div
               key={notice.id}
-              className="room-notice flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-soft shadow-[0_2px_10px_rgb(31_35_40/0.12)]"
+              className={`room-notice flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium shadow-[0_2px_10px_rgb(31_35_40/0.12)] ${
+                notice.tone === 'flag'
+                  ? 'border-hard/40 bg-surface text-hard'
+                  : 'border-line bg-surface text-ink-soft'
+              }`}
             >
               <span
                 className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -1403,7 +1441,14 @@ export function InterviewRoomPage() {
         max={55}
         storageKey="room.sidebar"
         label="Resize the camera panel and the chat"
-        first={<RoomVideo channel={session.channel} selfId={userId} peers={session.peers} />}
+        first={
+          <RoomVideo
+            channel={session.channel}
+            selfId={userId}
+            peers={session.peers}
+            watch={isOwner ? watch : undefined}
+          />
+        }
         second={chatPanel}
       />
     </aside>
@@ -1411,6 +1456,7 @@ export function InterviewRoomPage() {
 
   return (
     <div className="room-ground flex h-full min-w-0 flex-col overflow-hidden">
+      <ProctorGate proctor={proctor} />
       {/* A live session is its own mode, so the room takes a dark band of
           chrome rather than the near white the practice pages use. */}
       <header className="room-bar relative flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
@@ -1434,6 +1480,21 @@ export function InterviewRoomPage() {
             <ClockIcon />
             <span className="tabular-nums">{clock(elapsed)}</span>
           </span>
+          {proctor.phase !== 'off' && (
+            <span
+              className="proctor-pill"
+              data-flagged={proctor.flags > 0}
+              title="Tab switches, leaving fullscreen and pasting from outside are recorded for the interviewer"
+            >
+              <ShieldIcon />
+              Proctored
+              {proctor.flags > 0 && (
+                <span className="tabular-nums">
+                  · {proctor.flags} flag{proctor.flags === 1 ? '' : 's'}
+                </span>
+              )}
+            </span>
+          )}
         </div>
 
         {/* Read aloud on a call, so it is set large and letter spaced and
@@ -1462,10 +1523,14 @@ export function InterviewRoomPage() {
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            {session.peers.map((peer) => (
+            {session.peers.map((peer) => {
+              const watched = watch[peer.userId]
+              return (
               <span
                 key={peer.userId}
-                title={`${peer.displayName}${peer.role === 'owner' ? ' · host' : ''}${peer.isSelf ? ' · you' : ''}`}
+                title={`${peer.displayName}${peer.role === 'owner' ? ' · host' : ''}${peer.isSelf ? ' · you' : ''}${
+                  watched?.away ? ' · away right now' : ''
+                }${watched?.flags ? ` · ${watched.flags} flag${watched.flags === 1 ? '' : 's'}` : ''}`}
                 className="animate-pop-in relative grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold text-white"
                 style={{
                   backgroundColor: peer.colour,
@@ -1482,8 +1547,20 @@ export function InterviewRoomPage() {
                     <CrownIcon />
                   </span>
                 )}
+                {watched && watched.flags > 0 && (
+                  <span
+                    className={`absolute -top-1.5 -right-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-hard px-0.5 text-[8px] leading-none font-bold text-white tabular-nums ${
+                      watched.away ? 'room-away' : ''
+                    }`}
+                    style={{ boxShadow: '0 0 0 1.5px var(--room-bar)' }}
+                    aria-hidden
+                  >
+                    {watched.flags}
+                  </span>
+                )}
               </span>
-            ))}
+              )
+            })}
             {Array.from({ length: Math.max(0, SEATS - session.peers.length) }, (_, index) => (
               <span
                 key={`open-${index}`}
@@ -1893,6 +1970,14 @@ function BubbleIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2 3.5h12v8H6.5L2.5 14V3.5z" />
+    </svg>
+  )
+}
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M8 1.5 13 3.4v4.1c0 3.1-2.1 5.6-5 7-2.9-1.4-5-3.9-5-7V3.4z" />
     </svg>
   )
 }

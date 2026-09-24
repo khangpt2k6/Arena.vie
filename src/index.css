@@ -769,6 +769,69 @@ body {
 .room-tile-name[data-live='true'] { color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
 .room-tile-name[data-live='false'] { color: var(--color-ink-soft); }
 
+/* Whoever is talking. The ring thickens rather than changing colour, so the
+   seat colour still says who it is. */
+.room-tile-ring[data-speaking='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--seat, var(--color-brand));
+  transition: box-shadow 120ms ease-out;
+}
+
+.room-avatar { transition: box-shadow 140ms ease-out, transform 140ms ease-out; }
+.room-avatar[data-call='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--seat) 35%, transparent);
+}
+.room-avatar[data-speaking='true'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--seat) 70%, transparent),
+    0 0 0 7px color-mix(in srgb, var(--seat) 22%, transparent);
+  transform: scale(1.06);
+}
+
+@keyframes room-away-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.room-away {
+  background: var(--color-hard);
+  animation: room-away-blink 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-away { animation: none; }
+  .room-avatar[data-speaking='true'] { transform: none; }
+}
+
+/* ---------- proctoring ---------- */
+
+/* Covers the whole room, call included, until the candidate acts on it. */
+.proctor-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(8 10 12 / 0.74);
+  backdrop-filter: blur(6px);
+}
+
+.proctor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+  border: 1px solid var(--room-bar-line);
+  border-radius: 0.375rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--room-bar-dim);
+}
+.proctor-pill[data-flagged='true'] {
+  border-color: color-mix(in srgb, var(--color-hard) 55%, transparent);
+  color: var(--color-hard);
+}
+
 /* ---------- perceived speed ---------- */
 
 /* Monaco and Pyodide are both large chunks. A shaped skeleton says the editor

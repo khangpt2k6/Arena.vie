@@ -12,6 +12,7 @@ import {
 } from '../lib/room/history'
 import type { HistoryRow, RoomRecord } from '../lib/room/history'
 import type { TimelineEntry } from '../lib/room/recorder'
+import { FLAG_KINDS, describeFlag } from '../lib/room/proctor'
 
 /**
  * One past session, read back.
@@ -58,16 +59,25 @@ function describe(entry: TimelineEntry): string {
       return `Submitted ${str('problem')}: ${num('passed')} of ${num('total')} cases passed`
     case 'problem_changed':
       return str('slug') ? `Loaded the problem ${str('slug')}` : 'Cleared the problem'
-    default:
-      return entry.kind.replace(/_/g, ' ')
+    default: {
+      if (!FLAG_KINDS.has(entry.kind)) return entry.kind.replace(/_/g, ' ')
+      const line = describeFlag(entry.kind, detail)
+      return line.charAt(0).toUpperCase() + line.slice(1)
+    }
   }
 }
 
-/** A paste is the one entry an interviewer scans for, so it gets a colour. */
+const FLAGGED = 'border-hard/50 bg-hard/5 text-hard'
+
+/**
+ * A paste and a proctoring flag are the entries an interviewer scans for, so
+ * they get a colour.
+ */
 const TONE: Record<string, string> = {
   pasted: 'border-medium/50 bg-medium/5 text-medium',
   submitted: 'border-easy/50 bg-easy/5 text-easy',
   joined: 'border-line bg-surface-alt text-muted',
+  ...Object.fromEntries([...FLAG_KINDS].map((kind) => [kind, FLAGGED])),
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
