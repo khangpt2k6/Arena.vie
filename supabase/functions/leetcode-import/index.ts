@@ -28,7 +28,7 @@ const CORS = {
 }
 
 const DEFAULT_MODELS =
-  'deepseek/deepseek-chat-v3-0324:free,qwen/qwen-2.5-coder-32b-instruct:free,meta-llama/llama-3.3-70b-instruct:free'
+  'qwen/qwen3.8-27b:free,z-ai/glm-5.2:free,nvidia/nemotron-3-ultra-550b-a55b:free,poolside/laguna-s-2.1:free'
 // The platform cuts a request off at 150 s. Leave room to send the result.
 const BUDGET_MS = 130_000
 const RANDOM_TRIES = 6
