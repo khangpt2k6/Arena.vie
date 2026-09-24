@@ -822,47 +822,6 @@ body {
   border-bottom-color: var(--color-brand);
 }
 
-/* ---------- candidate screens (interviewer only) ---------- */
-
-.room-screen {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 0.4rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-surface-alt);
-  display: grid;
-  place-items: center;
-}
-.room-screen[data-state='live'] { cursor: zoom-in; border-color: color-mix(in srgb, var(--color-brand) 45%, var(--color-line)); }
-.room-screen[data-state='lost'] { border-color: color-mix(in srgb, var(--color-hard) 55%, var(--color-line)); }
-.room-screen:disabled { cursor: default; }
-
-.room-screen-note {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-muted);
-}
-.room-screen[data-state='lost'] .room-screen-note { color: var(--color-hard); }
-
-.room-screen-name {
-  position: absolute;
-  left: 0.25rem;
-  bottom: 0.2rem;
-  max-width: calc(100% - 0.5rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 0 0.2rem;
-  border-radius: 0.2rem;
-  background: rgb(0 0 0 / 0.5);
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 14px;
-  color: #fff;
-}
-
 /* ---------- proctoring ---------- */
 
 /* Covers the whole room, call included, until the candidate acts on it. */

@@ -590,6 +590,14 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   const inCall = (peerId: string) =>
     Boolean(streams[peerId]) && (media[peerId] ? media[peerId].on : true)
   const joined = others.filter((peer) => inCall(peer.userId)).length + (on ? 1 : 0)
+  // A frame is only shown while it is current: a seat that stopped sharing or
+  // went dark would otherwise freeze on its last picture and look live.
+  const liveScreen = (peerId: string): string | undefined => {
+    const frame = screens?.[peerId]
+    const state = watch?.[peerId]
+    if (!frame || state?.screen === false || state?.alive === false) return undefined
+    return frame
+  }
   const open = Math.max(0, SEATS - seats.length)
 
   const iconButton = (active: boolean) =>
@@ -691,6 +699,8 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
               inCall={inCall(seat.userId)}
               muted={Boolean(media[seat.userId]?.muted)}
               watched={watch?.[seat.userId]}
+              screen={watch ? liveScreen(seat.userId) : undefined}
+              onZoom={setZoom}
               unlock={unlock}
               onBlocked={() => setSoundBlocked(true)}
             />
@@ -720,10 +730,6 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
         </p>
       )}
 
-      {watch && (
-        <ScreenStrip peers={others} watch={watch} screens={screens ?? {}} onZoom={setZoom} />
-      )}
-
       {zoom && (
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
@@ -739,67 +745,6 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   )
 }
 
-/**
- * The candidates' screens, for the interviewer.
- *
- * One thumbnail per other seat, updated every few seconds from the frames the
- * candidate's tab sends. A seat that is not sharing, or whose tab has gone
- * dark, says so instead of showing a stale picture as if it were live.
- */
-function ScreenStrip({
-  peers,
-  watch,
-  screens,
-  onZoom,
-}: {
-  peers: Peer[]
-  watch: Record<string, Watched>
-  screens: Record<string, string>
-  onZoom: (data: string) => void
-}) {
-  const candidates = peers.filter((peer) => peer.role !== 'owner')
-  if (candidates.length === 0) return null
-  return (
-    <div className="shrink-0 border-t border-line px-3 pt-2 pb-3">
-      <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-muted" aria-hidden>
-          <MonitorIcon />
-        </span>
-        <h2 className="room-eyebrow text-muted">Screens</h2>
-      </div>
-      <div className="grid grid-cols-2 gap-1.5">
-        {candidates.map((peer) => {
-          const state = watch[peer.userId]
-          const frame = screens[peer.userId]
-          const lost = state?.alive === false
-          const off = state?.screen === false
-          const live = Boolean(frame) && !lost && state?.screen !== false
-          return (
-            <button
-              key={peer.userId}
-              type="button"
-              disabled={!live}
-              onClick={() => live && onZoom(frame)}
-              title={live ? 'Click to enlarge' : peer.displayName}
-              className="room-screen room-focus press"
-              data-state={lost ? 'lost' : off ? 'off' : live ? 'live' : 'wait'}
-            >
-              {live ? (
-                <img src={frame} alt={`${peer.displayName}'s screen`} className="h-full w-full object-cover" />
-              ) : (
-                <span className="room-screen-note">
-                  {lost ? 'No signal' : off ? 'Not sharing' : 'Waiting'}
-                </span>
-              )}
-              <span className="room-screen-name">{peer.displayName}</span>
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 function Tile({
   seat,
   stream,
@@ -808,6 +753,8 @@ function Tile({
   self = false,
   revision,
   watched,
+  screen,
+  onZoom,
   unlock,
   onBlocked,
 }: {
@@ -818,6 +765,9 @@ function Tile({
   self?: boolean
   revision?: unknown
   watched?: Watched
+  /** The candidate's current screen frame. Interviewer only. */
+  screen?: string
+  onZoom?: (frame: string) => void
   unlock: number
   onBlocked?: () => void
 }) {
@@ -826,10 +776,11 @@ function Tile({
   const picture = inCall && Boolean(videoId)
   const away = watched?.away ?? null
   const lost = watched?.alive === false
+  const lit = picture || Boolean(screen)
 
   return (
     <div
-      className={`room-tile animate-pop-in ${picture ? '' : 'room-tile-off'}`}
+      className={`room-tile animate-pop-in ${lit ? '' : 'room-tile-off'}`}
       style={{ ['--seat' as string]: seat.colour }}
     >
       {stream && inCall && (
@@ -842,7 +793,24 @@ function Tile({
           onBlocked={onBlocked}
         />
       )}
-      {!picture && (
+      {screen && (
+        // The screen is the tile when there is no camera, and sits in the
+        // corner when there is one, so the interviewer never has to go
+        // looking for it.
+        <button
+          type="button"
+          onClick={() => onZoom?.(screen)}
+          title="Screen, click to enlarge"
+          className={
+            picture
+              ? 'absolute right-1 bottom-5 z-[1] aspect-video w-[42%] overflow-hidden rounded border border-white/50 shadow-[0_2px_8px_rgb(0_0_0/0.45)]'
+              : 'absolute inset-0 cursor-zoom-in'
+          }
+        >
+          <img src={screen} alt={`${seat.displayName}'s screen`} className="h-full w-full object-cover" />
+        </button>
+      )}
+      {!picture && !screen && (
         <div className="absolute inset-x-0 top-0 bottom-3 grid place-items-center">
           <span
             className="room-avatar grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold text-white"
@@ -884,8 +852,8 @@ function Tile({
           )}
         </div>
       )}
-      <span className="room-tile-ring" data-live={picture} data-speaking={speaking} />
-      <span className="room-tile-name" data-live={picture}>
+      <span className="room-tile-ring" data-live={lit} data-speaking={speaking} />
+      <span className="room-tile-name" data-live={lit}>
         {seat.role === 'owner' && (
           <span className="shrink-0 opacity-80" title="Host">
             <CrownIcon />
@@ -895,6 +863,11 @@ function Tile({
           {seat.displayName}
           {self ? ' (you)' : ''}
         </span>
+        {screen && (
+          <span className="shrink-0 opacity-90" title="Sharing screen">
+            <MonitorIcon />
+          </span>
+        )}
         {inCall && muted && (
           <span
             className="ml-auto shrink-0 text-hard"
