@@ -6,6 +6,8 @@ import {
   parseGeneration,
   parseQuery,
   parseQuestion,
+  refreshHarness,
+  rejectCaller,
   type ImportEvent,
   type ImportRequest,
   type ImportedProblem,
@@ -41,11 +43,26 @@ function db() {
   return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null
 }
 
+/**
+ * Only a signed in account may import. Every candidate holds an anonymous
+ * session, and a cached import is the room's reference and hidden inputs.
+ */
+async function callerProblem(req: Request): Promise<string | null> {
+  const client = db()
+  // Served locally without service credentials: nothing to check against.
+  if (!client) return null
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  const { data } = await client.auth.getUser(token)
+  return rejectCaller(data.user ? { is_anonymous: data.user.is_anonymous } : null)
+}
+
 async function readCache(slug: string): Promise<ImportedProblem | null> {
   const client = db()
   if (!client) return null
   const { data } = await client.from('leetcode_cache').select('payload').eq('slug', slug).maybeSingle()
-  return (data?.payload as ImportedProblem | undefined) ?? null
+  const cached = data?.payload as ImportedProblem | undefined
+  // Rebuilt on read, so a harness fix reaches problems cached before it.
+  return cached ? refreshHarness(cached) : null
 }
 
 async function writeCache(problem: ImportedProblem): Promise<void> {
@@ -105,12 +122,13 @@ async function run(request: ImportRequest, send: Send): Promise<ImportedProblem>
     .split(',')
     .map((model) => model.trim())
     .filter(Boolean)
-  send({ step: 'generate', status: 'start', detail: models[0] })
   const { value, model } = await chatJson(
     { apiKey, baseUrl: Deno.env.get('LLM_BASE_URL') || 'https://openrouter.ai/api/v1', models },
     generationMessages(question),
     (raw) => parseGeneration(raw, question.signature),
     deadline,
+    fetch,
+    (attempt) => send({ step: 'generate', status: 'start', detail: attempt }),
   )
   send({ step: 'generate', status: 'done', detail: model })
   const problem = assembleProblem(question, value, model)
@@ -133,6 +151,8 @@ Deno.serve(async (req) => {
     async start(controller) {
       const send: Send = (event) => controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'))
       try {
+        const rejected = await callerProblem(req)
+        if (rejected) throw new ImportError(rejected)
         send({ step: 'result', problem: await run(request, send) })
       } catch (error) {
         const message = error instanceof ImportError ? error.message : `Import failed: ${String(error)}`

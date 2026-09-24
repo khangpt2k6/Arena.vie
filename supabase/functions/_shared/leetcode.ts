@@ -50,17 +50,25 @@ export interface ParsedQuestion {
   examples: Example[]
 }
 
+/**
+ * How much of a list answer may come back in any order. 'outer' is the list
+ * itself (subsets, permutations); 'deep' is every nested list too (group
+ * anagrams). Sorting deeper than the problem allows would let wrong answers
+ * pass, so the two are kept apart.
+ */
+export type Unordered = false | 'outer' | 'deep'
+
 export interface Generation {
   reference: string
   /** Stdin blocks, deduped and validated against the signature. */
   inputs: string[]
-  unordered: boolean
+  unordered: Unordered
 }
 
 export interface ImportedProblem extends ParsedQuestion {
   generated: string[]
   reference: string
-  unordered: boolean
+  unordered: Unordered
   harness: string
   model: string
 }
@@ -89,7 +97,9 @@ export function parseQuery(text: string): Query | null {
   if (!trimmed) return null
   const fromUrl = /leetcode\.(?:com|cn)\/problems\/([a-z0-9-]+)/i.exec(trimmed)
   if (fromUrl) return { kind: 'slug', slug: fromUrl[1].toLowerCase() }
-  const id = /^#?\s*(\d{1,5})(?!\d)/.exec(trimmed)
+  // An id ends the text or is followed by a space or a dot, so 3sum and
+  // 01-matrix stay slugs.
+  const id = /^#?\s*(\d{1,5})(?=$|[\s.])/.exec(trimmed)
   if (id) return { kind: 'id', id: String(Number(id[1])) }
   if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(trimmed)) return { kind: 'slug', slug: trimmed.toLowerCase() }
   return null
@@ -273,11 +283,21 @@ export function parseQuestion(question: RawQuestion): ParsedQuestion {
     throw new ImportError('LeetCode did not send the statement for that problem.')
   }
   const signature = parseSignature(question.metaData)
+  const snippet = question.codeSnippets?.find((entry) => entry.langSlug === 'python3')?.code
+  // "The isBadVersion API is already defined for you": the judge supplies a
+  // hidden function this importer cannot write.
+  if (snippet && /is (?:already )?defined for you/i.test(snippet)) {
+    throw new ImportError('Interactive problems (they call a hidden API) are not supported yet.')
+  }
+  // "Output: 2, nums = [1,2,_]": the judge also reads the edited input, which
+  // grading the return value alone would never check.
+  if (/Output:[ \t]*[^\n]*,\s*[A-Za-z_]\w*\s*=/.test(htmlToText(question.content))) {
+    throw new ImportError('Problems judged by editing the input in place are not supported yet.')
+  }
   const inputs = splitExamples(question.exampleTestcases ?? '', signature.params.length)
   const outputs = exampleOutputs(question.content)
   // Only trust the statement's answers when they line up one to one.
   const aligned = outputs.length === inputs.length
-  const snippet = question.codeSnippets?.find((entry) => entry.langSlug === 'python3')?.code
   return {
     frontendId: question.questionFrontendId,
     slug: question.titleSlug,
@@ -296,25 +316,39 @@ export const SOLUTION_MARK = '# @@SOLUTION@@'
 export const MAX_GENERATED = 20
 export const MAX_INPUT_CHARS = 20000
 
-/** What LeetCode's own Python has in scope. One line, so tracebacks shift by one. */
+/**
+ * One line, so tracebacks shift by one. It takes stdin and the judged stdout
+ * before the candidate's file runs, points stdout at stderr (run_io's debug
+ * channel) and renames the module, so a top level print, a `__main__` test
+ * block or a stray input() never reaches the judged line. Then what
+ * LeetCode's own Python has in scope, with the builtins last so `pow` is
+ * not math's two argument one.
+ */
 const PRELUDE =
+  'import sys as _oa_sys; _oa_stdin = _oa_sys.stdin.read(); _oa_judged = _oa_sys.stdout; ' +
+  '_oa_sys.stdout = _oa_sys.stderr; __name__ = "_oa_solution"; ' +
   'from typing import *; from collections import *; from heapq import *; from bisect import *; ' +
   'from itertools import *; from functools import *; from math import *; ' +
-  'import collections, heapq, bisect, itertools, functools, math, string, re'
+  'import collections, heapq, bisect, itertools, functools, math, string, re; from builtins import *'
+
+function toUnordered(value: unknown): Unordered {
+  if (value === 'deep') return 'deep'
+  return value === 'outer' || value === true ? 'outer' : false
+}
 
 /**
  * A stdin driver around the candidate's `class Solution`. Each input line is
- * one argument as JSON; the result goes out as one compact JSON line. The
- * candidate's prints are pointed at stderr for the call, which run_io keeps
- * as the debug channel, so a stray print never fails a case.
+ * one argument as JSON; the result goes out as one compact JSON line on the
+ * stdout the prelude kept aside.
  */
-export function buildHarness(signature: Signature, unordered: boolean): string {
+export function buildHarness(signature: Signature, unordered: Unordered | boolean): string {
   const mutates = signature.returns === 'void'
+  const order = toUnordered(unordered)
   return [
     PRELUDE,
     SOLUTION_MARK,
     '',
-    'import json as _oa_json, sys as _oa_sys',
+    'import json as _oa_json',
     '',
     'def _oa_norm(value):',
     '    if isinstance(value, float):',
@@ -324,28 +358,73 @@ export function buildHarness(signature: Signature, unordered: boolean): string {
     '        return [_oa_norm(item) for item in value]',
     '    return value',
     '',
-    'def _oa_sort(value):',
+    'def _oa_key(value):',
+    "    return _oa_json.dumps(value, separators=(',', ':'), ensure_ascii=False)",
+    '',
+    'def _oa_sort(value, deep):',
     '    if isinstance(value, list):',
-    '        return sorted((_oa_sort(item) for item in value), key=_oa_json.dumps)',
+    '        items = [_oa_sort(item, True) for item in value] if deep else value',
+    '        return sorted(items, key=_oa_key)',
     '    return value',
     '',
     'def _oa_main():',
-    '    lines = [line for line in _oa_sys.stdin.read().splitlines() if line.strip()]',
+    '    lines = [line for line in _oa_stdin.splitlines() if line.strip()]',
     '    args = [_oa_json.loads(line) for line in lines]',
-    '    judged = _oa_sys.stdout',
-    '    _oa_sys.stdout = _oa_sys.stderr',
-    '    try:',
-    `        result = Solution().${signature.name}(*args)`,
-    '    finally:',
-    '        _oa_sys.stdout = judged',
+    `    result = Solution().${signature.name}(*args)`,
     ...(mutates ? ['    result = args[0]'] : []),
     '    result = _oa_norm(result)',
-    ...(unordered ? ['    result = _oa_sort(result)'] : []),
-    "    print(_oa_json.dumps(result, separators=(',', ':'), ensure_ascii=False))",
+    ...(order ? [`    result = _oa_sort(result, ${order === 'deep' ? 'True' : 'False'})`] : []),
+    '    print(_oa_key(result), file=_oa_judged)',
     '',
     '_oa_main()',
     '',
   ].join('\n')
+}
+
+function sortValue(value: unknown, deep: boolean): unknown {
+  if (!Array.isArray(value)) return value
+  const items = deep ? value.map((item) => sortValue(item, true)) : value
+  return [...items].sort((a, b) => {
+    const left = JSON.stringify(a)
+    const right = JSON.stringify(b)
+    return left < right ? -1 : left > right ? 1 : 0
+  })
+}
+
+/** A statement's answer in the order the harness prints, so the two compare equal. */
+export function orderAnswer(canonical: string, unordered: Unordered): string {
+  if (!unordered) return canonical
+  try {
+    return JSON.stringify(sortValue(JSON.parse(canonical), unordered === 'deep'))
+  } catch {
+    return canonical
+  }
+}
+
+/** A cached problem with today's harness, whatever version generated it. */
+export function refreshHarness(problem: ImportedProblem): ImportedProblem {
+  const unordered = toUnordered(problem.unordered)
+  return { ...problem, unordered, harness: buildHarness(problem.signature, unordered) }
+}
+
+/** Why this caller may not import, or null. Every candidate is anonymous. */
+export function rejectCaller(user: { is_anonymous?: boolean } | null): string | null {
+  if (!user) return 'Sign in to import.'
+  if (user.is_anonymous) return 'Sign in with an account to import.'
+  return null
+}
+
+/**
+ * The request behind Retry and Regenerate. Once a spin has landed, both are
+ * about that problem rather than a new spin; only Regenerate skips the cache.
+ */
+export function retryRequest(last: ImportRequest, landed: { slug: string } | null, regenerate: boolean): ImportRequest {
+  const base: ImportRequest = landed
+    ? { query: landed.slug }
+    : 'random' in last
+      ? { random: true, ...(last.difficulty ? { difficulty: last.difficulty } : {}) }
+      : { query: last.query }
+  return regenerate ? { ...base, refresh: true } : base
 }
 
 /**
@@ -451,7 +530,7 @@ export function parseGeneration(raw: string, signature: Signature): Generation {
     if (inputs.length >= MAX_GENERATED) break
   }
   if (!inputs.length) throw new ImportError('The model wrote no usable inputs.')
-  return { reference, inputs, unordered: data.unordered === true }
+  return { reference, inputs, unordered: toUnordered(data.unordered) }
 }
 
 export function generationMessages(question: ParsedQuestion): { role: 'system' | 'user'; content: string }[] {
@@ -483,13 +562,14 @@ export function generationMessages(question: ParsedQuestion): { role: 'system' |
         'Reply with JSON of exactly this shape:',
         '{"reference": "<complete Python 3 code defining class Solution with the method above>", ' +
           '"inputs": [[<one JSON value per parameter, in order>], ...], ' +
-          '"unordered": <true only if the statement accepts the answer in any order>}',
+          '"unordered": <false if order matters; "outer" if the returned list may be in any order; ' +
+          '"deep" if the nested lists may be in any order too>}',
         '',
         'Rules for inputs:',
         '- Give 15 inputs. Each is an array with exactly one JSON value per parameter.',
         '- Stay inside the stated constraints.',
         '- Mix edge cases (smallest sizes, duplicates, extremes) with a few medium sized cases.',
-        '- Keep each input under 2000 characters of JSON.',
+        '- Keep each input under 300 characters of JSON.',
         '- Do not repeat the examples.',
       ].join('\n'),
     },

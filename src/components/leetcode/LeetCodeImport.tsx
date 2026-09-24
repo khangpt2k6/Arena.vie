@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import type { ImportRequest, ImportedProblem } from '../../../supabase/functions/_shared/leetcode'
+import { retryRequest, type ImportRequest, type ImportedProblem } from '../../../supabase/functions/_shared/leetcode'
 import { computeCases, streamImport, type CaseProgress, type PreparedCase } from '../../lib/room/leetcode'
 import { renderStatement } from '../room/markdown'
 import { advance, initialPipeline } from './pipeline'
@@ -69,6 +69,7 @@ export function LeetCodeImport({
         (message) => {
           if (live()) dispatch({ step: 'pyodide', status: 'start', detail: message })
         },
+        controller.signal,
       )
       if (!live()) return
       dispatch({ step: 'pyodide', status: 'done', detail: `${set.cases.length} cases` })
@@ -99,6 +100,8 @@ export function LeetCodeImport({
 
   const total = problem ? problem.examples.length + problem.generated.length : 0
   const kept = rows.filter((row) => row.status !== 'dropped').length
+  // Once a problem has landed, fresh tests are what help; before that, just try again.
+  const regenerate = problem !== null
 
   return (
     <div
@@ -217,11 +220,11 @@ export function LeetCodeImport({
           {lastRequest && (error || (ready && !ready.verified)) && (
             <button
               type="button"
-              onClick={() => void start({ ...lastRequest, refresh: true })}
+              onClick={() => void start(retryRequest(lastRequest, problem, regenerate))}
               disabled={busy}
               className="btn-outline press h-10 px-3.5 text-[13px]"
             >
-              Regenerate
+              {regenerate ? 'Regenerate' : 'Retry'}
             </button>
           )}
           <button

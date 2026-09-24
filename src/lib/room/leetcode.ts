@@ -9,7 +9,14 @@ import {
 } from '../../../supabase/functions/_shared/leetcode'
 import { createRoom, saveDoc } from './api'
 import { addCase, saveAuthored, useAuthored } from './problem'
-import { ndjsonReader, seedDocHex } from './leetcodeWire'
+import {
+  ndjsonReader,
+  prepareCases,
+  seedDocHex,
+  type CaseProgress,
+  type PreparedCase,
+  type PreparedSet,
+} from './leetcodeWire'
 
 /**
  * The browser half of a LeetCode import: read the function's event stream,
@@ -17,25 +24,7 @@ import { ndjsonReader, seedDocHex } from './leetcodeWire'
  * whole thing into a new room as its authored problem.
  */
 
-export interface PreparedCase {
-  name: string
-  input: string
-  expected: string
-  hidden: boolean
-}
-
-export interface CaseProgress {
-  name: string
-  hidden: boolean
-  status: 'kept' | 'dropped' | 'mismatch'
-}
-
-export interface PreparedSet {
-  cases: PreparedCase[]
-  /** False when the reference disagreed with, or crashed on, a statement example. */
-  verified: boolean
-  dropped: number
-}
+export type { CaseProgress, PreparedCase, PreparedSet } from './leetcodeWire'
 
 const CASE_TIMEOUT_MS = 8000
 
@@ -82,54 +71,25 @@ export async function streamImport(
   return got.problem
 }
 
+/** The reference, run in Pyodide inside the harness, over every input. Stops when `signal` aborts. */
 export async function computeCases(
   problem: ImportedProblem,
   onCase: (row: CaseProgress) => void,
   onStage?: (message: string) => void,
+  signal?: AbortSignal,
 ): Promise<PreparedSet> {
   const runtime = getRuntime('python')
   await runtime.ensureReady(onStage)
   const program = applyHarness(problem.harness, problem.reference)
-  const cases: PreparedCase[] = []
-  let verified = true
-  let dropped = 0
-
-  const runOne = async (input: string): Promise<string | null> => {
-    const result = await runtime.runIo({ userCode: program, input, timeoutMs: CASE_TIMEOUT_MS })
-    return result.ok ? normalize(result.stdout) : null
-  }
-
-  for (const [index, example] of problem.examples.entries()) {
-    const name = `Example ${index + 1}`
-    const got = await runOne(example.input)
-    // The statement's own answer is ground truth when it could be read.
-    const expected = example.expected ?? got
-    if (expected === null) {
-      verified = false
-      dropped += 1
-      onCase({ name, hidden: false, status: 'dropped' })
-      continue
-    }
-    const agrees = example.expected === null || got === example.expected
-    if (!agrees) verified = false
-    cases.push({ name, input: example.input, expected, hidden: false })
-    onCase({ name, hidden: false, status: agrees ? 'kept' : 'mismatch' })
-  }
-
-  for (const [index, input] of problem.generated.entries()) {
-    const name = `Case ${index + 1}`
-    const got = await runOne(input)
-    if (got === null || got === '') {
-      dropped += 1
-      onCase({ name, hidden: true, status: 'dropped' })
-      continue
-    }
-    cases.push({ name, input, expected: got, hidden: true })
-    onCase({ name, hidden: true, status: 'kept' })
-  }
-
-  if (!cases.length) throw new Error('No case survived. Regenerate.')
-  return { cases, verified, dropped }
+  return prepareCases(
+    problem,
+    async (input) => {
+      const result = await runtime.runIo({ userCode: program, input, timeoutMs: CASE_TIMEOUT_MS })
+      return { ok: result.ok, output: normalize(result.stdout), timeMs: result.timeMs }
+    },
+    onCase,
+    signal,
+  )
 }
 
 export async function openImportedRoom(options: {

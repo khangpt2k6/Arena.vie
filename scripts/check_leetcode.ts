@@ -27,7 +27,14 @@ import {
 import { fetchQuestion, slugForId } from '../supabase/functions/_shared/leetcodeApi.ts'
 import { chatJson } from '../supabase/functions/_shared/llm.ts'
 import * as Y from 'yjs'
-import { ndjsonReader, seedDocHex } from '../src/lib/room/leetcodeWire.ts'
+import { ndjsonReader, prepareCases, seedDocHex, type CaseProgress } from '../src/lib/room/leetcodeWire.ts'
+import {
+  orderAnswer,
+  refreshHarness,
+  rejectCaller,
+  retryRequest,
+  type ImportedProblem,
+} from '../supabase/functions/_shared/leetcode.ts'
 import { sliceAt, spinTo } from '../src/lib/wheel.ts'
 import { advance, initialPipeline, type PipelineAction } from '../src/components/leetcode/pipeline.ts'
 
@@ -195,7 +202,7 @@ check('harness: integral float prints like an int', runPy(floatProgram, '[2,2]')
 check('harness: float rounds to 5', runPy(floatProgram, '[1,1,2]').out === '1.33333')
 
 const groupSig = parseSignature('{"name":"groups","params":[{"name":"n","type":"integer"}],"return":{"type":"list<list<integer>>"}}')
-const unordered = applyHarness(buildHarness(groupSig, true), 'class Solution:\n    def groups(self, n):\n        return [[2, 1], [0]]')
+const unordered = applyHarness(buildHarness(groupSig, 'deep'), 'class Solution:\n    def groups(self, n):\n        return [[2, 1], [0]]')
 check('harness: unordered sorts deeply', runPy(unordered, '3').out === '[[0],[1,2]]', runPy(unordered, '3').out)
 
 // ------------------------------------------------------------ model output
@@ -222,7 +229,7 @@ const gen = parseGeneration(fenced, twoSig)
 check('model: strips prose and fences', gen.reference.startsWith('class Solution:'), gen.reference)
 check('model: keeps value and string spellings', gen.inputs[0] === '[1,2]\n"ab"' && gen.inputs[1] === '[3,4]\n"cd"', JSON.stringify(gen.inputs))
 check('model: drops dupes, wrong arity and wrong types', gen.inputs.length === 2, JSON.stringify(gen.inputs))
-check('model: unordered flag', gen.unordered === true)
+check('model: unordered true reads as outer', gen.unordered === 'outer')
 check('model: no JSON rejected', throws(() => parseGeneration('I cannot help', twoSig), /JSON/))
 check(
   'model: no Solution rejected',
@@ -314,6 +321,118 @@ const done = walk([{ step: 'pyodide', status: 'start' }, { step: 'pyodide', stat
 check('pipeline: ready closes the room node', done.nodes.pyodide === 'done' && done.nodes.room === 'done')
 check('pipeline: fail with nothing active takes the first idle', advance(initialPipeline(), { step: 'fail', message: 'x' }).nodes.site === 'error')
 
+// ------------------------------------------------------------ final review fixes
+
+// #1 unordered: outer keeps inner order, deep sorts all the way down, and the
+// statement's answer is put in the same order the harness prints.
+check('unordered: model spellings', [
+  parseGeneration('{"reference":"class Solution: pass","inputs":[[[1],"a"]],"unordered":"deep"}', twoSig).unordered === 'deep',
+  parseGeneration('{"reference":"class Solution: pass","inputs":[[[1],"a"]],"unordered":true}', twoSig).unordered === 'outer',
+  parseGeneration('{"reference":"class Solution: pass","inputs":[[[1],"a"]],"unordered":"outer"}', twoSig).unordered === 'outer',
+  parseGeneration('{"reference":"class Solution: pass","inputs":[[[1],"a"]]}', twoSig).unordered === false,
+].every(Boolean))
+const outerRun = runPy(applyHarness(buildHarness(groupSig, 'outer'), 'class Solution:\n    def groups(self, n):\n        return [[2, 1], [0]]'), '3')
+check('unordered: outer keeps inner order', outerRun.out === '[[0],[2,1]]', outerRun.out + outerRun.err)
+const anagramSig = parseSignature('{"name":"groupAnagrams","params":[{"name":"strs","type":"string[]"}],"return":{"type":"list<list<string>>"}}')
+const anagramRun = runPy(
+  applyHarness(buildHarness(anagramSig, 'deep'), 'class Solution:\n    def groupAnagrams(self, strs):\n        return [["eat","tea","ate"],["bat"],["tan","nat"]]'),
+  '["eat","tea","tan","ate","nat","bat"]',
+)
+check(
+  'unordered: statement answer ordered like the harness output',
+  orderAnswer('[["bat"],["nat","tan"],["ate","eat","tea"]]', 'deep') === anagramRun.out,
+  `${orderAnswer('[["bat"],["nat","tan"],["ate","eat","tea"]]', 'deep')} vs ${anagramRun.out}`,
+)
+check('unordered: ordered answer untouched when order matters', orderAnswer('[3,1,2]', false) === '[3,1,2]')
+
+// #2 top level prints, a __main__ block and a stray input() cannot reach the judged line.
+const noisy = [
+  'print("loading")',
+  'class Solution:',
+  '    def maxEqualRowsAfterFlips(self, matrix):',
+  '        return len(matrix)',
+  'if __name__ == "__main__":',
+  '    print(Solution().maxEqualRowsAfterFlips([[1]]))',
+  '    input()',
+].join('\n')
+const noisyRun = runPy(applyHarness(harness1072, noisy), '[[0,1],[1,1]]')
+check('harness: top level prints and __main__ stay out of judged output', noisyRun.out === '2', noisyRun.out + noisyRun.err)
+
+// #3 LeetCode's pow is the builtin, three arguments and all.
+const powSig = parseSignature('{"name":"f","params":[{"name":"n","type":"integer"}],"return":{"type":"integer"}}')
+const powRun = runPy(applyHarness(buildHarness(powSig, false), 'class Solution:\n    def f(self, n):\n        return pow(2, n, 7) + pow(2, 3)'), '10')
+check('harness: builtin pow survives the prelude', powRun.out === '10', powRun.out + powRun.err)
+
+// #4 slugs that start with digits are slugs.
+check('query: 3sum is a slug', q('3sum') === '{"kind":"slug","slug":"3sum"}', q('3sum'))
+check('query: 01-matrix is a slug', q('01-matrix') === '{"kind":"slug","slug":"01-matrix"}', q('01-matrix'))
+check('query: 132-pattern is a slug', q('132-pattern') === '{"kind":"slug","slug":"132-pattern"}', q('132-pattern'))
+check('query: 1072. still an id', q('1072.') === '{"kind":"id","id":"1072"}')
+
+// #5 anonymous sessions (every candidate) cannot call the importer.
+check('caller: anonymous rejected', rejectCaller({ is_anonymous: true }) !== null)
+check('caller: no user rejected', rejectCaller(null) !== null)
+check('caller: account allowed', rejectCaller({ is_anonymous: false }) === null)
+
+// #6 regenerate keeps the landed problem; a retry after an error does not burn a model call.
+const landed = { slug: 'roman-to-integer' }
+check(
+  'retry: regenerate on a spin keeps the problem',
+  JSON.stringify(retryRequest({ random: true, difficulty: 'EASY' }, landed, true)) === '{"query":"roman-to-integer","refresh":true}',
+  JSON.stringify(retryRequest({ random: true, difficulty: 'EASY' }, landed, true)),
+)
+check('retry: after an error it is a plain retry', JSON.stringify(retryRequest({ query: '1072' }, null, false)) === '{"query":"1072"}')
+check('retry: a failed spin spins again', JSON.stringify(retryRequest({ random: true, difficulty: 'HARD' }, null, false)) === '{"random":true,"difficulty":"HARD"}')
+
+// #10 a cached problem gets today's harness, and a legacy boolean flag reads as outer.
+const legacy = { ...assembled, unordered: true, harness: 'old' } as unknown as ImportedProblem
+const refreshed = refreshHarness(legacy)
+check('cache: harness rebuilt on read', refreshed.harness === buildHarness(assembled.signature, 'outer') && refreshed.unordered === 'outer')
+
+// #12 in place problems and #13 interactive problems are rejected up front.
+check(
+  'question: judged in place is rejected',
+  throws(
+    () => parseQuestion({ ...fixture, content: '<pre><strong>Output:</strong> 2, nums = [1,2,_]</pre>', exampleTestcases: '[1,1,2]' }),
+    /in place/,
+  ),
+)
+check(
+  'question: interactive api is rejected',
+  throws(
+    () => parseQuestion({ ...fixture, codeSnippets: [{ langSlug: 'python3', code: '# The isBadVersion API is already defined for you.\nclass Solution:\n    pass' }] }),
+    /interactive/i,
+  ),
+)
+
+// #1, #8, #15 through the pure case preparer.
+const importedAnagrams = {
+  ...assembled,
+  signature: anagramSig,
+  unordered: 'deep',
+  examples: [{ input: '["eat","tea","tan","ate","nat","bat"]', expected: '[["bat"],["nat","tan"],["ate","eat","tea"]]' }],
+  generated: ['["a"]', '["slow"]', '["b"]'],
+} as ImportedProblem
+const outputs2: Record<string, { ok: boolean; output: string; timeMs: number }> = {
+  '["eat","tea","tan","ate","nat","bat"]': { ok: true, output: anagramRun.out, timeMs: 20 },
+  '["a"]': { ok: true, output: '[["a"]]', timeMs: 10 },
+  '["slow"]': { ok: true, output: '[["slow"]]', timeMs: 5000 },
+  '["b"]': { ok: true, output: '[["b"]]', timeMs: 10 },
+}
+const rowsSeen: CaseProgress[] = []
+const prepared = await prepareCases(importedAnagrams, async (input) => outputs2[input], (row) => rowsSeen.push(row))
+check('cases: unordered example verifies against the reference', prepared.verified, JSON.stringify(rowsSeen))
+check('cases: example expected stored in harness order', prepared.cases[0].expected === anagramRun.out, prepared.cases[0]?.expected)
+check('cases: a case the reference barely finishes is dropped', prepared.cases.length === 3 && !prepared.cases.some((c) => c.input === '["slow"]'), JSON.stringify(prepared.cases.map((c) => c.input)))
+const stopper = new AbortController()
+let runs = 0
+await prepareCases(importedAnagrams, async (input) => {
+  runs += 1
+  stopper.abort()
+  return outputs2[input]
+}, () => {}, stopper.signal).catch(() => {})
+check('cases: closing the modal stops the runs', runs === 1, String(runs))
+
 // ------------------------------------------------------------ network clients, faked
 
 function fake(status: number, body: unknown): typeof fetch {
@@ -357,6 +476,20 @@ async function networkChecks(): Promise<void> {
     'llm: every model failing is one message',
     await rejects(() => chatJson(config, [], () => 1, Date.now() + 60_000, fake(500, 'x')), /No model produced usable tests/),
   )
+  // #14 room for reasoning models, and a progress note per model tried.
+  const bodies: Record<string, unknown>[] = []
+  const tried: string[] = []
+  const recorder: typeof fetch = (async (_url: string, init?: RequestInit) => {
+    bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>)
+    return new Response(bodies.length === 1 ? 'busy' : JSON.stringify({ choices: [{ message: { content: 'x' } }] }), { status: bodies.length === 1 ? 503 : 200 })
+  }) as typeof fetch
+  await chatJson(config, [], (raw) => raw, Date.now() + 60_000, recorder, (model) => tried.push(model))
+  check('llm: asks for enough output tokens', Number(bodies[0].max_tokens) >= 16000, String(bodies[0].max_tokens))
+  check('llm: keeps reasoning short', JSON.stringify(bodies[0].reasoning) === '{"effort":"low"}', JSON.stringify(bodies[0].reasoning))
+  check('llm: reports each model it tries', tried.join(',') === 'a:free,b:free', tried.join(','))
+  check('prompt: small inputs', generationMessages(parsed)[1].content.includes('under 300 characters'))
+  check('prompt: explains outer and deep', /"outer"/.test(generationMessages(parsed)[1].content) && /"deep"/.test(generationMessages(parsed)[1].content))
+
   check(
     'llm: a bad answer counts as a failure',
     await rejects(
