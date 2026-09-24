@@ -26,6 +26,8 @@ import {
 } from '../supabase/functions/_shared/leetcode.ts'
 import { fetchQuestion, slugForId } from '../supabase/functions/_shared/leetcodeApi.ts'
 import { chatJson } from '../supabase/functions/_shared/llm.ts'
+import * as Y from 'yjs'
+import { ndjsonReader, seedDocHex } from '../src/lib/room/leetcodeWire.ts'
 
 const failures: string[] = []
 
@@ -235,6 +237,24 @@ check('prompt: carries the signature', messages[1].content.includes('maxEqualRow
 
 const assembled = assembleProblem(parsed, gen, 'test/model')
 check('assemble: harness built', assembled.harness.includes(SOLUTION_MARK) && assembled.model === 'test/model')
+
+// ------------------------------------------------------------ client wire
+
+const reader = ndjsonReader<{ n: number }>()
+const first = reader.push('{"n":1}\n{"n"')
+const second = reader.push(':2}\n\n{"n":3}')
+const last = reader.end()
+check('ndjson: whole line out, half line held', JSON.stringify(first) === '[{"n":1}]')
+check('ndjson: split line joins up', JSON.stringify(second) === '[{"n":2}]')
+check('ndjson: unterminated last line flushed on end', JSON.stringify(last) === '[{"n":3}]')
+check('ndjson: end twice is empty', reader.end().length === 0)
+
+const hex = seedDocHex('class Solution:\n    pass\n')
+check('seed: postgres bytea spelling', hex.startsWith('\\x') && /^[0-9a-f]+$/.test(hex.slice(2)))
+const doc = new Y.Doc()
+const bytes = new Uint8Array(hex.slice(2).match(/../g)!.map((pair) => parseInt(pair, 16)))
+Y.applyUpdate(doc, bytes)
+check('seed: round trips into the code text', doc.getText('code').toString() === 'class Solution:\n    pass\n')
 
 // ------------------------------------------------------------ network clients, faked
 
