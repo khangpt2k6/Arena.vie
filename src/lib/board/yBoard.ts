@@ -8,7 +8,7 @@ import type {
   ExcalidrawImperativeAPI,
   SocketId,
 } from '@excalidraw/excalidraw/types'
-import { BOARD_KEY } from './view'
+import { BOARD_KEY } from './mode'
 
 /**
  * Keeps an Excalidraw scene and a Y.Map of its elements in step.
