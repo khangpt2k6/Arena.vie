@@ -29,6 +29,7 @@ import { chatJson } from '../supabase/functions/_shared/llm.ts'
 import * as Y from 'yjs'
 import { ndjsonReader, seedDocHex } from '../src/lib/room/leetcodeWire.ts'
 import { sliceAt, spinTo } from '../src/lib/wheel.ts'
+import { advance, initialPipeline, type PipelineAction } from '../src/components/leetcode/pipeline.ts'
 
 const failures: string[] = []
 
@@ -279,6 +280,39 @@ for (const count of [3, 12, 38]) {
 check('wheel: every spin lands on its pick, 5 to 6 turns on', wheelOk, wheelDetail)
 check('wheel: zero rotation points at slice 0', sliceAt(0, 12) === 0)
 check('wheel: a quarter turn clockwise points at the last quarter', sliceAt(90, 4) === 3)
+
+// ------------------------------------------------------------ pipeline
+
+const walk = (actions: PipelineAction[]) => actions.reduce(advance, initialPipeline())
+const happy = walk([
+  { step: 'resolve', status: 'start' },
+  { step: 'resolve', status: 'done', detail: 'two-sum' },
+  { step: 'fetch', status: 'start' },
+  { step: 'fetch', status: 'done' },
+  { step: 'parse', status: 'start' },
+  { step: 'parse', status: 'done' },
+  { step: 'generate', status: 'start' },
+])
+check('pipeline: model is active mid generate', happy.nodes.model === 'active' && happy.nodes.parser === 'done')
+check('pipeline: notes carry details', happy.notes.site === 'two-sum')
+const failed = advance(happy, { step: 'fail', message: 'no model' })
+check('pipeline: failure lands on the active node', failed.nodes.model === 'error' && failed.notes.model === 'no model')
+const cached = walk([
+  { step: 'resolve', status: 'start' },
+  { step: 'resolve', status: 'done' },
+  { step: 'cache', status: 'done', detail: 'cached' },
+])
+check('pipeline: cache hit skips the model', cached.nodes.model === 'skipped' && cached.notes.model === 'cached')
+const respin = advance(walk([
+  { step: 'resolve', status: 'start' },
+  { step: 'resolve', status: 'done' },
+  { step: 'fetch', status: 'start' },
+  { step: 'fetch', status: 'done' },
+]), { step: 'resolve', status: 'start' })
+check('pipeline: a new resolve reopens everything after it', respin.nodes.site === 'active' && respin.nodes.graphql === 'idle')
+const done = walk([{ step: 'pyodide', status: 'start' }, { step: 'pyodide', status: 'done', detail: '17 cases' }, { step: 'ready' }])
+check('pipeline: ready closes the room node', done.nodes.pyodide === 'done' && done.nodes.room === 'done')
+check('pipeline: fail with nothing active takes the first idle', advance(initialPipeline(), { step: 'fail', message: 'x' }).nodes.site === 'error')
 
 // ------------------------------------------------------------ network clients, faked
 
