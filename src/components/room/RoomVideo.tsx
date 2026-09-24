@@ -66,6 +66,8 @@ interface Props {
   peers: Peer[]
   /** The interviewer's view of each candidate. Absent for everyone else. */
   watch?: Record<string, Watched>
+  /** The candidate's latest screen frame, keyed by user id. Owner only. */
+  screens?: Record<string, string>
 }
 
 // ---- audio levels -------------------------------------------------------------
@@ -199,7 +201,7 @@ function useTracks(
   return ids
 }
 
-export function RoomVideo({ channel, selfId, peers, watch }: Props) {
+export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   const [on, setOn] = useState(false)
   const [cam, setCam] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -211,6 +213,8 @@ export function RoomVideo({ channel, selfId, peers, watch }: Props) {
   // refreshed tab is the usual way to get here.
   const [soundBlocked, setSoundBlocked] = useState(false)
   const [unlock, setUnlock] = useState(0)
+  // The screen frame the interviewer has clicked to enlarge.
+  const [zoom, setZoom] = useState<string | null>(null)
 
   // One stream for the whole call, with tracks added and taken off it. Every
   // track then arrives at the far end on the same stream, so turning the
@@ -717,7 +721,84 @@ export function RoomVideo({ channel, selfId, peers, watch }: Props) {
           {notice}
         </p>
       )}
+
+      {watch && (
+        <ScreenStrip peers={others} watch={watch} screens={screens ?? {}} onZoom={setZoom} />
+      )}
+
+      {zoom && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
+          role="dialog"
+          aria-label="Candidate screen"
+          onClick={() => setZoom(null)}
+        >
+          <img src={zoom} alt="Candidate screen" className="max-h-full max-w-full rounded-lg" />
+          <span className="absolute top-3 right-4 text-[12px] text-white/70">Click to close</span>
+        </div>
+      )}
     </section>
+  )
+}
+
+/**
+ * The candidates' screens, for the interviewer.
+ *
+ * One thumbnail per other seat, updated every few seconds from the frames the
+ * candidate's tab sends. A seat that is not sharing, or whose tab has gone
+ * dark, says so instead of showing a stale picture as if it were live.
+ */
+function ScreenStrip({
+  peers,
+  watch,
+  screens,
+  onZoom,
+}: {
+  peers: Peer[]
+  watch: Record<string, Watched>
+  screens: Record<string, string>
+  onZoom: (data: string) => void
+}) {
+  const candidates = peers.filter((peer) => peer.role !== 'owner')
+  if (candidates.length === 0) return null
+  return (
+    <div className="shrink-0 border-t border-line px-3 pt-2 pb-3">
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className="text-muted" aria-hidden>
+          <MonitorIcon />
+        </span>
+        <h2 className="room-eyebrow text-muted">Screens</h2>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {candidates.map((peer) => {
+          const state = watch[peer.userId]
+          const frame = screens[peer.userId]
+          const lost = state?.alive === false
+          const off = state?.screen === false
+          const live = Boolean(frame) && !lost && state?.screen !== false
+          return (
+            <button
+              key={peer.userId}
+              type="button"
+              disabled={!live}
+              onClick={() => live && onZoom(frame)}
+              title={live ? `${peer.displayName}'s screen, click to enlarge` : peer.displayName}
+              className="room-screen room-focus press"
+              data-state={lost ? 'lost' : off ? 'off' : live ? 'live' : 'wait'}
+            >
+              {live ? (
+                <img src={frame} alt={`${peer.displayName}'s screen`} className="h-full w-full object-cover" />
+              ) : (
+                <span className="room-screen-note">
+                  {lost ? 'No signal' : off ? 'Not sharing' : 'Waiting'}
+                </span>
+              )}
+              <span className="room-screen-name">{peer.displayName}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
@@ -746,6 +827,7 @@ function Tile({
   const speaking = useSpeaking(inCall ? stream : null, muted ? null : audioId)
   const picture = inCall && Boolean(videoId)
   const away = watched?.away ?? null
+  const lost = watched?.alive === false
 
   return (
     <div
@@ -774,15 +856,24 @@ function Tile({
           </span>
         </div>
       )}
-      {(away || (watched && watched.flags > 0)) && (
+      {(away || lost || (watched && watched.flags > 0)) && (
         <div className="absolute top-1 right-1 left-1 flex items-center gap-1">
-          {away && (
+          {lost ? (
             <span
-              className="room-away rounded px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
-              title={away === 'tab' ? 'On another tab right now' : 'In another window right now'}
+              className="room-away rounded bg-hard px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
+              title="This tab has stopped reporting: closed, asleep or the monitoring was removed"
             >
-              Away
+              No signal
             </span>
+          ) : (
+            away && (
+              <span
+                className="room-away rounded px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
+                title={away === 'tab' ? 'On another tab right now' : 'In another window right now'}
+              >
+                Away
+              </span>
+            )
           )}
           {watched && watched.flags > 0 && (
             <span
@@ -931,6 +1022,15 @@ function FlagIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="currentColor" aria-hidden>
       <path d="M3 1.5a.75.75 0 0 1 .75.75v.4h8.1a.6.6 0 0 1 .48.96L10.4 6.2l1.93 2.6a.6.6 0 0 1-.48.95h-8.1v4.5a.75.75 0 0 1-1.5 0V2.25A.75.75 0 0 1 3 1.5z" />
+    </svg>
+  )
+}
+
+function MonitorIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="1.5" y="2.5" width="13" height="9" rx="1.2" />
+      <path d="M5.5 14h5M8 11.5V14" />
     </svg>
   )
 }

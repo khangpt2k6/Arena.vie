@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type * as Y from 'yjs'
 import { readTimeline, recordEvent } from './recorder'
@@ -32,6 +32,11 @@ export type FlagKind =
   | 'nav_blocked'
   | 'leave_attempt'
   | 'multi_screen'
+  | 'screen_declined'
+  | 'screen_partial'
+  | 'screen_stopped'
+  | 'automation'
+  | 'injected'
 
 export const FLAG_KINDS: ReadonlySet<string> = new Set<FlagKind>([
   'left_tab',
@@ -45,12 +50,21 @@ export const FLAG_KINDS: ReadonlySet<string> = new Set<FlagKind>([
   'nav_blocked',
   'leave_attempt',
   'multi_screen',
+  'screen_declined',
+  'screen_partial',
+  'screen_stopped',
+  'automation',
+  'injected',
 ])
 
 type Signal =
   | { type: 'flag'; from: string; name: string; kind: FlagKind; detail: EventDetail }
   | { type: 'away'; from: string; name: string; reason: 'tab' | 'window' }
   | { type: 'back'; from: string }
+  // A low-rate screenshot of the candidate's whole screen, for the host panel.
+  | { type: 'frame'; from: string; data: string }
+  // Proof the candidate's tab is still watched. Silence means monitoring is off.
+  | { type: 'beat'; from: string; name: string; flags: number; screen: boolean }
 
 /**
  * A blur shorter than this is a click on a notification or the taskbar, not a
@@ -98,6 +112,18 @@ export function describeFlag(kind: string, detail: Record<string, unknown>): str
       return 'tried to close or reload the room'
     case 'multi_screen':
       return 'has a second display connected'
+    case 'screen_declined':
+      return 'declined to share their screen'
+    case 'screen_partial':
+      return 'shared a single window or tab instead of the whole screen'
+    case 'screen_stopped':
+      return 'stopped sharing their screen'
+    case 'automation':
+      return detail.reason === 'webdriver'
+        ? 'is running the page through browser automation'
+        : 'triggered an automation check'
+    case 'injected':
+      return `had ${num('chars')} characters appear without typing them`
     default:
       return kind.replace(/_/g, ' ')
   }
@@ -221,12 +247,15 @@ export interface Proctor {
   phase: ProctorPhase
   /** Fullscreen is required and is not on. The room stays covered until it is. */
   needsFullscreen: boolean
+  /** The whole screen is required and is not being shared. Same, room covered. */
+  needsScreen: boolean
   /** A departure the candidate has to acknowledge before carrying on. */
   warning: string | null
   /** Flags raised from this seat since the tab opened. */
   flags: number
   begin: () => Promise<void>
   resume: () => Promise<void>
+  shareScreen: () => Promise<void>
 }
 
 interface ProctorOptions {
@@ -238,6 +267,49 @@ interface ProctorOptions {
   text: Y.Text | null
   /** A short line for a flag that does not deserve a dialog. */
   onNotice: (text: string) => void
+}
+
+/** How often the candidate's screen is sampled for the host panel. */
+const FRAME_MS = 3000
+/** How wide a screen frame is sent, in CSS pixels. Small enough for broadcast. */
+const FRAME_WIDTH = 640
+/** How often the candidate says it is still being watched. */
+const BEAT_MS = 2000
+/**
+ * A local insertion at least this large, arriving without the keystrokes to
+ * account for it, is text put in by something other than the candidate typing.
+ */
+const INJECT_CHARS = 60
+/** How long a character-producing keystroke counts toward an insertion. */
+const KEY_WINDOW_MS = 2500
+
+/** Whole-screen capture, told apart from a window or a single tab. */
+async function captureScreen(): Promise<
+  { ok: true; stream: MediaStream } | { ok: false; reason: 'declined' | 'partial' }
+> {
+  const media = navigator.mediaDevices as MediaDevices & {
+    getDisplayMedia?: (c: DisplayMediaStreamOptions) => Promise<MediaStream>
+  }
+  if (!media.getDisplayMedia) return { ok: false, reason: 'declined' }
+  let stream: MediaStream
+  try {
+    stream = await whileAsking(() =>
+      media.getDisplayMedia!({
+        video: { displaySurface: 'monitor' } as MediaTrackConstraints,
+        audio: false,
+      }),
+    )
+  } catch {
+    return { ok: false, reason: 'declined' }
+  }
+  const surface = (stream.getVideoTracks()[0]?.getSettings() as { displaySurface?: string })
+    ?.displaySurface
+  // Undefined means the browser will not say, so it cannot be held against them.
+  if (surface && surface !== 'monitor') {
+    stream.getTracks().forEach((track) => track.stop())
+    return { ok: false, reason: 'partial' }
+  }
+  return { ok: true, stream }
 }
 
 export function useProctor({
@@ -257,6 +329,9 @@ export function useProctor({
   const [fullscreen, setFullscreen] = useState(
     () => typeof document !== 'undefined' && Boolean(document.fullscreenElement),
   )
+  // Screen sharing is required unless the browser has no getDisplayMedia at all.
+  const [screenRequired, setScreenRequired] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
   const [flags, setFlags] = useState(0)
 
@@ -265,7 +340,32 @@ export function useProctor({
   const live = useRef({ channel, text, name, onNotice })
   live.current = { channel, text, name, onNotice }
 
+  const screenStream = useRef<MediaStream | null>(null)
+  const flagsRef = useRef(0)
+  const dedup = useRef(new Map<FlagKind, number>())
+  const lastAwayFlag = useRef(0)
+  const lastPaste = useRef(0)
   const active = enabled && started
+
+  const emit = useCallback((signal: Signal) => {
+    void live.current.channel?.send({ type: 'broadcast', event: PROCTOR_EVENT, payload: signal })
+  }, [])
+
+  /** Raise a flag: record it, tell the host, count it. Deduped by kind. */
+  const raise = useCallback(
+    (kind: FlagKind, detail: EventDetail = {}) => {
+      const now = Date.now()
+      const episode = kind === 'left_tab' || kind === 'lost_focus'
+      if (!episode && now - (dedup.current.get(kind) ?? 0) < REPEAT_MS) return
+      dedup.current.set(kind, now)
+      if (episode) lastAwayFlag.current = now
+      recordEvent(roomId, userId, kind, detail)
+      emit({ type: 'flag', from: userId, name: live.current.name, kind, detail })
+      flagsRef.current += 1
+      setFlags(flagsRef.current)
+    },
+    [emit, roomId, userId],
+  )
 
   useEffect(() => {
     if (!enabled) return
@@ -278,22 +378,8 @@ export function useProctor({
   useEffect(() => {
     if (!active) return
 
-    const send = (signal: Signal) => {
-      void live.current.channel?.send({ type: 'broadcast', event: PROCTOR_EVENT, payload: signal })
-    }
-
-    const lastAt = new Map<FlagKind, number>()
-    let lastAwayFlag = 0
-    const flag = (kind: FlagKind, detail: EventDetail = {}) => {
-      const now = Date.now()
-      const episode = kind === 'left_tab' || kind === 'lost_focus'
-      if (!episode && now - (lastAt.get(kind) ?? 0) < REPEAT_MS) return
-      lastAt.set(kind, now)
-      if (episode) lastAwayFlag = now
-      recordEvent(roomId, userId, kind, detail)
-      send({ type: 'flag', from: userId, name: live.current.name, kind, detail })
-      setFlags((prior) => prior + 1)
-    }
+    // A page driven by Selenium, Puppeteer or Playwright says so here.
+    if (navigator.webdriver) raise('automation', { reason: 'webdriver' })
 
     // ---- leaving the room -------------------------------------------------
 
@@ -316,7 +402,7 @@ export function useProctor({
       // Live to the interviewer only once it is clearly a real departure.
       announceTimer = window.setTimeout(() => {
         announced = true
-        send({ type: 'away', from: userId, name: live.current.name, reason })
+        emit({ type: 'away', from: userId, name: live.current.name, reason })
       }, MIN_AWAY_MS)
     }
 
@@ -326,9 +412,9 @@ export function useProctor({
       const ms = Date.now() - awaySince
       awaySince = null
       window.clearTimeout(announceTimer)
-      if (announced) send({ type: 'back', from: userId })
+      if (announced) emit({ type: 'back', from: userId })
       if (reason === 'window' && ms < MIN_AWAY_MS) return
-      flag(reason === 'tab' ? 'left_tab' : 'lost_focus', { ms })
+      raise(reason === 'tab' ? 'left_tab' : 'lost_focus', { ms })
       setWarning(
         `You were away from the room for ${seconds(ms)}. That was recorded, and the interviewer saw it as it happened.`,
       )
@@ -350,14 +436,14 @@ export function useProctor({
       window.clearTimeout(exitTimer)
       exitTimer = window.setTimeout(() => {
         if (document.fullscreenElement) return
-        if (awaySince !== null || Date.now() - lastAwayFlag < 1500) return
-        flag('fullscreen_exit')
+        if (awaySince !== null || Date.now() - lastAwayFlag.current < 1500) return
+        raise('fullscreen_exit')
       }, 400)
     }
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       confirmingLeave = true
-      flag('leave_attempt')
+      raise('leave_attempt')
       event.preventDefault()
       // Still what Chromium reads to decide whether to ask.
       event.returnValue = ''
@@ -378,7 +464,7 @@ export function useProctor({
       if (!anchor) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      flag('nav_blocked', { href: anchor.getAttribute('href') })
+      raise('nav_blocked', { href: anchor.getAttribute('href') })
       live.current.onNotice('Links out of the room are off. Use Leave in the top bar when you are done.')
     }
 
@@ -387,7 +473,7 @@ export function useProctor({
     window.history.pushState(window.history.state, '', window.location.href)
     const onPopState = () => {
       window.history.pushState(window.history.state, '', window.location.href)
-      flag('nav_blocked', { href: 'back' })
+      raise('nav_blocked', { href: 'back' })
       live.current.onNotice('Back is off while the interview runs. Use Leave in the top bar when you are done.')
     }
 
@@ -409,7 +495,7 @@ export function useProctor({
       if (!chars) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      flag('copy_blocked', { chars })
+      raise('copy_blocked', { chars })
       live.current.onNotice('Copying the problem out of the room is off.')
     }
 
@@ -423,10 +509,15 @@ export function useProctor({
       const value = norm(event.clipboardData?.getData('text/plain') ?? '')
       if (!value.trim()) return
       const doc = norm(live.current.text?.toString() ?? '')
-      if (copied.includes(value) || doc.includes(value)) return
+      if (copied.includes(value) || doc.includes(value)) {
+        // An allowed paste inserts a lot at once too, so the injection check
+        // has to know it was a paste and not a machine typing.
+        lastPaste.current = Date.now()
+        return
+      }
       event.preventDefault()
       event.stopImmediatePropagation()
-      flag('paste_blocked', { chars: value.length })
+      raise('paste_blocked', { chars: value.length })
       live.current.onNotice('Pasting from outside the room is off. Code copied inside the room still pastes.')
     }
 
@@ -441,23 +532,64 @@ export function useProctor({
       if (dragging) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      if (event.dataTransfer?.types.includes('text/plain')) flag('drop_blocked')
+      if (event.dataTransfer?.types.includes('text/plain')) raise('drop_blocked')
     }
 
     // ---- the keyboard -----------------------------------------------------
 
+    // A rolling count of keys that actually produce a character, so a large
+    // insertion can be checked against the typing that supposedly made it.
+    const strokes: number[] = []
+    const countStroke = (event: KeyboardEvent) => {
+      const produces =
+        event.key.length === 1 || event.key === 'Enter' || event.key === 'Tab' || event.key === 'Backspace'
+      if (!produces || event.ctrlKey || event.metaKey || event.altKey) return
+      strokes.push(performance.now())
+    }
+    const recentStrokes = () => {
+      const cut = performance.now() - KEY_WINDOW_MS
+      while (strokes.length && strokes[0] < cut) strokes.shift()
+      return strokes.length
+    }
+
     const onKeyDown = (event: KeyboardEvent) => {
+      countStroke(event)
       const key = event.key.toLowerCase()
       const devtools = isDevtools(event, key)
       if (!devtools && !isEscape(event, key)) return
       event.preventDefault()
       event.stopImmediatePropagation()
       if (devtools) {
-        flag('devtools_blocked', { key: shortcutName(event) })
+        raise('devtools_blocked', { key: shortcutName(event) })
       } else {
-        flag('shortcut_blocked', { key: shortcutName(event) })
+        raise('shortcut_blocked', { key: shortcutName(event) })
       }
     }
+
+    // ---- text the candidate did not type ----------------------------------
+
+    // Autotype helpers and AI assistants put their answer in by dispatching
+    // input events or by execCommand, neither of which is a keystroke. A large
+    // local insertion with almost no typing behind it, and not from a paste we
+    // allowed, is that.
+    const onText = (event: Y.YTextEvent, transaction: Y.Transaction) => {
+      if (!transaction.local) return
+      let inserted = 0
+      for (const part of event.changes.delta) {
+        if (typeof part.insert === 'string') inserted += part.insert.length
+      }
+      if (inserted < INJECT_CHARS) return
+      if (Date.now() - lastPaste.current < 500) return
+      // Real typing of this much text leaves a trail of keystrokes. A snippet
+      // acceptance is a few keys for many characters, so the bar is generous:
+      // only near-zero typing for a big insertion is called out.
+      if (recentStrokes() >= Math.max(4, inserted / 8)) return
+      raise('injected', { chars: inserted })
+      setWarning(
+        `${inserted} characters appeared without being typed. That was recorded and the interviewer was told.`,
+      )
+    }
+    live.current.text?.observe(onText)
 
     // The native menu is where Inspect lives. The editor opens its own menu
     // and cancels this event first, so it still works there.
@@ -469,9 +601,22 @@ export function useProctor({
 
     const screen = window.screen as Screen & EventTarget
     const onScreen = () => {
-      if (hasSecondScreen()) flag('multi_screen')
+      if (hasSecondScreen()) raise('multi_screen')
     }
     onScreen()
+
+    // ---- proof it is still watching ---------------------------------------
+
+    const beat = () =>
+      emit({
+        type: 'beat',
+        from: userId,
+        name: live.current.name,
+        flags: flagsRef.current,
+        screen: Boolean(screenStream.current),
+      })
+    beat()
+    const beatTimer = window.setInterval(beat, BEAT_MS)
 
     document.addEventListener('visibilitychange', onVisibility)
     document.addEventListener('fullscreenchange', onFullscreen)
@@ -496,7 +641,9 @@ export function useProctor({
     return () => {
       window.clearTimeout(announceTimer)
       window.clearTimeout(exitTimer)
-      if (announced && awaySince !== null) send({ type: 'back', from: userId })
+      window.clearInterval(beatTimer)
+      if (announced && awaySince !== null) emit({ type: 'back', from: userId })
+      live.current.text?.unobserve(onText)
       document.removeEventListener('visibilitychange', onVisibility)
       document.removeEventListener('fullscreenchange', onFullscreen)
       window.removeEventListener('blur', onBlur)
@@ -517,17 +664,75 @@ export function useProctor({
       window.removeEventListener('contextmenu', onContextMenu)
       screen.removeEventListener?.('change', onScreen)
     }
-  }, [active, roomId, userId])
+  }, [active, roomId, userId, raise, emit])
 
-  // Out of the room, out of fullscreen: leaving should hand the screen back.
+  // The screen goes to the host as a low-rate stream of frames, so opening
+  // another app or another browser is on the interviewer's screen even though
+  // it never touches this tab. Drawn from an offscreen video into a canvas.
+  useEffect(() => {
+    if (!active || !sharing) return
+    const stream = screenStream.current
+    if (!stream) return
+    const video = document.createElement('video')
+    video.srcObject = stream
+    video.muted = true
+    void video.play().catch(() => {})
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+
+    const grab = () => {
+      if (!context || !video.videoWidth) return
+      const scale = Math.min(1, FRAME_WIDTH / video.videoWidth)
+      canvas.width = Math.round(video.videoWidth * scale)
+      canvas.height = Math.round(video.videoHeight * scale)
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
+      try {
+        emit({ type: 'frame', from: userId, data: canvas.toDataURL('image/jpeg', 0.4) })
+      } catch {
+        // A tainted canvas cannot be read; nothing to send.
+      }
+    }
+    const timer = window.setInterval(grab, FRAME_MS)
+    const warm = window.setTimeout(grab, 600)
+    return () => {
+      window.clearInterval(timer)
+      window.clearTimeout(warm)
+      video.srcObject = null
+    }
+  }, [active, sharing, emit, userId])
+
+  // Out of the room: hand the screen and the fullscreen back.
   useEffect(() => {
     if (!active) return
-    return () => leaveFullscreen()
+    return () => {
+      leaveFullscreen()
+      screenStream.current?.getTracks().forEach((track) => track.stop())
+      screenStream.current = null
+    }
   }, [active])
+
+  const shareScreen = useCallback(async () => {
+    const result = await captureScreen()
+    if (!result.ok) {
+      raise(result.reason === 'partial' ? 'screen_partial' : 'screen_declined')
+      setSharing(false)
+      return
+    }
+    screenStream.current = result.stream
+    // The candidate clicking the browser's own "Stop sharing" ends the track.
+    result.stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+      screenStream.current = null
+      setSharing(false)
+      raise('screen_stopped')
+    })
+    setSharing(true)
+  }, [raise])
 
   const begin = async () => {
     const ok = await enterFullscreen()
     setFullscreenRequired(ok)
+    const media = navigator.mediaDevices as MediaDevices & { getDisplayMedia?: unknown }
+    setScreenRequired(Boolean(media.getDisplayMedia))
     setStarted(true)
   }
 
@@ -539,10 +744,12 @@ export function useProctor({
   return {
     phase: !enabled ? 'off' : started ? 'active' : 'intro',
     needsFullscreen: active && fullscreenRequired && !fullscreen,
+    needsScreen: active && screenRequired && !sharing,
     warning: active ? warning : null,
     flags,
     begin,
     resume,
+    shareScreen,
   }
 }
 
@@ -552,6 +759,14 @@ export interface Watched {
   flags: number
   /** Set while the candidate is somewhere else right now. */
   away: 'tab' | 'window' | null
+  /** Whether the candidate is sharing their screen. Null before the first beat. */
+  screen: boolean | null
+  /**
+   * Whether the candidate's tab is still reporting in. False means the
+   * heartbeat went silent, which is a tab closed or the monitoring torn out.
+   * Null before the candidate has ever reported.
+   */
+  alive: boolean | null
 }
 
 interface WatchOptions {
@@ -561,30 +776,76 @@ interface WatchOptions {
   onFlag: (from: string, name: string, line: string) => void
 }
 
+interface RawSeat {
+  flags: number
+  away: 'tab' | 'window' | null
+  screen: boolean | null
+  lastBeat: number
+  everBeat: boolean
+}
+
+/** A heartbeat older than this means the tab has gone dark. */
+const STALE_MS = 6500
+
 // supabase-js has no way to take a broadcast handler off a channel, so each
 // channel is bound once and the handler it calls is swapped instead. Binding
 // again on every effect run would count every flag twice under StrictMode.
 const watched = new WeakSet<RealtimeChannel>()
+
+export interface WatchResult {
+  seats: Record<string, Watched>
+  /** The latest screen frame per candidate, as a data URL. */
+  frames: Record<string, string>
+}
 
 export function useProctorWatch({
   enabled,
   roomId,
   channel,
   onFlag,
-}: WatchOptions): Record<string, Watched> {
-  const [seats, setSeats] = useState<Record<string, Watched>>({})
+}: WatchOptions): WatchResult {
+  const [raw, setRaw] = useState<Record<string, RawSeat>>({})
+  const [frames, setFrames] = useState<Record<string, string>>({})
+  // Ticks so `alive` is recomputed as heartbeats age, without a signal to
+  // hang it on: silence is exactly the absence of one.
+  const [, setNow] = useState(0)
+
+  const blank = (): RawSeat => ({
+    flags: 0,
+    away: null,
+    screen: null,
+    lastBeat: 0,
+    everBeat: false,
+  })
 
   const handle = useRef<(signal: Signal) => void>(() => {})
   handle.current = (signal: Signal) => {
     if (!enabled) return
-    setSeats((prior) => {
-      const held = prior[signal.from] ?? { flags: 0, away: null }
-      const next: Watched =
-        signal.type === 'flag'
-          ? { ...held, flags: held.flags + 1 }
-          : signal.type === 'away'
-            ? { ...held, away: signal.reason }
-            : { ...held, away: null }
+    if (signal.type === 'frame') {
+      setFrames((prior) => ({ ...prior, [signal.from]: signal.data }))
+      return
+    }
+    const now = Date.now()
+    setRaw((prior) => {
+      const held = prior[signal.from] ?? blank()
+      let next: RawSeat
+      if (signal.type === 'flag') {
+        next = { ...held, flags: held.flags + 1, lastBeat: now, everBeat: true }
+      } else if (signal.type === 'away') {
+        next = { ...held, away: signal.reason, lastBeat: now, everBeat: true }
+      } else if (signal.type === 'back') {
+        next = { ...held, away: null, lastBeat: now, everBeat: true }
+      } else {
+        // A heartbeat, which also carries the flag count so a host who joined
+        // late still sees the right total.
+        next = {
+          ...held,
+          flags: Math.max(held.flags, signal.flags),
+          screen: signal.screen,
+          lastBeat: now,
+          everBeat: true,
+        }
+      }
       return { ...prior, [signal.from]: next }
     })
     if (signal.type === 'flag') {
@@ -607,6 +868,12 @@ export function useProctorWatch({
     })
   }, [channel])
 
+  useEffect(() => {
+    if (!enabled) return
+    const timer = window.setInterval(() => setNow((value) => value + 1), 2000)
+    return () => window.clearInterval(timer)
+  }, [enabled])
+
   // A refreshed interviewer tab starts from what is already on the record,
   // not from zero. The timeline is readable by the owner and nobody else.
   useEffect(() => {
@@ -621,10 +888,10 @@ export function useProctorWatch({
             counts[entry.actor] = (counts[entry.actor] ?? 0) + 1
           }
         }
-        setSeats((prior) => {
+        setRaw((prior) => {
           const next = { ...prior }
           for (const [actor, count] of Object.entries(counts)) {
-            const held = next[actor] ?? { flags: 0, away: null }
+            const held = next[actor] ?? blank()
             next[actor] = { ...held, flags: Math.max(held.flags, count) }
           }
           return next
@@ -639,5 +906,17 @@ export function useProctorWatch({
     }
   }, [enabled, roomId])
 
-  return enabled ? seats : {}
+  if (!enabled) return { seats: {}, frames: {} }
+
+  const now = Date.now()
+  const seats: Record<string, Watched> = {}
+  for (const [id, seat] of Object.entries(raw)) {
+    seats[id] = {
+      flags: seat.flags,
+      away: seat.away,
+      screen: seat.screen,
+      alive: seat.everBeat ? now - seat.lastBeat < STALE_MS : null,
+    }
+  }
+  return { seats, frames }
 }

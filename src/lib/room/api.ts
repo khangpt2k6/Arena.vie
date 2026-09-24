@@ -175,3 +175,27 @@ export async function sendMessage(roomId: string, userId: string, body: string):
     .insert({ room_id: roomId, user_id: userId, body: trimmed.slice(0, 4000) })
   if (error) throw new Error(error.message)
 }
+
+/**
+ * The interviewer's private notes for a room.
+ *
+ * One row per room, owner only by policy, and deliberately never on realtime:
+ * a candidate cannot read the notes or even see that they changed. Absent until
+ * the owner first writes, so a missing row reads as an empty pad.
+ */
+export async function readNote(roomId: string): Promise<string> {
+  const { data, error } = await client()
+    .from('room_notes')
+    .select('body')
+    .eq('room_id', roomId)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return (data?.body as string | undefined) ?? ''
+}
+
+export async function saveNote(roomId: string, body: string): Promise<void> {
+  const { error } = await client()
+    .from('room_notes')
+    .upsert({ room_id: roomId, body }, { onConflict: 'room_id' })
+  if (error) throw new Error(error.message)
+}

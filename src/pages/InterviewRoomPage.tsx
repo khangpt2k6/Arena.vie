@@ -17,6 +17,7 @@ import { useProctor, useProctorWatch } from '../lib/room/proctor'
 import type { GradeReport } from '../lib/room/problem'
 import { RoomVideo } from '../components/room/RoomVideo'
 import { ProctorGate } from '../components/room/ProctorGate'
+import { NotesPane } from '../components/room/NotesPane'
 import { AuthoredStatement } from '../components/room/AuthoredStatement'
 import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
@@ -160,6 +161,7 @@ export function InterviewRoomPage() {
   const [gradeStage, setGradeStage] = useState('')
   const [gradeError, setGradeError] = useState<string | null>(null)
   const [authoringOpen, setAuthoringOpen] = useState(false)
+  const [sideTab, setSideTab] = useState<'chat' | 'notes'>('chat')
   const chatEnd = useRef<HTMLDivElement>(null)
 
   const builtin = session.problemSlug ? getProblem(session.problemSlug) : undefined
@@ -369,7 +371,7 @@ export function InterviewRoomPage() {
     text: session.text,
     onNotice: (text) => pushNotice(text, 'var(--color-hard)', 'flag'),
   })
-  const watch = useProctorWatch({
+  const { seats: watch, frames: screens } = useProctorWatch({
     enabled: isOwner,
     roomId,
     channel: session.channel,
@@ -1331,18 +1333,8 @@ export function InterviewRoomPage() {
 
   /* ---------- the sidebar ---------- */
 
-  const chatPanel = (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
-      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
-        <span className="text-muted" aria-hidden>
-          <BubbleIcon />
-        </span>
-        <h2 className="room-eyebrow text-muted">Room chat</h2>
-        {session.messages.length > 0 && (
-          <span className="text-[11px] tabular-nums text-muted">{session.messages.length}</span>
-        )}
-      </div>
-
+  const chatBody = (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
         {session.messages.length === 0 ? (
           <div className="grid place-items-center px-4 py-8 text-center">
@@ -1429,6 +1421,66 @@ export function InterviewRoomPage() {
     </div>
   )
 
+  // A candidate sees the chat and nothing else. The interviewer gets a second
+  // pane for private notes, kept apart from the chat so a note is never one
+  // slip of the send button away from the person being interviewed.
+  const chatPanel = (
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+        <span className="text-muted" aria-hidden>
+          <BubbleIcon />
+        </span>
+        <h2 className="room-eyebrow text-muted">Room chat</h2>
+        {session.messages.length > 0 && (
+          <span className="text-[11px] tabular-nums text-muted">{session.messages.length}</span>
+        )}
+      </div>
+      {chatBody}
+    </div>
+  )
+
+  const sidePanel = isOwner ? (
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+      <div className="flex shrink-0 border-b border-line" role="tablist" aria-label="Notes and chat">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={sideTab === 'notes'}
+          onClick={() => setSideTab('notes')}
+          className="room-side-tab room-focus"
+          data-on={sideTab === 'notes'}
+        >
+          <PenIcon />
+          Notes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={sideTab === 'chat'}
+          onClick={() => setSideTab('chat')}
+          className="room-side-tab room-focus"
+          data-on={sideTab === 'chat'}
+        >
+          <BubbleIcon />
+          Chat
+          {session.messages.length > 0 && (
+            <span className="text-[10px] tabular-nums text-muted">{session.messages.length}</span>
+          )}
+        </button>
+      </div>
+      {/* Both kept mounted so the note draft and the chat scroll survive a
+          switch; the hidden one is folded away rather than unmounted. */}
+      <div className={`min-h-0 flex-1 ${sideTab === 'notes' ? 'flex flex-col' : 'hidden'}`}>
+        <NotesPane roomId={roomId} />
+      </div>
+      <div className={`min-h-0 flex-1 ${sideTab === 'chat' ? 'flex flex-col' : 'hidden'}`}>
+        {chatBody}
+      </div>
+    </div>
+  ) : (
+    chatPanel
+  )
+
   const sidebar = (
     // The camera panel against the chat. The clamps are what guarantee the
     // chat a readable window: at most 55% of the sidebar goes to camera, so
@@ -1447,9 +1499,10 @@ export function InterviewRoomPage() {
             selfId={userId}
             peers={session.peers}
             watch={isOwner ? watch : undefined}
+            screens={isOwner ? screens : undefined}
           />
         }
-        second={chatPanel}
+        second={sidePanel}
       />
     </aside>
   )

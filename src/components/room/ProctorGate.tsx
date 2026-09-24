@@ -12,6 +12,7 @@ import type { Proctor } from '../../lib/room/proctor'
 
 const RULES = [
   'The room runs in fullscreen. Leaving it covers the room until you come back.',
+  'You share your whole screen for the interview. The interviewer sees it the whole time.',
   'Switching tabs or windows is recorded with how long you were gone.',
   'Pasting text from outside the room is blocked. Code copied inside it still pastes.',
   'Closing, reloading and following links out of the room are blocked.',
@@ -46,6 +47,25 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
         <p className="mt-3 text-[12px] leading-5 text-muted">
           The call is separate: join it with the microphone from the panel on the right once you
           are in.
+        </p>
+      </Card>
+    )
+  }
+
+  if (proctor.needsScreen) {
+    return (
+      <Card
+        eyebrow="Share your screen"
+        title="Share your entire screen to carry on"
+        tone="bad"
+        action="Share the whole screen"
+        pending={pending}
+        onAction={() => act(proctor.shareScreen)}
+      >
+        <p className="mt-2 text-[13px] leading-5 text-ink-soft">
+          Pick <strong>Entire screen</strong> in the browser prompt, not a window or a tab. A window
+          or a single tab is not enough and the room stays covered. Stopping the share covers it
+          again, and both are recorded.
         </p>
       </Card>
     )
