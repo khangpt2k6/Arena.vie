@@ -343,9 +343,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
 
     connection.onconnectionstatechange = () => {
       if (connection.connectionState === 'failed') {
-        setNotice(
-          'A direct connection failed, most likely a symmetric NAT. That needs a TURN relay, which this build does not have.',
-        )
+        setNotice('Peer connection failed. Your network may be blocking it.')
         // Asking the browser to gather again recovers the common case where a
         // candidate arrived late rather than never.
         try {
@@ -455,11 +453,11 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   const deviceError = (error: unknown, what: 'microphone' | 'camera'): string => {
     const name = (error as { name?: string }).name
     if (name === 'NotAllowedError') {
-      return `The browser blocked the ${what}. Allow it for this site and try again.`
+      return `The ${what} is blocked. Allow it and retry.`
     }
-    if (name === 'NotFoundError' || name === 'OverconstrainedError') return `No ${what} was found.`
-    if (name === 'NotReadableError') return `Another app is using the ${what}. Close it and try again.`
-    return `Could not start the ${what}.`
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') return `No ${what} found.`
+    if (name === 'NotReadableError') return `Another app is using the ${what}.`
+    return `Couldn't start the ${what}.`
   }
 
   /** Put one of our tracks on every connection, existing or not. */
@@ -501,7 +499,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
         const name = (error as { name?: string }).name
         if (!withCamera || name === 'NotAllowedError') throw error
         stream = await whileAsking(() => navigator.mediaDevices.getUserMedia({ audio: AUDIO }))
-        setNotice(`${deviceError(error, 'camera')} You joined with the microphone only.`)
+        setNotice(`${deviceError(error, 'camera')} Joined with mic only.`)
       }
 
       localStream.current = stream
@@ -619,7 +617,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 type="button"
                 onClick={toggleMute}
                 aria-pressed={muted}
-                title={muted ? 'Unmute your microphone' : 'Mute your microphone'}
+                title={muted ? 'Unmute' : 'Mute'}
                 className={iconButton(muted)}
               >
                 {muted ? <MicOffIcon /> : <MicIcon />}
@@ -629,7 +627,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 onClick={() => void toggleCamera()}
                 disabled={busy}
                 aria-pressed={!cam}
-                title={cam ? 'Turn your camera off' : 'Turn your camera on'}
+                title={cam ? 'Camera off' : 'Camera on'}
                 className={iconButton(!cam)}
               >
                 {cam ? <CameraIcon /> : <CameraOffIcon />}
@@ -637,7 +635,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
               <button
                 type="button"
                 onClick={leave}
-                title="Leave the call. You stay in the room."
+                title="Leave call"
                 className="press room-focus inline-flex items-center gap-1 rounded-md border border-hard/35 bg-hard/8 px-1.5 py-0.5 text-[11px] font-medium text-hard hover:bg-hard/15"
               >
                 <HangUpIcon />
@@ -650,7 +648,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 type="button"
                 onClick={() => void join(false)}
                 disabled={!channel || busy}
-                title="Join the call with your microphone. You can add the camera after."
+                title="Join with mic"
                 className="press room-focus inline-flex items-center gap-1 rounded-md border border-brand bg-brand px-1.5 py-0.5 text-[11px] font-medium text-white hover:bg-brand-dark disabled:opacity-50"
               >
                 <MicIcon />
@@ -660,7 +658,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 type="button"
                 onClick={() => void join(true)}
                 disabled={!channel || busy}
-                title="Join the call with your camera and microphone"
+                title="Join with camera"
                 className={iconButton(false)}
               >
                 <CameraIcon />
@@ -712,7 +710,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
           className="press room-focus animate-fade-up mx-3 mb-2.5 flex shrink-0 items-center gap-1.5 rounded-md border border-brand-ring bg-brand-soft px-2 py-1.5 text-left text-[11px] leading-4 font-medium text-grade-part"
         >
           <SpeakerIcon />
-          The browser held back the room&apos;s sound. Click to hear everyone.
+          Sound blocked. Click to hear.
         </button>
       )}
 
@@ -782,7 +780,7 @@ function ScreenStrip({
               type="button"
               disabled={!live}
               onClick={() => live && onZoom(frame)}
-              title={live ? `${peer.displayName}'s screen, click to enlarge` : peer.displayName}
+              title={live ? 'Click to enlarge' : peer.displayName}
               className="room-screen room-focus press"
               data-state={lost ? 'lost' : off ? 'off' : live ? 'live' : 'wait'}
             >
@@ -861,7 +859,7 @@ function Tile({
           {lost ? (
             <span
               className="room-away rounded bg-hard px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
-              title="This tab has stopped reporting: closed, asleep or the monitoring was removed"
+              title="Tab stopped reporting"
             >
               No signal
             </span>
@@ -869,7 +867,7 @@ function Tile({
             away && (
               <span
                 className="room-away rounded px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
-                title={away === 'tab' ? 'On another tab right now' : 'In another window right now'}
+                title={away === 'tab' ? 'On another tab' : 'In another window'}
               >
                 Away
               </span>
@@ -878,7 +876,7 @@ function Tile({
           {watched && watched.flags > 0 && (
             <span
               className="ml-auto inline-flex items-center gap-0.5 rounded bg-hard px-1 text-[9px] leading-[14px] font-bold text-white tabular-nums"
-              title={`${watched.flags} proctoring flag${watched.flags === 1 ? '' : 's'} this session`}
+              title={`${watched.flags} flag${watched.flags === 1 ? '' : 's'}`}
             >
               <FlagIcon />
               {watched.flags}
@@ -889,7 +887,7 @@ function Tile({
       <span className="room-tile-ring" data-live={picture} data-speaking={speaking} />
       <span className="room-tile-name" data-live={picture}>
         {seat.role === 'owner' && (
-          <span className="shrink-0 opacity-80" title="Host of this room">
+          <span className="shrink-0 opacity-80" title="Host">
             <CrownIcon />
           </span>
         )}
@@ -900,7 +898,7 @@ function Tile({
         {inCall && muted && (
           <span
             className="ml-auto shrink-0 text-hard"
-            title={self ? 'Your microphone is muted' : 'Muted'}
+            title="Muted"
           >
             <MicOffIcon />
           </span>

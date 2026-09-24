@@ -383,19 +383,16 @@ export function InterviewRoomPage() {
 
   if (seat && !userId) {
     return (
-      <Shell title="Restoring your session" tone="wait">
-        <p>If this does not clear, join again from the lobby with the room code.</p>
+      <Shell title="Restoring session" tone="wait">
+        <p>Stuck? Rejoin from the lobby.</p>
       </Shell>
     )
   }
 
   if (!seat) {
     return (
-      <Shell title="This tab has no seat in that room">
-        <p>
-          Seats are held per tab. Join again with the room code and you will be put back in the
-          same seat rather than taking a new one.
-        </p>
+      <Shell title="No seat in this room">
+        <p>Rejoin with the room code.</p>
         <LobbyLink />
       </Shell>
     )
@@ -403,7 +400,7 @@ export function InterviewRoomPage() {
 
   if (session.status === 'error') {
     return (
-      <Shell title="Could not join the room" tone="bad">
+      <Shell title="Couldn't join" tone="bad">
         <p>{session.detail}</p>
         <LobbyLink />
       </Shell>
@@ -412,8 +409,7 @@ export function InterviewRoomPage() {
 
   if (session.status === 'closed') {
     return (
-      <Shell title="The interviewer closed this room" tone="bad">
-        <p>The document is no longer shared. Nothing was deleted.</p>
+      <Shell title="Room closed" tone="bad">
         <LobbyLink />
       </Shell>
     )
@@ -426,11 +422,11 @@ export function InterviewRoomPage() {
   const canSubmit = usesAuthored ? authoredTotal > 0 : Boolean(session.problemSlug)
   const submitHint = !canSubmit
     ? usesAuthored
-      ? 'The interviewer has not written any cases yet, so there is nothing to grade against.'
-      : 'The room is on a blank sheet. Submit needs a problem: the host can load a built-in one from the top bar or write their own.'
+      ? 'No cases to grade yet.'
+      : 'Load a problem to submit.'
     : usesAuthored
-      ? `Submit runs the file once per case, compares what it printed, and puts the same verdict on every seat. ${authored.counts.hidden > 0 ? 'The hidden cases cannot be read from this seat, so they are reported as not run.' : ''}`.trim()
-      : 'Submit grades the document against the whole built in suite, not just the sample cases, and puts the same verdict on every seat.'
+      ? 'Grades every case.'
+      : 'Grades the full suite.'
 
   const run = async () => {
     if (!session.text || running) return
@@ -616,7 +612,6 @@ export function InterviewRoomPage() {
     // scrolls, and a caret's key is exactly what you want on screen then.
     <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 border-b border-line bg-surface-alt px-3 py-1">
       <span className="font-mono text-[11px] text-muted">solution.py</span>
-      <span className="room-eyebrow text-muted/80">shared document</span>
       <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
         {session.peers.map((peer) => (
           <span
@@ -643,17 +638,13 @@ export function InterviewRoomPage() {
           <CollabEditor text={session.text} awareness={session.awareness} language="python" />
         </Suspense>
       ) : (
-        <CodeSkeleton label="Joining the room" />
+        <CodeSkeleton label="Joining" />
       )}
 
       {emptySheet && session.text && (
         <div className="pointer-events-none absolute inset-x-0 top-[34%] flex flex-col items-center gap-1 px-6 text-center">
           <p className="text-[13px] font-medium text-muted">
-            {problem ? 'The sheet is empty' : 'Blank sheet'}
-          </p>
-          <p className="max-w-[42ch] text-[12px] leading-5 text-muted/80">
-            Type here and every seat sees the keystroke. Run executes the file as written, and the
-            output goes to everyone.
+            {problem ? 'Empty sheet' : 'Blank sheet'}
           </p>
         </div>
       )}
@@ -694,10 +685,10 @@ export function InterviewRoomPage() {
       : outcome
         ? `${outcome.ok ? 'Ran' : 'Failed'} in ${outcome.timeMs} ms · by ${outcome.by}`
         : usesAuthored && activeAuthored
-          ? `Run feeds ${activeAuthored.name || `case ${activeAuthored.ordinal}`} to solution.py on stdin`
+          ? `Case: ${activeAuthored.name || `case ${activeAuthored.ordinal}`}`
           : casesReady
-            ? `Run checks solution.py against ${activeCase.name}`
-            : 'Run executes solution.py exactly as written'
+            ? `Case: ${activeCase.name}`
+            : 'Runs solution.py as is'
 
   /**
    * Run, and a line saying what it is about to do.
@@ -710,7 +701,6 @@ export function InterviewRoomPage() {
   const actionBar = (
     <div className="flex shrink-0 items-center gap-3 border-t border-line bg-surface-alt px-3 py-2">
       <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{statusLine}</span>
-      <span className="hidden shrink-0 text-[11px] text-muted xl:block">Runs for everyone</span>
       {/* Run execs the file. Submit says whether the answer is right. They are
           different questions, so they are different buttons, and the quieter
           one is the one that only proves the file parses. */}
@@ -818,8 +808,8 @@ export function InterviewRoomPage() {
                     setReport(null)
                     setGradeError(null)
                   }}
-                  title="Clear the verdict"
-                  aria-label="Clear the verdict"
+                  title="Clear result"
+                  aria-label="Clear result"
                   className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
                 >
                   <CloseIcon />
@@ -853,8 +843,8 @@ export function InterviewRoomPage() {
                 <button
                   type="button"
                   onClick={() => setOutcome(null)}
-                  title="Clear the output"
-                  aria-label="Clear the output"
+                  title="Clear output"
+                  aria-label="Clear output"
                   className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
                 >
                   <CloseIcon />
@@ -867,8 +857,8 @@ export function InterviewRoomPage() {
           type="button"
           onClick={() => setConsoleOpen((prior) => !prior)}
           aria-expanded={consoleOpen}
-          title={consoleOpen ? 'Collapse the console' : 'Expand the console'}
-          aria-label={consoleOpen ? 'Collapse the console' : 'Expand the console'}
+          title={consoleOpen ? 'Hide console' : 'Show console'}
+          aria-label={consoleOpen ? 'Hide console' : 'Show console'}
           className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
         >
           <span className={consoleOpen ? 'block' : 'block rotate-180'}>
@@ -906,7 +896,7 @@ export function InterviewRoomPage() {
                 {entry.hidden && (
                   <span
                     className="rounded border border-line bg-surface px-1 py-px text-[9px] font-semibold tracking-wide uppercase"
-                    title="Hidden from the candidate"
+                    title="Hidden from candidate"
                   >
                     hidden
                   </span>
@@ -919,7 +909,7 @@ export function InterviewRoomPage() {
             <div key={activeAuthored.id} className="animate-fade-up space-y-2">
               <div className="flex items-center gap-2">
                 <span className="min-w-0 truncate text-[12px] text-muted">
-                  stdin in, stdout out
+                  stdin / stdout
                 </span>
                 {testInput !== activeAuthored.input && (
                   <button
@@ -927,14 +917,14 @@ export function InterviewRoomPage() {
                     onClick={() => setTestInput(activeAuthored.input)}
                     className="press room-focus ml-auto shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-surface-alt hover:text-ink"
                   >
-                    Reset this input
+                    Reset
                   </button>
                 )}
               </div>
 
               <label className="block">
                 <span className="mb-1 block text-[11px] font-medium text-muted">
-                  Input, editable
+                  Input
                 </span>
                 <textarea
                   value={testInput}
@@ -957,32 +947,17 @@ export function InterviewRoomPage() {
       ) : (
         <div className="space-y-1 py-3">
           <p className="text-[12px] font-medium text-ink">
-            {unreadableHidden > 0 ? 'Every case here is hidden' : 'No cases yet'}
+            {unreadableHidden > 0 ? 'All cases hidden' : 'No cases yet'}
           </p>
-          <p className="max-w-[52ch] text-[11px] leading-5 text-muted">
-            {unreadableHidden > 0
-              ? 'There is nothing this seat can read, so there is nothing to run here. Submit still reports them, as not run.'
-              : isOwner
-                ? 'Open Author on the top bar and add a case. Until then Submit has nothing to grade against.'
-                : 'The interviewer is still writing this problem. Cases appear here as they are added.'}
-          </p>
+          {unreadableHidden === 0 && isOwner && (
+            <p className="max-w-[52ch] text-[11px] leading-5 text-muted">Add one under Author.</p>
+          )}
         </div>
       )}
 
       {unreadableHidden > 0 && authoredRunnable.length > 0 && (
         <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] leading-5 text-muted">
-          {unreadableHidden} further {unreadableHidden === 1 ? 'case is' : 'cases are'} hidden.
-          They are not readable from this seat, so Submit reports them as not run rather than as
-          passed.
-        </p>
-      )}
-
-      {isOwner && authored.counts.hidden > 0 && unreadableHidden === 0 && (
-        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] leading-5 text-muted">
-          You hold every case, hidden ones included, so your Submit grades all{' '}
-          {authored.counts.visible + authored.counts.hidden} of them. The candidate's Submit
-          cannot run the {authored.counts.hidden} hidden{' '}
-          {authored.counts.hidden === 1 ? 'one' : 'ones'} and says so.
+          +{unreadableHidden} hidden {unreadableHidden === 1 ? 'case' : 'cases'}
         </p>
       )}
     </div>
@@ -1023,14 +998,14 @@ export function InterviewRoomPage() {
                     onClick={() => setTestInput(activeCase.input)}
                     className="press room-focus ml-auto shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-surface-alt hover:text-ink"
                   >
-                    Reset this input
+                    Reset
                   </button>
                 )}
               </div>
 
               <label className="block">
                 <span className="mb-1 block text-[11px] font-medium text-muted">
-                  Input, editable
+                  Input
                 </span>
                 <textarea
                   value={testInput}
@@ -1049,22 +1024,14 @@ export function InterviewRoomPage() {
               </div>
 
               {!runnerCode && (
-                <p className="text-[11px] leading-5 text-muted">
-                  This problem has no Python runner, so Run executes the file as written and
-                  ignores the payload above.
-                </p>
+                <p className="text-[11px] leading-5 text-muted">No runner, input is ignored.</p>
               )}
             </div>
           )}
         </>
       ) : (
         <div className="space-y-1 py-3">
-          <p className="text-[12px] font-medium text-ink">No cases loaded</p>
-          <p className="max-w-[52ch] text-[11px] leading-5 text-muted">
-            {problem
-              ? 'This problem ships no sample cases, so Run executes solution.py as written.'
-              : 'The room is on a blank sheet. Run executes solution.py as written, and anything it prints shows up under Output. The host can load a problem from the picker on the top bar to get its sample cases here.'}
-          </p>
+          <p className="text-[12px] font-medium text-ink">No cases</p>
         </div>
       )}
     </div>
@@ -1081,12 +1048,7 @@ export function InterviewRoomPage() {
           <div className="judging-bar h-[3px] overflow-hidden rounded-full bg-line" />
         </div>
       ) : !outcome ? (
-        <p className="py-3 text-[11px] leading-5 text-muted">
-          Nothing has run yet. Press Run and the result lands here for every seat, whoever
-          started it.
-          <br />
-          print() is safe: it comes back on its own line, kept apart from the runner output.
-        </p>
+        <p className="py-3 text-[11px] leading-5 text-muted">Nothing run yet.</p>
       ) : (
         <div className="animate-fade-up space-y-2">
           {outcome.caseName && (
@@ -1101,16 +1063,16 @@ export function InterviewRoomPage() {
               {outcome.expected !== undefined && (
                 <OutBlock label="Expected output" body={outcome.expected} />
               )}
-              {outcome.stdout && <OutBlock label="Printed by your code" body={outcome.stdout} />}
+              {outcome.stdout && <OutBlock label="Printed" body={outcome.stdout} />}
             </>
           ) : (
             (outcome.stdout || outcome.emitted) && (
-              <OutBlock label="Printed by your code" body={outcome.stdout || outcome.emitted} />
+              <OutBlock label="Printed" body={outcome.stdout || outcome.emitted} />
             )
           )}
 
           {!outcome.stderr && !outcome.stdout && !outcome.emitted && !outcome.caseName && (
-            <p className="font-mono text-[12px] text-muted">The file ran and printed nothing.</p>
+            <p className="font-mono text-[12px] text-muted">No output.</p>
           )}
         </div>
       )}
@@ -1221,12 +1183,9 @@ export function InterviewRoomPage() {
         <span className="room-eyebrow shrink-0 text-muted">Problem</span>
         <span className="truncate text-[13px] font-semibold text-ink">{authoredTitle}</span>
         <span className="shrink-0 rounded border border-brand-ring bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-grade-part uppercase">
-          In room
+          Custom
         </span>
-        <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
-          {statementOpen ? 'Collapse' : 'Read the statement'}
-        </span>
-        <span className="room-chevron shrink-0 text-muted" data-open={statementOpen} aria-hidden>
+        <span className="room-chevron ml-auto shrink-0 text-muted" data-open={statementOpen} aria-hidden>
           <ChevronIcon />
         </span>
       </button>
@@ -1260,12 +1219,9 @@ export function InterviewRoomPage() {
       >
         {problem.difficulty}
       </span>
-      <span className="ml-auto hidden shrink-0 text-[11px] text-muted sm:inline">
-        {statementOpen ? 'Collapse' : 'Read the statement'}
-      </span>
       {/* On the trailing edge, pointing down when the panel is open, which
           is how a foldable section is read. */}
-      <span className="room-chevron shrink-0 text-muted" data-open={statementOpen} aria-hidden>
+      <span className="room-chevron ml-auto shrink-0 text-muted" data-open={statementOpen} aria-hidden>
         <ChevronIcon />
       </span>
     </button>
@@ -1276,11 +1232,6 @@ export function InterviewRoomPage() {
       </span>
       <span className="room-eyebrow shrink-0 text-muted">Problem</span>
       <span className="text-[13px] font-semibold text-ink">Blank editor</span>
-      <span className="min-w-0 truncate text-[11px] text-muted">
-        {isOwner
-          ? 'Load one from the selector above, or write your own here in the room.'
-          : 'The host has not loaded a problem. The editor is a blank sheet.'}
-      </span>
       {isOwner && (
         <button
           type="button"
@@ -1342,11 +1293,6 @@ export function InterviewRoomPage() {
               <ChatIcon />
             </span>
             <p className="mt-2 text-[12px] font-medium text-ink-soft">No messages yet</p>
-            <p className="mt-0.5 text-[11px] leading-4 text-muted">
-              {session.peers.length < 2
-                ? 'You are the only one here. Share the room code to fill a seat.'
-                : 'Chat stays with the room and is not part of the document.'}
-            </p>
           </div>
         ) : (
           session.messages.map((message, index) => {
@@ -1372,7 +1318,7 @@ export function InterviewRoomPage() {
                     <span
                       className="text-[11px] font-semibold"
                       style={{ color: shade(who.colour) }}
-                      title={here ? undefined : 'No longer in the room'}
+                      title={here ? undefined : 'Left the room'}
                     >
                       {here?.isSelf ? 'You' : who.displayName}
                     </span>
@@ -1401,8 +1347,8 @@ export function InterviewRoomPage() {
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Message the room"
-          aria-label="Message the room"
+          placeholder="Message"
+          aria-label="Message"
           className="room-focus min-w-0 flex-1 rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand focus:bg-surface"
         />
         <button
@@ -1430,7 +1376,7 @@ export function InterviewRoomPage() {
         <span className="text-muted" aria-hidden>
           <BubbleIcon />
         </span>
-        <h2 className="room-eyebrow text-muted">Room chat</h2>
+        <h2 className="room-eyebrow text-muted">Chat</h2>
         {session.messages.length > 0 && (
           <span className="text-[11px] tabular-nums text-muted">{session.messages.length}</span>
         )}
@@ -1527,7 +1473,7 @@ export function InterviewRoomPage() {
           </h1>
           <span
             className="room-clock"
-            title="Time since you joined this room"
+            title="Time in room"
             aria-label={`Session length ${clock(elapsed)}`}
           >
             <ClockIcon />
@@ -1537,7 +1483,7 @@ export function InterviewRoomPage() {
             <span
               className="proctor-pill"
               data-flagged={proctor.flags > 0}
-              title="Tab switches, leaving fullscreen and pasting from outside are recorded for the interviewer"
+              title="Tab switches and pastes get flagged"
             >
               <ShieldIcon />
               Proctored
@@ -1556,8 +1502,8 @@ export function InterviewRoomPage() {
           type="button"
           onClick={copy}
           data-copied={copied}
-          title="Copy the room code"
-          aria-label={`Room code ${code.split('').join(' ')}. Copy it.`}
+          title="Copy code"
+          aria-label={`Copy room code ${code.split('').join(' ')}`}
           className="room-code shrink-0"
         >
           {copied ? 'COPIED' : code}
@@ -1567,7 +1513,7 @@ export function InterviewRoomPage() {
         <button
           type="button"
           onClick={invite}
-          title="Copy an invitation with the lobby link and the code"
+          title="Copy invite"
           className="room-btn shrink-0"
         >
           {invited ? <CheckIcon /> : <InviteIcon />}
@@ -1582,7 +1528,7 @@ export function InterviewRoomPage() {
               <span
                 key={peer.userId}
                 title={`${peer.displayName}${peer.role === 'owner' ? ' · host' : ''}${peer.isSelf ? ' · you' : ''}${
-                  watched?.away ? ' · away right now' : ''
+                  watched?.away ? ' · away' : ''
                 }${watched?.flags ? ` · ${watched.flags} flag${watched.flags === 1 ? '' : 's'}` : ''}`}
                 className="animate-pop-in relative grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold text-white"
                 style={{
@@ -1638,12 +1584,8 @@ export function InterviewRoomPage() {
                 recordEvent(roomId, userId, 'problem_changed', { slug })
               }}
               disabled={usesAuthored}
-              aria-label="Problem loaded in this room"
-              title={
-                usesAuthored
-                  ? 'This room is running your own problem. Switch back under Author.'
-                  : 'Problem loaded in this room'
-              }
+              aria-label="Problem"
+              title={usesAuthored ? 'Custom problem on. Switch under Author.' : 'Problem'}
               className="room-select"
             >
               <option value="">Blank editor</option>
@@ -1663,7 +1605,7 @@ export function InterviewRoomPage() {
               }}
               aria-pressed={authoringOpen}
               data-on={authoringOpen}
-              title="Write your own problem and its cases for this room"
+              title="Write your own problem"
               className="room-btn room-btn-toggle"
             >
               <PenIcon />
@@ -1674,7 +1616,7 @@ export function InterviewRoomPage() {
             type="button"
             onClick={() => void run()}
             disabled={running || grading || !live}
-            title="Execute solution.py. This says whether it ran, not whether it is right."
+            title="Run without grading"
             className="room-btn"
           >
             {running ? <SpinIcon /> : <PlayIcon />}
@@ -1698,7 +1640,7 @@ export function InterviewRoomPage() {
             <button
               type="button"
               onClick={() => void close()}
-              title="End the session for everyone. The document is kept."
+              title="End for everyone"
               className="room-btn room-btn-danger"
             >
               <PowerIcon />
@@ -1708,7 +1650,7 @@ export function InterviewRoomPage() {
             <button
               type="button"
               onClick={() => void leave()}
-              title="Leave the room. The others stay."
+              title="Leave the room"
               className="room-btn"
             >
               <ExitIcon />
@@ -1826,7 +1768,6 @@ function Statement({ problem }: { problem: Problem }) {
         onClick={(event) => handleCodeCopy(event.target)}
         className="h-full overflow-y-auto px-4 pt-3 pb-6"
       >
-        <p className="mb-1 text-[13px] leading-5 text-muted">{problem.summary}</p>
         <div className="prose-problem" dangerouslySetInnerHTML={{ __html: description }} />
         {levels && <div className="prose-problem" dangerouslySetInnerHTML={{ __html: levels }} />}
       </div>
@@ -1867,7 +1808,7 @@ function LobbyLink() {
       to="/interview"
       className="press room-focus mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-dark"
     >
-      Back to the lobby
+      Back to lobby
     </Link>
   )
 }

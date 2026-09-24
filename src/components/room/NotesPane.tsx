@@ -73,10 +73,10 @@ export function NotesPane({ roomId }: { roomId: string }) {
     status === 'saving'
       ? 'Saving...'
       : status === 'error'
-        ? 'Not saved. Retrying as you type.'
+        ? 'Not saved, retrying'
         : status === 'saved'
           ? 'Saved'
-          : 'Only you can see these'
+          : ''
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
@@ -92,7 +92,7 @@ export function NotesPane({ roomId }: { roomId: string }) {
         value={body}
         onChange={(event) => setBody(event.target.value)}
         disabled={!loaded}
-        placeholder="Notes on the candidate: what they tried, where they got stuck, questions to follow up. Never shown to them."
+        placeholder="Notes on the candidate"
         spellCheck
         className="room-focus min-h-0 flex-1 resize-none border-0 bg-surface px-3 py-2 text-[13px] leading-6 text-ink outline-none placeholder:text-muted/70"
       />
