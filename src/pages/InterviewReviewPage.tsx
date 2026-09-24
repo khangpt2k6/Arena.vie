@@ -17,11 +17,12 @@ import { FLAG_KINDS, describeFlag } from '../lib/room/proctor'
 /**
  * One past session, read back.
  *
- * Four views of the same hour. The replay is the document rebuilt from the
- * ordered Yjs updates, so scrubbing shows the code as it actually grew rather
- * than a diff between two saves. The timeline is what happened around it. The
- * submissions are the graded runs with the exact source that earned each
- * score. The chat is the conversation.
+ * Views of the same hour. The replay is the document rebuilt from the ordered
+ * Yjs updates, so scrubbing shows the code as it actually grew rather than a
+ * diff between two saves. The timeline is what happened around it, proctoring
+ * flags included. The submissions are the graded runs with the exact source
+ * that earned each score. The chat is the conversation, and the notes are the
+ * host's own, shown only to the host.
  *
  * What arrives depends on who is asking, and that is decided by the policies
  * rather than here: an interviewer receives the whole timeline, a candidate
@@ -30,13 +31,14 @@ import { FLAG_KINDS, describeFlag } from '../lib/room/proctor'
  * correct answer and not a failure.
  */
 
-type Tab = 'replay' | 'timeline' | 'grades' | 'chat'
+type Tab = 'replay' | 'timeline' | 'grades' | 'chat' | 'notes'
 
 const TABS: [Tab, string][] = [
   ['replay', 'Replay'],
   ['timeline', 'Timeline'],
   ['grades', 'Submissions'],
   ['chat', 'Chat'],
+  ['notes', 'Notes'],
 ]
 
 /** Milliseconds between frames while playing, so an hour scrubs in about a minute. */
@@ -180,7 +182,7 @@ export function InterviewReviewPage() {
       <div className="mx-auto max-w-[720px] px-4 py-10">
         <h1 className="text-lg font-semibold tracking-tight text-ink">Session review</h1>
         <p className="mt-2 text-[13px] leading-6 text-muted">
-          {authState === 'syncing' ? 'Checking your session...' : 'Sign in to read a session back.'}
+          {authState === 'syncing' ? 'Checking your session...' : 'Sign in to view this.'}
         </p>
       </div>
     )
@@ -212,9 +214,7 @@ export function InterviewReviewPage() {
             {asking ? (
               <>
                 <span className="text-[11px] text-muted">
-                  {summary.isOwner
-                    ? 'Delete this session and everything in it?'
-                    : 'Remove from your history?'}
+                  {summary.isOwner ? 'Delete for all?' : 'Remove?'}
                 </span>
                 <button
                   type="button"
@@ -266,7 +266,7 @@ export function InterviewReviewPage() {
       )}
 
       <div className="mt-5 flex flex-wrap gap-1 border-b border-line">
-        {TABS.map(([key, label]) => {
+        {TABS.filter(([key]) => key !== 'notes' || summary?.isOwner).map(([key, label]) => {
           const count =
             key === 'replay'
               ? frames.length
@@ -274,7 +274,9 @@ export function InterviewReviewPage() {
                 ? record?.timeline.length ?? 0
                 : key === 'grades'
                   ? record?.submissions.length ?? 0
-                  : record?.messages.length ?? 0
+                  : key === 'chat'
+                    ? record?.messages.length ?? 0
+                    : null
           return (
             <button
               key={key}
@@ -287,7 +289,7 @@ export function InterviewReviewPage() {
               }`}
             >
               {label}
-              {record && (
+              {record && count !== null && (
                 <span className="ml-1.5 tabular-nums text-[11px] text-muted">{count}</span>
               )}
             </button>
@@ -303,10 +305,7 @@ export function InterviewReviewPage() {
         {record && tab === 'replay' && (
           <>
             {frames.length === 0 ? (
-              <Empty>
-                Nothing was recorded for this room. Sessions started before recording was added
-                have no replay, and a room nobody typed in has nothing to show.
-              </Empty>
+              <Empty>No replay.</Empty>
             ) : (
               <div className="card overflow-hidden">
                 <div className="flex flex-wrap items-center gap-3 border-b border-line px-3 py-2">
@@ -355,23 +354,13 @@ export function InterviewReviewPage() {
                 </div>
               </div>
             )}
-            <p className="mt-2 text-[11px] leading-5 text-muted">
-              Each step is a few seconds of editing, merged into one update before it was stored.
-              The replay is rebuilt by applying them in order, which is why it shows the code
-              growing rather than jumping between saves.
-            </p>
           </>
         )}
 
         {record && tab === 'timeline' && (
           <>
             {record.timeline.length === 0 ? (
-              <Empty>
-                No timeline entries reached this seat.
-                {summary && !summary.isOwner
-                  ? ' A candidate sees only their own entries here, because a note about how somebody typed is for the interviewer.'
-                  : ''}
-              </Empty>
+              <Empty>No timeline entries.</Empty>
             ) : (
               <ol className="space-y-1.5">
                 {record.timeline.map((entry) => (
@@ -400,7 +389,7 @@ export function InterviewReviewPage() {
         {record && tab === 'grades' && (
           <>
             {record.submissions.length === 0 ? (
-              <Empty>Nothing was submitted in this room.</Empty>
+              <Empty>No submissions.</Empty>
             ) : (
               <ul className="space-y-2">
                 {record.submissions.map((one) => {
@@ -429,11 +418,10 @@ export function InterviewReviewPage() {
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-muted">
                         <span className="tabular-nums">{formatWhen(one.at)}</span>
-                        <span className="tabular-nums">{Math.round(one.timeMs)} ms of judging</span>
+                        <span className="tabular-nums">{Math.round(one.timeMs)} ms</span>
                         {one.unrunnable > 0 && (
                           <span className="text-medium">
-                            {one.unrunnable} case{one.unrunnable === 1 ? '' : 's'} could not be read
-                            from that seat, so they were not run
+                            {one.unrunnable} not run
                           </span>
                         )}
                         {one.source && (
@@ -442,7 +430,7 @@ export function InterviewReviewPage() {
                             onClick={() => setOpenSource(open ? null : one.id)}
                             className="ml-auto font-medium text-brand hover:underline"
                           >
-                            {open ? 'Hide the code' : 'Show the code as graded'}
+                            {open ? 'Hide code' : 'Show code'}
                           </button>
                         )}
                       </div>
@@ -462,7 +450,7 @@ export function InterviewReviewPage() {
         {record && tab === 'chat' && (
           <>
             {record.messages.length === 0 ? (
-              <Empty>Nobody said anything in this room.</Empty>
+              <Empty>No messages.</Empty>
             ) : (
               <ul className="space-y-1.5">
                 {record.messages.map((message) => (
@@ -484,6 +472,23 @@ export function InterviewReviewPage() {
                   </li>
                 ))}
               </ul>
+            )}
+          </>
+        )}
+
+        {record && tab === 'notes' && (
+          <>
+            {record.notes.trim() === '' ? (
+              <Empty>No notes.</Empty>
+            ) : (
+              <div className="rounded-xl border border-line bg-surface px-4 py-3">
+                <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted uppercase">
+                  Private notes
+                </p>
+                <p className="whitespace-pre-wrap text-[13px] leading-6 text-ink-soft">
+                  {record.notes}
+                </p>
+              </div>
             )}
           </>
         )}

@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { readMessages } from './api'
+import { readMessages , readNote} from './api'
 import type { RoomMessage } from './api'
 import { readReplay, readTimeline } from './recorder'
 import type { ReplayFrame, TimelineEntry } from './recorder'
@@ -117,6 +117,8 @@ export interface RoomRecord {
   messages: RoomMessage[]
   timeline: TimelineEntry[]
   frames: ReplayFrame[]
+  /** The interviewer's private notes. Empty for anyone but the owner. */
+  notes: string
 }
 
 export async function readParticipants(roomId: string): Promise<HistoryParticipant[]> {
@@ -166,12 +168,13 @@ export async function readSubmissions(roomId: string): Promise<HistorySubmission
  * possible: one refusal must not blank the page.
  */
 export async function readRoomRecord(roomId: string): Promise<RoomRecord> {
-  const [participants, submissions, messages, timeline, frames] = await Promise.allSettled([
+  const [participants, submissions, messages, timeline, frames, notes] = await Promise.allSettled([
     readParticipants(roomId),
     readSubmissions(roomId),
     readMessages(roomId),
     readTimeline(roomId),
     readReplay(roomId),
+    readNote(roomId),
   ])
   const settled = <T>(result: PromiseSettledResult<T>, fallback: T): T =>
     result.status === 'fulfilled' ? result.value : fallback
@@ -181,6 +184,7 @@ export async function readRoomRecord(roomId: string): Promise<RoomRecord> {
     messages: settled(messages, []),
     timeline: settled(timeline, []),
     frames: settled(frames, []),
+    notes: settled(notes, ''),
   }
 }
 
