@@ -1,165 +1,152 @@
 import { useMemo, useState } from 'react'
-import { allCategories, allDifficulties, allGroupIds, problems } from '../problems'
-import { CATEGORY_LABEL, TOPIC_GROUP_LABEL } from '../problems/types'
-import type { Category, Difficulty, TopicGroupId } from '../problems/types'
+import { useNavigate } from 'react-router-dom'
+import { problems } from '../problems'
+import { DIFFICULTY_ORDER } from '../problems/types'
+import type { Category, Difficulty, Problem, TopicGroupId } from '../problems/types'
 import { ProblemRows } from '../components/ProblemRows'
 import type { ProblemStatus } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
-import { DifficultyBadge } from '../components/badges'
+import { useFavorites } from '../lib/favorites'
+import { DashSidebar } from '../components/dashboard/DashSidebar'
+import { BannerRow } from '../components/dashboard/BannerRow'
+import { TopicTags } from '../components/dashboard/TopicTags'
+import { TrackPills } from '../components/dashboard/TrackPills'
+import { ListToolbar } from '../components/dashboard/ListToolbar'
+import type { Filters, SortState } from '../components/dashboard/ListToolbar'
+import { CalendarCard } from '../components/dashboard/CalendarCard'
+import { ProgressCard } from '../components/dashboard/ProgressCard'
+import { GroupChips } from '../components/dashboard/GroupChips'
+import { dailyProblem } from '../components/dashboard/dates'
 
-type StatusFilter = 'all' | ProblemStatus
+const NO_FILTERS: Filters = { difficulty: 'all', status: 'all', group: 'all' }
 
-const STATUS_LABEL: Record<StatusFilter, string> = {
-  all: 'Any status',
-  todo: 'Not started',
-  attempted: 'In progress',
-  solved: 'Solved',
-}
-
-function FilterSelect<T extends string>({
-  label,
-  value,
-  options,
-  render,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: T[]
-  render: (option: T) => string
-  onChange: (value: T) => void
-}) {
-  return (
-    <label>
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-        className="press cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-ink-soft outline-none hover:bg-surface-alt focus:border-brand"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {render(option)}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-}
+const catalogIndex = new Map(problems.map((problem, index) => [problem.slug, index]))
 
 export function ProblemListPage() {
   const progress = useProgress()
+  const favorites = useFavorites()
+  const navigate = useNavigate()
+
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | Category>('all')
-  const [difficulty, setDifficulty] = useState<'all' | Difficulty>('all')
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [group, setGroup] = useState<'all' | TopicGroupId>('all')
+  const [topic, setTopic] = useState<string | null>(null)
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [sort, setSort] = useState<SortState>({ key: 'default', dir: 'asc' })
+
+  const daily = useMemo(() => dailyProblem(), [])
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return problems
-      .map((problem) => ({ problem }))
-      .filter(({ problem }) => {
-        const problemStatus: ProblemStatus = progress[problem.slug]?.status ?? 'todo'
-        if (category !== 'all' && problem.category !== category) return false
-        if (difficulty !== 'all' && problem.difficulty !== difficulty) return false
-        if (status !== 'all' && problemStatus !== status) return false
-        if (group !== 'all' && problem.group !== group) return false
-        if (!needle) return true
-        const haystack = [problem.title, problem.summary, ...problem.topics, ...problem.oopFocus]
-          .join(' ')
-          .toLowerCase()
-        return haystack.includes(needle)
-      })
-  }, [category, difficulty, group, progress, query, status])
+    const shown = problems.filter((problem) => {
+      const problemStatus: ProblemStatus = progress[problem.slug]?.status ?? 'todo'
+      if (favoritesOnly && !favorites.has(problem.slug)) return false
+      if (category !== 'all' && problem.category !== category) return false
+      if (topic && !problem.topics.includes(topic)) return false
+      if (filters.difficulty !== 'all' && problem.difficulty !== filters.difficulty) return false
+      if (filters.status !== 'all' && problemStatus !== filters.status) return false
+      if (filters.group !== 'all' && problem.group !== filters.group) return false
+      if (!needle) return true
+      const haystack = [problem.title, problem.summary, ...problem.topics, ...problem.oopFocus]
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(needle)
+    })
+
+    if (sort.key === 'default') return shown
+    const sign = sort.dir === 'asc' ? 1 : -1
+    const budget = (problem: Problem) => progress[problem.slug]?.targetMinutes ?? problem.budgetMinutes
+    const compare: Record<Exclude<SortState['key'], 'default'>, (a: Problem, b: Problem) => number> = {
+      difficulty: (a, b) => DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty],
+      time: (a, b) => budget(a) - budget(b),
+      title: (a, b) => a.title.localeCompare(b.title),
+    }
+    return [...shown].sort(
+      (a, b) =>
+        sign * compare[sort.key as keyof typeof compare](a, b) ||
+        (catalogIndex.get(a.slug) ?? 0) - (catalogIndex.get(b.slug) ?? 0),
+    )
+  }, [category, favorites, favoritesOnly, filters, progress, query, sort, topic])
 
   const counts = useMemo(() => {
     const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
     const done = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
+    let attempted = 0
     for (const problem of problems) {
       total[problem.difficulty] += 1
-      if (progress[problem.slug]?.status === 'solved') done[problem.difficulty] += 1
+      const status = progress[problem.slug]?.status
+      if (status === 'solved') done[problem.difficulty] += 1
+      if (status === 'attempted') attempted += 1
     }
-    return { total, done }
+    return { total, done, attempted }
   }, [progress])
 
   const solved = counts.done.Easy + counts.done.Medium + counts.done.Hard
-  const filtersActive =
-    query !== '' || category !== 'all' || difficulty !== 'all' || status !== 'all' || group !== 'all'
+  const favoritesCount = problems.filter((problem) => favorites.has(problem.slug)).length
+
+  const shuffle = () => {
+    const unsolved = (problem: Problem) => progress[problem.slug]?.status !== 'solved'
+    const pool = [rows.filter(unsolved), problems.filter(unsolved), problems].find((list) => list.length) ?? problems
+    navigate(`/problem/${pool[Math.floor(Math.random() * pool.length)].slug}`)
+  }
+
+  const setGroup = (group: 'all' | TopicGroupId) => setFilters((was) => ({ ...was, group }))
 
   return (
-    <div className="mx-auto max-w-[1080px] px-4 py-6">
-      <div className="animate-fade-up mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold tracking-tight text-ink">Problems</h1>
-        <div className="flex items-center gap-4 text-[13px]">
-          <span className="tabular-nums text-muted">
-            <span className="font-semibold text-ink">{solved}</span>/{problems.length} solved
-          </span>
-          {allDifficulties.map((level) => (
-            <span key={level} className="flex items-center gap-1.5">
-              <DifficultyBadge value={level} />
-              <span className="tabular-nums text-muted">
-                {counts.done[level]}/{counts.total[level]}
-              </span>
-            </span>
-          ))}
+    <div className="flex min-h-full flex-col bg-surface">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1">
+        <aside className="hidden w-[200px] shrink-0 border-r border-line lg:block">
+          <DashSidebar
+            favoritesOnly={favoritesOnly}
+            favoritesCount={favoritesCount}
+            onLibrary={() => setFavoritesOnly(false)}
+            onFavorites={() => setFavoritesOnly((was) => !was)}
+          />
+        </aside>
+
+        <div className="min-w-0 flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+          <h1 className="sr-only">{favoritesOnly ? 'Favorites' : 'Problems'}</h1>
+
+          <div className="animate-fade-up">
+            <BannerRow onSims={() => setCategory('icf')} />
+          </div>
+
+          <div className="animate-fade-up mt-7 [animation-delay:60ms]">
+            <TopicTags active={topic} onPick={setTopic} />
+          </div>
+
+          <div className="animate-fade-up mt-4 [animation-delay:100ms]">
+            <TrackPills active={category} onPick={setCategory} />
+          </div>
+
+          <div className="animate-fade-up relative z-20 mt-4 border-t border-line pt-4 [animation-delay:140ms]">
+            <ListToolbar
+              query={query}
+              onQuery={setQuery}
+              sort={sort}
+              onSort={setSort}
+              filters={filters}
+              onFilters={(patch) => setFilters((was) => ({ ...was, ...patch }))}
+              onClearFilters={() => setFilters(NO_FILTERS)}
+              solved={solved}
+              total={problems.length}
+              onShuffle={shuffle}
+              favoritesOnly={favoritesOnly}
+              onFavorites={() => setFavoritesOnly((was) => !was)}
+            />
+          </div>
+
+          <div className="mt-3">
+            <ProblemRows bare items={rows} pinned={favoritesOnly ? undefined : daily} />
+          </div>
         </div>
+
+        <aside className="hidden w-[300px] shrink-0 flex-col gap-4 py-6 pr-6 xl:flex">
+          <CalendarCard />
+          <ProgressCard total={counts.total} done={counts.done} attempted={counts.attempted} />
+          <GroupChips active={filters.group} onPick={setGroup} />
+        </aside>
       </div>
-
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search problems"
-          className="min-w-[200px] flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted focus:border-brand"
-        />
-        <FilterSelect
-          label="Track"
-          value={category}
-          options={['all', ...allCategories] as ('all' | Category)[]}
-          render={(option) => (option === 'all' ? 'Any track' : CATEGORY_LABEL[option])}
-          onChange={setCategory}
-        />
-        <FilterSelect
-          label="Difficulty"
-          value={difficulty}
-          options={['all', ...allDifficulties] as ('all' | Difficulty)[]}
-          render={(option) => (option === 'all' ? 'Any difficulty' : option)}
-          onChange={setDifficulty}
-        />
-        <FilterSelect
-          label="Status"
-          value={status}
-          options={['all', 'todo', 'attempted', 'solved'] as StatusFilter[]}
-          render={(option) => STATUS_LABEL[option]}
-          onChange={setStatus}
-        />
-        <FilterSelect
-          label="Topic"
-          value={group}
-          options={['all', ...allGroupIds] as ('all' | TopicGroupId)[]}
-          render={(option) => (option === 'all' ? 'Any topic' : TOPIC_GROUP_LABEL[option])}
-          onChange={setGroup}
-        />
-        {filtersActive && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('')
-              setCategory('all')
-              setDifficulty('all')
-              setStatus('all')
-              setGroup('all')
-            }}
-            className="btn-ghost press animate-slide-in px-3 py-1.5 text-[13px]"
-          >
-            Clear
-          </button>
-        )}
-      </div>
-
-      <ProblemRows items={rows.map(({ problem }) => problem)} />
-
     </div>
   )
 }

@@ -1,80 +1,226 @@
+import type { MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { problems } from '../problems'
-import type { Problem } from '../problems/types'
+import type { Difficulty, Problem } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
-import { CategoryBadge, DifficultyBadge, LevelPips, StatusDot } from './badges'
-import { formatDuration } from '../lib/clock'
+import type { ProblemProgress, ProblemStatus } from '../lib/storage'
+import { toggleFavorite, useFavorites } from '../lib/favorites'
 
 /**
- * The problem table, shared by the list page and the roadmap.
+ * The problem list, shared by the list page and the roadmap.
  *
  * Numbers come from the position in the full catalogue rather than from the
  * position in the slice being drawn, so problem 14 is problem 14 wherever it is
  * listed.
+ *
+ * Every cell has a fixed track and clips its own content, so a problem with
+ * seven levels can never draw into the time column next to it.
  */
 
-const GRID = 'grid grid-cols-[36px_1fr_130px_90px_92px_88px] items-center gap-3'
+const GRID =
+  'grid grid-cols-[20px_minmax(0,1fr)_60px_40px_28px] items-center gap-2 sm:grid-cols-[20px_minmax(0,1fr)_76px_44px_48px_28px] sm:gap-4'
+
+const DIFFICULTY_SHORT: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard' }
+const DIFFICULTY_TEXT: Record<Difficulty, string> = {
+  Easy: 'text-easy',
+  Medium: 'text-medium',
+  Hard: 'text-hard',
+}
+
+function minutes(value: number): string {
+  if (value < 100) return `${value}m`
+  const hours = value / 60
+  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`
+}
+
+/**
+ * The target until time has gone into it, then what has gone in against the
+ * target. A problem nobody has opened shows what it is expected to cost.
+ */
+function timeLabel(problem: Problem, entry: ProblemProgress | undefined): string {
+  const target = entry?.targetMinutes ?? problem.budgetMinutes
+  if (!entry?.spentMs) return minutes(target)
+  const spent = entry.spentMs < 60_000 ? '<1m' : minutes(Math.round(entry.spentMs / 60_000))
+  return `${spent}/${minutes(target)}`
+}
+
+function StatusMark({ value }: { value: ProblemStatus }) {
+  if (value === 'solved') {
+    return (
+      <span title="Solved" className="animate-pop-in block text-easy">
+        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
+          <path d="m3.2 8.4 3.1 3.1 6.5-7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="sr-only">Solved</span>
+      </span>
+    )
+  }
+  if (value === 'attempted') {
+    return (
+      <span title="Attempted" className="block text-medium">
+        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
+          <circle cx="8" cy="8" r="5.6" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8 2.4a5.6 5.6 0 0 1 0 11.2Z" fill="currentColor" />
+        </svg>
+        <span className="sr-only">Attempted</span>
+      </span>
+    )
+  }
+  return <span className="block h-4 w-4" aria-hidden />
+}
+
+function DailyMark() {
+  return (
+    <span title="Problem of the day" className="block text-accent-1">
+      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
+        <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M2 6.5h12M5.2 1.6v2.6M10.8 1.6v2.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="4.6" y="8.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" />
+      </svg>
+      <span className="sr-only">Problem of the day</span>
+    </span>
+  )
+}
+
+/** Fixed total width, so the segment count changes and the footprint does not. */
+function LevelMeter({ cleared, total }: { cleared: number; total: number }) {
+  const count = Math.max(1, total)
+  return (
+    <span className="flex w-11 items-center gap-[2px] overflow-hidden" title={`Levels ${cleared}/${count}`}>
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={index}
+          className={`h-[5px] min-w-0 flex-1 rounded-[1.5px] transition-colors duration-500 ${
+            index < cleared ? 'bg-brand' : 'bg-muted/30'
+          }`}
+        />
+      ))}
+      <span className="sr-only">
+        {cleared} of {count} levels
+      </span>
+    </span>
+  )
+}
+
+function StarButton({ slug, on }: { slug: string; on: boolean }) {
+  const click = (event: MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    toggleFavorite(slug)
+  }
+  return (
+    <button
+      type="button"
+      onClick={click}
+      aria-pressed={on}
+      aria-label={on ? 'Unstar' : 'Star'}
+      title={on ? 'Unstar' : 'Star'}
+      className={`press relative z-10 grid h-7 w-7 place-items-center rounded-md outline-none hover:bg-line/70 focus-visible:ring-2 focus-visible:ring-brand ${
+        on
+          ? 'text-brand'
+          : 'text-muted focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0'
+      }`}
+    >
+      <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
+        <path
+          d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.8Z"
+          fill={on ? 'currentColor' : 'none'}
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  )
+}
+
+function Row({
+  problem,
+  entry,
+  striped,
+  starred,
+  daily = false,
+}: {
+  problem: Problem
+  entry: ProblemProgress | undefined
+  striped: boolean
+  starred: boolean
+  daily?: boolean
+}) {
+  const number = problems.indexOf(problem) + 1
+
+  return (
+    <li
+      className={`${GRID} row-hover group relative h-11 rounded-lg px-3 hover:bg-line/70 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
+        striped ? 'bg-surface-alt' : ''
+      }`}
+    >
+      {daily ? <DailyMark /> : <StatusMark value={entry?.status ?? 'todo'} />}
+      {/* The link's overlay covers the row, so the whole row opens the problem
+          and the star button sits above it. */}
+      <Link
+        to={`/problem/${problem.slug}`}
+        className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-lg"
+      >
+        {number}. {problem.title}
+      </Link>
+      <span className="min-w-0 truncate text-[13px] tabular-nums text-muted">
+        {timeLabel(problem, entry)}
+      </span>
+      <span className={`min-w-0 truncate text-[13px] ${DIFFICULTY_TEXT[problem.difficulty]}`}>
+        {DIFFICULTY_SHORT[problem.difficulty]}
+      </span>
+      <span className="hidden min-w-0 overflow-hidden sm:block">
+        <LevelMeter cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
+      </span>
+      <StarButton slug={problem.slug} on={starred} />
+    </li>
+  )
+}
 
 export function ProblemRows({
   items,
-  empty = 'No matches.',
+  empty = 'No problems match.',
+  pinned,
+  bare = false,
 }: {
   items: Problem[]
   empty?: string
+  /** Held above the list, marked with a calendar instead of a status. */
+  pinned?: Problem
+  /** No frame, for a page that is already a white sheet. */
+  bare?: boolean
 }) {
   const progress = useProgress()
+  const favorites = useFavorites()
+  // Nothing to pin above an empty result, or the empty state reads as a match.
+  const daily = items.length > 0 ? pinned : undefined
+  const offset = daily ? 1 : 0
 
   return (
-    <div className="card overflow-hidden">
-      <div
-        className={`${GRID} border-b border-line bg-surface-alt px-4 py-2 text-[11px] font-medium text-muted`}
-      >
-        <span />
-        <span>Title</span>
-        <span className="hidden lg:block">Track</span>
-        <span>Difficulty</span>
-        <span className="hidden sm:block">Levels</span>
-        <span className="hidden md:block">Time</span>
-      </div>
+    <div className={bare ? 'rounded-xl bg-surface' : 'card p-1.5'}>
+      <ul className="stagger">
+        {daily && (
+          <Row
+            daily
+            problem={daily}
+            entry={progress[daily.slug]}
+            striped
+            starred={favorites.has(daily.slug)}
+          />
+        )}
+        {items.map((problem, index) => (
+          <Row
+            key={problem.slug}
+            problem={problem}
+            entry={progress[problem.slug]}
+            striped={(index + offset) % 2 === 0}
+            starred={favorites.has(problem.slug)}
+          />
+        ))}
+      </ul>
 
-      <div className="stagger">
-        {items.map((problem) => {
-          const entry = progress[problem.slug]
-          const number = problems.indexOf(problem) + 1
-
-          return (
-            <Link
-              key={problem.slug}
-              to={`/problem/${problem.slug}`}
-              className={`${GRID} row-hover border-b border-line px-4 py-2.5 last:border-0 hover:bg-surface-alt`}
-            >
-              <StatusDot value={entry?.status ?? 'todo'} />
-              <span className="truncate text-sm text-ink">
-                <span className="tabular-nums text-muted">{number}.</span> {problem.title}
-              </span>
-              <span className="hidden lg:block">
-                <CategoryBadge value={problem.category} />
-              </span>
-              <DifficultyBadge value={problem.difficulty} />
-              <span className="hidden sm:block">
-                <LevelPips cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
-              </span>
-              {/*
-                The target until time has gone into it, then what has gone in
-                against the target. A problem nobody has opened shows what it
-                is expected to cost, which is the question being browsed for.
-              */}
-              <span className="hidden font-mono text-[11px] tabular-nums text-muted md:block">
-                {entry?.spentMs
-                  ? `${formatDuration(entry.spentMs)} / ${entry.targetMinutes ?? problem.budgetMinutes}m`
-                  : `${entry?.targetMinutes ?? problem.budgetMinutes} min`}
-              </span>
-            </Link>
-          )
-        })}
-
-        {items.length === 0 && <p className="px-4 py-12 text-center text-sm text-muted">{empty}</p>}
-      </div>
+      {items.length === 0 && <p className="px-4 py-12 text-center text-sm text-muted">{empty}</p>}
     </div>
   )
 }
