@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getProblem } from '../problems'
 import type { Problem } from '../problems/types'
 import { getRuntime, prewarm } from '../lib/runtime'
@@ -24,13 +24,20 @@ import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
 import { useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
-import { useRoomView } from '../lib/board/view'
+import { MODE_PARAM, hasMode, isRoomMode, useRoomMode } from '../lib/board/mode'
+import type { RoomMode } from '../lib/board/mode'
+import { Picker } from '../components/ui/Picker'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
 import { handleCodeCopy, highlightCodeBlocks } from '../lib/highlight'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
 // Excalidraw is the largest chunk in the app, so it loads the first time anyone opens the board.
 const Board = lazy(() => import('../components/room/Board'))
+
+const MODE_OPTIONS: { value: RoomMode; label: string }[] = [
+  { value: 'coding', label: 'Coding' },
+  { value: 'design', label: 'System design' },
+]
 
 interface RunOutcome {
   by: string
@@ -281,16 +288,38 @@ export function InterviewRoomPage() {
   // line of its own rather than looking like the editor failed to load. Read
   // only: the document is still driven entirely by the binding.
   const [emptySheet, setEmptySheet] = useState(true)
-  // Code or system design board, shared by the whole room. The board mounts
-  // the first time it is opened and then stays, like the editor does, so
-  // flipping back and forth keeps the canvas, the zoom and the undo stack.
-  const [view, setView] = useRoomView(session.text?.doc ?? null)
+  // A coding round or a system design round, shared by the whole room. The
+  // board mounts the first time the room goes to design and then stays, like
+  // the editor does, so a room that switches rounds keeps the canvas, the
+  // zoom and the undo stack on both sides.
+  const [mode, setMode] = useRoomMode(session.text?.doc ?? null)
+  const design = mode === 'design'
   const [boardMounted, setBoardMounted] = useState(false)
   // The board draws its component menu into this strip slot.
   const [boardSlot, setBoardSlot] = useState<HTMLElement | null>(null)
   useEffect(() => {
-    if (view === 'board') setBoardMounted(true)
-  }, [view])
+    if (design) setBoardMounted(true)
+  }, [design])
+
+  // The lobby opens a room with ?mode=design. The owner writes that into the
+  // room once, the first time the document is live and nobody has set a mode
+  // yet, then drops it from the address so a reload cannot undo a later
+  // switch. A saved room that already has a mode keeps it.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const wantedMode = searchParams.get(MODE_PARAM)
+  useEffect(() => {
+    const doc = session.text?.doc
+    if (!wantedMode || !live || !doc) return
+    if (isOwner && isRoomMode(wantedMode) && !hasMode(doc)) setMode(wantedMode)
+    setSearchParams(
+      (prior) => {
+        const next = new URLSearchParams(prior)
+        next.delete(MODE_PARAM)
+        return next
+      },
+      { replace: true },
+    )
+  }, [wantedMode, live, isOwner, session.text, setMode, setSearchParams])
   useEffect(() => {
     const text = session.text
     if (!text) return
@@ -619,6 +648,27 @@ export function InterviewRoomPage() {
 
   /* ---------- the left column ---------- */
 
+  // One mark per seat, in that seat's colour, on whichever strip is showing.
+  const legendPeers = (
+    <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
+      {session.peers.map((peer) => (
+        <span
+          key={peer.userId}
+          className={`flex shrink-0 items-center gap-1 text-[10px] font-semibold ${
+            peer.isSelf ? 'text-ink' : 'text-ink-soft'
+          }`}
+        >
+          <span
+            className="h-2 w-1 rounded-sm"
+            style={{ backgroundColor: peer.colour }}
+            aria-hidden
+          />
+          {peer.isSelf ? 'you' : peer.displayName}
+        </span>
+      ))}
+    </div>
+  )
+
   const legendBar = (
     // Sticky so it stays with the code it explains: below 1024px the column
     // scrolls, and a caret's key is exactly what you want on screen then.
@@ -630,40 +680,8 @@ export function InterviewRoomPage() {
     // tile and their chat rule. Yours is too, so you are one colour
     // everywhere; the word "you" in full ink is what marks the row as yours.
     <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
-      <div role="tablist" aria-label="Surface" className="flex items-center gap-0.5">
-        {(['code', 'board'] as const).map((surface) => (
-          <button
-            key={surface}
-            type="button"
-            role="tab"
-            aria-selected={view === surface}
-            data-on={view === surface}
-            onClick={() => setView(surface)}
-            title={surface === 'board' ? 'System design board, shared with the room' : 'The shared file'}
-            className="room-surface-tab room-focus"
-          >
-            {surface === 'code' ? <span className="font-mono">solution.py</span> : 'Board'}
-          </button>
-        ))}
-      </div>
-      <div ref={setBoardSlot} className={view === 'board' ? 'flex items-center' : 'hidden'} />
-      <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
-        {session.peers.map((peer) => (
-          <span
-            key={peer.userId}
-            className={`flex shrink-0 items-center gap-1 text-[10px] font-semibold ${
-              peer.isSelf ? 'text-ink' : 'text-ink-soft'
-            }`}
-          >
-            <span
-              className="h-2 w-1 rounded-sm"
-              style={{ backgroundColor: peer.colour }}
-              aria-hidden
-            />
-            {peer.isSelf ? 'you' : peer.displayName}
-          </span>
-        ))}
-      </div>
+      <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
+      {legendPeers}
     </div>
   )
 
@@ -1156,7 +1174,7 @@ export function InterviewRoomPage() {
       {/* Folded, not swapped out, for the same reason as the column split:
           moving the editor between a split tree and a bare one remounts
           Monaco and takes the caret and the undo stack with it. */}
-      <div className={`min-h-0 flex-1 ${view === 'board' ? 'hidden' : ''}`}>
+      <div className="min-h-0 flex-1">
         <SplitPane
           direction="vertical"
           initial={58}
@@ -1173,29 +1191,45 @@ export function InterviewRoomPage() {
       {/* Collapsed, the tabs and Submit stay pinned to the bottom edge.
           Putting the console away should not also put away the buttons that
           fill it. */}
-      {boardMounted && session.text?.doc && session.awareness && (
-        <div
-          className={`room-board-tile min-h-0 flex-1 overflow-hidden rounded-b-lg bg-surface ${
-            view === 'board' ? '' : 'hidden'
-          }`}
-        >
-          <Suspense fallback={<CodeSkeleton label="Loading the board" />}>
-            <Board
-              doc={session.text.doc}
-              awareness={session.awareness}
-              active={view === 'board'}
-              canClear={isOwner}
-              toolbar={boardSlot}
-            />
-          </Suspense>
-        </div>
-      )}
-      {!consoleOpen && view === 'code' && (
+      {!consoleOpen && (
         <div className="mt-1.5 shrink-0 overflow-hidden rounded-lg">
           {tabBar}
           {actionBar}
         </div>
       )}
+    </div>
+  )
+
+  // The design round's surface: a strip for the component menu and the seat
+  // marks, over the board, with nothing else in the column.
+  const boardStack = boardMounted && session.text?.doc && session.awareness && (
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
+        <span className="text-[11px] font-semibold text-ink-soft">System design</span>
+        <div ref={setBoardSlot} className="flex items-center" />
+        {legendPeers}
+      </div>
+      <div className="room-board-tile min-h-0 flex-1 overflow-hidden rounded-b-lg bg-surface">
+        <Suspense fallback={<CodeSkeleton label="Loading the board" />}>
+          <Board
+            doc={session.text.doc}
+            awareness={session.awareness}
+            active={design}
+            canClear={isOwner}
+            toolbar={boardSlot}
+          />
+        </Suspense>
+      </div>
+    </div>
+  )
+
+  // Both rounds stay mounted once opened, and only one shows. Swapping them
+  // out would remount Monaco on the way back, and with it the caret and the
+  // undo stack.
+  const workArea = (
+    <div className="h-full min-h-0 min-w-0">
+      <div className={`h-full min-h-0 ${design ? 'hidden' : ''}`}>{editorStack}</div>
+      {boardStack && <div className={`h-full min-h-0 ${design ? '' : 'hidden'}`}>{boardStack}</div>}
     </div>
   )
 
@@ -1319,7 +1353,9 @@ export function InterviewRoomPage() {
   // behind is what frames them.
   const leftColumn = (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
-      {paneHead}
+      {/* The problem strip belongs to the coding round. Nulled in place rather
+          than removed, so the split below keeps its position in the tree. */}
+      {design ? null : paneHead}
 
       <div className="min-h-0 min-w-0 flex-1">
         {/* Always the same pane, even with nothing to put in the left half.
@@ -1344,10 +1380,10 @@ export function InterviewRoomPage() {
           // Folded rather than unmounted, so collapsing the statement does
           // not take Monaco out of the tree either. The same reason the
           // header above stays put.
-          collapse={statementPane && (statementOpen || authoring) ? 'none' : 'first'}
+          collapse={!design && statementPane && (statementOpen || authoring) ? 'none' : 'first'}
           gutter
           first={statementTile}
-          second={editorStack}
+          second={workArea}
         />
       </div>
     </div>
@@ -1664,6 +1700,20 @@ export function InterviewRoomPage() {
 
         <div className="ml-auto flex items-center gap-2">
           {isOwner && (
+            <Picker<RoomMode>
+              id="room-mode"
+              label="Interview type"
+              tone="band"
+              align="end"
+              value={mode}
+              onChange={(next) => {
+                setMode(next)
+                recordEvent(roomId, userId, 'mode_changed', { mode: next })
+              }}
+              groups={[{ options: MODE_OPTIONS }]}
+            />
+          )}
+          {isOwner && !design && (
             <ProblemPicker
               id="room-problem"
               value={session.problemSlug ?? ''}
@@ -1678,7 +1728,7 @@ export function InterviewRoomPage() {
               align="end"
             />
           )}
-          {isOwner && (
+          {isOwner && !design && (
             <button
               type="button"
               onClick={() => {
@@ -1694,30 +1744,34 @@ export function InterviewRoomPage() {
               {authoringOpen ? 'Authoring' : 'Author'}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => void run()}
-            disabled={running || grading || !live}
-            title="Run without grading"
-            className="room-btn"
-          >
-            {running ? <SpinIcon /> : <PlayIcon />}
-            {running ? 'Running' : 'Run'}
-          </button>
-          <button
-            type="button"
-            onClick={() => void submit()}
-            disabled={grading || running || !live || !canSubmit}
-            title={submitHint}
-            className="room-btn room-btn-primary"
-          >
-            {grading ? <SpinIcon /> : <GradeIcon />}
-            {grading
-              ? gradeStep
-                ? `Judging ${gradeStep.done}/${gradeStep.total}`
-                : 'Grading'
-              : 'Submit'}
-          </button>
+          {!design && (
+            <>
+              <button
+                type="button"
+                onClick={() => void run()}
+                disabled={running || grading || !live}
+                title="Run without grading"
+                className="room-btn"
+              >
+                {running ? <SpinIcon /> : <PlayIcon />}
+                {running ? 'Running' : 'Run'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void submit()}
+                disabled={grading || running || !live || !canSubmit}
+                title={submitHint}
+                className="room-btn room-btn-primary"
+              >
+                {grading ? <SpinIcon /> : <GradeIcon />}
+                {grading
+                  ? gradeStep
+                    ? `Judging ${gradeStep.done}/${gradeStep.total}`
+                    : 'Grading'
+                  : 'Submit'}
+              </button>
+            </>
+          )}
           {isOwner ? (
             <button
               type="button"

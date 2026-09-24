@@ -9,6 +9,9 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Sparkle } from '../components/brand/Sparkle'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
+import { Segmented } from '../components/ui/Segmented'
+import { MODE_PARAM } from '../lib/board/mode'
+import type { RoomMode } from '../lib/board/mode'
 import type { ImportRequest } from '../../supabase/functions/_shared/leetcode'
 import { openImportedRoom } from '../lib/room/leetcode'
 import { ProblemWheel, type LeetDifficulty } from '../components/leetcode/ProblemWheel'
@@ -119,6 +122,10 @@ export function InterviewLobbyPage() {
   const { session, guest } = useAuth()
 
   const [title, setTitle] = useState('Interview')
+  // A coding round opens on a problem and the editor, a design round on the
+  // board. The room can still switch later, but the host says up front what
+  // the interview is.
+  const [mode, setMode] = useState<RoomMode>('coding')
   const [slug, setSlug] = useState('')
   const [hostName, setHostName] = useState('')
   const [creating, setCreating] = useState(false)
@@ -169,11 +176,13 @@ export function InterviewLobbyPage() {
     setCreating(true)
     try {
       const name = hostName.trim() || session?.user.email?.split('@')[0] || 'Interviewer'
-      const room = imported
-        ? await openImportedRoom({ title, displayName: name, problem: imported.problem, cases: imported.cases })
-        : await createRoom(title, slug || null, name)
+      const design = mode === 'design'
+      const room =
+        imported && !design
+          ? await openImportedRoom({ title, displayName: name, problem: imported.problem, cases: imported.cases })
+          : await createRoom(title, design ? null : slug || null, name)
       rememberSeat({ roomId: room.roomId, role: 'owner', displayName: name, code: room.code })
-      navigate(`/interview/${room.roomId}`)
+      navigate(`/interview/${room.roomId}${design ? `?${MODE_PARAM}=design` : ''}`)
     } catch (problem) {
       setError((problem as Error).message)
     } finally {
@@ -366,57 +375,74 @@ export function InterviewLobbyPage() {
                     </label>
                   </div>
                   <div className="mt-4">
-                    <label htmlFor="lobby-problem" className={`block ${label}`}>
-                      Problem
-                    </label>
-                    <div className="flex gap-2">
-                      <div className="min-w-0 flex-1">
-                        {imported ? (
-                          <div className="input flex h-11 items-center gap-2">
-                            <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-dark">
-                              LeetCode
-                            </span>
-                            <span className="min-w-0 flex-1 truncate text-[14px] text-ink">
-                              {imported.problem.frontendId}. {imported.problem.title}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setImported(null)}
-                              className="btn-ghost press -mr-1 h-7 w-7 shrink-0 text-[16px]"
-                              aria-label="Clear imported problem"
-                            >
-                              {'×'}
-                            </button>
-                          </div>
-                        ) : (
-                          <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setWheelOpen(true)}
-                        className="btn-outline press h-11 w-11 shrink-0 p-0"
-                        aria-label="Spin for a problem"
-                        title="Spin"
-                      >
-                        <WheelIcon />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openImport({ query: '' })}
-                        className="btn-outline press h-11 w-11 shrink-0 p-0"
-                        aria-label="Import from LeetCode"
-                        title="LeetCode"
-                      >
-                        <ScrapeIcon />
-                      </button>
-                    </div>
+                    <span className={`block ${label}`}>Interview type</span>
+                    <Segmented<RoomMode>
+                      label="Interview type"
+                      value={mode}
+                      onChange={setMode}
+                      options={[
+                        { value: 'coding', label: 'Coding' },
+                        { value: 'design', label: 'System design' },
+                      ]}
+                    />
                   </div>
+                  {mode === 'coding' && (
+                    <div className="mt-4">
+                      <label htmlFor="lobby-problem" className={`block ${label}`}>
+                        Problem
+                      </label>
+                      <div className="flex gap-2">
+                        <div className="min-w-0 flex-1">
+                          {imported ? (
+                            <div className="input flex h-11 items-center gap-2">
+                              <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-dark">
+                                LeetCode
+                              </span>
+                              <span className="min-w-0 flex-1 truncate text-[14px] text-ink">
+                                {imported.problem.frontendId}. {imported.problem.title}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setImported(null)}
+                                className="btn-ghost press -mr-1 h-7 w-7 shrink-0 text-[16px]"
+                                aria-label="Clear imported problem"
+                              >
+                                {'×'}
+                              </button>
+                            </div>
+                          ) : (
+                            <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setWheelOpen(true)}
+                          className="btn-outline press h-11 w-11 shrink-0 p-0"
+                          aria-label="Spin for a problem"
+                          title="Spin"
+                        >
+                          <WheelIcon />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openImport({ query: '' })}
+                          className="btn-outline press h-11 w-11 shrink-0 p-0"
+                          aria-label="Import from LeetCode"
+                          title="LeetCode"
+                        >
+                          <ScrapeIcon />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {/* Pushes the button to the card's foot, and still keeps a gap when
+                      the form fills the card. An auto margin alone went to zero. */}
+                  <div className="min-h-5 flex-1" aria-hidden />
                   <button
                     type="button"
                     onClick={() => void open()}
                     disabled={creating}
-                    className="btn-brand press group mt-5 h-11 w-full text-[15px] lg:mt-auto"
+                    className="btn-brand press group h-11 w-full text-[15px]"
                   >
                     {creating ? 'Opening...' : 'Open room'}
                     {!creating && <ArrowIcon />}

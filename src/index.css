@@ -1319,26 +1319,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   border-bottom-color: var(--room-aurora-text);
 }
 
-/* ---------- code / board switch ---------- */
-
-/* Two tabs on the editor tile's control strip. The chosen one takes the work
-   tone, the same white as the sheet under it, so it reads as the top of that
-   sheet rather than as a button sitting on the strip. */
-.room-surface-tab {
-  border-radius: 0.375rem;
-  padding: 0.125rem 0.5rem;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--color-muted);
-  transition: color 120ms ease, background-color 120ms ease;
-}
-.room-surface-tab:hover { color: var(--color-ink); }
-.room-surface-tab[data-on='true'] {
-  background: var(--room-work);
-  color: var(--color-ink);
-  font-weight: 600;
-}
-
 /* ---------- system design board ---------- */
 
 /* Excalidraw brings its own violet accent. Inside the room it speaks aurora,

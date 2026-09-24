@@ -77,6 +77,8 @@ function describe(entry: TimelineEntry): string {
       return `Submitted ${str('problem')}: ${num('passed')} of ${num('total')} cases passed`
     case 'problem_changed':
       return str('slug') ? `Loaded the problem ${str('slug')}` : 'Cleared the problem'
+    case 'mode_changed':
+      return str('mode') === 'design' ? 'Moved to the system design round' : 'Moved to the coding round'
     default: {
       if (!FLAG_KINDS.has(entry.kind)) return entry.kind.replace(/_/g, ' ')
       const line = describeFlag(entry.kind, detail)
@@ -94,6 +96,7 @@ const DOT: Record<string, string> = {
   submitted: 'bg-easy',
   ran: 'bg-accent-1',
   problem_changed: 'bg-accent-2',
+  mode_changed: 'bg-accent-2',
   joined: 'bg-line-strong',
   ...Object.fromEntries([...FLAG_KINDS].map((kind) => [kind, 'bg-hard'])),
 }
