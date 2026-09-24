@@ -5,26 +5,30 @@
    a second copy of the stylesheet. The two blocks under it are the only places
    a colour is stated twice.
 
-   Warm paper and ink. Amber is the one accent, kept rare so it reads. */
+   Cool paper and ink. Aurora green is the one accent, kept rare so it reads. */
 @theme {
-  --color-brand: #ffa116;
-  --color-brand-dark: #e08e0b;
-  --color-brand-soft: #fff1d6;
-  --color-brand-ring: #ffd28a;
+  --color-brand: #12b886;
+  --color-brand-dark: #0b8f69;
+  --color-brand-soft: #e2f7ef;
+  --color-brand-ring: #8fe3c4;
 
-  --color-ink: #1c1a16;
-  --color-ink-soft: #4d4840;
-  /* A shade under the #8b8478 in the design doc, which is 3.3:1 on the paper
-     and too faint for the small labels this carries. */
-  --color-muted: #7a7367;
-  --color-line: #e8e2d6;
-  --color-line-strong: #d9d1c2;
-  --color-surface: #fffdf9;
-  --color-surface-alt: #f6f3ec;
+  /* The aurora ramp. Gradients and SVG stops only, never text. */
+  --color-aurora-1: #34e8a0;
+  --color-aurora-2: #13c6b3;
+  --color-aurora-3: #2d8cf0;
+  --color-aurora-4: #7c6cf5;
+
+  --color-ink: #0f1a17;
+  --color-ink-soft: #3e4a46;
+  --color-muted: #66736e;
+  --color-line: #e1e8e5;
+  --color-line-strong: #cdd8d3;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3f7f5;
   /* The mascots' outline. It has to stay dark on their white bodies and still
      part from the page behind them, so dark mode drops it below the surface
      rather than lifting it. */
-  --critter-ink: #16140f;
+  --critter-ink: #0c1512;
 
   --color-easy: #0f9f8f;
   --color-medium: #e29a00;
@@ -36,9 +40,9 @@
   --color-grade-part: #8a5a00;
   --color-grade-fail: #c4302c;
 
-  /* Ink on an amber fill. Amber is amber in both themes, so this one does not
-     flip. Never white on amber. */
-  --color-on-brand: #1a1200;
+  /* Ink on a green fill. White on this green is too faint, so the text stays
+     dark in both themes. */
+  --color-on-brand: #04231a;
 
   /* A categorical set: one hue per category, where the only requirement is that
      neighbours are told apart. Used for depth in the class map, language on a
@@ -66,21 +70,21 @@
    what makes a second theme a list of values rather than a second stylesheet.
    Grouped by what they belong to, not by colour. */
 :root {
-  --scroll-thumb: #d9d1c2;
-  --scroll-thumb-hover: #c4bba9;
+  --scroll-thumb: #cdd8d3;
+  --scroll-thumb-hover: #b3c2bc;
 
-  /* Depth. Shadows are warm brown rather than grey so they sit on the paper. */
-  --shadow-card: 0 1px 0 rgb(28 26 22 / 0.04), 0 10px 30px -18px rgb(60 40 10 / 0.25);
-  --shadow-pop: 0 1px 0 rgb(28 26 22 / 0.05), 0 18px 36px -18px rgb(60 40 10 / 0.34);
-  --shadow-float: 0 2px 6px rgb(28 26 22 / 0.06), 0 16px 40px -14px rgb(60 40 10 / 0.3);
-  --glow-brand: 0 0 0 4px rgb(255 161 22 / 0.2);
+  /* Depth. Shadows carry a little green so they sit on the paper. */
+  --shadow-card: 0 1px 0 rgb(15 26 23 / 0.04), 0 10px 30px -18px rgb(10 40 30 / 0.25);
+  --shadow-pop: 0 1px 0 rgb(15 26 23 / 0.05), 0 18px 36px -18px rgb(10 40 30 / 0.34);
+  --shadow-float: 0 2px 6px rgb(15 26 23 / 0.06), 0 16px 40px -14px rgb(10 40 30 / 0.3);
+  --glow-brand: 0 0 0 4px rgb(18 184 134 / 0.2);
 
   /* The dot grid on the page ground, and the wordmark's ring and shadows. */
-  --ground-dot: rgb(28 26 22 / 0.08);
-  --wm-ring: rgb(77 72 64 / 0.55);
-  --wm-ring-back: rgb(77 72 64 / 0.3);
-  --wm-shadow: rgb(28 26 22 / 0.15);
-  --wm-glow: rgb(60 40 10 / 0.16);
+  --ground-dot: rgb(15 26 23 / 0.08);
+  --wm-ring: rgb(62 74 70 / 0.55);
+  --wm-ring-back: rgb(62 74 70 / 0.3);
+  --wm-shadow: rgb(15 26 23 / 0.15);
+  --wm-glow: rgb(10 40 30 / 0.16);
 
   /* Navbar height, for anything that sticks under it. Two rows on a phone. */
   --nav-h: 100px;
@@ -120,10 +124,10 @@
   --room-ink-4: #7a828c;
 
   --room-tile-bg: #101317;
-  --room-skel-bg: #ebe5d9;
-  --room-skel-sheen: rgb(255 253 249 / 0.85);
+  --room-skel-bg: #e4ebe8;
+  --room-skel-sheen: rgb(255 255 255 / 0.85);
 
-  --diff-missing: rgb(28 26 22 / 0.05);
+  --diff-missing: rgb(15 26 23 / 0.05);
 }
 
 @media (min-width: 640px) {
@@ -135,17 +139,19 @@
    toggle win in both directions. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-brand-soft: #3a2a0c;
-    --color-brand-ring: #7a5a18;
+    --color-brand: #3ee0a8;
+    --color-brand-dark: #22c28e;
+    --color-brand-soft: #0f2e25;
+    --color-brand-ring: #1f5e4b;
 
-    --color-ink: #f1ede4;
-    --color-ink-soft: #c2bbae;
-    --color-muted: #8f887b;
-    --color-line: #2b2822;
-    --color-line-strong: #3a362e;
-    --color-surface: #1a1814;
-    --color-surface-alt: #12110e;
-    --critter-ink: #060504;
+    --color-ink: #e8f1ee;
+    --color-ink-soft: #b3c2bd;
+    --color-muted: #80918b;
+    --color-line: #1f2a27;
+    --color-line-strong: #2d3b37;
+    --color-surface: #111816;
+    --color-surface-alt: #0a0f0e;
+    --critter-ink: #030605;
 
     /* Lifted, because the light theme's teal, amber and red are all too dark
        to read as a badge on a dark card. */
@@ -153,25 +159,25 @@
     --color-medium: #fbbf24;
     --color-hard: #f87171;
 
-    --scroll-thumb: #3a362e;
-    --scroll-thumb-hover: #4a453b;
+    --scroll-thumb: #2d3b37;
+    --scroll-thumb-hover: #3c4d48;
 
     --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
     --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
     --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-    --glow-brand: 0 0 0 4px rgb(255 161 22 / 0.22);
+    --glow-brand: 0 0 0 4px rgb(18 184 134 / 0.22);
 
-    --ground-dot: rgb(241 237 228 / 0.06);
-    --wm-ring: rgb(194 187 174 / 0.5);
-    --wm-ring-back: rgb(194 187 174 / 0.26);
+    --ground-dot: rgb(232 241 238 / 0.06);
+    --wm-ring: rgb(179 194 189 / 0.5);
+    --wm-ring-back: rgb(179 194 189 / 0.26);
     --wm-shadow: rgb(0 0 0 / 0.6);
-    --wm-glow: rgb(255 161 22 / 0.14);
+    --wm-glow: rgb(18 184 134 / 0.14);
 
     --room-bar: #0e1115;
     --room-bar-raised: #1c2127;
     --room-bar-disc: #2c323a;
     --room-bar-under: rgb(255 255 255 / 0.06);
-    --room-bar-edge: rgb(255 161 22 / 0.55);
+    --room-bar-edge: rgb(18 184 134 / 0.55);
 
     --room-ground: #08090c;
     --room-inset: #0d0f12;
@@ -186,18 +192,18 @@
     --room-ink-3: #8f98a2;
     --room-ink-4: #6f7781;
 
-    --room-skel-bg: #25221c;
+    --room-skel-bg: #1a2421;
     --room-skel-sheen: rgb(255 255 255 / 0.07);
 
     --color-grade-pass: #2dd4bf;
     --color-grade-part: #fbbf24;
     --color-grade-fail: #f87171;
-    --diff-missing: rgb(241 237 228 / 0.06);
+    --diff-missing: rgb(232 241 238 / 0.06);
 
     --color-accent-1: #5fb3ec;
     --color-accent-2: #a78bfa;
     --color-accent-3: #fbbf24;
-    --color-accent-4: #a8a092;
+    --color-accent-4: #94a3a0;
   }
 }
 
@@ -205,41 +211,43 @@
    on purpose: both selectors carry the same specificity, so source order is
    what makes the toggle beat the operating system. */
 :root[data-theme="dark"] {
-  --color-brand-soft: #3a2a0c;
-  --color-brand-ring: #7a5a18;
+  --color-brand: #3ee0a8;
+  --color-brand-dark: #22c28e;
+  --color-brand-soft: #0f2e25;
+  --color-brand-ring: #1f5e4b;
 
-  --color-ink: #f1ede4;
-  --color-ink-soft: #c2bbae;
-  --color-muted: #8f887b;
-  --color-line: #2b2822;
-  --color-line-strong: #3a362e;
-  --color-surface: #1a1814;
-  --color-surface-alt: #12110e;
-  --critter-ink: #060504;
+  --color-ink: #e8f1ee;
+  --color-ink-soft: #b3c2bd;
+  --color-muted: #80918b;
+  --color-line: #1f2a27;
+  --color-line-strong: #2d3b37;
+  --color-surface: #111816;
+  --color-surface-alt: #0a0f0e;
+  --critter-ink: #030605;
 
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
   --color-hard: #f87171;
 
-  --scroll-thumb: #3a362e;
-  --scroll-thumb-hover: #4a453b;
+  --scroll-thumb: #2d3b37;
+  --scroll-thumb-hover: #3c4d48;
 
   --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
   --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
   --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-  --glow-brand: 0 0 0 4px rgb(255 161 22 / 0.22);
+  --glow-brand: 0 0 0 4px rgb(18 184 134 / 0.22);
 
-  --ground-dot: rgb(241 237 228 / 0.06);
-  --wm-ring: rgb(194 187 174 / 0.5);
-  --wm-ring-back: rgb(194 187 174 / 0.26);
+  --ground-dot: rgb(232 241 238 / 0.06);
+  --wm-ring: rgb(179 194 189 / 0.5);
+  --wm-ring-back: rgb(179 194 189 / 0.26);
   --wm-shadow: rgb(0 0 0 / 0.6);
-  --wm-glow: rgb(255 161 22 / 0.14);
+  --wm-glow: rgb(18 184 134 / 0.14);
 
   --room-bar: #0e1115;
   --room-bar-raised: #1c2127;
   --room-bar-disc: #2c323a;
   --room-bar-under: rgb(255 255 255 / 0.06);
-  --room-bar-edge: rgb(255 161 22 / 0.55);
+  --room-bar-edge: rgb(18 184 134 / 0.55);
 
   --room-ground: #08090c;
   --room-inset: #0d0f12;
@@ -254,18 +262,18 @@
   --room-ink-3: #8f98a2;
   --room-ink-4: #6f7781;
 
-  --room-skel-bg: #25221c;
+  --room-skel-bg: #1a2421;
   --room-skel-sheen: rgb(255 255 255 / 0.07);
 
   --color-grade-pass: #2dd4bf;
   --color-grade-part: #fbbf24;
   --color-grade-fail: #f87171;
-  --diff-missing: rgb(241 237 228 / 0.06);
+  --diff-missing: rgb(232 241 238 / 0.06);
 
   --color-accent-1: #5fb3ec;
   --color-accent-2: #a78bfa;
   --color-accent-3: #fbbf24;
-  --color-accent-4: #a8a092;
+  --color-accent-4: #94a3a0;
 }
 
 html, body, #root { height: 100%; }
@@ -362,18 +370,18 @@ h1, h2, h3 { letter-spacing: -0.02em; }
     outline-offset: 2px;
   }
 
-  /* Primary. Ink, with an amber halo on hover. */
+  /* Primary. Ink, with an green halo on hover. */
   .btn-brand {
     background: var(--color-ink);
     color: var(--color-surface);
-    box-shadow: 0 1px 0 rgb(28 26 22 / 0.06);
+    box-shadow: 0 1px 0 rgb(15 26 23 / 0.06);
   }
   .btn-brand:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: var(--glow-brand), 0 8px 18px -10px rgb(28 26 22 / 0.55);
+    box-shadow: var(--glow-brand), 0 8px 18px -10px rgb(15 26 23 / 0.55);
   }
   /* An older call site that asked for dark text on this button wanted the
-     amber fill. Prefer .btn-amber. */
+     green fill. Prefer .btn-amber. */
   .btn-brand.text-on-brand { background: var(--color-brand); }
 
   /* The loudest action on a screen: Submit, Open a room. Use sparingly. */
@@ -385,7 +393,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .btn-amber:hover:not(:disabled) {
     transform: translateY(-1px);
     background: #ffab2e;
-    box-shadow: var(--glow-brand), inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 18px -10px rgb(224 142 11 / 0.8);
+    box-shadow: var(--glow-brand), inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 18px -10px rgb(11 143 105 / 0.8);
   }
 
   .btn-outline {
@@ -468,7 +476,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-ring) 60%, transparent);
   }
 
-  /* Text tabs. The amber underline grows in under the active one; a bar that
+  /* Text tabs. The green underline grows in under the active one; a bar that
      wants it to slide between tabs uses .slide-indicator and .tabs-sliding. */
   .tab {
     position: relative;
@@ -634,9 +642,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 @keyframes ring-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(255 161 22 / 0.45); }
-  70%  { box-shadow: 0 0 0 10px rgb(255 161 22 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(255 161 22 / 0); }
+  0%   { box-shadow: 0 0 0 0 rgb(18 184 134 / 0.45); }
+  70%  { box-shadow: 0 0 0 10px rgb(18 184 134 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(18 184 134 / 0); }
 }
 
 @keyframes bar-grow {
@@ -872,9 +880,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* Both run with fill-mode both and a per hop delay, so a chain lights up one
    class at a time and then stays lit. */
 @keyframes class-map-node {
-  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(255 161 22 / 0); }
-  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(255 161 22 / 0.18); }
-  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(255 161 22 / 0.35); }
+  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(18 184 134 / 0); }
+  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(18 184 134 / 0.18); }
+  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(18 184 134 / 0.35); }
 }
 
 @keyframes class-map-edge {
@@ -941,7 +949,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
    In the dark theme that contrast is gone, because the page is dark too. So the
    signal changes medium rather than value: the band keeps a near black fill and
-   gains an amber top edge, which is the one axis still free once everything is
+   gains an green top edge, which is the one axis still free once everything is
    dark. Both tokens are at the top of this file.
 
    Under the band the room is zoned graphite: flat tiles on a darker ground,
@@ -952,8 +960,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    (statement, console body, call, notes, chat), work (the editor). The gaps
    between tiles are the ground showing through, and they are the drag seams.
 
-   Amber for exactly two things, live and the primary action (Submit), plus
-   the focus ring and the caret. At most one amber fill per tile.
+   Green for exactly two things, live and the primary action (Submit), plus
+   the focus ring and the caret. At most one green fill per tile.
 
    Red for danger and failure only: Close room, a failed grade, a proctoring
    flag, an away seat.
@@ -966,7 +974,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    ink on reading 8.4, muted ink on control 5.3 (4.9 on the hover step), icon
    and placeholder ink on control 3.4. Dark: ink on work 12.7, secondary ink
    on work 8.1, muted ink on work 5.3, icon ink on work 3.4. The band, both
-   themes: text 16.0 or better, dim text 6.8, danger text 8.8, amber 9.1. */
+   themes: text 16.0 or better, dim text 6.8, danger text 8.8, green 9.1. */
 
 .room-bar {
   background: var(--room-bar);
@@ -986,7 +994,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   outline-offset: 2px;
 }
 
-/* Buttons on the dark band. Amber is reserved for Submit, the one action that
+/* Buttons on the dark band. Green is reserved for Submit, the one action that
    answers the room's question; Run only proves the file executes, so it is
    graphite with everything else and the band stays quiet. */
 .room-btn {
@@ -1079,7 +1087,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 /* Graphite on hover and on copy. The tick and the word say the copy landed;
-   amber would claim it was live. */
+   green would claim it was live. */
 .room-code:hover { border-color: rgb(255 255 255 / 0.28); background: var(--room-code-hover); }
 .room-code:active { transform: translateY(1px) scale(0.99); }
 .room-code[data-copied='true'] {
@@ -1089,9 +1097,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 /* Live means the channel is subscribed and the document is syncing. */
 @keyframes room-live-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(255 161 22 / 0.55); }
-  70%  { box-shadow: 0 0 0 7px rgb(255 161 22 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(255 161 22 / 0); }
+  0%   { box-shadow: 0 0 0 0 rgb(18 184 134 / 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgb(18 184 134 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(18 184 134 / 0); }
 }
 
 @keyframes room-blink {
@@ -1248,7 +1256,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
 /* The strip is the control tone; a tab only steps down a tone on hover, and
-   the open one is marked by ink and the amber underline. */
+   the open one is marked by ink and the green underline. */
 .room-side-tab:hover { background: var(--room-hover); }
 .room-side-tab[data-on='true'] {
   color: var(--color-ink);
@@ -1368,7 +1376,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    way only when the room asks (its `gutter` prop), so the practice page keeps
    its thin rule. It paints nothing until it is touched: on hover a tone step
    and a short graphite grip, while dragging a stronger grip, and from the
-   keyboard the amber focus ring. */
+   keyboard the green focus ring. */
 .split-gutter {
   border-radius: 3px;
   background: transparent;
@@ -1414,7 +1422,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .room-editor .monaco-editor .line-numbers { color: var(--room-ink-4); }
 .room-editor .monaco-editor .line-numbers.active-line-number { color: var(--room-ink); }
 
-/* Submit at the foot of the console: the band's amber, and the only fill in
+/* Submit at the foot of the console: the band's green, and the only fill in
    that tile. Flat like everything else in the room, so it does not borrow the
    shared button's lift and glow. */
 .room-primary {
@@ -1434,7 +1442,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .room-primary:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
 .room-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Session length. Monochrome on purpose: amber in the room means live or
+/* Session length. Monochrome on purpose: green in the room means live or
    actionable, and a stopwatch is neither. */
 .room-clock {
   display: inline-flex;
@@ -1598,7 +1606,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   text-align: left;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
-/* The chosen mode is marked in ink, not amber: it is a setting, and amber in
+/* The chosen mode is marked in ink, not green: it is a setting, and green in
    the room is for live and for the primary action. */
 .authoring-mode:hover { background: var(--color-surface-alt); }
 .authoring-mode[data-on='true'] {
@@ -1921,7 +1929,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   animation: wm-flicker 1.8s ease-in-out infinite;
 }
 
-/* The resting star and its amber dot. Never shrinks as far as a loose
+/* The resting star and its green dot. Never shrinks as far as a loose
    Sparkle, since it is part of the mark. */
 @keyframes wm-twinkle {
   0%   { transform: rotate(0deg) scale(0.78); opacity: 0.72; }

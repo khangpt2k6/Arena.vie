@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CritterGif } from './CritterGif'
 
-const COLORS = ['#ffa116', '#14b8a6', '#f0a500', '#ef4743', '#6366f1', '#22c55e']
+const COLORS = ['#34e8a0', '#13c6b3', '#2d8cf0', '#7c6cf5', '#12b886', '#a5f3d0']
 
 function Confetti({ pieces = 40 }: { pieces?: number }) {
   const items = useMemo(

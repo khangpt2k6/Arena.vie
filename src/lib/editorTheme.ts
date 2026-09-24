@@ -186,8 +186,8 @@ function buildTheme(name: ThemeName): Monaco.editor.IStandaloneThemeData {
       'editorLineNumber.activeForeground': token.plain,
       'editor.lineHighlightBackground': chrome.lineHighlight,
       'editor.lineHighlightBorder': '#00000000',
-      // Amber in this app means live or actionable, and a caret is both.
-      'editorCursor.foreground': '#e08e0b',
+      // Green in this app means live or actionable, and a caret is both.
+      'editorCursor.foreground': '#12b886',
       'editor.selectionBackground': chrome.selection,
       'editor.inactiveSelectionBackground': chrome.selectionSoft,
       'editor.selectionHighlightBackground': chrome.selectionSoft,
@@ -196,9 +196,9 @@ function buildTheme(name: ThemeName): Monaco.editor.IStandaloneThemeData {
       // Indentation carries meaning in Python, so the active level is worth
       // brand in either theme.
       'editorIndentGuide.background1': chrome.indentGuide,
-      'editorIndentGuide.activeBackground1': '#ffc46b',
+      'editorIndentGuide.activeBackground1': '#7ddcb9',
       'editorBracketMatch.background': chrome.bracketMatch,
-      'editorBracketMatch.border': '#e08e0b',
+      'editorBracketMatch.border': '#12b886',
       'editorBracketHighlight.foreground1': bracket1,
       'editorBracketHighlight.foreground2': bracket2,
       'editorBracketHighlight.foreground3': bracket3,
