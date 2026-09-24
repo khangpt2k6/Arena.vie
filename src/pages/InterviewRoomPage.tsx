@@ -608,8 +608,9 @@ export function InterviewRoomPage() {
     // The top of the editor tile, in the control tone, so the step down to the
     // white sheet is what separates them rather than a rule. The names are
     // in ink; only the small mark beside each one carries a colour, and it
-    // is the colour of that person's caret. Your own caret is Monaco's, which
-    // the room draws in aurora, so your mark is too.
+    // is that person's seat colour, the same one on their avatar ring, their
+    // tile and their chat rule. Yours is too, so you are one colour
+    // everywhere; the word "you" in full ink is what marks the row as yours.
     <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
       <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
       <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
@@ -621,8 +622,8 @@ export function InterviewRoomPage() {
             }`}
           >
             <span
-              className={`h-2 w-1 rounded-sm ${peer.isSelf ? 'bg-(--room-aurora-text)' : ''}`}
-              style={peer.isSelf ? undefined : { backgroundColor: peer.colour }}
+              className="h-2 w-1 rounded-sm"
+              style={{ backgroundColor: peer.colour }}
               aria-hidden
             />
             {peer.isSelf ? 'you' : peer.displayName}
@@ -1455,11 +1456,13 @@ export function InterviewRoomPage() {
   const sidebar = (
     // The camera panel against the chat. The clamps are what guarantee the
     // chat a readable window: at most 55% of the sidebar goes to camera, so
-    // chat never drops below 45% of it at any width.
+    // chat never drops below 45% of it at any width. The default is sized so
+    // both rows of seats fit whole at 1440 and 1600 wide on a 900px screen;
+    // at 30% the second row was cut through the middle of the names.
     <aside className="flex h-full min-h-0 min-w-0 flex-col">
       <SplitPane
         direction="vertical"
-        initial={30}
+        initial={38}
         min={12}
         max={55}
         storageKey="room.sidebar"

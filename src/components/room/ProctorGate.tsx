@@ -135,7 +135,9 @@ function Card({
           onClick={onAction}
           disabled={pending}
           autoFocus
-          className="press room-focus mt-4 w-full rounded-lg border border-brand bg-brand px-3 py-2 text-[13px] font-semibold text-on-brand hover:bg-[color-mix(in_srgb,var(--color-brand)_88%,var(--color-on-brand))] disabled:opacity-60"
+          // Fill only, no border of its own: it takes the focus on open, and
+          // a border under the room's 2px ring read as two rings.
+          className="press room-focus mt-4 w-full rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-on-brand hover:bg-[color-mix(in_srgb,var(--color-brand)_88%,var(--color-on-brand))] disabled:opacity-60"
         >
           {action}
         </button>

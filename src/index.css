@@ -109,7 +109,12 @@
      one of these (the room scope further down points the shared names at
      them). Light climbs from the recessed ground to the white editor. The
      dark blocks keep the order, so the editor is still the most raised.
-     Contrast ratios are listed in the room section. */
+
+     Near black a contrast ratio says little about whether two tones read as
+     two zones, so the dark steps are spaced by lightness instead: ground,
+     control, reading and work sit at L* 1, 7, 11 and 16. The editor stops
+     there because the dark syntax palette's comments are 4.5:1 on it and
+     would fall under that any lighter. Ratios are in the room section. */
   --room-ground: #dbe3e0;
   --room-inset: #e2e9e6;
   --room-control: #ebf1ee;
@@ -181,24 +186,24 @@
     --wm-shadow: rgb(0 0 0 / 0.6);
     --wm-glow: rgb(18 184 134 / 0.14);
 
-    --room-bar: #0c1211;
+    --room-bar: #0b1110;
     --room-bar-raised: #1a2421;
     --room-bar-disc: #2c3835;
     --room-bar-under: rgb(255 255 255 / 0.06);
     --room-bar-edge: rgb(18 184 134 / 0.55);
 
-    --room-ground: #070b0a;
-    --room-inset: #0b100f;
-    --room-control: #0f1614;
-    --room-hover: #172120;
-    --room-reading: #141c1a;
-    --room-work: #1b2522;
-    --room-line: #283330;
-    --room-disc: #2c3835;
+    --room-ground: #020403;
+    --room-inset: #080d0c;
+    --room-control: #101816;
+    --room-hover: #1a2522;
+    --room-reading: #16201e;
+    --room-work: #1e2926;
+    --room-line: #2c3835;
+    --room-disc: #303d39;
     --room-ink: #e8f1ee;
     --room-ink-2: #b3c2bd;
     --room-ink-3: #8a9b95;
-    --room-ink-4: #6a7a75;
+    --room-ink-4: #6c7c77;
     --room-aurora-text: var(--color-brand);
     --room-danger: var(--color-hard);
     --room-danger-fill: color-mix(in srgb, var(--color-hard) 72%, #000000);
@@ -254,24 +259,24 @@
   --wm-shadow: rgb(0 0 0 / 0.6);
   --wm-glow: rgb(18 184 134 / 0.14);
 
-  --room-bar: #0c1211;
+  --room-bar: #0b1110;
   --room-bar-raised: #1a2421;
   --room-bar-disc: #2c3835;
   --room-bar-under: rgb(255 255 255 / 0.06);
   --room-bar-edge: rgb(18 184 134 / 0.55);
 
-  --room-ground: #070b0a;
-  --room-inset: #0b100f;
-  --room-control: #0f1614;
-  --room-hover: #172120;
-  --room-reading: #141c1a;
-  --room-work: #1b2522;
-  --room-line: #283330;
-  --room-disc: #2c3835;
+  --room-ground: #020403;
+  --room-inset: #080d0c;
+  --room-control: #101816;
+  --room-hover: #1a2522;
+  --room-reading: #16201e;
+  --room-work: #1e2926;
+  --room-line: #2c3835;
+  --room-disc: #303d39;
   --room-ink: #e8f1ee;
   --room-ink-2: #b3c2bd;
   --room-ink-3: #8a9b95;
-  --room-ink-4: #6a7a75;
+  --room-ink-4: #6c7c77;
   --room-aurora-text: var(--color-brand);
   --room-danger: var(--color-hard);
   --room-danger-fill: color-mix(in srgb, var(--color-hard) 72%, #000000);
@@ -1011,9 +1016,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    Measured ratios, light: ink on work 17.8, ink on control 15.5, secondary
    ink on reading 8.6, muted ink on control 5.5 (5.1 on the hover step), icon
    and placeholder ink on control 3.5, aurora text on reading 5.1, red on
-   reading 5.1, dark ink on the aurora fill 6.5. Dark: ink on work 13.7,
-   secondary ink on work 8.5, muted ink on work 5.4, icon ink on work 3.5,
-   aurora on reading 10.3, red on reading 6.3, dark ink on the fill 9.9. The
+   reading 5.1, dark ink on the aurora fill 6.5. Dark: ink on work 13.0,
+   secondary ink on work 8.1, muted ink on work 5.1, icon ink on work 3.4 and
+   on control 4.1, aurora on reading 9.9, red on work 5.4, dark ink on the
+   fill 9.9. The
    band: text 15.7 or better, dim text 6.8, danger text 8.6, aurora 7.1. */
 
 .room-bar {
