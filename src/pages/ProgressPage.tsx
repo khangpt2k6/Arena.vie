@@ -7,9 +7,7 @@ import type { Category } from '../problems/types'
 import {
   exportProgress,
   importProgress,
-  lastExportAt,
   resetEverything,
-  storageUsage,
 } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
@@ -32,18 +30,10 @@ function formatDate(value: number): string {
   })
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
 export function ProgressPage() {
   const progress = useProgress()
   const fileInput = useRef<HTMLInputElement>(null)
   const [notice, setNotice] = useState('')
-  const usage = storageUsage()
-  const backupAt = lastExportAt()
 
   const download = () => {
     const blob = new Blob([exportProgress()], { type: 'application/json' })
@@ -84,14 +74,7 @@ export function ProgressPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-8">
       <div className="animate-fade-up mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Progress</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-soft">Saved in this browser only.</p>
-          <p className="mt-1 text-xs text-muted">
-            {formatBytes(usage.bytes)} used · last backup{' '}
-            {backupAt ? formatDate(backupAt) : <span className="text-hard">never</span>}
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Progress</h1>
         <div className="flex items-center gap-2">
           <button type="button" onClick={download} className="btn-outline press text-xs">
             Export
