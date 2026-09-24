@@ -3,7 +3,7 @@ import { problems } from '../../problems'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Difficulty } from '../../problems/types'
 import { Picker } from '../ui/Picker'
-import type { PickerGroup } from '../ui/Picker'
+import type { PickerGroup, PickerSize, PickerTone } from '../ui/Picker'
 
 const CHIP: Record<Difficulty, string> = {
   Easy: 'bg-easy/10 text-easy ring-easy/25',
@@ -32,10 +32,20 @@ export function ProblemPicker({
   id,
   value,
   onChange,
+  size,
+  tone,
+  align,
+  disabled,
+  title,
 }: {
   id: string
   value: string
   onChange: (slug: string) => void
+  size?: PickerSize
+  tone?: PickerTone
+  align?: 'start' | 'end'
+  disabled?: boolean
+  title?: string
 }) {
   const groups = useMemo<PickerGroup<string>[]>(
     () => [
@@ -65,6 +75,11 @@ export function ProblemPicker({
       label="Problems"
       searchPlaceholder="Search problems or patterns"
       emptyText="No problem matches that."
+      size={size}
+      tone={tone}
+      align={align}
+      disabled={disabled}
+      title={title}
     />
   )
 }

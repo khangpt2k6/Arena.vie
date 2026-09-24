@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getProblem, problems } from '../problems'
+import { getProblem } from '../problems'
 import type { Problem } from '../problems/types'
 import { getRuntime, prewarm } from '../lib/runtime'
 import { useAuth } from '../lib/auth'
@@ -24,6 +24,7 @@ import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
 import { useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
+import { ProblemPicker } from '../components/lobby/ProblemPicker'
 import { handleCodeCopy, highlightCodeBlocks } from '../lib/highlight'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
@@ -1613,25 +1614,19 @@ export function InterviewRoomPage() {
 
         <div className="ml-auto flex items-center gap-2">
           {isOwner && (
-            <select
+            <ProblemPicker
+              id="room-problem"
               value={session.problemSlug ?? ''}
-              onChange={(event) => {
-                const slug = event.target.value || null
+              onChange={(next) => {
+                const slug = next || null
                 void setRoomProblem(roomId, slug)
                 recordEvent(roomId, userId, 'problem_changed', { slug })
               }}
               disabled={usesAuthored}
-              aria-label="Problem"
               title={usesAuthored ? 'Custom problem on. Switch under Author.' : 'Problem'}
-              className="room-select"
-            >
-              <option value="">Blank editor</option>
-              {problems.map((entry) => (
-                <option key={entry.slug} value={entry.slug}>
-                  {entry.title}
-                </option>
-              ))}
-            </select>
+              tone="band"
+              align="end"
+            />
           )}
           {isOwner && (
             <button

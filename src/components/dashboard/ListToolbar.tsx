@@ -4,6 +4,7 @@ import { allDifficulties, allGroupIds } from '../../problems'
 import { TOPIC_GROUP_LABEL } from '../../problems/types'
 import type { Difficulty, TopicGroupId } from '../../problems/types'
 import type { ProblemStatus } from '../../lib/storage'
+import { Picker } from '../ui/Picker'
 
 export type StatusFilter = 'all' | ProblemStatus
 export type SortKey = 'default' | 'difficulty' | 'time' | 'title'
@@ -221,21 +222,26 @@ function FilterMenu({
               </div>
             </div>
 
-            <label className="block">
-              <span className={`block ${heading}`}>Topic group</span>
-              <select
+            <div>
+              <label htmlFor="filter-topic-group" className={`block ${heading}`}>
+                Topic group
+              </label>
+              <Picker
+                id="filter-topic-group"
+                label="Topic group"
+                size="sm"
                 value={filters.group}
-                onChange={(event) => onFilters({ group: event.target.value as Filters['group'] })}
-                className="input h-9 cursor-pointer px-2.5 text-[13px]"
-              >
-                <option value="all">Any</option>
-                {allGroupIds.map((id) => (
-                  <option key={id} value={id}>
-                    {TOPIC_GROUP_LABEL[id]}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(next) => onFilters({ group: next })}
+                groups={[
+                  {
+                    options: [
+                      { value: 'all' as Filters['group'], label: 'Any' },
+                      ...allGroupIds.map((id) => ({ value: id as Filters['group'], label: TOPIC_GROUP_LABEL[id] })),
+                    ],
+                  },
+                ]}
+              />
+            </div>
 
             <div className="flex justify-end border-t border-line pt-3">
               <button

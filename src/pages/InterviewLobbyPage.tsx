@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { problems } from '../problems'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { createRoom, ensureSession, joinRoom } from '../lib/room/api'
@@ -9,6 +8,7 @@ import { rememberSeat } from '../lib/room/handle'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Sparkle } from '../components/brand/Sparkle'
+import { ProblemPicker } from '../components/lobby/ProblemPicker'
 
 const CODE_LENGTH = 6
 const CODE_HINT = 'ABC234'
@@ -48,14 +48,6 @@ function ArrowIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" aria-hidden>
       <path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function Chevron() {
-  return (
-    <svg viewBox="0 0 16 16" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" aria-hidden>
-      <path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -357,24 +349,12 @@ export function InterviewLobbyPage() {
                       />
                     </label>
                   </div>
-                  <label className="mt-4 block">
-                    <span className={label}>Problem</span>
-                    <span className="relative block">
-                      <select
-                        value={slug}
-                        onChange={(event) => setSlug(event.target.value)}
-                        className="input cursor-pointer appearance-none pr-9"
-                      >
-                        <option value="">Blank editor</option>
-                        {problems.map((problem) => (
-                          <option key={problem.slug} value={problem.slug}>
-                            {problem.title} · {problem.difficulty}
-                          </option>
-                        ))}
-                      </select>
-                      <Chevron />
-                    </span>
-                  </label>
+                  <div className="mt-4">
+                    <label htmlFor="lobby-problem" className={`block ${label}`}>
+                      Problem
+                    </label>
+                    <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
+                  </div>
                   <button
                     type="button"
                     onClick={() => void open()}

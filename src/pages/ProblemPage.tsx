@@ -11,6 +11,7 @@ import {
 import { bandLines, methodBlocks, writeAnswer } from '../problems/hatch'
 import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
+import { Picker } from '../components/ui/Picker'
 import { filterTests, judge } from '../lib/judge'
 import type { CaseResult, JudgeResult } from '../lib/judge'
 import type { AnalysisResult, AnalyzePayload, FixReport } from '../lib/analysis'
@@ -603,37 +604,25 @@ export function ProblemPage() {
         </span>
         <span className="h-4 w-px bg-line" aria-hidden />
 
-        <label className="relative">
-          <span className="sr-only">Language</span>
-          <select
-            value={language}
-            onChange={(event) => {
-              const next = event.target.value as LanguageId
-              setLanguage(next)
-              setPreferredLanguage(next)
-            }}
-            className="press h-8 cursor-pointer appearance-none rounded-lg border border-line bg-surface pr-7 pl-2.5 text-[12px] font-semibold text-ink-soft outline-none hover:border-line-strong hover:text-ink focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand-ring/50"
-          >
-            {LANGUAGES.map((id) => {
-              const entry = getRuntime(id)
-              const usable = entry.status !== 'unavailable' && Boolean(problem.runner[id])
-              return (
-                <option key={id} value={id}>
-                  {entry.label}
-                  {usable ? '' : ' (coming soon)'}
-                </option>
-              )
-            })}
-          </select>
-          <svg
-            viewBox="0 0 16 16"
-            className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-            fill="none"
-            aria-hidden
-          >
-            <path d="M4.5 6.5 8 10l3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </label>
+        <Picker
+          id="editor-language"
+          label="Language"
+          size="sm"
+          value={language}
+          onChange={(next) => {
+            setLanguage(next)
+            setPreferredLanguage(next)
+          }}
+          groups={[
+            {
+              options: LANGUAGES.map((id) => {
+                const entry = getRuntime(id)
+                const usable = entry.status !== 'unavailable' && Boolean(problem.runner[id])
+                return { value: id, label: entry.label, hint: usable ? undefined : 'Coming soon' }
+              }),
+            },
+          ]}
+        />
 
         <button
           type="button"

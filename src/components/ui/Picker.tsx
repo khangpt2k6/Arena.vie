@@ -23,6 +23,32 @@ export interface PickerGroup<T extends string> {
 const IDEAL_PANEL = 400
 const SEARCH_ROW = 52
 const EDGE = 12
+// Past this many choices a list is faster to search than to scroll.
+const SEARCH_FROM = 8
+
+/**
+ * How the closed control looks. The open list is the same everywhere, so
+ * every dropdown in the app reads as one control however its trigger sits.
+ *
+ * md is a form field. sm sits in a toolbar or a filter row. band is sm drawn
+ * for the interview room's dark command band.
+ */
+export type PickerSize = 'md' | 'sm'
+export type PickerTone = 'surface' | 'band'
+
+function triggerClass(size: PickerSize, tone: PickerTone, open: boolean): string {
+  if (tone === 'band') return `picker-band ${open ? 'picker-band-open' : ''}`
+  if (size === 'sm') {
+    return `flex h-8 items-center gap-1.5 rounded-lg border bg-surface pr-2 pl-2.5 text-left text-[12px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+      open
+        ? 'border-brand text-ink shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-ring)_45%,transparent)]'
+        : 'border-line text-ink-soft hover:border-line-strong hover:text-ink'
+    }`
+  }
+  return `input flex h-11 items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+    open ? 'border-brand! shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-ring)_60%,transparent)]' : ''
+  }`
+}
 
 /**
  * A select with a search box, drawn in the app's own tokens.
@@ -45,6 +71,12 @@ export function Picker<T extends string>({
   searchPlaceholder = 'Search',
   emptyText = 'No match',
   className = '',
+  size = 'md',
+  tone = 'surface',
+  searchable,
+  align = 'start',
+  disabled = false,
+  title,
 }: {
   /** Put on the trigger, so a <label htmlFor> names the control. */
   id: string
@@ -56,6 +88,14 @@ export function Picker<T extends string>({
   searchPlaceholder?: string
   emptyText?: string
   className?: string
+  size?: PickerSize
+  tone?: PickerTone
+  /** Defaults to on once there are more than eight choices. */
+  searchable?: boolean
+  /** Which trigger edge the list lines up with when it is wider than the trigger. */
+  align?: 'start' | 'end'
+  disabled?: boolean
+  title?: string
 }) {
   const base = useId()
   const listId = `${base}-list`
@@ -69,6 +109,9 @@ export function Picker<T extends string>({
 
   const all = useMemo(() => groups.flatMap((group) => group.options), [groups])
   const chosen = all.find((option) => option.value === value) ?? all[0]
+  const search = searchable ?? all.length > SEARCH_FROM
+  // The band trigger is a toolbar control too, so it drops the aside and the field weight.
+  const compact = size === 'sm' || tone === 'band'
 
   // Every word has to appear somewhere in the label or the keywords, so
   // "strat hard" finds a hard strategy drill.
@@ -158,18 +201,29 @@ export function Picker<T extends string>({
   }, [open])
 
   const onTriggerKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (open) return
+    // Without a search box the trigger keeps the focus, so it drives the list.
+    if (open) {
+      if (!search) {
+        if (event.key === ' ') {
+          event.preventDefault()
+          if (flat[active]) pick(flat[active])
+        } else {
+          onListKey(event)
+        }
+      }
+      return
+    }
     if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
       event.preventDefault()
       show()
-    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    } else if (search && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       // Typing on the closed control starts a search with that letter.
       event.preventDefault()
       show(event.key)
     }
   }
 
-  const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
+  const onListKey = (event: KeyboardEvent<HTMLElement>) => {
     const last = flat.length - 1
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -212,14 +266,18 @@ export function Picker<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
+        role={search ? undefined : 'combobox'}
+        aria-activedescendant={open && !search && flat[active] ? optionId(active) : undefined}
+        disabled={disabled}
+        title={title}
         onClick={() => (open ? close(false) : show())}
         onKeyDown={onTriggerKey}
-        className={`input flex h-11 cursor-pointer items-center gap-2 text-left ${
-          open ? 'border-brand! shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-ring)_60%,transparent)]' : ''
-        }`}
+        className={`w-full cursor-pointer ${triggerClass(size, tone, open)}`}
       >
-        <span className="min-w-0 flex-1 truncate font-medium text-ink">{chosen?.label}</span>
-        {chosen?.aside}
+        <span className={`min-w-0 flex-1 truncate ${compact ? '' : 'font-medium text-ink'}`}>
+          {chosen?.label}
+        </span>
+        {!compact && chosen?.aside}
         <svg
           viewBox="0 0 16 16"
           width="14"
@@ -230,7 +288,7 @@ export function Picker<T extends string>({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className={`shrink-0 text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 transition-transform duration-200 ${tone === 'band' ? 'opacity-70' : 'text-muted'} ${open ? 'rotate-180' : ''}`}
         >
           <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
         </svg>
@@ -238,11 +296,14 @@ export function Picker<T extends string>({
 
       {open && (
         <div
-          className={`animate-pop-in absolute inset-x-0 z-20 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-float ${
-            place.up ? 'bottom-full mb-2 origin-bottom' : 'top-full mt-2 origin-top'
-          }`}
-          style={{ maxHeight: place.max }}
+          // At least as wide as the trigger, wider when the labels need it: a
+          // toolbar trigger is narrow on purpose and the list should not be.
+          className={`picker-panel animate-pop-in absolute z-40 flex w-max min-w-full max-w-[min(24rem,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-float ${
+            align === 'end' ? 'right-0' : 'left-0'
+          } ${place.up ? 'bottom-full mb-2 origin-bottom' : 'top-full mt-2 origin-top'}`}
+          style={{ maxHeight: place.max, minWidth: compact ? 'max(100%, 14rem)' : undefined }}
         >
+          {search && (
           <div className="relative shrink-0 border-b border-line">
             <svg
               viewBox="0 0 16 16"
@@ -268,7 +329,7 @@ export function Picker<T extends string>({
               aria-label={searchPlaceholder}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={onSearchKey}
+              onKeyDown={onListKey}
               placeholder={searchPlaceholder}
               autoComplete="off"
               spellCheck={false}
@@ -276,6 +337,7 @@ export function Picker<T extends string>({
               style={{ height: SEARCH_ROW - 1 }}
             />
           </div>
+          )}
 
           {/* tabIndex -1: Chrome puts a scrollable box in the tab order, which
               would make Tab stop inside the list instead of leaving it. */}
