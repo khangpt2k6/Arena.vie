@@ -1,0 +1,155 @@
+/* The notes document, shared by the live pad and the review page. Each line's
+   time sits in a left gutter, drawn from its data-stamp attribute. */
+
+.notes-doc .ProseMirror {
+  position: relative;
+  min-height: 100%;
+  padding: 10px 14px 48px 76px;
+  outline: none;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--color-ink);
+  word-break: break-word;
+}
+
+.notes-doc.notes-read .ProseMirror {
+  padding-bottom: 16px;
+}
+
+.notes-doc .ProseMirror > * + * { margin-top: 2px; }
+.notes-doc .ProseMirror p { margin: 0; }
+
+.notes-doc [data-stamp]::before {
+  content: attr(data-stamp);
+  position: absolute;
+  left: 10px;
+  width: 58px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: inherit;
+  font-weight: 500;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
+}
+.notes-doc h2[data-stamp]::before,
+.notes-doc h3[data-stamp]::before { padding-top: 0.2em; }
+
+.notes-doc h2 { margin: 12px 0 2px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.notes-doc h3 { margin: 10px 0 2px; font-size: 14px; font-weight: 700; }
+
+.notes-doc strong { font-weight: 700; }
+.notes-doc u { text-underline-offset: 3px; }
+.notes-doc mark {
+  background: color-mix(in srgb, var(--color-brand) 26%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.notes-doc code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  padding: 0 4px;
+}
+.notes-doc pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  overflow-x: auto;
+}
+.notes-doc pre code { border: 0; padding: 0; background: none; }
+.notes-doc blockquote {
+  border-left: 3px solid var(--color-line-strong, var(--color-line));
+  padding-left: 10px;
+  margin: 4px 0;
+  color: var(--color-ink-soft);
+}
+.notes-doc a { color: var(--color-brand-dark); text-decoration: underline; text-underline-offset: 2px; }
+.notes-doc hr { border: 0; border-top: 1px dashed var(--color-line); margin: 10px 0; }
+
+.notes-doc ul, .notes-doc ol { padding-left: 20px; margin: 2px 0; }
+.notes-doc ul { list-style: disc; }
+.notes-doc ol { list-style: decimal; }
+.notes-doc li::marker { color: var(--color-muted); }
+
+.notes-doc ul[data-type="taskList"] { list-style: none; padding-left: 2px; }
+.notes-doc ul[data-type="taskList"] li { display: flex; gap: 8px; align-items: flex-start; }
+.notes-doc ul[data-type="taskList"] li > label { margin-top: 0.3em; flex-shrink: 0; }
+.notes-doc ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+.notes-doc ul[data-type="taskList"] input[type="checkbox"] {
+  accent-color: var(--color-brand);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.notes-doc ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--color-muted); text-decoration: line-through; }
+
+/* Tone: a colored bar in the gutter and a faint wash across the line. */
+.notes-doc [data-tone] {
+  border-radius: 6px;
+  box-shadow: inset 3px 0 0 var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  padding-left: 8px;
+  margin-left: -8px;
+}
+.notes-doc [data-tone="up"] { --tone: var(--color-easy); }
+.notes-doc [data-tone="down"] { --tone: var(--color-hard); }
+.notes-doc [data-tone="ask"] { --tone: var(--color-aurora-3, #2d8cf0); }
+.notes-doc [data-tone][data-stamp]::before { color: var(--tone); opacity: 1; }
+
+.notes-doc .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+/* The toolbar. */
+.notes-tool {
+  display: inline-grid;
+  place-items: center;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 5px;
+  border-radius: 7px;
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.notes-tool:hover:not(:disabled) { background: var(--color-surface-alt); color: var(--color-ink); }
+.notes-tool[aria-pressed="true"] { background: var(--color-brand-soft); color: var(--color-brand-dark); }
+.notes-tool:disabled { opacity: 0.4; cursor: default; }
+.notes-tool:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
+.notes-sep { width: 1px; height: 16px; background: var(--color-line); margin: 0 3px; flex-shrink: 0; }
+
+.notes-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--tone); }
+.notes-tool[data-tone="up"] { --tone: var(--color-easy); }
+.notes-tool[data-tone="down"] { --tone: var(--color-hard); }
+.notes-tool[data-tone="ask"] { --tone: var(--color-aurora-3, #2d8cf0); }
+.notes-tool[data-tone][aria-pressed="true"] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--color-ink); }
+
+.notes-keys kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--color-line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+}
+
+/* Review: the gutter carries the clock time and the offset into the room. */
+.notes-doc.notes-wide .ProseMirror { padding-left: 116px; }
+.notes-doc.notes-wide [data-stamp]::before { width: 100px; left: 14px; }

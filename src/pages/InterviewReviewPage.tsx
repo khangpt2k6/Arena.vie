@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
@@ -19,6 +19,8 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { Segmented } from '../components/ui/Segmented'
 import { ScoreRing } from '../components/ui/ScoreRing'
 import { useIndicator } from '../components/ui/useIndicator'
+
+const NoteView = lazy(() => import('../components/room/NoteView'))
 
 /**
  * One past session, read back.
@@ -794,9 +796,9 @@ export function InterviewReviewPage() {
                   <LockIcon />
                   Private notes
                 </p>
-                <p className="whitespace-pre-wrap bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,var(--color-line)_27px,var(--color-line)_28px)] bg-[position:0_12px] px-5 pb-5 pt-3 text-[14px] leading-7 text-ink-soft">
-                  {record.notes}
-                </p>
+                <Suspense fallback={<div className="skeleton m-5 h-24 rounded-lg" />}>
+                  <NoteView body={record.notes} origin={summary?.createdAt} />
+                </Suspense>
               </div>
             )}
           </>

@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { readNote, saveNote } from '../../lib/room/api'
+
+const NoteEditor = lazy(() => import('./NoteEditor'))
 
 /**
  * The interviewer's private notepad.
@@ -18,6 +20,8 @@ export function NotesPane({ roomId }: { roomId: string }) {
   const [body, setBody] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [loaded, setLoaded] = useState(false)
+  const loadedRef = useRef(false)
+  loadedRef.current = loaded
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // The last text a save was started for, so an unchanged pad is not written on
   // every keystroke and the "Saved" line does not flicker.
@@ -61,13 +65,19 @@ export function NotesPane({ roomId }: { roomId: string }) {
     }
   }, [body, loaded, roomId])
 
+  // The newest text, for the unmount flush. The cleanup below runs with the
+  // first render's closure, where body is still the empty string.
+  const latest = useRef(body)
+  latest.current = body
+
   useEffect(() => {
     return () => {
       // A save in flight has the latest text; flush anything still only local.
-      if (body !== lastSaved.current) void saveNote(roomId, body).catch(() => {})
+      if (loadedRef.current && latest.current !== lastSaved.current) {
+        void saveNote(roomId, latest.current).catch(() => {})
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [roomId])
 
   const note =
     status === 'saving'
@@ -89,14 +99,13 @@ export function NotesPane({ roomId }: { roomId: string }) {
           Private
         </span>
       </div>
-      <textarea
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-        disabled={!loaded}
-        placeholder="Notes on the candidate"
-        spellCheck
-        className="room-focus min-h-0 flex-1 resize-none border-0 bg-transparent px-3 py-2 text-[13px] leading-6 text-ink outline-none placeholder:text-(--room-ink-4)"
-      />
+      {loaded ? (
+        <Suspense fallback={<div className="room-skel mx-3 mt-2 h-24 rounded-lg" />}>
+          <NoteEditor initial={body} onChange={setBody} />
+        </Suspense>
+      ) : (
+        <div className="room-skel mx-3 mt-2 h-24 rounded-lg" />
+      )}
     </div>
   )
 }
