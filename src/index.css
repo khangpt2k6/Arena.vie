@@ -1319,6 +1319,49 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   border-bottom-color: var(--room-aurora-text);
 }
 
+/* ---------- code / board switch ---------- */
+
+/* Two tabs on the editor tile's control strip. The chosen one takes the work
+   tone, the same white as the sheet under it, so it reads as the top of that
+   sheet rather than as a button sitting on the strip. */
+.room-surface-tab {
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.room-surface-tab:hover { color: var(--color-ink); }
+.room-surface-tab[data-on='true'] {
+  background: var(--room-work);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* ---------- system design board ---------- */
+
+/* Excalidraw brings its own violet accent. Inside the room it speaks aurora,
+   like every other selected, focused or active thing here. Its canvas colours
+   are the drawing's own and stay as they are. */
+/* Listed with the dark class too: Excalidraw's own dark block has the same
+   weight as the plain one and loads later, so it would win otherwise. */
+.room-shell .excalidraw,
+.room-shell .excalidraw.theme--dark {
+  --color-primary: var(--room-aurora-text);
+  --color-primary-darker: color-mix(in srgb, var(--room-aurora-text) 88%, var(--room-ink));
+  --color-primary-darkest: color-mix(in srgb, var(--room-aurora-text) 76%, var(--room-ink));
+  --color-primary-hover: color-mix(in srgb, var(--room-aurora-text) 88%, var(--room-ink));
+  --color-primary-light: color-mix(in srgb, var(--color-brand) 16%, var(--room-work));
+  --color-primary-light-darker: color-mix(in srgb, var(--color-brand) 26%, var(--room-work));
+  --color-surface-primary-container: color-mix(in srgb, var(--color-brand) 20%, var(--room-work));
+  --color-brand-hover: color-mix(in srgb, var(--room-aurora-text) 88%, var(--room-ink));
+  --color-brand-active: color-mix(in srgb, var(--room-aurora-text) 76%, var(--room-ink));
+  font-family: var(--font-sans);
+}
+/* The tile's bottom corners are rounded, and the canvas has to follow them. */
+.room-board-tile .excalidraw-container { border-radius: 0 0 0.5rem 0.5rem; }
+
 /* ---------- proctoring ---------- */
 
 /* Covers the whole room, call included, until the candidate acts on it. */

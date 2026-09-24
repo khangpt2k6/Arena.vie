@@ -77,6 +77,7 @@ export function Picker<T extends string>({
   align = 'start',
   disabled = false,
   title,
+  placeholder,
 }: {
   /** Put on the trigger, so a <label htmlFor> names the control. */
   id: string
@@ -96,6 +97,11 @@ export function Picker<T extends string>({
   align?: 'start' | 'end'
   disabled?: boolean
   title?: string
+  /**
+   * Shown on the trigger when `value` matches no option. That turns the
+   * control into a menu: pick something, act on it, keep the value empty.
+   */
+  placeholder?: string
 }) {
   const base = useId()
   const listId = `${base}-list`
@@ -108,7 +114,8 @@ export function Picker<T extends string>({
   const [place, setPlace] = useState<{ up: boolean; max: number }>({ up: false, max: IDEAL_PANEL })
 
   const all = useMemo(() => groups.flatMap((group) => group.options), [groups])
-  const chosen = all.find((option) => option.value === value) ?? all[0]
+  const match = all.find((option) => option.value === value)
+  const chosen = match ?? (placeholder === undefined ? all[0] : undefined)
   const search = searchable ?? all.length > SEARCH_FROM
   // The band trigger is a toolbar control too, so it drops the aside and the field weight.
   const compact = size === 'sm' || tone === 'band'
@@ -275,7 +282,7 @@ export function Picker<T extends string>({
         className={`w-full cursor-pointer ${triggerClass(size, tone, open)}`}
       >
         <span className={`min-w-0 flex-1 truncate ${compact ? '' : 'font-medium text-ink'}`}>
-          {chosen?.label}
+          {chosen ? chosen.label : placeholder}
         </span>
         {!compact && chosen?.aside}
         <svg

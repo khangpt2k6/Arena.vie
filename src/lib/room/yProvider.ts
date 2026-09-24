@@ -27,6 +27,8 @@ type Message =
   | { t: 'upd'; u: string }
   /** Cursor and selection. */
   | { t: 'aw'; u: string }
+  /** One slice of a message too big to broadcast whole. */
+  | { t: 'part'; id: string; i: number; n: number; d: string }
 
 const EVENT = 'ydoc'
 
@@ -41,6 +43,18 @@ const UPDATE_FLUSH_MS = 25
 
 /** Cursor moves matter less than text, so they get a longer window. */
 const AWARENESS_FLUSH_MS = 60
+
+/**
+ * Realtime refuses a broadcast over 256 KB on the free plan. Code never gets
+ * near that, but the catch-up a late joiner is sent carries the whole board,
+ * and a board of freehand strokes can. Anything longer than this, as JSON, is
+ * sent in slices and put back together on arrival. It leaves headroom for the
+ * envelope Realtime wraps round every payload.
+ */
+const CHUNK_CHARS = 180_000
+
+/** A message whose slices stopped arriving is dropped after this long. */
+const PART_TTL_MS = 60_000
 
 function encode(bytes: Uint8Array): string {
   let binary = ''
@@ -69,6 +83,8 @@ export class SupabaseYProvider {
   private pending: Uint8Array[] = []
   private flushTimer: ReturnType<typeof setTimeout> | null = null
   private awarenessDirty = new Set<number>()
+  /** Slices of oversized messages, by message id, until the last one lands. */
+  private parts = new Map<string, { slices: string[]; got: number; at: number }>()
   private awarenessTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(doc: Y.Doc, awareness: Awareness, channel: RealtimeChannel, self: string) {
@@ -114,7 +130,40 @@ export class SupabaseYProvider {
 
   private send(message: Message): Promise<unknown> {
     if (this.stopped) return Promise.resolve(null)
-    return this.channel.send({ type: 'broadcast', event: EVENT, payload: message })
+    const json = JSON.stringify(message)
+    if (json.length <= CHUNK_CHARS) {
+      return this.channel.send({ type: 'broadcast', event: EVENT, payload: message })
+    }
+    const id = `${this.self}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+    const n = Math.ceil(json.length / CHUNK_CHARS)
+    const sent: Promise<unknown>[] = []
+    for (let i = 0; i < n; i += 1) {
+      const d = json.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS)
+      const part: Message = { t: 'part', id, i, n, d }
+      sent.push(this.channel.send({ type: 'broadcast', event: EVENT, payload: part }))
+    }
+    return Promise.all(sent)
+  }
+
+  /** Holds a slice, and hands the whole message on once every slice is in. */
+  private receivePart(part: Extract<Message, { t: 'part' }>): void {
+    const now = Date.now()
+    for (const [key, held] of this.parts) {
+      if (now - held.at > PART_TTL_MS) this.parts.delete(key)
+    }
+    const held = this.parts.get(part.id) ?? { slices: new Array<string>(part.n), got: 0, at: now }
+    if (held.slices[part.i] === undefined) {
+      held.slices[part.i] = part.d
+      held.got += 1
+    }
+    this.parts.set(part.id, held)
+    if (held.got < part.n) return
+    this.parts.delete(part.id)
+    try {
+      this.onMessage(JSON.parse(held.slices.join('')) as Message)
+    } catch {
+      // A garbled message is the same as a lost one: the next sync repairs it.
+    }
   }
 
   private onUnload = () => {
@@ -185,6 +234,10 @@ export class SupabaseYProvider {
       }
       case 'aw': {
         applyAwarenessUpdate(this.awareness, decode(message.u), this)
+        return
+      }
+      case 'part': {
+        this.receivePart(message)
         return
       }
     }

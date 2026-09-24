@@ -24,10 +24,13 @@ import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
 import { useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
+import { useRoomView } from '../lib/board/view'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
 import { handleCodeCopy, highlightCodeBlocks } from '../lib/highlight'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
+// Excalidraw is the largest chunk in the app, so it loads the first time anyone opens the board.
+const Board = lazy(() => import('../components/room/Board'))
 
 interface RunOutcome {
   by: string
@@ -278,6 +281,16 @@ export function InterviewRoomPage() {
   // line of its own rather than looking like the editor failed to load. Read
   // only: the document is still driven entirely by the binding.
   const [emptySheet, setEmptySheet] = useState(true)
+  // Code or system design board, shared by the whole room. The board mounts
+  // the first time it is opened and then stays, like the editor does, so
+  // flipping back and forth keeps the canvas, the zoom and the undo stack.
+  const [view, setView] = useRoomView(session.text?.doc ?? null)
+  const [boardMounted, setBoardMounted] = useState(false)
+  // The board draws its component menu into this strip slot.
+  const [boardSlot, setBoardSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    if (view === 'board') setBoardMounted(true)
+  }, [view])
   useEffect(() => {
     const text = session.text
     if (!text) return
@@ -617,7 +630,23 @@ export function InterviewRoomPage() {
     // tile and their chat rule. Yours is too, so you are one colour
     // everywhere; the word "you" in full ink is what marks the row as yours.
     <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
-      <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
+      <div role="tablist" aria-label="Surface" className="flex items-center gap-0.5">
+        {(['code', 'board'] as const).map((surface) => (
+          <button
+            key={surface}
+            type="button"
+            role="tab"
+            aria-selected={view === surface}
+            data-on={view === surface}
+            onClick={() => setView(surface)}
+            title={surface === 'board' ? 'System design board, shared with the room' : 'The shared file'}
+            className="room-surface-tab room-focus"
+          >
+            {surface === 'code' ? <span className="font-mono">solution.py</span> : 'Board'}
+          </button>
+        ))}
+      </div>
+      <div ref={setBoardSlot} className={view === 'board' ? 'flex items-center' : 'hidden'} />
       <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
         {session.peers.map((peer) => (
           <span
@@ -1127,7 +1156,7 @@ export function InterviewRoomPage() {
       {/* Folded, not swapped out, for the same reason as the column split:
           moving the editor between a split tree and a bare one remounts
           Monaco and takes the caret and the undo stack with it. */}
-      <div className="min-h-0 flex-1">
+      <div className={`min-h-0 flex-1 ${view === 'board' ? 'hidden' : ''}`}>
         <SplitPane
           direction="vertical"
           initial={58}
@@ -1144,7 +1173,24 @@ export function InterviewRoomPage() {
       {/* Collapsed, the tabs and Submit stay pinned to the bottom edge.
           Putting the console away should not also put away the buttons that
           fill it. */}
-      {!consoleOpen && (
+      {boardMounted && session.text?.doc && session.awareness && (
+        <div
+          className={`room-board-tile min-h-0 flex-1 overflow-hidden rounded-b-lg bg-surface ${
+            view === 'board' ? '' : 'hidden'
+          }`}
+        >
+          <Suspense fallback={<CodeSkeleton label="Loading the board" />}>
+            <Board
+              doc={session.text.doc}
+              awareness={session.awareness}
+              active={view === 'board'}
+              canClear={isOwner}
+              toolbar={boardSlot}
+            />
+          </Suspense>
+        </div>
+      )}
+      {!consoleOpen && view === 'code' && (
         <div className="mt-1.5 shrink-0 overflow-hidden rounded-lg">
           {tabBar}
           {actionBar}
