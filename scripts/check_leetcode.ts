@@ -28,6 +28,7 @@ import { fetchQuestion, slugForId } from '../supabase/functions/_shared/leetcode
 import { chatJson } from '../supabase/functions/_shared/llm.ts'
 import * as Y from 'yjs'
 import { ndjsonReader, seedDocHex } from '../src/lib/room/leetcodeWire.ts'
+import { sliceAt, spinTo } from '../src/lib/wheel.ts'
 
 const failures: string[] = []
 
@@ -255,6 +256,29 @@ const doc = new Y.Doc()
 const bytes = new Uint8Array(hex.slice(2).match(/../g)!.map((pair) => parseInt(pair, 16)))
 Y.applyUpdate(doc, bytes)
 check('seed: round trips into the code text', doc.getText('code').toString() === 'class Solution:\n    pass\n')
+
+// ------------------------------------------------------------ wheel
+
+let wheelOk = true
+let wheelDetail = ''
+for (const count of [3, 12, 38]) {
+  for (let index = 0; index < count; index += 1) {
+    for (const from of [0, 17.5, -400, 1234.25]) {
+      for (const jitter of [-0.9, 0, 0.9]) {
+        const target = spinTo(from, index, count, 5, jitter)
+        const lands = sliceAt(target, count)
+        const floor = from + 5 * 360
+        if (lands !== index || target < floor || target >= floor + 360) {
+          wheelOk = false
+          wheelDetail = `count ${count} index ${index} from ${from} jitter ${jitter}: target ${target} lands ${lands}`
+        }
+      }
+    }
+  }
+}
+check('wheel: every spin lands on its pick, 5 to 6 turns on', wheelOk, wheelDetail)
+check('wheel: zero rotation points at slice 0', sliceAt(0, 12) === 0)
+check('wheel: a quarter turn clockwise points at the last quarter', sliceAt(90, 4) === 3)
 
 // ------------------------------------------------------------ network clients, faked
 
