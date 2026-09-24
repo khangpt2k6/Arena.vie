@@ -24,6 +24,8 @@ import {
   splitExamples,
   type RawQuestion,
 } from '../supabase/functions/_shared/leetcode.ts'
+import { fetchQuestion, slugForId } from '../supabase/functions/_shared/leetcodeApi.ts'
+import { chatJson } from '../supabase/functions/_shared/llm.ts'
 
 const failures: string[] = []
 
@@ -234,7 +236,60 @@ check('prompt: carries the signature', messages[1].content.includes('maxEqualRow
 const assembled = assembleProblem(parsed, gen, 'test/model')
 check('assemble: harness built', assembled.harness.includes(SOLUTION_MARK) && assembled.model === 'test/model')
 
+// ------------------------------------------------------------ network clients, faked
+
+function fake(status: number, body: unknown): typeof fetch {
+  return (async () =>
+    new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })) as typeof fetch
+}
+
+async function rejects(run: () => Promise<unknown>, pattern: RegExp): Promise<boolean> {
+  try {
+    await run()
+    return false
+  } catch (error) {
+    return pattern.test((error as Error).message)
+  }
+}
+
+async function networkChecks(): Promise<void> {
+  check('api: 403 is a short message', await rejects(() => fetchQuestion('x', fake(403, '<html>cf</html>')), /^LeetCode refused the request \(403\)/))
+  check('api: 429 says rate limit', await rejects(() => fetchQuestion('x', fake(429, '')), /rate limiting/))
+  check('api: html body is not dumped', await rejects(() => fetchQuestion('x', fake(200, '<html>challenge</html>')), /^LeetCode sent something that is not JSON/))
+  check('api: missing question', await rejects(() => fetchQuestion('x', fake(200, { data: { question: null } })), /No LeetCode problem/))
+  check(
+    'api: id lookup matches exactly',
+    (await slugForId('1', fake(200, { data: { list: { total: 2, questions: [
+      { questionFrontendId: '10', titleSlug: 'ten', isPaidOnly: false },
+      { questionFrontendId: '1', titleSlug: 'two-sum', isPaidOnly: false },
+    ] } } }))) === 'two-sum',
+  )
+  check('api: unknown id', await rejects(() => slugForId('99999', fake(200, { data: { list: { total: 0, questions: [] } } })), /No LeetCode problem 99999/))
+
+  let calls = 0
+  const flaky: typeof fetch = (async () => {
+    calls += 1
+    if (calls === 1) return new Response('busy', { status: 503 })
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":1}' } }] }), { status: 200 })
+  }) as typeof fetch
+  const config = { apiKey: 'k', baseUrl: 'https://x/api/v1/', models: ['a:free', 'b:free'] }
+  const got = await chatJson(config, [], (raw) => JSON.parse(raw) as { ok: number }, Date.now() + 60_000, flaky)
+  check('llm: falls through to the next model', got.model === 'b:free' && got.value.ok === 1)
+  check(
+    'llm: every model failing is one message',
+    await rejects(() => chatJson(config, [], () => 1, Date.now() + 60_000, fake(500, 'x')), /No model produced usable tests/),
+  )
+  check(
+    'llm: a bad answer counts as a failure',
+    await rejects(
+      () => chatJson(config, [], () => { throw new Error('bad shape') }, Date.now() + 60_000, fake(200, { choices: [{ message: { content: 'x' } }] })),
+      /bad shape/,
+    ),
+  )
+}
+
 // ---- summary
+await networkChecks()
 if (failures.length) {
   console.error(`\n${failures.length} leetcode check(s) failed`)
   process.exit(1)
