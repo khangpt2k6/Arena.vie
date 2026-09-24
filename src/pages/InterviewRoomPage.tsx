@@ -11,7 +11,7 @@ import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
 import { forgetSeat, recallSeat } from '../lib/room/handle'
 import { inviteLink } from '../lib/room/invite'
-import { gradeAuthored, gradeBuiltin } from '../lib/room/problem'
+import { authoredProgram, gradeAuthored, gradeBuiltin } from '../lib/room/problem'
 import { recordSubmission } from '../lib/room/history'
 import { recordEvent } from '../lib/room/recorder'
 import { useProctor, useProctorWatch } from '../lib/room/proctor'
@@ -441,7 +441,11 @@ export function InterviewRoomPage() {
       // reads the payload as TEST_INPUT. With neither, the file runs exactly
       // as written.
       const result = usesAuthored
-        ? await runtime.runIo({ userCode: source, input: testInput, timeoutMs: 10000 })
+        ? await runtime.runIo({
+            userCode: authoredProgram(authored.problem, source),
+            input: testInput,
+            timeoutMs: 10000,
+          })
         : await runtime.run({
             userCode: source,
             runnerCode: casesReady ? runnerCode : '',

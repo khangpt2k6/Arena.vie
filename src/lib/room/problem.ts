@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 import { getRuntime } from '../runtime'
 import { getProblem } from '../../problems'
 import { judge, normalize } from '../judge'
+import { applyHarness } from '../../../supabase/functions/_shared/leetcode'
 
 /**
  * The two kinds of problem a room can be running, and one grader that covers
@@ -22,6 +23,13 @@ export interface AuthoredProblem {
   title: string
   statement: string
   starter: string
+  /** Set for an imported LeetCode problem. The candidate's file is wrapped in it to run. */
+  harness?: string | null
+}
+
+/** The program that actually runs: the candidate's file, inside the harness when there is one. */
+export function authoredProgram(problem: AuthoredProblem | null, source: string): string {
+  return applyHarness(problem?.harness, source)
 }
 
 export interface AuthoredCase {
@@ -66,7 +74,7 @@ function client() {
 export async function readAuthored(roomId: string): Promise<AuthoredProblem | null> {
   const { data, error } = await client()
     .from('room_problems')
-    .select('title, statement, starter')
+    .select('title, statement, starter, harness')
     .eq('room_id', roomId)
     .maybeSingle()
   if (error) throw new Error(error.message)
@@ -75,6 +83,7 @@ export async function readAuthored(roomId: string): Promise<AuthoredProblem | nu
         title: data.title as string,
         statement: data.statement as string,
         starter: data.starter as string,
+        harness: (data.harness as string | null) ?? null,
       }
     : null
 }
@@ -181,7 +190,12 @@ export async function gradeAuthored(
   title: string,
   onProgress?: (done: number, total: number) => void,
 ): Promise<GradeReport> {
-  const [cases, counts] = await Promise.all([readCases(roomId), countCases(roomId)])
+  const [cases, counts, problem] = await Promise.all([
+    readCases(roomId),
+    countCases(roomId),
+    readAuthored(roomId),
+  ])
+  const program = authoredProgram(problem, source)
   const runtime = getRuntime('python')
   await runtime.ensureReady()
 
@@ -191,7 +205,7 @@ export async function gradeAuthored(
 
   for (const [index, entry] of cases.entries()) {
     const result = await runtime.runIo({
-      userCode: source,
+      userCode: program,
       input: entry.input,
       timeoutMs: CASE_TIMEOUT_MS,
     })

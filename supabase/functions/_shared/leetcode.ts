@@ -348,9 +348,13 @@ export function buildHarness(signature: Signature, unordered: boolean): string {
   ].join('\n')
 }
 
-/** A function replacer, so a `$&` in the candidate's code stays literal. */
-export function applyHarness(harness: string, source: string): string {
-  return harness.includes(SOLUTION_MARK) ? harness.replace(SOLUTION_MARK, () => source) : source
+/**
+ * The program that actually runs. No harness (a problem typed by hand) means
+ * the file runs as written. A function replacer, so a `$&` in the candidate's
+ * code stays literal.
+ */
+export function applyHarness(harness: string | null | undefined, source: string): string {
+  return harness?.includes(SOLUTION_MARK) ? harness.replace(SOLUTION_MARK, () => source) : source
 }
 
 // ---- the model --------------------------------------------------------------

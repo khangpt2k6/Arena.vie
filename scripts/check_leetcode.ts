@@ -167,6 +167,7 @@ const REFERENCE_1072 = [
 const harness1072 = buildHarness(sig, false)
 check('harness: carries the mark', harness1072.includes(SOLUTION_MARK))
 check('harness: apply without mark is identity', applyHarness('print(1)', 'x = 1') === 'x = 1')
+check('harness: a hand written problem has none, so the file runs as is', applyHarness(null, 'x = 1') === 'x = 1' && applyHarness(undefined, 'y') === 'y')
 check('harness: apply keeps dollar signs', applyHarness(`a\n${SOLUTION_MARK}\nb`, "s = '$&'").includes("s = '$&'"))
 const program1072 = applyHarness(harness1072, REFERENCE_1072)
 parsed.examples.forEach((example, index) => {
