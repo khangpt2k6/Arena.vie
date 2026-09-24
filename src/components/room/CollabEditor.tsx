@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react'
 import Editor from '@monaco-editor/react'
 import type { editor } from 'monaco-editor'
 import type { Monaco } from '@monaco-editor/react'
+// Side effect import, and not optional: without it @monaco-editor/react pulls
+// its own Monaco off the CDN, which has never been handed this app's themes or
+// its Python grammar, so a room renders in stock `vs`. See src/lib/monacoBoot.ts.
+import '../../lib/monacoBoot'
 import * as Y from 'yjs'
 import type { Awareness } from 'y-protocols/awareness'
 import { MonacoBinding } from 'y-monaco'

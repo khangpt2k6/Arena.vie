@@ -1,26 +1,10 @@
 import { useEffect, useRef } from 'react'
-import Editor, { loader, type OnMount } from '@monaco-editor/react'
-// Only the editor core plus the three grammars this app offers. Importing the
-// `monaco-editor` barrel would also bundle every other language and the
-// TypeScript, JSON, HTML and CSS language services.
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api.js'
-import 'monaco-editor/esm/vs/editor/editor.all.js'
-// Python is registered by registerEditorTheme instead of by its contribution
-// file, so the extended grammar cannot be overwritten by a late dynamic import.
-import 'monaco-editor/esm/vs/basic-languages/java/java.contribution.js'
-import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
-import { EDITOR_FONT, editorThemeName, registerEditorTheme } from '../lib/editorTheme'
+import Editor, { type OnMount } from '@monaco-editor/react'
+// Side effect import: loads Monaco, pins it as the instance @monaco-editor/react
+// uses, and defines both themes. See src/lib/monacoBoot.ts.
+import '../lib/monacoBoot'
+import { EDITOR_FONT, editorThemeName } from '../lib/editorTheme'
 import { useResolvedTheme } from '../hooks/useTheme'
-
-self.MonacoEnvironment = { getWorker: () => new editorWorker() }
-registerEditorTheme(monaco)
-loader.config({ monaco })
-
-// Dev only handle so browser automation can drive the editor.
-if (import.meta.env.DEV) {
-  ;(window as unknown as { monaco?: typeof monaco }).monaco = monaco
-}
 
 interface Props {
   value: string

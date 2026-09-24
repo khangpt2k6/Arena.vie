@@ -20,6 +20,7 @@ import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
 import { useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
+import { handleCodeCopy, highlightCodeBlocks } from '../lib/highlight'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
 
@@ -1656,11 +1657,16 @@ function Statement({ problem }: { problem: Problem }) {
       problem.levels
         .map(
           (level) =>
-            `<h3>Level ${level.level}. ${level.title}</h3>${level.statement}`,
+            `<h3>Level ${level.level}. ${level.title}</h3>${highlightCodeBlocks(level.statement)}`,
         )
         .join(''),
     [problem],
   )
+
+  // The same pass the practice page runs. A signature block that is coloured
+  // in one surface and grey in the other reads as two different products, and
+  // the room is the surface somebody is being judged in.
+  const description = useMemo(() => highlightCodeBlocks(problem.description), [problem])
 
   const read = useCallback(() => {
     const node = ref.current
@@ -1684,10 +1690,14 @@ function Statement({ problem }: { problem: Problem }) {
       <div
         ref={ref}
         onScroll={read}
+        // Highlighted blocks carry their own copy button, and it reaches the
+        // page through dangerouslySetInnerHTML, so there is no React node to
+        // hang a handler on. One delegated click picks every press up.
+        onClick={(event) => handleCodeCopy(event.target)}
         className="h-full overflow-y-auto px-4 pt-3 pb-6"
       >
         <p className="mb-1 text-[13px] leading-5 text-muted">{problem.summary}</p>
-        <div className="prose-problem" dangerouslySetInnerHTML={{ __html: problem.description }} />
+        <div className="prose-problem" dangerouslySetInnerHTML={{ __html: description }} />
         {levels && <div className="prose-problem" dangerouslySetInnerHTML={{ __html: levels }} />}
       </div>
       {!atEnd && <div className="room-fade-b pointer-events-none absolute inset-x-0 bottom-0 h-8" />}

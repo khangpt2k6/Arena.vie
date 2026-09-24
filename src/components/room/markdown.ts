@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../lib/highlight'
+import { escapeHtml, highlightCodeBlocks } from '../../lib/highlight'
 
 /**
  * Light markdown for a statement an interviewer types during the interview.
@@ -120,5 +120,9 @@ export function renderStatement(source: string): string {
   // An unclosed fence is a statement still being typed, not an error.
   if (fence) out.push(`<pre><code>${fence.join('\n')}</code></pre>`)
   flush()
-  return out.join('')
+  // Colouring happens last, over the finished HTML, so a fence here gets the
+  // same treatment as one in a built-in statement: one code path, one look.
+  // It only ever rewrites the <pre><code> this file wrote, and it puts back
+  // the escaping it undoes, so nothing typed into the textarea escapes.
+  return highlightCodeBlocks(out.join(''))
 }

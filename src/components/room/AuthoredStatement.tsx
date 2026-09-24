@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AuthoredCase, AuthoredProblem } from '../../lib/room/problem'
 import { renderStatement } from './markdown'
+import { handleCodeCopy } from '../../lib/highlight'
 
 /**
  * The interviewer's problem, as the candidate reads it.
@@ -62,7 +63,15 @@ export function AuthoredStatement({
 
   return (
     <div className="relative h-full min-h-0 bg-surface">
-      <div ref={ref} onScroll={read} className="h-full overflow-y-auto px-4 pt-3 pb-6">
+      <div
+        ref={ref}
+        onScroll={read}
+        // The copy button rides inside the highlighted block, which arrives
+        // through dangerouslySetInnerHTML, so there is no React node on it to
+        // hang a handler. One delegated click covers every block.
+        onClick={(event) => handleCodeCopy(event.target)}
+        className="h-full overflow-y-auto px-4 pt-3 pb-6"
+      >
         {error && (
           <div className="mb-3 rounded-lg border-l-2 border-hard/60 bg-hard/5 px-3 py-2">
             <p className="text-[12px] font-semibold text-grade-fail">
