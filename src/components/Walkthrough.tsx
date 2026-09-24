@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   closeWalkthrough,
   isOpen,
@@ -61,10 +62,14 @@ function Rail({ index }: { index: number }) {
 export function Walkthrough() {
   const open = useSyncExternalStore(subscribe, isOpen, () => false)
   const [index, setIndex] = useState(0)
+  const { pathname } = useLocation()
 
-  // First visit only. Reopening it later is the navbar button's job.
+  // First visit only. Reopening it later is the navbar button's job. Not on
+  // the interview pages: a candidate who came to join a room with a code
+  // should land on the code box, not on a tour of the practice problems.
   useEffect(() => {
-    openIfUnseen()
+    if (!pathname.startsWith('/interview')) openIfUnseen()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {

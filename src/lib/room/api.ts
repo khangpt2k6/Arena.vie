@@ -38,7 +38,20 @@ function client() {
  * Opening a room still takes a real account, which the lobby enforces, so a
  * room always has an owner who can sign back in and read its history.
  */
-export async function ensureSession(): Promise<string> {
+export function ensureSession(): Promise<string> {
+  // One at a time. The lobby warms a session on the first keystroke of the
+  // code, and a quick Join used to start a second sign in while the first was
+  // still out: two anonymous users, the seat taken by one and the room read by
+  // the other, and the room came back as "not available".
+  inFlight ??= startSession().finally(() => {
+    inFlight = null
+  })
+  return inFlight
+}
+
+let inFlight: Promise<string> | null = null
+
+async function startSession(): Promise<string> {
   const api = client()
   const { data } = await api.auth.getSession()
   if (data.session) return data.session.user.id
