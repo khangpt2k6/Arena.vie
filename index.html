@@ -36,6 +36,23 @@
         /* Site data blocked. System it is. */
       }
     </script>
+    <script>
+      // The page loaded mid-deploy and its main script is already gone. Reload
+      // once for the new build instead of sitting on a blank page. Shares the
+      // key src/main.tsx uses for lazy chunks, so the two cannot loop.
+      window.addEventListener('error', function (event) {
+        var el = event.target
+        if (!el || el.tagName !== 'SCRIPT' || el.type !== 'module') return
+        try {
+          var last = Number(sessionStorage.getItem('oop-arena.chunk-reload') || 0)
+          if (Date.now() - last < 15000) return
+          sessionStorage.setItem('oop-arena.chunk-reload', String(Date.now()))
+        } catch (e) {
+          return
+        }
+        location.reload()
+      }, true)
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { SignedInGate } from './components/SignedInGate'
 import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
@@ -15,43 +16,46 @@ import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
 
 export default function App() {
+  const { pathname } = useLocation()
   return (
     <div className="flex h-full flex-col">
       <Navbar />
       <StorageBanner />
       <Walkthrough />
       <main className="min-h-0 flex-1">
-        <Routes>
-          <Route path="/" element={<ProblemListPage />} />
-          <Route path="/problem/:slug" element={<ProblemPage />} />
-          <Route path="/roadmap" element={<RoadmapPage />} />
-          <Route path="/progress" element={<ProgressPage />} />
-          {/* Reading matter, not a room, so it sits outside the sign in gate. */}
-          <Route path="/guide" element={<InterviewGuidePage />} />
-          {/* Open to a guest: the room code is the only key a candidate needs. */}
-          <Route path="/interview" element={<InterviewLobbyPage />} />
-          {/* Where an invite link lands. Also open to a guest, and listed ahead
-              of the room route so a reader of this file sees it is not a room id. */}
-          <Route path="/interview/join/:code" element={<InterviewJoinPage />} />
-          <Route
-            path="/interview/history"
-            element={
-              <SignedInGate>
-                <InterviewHistoryPage />
-              </SignedInGate>
-            }
-          />
-          <Route
-            path="/interview/history/:roomId"
-            element={
-              <SignedInGate>
-                <InterviewReviewPage />
-              </SignedInGate>
-            }
-          />
-          <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <ErrorBoundary resetKey={pathname}>
+          <Routes>
+            <Route path="/" element={<ProblemListPage />} />
+            <Route path="/problem/:slug" element={<ProblemPage />} />
+            <Route path="/roadmap" element={<RoadmapPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
+            {/* Reading matter, not a room, so it sits outside the sign in gate. */}
+            <Route path="/guide" element={<InterviewGuidePage />} />
+            {/* Open to a guest: the room code is the only key a candidate needs. */}
+            <Route path="/interview" element={<InterviewLobbyPage />} />
+            {/* Where an invite link lands. Also open to a guest, and listed ahead
+                of the room route so a reader of this file sees it is not a room id. */}
+            <Route path="/interview/join/:code" element={<InterviewJoinPage />} />
+            <Route
+              path="/interview/history"
+              element={
+                <SignedInGate>
+                  <InterviewHistoryPage />
+                </SignedInGate>
+              }
+            />
+            <Route
+              path="/interview/history/:roomId"
+              element={
+                <SignedInGate>
+                  <InterviewReviewPage />
+                </SignedInGate>
+              }
+            />
+            <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
     </div>
   )
