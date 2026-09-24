@@ -34,17 +34,14 @@ import type { DimensionId } from '../lib/interviewGuide'
  * keeps the measurement honest.
  */
 
-const IDLE = 'Pick a row and I will tell you what a panel is actually watching for.'
+const IDLE = 'Hover a row for a tip.'
 
 const LINES: Record<DimensionId, string> = {
-  clarify:
-    'Two minutes of questions reads as thinking. Two minutes of silence at minute twenty reads as stuck.',
-  entities:
-    'Most failed designs are a right answer hung on the wrong object. This row is where that happens.',
-  code: 'The biggest block of time, and not the biggest block of marks. Narrate, do not race.',
-  complexity: 'One number for the whole class is the fastest way to get caught out.',
-  followups:
-    'You do not have to write it. You have to be able to describe it in three sentences.',
+  clarify: 'Early questions read as thinking. Late silence reads as stuck.',
+  entities: 'Most bad designs put the right method on the wrong object.',
+  code: "Most of the time, not most of the marks. Narrate, don't race.",
+  complexity: 'Give a cost per method, not one for the class.',
+  followups: 'No code needed. Just describe it in a few sentences.',
 }
 
 /** Dismissed for this tab only. A new session gets the bot back. */
@@ -218,7 +215,7 @@ export function GuideBot({
           setAway(false)
           remember(false)
         }}
-        aria-label="Bring the guide back"
+        aria-label="Show guide"
         className={`press fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-line bg-surface shadow-lg hover:bg-surface-alt ${RING}`}
       >
         <BotHead className="h-6 w-6" />
@@ -253,7 +250,7 @@ export function GuideBot({
           }}
           // Faded out is still in the tab order, so take it out by hand.
           tabIndex={clear ? undefined : -1}
-          aria-label="Hide the guide"
+          aria-label="Hide guide"
           className={`press absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-md text-muted hover:bg-surface-alt hover:text-ink ${RING}`}
         >
           <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden>

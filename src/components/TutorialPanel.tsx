@@ -152,9 +152,7 @@ export function TutorialPanel({
 
             {step && clearedStep.level < total ? (
               <div className="rounded-lg border border-line bg-surface-alt p-3">
-                <p className="text-xs font-medium text-muted">
-                  Next, step {step.level} of {total}
-                </p>
+                <p className="text-xs font-medium text-muted">Next: step {step.level}</p>
                 <p className="mt-1 text-sm font-medium text-ink">{step.title}</p>
                 <p className="mt-1 text-xs text-muted">{step.description}</p>
               </div>
@@ -166,7 +164,7 @@ export function TutorialPanel({
               </button>
             ) : (
               <button type="button" onClick={onNextStep} className="btn-outline press px-4 py-2 text-sm">
-                Back to the last step
+                Back to last step
               </button>
             )}
           </div>
@@ -188,21 +186,21 @@ export function TutorialPanel({
 
             {revealShown ? (
               <div className="space-y-2 rounded-lg border border-line p-3">
-                <span className="text-xs font-medium text-muted">The answer to this step</span>
+                <span className="text-xs font-medium text-muted">Answer</span>
                 <div className="prose-problem" dangerouslySetInnerHTML={{ __html: reveal }} />
               </div>
             ) : onReveal ? (
               <button type="button" onClick={onReveal} className="btn-outline press">
-                Show me this step
+                Show answer
               </button>
             ) : null}
 
             {done ? (
               <p className="text-sm text-ink-soft">
-                Every step cleared.{' '}
+                All steps cleared.
                 {revealed.length === 0
-                  ? 'You solved all of them.'
-                  : `${total - revealed.length} solved, ${revealed.length} shown.`}
+                  ? ''
+                  : ` ${total - revealed.length} solved, ${revealed.length} shown.`}
               </p>
             ) : null}
           </div>
@@ -252,13 +250,7 @@ export function TutorialPanel({
             <div className="prose-problem" dangerouslySetInnerHTML={{ __html: editorial }} />
           ) : (
             <div className="rounded-lg border border-line px-5 py-8 text-center">
-              <p className="text-sm text-ink-soft">
-                The solution walks through the answer to every step and why it works. It
-                covers every step, including ones you have not unlocked.
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Reading it early gives up most of the value of the tutorial.
-              </p>
+              <p className="text-sm text-ink-soft">Spoilers for every step.</p>
               <button
                 type="button"
                 onClick={() => setEditorialShown(true)}

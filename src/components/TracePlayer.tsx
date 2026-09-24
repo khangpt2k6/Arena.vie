@@ -101,7 +101,7 @@ export function TracePlayer({
   if (!active || steps.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
-        This problem has no recorded sample trace to replay.
+        No sample trace.
       </p>
     )
   }
@@ -226,7 +226,7 @@ export function TracePlayer({
               )}
             </>
           ) : (
-            <span className="text-[11px] text-muted">Press play to run the scenario.</span>
+            <span className="text-[11px] text-muted">Press play.</span>
           )}
         </div>
       </div>

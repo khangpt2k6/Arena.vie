@@ -102,7 +102,7 @@ export function DescriptionPanel({
           <button
             type="button"
             onClick={() => setTab('levels')}
-            title={`${levelsCleared} of ${problem.levels.length} levels cleared`}
+            title={`${levelsCleared}/${problem.levels.length} cleared`}
             className="press ml-auto mr-1 flex items-center gap-1.5 rounded-lg px-2 py-1 hover:bg-surface-alt"
           >
             {problem.levels.map((level) => (
@@ -142,7 +142,7 @@ export function DescriptionPanel({
             </div>
 
             <div className="mt-4 rounded-lg border border-line bg-surface-alt px-4 py-3">
-              <div className="text-xs font-medium text-muted">What this problem trains</div>
+              <div className="text-xs font-medium text-muted">Focus</div>
               <ul className="mt-1.5 space-y-1 text-[13px] text-ink-soft">
                 {problem.oopFocus.map((focus) => (
                   <li key={focus} className="flex gap-2">
@@ -188,7 +188,7 @@ export function DescriptionPanel({
                       {done ? (
                         <span className="animate-pop-in text-xs text-easy">cleared</span>
                       ) : (
-                        <span className="text-xs text-brand-dark">working on this</span>
+                        <span className="text-xs text-brand-dark">current</span>
                       )}
                     </header>
                     <div className="px-4 pb-4">
@@ -213,14 +213,10 @@ export function DescriptionPanel({
                 <div className="flex items-center justify-center gap-2 text-muted">
                   <LockIcon />
                   <span className="text-[13px]">
-                    {locked.length === 1
-                      ? '1 more level is locked'
-                      : `${locked.length} more levels are locked`}
+                    {locked.length === 1 ? '1 level locked' : `${locked.length} levels locked`}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-muted">
-                  Clear level {activeLevel} and the next set of requirements appears here.
-                </p>
+                <p className="mt-1 text-xs text-muted">Clear level {activeLevel} to unlock.</p>
               </div>
             )}
           </>
@@ -228,10 +224,6 @@ export function DescriptionPanel({
 
         {tab === 'levels' && (
           <div className="stagger space-y-3">
-            <p className="text-[13px] text-muted">
-              Levels stack. You only see the requirements for the level you are on, and the next one
-              unlocks when every test up to here passes.
-            </p>
             {problem.levels.map((level) => {
               const done = level.level <= levelsCleared
               const current = level.level === activeLevel
@@ -283,9 +275,7 @@ export function DescriptionPanel({
 
         {tab === 'hints' && (
           <div className="stagger space-y-3">
-            <p className="text-[13px] text-muted">
-              Open one hint at a time. Give yourself another ten minutes before opening the next.
-            </p>
+            <p className="text-[13px] text-muted">One at a time.</p>
             {problem.hints.map((hint, index) => (
               <div key={hint} className="rounded-lg border border-line px-4 py-3">
                 <div className="text-xs font-medium text-muted">Hint {index + 1}</div>
@@ -300,7 +290,7 @@ export function DescriptionPanel({
                     disabled={index > revealed}
                     className="btn-outline press mt-2 text-xs"
                   >
-                    {index > revealed ? 'Open the previous hint first' : 'Reveal this hint'}
+                    {index > revealed ? 'Previous one first' : 'Reveal'}
                   </button>
                 )}
               </div>
@@ -318,23 +308,14 @@ export function DescriptionPanel({
               />
               {reference && (
                 <div className="prose-problem">
-                  <h3>The full reference implementation</h3>
-                  <p className="text-[13px] text-muted">
-                    This is the exact source the judge runs to produce every expected output.
-                  </p>
+                  <h3>Reference solution</h3>
                   <div dangerouslySetInnerHTML={{ __html: reference }} />
                 </div>
               )}
             </div>
           ) : (
             <div className="rounded-lg border border-line px-5 py-8 text-center">
-              <p className="text-sm text-ink-soft">
-                The solution walks through how to split the classes and where the traps are. It
-                covers every level, including ones you have not unlocked.
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Reading it early gives up most of the value of the exercise.
-              </p>
+              <p className="text-sm text-ink-soft">Spoilers for every level.</p>
               <button
                 type="button"
                 onClick={() => setEditorialShown(true)}

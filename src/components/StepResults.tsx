@@ -40,7 +40,7 @@ export function StepResults({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {running ? <p className="px-4 py-3 text-sm text-muted">Running this step...</p> : null}
+        {running ? <p className="px-4 py-3 text-sm text-muted">Running...</p> : null}
 
         {/*
           Three states, and the empty one is the one that was missing. A step
@@ -49,10 +49,7 @@ export function StepResults({
         */}
         {!running && mine.length === 0 ? (
           <div className="animate-fade-up px-4 py-3">
-            <p className="text-sm text-muted">
-              Write the method this step asks for, then press Run step {shownLevel} above the
-              editor.
-            </p>
+            <p className="text-sm text-muted">Write it, then hit Run step {shownLevel}.</p>
           </div>
         ) : null}
 
@@ -67,7 +64,7 @@ export function StepResults({
             <p className="mt-1 text-xs text-muted">
               {justCleared < totalLevels
                 ? `Step ${justCleared + 1} is open.`
-                : 'That was the last step.'}
+                : 'All done.'}
             </p>
           </div>
         ) : null}

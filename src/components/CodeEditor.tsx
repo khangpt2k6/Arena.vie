@@ -78,7 +78,7 @@ export default function CodeEditor({
         editorRef.current = instance
       }}
       theme={editorThemeName(theme)}
-      loading={<span className="text-xs text-muted">Loading the editor</span>}
+      loading={<span className="text-xs text-muted">Loading</span>}
       // Monaco writes a hard pixel width onto its own root and re-measures the
       // element it sits in. The wrapper is a grid item, so it defaults to
       // min-width:auto and cannot shrink below that pixel width: the editor

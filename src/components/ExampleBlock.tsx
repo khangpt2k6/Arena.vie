@@ -207,9 +207,7 @@ export function ExampleBlock({
                 onClick={() => setSetupOpen((open) => !open)}
                 className="press text-[11px] font-medium text-brand-dark hover:underline"
               >
-                {setupOpen
-                  ? 'Hide the setup'
-                  : `Show the ${setup.length} earlier calls that set this up`}
+                {setupOpen ? 'Hide setup' : `Show ${setup.length} setup calls`}
               </button>
               {setupOpen && (
                 <div className="animate-fade-up mt-1.5">
@@ -222,11 +220,9 @@ export function ExampleBlock({
         </>
       )}
 
-      <p className="mt-1.5 text-[11px] text-muted">
-        {hidden > 0
-          ? `From the sample case the judge runs. ${hidden} more calls in the Testcase tab.`
-          : 'From the sample case the judge runs.'}
-      </p>
+      {hidden > 0 && (
+        <p className="mt-1.5 text-[11px] text-muted">+{hidden} more in Testcase.</p>
+      )}
     </section>
   )
 }

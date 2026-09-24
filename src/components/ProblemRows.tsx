@@ -17,7 +17,7 @@ const GRID = 'grid grid-cols-[36px_1fr_130px_90px_92px_88px] items-center gap-3'
 
 export function ProblemRows({
   items,
-  empty = 'No problem matches these filters.',
+  empty = 'No matches.',
 }: {
   items: Problem[]
   empty?: string

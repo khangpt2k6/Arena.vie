@@ -156,8 +156,6 @@ export type TopicGroupId =
 export interface TopicGroup {
   id: TopicGroupId
   title: string
-  /** One line, shown under the title on the roadmap. */
-  blurb: string
   /** Groups worth doing first. Advisory only, nothing is locked. */
   after: TopicGroupId[]
 }
@@ -166,55 +164,46 @@ export const TOPIC_GROUPS: TopicGroup[] = [
   {
     id: 'modelling',
     title: 'Encapsulation & modelling',
-    blurb: 'One class owning its own data, and deciding what the outside may ask it.',
     after: [],
   },
   {
     id: 'interfaces',
     title: 'Program to an interface',
-    blurb: 'Interchangeable implementations behind one shared method.',
     after: ['modelling'],
   },
   {
     id: 'composition',
     title: 'Composition & wrapping',
-    blurb: 'Objects that hold other objects and answer the same questions they do.',
     after: ['interfaces'],
   },
   {
     id: 'invariants',
     title: 'Invariants & immutability',
-    blurb: 'Validate once, then hand back something that can no longer be broken.',
     after: ['modelling'],
   },
   {
     id: 'debugging',
     title: 'Reading code you did not write',
-    blurb: 'Reproduce it, isolate it, then make the smallest change that fixes it.',
     after: ['modelling'],
   },
   {
     id: 'state',
     title: 'State & history',
-    blurb: 'Behaviour that depends on which state you are in, and changes you can take back.',
     after: ['modelling'],
   },
   {
     id: 'pluggable',
     title: 'Pluggable systems',
-    blurb: 'A host that accepts rules it has never seen, plus a ledger that has to stay exact.',
     after: ['interfaces', 'composition'],
   },
   {
     id: 'simulation',
     title: 'Multi-level simulation',
-    blurb: 'Grow one design across four levels, where level 1 has to survive level 4.',
     after: ['state', 'pluggable'],
   },
   {
     id: 'integration',
     title: 'Integrating what you do not control',
-    blurb: 'A collaborator that is slow, flaky and sometimes lying, behind an interface you still hold.',
     after: ['interfaces', 'composition'],
   },
 ]

@@ -146,7 +146,6 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
     <div className="my-4 overflow-hidden rounded-xl border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-alt px-3 py-2">
         <span className="text-[11px] font-semibold text-ink-soft">Who owns what</span>
-        <span className="text-[11px] text-muted">pick a call to trace it through</span>
         <span className="flex-1" />
         {flowNames.map((name) => (
           <button

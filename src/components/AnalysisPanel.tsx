@@ -35,18 +35,13 @@ export function AnalysisPanel({
       {fix && (
         <div className="mb-3 space-y-2">
           <FixPanel report={fix} bugsDeclared={bugsDeclared} />
-          <p className="text-[13px] text-muted">
-            The design report below describes the whole file, most of which was handed to you.
-          </p>
         </div>
       )}
 
       {!result && !running && (
         <div className="animate-fade-up flex flex-col items-center gap-1 py-6">
           <CritterGif name="giraffe-peek" alt="" width={148} />
-          <p className="text-center text-sm text-muted">
-            No analysis yet. Hit Analyze design to see how your classes are shaped.
-          </p>
+          <p className="text-center text-sm text-muted">No analysis yet.</p>
         </div>
       )}
 
@@ -77,9 +72,6 @@ export function AnalysisPanel({
                   style={{ width: `${result.score}%` }}
                 />
               </div>
-              <div className="mt-1 text-[11px] text-muted">
-                Starts at 100 and drops for every design smell found
-              </div>
             </div>
           </div>
 
@@ -98,7 +90,7 @@ export function AnalysisPanel({
             </div>
             {result.issues.length === 0 ? (
               <p className="rounded-lg bg-easy/10 px-3 py-2 text-[13px] text-easy">
-                Nothing worth flagging. The structure reads clean.
+                No smells found.
               </p>
             ) : (
               <ul className="stagger space-y-2">

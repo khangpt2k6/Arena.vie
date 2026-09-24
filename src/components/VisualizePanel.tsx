@@ -44,7 +44,7 @@ export function VisualizePanel({ problem }: { problem: Problem }) {
   if (failed) {
     return (
       <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
-        The visual for this problem failed to load. Reload the page to try again.
+        Visual failed to load. Reload to retry.
       </p>
     )
   }
@@ -55,7 +55,7 @@ export function VisualizePanel({ problem }: { problem: Problem }) {
         <div className="mx-auto h-1 w-24 overflow-hidden rounded-full bg-line">
           <div className="judging-bar h-full" />
         </div>
-        <p className="mt-3 text-[13px] text-muted">Loading the visual</p>
+        <p className="mt-3 text-[13px] text-muted">Loading</p>
       </div>
     )
   }
@@ -64,10 +64,6 @@ export function VisualizePanel({ problem }: { problem: Problem }) {
     <div className="animate-fade-up">
       <p className="mb-3 text-[13px] leading-6 text-ink-soft">{adapter.caption}</p>
       <TracePlayer adapter={adapter} cases={cases} />
-      <p className="mt-3 text-[11px] text-muted">
-        This replays a sample case exactly as the reference solution ran it, so nothing here is a
-        spoiler. The classes behind it are in the Solution tab.
-      </p>
     </div>
   )
 }

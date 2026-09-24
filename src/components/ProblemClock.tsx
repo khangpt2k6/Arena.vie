@@ -155,7 +155,7 @@ export function ProblemClock({
 
       <span
         className="leading-none"
-        title={`${formatDuration(elapsed)} spent this sitting`}
+        title={`${formatDuration(elapsed)} spent`}
       >
         <span
           className={`block font-mono text-[15px] font-semibold tabular-nums ${
@@ -193,8 +193,8 @@ export function ProblemClock({
           }}
           title={
             progress?.targetMinutes
-              ? `Your target. The problem suggests ${budgetMinutes} min. Empty the box to go back to it.`
-              : 'Edit your target for this problem'
+              ? `Default ${budgetMinutes} min, clear to reset`
+              : 'Edit target'
           }
           className="press rounded px-1 py-0.5 text-[11px] leading-none text-muted transition-colors hover:text-ink"
         >
@@ -203,7 +203,7 @@ export function ProblemClock({
       )}
 
       {sessions > 1 && (
-        <span className="text-muted" title={`${sessions} sittings on this problem`}>
+        <span className="text-muted" title={`${sessions} sittings`}>
           #{sessions}
         </span>
       )}

@@ -36,7 +36,7 @@ export function FixPanel({ report, bugsDeclared }: Props) {
         <span className="text-sm text-muted">{fixLabel(report, bugsDeclared)}</span>
       </div>
       <p className="mt-1 text-sm text-ink-soft">
-        {report.touched.length} function{report.touched.length === 1 ? '' : 's'} changed for{' '}
+        {report.touched.length} function{report.touched.length === 1 ? '' : 's'} changed,{' '}
         {bugsDeclared} bug{bugsDeclared === 1 ? '' : 's'} declared.
       </p>
       {names.length > 0 && (

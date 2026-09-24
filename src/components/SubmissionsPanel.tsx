@@ -261,7 +261,7 @@ function CodeViewer({
           onClick={() => onRestore(code)}
           className="press inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          Load into editor
+          Load
         </button>
       </div>
       <div className="max-h-80 overflow-auto">
@@ -304,9 +304,7 @@ export function SubmissionsPanel({
       <div className="animate-fade-up flex flex-col items-center px-4 py-10 text-center">
         <SleepingCat size={120} className="mb-2 text-ink" />
         <p className="text-sm font-medium text-ink">No submissions yet</p>
-        <p className="mt-1 max-w-xs text-[13px] text-muted">
-          Everything you submit is kept in this browser, including the code.
-        </p>
+        <p className="mt-1 max-w-xs text-[13px] text-muted">Saved in this browser.</p>
       </div>
     )
   }
@@ -383,8 +381,8 @@ export function SubmissionsPanel({
                   ) : (
                     <p className="rounded-xl border border-dashed border-line bg-surface-alt px-3 py-3 text-[12px] text-muted">
                       {trimmed
-                        ? `Only the ${CODE_SNAPSHOTS} most recent submissions per problem keep their source, so this one was trimmed.`
-                        : 'This submission predates code snapshots, so there is nothing to show. Anything you submit from now on keeps its source.'}
+                        ? `Code trimmed. Only the last ${CODE_SNAPSHOTS} keep it.`
+                        : 'No code saved for this one.'}
                     </p>
                   )}
                 </div>

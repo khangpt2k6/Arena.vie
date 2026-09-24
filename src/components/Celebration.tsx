@@ -143,9 +143,9 @@ export function Celebration({
           {details.unlockedLevel
             ? `${details.tutorial ? 'Step' : 'Level'} ${details.levelsCleared} cleared`
             : details.firstSolve
-              ? 'Solved for the first time'
+              ? 'First solve!'
               : details.tutorial
-                ? 'Every step cleared'
+                ? 'All steps cleared'
                 : 'All levels passed'}
         </h2>
         <p className="relative mt-1 text-sm text-ink-soft">{details.title}</p>
@@ -174,13 +174,11 @@ export function Celebration({
           ))}
         </div>
 
-        <p className="relative mt-5 text-[13px] leading-6 text-muted">
-          {details.unlockedLevel
-            ? details.tutorial
-              ? `Step ${details.unlockedLevel} just unlocked. It is open in the Step tab, and the method it asks for is already waiting in the editor.`
-              : `Level ${details.unlockedLevel} just unlocked. Its requirements are now in the Description tab, and they build on what you already wrote.`
-            : 'Passing is only half of it. Open the Analysis tab to see how your class design holds up.'}
-        </p>
+        {!details.unlockedLevel && (
+          <p className="relative mt-5 text-[13px] leading-6 text-muted">
+            Check your design in Analysis.
+          </p>
+        )}
 
         <div className="relative mt-6 flex justify-center gap-2">
           <button type="button" onClick={onClose} className="btn-outline press">

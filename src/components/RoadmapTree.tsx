@@ -186,7 +186,6 @@ export function RoadmapTree({ active, onPick }: Props) {
                       key={group.id}
                       ref={(element) => registerBox(group.id, element)}
                       type="button"
-                      title={group.blurb}
                       onClick={() => onPick(isActive ? 'all' : group.id)}
                       onMouseEnter={() => setFocus(group.id)}
                       onMouseLeave={() => setFocus(null)}

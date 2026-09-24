@@ -21,34 +21,29 @@ export interface Step {
 
 export const STEPS: Step[] = [
   {
-    title: 'Clarify before you write anything',
+    title: 'Clarify first',
     section: 'Clarify before you write anything',
-    body:
-      'The statement leaves things open on purpose. Ask what happens when the same key arrives twice, what a refused call returns, whether order is part of the promise. Two minutes here saves a rewrite, and an interviewer is listening for the questions at least as hard as for the code.',
+    body: 'Ask about duplicates, refused calls and ordering before you code.',
   },
   {
-    title: 'Name the entities and who owns what',
+    title: 'Name the entities',
     section: 'Entities and who owns what',
-    body:
-      'Pull the nouns out of the statement. Give each one the state only it should touch and the questions only it can answer. Most wrong designs are a correct list of methods hung on the wrong object.',
+    body: 'Pull out the nouns. Give each one only the state it owns.',
   },
   {
-    title: 'Write the signatures, then the bodies',
+    title: 'Signatures, then bodies',
     section: 'The thinking process, in order',
-    body:
-      'Lock the contract first: what each method returns, and what it returns when it fails. Fill in the logic after. A return type decided halfway through forces a rewrite of everything that already called it.',
+    body: 'Lock return values, including failures, before writing logic.',
   },
   {
-    title: 'Give the complexity per method',
+    title: 'Complexity per method',
     section: 'Complexity',
-    body:
-      'Not one number for the whole class. A lookup can be O(1) while the method next to it returns every key and cannot beat O(n). Name the method, name the cost, name the trade you would make if the balance changed.',
+    body: 'One cost per method, not one for the whole class.',
   },
   {
-    title: 'Have the follow-up ready',
+    title: 'Have follow-ups ready',
     section: 'Follow-ups the interviewer will reach for',
-    body:
-      'The code is half of it. The other half is "now suppose", and the answer is usually a decomposition you can describe without writing. Every solution page ends with the follow-ups that problem attracts.',
+    body: 'Be ready for "now suppose". Describing the change is enough.',
   },
 ]
 

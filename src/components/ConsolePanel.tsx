@@ -31,7 +31,7 @@ const STATUS_TEXT: Record<SubmissionStatus, string> = {
   'wrong-answer': 'Wrong answer',
   'runtime-error': 'Runtime error',
   timeout: 'Time limit exceeded',
-  'not-supported': 'Language not supported yet',
+  'not-supported': 'Not supported',
 }
 
 const STATUS_CLASS: Record<SubmissionStatus, string> = {
@@ -167,7 +167,7 @@ export function ConsolePanel({
               disabled={analysisRunning}
               className="btn-outline press px-2.5 py-1 text-xs"
             >
-              {analysisRunning ? 'Reading your code' : 'Analyze design'}
+              {analysisRunning ? 'Analyzing' : 'Analyze design'}
             </button>
           )}
         </div>
@@ -238,13 +238,7 @@ export function ConsolePanel({
             ) : !result ? (
               <div className="animate-fade-up flex flex-col items-center gap-2 py-6">
                 <DuckMascot state="idle" size={78} />
-                <p className="text-center text-sm text-muted">
-                  Hit Run to try the sample tests, or Submit to run the full suite.
-                  <br />
-                  <span className="text-[12px]">
-                    print() is safe here. It shows up as Stdout and never affects judging.
-                  </span>
-                </p>
+                <p className="text-center text-sm text-muted">Run to test, Submit to grade.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -258,12 +252,10 @@ export function ConsolePanel({
                     {STATUS_TEXT[result.status]}
                   </span>
                   <span className="text-[13px] tabular-nums text-muted">
-                    {result.passed}/{result.total} tests passed
+                    {result.passed}/{result.total} passed
                   </span>
                   {result.notRun > 0 && (
-                    <span className="text-[13px] text-medium">
-                      {result.notRun} not run, stopped after the timeout
-                    </span>
+                    <span className="text-[13px] text-medium">{result.notRun} not run (timeout)</span>
                   )}
                   <span className="text-[13px] tabular-nums text-muted">
                     {result.totalTimeMs} ms
@@ -314,7 +306,7 @@ export function ConsolePanel({
                     </div>
                     {selected.stderr && <Block label="Error" body={selected.stderr} tone="bad" />}
                     {selected.debug && (
-                      <Block label="Stdout from your code, not judged" body={selected.debug} />
+                      <Block label="Stdout (not judged)" body={selected.debug} />
                     )}
                     {selected.test.steps ? (
                       <>
@@ -344,25 +336,19 @@ export function ConsolePanel({
                               {cut && (
                                 <div className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
                                   <p>
-                                    Your run stopped during command {cut.index},{' '}
-                                    <span className="font-mono">{cut.cmd}</span>, which never
-                                    printed.
+                                    Stopped at command {cut.index},{' '}
+                                    <span className="font-mono">{cut.cmd}</span>
                                   </p>
                                   <p className="mt-1 text-ink-soft">
                                     {worked ? (
                                       <>
-                                        Command {worked.index},{' '}
-                                        <span className="font-mono">{worked.cmd}</span>, was the
-                                        last one to print what it should. The fault is at or
-                                        between those two.
+                                        Last good: command {worked.index},{' '}
+                                        <span className="font-mono">{worked.cmd}</span>.
                                       </>
                                     ) : (
-                                      <>
-                                        Nothing printed before it, so no command here is confirmed
-                                        working.
-                                      </>
+                                      <>Nothing printed before it.</>
                                     )}
-                                    {selected.stderr ? ' The error above says what threw.' : ''}
+                                    {selected.stderr ? ' See the error above.' : ''}
                                   </p>
                                 </div>
                               )}
@@ -379,16 +365,13 @@ export function ConsolePanel({
                                       its output up with. */}
                                   {stopped && (
                                     <p className="mt-1 text-ink-soft">
-                                      Commands below it are not compared. Steps are matched to your
-                                      output by counting lines, so the first wrong line count moves
-                                      every line after it into the wrong row.
+                                      Rows below aren't compared.
                                       {lineDelta !== 0 && (
                                         <>
                                           {' '}
-                                          You printed{' '}
                                           <span className="font-mono">{Math.abs(lineDelta)}</span>{' '}
-                                          line{Math.abs(lineDelta) === 1 ? '' : 's'}{' '}
-                                          {lineDelta > 0 ? 'more' : 'fewer'} than expected.
+                                          line{Math.abs(lineDelta) === 1 ? '' : 's'} too{' '}
+                                          {lineDelta > 0 ? 'many' : 'few'}.
                                         </>
                                       )}
                                     </p>
@@ -412,7 +395,7 @@ export function ConsolePanel({
 
                 {result.status === 'not-supported' && (
                   <p className="text-[13px] text-ink-soft">
-                    This problem has no judge for the selected language yet. Switch to Python.
+                    No judge for this language. Use Python.
                   </p>
                 )}
               </div>

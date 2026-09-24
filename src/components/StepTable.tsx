@@ -175,7 +175,7 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
           <tr className="border-b border-line bg-surface-alt text-left font-sans text-[11px] font-medium text-muted">
             <th className="w-8 px-2 py-1.5 text-right">#</th>
             <th className="px-3 py-1.5">Command</th>
-            {hasCalls && <th className="px-3 py-1.5">Call and return value</th>}
+            {hasCalls && <th className="px-3 py-1.5">Calls</th>}
             <th className="px-3 py-1.5">{showActual ? 'Expected' : 'Printed'}</th>
             {showActual && <th className="px-3 py-1.5">Yours</th>}
           </tr>
@@ -207,7 +207,7 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
                   }`}
                 >
                   {row.truncated ? (
-                    <span>nothing, the run stopped here</span>
+                    <span>stopped here</span>
                   ) : row.unchecked ? (
                     <span className="text-line">not compared</span>
                   ) : (

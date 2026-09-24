@@ -48,13 +48,7 @@ function Rail({ index }: { index: number }) {
                 {step.title}
               </p>
               {here && (
-                <>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{step.body}</p>
-                  <p className="mt-2 text-xs text-muted">
-                    On a solution page this is the{' '}
-                    <span className="font-medium text-ink-soft">{step.section}</span> section.
-                  </p>
-                </>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{step.body}</p>
               )}
             </div>
           </li>
@@ -130,9 +124,6 @@ export function Walkthrough() {
           <h2 className="text-xl font-semibold tracking-tight text-ink">
             How to work a problem
           </h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            The same five steps every solution page walks, in the same order.
-          </p>
 
           <Rail index={index} />
         </div>

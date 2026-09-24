@@ -66,7 +66,7 @@ export function LevelPips({ cleared, total }: { cleared: number; total: number }
   return (
     <span
       className="flex items-center gap-1.5"
-      title={`${cleared} of ${total} levels cleared`}
+      title={`${cleared}/${total} cleared`}
     >
       <span className="flex items-center gap-1">
         {Array.from({ length: total }, (_, index) => (

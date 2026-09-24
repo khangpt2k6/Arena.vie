@@ -46,8 +46,6 @@ export interface Dimension {
   minutes: number
   /** The matching section on a solution page, so the two cannot drift apart. */
   section: string
-  /** One line saying what is being judged, not what to do about it. */
-  claim: string
   /** What gets written down when it goes well. */
   strong: string[]
   /** What costs marks, in the words a debrief would use. */
@@ -69,8 +67,6 @@ export const DIMENSIONS: Dimension[] = [
     share: 15,
     minutes: 5,
     section: 'Clarify before you write anything',
-    claim:
-      'The questions asked before the first line, and whether they are the ones the statement left open.',
     strong: [
       'Names an uncovered case and picks a side.',
       'Asks what a refused call returns.',
@@ -90,7 +86,6 @@ export const DIMENSIONS: Dimension[] = [
     share: 30,
     minutes: 8,
     section: 'Entities and who owns what',
-    claim: 'The class list, and whether each class holds the state only it should touch.',
     strong: [
       'Each field lives on the object that keeps it correct.',
       'One class swaps out without editing the rest.',
@@ -110,8 +105,6 @@ export const DIMENSIONS: Dimension[] = [
     share: 20,
     minutes: 22,
     section: 'The thinking process, in order',
-    claim:
-      'Whether it executes, and whether the edge cases raised at the start actually behave that way.',
     strong: [
       'Signatures first, bodies after.',
       'Empty and repeat cases behave as promised.',
@@ -131,7 +124,6 @@ export const DIMENSIONS: Dimension[] = [
     share: 15,
     minutes: 3,
     section: 'Complexity',
-    claim: 'A cost for each method, and the trade you would make if the mix of calls changed.',
     strong: [
       'A cost per method, not one for the class.',
       'Names the linear op and why it is fine.',
@@ -151,8 +143,6 @@ export const DIMENSIONS: Dimension[] = [
     share: 20,
     minutes: 7,
     section: 'Follow-ups the interviewer will reach for',
-    claim:
-      'What happens at "now suppose", which is usually where the level you get hired at is decided.',
     strong: [
       'Answers with a decomposition, not a rewrite.',
       'Points at the seam that already takes the change.',
