@@ -5,6 +5,8 @@ import type { Difficulty, Problem } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
 import type { ProblemProgress, ProblemStatus } from '../lib/storage'
 import { toggleFavorite, useFavorites } from '../lib/favorites'
+import { Sparkle } from './brand/Sparkle'
+import { EmptyState } from './ui/EmptyState'
 
 /**
  * The problem list, shared by the list page and the roadmap.
@@ -49,7 +51,7 @@ function StatusMark({ value }: { value: ProblemStatus }) {
     return (
       <span title="Solved" className="animate-pop-in block text-easy">
         <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
-          <path d="m3.2 8.4 3.1 3.1 6.5-7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m3.2 8.4 3.1 3.1 6.5-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="sr-only">Solved</span>
       </span>
@@ -71,12 +73,8 @@ function StatusMark({ value }: { value: ProblemStatus }) {
 
 function DailyMark() {
   return (
-    <span title="Problem of the day" className="block text-accent-1">
-      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
-        <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M2 6.5h12M5.2 1.6v2.6M10.8 1.6v2.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <rect x="4.6" y="8.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" />
-      </svg>
+    <span title="Problem of the day" className="grid h-4 w-4 place-items-center text-brand">
+      <Sparkle size={17} duration={3} />
       <span className="sr-only">Problem of the day</span>
     </span>
   )
@@ -91,7 +89,7 @@ function LevelMeter({ cleared, total }: { cleared: number; total: number }) {
         <span
           key={index}
           className={`h-[5px] min-w-0 flex-1 rounded-[1.5px] transition-colors duration-500 ${
-            index < cleared ? 'bg-brand' : 'bg-muted/30'
+            index < cleared ? 'bg-brand' : 'bg-line-strong'
           }`}
         />
       ))}
@@ -115,10 +113,10 @@ function StarButton({ slug, on }: { slug: string; on: boolean }) {
       aria-pressed={on}
       aria-label={on ? 'Unstar' : 'Star'}
       title={on ? 'Unstar' : 'Star'}
-      className={`press relative z-10 grid h-7 w-7 place-items-center rounded-md outline-none hover:bg-line/70 focus-visible:ring-2 focus-visible:ring-brand ${
+      className={`press relative z-10 grid h-7 w-7 place-items-center rounded-full outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-brand ${
         on
           ? 'text-brand'
-          : 'text-muted focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0'
+          : 'text-muted hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0'
       }`}
     >
       <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
@@ -151,8 +149,8 @@ function Row({
 
   return (
     <li
-      className={`${GRID} row-hover group relative h-11 rounded-lg px-3 hover:bg-line/70 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
-        striped ? 'bg-surface-alt' : ''
+      className={`${GRID} row-hover group relative h-11 rounded-xl px-2.5 hover:bg-line/60 sm:px-3 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
+        daily ? 'bg-brand-soft/70' : striped ? 'bg-surface-alt/80' : ''
       }`}
     >
       {daily ? <DailyMark /> : <StatusMark value={entry?.status ?? 'todo'} />}
@@ -160,14 +158,14 @@ function Row({
           and the star button sits above it. */}
       <Link
         to={`/problem/${problem.slug}`}
-        className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-lg"
+        className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl"
       >
-        {number}. {problem.title}
+        <span className="tabular-nums text-muted">{number}.</span> {problem.title}
       </Link>
-      <span className="min-w-0 truncate text-[13px] tabular-nums text-muted">
+      <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
         {timeLabel(problem, entry)}
       </span>
-      <span className={`min-w-0 truncate text-[13px] ${DIFFICULTY_TEXT[problem.difficulty]}`}>
+      <span className={`min-w-0 truncate text-[13px] font-medium ${DIFFICULTY_TEXT[problem.difficulty]}`}>
         {DIFFICULTY_SHORT[problem.difficulty]}
       </span>
       <span className="hidden min-w-0 overflow-hidden sm:block">
@@ -180,15 +178,15 @@ function Row({
 
 export function ProblemRows({
   items,
-  empty = 'No problems match.',
+  empty = 'No matches',
   pinned,
   bare = false,
 }: {
   items: Problem[]
   empty?: string
-  /** Held above the list, marked with a calendar instead of a status. */
+  /** Held above the list, marked with a sparkle instead of a status. */
   pinned?: Problem
-  /** No frame, for a page that is already a white sheet. */
+  /** No frame, for a caller that already sits the list on a card. */
   bare?: boolean
 }) {
   const progress = useProgress()
@@ -198,7 +196,7 @@ export function ProblemRows({
   const offset = daily ? 1 : 0
 
   return (
-    <div className={bare ? 'rounded-xl bg-surface' : 'card p-1.5'}>
+    <div className={bare ? '' : 'card p-1.5'}>
       <ul className="stagger">
         {daily && (
           <Row
@@ -220,7 +218,7 @@ export function ProblemRows({
         ))}
       </ul>
 
-      {items.length === 0 && <p className="px-4 py-12 text-center text-sm text-muted">{empty}</p>}
+      {items.length === 0 && <EmptyState title={empty} className="py-8" />}
     </div>
   )
 }

@@ -48,7 +48,7 @@ export function TopicTags({
       type="button"
       onClick={() => setOpen((was) => !was)}
       aria-expanded={open}
-      className="press flex h-7 shrink-0 items-center gap-1 text-[14px] text-muted hover:text-ink"
+      className="press flex h-7 shrink-0 items-center gap-1 text-[14px] font-medium text-muted hover:text-ink"
     >
       {open ? 'Collapse' : 'Expand'}
       <Chevron up={open} />
@@ -70,14 +70,16 @@ export function TopicTags({
               type="button"
               onClick={() => onPick(on ? null : tag.name)}
               aria-pressed={on}
-              className={`press flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                on ? 'font-medium text-brand-dark' : 'text-ink-soft hover:text-ink'
+              className={`press flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md text-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
+                on ? 'text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
               {tag.name}
               <span
-                className={`rounded-full px-1.5 text-[11px] leading-[18px] tabular-nums ${
-                  on ? 'bg-brand text-on-brand' : 'bg-line/60 text-muted'
+                className={`rounded-full px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums transition-colors ${
+                  on
+                    ? 'bg-brand text-on-brand'
+                    : 'bg-surface text-muted shadow-[inset_0_0_0_1px_var(--color-line)]'
                 }`}
               >
                 {tag.count}
@@ -89,7 +91,7 @@ export function TopicTags({
       </div>
 
       {!open && overflows && (
-        <div className="absolute right-0 top-0 flex h-7 items-center bg-linear-to-l from-surface from-65% to-transparent pl-12">
+        <div className="absolute right-0 top-0 flex h-7 items-center bg-linear-to-l from-surface-alt from-65% to-transparent pl-12">
           {toggle}
         </div>
       )}

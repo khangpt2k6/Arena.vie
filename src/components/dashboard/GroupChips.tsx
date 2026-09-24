@@ -10,8 +10,8 @@ export function GroupChips({
 }) {
   return (
     <section className="card p-4" aria-label="Topic groups">
-      <h2 className="mb-3 text-[15px] font-semibold text-ink">Topic groups</h2>
-      <div className="flex flex-wrap gap-2">
+      <h2 className="mb-3 text-[15px] font-bold tracking-[-0.01em] text-ink">Topic groups</h2>
+      <div className="flex flex-wrap gap-1.5">
         {groupedProblems.map(({ group, problems }) => {
           const on = active === group.id
           return (
@@ -20,12 +20,18 @@ export function GroupChips({
               type="button"
               onClick={() => onPick(on ? 'all' : group.id)}
               aria-pressed={on}
-              className={`press flex items-center gap-1.5 rounded-full py-1 pl-3 pr-1 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                on ? 'bg-ink text-surface' : 'bg-line/50 text-ink-soft hover:bg-line hover:text-ink'
+              className={`press flex h-7 items-center gap-1.5 rounded-full border pl-2.5 pr-1 text-[12.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
+                on
+                  ? 'border-ink bg-ink text-surface'
+                  : 'border-line bg-surface-alt/70 text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
               {group.title}
-              <span className="rounded-full bg-brand px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums text-on-brand">
+              <span
+                className={`rounded-full px-1.5 text-[11px] font-bold leading-[18px] tabular-nums ${
+                  on ? 'bg-brand text-on-brand' : 'bg-surface text-muted'
+                }`}
+              >
                 {problems.length}
               </span>
             </button>

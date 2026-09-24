@@ -93,9 +93,9 @@ export function ProblemListPage() {
   const setGroup = (group: 'all' | TopicGroupId) => setFilters((was) => ({ ...was, group }))
 
   return (
-    <div className="flex min-h-full flex-col bg-surface">
+    <div className="flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
-        <aside className="hidden w-[200px] shrink-0 border-r border-line lg:block">
+        <aside className="hidden w-[212px] shrink-0 lg:block">
           <DashSidebar
             favoritesOnly={favoritesOnly}
             favoritesCount={favoritesCount}
@@ -104,7 +104,7 @@ export function ProblemListPage() {
           />
         </aside>
 
-        <div className="min-w-0 flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+        <div className="min-w-0 flex-1 px-4 pb-14 pt-5 sm:px-6 sm:pt-7 lg:pl-4 lg:pr-6">
           <h1 className="sr-only">{favoritesOnly ? 'Favorites' : 'Problems'}</h1>
 
           <div className="animate-fade-up">
@@ -119,29 +119,35 @@ export function ProblemListPage() {
             <TrackPills active={category} onPick={setCategory} />
           </div>
 
-          <div className="animate-fade-up relative z-20 mt-4 border-t border-line pt-4 [animation-delay:140ms]">
-            <ListToolbar
-              query={query}
-              onQuery={setQuery}
-              sort={sort}
-              onSort={setSort}
-              filters={filters}
-              onFilters={(patch) => setFilters((was) => ({ ...was, ...patch }))}
-              onClearFilters={() => setFilters(NO_FILTERS)}
-              solved={solved}
-              total={problems.length}
-              onShuffle={shuffle}
-              favoritesOnly={favoritesOnly}
-              onFavorites={() => setFavoritesOnly((was) => !was)}
-            />
-          </div>
+          {/* z-20 so the sort and filter popovers sit over the rows. */}
+          <section className="card animate-fade-up relative z-20 mt-3 p-1 [animation-delay:140ms] sm:p-2">
+            <div className="px-1.5 pb-2.5 pt-1.5 sm:px-2">
+              <ListToolbar
+                query={query}
+                onQuery={setQuery}
+                sort={sort}
+                onSort={setSort}
+                filters={filters}
+                onFilters={(patch) => setFilters((was) => ({ ...was, ...patch }))}
+                onClearFilters={() => setFilters(NO_FILTERS)}
+                solved={solved}
+                total={problems.length}
+                onShuffle={shuffle}
+                favoritesOnly={favoritesOnly}
+                onFavorites={() => setFavoritesOnly((was) => !was)}
+              />
+            </div>
 
-          <div className="mt-3">
-            <ProblemRows bare items={rows} pinned={favoritesOnly ? undefined : daily} />
-          </div>
+            <ProblemRows
+              bare
+              items={rows}
+              pinned={favoritesOnly ? undefined : daily}
+              empty={favoritesOnly && favoritesCount === 0 ? 'No favorites yet' : 'No matches'}
+            />
+          </section>
         </div>
 
-        <aside className="hidden w-[300px] shrink-0 flex-col gap-4 py-6 pr-6 xl:flex">
+        <aside className="hidden w-[300px] shrink-0 flex-col gap-4 pb-14 pr-6 pt-7 xl:flex">
           <CalendarCard />
           <ProgressCard total={counts.total} done={counts.done} attempted={counts.attempted} />
           <GroupChips active={filters.group} onPick={setGroup} />

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CritterGif } from './CritterGif'
+import { Sparkle } from './brand/Sparkle'
 
 const COLORS = ['#34e8a0', '#13c6b3', '#2d8cf0', '#7c6cf5', '#12b886', '#a5f3d0']
 
@@ -87,15 +88,20 @@ export function Celebration({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-ink/25 px-4"
+      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-[rgb(4_10_8/0.42)] px-4 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-2xl border border-line bg-surface p-8 text-center shadow-xl"
+        className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-[20px] border border-line bg-surface px-6 pb-7 pt-8 text-center shadow-float sm:px-8"
         onClick={(event) => event.stopPropagation()}
       >
+        {/* An aurora wash across the top, under the confetti. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(70%_100%_at_50%_0%,rgb(52_232_160/0.2),rgb(45_140_240/0.08)_55%,transparent)]"
+        />
         <Confetti />
 
         {/* The duck is rendered here rather than drawn, which is the opposite
@@ -118,7 +124,27 @@ export function Celebration({
             end of the problem, and it gets something louder that is only ever
             seen there. Showing the loud one at every checkpoint would spend it
             long before the reader reaches the end. */}
-        <div className="relative mx-auto grid h-[150px] place-items-center">
+        <div className="relative mx-auto grid h-[150px] w-[240px] place-items-center">
+          {/* The brand orbit behind the clip, turning slowly, with its star. */}
+          <div aria-hidden="true" className="absolute inset-x-0 top-6 bottom-2 -rotate-[8deg]">
+            <svg viewBox="0 0 240 110" className="h-full w-full overflow-visible">
+              <ellipse
+                cx="120"
+                cy="62"
+                rx="112"
+                ry="40"
+                fill="none"
+                stroke="var(--color-line-strong)"
+                strokeWidth="1.5"
+                pathLength={100}
+                strokeDasharray="1.2 2.8"
+                className="animate-dash-flow"
+                style={{ '--dash-dur': '40s' } as React.CSSProperties}
+              />
+            </svg>
+          </div>
+          <Sparkle size={18} className="absolute right-5 top-3 text-brand" />
+          <Sparkle size={11} delay={1.1} duration={3.2} className="absolute left-7 top-10 text-aurora-3" />
           {details.unlockedLevel ? (
             <picture>
               <source
@@ -130,16 +156,16 @@ export function Celebration({
                 alt=""
                 width={210}
                 height={200}
-                className="h-[150px] w-[158px] object-contain"
+                className="relative h-[150px] w-[158px] object-contain"
                 aria-hidden
               />
             </picture>
           ) : (
-            <CritterGif name="parrot-dance" alt="" width={156} />
+            <CritterGif name="parrot-dance" alt="" width={156} className="relative" />
           )}
         </div>
 
-        <h2 className="relative mt-1 text-xl font-semibold tracking-tight text-ink">
+        <h2 className="relative mt-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink">
           {details.unlockedLevel
             ? `${details.tutorial ? 'Step' : 'Level'} ${details.levelsCleared} cleared`
             : details.firstSolve
@@ -148,10 +174,10 @@ export function Celebration({
                 ? 'All steps cleared'
                 : 'All levels passed'}
         </h2>
-        <p className="relative mt-1 text-sm text-ink-soft">{details.title}</p>
+        <p className="relative mt-1 text-[14px] font-medium text-ink-soft">{details.title}</p>
 
         <div
-          className={`relative mt-6 grid gap-2 ${
+          className={`relative mt-6 grid gap-2.5 ${
             details.totalLevels > 1 ? 'grid-cols-3' : 'grid-cols-2'
           }`}
         >
@@ -167,30 +193,24 @@ export function Celebration({
               : []),
             { label: 'Runtime', value: `${details.timeMs} ms` },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-xl bg-surface-alt px-3 py-2.5">
-              <div className="text-[11px] text-muted">{stat.label}</div>
-              <div className="mt-0.5 text-base font-semibold text-ink">{stat.value}</div>
+            <div key={stat.label} className="rounded-xl border border-line bg-surface-alt/70 px-3 py-2.5">
+              <div className="text-[11px] font-semibold text-muted">{stat.label}</div>
+              <div className="mt-0.5 font-mono text-[15px] font-semibold tabular-nums text-ink">{stat.value}</div>
             </div>
           ))}
         </div>
 
-        {!details.unlockedLevel && (
-          <p className="relative mt-5 text-[13px] leading-6 text-muted">
-            Check your design in Analysis.
-          </p>
-        )}
-
-        <div className="relative mt-6 flex justify-center gap-2">
-          <button type="button" onClick={onClose} className="btn-outline press">
+        <div className="relative mt-7 flex justify-center gap-2">
+          <button type="button" onClick={onClose} className="btn-outline press h-10">
             Keep editing
           </button>
           {details.unlockedLevel ? (
-            <button type="button" onClick={onClose} className="btn-brand press">
+            <button type="button" onClick={onClose} className="btn-brand press h-10">
               Start {details.tutorial ? 'step' : 'level'} {details.unlockedLevel}
             </button>
           ) : (
             onNext && (
-              <button type="button" onClick={onNext} className="btn-brand press">
+              <button type="button" onClick={onNext} className="btn-amber press h-10">
                 Next problem
               </button>
             )

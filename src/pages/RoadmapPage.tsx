@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { groupedProblems } from '../problems'
 import type { TopicGroupId } from '../problems/types'
 import { ProblemRows } from '../components/ProblemRows'
-import { RoadmapTree } from '../components/RoadmapTree'
+import { PULSE, ProgressRing, RoadmapTree, useGroupStats } from '../components/RoadmapTree'
+import { PageHeader } from '../components/ui/PageHeader'
 
 const STORAGE_KEY = 'oop-arena.roadmap-open'
 
@@ -10,12 +10,17 @@ const STORAGE_KEY = 'oop-arena.roadmap-open'
  * The roadmap on its own page: the dependency tree, then the problems in
  * whichever group is picked, or every group in order when none is.
  *
+ * Below the tree the groups run as stops on one route, each a card with its
+ * problems. A stop fills in once its group is solved, and the line out of it
+ * fills with it.
+ *
  * The tree collapses, and that choice is remembered. Once you know where you
  * are it is just a picture in the way of the list.
  */
 export function RoadmapPage() {
   const [group, setGroup] = useState<'all' | TopicGroupId>('all')
   const [open, setOpen] = useState(true)
+  const { stats, current } = useGroupStats()
 
   // Read after mount rather than during render: a private window or blocked
   // site data makes this throw, and the page still has to draw.
@@ -38,60 +43,120 @@ export function RoadmapPage() {
     })
   }
 
-  const shown = group === 'all' ? groupedProblems : groupedProblems.filter((g) => g.group.id === group)
+  const solved = stats.reduce((sum, stat) => sum + stat.solved, 0)
+  const total = stats.reduce((sum, stat) => sum + stat.total, 0)
+  const shown = group === 'all' ? stats : stats.filter((stat) => stat.group.id === group)
 
   return (
-    <div className="mx-auto max-w-[1080px] px-4 py-6">
-      <div className="animate-fade-up mb-3 flex items-center gap-3">
-        <h1 className="text-lg font-semibold tracking-tight text-ink">Roadmap</h1>
-
-        <div className="ml-auto flex items-center gap-2">
-          {group !== 'all' && (
+    <div className="mx-auto max-w-[1080px] px-4 pb-16 sm:px-6">
+      <PageHeader
+        title="Roadmap"
+        count={`${solved}/${total}`}
+        actions={
+          <>
+            {group !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setGroup('all')}
+                className="btn-ghost press h-9 px-3 text-[13px]"
+              >
+                Show all
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setGroup('all')}
-              className="btn-ghost press px-2.5 py-1 text-xs"
+              onClick={toggle}
+              aria-expanded={open}
+              className="btn-outline press h-9 px-3 text-[13px]"
             >
-              Show all
+              <svg
+                viewBox="0 0 16 16"
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`}
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 6l4 4 4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {open ? 'Hide tree' : 'Show tree'}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={open}
-            className="btn-outline press px-2.5 py-1 text-xs"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`}
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 6l4 4 4-4"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {open ? 'Hide tree' : 'Show tree'}
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {open && <RoadmapTree active={group} onPick={setGroup} />}
 
-      <div className="flex flex-col gap-5">
-        {shown.map(({ group: topic, problems: inGroup }) => (
-          <section key={topic.id}>
-            <div className="mb-1.5 flex items-baseline gap-2">
-              <h2 className="text-[13px] font-semibold text-ink">{topic.title}</h2>
-            </div>
-            <ProblemRows items={inGroup} empty="Nothing yet." />
-          </section>
-        ))}
-      </div>
+      <ol className="stagger">
+        {shown.map((stat, index) => {
+          const { group: topic, problems: inGroup, solved: got, total: of } = stat
+          const done = of > 0 && got === of
+          const here = topic.id === current
+          const stop = stats.indexOf(stat) + 1
+          const last = index === shown.length - 1
+
+          return (
+            <li
+              key={topic.id}
+              className="relative grid grid-cols-1 pb-5 last:pb-0 sm:grid-cols-[44px_minmax(0,1fr)] sm:gap-x-5 sm:pb-8"
+            >
+              {/* The route: a numbered stop, and the line on to the next one. */}
+              <div className="relative hidden justify-center pt-2.5 sm:flex" aria-hidden="true">
+                {!last && (
+                  <span
+                    className={`absolute left-1/2 top-[50px] -bottom-2 w-0.5 -translate-x-1/2 rounded-full ${
+                      done
+                        ? 'bg-brand'
+                        : 'bg-[repeating-linear-gradient(to_bottom,var(--color-line-strong)_0_6px,transparent_6px_12px)]'
+                    }`}
+                  />
+                )}
+                <span
+                  className={`relative grid h-9 w-9 place-items-center rounded-full text-[13px] font-extrabold tabular-nums ${
+                    done
+                      ? 'bg-brand text-on-brand shadow-card'
+                      : here
+                        ? 'border-2 border-brand bg-surface text-ink shadow-card'
+                        : 'border border-line-strong bg-surface text-muted'
+                  }`}
+                  style={here ? PULSE : undefined}
+                >
+                  {done ? (
+                    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none">
+                      <path d="m3.4 8.4 3 3 6.2-6.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : (
+                    stop
+                  )}
+                </span>
+              </div>
+
+              <section
+                aria-labelledby={`stop-${topic.id}`}
+                className={`card min-w-0 p-1 sm:p-2 ${here ? 'border-brand-ring' : ''}`}
+              >
+                <header className="flex items-center gap-3 px-2 pb-2 pt-1.5 sm:px-2.5">
+                  <ProgressRing solved={got} total={of} size={34} />
+                  <h2
+                    id={`stop-${topic.id}`}
+                    className="min-w-0 flex-1 truncate text-[15px] font-bold tracking-[-0.01em] text-ink"
+                  >
+                    {topic.title}
+                  </h2>
+                  <span className="chip shrink-0 bg-surface-alt text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
+                    {got}/{of}
+                  </span>
+                </header>
+                <ProblemRows bare items={inGroup} empty="Nothing yet" />
+              </section>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

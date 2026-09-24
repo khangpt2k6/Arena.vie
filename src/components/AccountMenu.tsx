@@ -58,28 +58,43 @@ export function AccountMenu() {
       </button>
 
       {open && (
-        <div className="animate-fade-up absolute right-0 mt-2 w-72 rounded-xl border border-line bg-surface p-4 shadow-lg">
+        <div className="animate-pop-in absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] origin-top-right rounded-2xl border border-line bg-surface p-4 shadow-float">
           {session ? (
             <>
-              <div className="text-sm font-medium text-ink">{session.user.email}</div>
-              <p className="mt-1 text-xs text-muted">
-                {STATE_LABEL[state] ?? 'Signed in'}
-                {detail ? `: ${detail}` : ''}
-              </p>
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-[15px] font-bold uppercase text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]">
+                  {(session.user.email ?? '?').charAt(0)}
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-[14px] font-semibold text-ink">{session.user.email}</div>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[12px] font-medium text-muted">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        state === 'ready' ? 'bg-easy' : state === 'error' ? 'bg-hard' : 'bg-brand'
+                      }`}
+                    />
+                    <span className="truncate">
+                      {STATE_LABEL[state] ?? 'Signed in'}
+                      {detail ? `: ${detail}` : ''}
+                    </span>
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   void signOut()
                   setOpen(false)
                 }}
-                className="press mt-3 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink-soft hover:bg-surface-alt"
+                className="btn-outline press mt-4 h-9 w-full text-[13px]"
               >
                 Sign out
               </button>
             </>
           ) : (
             <>
-              <div className="mb-3 text-sm font-medium text-ink">Sign in to run code</div>
+              <div className="mb-3 text-[15px] font-bold tracking-[-0.01em] text-ink">Sign in to run code</div>
               <SignInPanel compact />
             </>
           )}

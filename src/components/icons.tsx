@@ -48,11 +48,11 @@ export function HintIcon({ className = '' }: IconProps) {
     <svg viewBox="0 0 16 16" className={`${BASE} ${className}`} fill="none" aria-hidden>
       <path
         d="M8 1.5a4.5 4.5 0 0 0-2.6 8.2c.4.3.6.7.6 1.1v.2h4v-.2c0-.4.2-.8.6-1.1A4.5 4.5 0 0 0 8 1.5Z"
-        fill="rgb(245 158 11 / 0.18)"
-        stroke="#f59e0b"
+        fill="rgb(19 198 179 / 0.18)"
+        stroke="#0fa89a"
         strokeLinejoin="round"
       />
-      <path d="M6.3 13h3.4M7 14.5h2" stroke="#f59e0b" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M6.3 13h3.4M7 14.5h2" stroke="#0fa89a" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -117,12 +117,12 @@ export function SubmissionsIcon({ className = '' }: IconProps) {
     <svg viewBox="0 0 16 16" className={`${BASE} ${className}`} fill="none" aria-hidden>
       <path
         d="M8 2.5a5.5 5.5 0 1 1-5.2 7.3"
-        stroke="#ea580c"
+        stroke="#2d8cf0"
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <path d="M2.2 6.2 2.6 9.6l3.3-.9" stroke="#ea580c" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8 5.3V8l1.9 1.2" stroke="#ea580c" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2.2 6.2 2.6 9.6l3.3-.9" stroke="#2d8cf0" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 5.3V8l1.9 1.2" stroke="#2d8cf0" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

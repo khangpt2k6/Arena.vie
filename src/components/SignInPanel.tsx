@@ -98,31 +98,49 @@ export function SignInPanel({ compact = false }: { compact?: boolean }) {
           type="button"
           onClick={() => startOAuth(id)}
           disabled={busy !== null}
-          className="press flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-alt disabled:opacity-50"
+          className="btn-outline press h-10 w-full text-[13px] text-ink"
         >
           <Mark />
           {busy === id ? 'Opening' : label}
         </button>
       ))}
 
-      <div className="flex items-center gap-2 py-0.5">
-        <span className="h-px flex-1 bg-line" />
-        <span className="text-[10px] font-medium tracking-wide text-muted">OR</span>
-        <span className="h-px flex-1 bg-line" />
-      </div>
+      {PROVIDERS.length > 0 && (
+        <div className="flex items-center gap-2.5 py-0.5">
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-[10.5px] font-bold tracking-[0.08em] text-muted">OR</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
+      )}
 
-      <form onSubmit={submitEmail} className="flex gap-1.5">
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted focus:border-brand"
-        />
+      <form onSubmit={submitEmail} className="flex gap-2">
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">Email</span>
+          <svg
+            viewBox="0 0 16 16"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="3.5" width="12" height="9" rx="2" />
+            <path d="m2.8 4.5 5.2 4 5.2-4" />
+          </svg>
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+            className="input pl-9 text-[13px]"
+          />
+        </label>
         <button
           type="submit"
           disabled={busy !== null || email.trim() === ''}
-          className="btn-brand press shrink-0 px-3 py-1.5 text-xs"
+          className="btn-brand press h-10 shrink-0 px-3.5 text-[13px]"
         >
           {busy === 'email' ? 'Sending' : 'Send link'}
         </button>
@@ -130,10 +148,15 @@ export function SignInPanel({ compact = false }: { compact?: boolean }) {
 
       {notice && (
         <p
-          className={`animate-fade-up text-[11px] leading-4 ${
+          role="status"
+          className={`animate-fade-up flex items-start gap-1.5 text-[12px] font-medium leading-4 ${
             notice.ok ? 'text-easy' : 'text-hard'
           }`}
         >
+          <span
+            aria-hidden="true"
+            className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${notice.ok ? 'bg-easy' : 'bg-hard'}`}
+          />
           {notice.message}
         </p>
       )}

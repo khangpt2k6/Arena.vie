@@ -7,6 +7,7 @@ import {
   STEPS,
   subscribe,
 } from '../lib/walkthrough'
+import { Sparkle } from './brand/Sparkle'
 
 /**
  * How to work a problem here, in the order a solution page walks it.
@@ -16,40 +17,46 @@ import {
  */
 function Rail({ index }: { index: number }) {
   return (
-    <ol className="mt-6 space-y-0">
+    <ol className="mt-6">
       {STEPS.map((step, at) => {
         const done = at < index
         const here = at === index
         return (
-          <li key={step.title} className="flex gap-3">
+          <li key={step.title} className="flex gap-3.5">
             <div className="flex flex-col items-center">
               <span
-                className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[11px] font-semibold tabular-nums transition-colors ${
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-extrabold tabular-nums transition-[background-color,color,box-shadow] duration-300 ${
                   here
-                    ? 'border-brand bg-brand text-white'
+                    ? 'bg-brand text-on-brand shadow-[0_0_0_4px_var(--color-brand-soft)]'
                     : done
-                      ? 'border-brand/40 bg-brand-soft text-brand-dark'
-                      : 'border-line bg-surface-alt text-muted'
+                      ? 'bg-brand-soft text-brand-dark'
+                      : 'border border-line bg-surface-alt text-muted'
                 }`}
               >
-                {at + 1}
+                {done ? (
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                    <path d="m3.4 8.4 3 3 6.2-6.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : (
+                  at + 1
+                )}
               </span>
               {at < STEPS.length - 1 && (
                 <span
-                  className={`w-px flex-1 ${at < index ? 'bg-brand/40' : 'bg-line'}`}
+                  className={`my-1 w-0.5 flex-1 rounded-full transition-colors duration-300 ${
+                    done ? 'bg-brand' : 'bg-line'
+                  }`}
                   aria-hidden
                 />
               )}
             </div>
 
-            <div className={`pb-5 ${here ? '' : 'opacity-45'}`}>
-              <p
-                className={`text-sm font-semibold ${here ? 'text-ink' : 'text-ink-soft'}`}
-              >
-                {step.title}
-              </p>
+            <div className={`min-w-0 pb-5 pt-1.5 transition-opacity duration-300 ${here ? '' : 'opacity-50'}`}>
+              <p className={`text-[14px] font-bold ${here ? 'text-ink' : 'text-ink-soft'}`}>{step.title}</p>
               {here && (
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{step.body}</p>
+                <p key={at} className="animate-fade-up mt-1.5 text-[14px] leading-relaxed text-ink-soft">
+                  {step.body}
+                </p>
               )}
             </div>
           </li>
@@ -93,26 +100,33 @@ export function Walkthrough() {
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-ink/25 px-4"
+      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-[rgb(4_10_8/0.42)] px-4 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       aria-label="How to work a problem"
       onClick={closeWalkthrough}
     >
       <div
-        className="animate-pop-in relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl"
+        className="animate-pop-in relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-float"
         onClick={(event) => event.stopPropagation()}
       >
+        <div className="h-1 shrink-0 bg-surface-alt" aria-hidden>
+          <div
+            className="h-full rounded-r-full bg-linear-to-r from-aurora-1 via-aurora-2 to-aurora-3 transition-[width] duration-500 ease-out"
+            style={{ width: `${((index + 1) / STEPS.length) * 100}%` }}
+          />
+        </div>
+
+        {/* A corner of aurora behind the title. */}
         <div
-          className="h-1 shrink-0 bg-brand transition-[width] duration-300 ease-out"
-          style={{ width: `${((index + 1) / STEPS.length) * 100}%` }}
-          aria-hidden
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 h-48 w-64 rounded-full bg-[radial-gradient(closest-side,var(--color-brand-soft),transparent)]"
         />
 
         <button
           type="button"
           onClick={closeWalkthrough}
-          className="press absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface-alt hover:text-ink"
+          className="btn-icon press absolute right-4 top-5 z-[1] border-transparent bg-transparent"
           aria-label="Close"
         >
           <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden>
@@ -125,30 +139,41 @@ export function Walkthrough() {
           </svg>
         </button>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-2 pt-7">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">
+        <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-2 pt-7 sm:px-8">
+          <h2 className="flex items-center gap-2 pr-10 text-[20px] font-extrabold tracking-[-0.02em] text-ink">
             How to work a problem
+            <Sparkle size={14} className="text-brand" />
           </h2>
 
           <Rail index={index} />
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 border-t border-line px-8 py-4">
+        <div className="relative flex shrink-0 items-center gap-3 border-t border-line px-6 py-4 sm:px-8">
           <button
             type="button"
             onClick={() => setIndex((at) => Math.max(at - 1, 0))}
             disabled={index === 0}
-            className="btn-ghost press px-3 py-2 text-sm disabled:opacity-40"
+            className="btn-ghost press h-9 px-3 text-[13px]"
           >
             Back
           </button>
-          <span className="text-xs tabular-nums text-muted">
+          <span className="flex items-center gap-1.5" aria-hidden="true">
+            {STEPS.map((step, at) => (
+              <span
+                key={step.title}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  at === index ? 'w-5 bg-brand' : at < index ? 'w-1.5 bg-brand-ring' : 'w-1.5 bg-line-strong'
+                }`}
+              />
+            ))}
+          </span>
+          <span className="sr-only">
             {index + 1} of {STEPS.length}
           </span>
           <button
             type="button"
             onClick={() => (last ? closeWalkthrough() : setIndex((at) => at + 1))}
-            className="btn-brand press ml-auto px-5 py-2 text-sm"
+            className={`${last ? 'btn-amber' : 'btn-brand'} press ml-auto h-10 px-5 text-[14px]`}
           >
             {last ? 'Start solving' : 'Next'}
           </button>

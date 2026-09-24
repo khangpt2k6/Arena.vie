@@ -37,13 +37,14 @@ const DIFFICULTY_TEXT: Record<Difficulty, string> = {
   Hard: 'text-hard',
 }
 
-const ROUND =
-  'press relative grid h-9 w-9 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand'
-const ROUND_IDLE = 'bg-line/50 text-ink-soft hover:bg-line hover:text-ink'
-const ROUND_ON = 'bg-brand-soft text-brand-dark hover:bg-brand-soft'
+const ROUND = 'btn-icon press relative w-9 shrink-0'
+const ROUND_IDLE = ''
+const ROUND_ON = 'border-brand-ring bg-brand-soft text-ink hover:border-brand hover:bg-brand-soft'
 
 const CHIP =
-  'press h-7 rounded-full px-3 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand'
+  'press h-7 rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand'
+const CHIP_ON = 'border-ink bg-ink text-surface'
+const CHIP_OFF = 'border-line bg-surface-alt/70 hover:border-line-strong hover:bg-surface-alt'
 
 /** Closes on a click outside the box or on Escape. */
 function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
@@ -75,7 +76,7 @@ function Check({ on }: { on: boolean }) {
 function Popover({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`animate-fade-up absolute left-0 top-full z-30 mt-2 rounded-xl border border-line bg-surface shadow-[0_12px_32px_-12px_rgb(0_0_0/0.28)] ${className}`}
+      className={`animate-fade-up absolute left-0 top-full z-30 mt-2 rounded-2xl border border-line bg-surface shadow-float ${className}`}
     >
       {children}
     </div>
@@ -88,7 +89,7 @@ function SortMenu({ sort, onSort }: { sort: SortState; onSort: (next: SortState)
   useDismiss(box, open, () => setOpen(false))
   const custom = sort.key !== 'default'
 
-  const item = 'flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-[13px] text-ink hover:bg-surface-alt disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent'
+  const item = 'flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-alt disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent'
 
   return (
     <div ref={box} className="relative">
@@ -106,7 +107,7 @@ function SortMenu({ sort, onSort }: { sort: SortState; onSort: (next: SortState)
         </svg>
       </button>
       {open && (
-        <Popover className="w-44 py-1.5 max-sm:left-auto max-sm:right-0">
+        <Popover className="w-44 p-1.5 max-sm:left-auto max-sm:right-0">
           <div role="menu" aria-label="Sort">
             {(Object.keys(SORT_LABEL) as SortKey[]).map((key) => (
               <button
@@ -121,7 +122,7 @@ function SortMenu({ sort, onSort }: { sort: SortState; onSort: (next: SortState)
                 <Check on={sort.key === key} />
               </button>
             ))}
-            <div className="my-1.5 border-t border-line" />
+            <div className="-mx-1.5 my-1.5 border-t border-line" />
             {(['asc', 'desc'] as const).map((dir) => (
               <button
                 key={dir}
@@ -157,7 +158,7 @@ function FilterMenu({
   useDismiss(box, open, () => setOpen(false))
   const active = filters.difficulty !== 'all' || filters.status !== 'all' || filters.group !== 'all'
 
-  const heading = 'mb-2 text-[12px] font-medium text-muted'
+  const heading = 'mb-2 text-[12px] font-semibold text-muted'
 
   return (
     <div ref={box} className="relative">
@@ -168,13 +169,13 @@ function FilterMenu({
         aria-haspopup="dialog"
         aria-label={active ? 'Filters, some on' : 'Filters'}
         title="Filter"
-        className={`${ROUND} ${open ? 'bg-line text-ink' : ROUND_IDLE}`}
+        className={`${ROUND} ${open ? 'border-line-strong bg-surface-alt text-ink' : ROUND_IDLE}`}
       >
         <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
           <path d="M2.2 3h11.6L9.4 8.4v4.4l-2.8 1.4V8.4L2.2 3Z" />
         </svg>
         {active && (
-          <span className="animate-pop-in absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-hard ring-2 ring-surface" />
+          <span className="animate-pop-in absolute right-[6px] top-[6px] h-2 w-2 rounded-full bg-brand ring-2 ring-surface" />
         )}
       </button>
       {open && (
@@ -191,7 +192,7 @@ function FilterMenu({
                       type="button"
                       aria-pressed={on}
                       onClick={() => onFilters({ difficulty: on ? 'all' : level })}
-                      className={`${CHIP} ${on ? 'bg-ink text-surface' : `bg-line/50 hover:bg-line ${DIFFICULTY_TEXT[level]}`}`}
+                      className={`${CHIP} ${on ? CHIP_ON : `${CHIP_OFF} ${DIFFICULTY_TEXT[level]}`}`}
                     >
                       {DIFFICULTY_SHORT[level]}
                     </button>
@@ -211,7 +212,7 @@ function FilterMenu({
                       type="button"
                       aria-pressed={on}
                       onClick={() => onFilters({ status: on ? 'all' : value })}
-                      className={`${CHIP} ${on ? 'bg-ink text-surface' : 'bg-line/50 text-ink-soft hover:bg-line'}`}
+                      className={`${CHIP} ${on ? CHIP_ON : `${CHIP_OFF} text-ink-soft hover:text-ink`}`}
                     >
                       {STATUS_LABEL[value]}
                     </button>
@@ -225,7 +226,7 @@ function FilterMenu({
               <select
                 value={filters.group}
                 onChange={(event) => onFilters({ group: event.target.value as Filters['group'] })}
-                className="w-full cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-brand"
+                className="input h-9 cursor-pointer px-2.5 text-[13px]"
               >
                 <option value="all">Any</option>
                 {allGroupIds.map((id) => (
@@ -269,7 +270,7 @@ function SolvedRing({ solved, total }: { solved: number; total: number }) {
         strokeWidth="2"
         strokeLinecap="round"
         strokeDasharray={`${share * length} ${length}`}
-        className="text-easy transition-[stroke-dasharray] duration-700"
+        className="text-brand transition-[stroke-dasharray] duration-700"
       />
     </svg>
   )
@@ -315,7 +316,7 @@ export function ListToolbar({
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           placeholder="Search questions"
-          className="h-9 w-full rounded-full bg-line/50 pl-9 pr-3 text-[14px] text-ink outline-none transition-colors placeholder:text-muted focus:bg-surface focus:ring-2 focus:ring-brand/60 [&::-webkit-search-cancel-button]:cursor-pointer"
+          className="input h-9 rounded-full border-transparent bg-surface-alt pl-9 pr-3 text-[14px] focus:bg-surface [&::-webkit-search-cancel-button]:cursor-pointer"
         />
       </label>
 
@@ -343,16 +344,18 @@ export function ListToolbar({
       </button>
 
       <div className="ml-auto flex items-center gap-2">
-        <span className="flex items-center gap-2 text-[14px] tabular-nums text-ink-soft">
+        <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-ink-soft">
           <SolvedRing solved={solved} total={total} />
-          {solved}/{total} Solved
+          <span>
+            <span className="text-ink">{solved}</span>/{total} Solved
+          </span>
         </span>
         <button
           type="button"
           onClick={onShuffle}
           aria-label="Random unsolved problem"
           title="Random"
-          className={`${ROUND} text-ink-soft hover:bg-line/50 hover:text-ink`}
+          className={ROUND}
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M1.8 4.2h2.4c3.6 0 4 7.6 7.6 7.6h2.4M1.8 11.8h2.4c1.4 0 2.2-1.1 2.9-2.4M14.2 4.2h-2.4c-1.4 0-2.2 1.1-2.9 2.4M12.4 2.4l1.8 1.8-1.8 1.8M12.4 10l1.8 1.8-1.8 1.8" />
