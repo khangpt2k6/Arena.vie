@@ -8,6 +8,7 @@ import { ProblemPage } from './pages/ProblemPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { InterviewGuidePage } from './pages/InterviewGuidePage'
 import { InterviewLobbyPage } from './pages/InterviewLobbyPage'
+import { InterviewJoinPage } from './pages/InterviewJoinPage'
 import { InterviewHistoryPage } from './pages/InterviewHistoryPage'
 import { InterviewReviewPage } from './pages/InterviewReviewPage'
 import { InterviewRoomPage } from './pages/InterviewRoomPage'
@@ -29,6 +30,9 @@ export default function App() {
           <Route path="/guide" element={<InterviewGuidePage />} />
           {/* Open to a guest: the room code is the only key a candidate needs. */}
           <Route path="/interview" element={<InterviewLobbyPage />} />
+          {/* Where an invite link lands. Also open to a guest, and listed ahead
+              of the room route so a reader of this file sees it is not a room id. */}
+          <Route path="/interview/join/:code" element={<InterviewJoinPage />} />
           <Route
             path="/interview/history"
             element={

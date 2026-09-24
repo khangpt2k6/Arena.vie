@@ -1,10 +1,121 @@
 import { useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { problems } from '../problems'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { createRoom, ensureSession, joinRoom } from '../lib/room/api'
 import { rememberSeat } from '../lib/room/handle'
+import { PageHeader } from '../components/ui/PageHeader'
+import { EmptyState } from '../components/ui/EmptyState'
+import { Sparkle } from '../components/brand/Sparkle'
+
+const CODE_LENGTH = 6
+const CODE_HINT = 'ABC234'
+
+// The orbit behind the two cards, in the 1120 x 420 stage it is drawn in.
+const STAGE_ORBIT = "path('M20 210 A540 190 0 1 0 1100 210 A540 190 0 1 0 20 210')"
+
+function KeyIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" aria-hidden>
+      <circle cx="7" cy="10" r="3.6" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M10.6 10h6.4m-2 0v2.6m-2.3-2.6v1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function DoorIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" aria-hidden>
+      <path d="M5 17V4.5c0-.6.4-1 1-1h8c.6 0 1 .4 1 1V17" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M3 17h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="12" cy="10.5" r="1" fill="currentColor" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden>
+      <rect x="4.5" y="8.5" width="11" height="8" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7 8.5V6.5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" aria-hidden>
+      <path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function Chevron() {
+  return (
+    <svg viewBox="0 0 16 16" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" aria-hidden>
+      <path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function GuideIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-[15px] w-[15px]" fill="none" aria-hidden>
+      <path d="M8 2.5a5.5 5.5 0 1 0 5.5 5.5H8V2.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M10.2 1.8a4.2 4.2 0 0 1 4 4h-4v-4Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function HistoryIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-[15px] w-[15px]" fill="none" aria-hidden>
+      <path d="M2.8 8a5.2 5.2 0 1 0 1.5-3.7M2.5 2.5v2.4h2.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 5.2V8l2 1.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** The six boxes the code is typed into. One real input lies over them, so paste and autofill behave. */
+function CodeSlots({ code }: { code: string }) {
+  const at = Math.min(code.length, CODE_LENGTH - 1)
+  return (
+    <span className="grid grid-cols-6 gap-1.5 sm:gap-2" aria-hidden="true">
+      {Array.from({ length: CODE_LENGTH }, (_, index) => {
+        const char = code[index]
+        const current = index === at
+        return (
+          <span
+            key={index}
+            className={`relative grid h-14 place-items-center rounded-xl border bg-surface font-mono text-[22px] font-semibold text-ink shadow-[inset_0_-2px_0_var(--color-surface-alt)] transition-[border-color,box-shadow,transform] duration-200 sm:h-16 sm:text-[26px] ${
+              char ? 'border-line-strong' : 'border-line'
+            } ${
+              current
+                ? 'group-focus-within:-translate-y-0.5 group-focus-within:border-brand group-focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-ring)_60%,transparent)]'
+                : ''
+            }`}
+          >
+            {char ??
+              (code.length === 0 ? (
+                <span className={`text-line-strong ${current ? 'group-focus-within:opacity-0' : ''}`}>
+                  {CODE_HINT[index]}
+                </span>
+              ) : (
+                ''
+              ))}
+            {current && !char && (
+              <span className="absolute opacity-0 group-focus-within:opacity-100">
+                <span className="block h-7 w-[2px] animate-pulse rounded-full bg-brand" />
+              </span>
+            )}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
 
 export function InterviewLobbyPage() {
   const navigate = useNavigate()
@@ -40,9 +151,9 @@ export function InterviewLobbyPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-[720px] px-4 py-10">
-        <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
-        <p className="mt-2 text-[13px] leading-6 text-muted">Supabase isn't configured.</p>
+      <div className="mx-auto max-w-[1040px] px-4 pb-16">
+        <PageHeader title="Interview rooms" />
+        <EmptyState title="No backend configured" />
       </div>
     )
   }
@@ -85,107 +196,206 @@ export function InterviewLobbyPage() {
     }
   }
 
+  const label = 'mb-1.5 block text-[12px] font-semibold text-ink-soft'
+
   return (
-    <div className="mx-auto max-w-[880px] px-4 py-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-lg font-semibold tracking-tight text-ink">Interview rooms</h1>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/guide"
-            className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
-          >
-            Scoring guide
-          </Link>
-          <Link
-            to="/interview/history"
-            className="press rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-surface-alt"
-          >
-            Past interviews
-          </Link>
-        </div>
-      </div>
-
-      {error && (
-        <p className="animate-slide-in mt-4 rounded-lg border border-hard/40 bg-hard/5 px-3 py-2 text-[13px] text-hard">
-          {error}
-        </p>
-      )}
-
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <section className="card p-5">
-          <h2 className="text-sm font-semibold text-ink">Join with a code</h2>
-          <div className="mt-4 space-y-2">
-            <input
-              value={code}
-              onChange={(event) => {
-                setCode(event.target.value.toUpperCase())
-                warm()
-              }}
-              placeholder="ABC234"
-              maxLength={6}
-              autoCapitalize="characters"
-              className="w-full rounded-lg border border-line bg-surface-alt px-3 py-2 text-center font-mono text-lg tracking-[0.3em] text-ink outline-none focus:border-brand"
-            />
-            <input
-              value={guestName}
-              onChange={(event) => setGuestName(event.target.value)}
-              placeholder="Your name"
-              className="w-full rounded-lg border border-line bg-surface-alt px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-            />
-            <button
-              type="button"
-              onClick={() => void enter()}
-              disabled={joining || code.trim().length < 6}
-              className="press w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
-            >
-              {joining ? 'Joining...' : 'Join room'}
-            </button>
-          </div>
-        </section>
-
-        <section className="card p-5">
-          <h2 className="text-sm font-semibold text-ink">Open a room</h2>
-          {session ? (
+    <div className="overflow-x-clip">
+      <div className="mx-auto max-w-[1040px] px-4 pb-20">
+        <PageHeader
+          title="Interview rooms"
+          actions={
             <>
-              <div className="mt-4 space-y-2">
-                <input
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Interview"
-                  className="w-full rounded-lg border border-line bg-surface-alt px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-                />
-                <input
-                  value={hostName}
-                  onChange={(event) => setHostName(event.target.value)}
-                  placeholder="Your name"
-                  className="w-full rounded-lg border border-line bg-surface-alt px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-                />
-                <select
-                  value={slug}
-                  onChange={(event) => setSlug(event.target.value)}
-                  className="w-full cursor-pointer rounded-lg border border-line bg-surface-alt px-3 py-2 text-sm text-ink-soft outline-none focus:border-brand"
-                >
-                  <option value="">Blank editor</option>
-                  {problems.map((problem) => (
-                    <option key={problem.slug} value={problem.slug}>
-                      {problem.title} · {problem.difficulty}
-                    </option>
-                  ))}
-                </select>
+              <Link to="/guide" className="btn-outline press h-9 px-3 text-[13px]">
+                <GuideIcon />
+                Scoring guide
+              </Link>
+              <Link to="/interview/history" className="btn-outline press h-9 px-3 text-[13px]">
+                <HistoryIcon />
+                Past interviews
+              </Link>
+            </>
+          }
+        />
+
+        {error && (
+          <p
+            role="alert"
+            className="animate-slide-in mb-4 flex items-start gap-2 rounded-xl border border-hard/30 bg-hard/5 px-3.5 py-2.5 text-[13px] leading-5 text-hard"
+          >
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-hard" aria-hidden />
+            {error}
+          </p>
+        )}
+
+        <div className="relative lg:pb-12 lg:pt-14">
+          {/* The two doors sit inside one orbit, the wordmark's ring at room scale. */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[420px] w-[1120px] -translate-x-1/2 -translate-y-1/2 -rotate-[5deg] lg:block"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 1120 420" className="absolute inset-0 h-full w-full overflow-visible">
+              <defs>
+                <linearGradient id="lobby-orbit" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="var(--color-aurora-1)" />
+                  <stop offset="0.55" stopColor="var(--color-aurora-3)" />
+                  <stop offset="1" stopColor="var(--color-aurora-4)" />
+                </linearGradient>
+              </defs>
+              <ellipse
+                cx="560"
+                cy="210"
+                rx="540"
+                ry="190"
+                fill="none"
+                stroke="url(#lobby-orbit)"
+                strokeOpacity="0.55"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray="0.5 1.5"
+                className="animate-dash-flow"
+                style={{ '--dash-dur': '90s' } as CSSProperties}
+              />
+            </svg>
+            <span
+              className="animate-orbit absolute left-0 top-0 h-2.5 w-2.5 rounded-full bg-linear-to-br from-aurora-1 to-aurora-3 shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-aurora-2)_22%,transparent),0_0_14px_color-mix(in_srgb,var(--color-aurora-2)_60%,transparent)]"
+              style={{ offsetPath: STAGE_ORBIT, '--orbit-dur': '26s' } as CSSProperties}
+            />
+            <Sparkle size={22} className="absolute left-[97%] top-[44%] text-brand" />
+            <Sparkle size={10} delay={2.1} duration={2.6} className="absolute left-[66%] top-[96%] text-brand" />
+          </div>
+
+          <div className="stagger relative grid gap-4 lg:grid-cols-2 lg:gap-7">
+            <section
+              aria-labelledby="join-heading"
+              className="card relative overflow-hidden p-5 sm:p-7"
+            >
+              <div
+                className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,var(--color-brand-soft),transparent)]"
+                aria-hidden="true"
+              />
+              <div className="relative">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]">
+                    <KeyIcon />
+                  </span>
+                  <h2 id="join-heading" className="text-[17px] font-bold text-ink">
+                    Join with a code
+                  </h2>
+                  <Sparkle size={13} delay={0.6} className="ml-auto text-brand lg:hidden" />
+                </div>
+
+                <label className="group relative mt-6 block">
+                  <input
+                    value={code}
+                    onChange={(event) => {
+                      setCode(event.target.value.toUpperCase())
+                      warm()
+                    }}
+                    placeholder={CODE_HINT}
+                    maxLength={CODE_LENGTH}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label="Room code"
+                    className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-[16px] text-transparent caret-transparent outline-none placeholder:text-transparent selection:bg-transparent"
+                  />
+                  <CodeSlots code={code} />
+                </label>
+
+                <label className="mt-5 block">
+                  <span className={label}>Your name</span>
+                  <input
+                    value={guestName}
+                    onChange={(event) => setGuestName(event.target.value)}
+                    placeholder="Guest"
+                    className="input"
+                  />
+                </label>
+
                 <button
                   type="button"
-                  onClick={() => void open()}
-                  disabled={creating}
-                  className="press w-full rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink-soft hover:bg-surface-alt disabled:opacity-50"
+                  onClick={() => void enter()}
+                  disabled={joining || code.trim().length < CODE_LENGTH}
+                  className="btn-amber press group mt-5 h-11 w-full text-[15px] disabled:border-line disabled:bg-surface-alt disabled:text-muted disabled:opacity-100"
                 >
-                  {creating ? 'Opening...' : 'Open room'}
+                  {joining ? 'Joining...' : 'Join room'}
+                  {!joining && <ArrowIcon />}
                 </button>
               </div>
-            </>
-          ) : (
-            <p className="mt-1 text-xs leading-5 text-muted">Sign in to open a room.</p>
-          )}
-        </section>
+            </section>
+
+            <section aria-labelledby="host-heading" className="card relative flex flex-col p-5 sm:p-7">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-surface-alt text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
+                  <DoorIcon />
+                </span>
+                <h2 id="host-heading" className="text-[17px] font-bold text-ink">
+                  Open a room
+                </h2>
+              </div>
+
+              {session ? (
+                <div className="mt-6 flex flex-1 flex-col">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className={label}>Title</span>
+                      <input
+                        value={title}
+                        onChange={(event) => setTitle(event.target.value)}
+                        placeholder="Interview"
+                        className="input"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className={label}>Your name</span>
+                      <input
+                        value={hostName}
+                        onChange={(event) => setHostName(event.target.value)}
+                        placeholder={session.user.email?.split('@')[0] || 'Interviewer'}
+                        className="input"
+                      />
+                    </label>
+                  </div>
+                  <label className="mt-4 block">
+                    <span className={label}>Problem</span>
+                    <span className="relative block">
+                      <select
+                        value={slug}
+                        onChange={(event) => setSlug(event.target.value)}
+                        className="input cursor-pointer appearance-none pr-9"
+                      >
+                        <option value="">Blank editor</option>
+                        {problems.map((problem) => (
+                          <option key={problem.slug} value={problem.slug}>
+                            {problem.title} · {problem.difficulty}
+                          </option>
+                        ))}
+                      </select>
+                      <Chevron />
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void open()}
+                    disabled={creating}
+                    className="btn-brand press group mt-5 h-11 w-full text-[15px] lg:mt-auto"
+                  >
+                    {creating ? 'Opening...' : 'Open room'}
+                    {!creating && <ArrowIcon />}
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-alt/60 px-4 py-10 text-center">
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-surface text-muted shadow-[inset_0_0_0_1px_var(--color-line)]">
+                    <LockIcon />
+                  </span>
+                  <p className="text-[14px] font-semibold text-ink-soft">Sign in to open a room.</p>
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   )
