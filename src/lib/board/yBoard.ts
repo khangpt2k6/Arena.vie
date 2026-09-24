@@ -165,11 +165,13 @@ export class BoardPresence {
   private readonly api: ExcalidrawImperativeAPI
   private timer: ReturnType<typeof setTimeout> | null = null
   private next: BoardPointer | null = null
+  /** What was last handed to the scene, so an identical roster is not repainted. */
+  private painted = ''
 
   constructor(awareness: Awareness, api: ExcalidrawImperativeAPI) {
     this.awareness = awareness
     this.api = api
-    awareness.on('change', this.paint)
+    awareness.on('change', this.onChange)
     this.paint()
   }
 
@@ -199,7 +201,18 @@ export class BoardPresence {
 
   destroy(): void {
     this.leave()
-    this.awareness.off('change', this.paint)
+    this.awareness.off('change', this.onChange)
+  }
+
+  /**
+   * Our own pointer goes out about ten times a second while the mouse moves,
+   * and each of those is an awareness change here too. Repainting the whole
+   * scene for it made the board stutter under the cursor, so only another
+   * seat's change is worth a paint.
+   */
+  private onChange = ({ added, updated, removed }: { added: number[]; updated: number[]; removed: number[] }) => {
+    const self = this.awareness.clientID
+    if ([...added, ...updated, ...removed].some((client) => client !== self)) this.paint()
   }
 
   private paint = () => {
@@ -219,6 +232,11 @@ export class BoardPresence {
         color: { background: colour, stroke: colour },
       })
     })
+    // A peer moving their caret in the code changes awareness without moving
+    // anything on the board, so the roster is compared before it is sent.
+    const snapshot = JSON.stringify([...collaborators])
+    if (snapshot === this.painted) return
+    this.painted = snapshot
     this.api.updateScene({ collaborators })
   }
 }
