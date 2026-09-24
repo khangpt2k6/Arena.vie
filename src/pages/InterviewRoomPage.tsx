@@ -131,8 +131,8 @@ export function InterviewRoomPage() {
   const seat = useMemo(() => recallSeat(roomId), [roomId])
   // The seat belongs to whichever auth user this tab holds, anonymous or not.
   // Presence keys on it, so two tabs from one person share one seat.
-  const { session: auth } = useAuth()
-  const userId = auth?.user.id ?? ''
+  const { session: auth, guest } = useAuth()
+  const userId = (auth ?? guest)?.user.id ?? ''
 
   const session = useRoomSession({
     roomId,

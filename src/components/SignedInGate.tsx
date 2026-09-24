@@ -5,11 +5,11 @@ import { isSupabaseConfigured } from '../lib/supabase'
 import { SignInPanel } from './SignInPanel'
 
 /**
- * The interview rooms, behind a sign in and nothing else.
+ * The interview history, behind a sign in and nothing else.
  *
- * This used to be the allowlist gate, checking the address against a list
- * shipped in the bundle. The rooms are open to anyone with an account now, so
- * all that is left to ask is whether there is a session at all.
+ * The lobby and the rooms are not behind this any more: a candidate joins with
+ * the room code alone, on an anonymous session. What stays here is the past
+ * interviews, which belong to an account somebody can sign back into.
  *
  * Nothing here is a security boundary. What a signed in person can actually
  * reach is decided in Postgres, against a request rather than a component

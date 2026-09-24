@@ -8,7 +8,7 @@ import { rememberSeat } from '../lib/room/handle'
 
 export function InterviewLobbyPage() {
   const navigate = useNavigate()
-  const { session } = useAuth()
+  const { session, guest } = useAuth()
 
   const [title, setTitle] = useState('Interview')
   const [slug, setSlug] = useState('')
@@ -29,7 +29,7 @@ export function InterviewLobbyPage() {
    * anonymous user only for somebody who actually starts typing a code.
    */
   const warm = () => {
-    if (warming.current || session) return
+    if (warming.current || session || guest) return
     warming.current = true
     void ensureSession().catch(() => {
       warming.current = false

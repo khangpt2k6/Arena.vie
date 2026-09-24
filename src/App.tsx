@@ -27,14 +27,8 @@ export default function App() {
           <Route path="/progress" element={<ProgressPage />} />
           {/* Reading matter, not a room, so it sits outside the sign in gate. */}
           <Route path="/guide" element={<InterviewGuidePage />} />
-          <Route
-            path="/interview"
-            element={
-              <SignedInGate>
-                <InterviewLobbyPage />
-              </SignedInGate>
-            }
-          />
+          {/* Open to a guest: the room code is the only key a candidate needs. */}
+          <Route path="/interview" element={<InterviewLobbyPage />} />
           <Route
             path="/interview/history"
             element={
@@ -51,14 +45,7 @@ export default function App() {
               </SignedInGate>
             }
           />
-          <Route
-            path="/interview/:roomId"
-            element={
-              <SignedInGate>
-                <InterviewRoomPage />
-              </SignedInGate>
-            }
-          />
+          <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -6,13 +6,22 @@ import { pullFromCloud, startPushing, stopPushing } from './sync'
 export type SyncState = 'off' | 'signed-out' | 'syncing' | 'ready' | 'error'
 
 interface AuthSnapshot {
+  /** A real account. Null for somebody signed out or in a room as a guest. */
   session: Session | null
+  /**
+   * The anonymous session a candidate gets from typing a room code. It only
+   * exists to give their seat, chat and timeline an auth.uid() for the room
+   * policies to check. Everything outside the rooms reads `session`, so a guest
+   * is still treated as signed out: no sync, no unlocked problems.
+   */
+  guest: Session | null
   state: SyncState
   detail?: string
 }
 
 let snapshot: AuthSnapshot = {
   session: null,
+  guest: null,
   state: isSupabaseConfigured ? 'signed-out' : 'off',
 }
 
@@ -38,12 +47,12 @@ export function useAuth(): AuthSnapshot {
 }
 
 async function adopt(session: Session | null): Promise<void> {
-  if (!session) {
+  if (!session || session.user.is_anonymous) {
     stopPushing()
-    set({ session: null, state: 'signed-out', detail: undefined })
+    set({ session: null, guest: session, state: 'signed-out', detail: undefined })
     return
   }
-  set({ session, state: 'syncing', detail: undefined })
+  set({ session, guest: null, state: 'syncing', detail: undefined })
   try {
     // Pull first so a second machine sees what the first one did, then start
     // pushing so anything done here goes back up.

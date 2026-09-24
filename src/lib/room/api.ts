@@ -28,25 +28,31 @@ function client() {
  */
 
 /**
- * The session a room runs on, which has to be a real one.
+ * The session a room runs on.
  *
- * This used to call signInAnonymously, so a code was the only thing anyone
- * needed: the browser minted itself an account on the spot, with no address
- * behind it. Anyone may make an account now, so there is nothing left to keep
- * out, but a room still needs its seats and its history to belong to somebody
- * who can sign back in tomorrow and be the same person. Restoring the
- * anonymous call would give every reload a new stranger.
+ * A candidate arrives with a room code and nothing else, so somebody with no
+ * session gets an anonymous one here: no email, no password, no wait. The code
+ * is what earns them a seat, through join_room. Supabase persists the anonymous
+ * user, so a reload is the same person rather than a new stranger.
+ *
+ * Opening a room still takes a real account, which the lobby enforces, so a
+ * room always has an owner who can sign back in and read its history.
  */
 export async function ensureSession(): Promise<string> {
   const api = client()
   const { data } = await api.auth.getSession()
-  if (!data.session) {
-    throw new Error('Sign in to use the interview rooms.')
+  if (data.session) return data.session.user.id
+  const { data: made, error } = await api.auth.signInAnonymously()
+  if (error || !made.user) {
+    // The project switch is off. Saying so beats a bare 422.
+    if (error && /anonymous/i.test(error.message)) {
+      throw new Error(
+        'Joining without an account is switched off for this project. Turn on anonymous sign-ins in Supabase Auth, or sign in first.',
+      )
+    }
+    throw new Error(error?.message ?? 'Could not start a guest session.')
   }
-  if (!data.session.user.email) {
-    throw new Error('This session has no verified email, so it cannot join a room.')
-  }
-  return data.session.user.id
+  return made.user.id
 }
 
 export async function createRoom(
