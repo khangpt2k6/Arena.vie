@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { ComponentType } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProblem, problems } from '../problems'
-import type { Difficulty, Problem } from '../problems/types'
+import type { Problem } from '../problems/types'
 import { getRuntime, prewarm } from '../lib/runtime'
 import { useAuth } from '../lib/auth'
 import { useTests } from '../lib/useTests'
@@ -94,16 +94,6 @@ const WIDE = '(min-width: 1024px)'
  */
 const SEAT_COLOURS = ['#f97316', '#2563eb', '#16a34a', '#db2777', '#7c3aed']
 
-/**
- * Seat colours are chosen for the caret, where they sit on white behind the
- * code, so at 11px on white a couple of them fall under the contrast floor.
- * Mixing each one toward the ink keeps the peer recognisable as the same
- * person while making their name readable.
- */
-function shade(colour: string): string {
-  return `color-mix(in srgb, ${colour} 70%, #1f2328)`
-}
-
 /** HH:MM:SS, zero padded, so the digits do not shuffle as the hour ticks over. */
 function clock(seconds: number): string {
   const pad = (value: number) => String(value).padStart(2, '0')
@@ -120,11 +110,14 @@ function fingerprint(userId: string): number {
   return Math.abs(hash)
 }
 
-const DIFFICULTY: Record<Difficulty, string> = {
-  Easy: 'border-easy/40 bg-easy/10 text-grade-pass',
-  Medium: 'border-medium/45 bg-medium/12 text-grade-part',
-  Hard: 'border-hard/40 bg-hard/10 text-grade-fail',
-}
+/**
+ * The badge on the problem strip: a built-in problem's difficulty, or Custom.
+ *
+ * A graphite outline whatever it says. The practice pages colour difficulty
+ * teal, amber and red, and in the room each of those already means something
+ * (amber is live, red is failure), so the word carries the level on its own.
+ */
+const STRIP_BADGE = 'border-line bg-surface text-ink-soft'
 
 export function InterviewRoomPage() {
   const { roomId = '' } = useParams()
@@ -610,18 +603,25 @@ export function InterviewRoomPage() {
   const legendBar = (
     // Sticky so it stays with the code it explains: below 1024px the column
     // scrolls, and a caret's key is exactly what you want on screen then.
-    <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 border-b border-line bg-surface-alt px-3 py-1">
-      <span className="font-mono text-[11px] text-muted">solution.py</span>
+    //
+    // The top of the editor tile, in the control tone, so the step down to the
+    // white sheet is what separates them rather than a rule. The names are
+    // graphite; only the small mark beside each one carries a colour, and it
+    // is the colour of that person's caret. Your own caret is Monaco's, which
+    // is amber, so your mark is too.
+    <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
+      <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
       <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
         {session.peers.map((peer) => (
           <span
             key={peer.userId}
-            className="flex shrink-0 items-center gap-1 text-[10px] font-semibold"
-            style={{ color: shade(peer.colour) }}
+            className={`flex shrink-0 items-center gap-1 text-[10px] font-semibold ${
+              peer.isSelf ? 'text-ink' : 'text-ink-soft'
+            }`}
           >
             <span
-              className="h-2 w-1 rounded-sm"
-              style={{ backgroundColor: peer.colour }}
+              className={`h-2 w-1 rounded-sm ${peer.isSelf ? 'bg-brand' : ''}`}
+              style={peer.isSelf ? undefined : { backgroundColor: peer.colour }}
               aria-hidden
             />
             {peer.isSelf ? 'you' : peer.displayName}
@@ -632,7 +632,9 @@ export function InterviewRoomPage() {
   )
 
   const editorRegion = (
-    <div className="relative grid h-full min-h-0 min-w-0 place-items-stretch overflow-hidden bg-surface">
+    // The work surface: the brightest, highest contrast tile in the room. The
+    // bottom corners are its own, the top ones belong to the legend above.
+    <div className="room-editor relative grid h-full min-h-0 min-w-0 place-items-stretch overflow-hidden rounded-b-lg bg-surface">
       {session.text && session.awareness ? (
         <Suspense fallback={<CodeSkeleton />}>
           <CollabEditor text={session.text} awareness={session.awareness} language="python" />
@@ -649,17 +651,16 @@ export function InterviewRoomPage() {
         </div>
       )}
 
-      {/* Seats filling and emptying used to change nothing but a count. */}
+      {/* Seats filling and emptying used to change nothing but a count. The
+          notices are cut from the band's graphite, so they part from the code
+          behind them by value and need no shadow. */}
       {notices.length > 0 && (
         <div className="pointer-events-none absolute right-4 bottom-3 z-10 flex flex-col items-end gap-1.5">
           {notices.map((notice) => (
             <div
               key={notice.id}
-              className={`room-notice flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium shadow-[0_2px_10px_rgb(31_35_40/0.12)] ${
-                notice.tone === 'flag'
-                  ? 'border-hard/40 bg-surface text-hard'
-                  : 'border-line bg-surface text-ink-soft'
-              }`}
+              data-tone={notice.tone}
+              className="room-notice flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
             >
               <span
                 className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -699,16 +700,19 @@ export function InterviewRoomPage() {
    * what is under your cursor is the thing this fixes.
    */
   const actionBar = (
-    <div className="flex shrink-0 items-center gap-3 border-t border-line bg-surface-alt px-3 py-2">
+    // Console chrome, in the control tone. The body above it is a step
+    // lighter, which is the whole of the separation.
+    <div className="flex shrink-0 items-center gap-3 bg-surface-alt px-3 py-2">
       <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{statusLine}</span>
       {/* Run execs the file. Submit says whether the answer is right. They are
           different questions, so they are different buttons, and the quieter
-          one is the one that only proves the file parses. */}
+          one is the one that only proves the file parses: graphite, where
+          Submit is the console's one amber fill. */}
       <button
         type="button"
         onClick={() => void run()}
         disabled={running || grading || !live}
-        className="press room-focus shrink-0 gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:bg-surface-alt disabled:opacity-40"
+        className="press room-focus shrink-0 gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-(--room-hover) disabled:opacity-40"
       >
         <span className="inline-flex items-center gap-1.5">
           {running ? <SpinIcon /> : <PlayIcon />}
@@ -717,13 +721,14 @@ export function InterviewRoomPage() {
       </button>
       {/* Dark ink on the amber. White on #ffa116 is under the contrast floor,
           and this one sits on a light sheet where there is nothing to excuse
-          it. */}
+          it. A room class rather than the shared button, which lifts and
+          glows: nothing in the room takes depth from a shadow. */}
       <button
         type="button"
         onClick={() => void submit()}
         disabled={grading || running || !live || !canSubmit}
         title={submitHint}
-        className="btn-brand press room-focus shrink-0 gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-brand"
+        className="room-primary press room-focus shrink-0"
       >
         {grading ? <SpinIcon /> : <GradeIcon />}
         {grading
@@ -735,8 +740,11 @@ export function InterviewRoomPage() {
     </div>
   )
 
+  // The console's header, in the control tone like every other strip. The
+  // amber underline marks the open tab; the small dots say how the last run
+  // and the last grade went, graphite for fine and red for failed.
   const tabBar = (
-    <div className="flex shrink-0 items-center gap-1 border-b border-line px-2">
+    <div className="flex shrink-0 items-center gap-1 bg-surface-alt px-2">
       {CONSOLE_TABS.map((entry) => {
         const Icon = entry.icon
         const on = consoleOpen && consoleTab === entry.id
@@ -758,7 +766,7 @@ export function InterviewRoomPage() {
             {entry.id === 'output' && (running || outcome) && (
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  running ? 'bg-brand' : outcome && outcome.ok ? 'bg-easy' : 'bg-hard'
+                  running ? 'bg-brand' : outcome && outcome.ok ? 'bg-ink' : 'bg-hard'
                 }`}
                 aria-hidden
               />
@@ -766,7 +774,7 @@ export function InterviewRoomPage() {
             {entry.id === 'results' && (grading || report || gradeError) && (
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  grading ? 'bg-brand' : graded ? 'bg-easy' : 'bg-hard'
+                  grading ? 'bg-brand' : graded ? 'bg-ink' : 'bg-hard'
                 }`}
                 aria-hidden
               />
@@ -785,22 +793,19 @@ export function InterviewRoomPage() {
             {!grading && report && (
               <>
                 <span
-                  className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tabular-nums ${
+                  className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-px text-[10px] font-semibold tabular-nums ${
                     graded
-                      ? 'border-easy/40 bg-easy/10 text-grade-pass'
+                      ? 'border-line bg-surface text-ink'
                       : 'border-hard/40 bg-hard/10 text-grade-fail'
                   }`}
                 >
+                  {graded && <TickIcon />}
                   {report.passed}/{report.total}
                 </span>
-                <span className="truncate text-[11px] text-muted">
-                  by{' '}
-                  <span
-                    className="font-semibold"
-                    style={{ color: grader ? shade(grader.colour) : undefined }}
-                  >
-                    {report.by}
-                  </span>
+                <span className="flex min-w-0 items-center gap-1 truncate text-[11px] text-muted">
+                  by
+                  <SeatMark colour={grader?.colour} />
+                  <span className="truncate font-semibold text-ink">{report.by}</span>
                 </span>
                 <button
                   type="button"
@@ -810,7 +815,7 @@ export function InterviewRoomPage() {
                   }}
                   title="Clear result"
                   aria-label="Clear result"
-                  className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+                  className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-(--room-hover) hover:text-ink"
                 >
                   <CloseIcon />
                 </button>
@@ -825,27 +830,23 @@ export function InterviewRoomPage() {
                 <span
                   className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
                     outcome.ok
-                      ? 'border-easy/40 bg-easy/10 text-grade-pass'
+                      ? 'border-line bg-surface text-ink'
                       : 'border-hard/40 bg-hard/10 text-grade-fail'
                   }`}
                 >
                   {outcome.ok ? 'Ran' : 'Failed'}
                 </span>
-                <span className="truncate text-[11px] text-muted">
-                  by{' '}
-                  <span
-                    className="font-semibold"
-                    style={{ color: runner ? shade(runner.colour) : undefined }}
-                  >
-                    {outcome.by}
-                  </span>
+                <span className="flex min-w-0 items-center gap-1 truncate text-[11px] text-muted">
+                  by
+                  <SeatMark colour={runner?.colour} />
+                  <span className="truncate font-semibold text-ink">{outcome.by}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setOutcome(null)}
                   title="Clear output"
                   aria-label="Clear output"
-                  className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+                  className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-(--room-hover) hover:text-ink"
                 >
                   <CloseIcon />
                 </button>
@@ -859,7 +860,7 @@ export function InterviewRoomPage() {
           aria-expanded={consoleOpen}
           title={consoleOpen ? 'Hide console' : 'Show console'}
           aria-label={consoleOpen ? 'Hide console' : 'Show console'}
-          className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
+          className="press room-focus grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:bg-(--room-hover) hover:text-ink"
         >
           <span className={consoleOpen ? 'block' : 'block rotate-180'}>
             <ChevronIcon />
@@ -1087,12 +1088,14 @@ export function InterviewRoomPage() {
       stage={gradeStage}
       error={gradeError}
       hint={submitHint}
-      byColour={grader ? shade(grader.colour) : undefined}
+      byColour={grader?.colour}
     />
   )
 
+  // Its own tile under the editor: control tone strips top and bottom, and a
+  // reading tone body between them, a step under the editor's white.
   const consolePanel = (
-    <section className="flex h-full min-h-0 flex-col bg-surface">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg bg-(--room-reading)">
       {tabBar}
       <div key={consoleTab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto">
         {consoleTab === 'cases'
@@ -1107,8 +1110,10 @@ export function InterviewRoomPage() {
     </section>
   )
 
+  // No fill of its own. The legend and the sheet form one tile, the console
+  // another, and the ground shows through the gap between them.
   const editorStack = (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
       {legendBar}
       {/* Folded, not swapped out, for the same reason as the column split:
           moving the editor between a split tree and a bare one remounts
@@ -1122,6 +1127,7 @@ export function InterviewRoomPage() {
           storageKey="room.output"
           label="Resize the editor and the console"
           collapse={consoleOpen ? 'none' : 'second'}
+          gutter
           first={editorRegion}
           second={consolePanel}
         />
@@ -1130,7 +1136,7 @@ export function InterviewRoomPage() {
           Putting the console away should not also put away the buttons that
           fill it. */}
       {!consoleOpen && (
-        <div className="shrink-0 border-t border-line bg-surface">
+        <div className="mt-1.5 shrink-0 overflow-hidden rounded-lg">
           {tabBar}
           {actionBar}
         </div>
@@ -1169,8 +1175,18 @@ export function InterviewRoomPage() {
     <Statement problem={problem} />
   ) : null
 
+  // A reading surface, so a tile a step under the editor's white: the eye can
+  // tell which of the two columns is the work.
+  const statementTile = statementPane && (
+    <div className="h-full min-h-0 overflow-hidden rounded-lg bg-(--room-reading)">
+      {statementPane}
+    </div>
+  )
+
+  // The problem strip is its own tile in the control tone, across the top of
+  // the column. The title is the label, so there is no eyebrow in front of it.
   const paneHead = authoring ? null : usesAuthored ? (
-    <div className="flex shrink-0 items-center border-b border-line bg-surface">
+    <div className="mb-1.5 flex shrink-0 items-center overflow-hidden rounded-lg bg-surface-alt">
       <button
         type="button"
         onClick={() => setStatementOpen((prior) => !prior)}
@@ -1180,9 +1196,8 @@ export function InterviewRoomPage() {
         <span className="shrink-0 text-muted" aria-hidden>
           <DocIcon />
         </span>
-        <span className="room-eyebrow shrink-0 text-muted">Problem</span>
         <span className="truncate text-[13px] font-semibold text-ink">{authoredTitle}</span>
-        <span className="shrink-0 rounded border border-brand-ring bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-grade-part uppercase">
+        <span className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${STRIP_BADGE}`}>
           Custom
         </span>
         <span className="room-chevron ml-auto shrink-0 text-muted" data-open={statementOpen} aria-hidden>
@@ -1196,7 +1211,7 @@ export function InterviewRoomPage() {
             setAuthoringOpen(true)
             setStatementOpen(true)
           }}
-          className="press room-focus mr-2 shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
+          className="press room-focus mr-2 shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
         >
           Edit
         </button>
@@ -1207,15 +1222,14 @@ export function InterviewRoomPage() {
       type="button"
       onClick={() => setStatementOpen((prior) => !prior)}
       aria-expanded={statementOpen}
-      className="room-head room-focus shrink-0 border-b border-line"
+      className="room-head room-focus mb-1.5 shrink-0 rounded-lg bg-surface-alt"
     >
       <span className="shrink-0 text-muted" aria-hidden>
         <DocIcon />
       </span>
-      <span className="room-eyebrow shrink-0 text-muted">Problem</span>
       <span className="truncate text-[13px] font-semibold text-ink">{problem.title}</span>
       <span
-        className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${DIFFICULTY[problem.difficulty]}`}
+        className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${STRIP_BADGE}`}
       >
         {problem.difficulty}
       </span>
@@ -1226,11 +1240,10 @@ export function InterviewRoomPage() {
       </span>
     </button>
   ) : (
-    <section className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
+    <section className="mb-1.5 flex shrink-0 items-center gap-2 rounded-lg bg-surface-alt px-3 py-2">
       <span className="shrink-0 text-muted" aria-hidden>
         <DocIcon />
       </span>
-      <span className="room-eyebrow shrink-0 text-muted">Problem</span>
       <span className="text-[13px] font-semibold text-ink">Blank editor</span>
       {isOwner && (
         <button
@@ -1239,7 +1252,7 @@ export function InterviewRoomPage() {
             setAuthoringOpen(true)
             setStatementOpen(true)
           }}
-          className="press room-focus ml-auto shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
+          className="press room-focus ml-auto shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
         >
           Write your own
         </button>
@@ -1247,8 +1260,10 @@ export function InterviewRoomPage() {
     </section>
   )
 
+  // Transparent, like every container that only arranges tiles. The ground
+  // behind is what frames them.
   const leftColumn = (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
       {paneHead}
 
       <div className="min-h-0 min-w-0 flex-1">
@@ -1275,7 +1290,8 @@ export function InterviewRoomPage() {
           // not take Monaco out of the tree either. The same reason the
           // header above stays put.
           collapse={statementPane && (statementOpen || authoring) ? 'none' : 'first'}
-          first={statementPane}
+          gutter
+          first={statementTile}
           second={editorStack}
         />
       </div>
@@ -1285,7 +1301,7 @@ export function InterviewRoomPage() {
   /* ---------- the sidebar ---------- */
 
   const chatBody = (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--room-reading)">
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
         {session.messages.length === 0 ? (
           <div className="grid place-items-center px-4 py-8 text-center">
@@ -1308,16 +1324,18 @@ export function InterviewRoomPage() {
                 key={message.id}
                 className={`animate-slide-in border-l-2 pl-2 ${grouped ? 'mt-0.5' : 'mt-2 first:mt-0'}`}
                 style={{
-                  // The rule carries the "not here" signal so the name can keep
-                  // the contrast the shade() palette was built to hold.
-                  borderColor: `color-mix(in srgb, ${who.colour} ${here ? '45%' : '22%'}, #ffffff)`,
+                  // The rule is the seat colour, the one place a message
+                  // carries it, so the name can stay graphite. Faded once the
+                  // writer has left, which is the "not here" signal.
+                  borderColor: here
+                    ? who.colour
+                    : `color-mix(in srgb, ${who.colour} 30%, var(--room-reading))`,
                 }}
               >
                 {!grouped && (
                   <div className="flex items-baseline gap-1.5">
                     <span
-                      className="text-[11px] font-semibold"
-                      style={{ color: shade(who.colour) }}
+                      className="text-[11px] font-semibold text-ink"
                       title={here ? undefined : 'Left the room'}
                     >
                       {here?.isSelf ? 'You' : who.displayName}
@@ -1343,22 +1361,26 @@ export function InterviewRoomPage() {
         <div ref={chatEnd} />
       </div>
 
-      <form onSubmit={say} className="flex shrink-0 items-center gap-1.5 border-t border-line p-2">
+      {/* The composer is chrome, so it takes the control tone, and the field
+          in it is the raised white you type on. */}
+      <form onSubmit={say} className="flex shrink-0 items-center gap-1.5 bg-surface-alt p-2">
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Message"
           aria-label="Message"
-          className="room-focus min-w-0 flex-1 rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand focus:bg-surface"
+          className="room-focus min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-ink outline-none transition-colors placeholder:text-(--room-ink-4) focus:border-brand"
         />
         <button
           type="submit"
           disabled={!draft.trim()}
           aria-label="Send"
           className={`press room-focus grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors ${
+            // Graphite, not amber: everything in the sidebar is secondary to
+            // Submit, and a filled ink key is loud enough to say "ready".
             draft.trim()
-              ? 'border-brand bg-brand text-white hover:bg-brand-dark'
-              : 'border-line bg-surface-alt text-muted'
+              ? 'border-ink bg-ink text-(--room-work) hover:opacity-90'
+              : 'border-line bg-surface text-(--room-ink-4)'
           }`}
         >
           <SendIcon />
@@ -1371,12 +1393,12 @@ export function InterviewRoomPage() {
   // pane for private notes, kept apart from the chat so a note is never one
   // slip of the send button away from the person being interviewed.
   const chatPanel = (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
-      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg">
+      <div className="flex shrink-0 items-center gap-2 bg-surface-alt px-3 py-2">
         <span className="text-muted" aria-hidden>
           <BubbleIcon />
         </span>
-        <h2 className="room-eyebrow text-muted">Chat</h2>
+        <h2 className="text-[12px] font-semibold text-ink">Chat</h2>
         {session.messages.length > 0 && (
           <span className="text-[11px] tabular-nums text-muted">{session.messages.length}</span>
         )}
@@ -1386,8 +1408,8 @@ export function InterviewRoomPage() {
   )
 
   const sidePanel = isOwner ? (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
-      <div className="flex shrink-0 border-b border-line" role="tablist" aria-label="Notes and chat">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg">
+      <div className="flex shrink-0 bg-surface-alt" role="tablist" aria-label="Notes and chat">
         <button
           type="button"
           role="tab"
@@ -1431,7 +1453,7 @@ export function InterviewRoomPage() {
     // The camera panel against the chat. The clamps are what guarantee the
     // chat a readable window: at most 55% of the sidebar goes to camera, so
     // chat never drops below 45% of it at any width.
-    <aside className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+    <aside className="flex h-full min-h-0 min-w-0 flex-col">
       <SplitPane
         direction="vertical"
         initial={30}
@@ -1439,6 +1461,7 @@ export function InterviewRoomPage() {
         max={55}
         storageKey="room.sidebar"
         label="Resize the camera panel and the chat"
+        gutter
         first={
           <RoomVideo
             channel={session.channel}
@@ -1454,10 +1477,14 @@ export function InterviewRoomPage() {
   )
 
   return (
-    <div className="room-ground flex h-full min-w-0 flex-col overflow-hidden">
+    // `room-shell` is the recessed ground every panel sits on, and the scope
+    // that points the shared ink, line and surface names at the room's
+    // graphite ramp. See the room sections of index.css.
+    <div className="room-shell flex h-full min-w-0 flex-col overflow-hidden">
       <ProctorGate proctor={proctor} />
       {/* A live session is its own mode, so the room takes a dark band of
-          chrome rather than the near white the practice pages use. */}
+          chrome rather than the near white the practice pages use. It is the
+          deepest value on the page, which is what makes it the mode signal. */}
       <header className="room-bar relative flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="room-dot" data-state={live ? 'live' : 'wait'} aria-hidden />
@@ -1530,16 +1557,20 @@ export function InterviewRoomPage() {
                 title={`${peer.displayName}${peer.role === 'owner' ? ' · host' : ''}${peer.isSelf ? ' · you' : ''}${
                   watched?.away ? ' · away' : ''
                 }${watched?.flags ? ` · ${watched.flags} flag${watched.flags === 1 ? '' : 's'}` : ''}`}
-                className="animate-pop-in relative grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold text-white"
+                // A graphite disc. The seat colour is only the ring, the same
+                // mark the caret and the video tile carry, so four people can
+                // still be told apart without four coloured fills on the band.
+                className="animate-pop-in relative grid h-6 w-6 place-items-center rounded-full bg-(--room-bar-disc) text-[11px] font-semibold text-(--room-bar-text)"
                 style={{
-                  backgroundColor: peer.colour,
-                  boxShadow: peer.isSelf ? '0 0 0 2px rgb(255 255 255 / 0.55)' : 'none',
+                  boxShadow: peer.isSelf
+                    ? `inset 0 0 0 2px ${peer.colour}, 0 0 0 2px var(--room-bar), 0 0 0 3px rgb(255 255 255 / 0.45)`
+                    : `inset 0 0 0 2px ${peer.colour}`,
                 }}
               >
                 {(peer.displayName || '?').slice(0, 1).toUpperCase()}
                 {peer.role === 'owner' && (
                   <span
-                    className="absolute -right-1 -bottom-1 grid h-3 w-3 place-items-center rounded-full bg-white text-ink"
+                    className="absolute -right-1 -bottom-1 grid h-3 w-3 place-items-center rounded-full bg-white text-(--room-bar)"
                     style={{ boxShadow: '0 0 0 1.5px var(--room-bar)' }}
                     aria-hidden
                   >
@@ -1564,7 +1595,7 @@ export function InterviewRoomPage() {
               <span
                 key={`open-${index}`}
                 title="Open seat"
-                className="h-6 w-6 rounded-full border border-dashed border-white/20"
+                className="h-6 w-6 rounded-full bg-white/[0.06]"
                 aria-hidden
               />
             ))}
@@ -1627,7 +1658,7 @@ export function InterviewRoomPage() {
             onClick={() => void submit()}
             disabled={grading || running || !live || !canSubmit}
             title={submitHint}
-            className="room-btn room-btn-run"
+            className="room-btn room-btn-primary"
           >
             {grading ? <SpinIcon /> : <GradeIcon />}
             {grading
@@ -1676,8 +1707,11 @@ export function InterviewRoomPage() {
         )}
       </header>
 
+      {/* The same 6px of ground frames every tile and fills every gap, so the
+          panels read as separate pieces on one desk. The gaps are also the
+          drag handles. */}
       {wide ? (
-        <div className="min-h-0 min-w-0 flex-1">
+        <div className="min-h-0 min-w-0 flex-1 p-1.5">
           <SplitPane
             direction="horizontal"
             initial={72}
@@ -1685,6 +1719,7 @@ export function InterviewRoomPage() {
             max={82}
             storageKey="room.columns"
             label="Resize the editor and the sidebar"
+            gutter
             first={leftColumn}
             second={sidebar}
           />
@@ -1692,12 +1727,12 @@ export function InterviewRoomPage() {
       ) : (
         // Stacked. Each region gets a definite height so the drags inside it
         // still have something to divide, and the page scrolls between them.
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-1.5">
           {/* Generous, because in this layout the page scrolls: the column has
               four things stacked in it and starving the nested panes to keep
               everything above the fold is the trade that made them unusable. */}
           <div className="h-[92vh] min-h-[660px] min-w-0">{leftColumn}</div>
-          <div className="mt-1 h-[680px] min-w-0 border-t border-line">{sidebar}</div>
+          <div className="mt-1.5 h-[680px] min-w-0">{sidebar}</div>
         </div>
       )}
     </div>
@@ -1758,7 +1793,7 @@ function Statement({ problem }: { problem: Problem }) {
   }, [read, problem.slug])
 
   return (
-    <div className="relative h-full min-h-0 bg-surface">
+    <div className="relative h-full min-h-0 bg-(--room-reading)">
       <div
         ref={ref}
         onScroll={read}
@@ -1806,7 +1841,7 @@ function LobbyLink() {
   return (
     <Link
       to="/interview"
-      className="press room-focus mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-dark"
+      className="press room-focus mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-brand hover:bg-brand-dark"
     >
       Back to lobby
     </Link>
@@ -1837,6 +1872,24 @@ function Shell({
         <div className="mt-2 text-[13px] leading-6 text-muted">{children}</div>
       </div>
     </div>
+  )
+}
+
+/**
+ * A seat's colour as a small dot beside its name.
+ *
+ * Names in the room are graphite. The colour is identity data, so it rides
+ * next to the name at the size of a caret's tab, never as the text itself.
+ * An author who has left has no seat, and gets no dot.
+ */
+function SeatMark({ colour }: { colour?: string }) {
+  if (!colour) return null
+  return (
+    <span
+      className="h-1.5 w-1.5 shrink-0 rounded-full"
+      style={{ backgroundColor: colour }}
+      aria-hidden
+    />
   )
 }
 
@@ -1898,6 +1951,15 @@ function CopyIcon() {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
       <path d="M10.5 3.5A1.5 1.5 0 0 0 9 2H4a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 4 10" />
+    </svg>
+  )
+}
+
+/** A pass, drawn once and left alone. CheckIcon animates for a copy. */
+function TickIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 8.5 6.4 11.4 12.5 4.8" />
     </svg>
   )
 }

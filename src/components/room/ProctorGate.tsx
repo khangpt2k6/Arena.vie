@@ -39,7 +39,7 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
         <ul className="mt-3 space-y-1.5">
           {RULES.map((rule) => (
             <li key={rule} className="flex gap-2 text-[13px] leading-5 text-ink-soft">
-              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-(--room-ink-4)" aria-hidden />
               {rule}
             </li>
           ))}
@@ -115,9 +115,11 @@ function Card({
 }) {
   return (
     <div className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="proctor-title">
-      <div className="animate-pop-in w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-[0_18px_48px_rgb(0_0_0/0.35)]">
+      {/* The veil already drops the room to near black, so the card parts
+          from it by value alone. The one amber on it is the button. */}
+      <div className="animate-pop-in w-full max-w-md rounded-xl bg-surface p-5">
         <div className="flex items-center gap-2">
-          <span className={tone === 'bad' ? 'text-hard' : 'text-brand'} aria-hidden>
+          <span className={tone === 'bad' ? 'text-hard' : 'text-ink'} aria-hidden>
             <ShieldIcon />
           </span>
           <span className={`room-eyebrow ${tone === 'bad' ? 'text-hard' : 'text-muted'}`}>
@@ -133,7 +135,7 @@ function Card({
           onClick={onAction}
           disabled={pending}
           autoFocus
-          className="press room-focus mt-4 w-full rounded-lg border border-brand bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+          className="press room-focus mt-4 w-full rounded-lg border border-brand bg-brand px-3 py-2 text-[13px] font-semibold text-on-brand hover:bg-brand-dark disabled:opacity-60"
         >
           {action}
         </button>

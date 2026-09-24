@@ -50,7 +50,9 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
           // Monaco's own without swamping the token colours underneath it.
           `.yRemoteSelection-${clientId} { background-color: ${user.colour}2e; border-radius: 2px; }`,
           // The head is the caret itself: a solid 2px rule in the seat colour,
-          // the same colour as that person's roster avatar and video tile.
+          // the same colour as the ring on that person's roster avatar and
+          // video tile. The caret and its name tab are the largest the seat
+          // colour ever gets in the room.
           `.yRemoteSelectionHead-${clientId} { position: absolute; z-index: 6; border-left: 2px solid ${user.colour}; border-radius: 1px; height: 100%; box-sizing: border-box; }`,
           // The name rides above the caret as a tab, square on the corner that
           // meets the caret so the two read as one object.
@@ -108,7 +110,15 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
         insertSpaces: true,
         automaticLayout: true,
         smoothScrolling: true,
-        scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
+        // The shared theme tints the current line cream, which on a sheet
+        // the whole room stares at was the largest patch of amber on screen.
+        // In the room the mark stays in the gutter, and the room's own sheet
+        // (`.room-editor` in index.css) paints it graphite. The practice
+        // editor keeps the full line.
+        renderLineHighlight: 'gutter',
+        // The room's panels take their depth from value alone, so the scroll
+        // edge does not add a shadow of its own.
+        scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false },
         overviewRulerLanes: 0,
         bracketPairColorization: { enabled: true },
         guides: { indentation: true, highlightActiveIndentation: true, bracketPairs: false },

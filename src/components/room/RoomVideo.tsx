@@ -600,20 +600,27 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   }
   const open = Math.max(0, SEATS - seats.length)
 
+  // A switch that is on (muted, camera off) sits pressed into a recessed
+  // well rather than turning red: red in the room is kept for failure, and a
+  // muted mic is a choice. The slashed icon already says which way it is.
   const iconButton = (active: boolean) =>
     `press room-focus grid h-6 w-6 place-items-center rounded-md border disabled:opacity-50 ${
       active
-        ? 'border-hard/40 bg-hard/10 text-hard'
-        : 'border-line bg-surface text-ink-soft hover:bg-surface-alt'
+        ? 'border-(--room-ink-4) bg-(--room-inset) text-ink'
+        : 'border-line bg-surface text-ink-soft hover:bg-(--room-hover)'
     }`
 
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto bg-surface">
-      <div className="flex shrink-0 items-center gap-2 px-3 pt-2.5 pb-2">
+    // A tile of its own, so whatever height the drag gives it, the space
+    // under the seats belongs to the call rather than reading as a hole in
+    // the sidebar. The header is chrome in the control tone and stays put
+    // while the seats scroll.
+    <section className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto rounded-lg bg-(--room-reading)">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center gap-2 bg-surface-alt px-3 py-2">
         <span className="text-muted" aria-hidden>
           <MicIcon />
         </span>
-        <h2 className="room-eyebrow text-muted">Call</h2>
+        <h2 className="text-[12px] font-semibold text-ink">Call</h2>
         <span className="truncate text-[11px] tabular-nums text-muted">
           {joined === 0 ? 'nobody on' : `${joined} of ${SEATS} on`}
         </span>
@@ -644,7 +651,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 type="button"
                 onClick={leave}
                 title="Leave call"
-                className="press room-focus inline-flex items-center gap-1 rounded-md border border-hard/35 bg-hard/8 px-1.5 py-0.5 text-[11px] font-medium text-hard hover:bg-hard/15"
+                className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
               >
                 <HangUpIcon />
                 Leave
@@ -657,7 +664,9 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 onClick={() => void join(false)}
                 disabled={!channel || busy}
                 title="Join with mic"
-                className="press room-focus inline-flex items-center gap-1 rounded-md border border-brand bg-brand px-1.5 py-0.5 text-[11px] font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+                // Secondary to Submit, so graphite. Being on the call is the
+                // live state, and the seat's ring is what shows it.
+                className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover) disabled:opacity-50"
               >
                 <MicIcon />
                 Join
@@ -678,7 +687,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
 
       {/* Four tiles, always. Two columns beside the editor; one band of four
           in the stacked layout, where vertical space is the scarce thing. */}
-      <div className="grid shrink-0 grid-cols-4 gap-1.5 px-3 pb-2.5 lg:grid-cols-2">
+      <div className="grid shrink-0 grid-cols-4 gap-1.5 px-3 py-2.5 lg:grid-cols-2">
         {seats.map((seat) =>
           seat.isSelf ? (
             <Tile
@@ -708,7 +717,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
         )}
         {Array.from({ length: open }, (_, index) => (
           <div key={`open-${index}`} className="room-tile room-tile-open" title="Open seat">
-            <span className="room-eyebrow truncate px-1 text-muted/70">Open</span>
+            <span className="truncate px-1 text-[11px] font-medium text-muted">Open</span>
           </div>
         ))}
       </div>
@@ -717,7 +726,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
         <button
           type="button"
           onClick={hearRoom}
-          className="press room-focus animate-fade-up mx-3 mb-2.5 flex shrink-0 items-center gap-1.5 rounded-md border border-brand-ring bg-brand-soft px-2 py-1.5 text-left text-[11px] leading-4 font-medium text-grade-part"
+          className="press room-focus animate-fade-up mx-3 mb-2.5 flex shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1.5 text-left text-[11px] leading-4 font-semibold text-ink hover:bg-(--room-hover)"
         >
           <SpeakerIcon />
           Sound blocked. Click to hear.
@@ -813,10 +822,9 @@ function Tile({
       {!picture && !screen && (
         <div className="absolute inset-x-0 top-0 bottom-3 grid place-items-center">
           <span
-            className="room-avatar grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold text-white"
+            className="room-avatar grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold"
             data-speaking={speaking}
             data-call={inCall}
-            style={{ backgroundColor: seat.colour }}
           >
             {(seat.displayName || '?').slice(0, 1).toUpperCase()}
           </span>
@@ -870,7 +878,7 @@ function Tile({
         )}
         {inCall && muted && (
           <span
-            className="ml-auto shrink-0 text-hard"
+            className="ml-auto shrink-0 opacity-80"
             title="Muted"
           >
             <MicOffIcon />

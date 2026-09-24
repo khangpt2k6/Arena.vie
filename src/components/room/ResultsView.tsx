@@ -20,7 +20,10 @@ interface Props {
   error: string | null
   /** Whether this seat can submit at all, and why not when it cannot. */
   hint: string
-  /** The seat colour of whoever submitted, when they are still in the room. */
+  /**
+   * The seat colour of whoever submitted, when they are still in the room.
+   * Drawn as a dot beside the name; the name itself stays graphite.
+   */
   byColour?: string
 }
 
@@ -140,14 +143,22 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
         </div>
         <div className="min-w-0 flex-1 pb-0.5">
           <div className="flex flex-wrap items-center gap-2">
+            {/* A pass is strong graphite and a tick. Red is kept for the
+                verdicts that mean something failed. */}
             <span className="grade-verdict" data-tone={verdict.tone}>
+              {verdict.tone === 'pass' && <TickIcon />}
               {verdict.label}
             </span>
-            <span className="truncate text-[11px] text-muted">
-              submitted by{' '}
-              <span className="font-semibold" style={{ color: byColour }}>
-                {report.by}
-              </span>
+            <span className="flex min-w-0 items-center gap-1 truncate text-[11px] text-muted">
+              submitted by
+              {byColour && (
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: byColour }}
+                  aria-hidden
+                />
+              )}
+              <span className="truncate font-semibold text-ink">{report.by}</span>
             </span>
           </div>
           <p className="mt-1 truncate text-[11px] text-muted">
@@ -160,7 +171,7 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
       {/* Stated, never folded into the pass count. For a candidate on an
           authored problem this is the hidden set their browser cannot read. */}
       {report.unrunnable > 0 && (
-        <p className="mt-2.5 rounded-lg border-l-2 border-brand bg-brand-soft px-3 py-2 text-[11px] leading-5 text-ink-soft">
+        <p className="mt-2.5 rounded-lg border-l-2 border-(--room-ink-4) bg-surface-alt px-3 py-2 text-[11px] leading-5 text-ink-soft">
           <span className="font-semibold text-ink">
             {report.unrunnable} {report.kind === 'authored' ? 'hidden ' : ''}
             {report.unrunnable === 1 ? 'case was' : 'cases were'} not run

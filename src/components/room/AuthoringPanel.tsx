@@ -153,12 +153,15 @@ export function AuthoringPanel({
     )
 
   const header = (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line px-3 py-2">
+    // The panel's header is chrome, so it takes the control tone and needs no
+    // rule under it. The write and preview switch is a recessed well with the
+    // chosen side raised to white: a tone step, not a shadow.
+    <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 bg-surface-alt px-3 py-2">
       <span className="shrink-0 text-muted" aria-hidden>
         <PenIcon />
       </span>
-      <h2 className="room-eyebrow shrink-0 text-muted">Author</h2>
-      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-surface-alt p-0.5">
+      <h2 className="shrink-0 text-[12px] font-semibold text-ink">Author</h2>
+      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-(--room-inset) p-0.5">
         {(['write', 'preview'] as const).map((entry) => (
           <button
             key={entry}
@@ -166,7 +169,7 @@ export function AuthoringPanel({
             onClick={() => setTab(entry)}
             aria-pressed={tab === entry}
             className={`press room-focus rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ${
-              tab === entry ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(31_35_40/0.1)]' : 'text-muted hover:text-ink'
+              tab === entry ? 'bg-surface text-ink' : 'text-muted hover:text-ink'
             }`}
           >
             {entry}
@@ -179,7 +182,7 @@ export function AuthoringPanel({
       <button
         type="button"
         onClick={onClose}
-        className="press room-focus shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-surface-alt hover:text-ink"
+        className="press room-focus shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-(--room-hover) hover:text-ink"
       >
         Done
       </button>
@@ -187,7 +190,7 @@ export function AuthoringPanel({
   )
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-(--room-reading)">
       {header}
 
       {save.state === 'bad' && (
@@ -278,7 +281,7 @@ export function AuthoringPanel({
 
           <section className="mt-5">
             <div className="flex items-center gap-2 border-b border-line pb-1.5">
-              <h3 className="room-eyebrow text-muted">Cases</h3>
+              <h3 className="text-[12px] font-semibold text-ink">Cases</h3>
               <span className="text-[11px] tabular-nums text-muted">
                 {counts.visible} shown · {counts.hidden} hidden
               </span>
@@ -339,7 +342,7 @@ function ModeSwitch({
 
   return (
     <fieldset>
-      <legend className="room-eyebrow text-muted">Problem</legend>
+      <legend className="text-[12px] font-semibold text-ink">Problem</legend>
       <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
         <ModeCard
           on={!on}
@@ -523,7 +526,7 @@ function SaveMark({ save }: { save: Save }) {
   }
   if (save.state === 'done') {
     return (
-      <span className="animate-fade-up flex items-center gap-1 text-[11px] font-medium text-grade-pass">
+      <span className="animate-fade-up flex items-center gap-1 text-[11px] font-medium text-ink-soft">
         <TickIcon />
         Saved
       </span>

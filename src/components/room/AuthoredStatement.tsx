@@ -61,7 +61,7 @@ export function AuthoredStatement({
   const visible = cases.filter((entry) => !entry.hidden)
 
   return (
-    <div className="relative h-full min-h-0 bg-surface">
+    <div className="relative h-full min-h-0 bg-(--room-reading)">
       <div
         ref={ref}
         onScroll={read}
@@ -88,7 +88,7 @@ export function AuthoredStatement({
         ) : body ? (
           <div className="prose-problem" dangerouslySetInnerHTML={{ __html: body }} />
         ) : (
-          <div className="rounded-lg border border-dashed border-line px-3 py-4">
+          <div className="rounded-lg bg-surface-alt px-3 py-4">
             <p className="text-[13px] font-medium text-ink">
               {preview ? 'No statement yet' : 'Waiting for the problem'}
             </p>
@@ -100,7 +100,7 @@ export function AuthoredStatement({
             cases they cannot read. */}
         {(counts.visible > 0 || counts.hidden > 0) && (
           <section className="mt-5 border-t border-line pt-3">
-            <h3 className="room-eyebrow text-muted">Cases</h3>
+            <h3 className="text-[12px] font-semibold text-ink">Cases</h3>
             <p className="mt-1 text-[12px] leading-5 text-muted">
               <span className="font-semibold text-ink">{counts.visible}</span> shown
               {counts.hidden > 0 && (

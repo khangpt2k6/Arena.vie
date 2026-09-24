@@ -29,6 +29,16 @@ interface Props {
    * not. Hiding a pane instead keeps every child mounted.
    */
   collapse?: 'none' | 'first' | 'second'
+  /**
+   * Draw the divider as a gap instead of a line.
+   *
+   * Off by default, which is the thin rule the practice page uses. On, the
+   * divider paints nothing of its own, so whatever sits behind the two panes
+   * shows through it, and the gap itself is the grab area. The room turns this
+   * on: its panels are tiles on a darker ground, and the ground between two
+   * tiles is where you drag. The look lives in index.css under `.split-gutter`.
+   */
+  gutter?: boolean
 }
 
 const PREFIX = 'oop-arena.split.v1:'
@@ -67,6 +77,7 @@ export function SplitPane({
   storageKey,
   label,
   collapse = 'none',
+  gutter = false,
 }: Props) {
   const [percent, setPercent] = useState(() => readStored(storageKey, initial))
   const [dragging, setDragging] = useState(false)
@@ -171,32 +182,51 @@ export function SplitPane({
         onPointerDown={() => setDragging(true)}
         onDoubleClick={() => setPercent(initial)}
         onKeyDown={onKeyDown}
-        className={`group relative shrink-0 outline-none ${
-          isRow ? 'w-1 cursor-col-resize' : 'h-1 cursor-row-resize'
-        } ${dragging ? 'bg-brand' : 'bg-line hover:bg-brand-ring focus-visible:bg-brand'}`}
-        style={{ transition: 'background-color 120ms ease' }}
+        data-dragging={gutter ? dragging : undefined}
+        data-axis={gutter ? (isRow ? 'x' : 'y') : undefined}
+        className={
+          gutter
+            ? `split-gutter group relative shrink-0 outline-none ${
+                isRow ? 'w-1.5 cursor-col-resize' : 'h-1.5 cursor-row-resize'
+              }`
+            : `group relative shrink-0 outline-none ${
+                isRow ? 'w-1 cursor-col-resize' : 'h-1 cursor-row-resize'
+              } ${dragging ? 'bg-brand' : 'bg-line hover:bg-brand-ring focus-visible:bg-brand'}`
+        }
+        style={gutter ? undefined : { transition: 'background-color 120ms ease' }}
       >
+        {/* A gap is already a usable target, so it only borrows two pixels of
+            each pane. Any more and it would sit on top of an editor's
+            scrollbar. */}
         <span
           aria-hidden
           className={`absolute ${
-            isRow
-              ? '-left-1.5 -right-1.5 top-0 bottom-0'
-              : '-top-1.5 -bottom-1.5 left-0 right-0'
+            gutter
+              ? isRow
+                ? '-left-0.5 -right-0.5 top-0 bottom-0'
+                : '-top-0.5 -bottom-0.5 left-0 right-0'
+              : isRow
+                ? '-left-1.5 -right-1.5 top-0 bottom-0'
+                : '-top-1.5 -bottom-1.5 left-0 right-0'
           }`}
         />
         {/* The grip only appears on hover or while dragging, so the divider is
             discoverable without being furniture. */}
-        <span
-          aria-hidden
-          className={`pointer-events-none absolute rounded-full bg-current opacity-0 transition-opacity duration-150 group-hover:opacity-40 ${
-            dragging ? 'opacity-60' : ''
-          } ${
-            isRow
-              ? 'left-1/2 top-1/2 h-6 w-0.5 -translate-x-1/2 -translate-y-1/2'
-              : 'left-1/2 top-1/2 h-0.5 w-6 -translate-x-1/2 -translate-y-1/2'
-          }`}
-          style={{ color: '#1f2328' }}
-        />
+        {gutter ? (
+          <span aria-hidden className="split-gutter-grip" />
+        ) : (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute rounded-full bg-current opacity-0 transition-opacity duration-150 group-hover:opacity-40 ${
+              dragging ? 'opacity-60' : ''
+            } ${
+              isRow
+                ? 'left-1/2 top-1/2 h-6 w-0.5 -translate-x-1/2 -translate-y-1/2'
+                : 'left-1/2 top-1/2 h-0.5 w-6 -translate-x-1/2 -translate-y-1/2'
+            }`}
+            style={{ color: '#1f2328' }}
+          />
+        )}
       </div>
 
       <div

@@ -79,7 +79,8 @@ export function NotesPane({ roomId }: { roomId: string }) {
           : ''
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
+    // A reading surface, like the chat beside it: a step under the editor.
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-(--room-reading)">
       <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
         <span className={`text-[11px] ${status === 'error' ? 'text-hard' : 'text-muted'}`}>
           {note}
@@ -94,7 +95,7 @@ export function NotesPane({ roomId }: { roomId: string }) {
         disabled={!loaded}
         placeholder="Notes on the candidate"
         spellCheck
-        className="room-focus min-h-0 flex-1 resize-none border-0 bg-surface px-3 py-2 text-[13px] leading-6 text-ink outline-none placeholder:text-muted/70"
+        className="room-focus min-h-0 flex-1 resize-none border-0 bg-transparent px-3 py-2 text-[13px] leading-6 text-ink outline-none placeholder:text-(--room-ink-4)"
       />
     </div>
   )

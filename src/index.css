@@ -963,10 +963,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    or a 2px rule beside a name. Never as a fill or as the text itself.
 
    Measured ratios, light: ink on work 17.3, ink on control 15.0, secondary
-   ink on reading 8.4, muted ink on control 5.3 (on the hover step 4.9), icon
-   ink on control 3.4. Dark: ink on work 12.6, secondary ink on work 8.1,
-   muted ink on work 5.0 and on control 5.9, icon ink on work 3.2. The band:
-   text 16.0, dim text 6.8, danger text 8.8, amber 9.1. */
+   ink on reading 8.4, muted ink on control 5.3 (4.9 on the hover step), icon
+   and placeholder ink on control 3.4. Dark: ink on work 12.7, secondary ink
+   on work 8.1, muted ink on work 5.3, icon ink on work 3.4. The band, both
+   themes: text 16.0 or better, dim text 6.8, danger text 8.8, amber 9.1. */
 
 .room-bar {
   background: var(--room-bar);
@@ -1117,8 +1117,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   text-transform: uppercase;
 }
 
-/* A panel head that folds its panel. It sits on a control tone tile, so it
-   has no fill of its own and steps down a tone under the pointer. */
+/* A panel head that folds its panel. The call site gives it the control
+   tone (or sits it on a tile that has it), so it sets no fill of its own: an
+   unlayered background here would beat the utility. It steps down a tone
+   under the pointer. */
 .room-head {
   display: flex;
   width: 100%;
@@ -1126,7 +1128,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   text-align: left;
-  background: transparent;
   transition: background-color 140ms ease;
 }
 .room-head:hover { background: var(--room-hover); }
