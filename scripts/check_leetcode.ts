@@ -3,9 +3,18 @@
  *
  *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_leetcode.ts
  */
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
+  SOLUTION_MARK,
+  applyHarness,
+  assembleProblem,
+  buildHarness,
   canonicalJson,
+  generationMessages,
+  parseGeneration,
   exampleOutputs,
   htmlToMarkdown,
   isSupportedType,
@@ -127,6 +136,102 @@ check('question: difficulty', parsed.difficulty === 'Medium')
 check('question: starter is the python snippet', parsed.starter.startsWith('class Solution:'))
 check('question: examples carry expected', parsed.examples[1].expected === '2')
 check('question: paid rejected', throws(() => parseQuestion({ ...fixture, isPaidOnly: true }), /Premium/))
+
+// ------------------------------------------------------------ harness (runs real Python)
+
+function runPy(program: string, stdin: string): { out: string; err: string } {
+  const file = join(mkdtempSync(join(tmpdir(), 'lc-')), 'main.py')
+  writeFileSync(file, program)
+  const python = process.platform === 'win32' ? 'py' : 'python3'
+  try {
+    const out = execFileSync(python, [file], {
+      input: stdin,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+    })
+    return { out: out.replace(/\r?\n$/, ''), err: '' }
+  } catch (error) {
+    return { out: '', err: String((error as { stderr?: string }).stderr ?? error) }
+  }
+}
+
+const REFERENCE_1072 = [
+  'class Solution:',
+  '    def maxEqualRowsAfterFlips(self, matrix: List[List[int]]) -> int:',
+  '        print("debugging on purpose")',
+  '        counts = Counter(tuple(x ^ row[0] for x in row) for row in matrix)',
+  '        return max(counts.values())',
+].join('\n')
+
+const harness1072 = buildHarness(sig, false)
+check('harness: carries the mark', harness1072.includes(SOLUTION_MARK))
+check('harness: apply without mark is identity', applyHarness('print(1)', 'x = 1') === 'x = 1')
+check('harness: apply keeps dollar signs', applyHarness(`a\n${SOLUTION_MARK}\nb`, "s = '$&'").includes("s = '$&'"))
+const program1072 = applyHarness(harness1072, REFERENCE_1072)
+parsed.examples.forEach((example, index) => {
+  const run = runPy(program1072, example.input)
+  check(`harness: 1072 example ${index + 1}`, run.out === example.expected, `${run.out} vs ${example.expected} ${run.err}`)
+})
+check('harness: candidate prints stay out of judged output', runPy(program1072, inputs[0]).out === '1')
+
+const voidSig = parseSignature('{"name":"reverseString","params":[{"name":"s","type":"character[]"}],"return":{"type":"void"}}')
+const voidRun = runPy(
+  applyHarness(buildHarness(voidSig, false), 'class Solution:\n    def reverseString(self, s):\n        s.reverse()'),
+  '["h","e","l","l","o"]',
+)
+check('harness: void prints the edited first argument', voidRun.out === '["o","l","l","e","h"]', voidRun.out + voidRun.err)
+
+const floatSig = parseSignature('{"name":"avg","params":[{"name":"a","type":"integer[]"}],"return":{"type":"double"}}')
+const floatProgram = applyHarness(buildHarness(floatSig, false), 'class Solution:\n    def avg(self, a):\n        return sum(a) / len(a)')
+check('harness: integral float prints like an int', runPy(floatProgram, '[2,2]').out === '2')
+check('harness: float rounds to 5', runPy(floatProgram, '[1,1,2]').out === '1.33333')
+
+const groupSig = parseSignature('{"name":"groups","params":[{"name":"n","type":"integer"}],"return":{"type":"list<list<integer>>"}}')
+const unordered = applyHarness(buildHarness(groupSig, true), 'class Solution:\n    def groups(self, n):\n        return [[2, 1], [0]]')
+check('harness: unordered sorts deeply', runPy(unordered, '3').out === '[[0],[1,2]]', runPy(unordered, '3').out)
+
+// ------------------------------------------------------------ model output
+
+const twoSig = parseSignature('{"name":"f","params":[{"name":"nums","type":"integer[]"},{"name":"s","type":"string"}],"return":{"type":"integer"}}')
+const fenced = [
+  'Sure! Here you go:',
+  '```json',
+  JSON.stringify({
+    reference: '```python\nclass Solution:\n    def f(self, nums, s):\n        return len(nums)\n```',
+    inputs: [
+      [[1, 2], 'ab'],
+      ['[3,4]', '"cd"'],
+      [[1, 2], 'ab'],
+      [[1], 'x', 'extra'],
+      [['nope'], 'x'],
+      [[5], 7],
+    ],
+    unordered: true,
+  }),
+  '```',
+].join('\n')
+const gen = parseGeneration(fenced, twoSig)
+check('model: strips prose and fences', gen.reference.startsWith('class Solution:'), gen.reference)
+check('model: keeps value and string spellings', gen.inputs[0] === '[1,2]\n"ab"' && gen.inputs[1] === '[3,4]\n"cd"', JSON.stringify(gen.inputs))
+check('model: drops dupes, wrong arity and wrong types', gen.inputs.length === 2, JSON.stringify(gen.inputs))
+check('model: unordered flag', gen.unordered === true)
+check('model: no JSON rejected', throws(() => parseGeneration('I cannot help', twoSig), /JSON/))
+check(
+  'model: no Solution rejected',
+  throws(() => parseGeneration('{"reference":"print(1)","inputs":[[[1],"a"]]}', twoSig), /Solution/),
+)
+check(
+  'model: no usable inputs rejected',
+  throws(() => parseGeneration('{"reference":"class Solution: pass","inputs":[[1]]}', twoSig), /inputs/),
+)
+
+const messages = generationMessages(parsed)
+check('prompt: two messages', messages.length === 2 && messages[0].role === 'system')
+check('prompt: carries the signature', messages[1].content.includes('maxEqualRowsAfterFlips(matrix: integer[][])'))
+
+const assembled = assembleProblem(parsed, gen, 'test/model')
+check('assemble: harness built', assembled.harness.includes(SOLUTION_MARK) && assembled.model === 'test/model')
 
 // ---- summary
 if (failures.length) {

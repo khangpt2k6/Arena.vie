@@ -289,3 +289,216 @@ export function parseQuestion(question: RawQuestion): ParsedQuestion {
     examples: inputs.map((input, index) => ({ input, expected: aligned ? outputs[index] : null })),
   }
 }
+
+// ---- the harness ------------------------------------------------------------
+
+export const SOLUTION_MARK = '# @@SOLUTION@@'
+export const MAX_GENERATED = 20
+export const MAX_INPUT_CHARS = 20000
+
+/** What LeetCode's own Python has in scope. One line, so tracebacks shift by one. */
+const PRELUDE =
+  'from typing import *; from collections import *; from heapq import *; from bisect import *; ' +
+  'from itertools import *; from functools import *; from math import *; ' +
+  'import collections, heapq, bisect, itertools, functools, math, string, re'
+
+/**
+ * A stdin driver around the candidate's `class Solution`. Each input line is
+ * one argument as JSON; the result goes out as one compact JSON line. The
+ * candidate's prints are pointed at stderr for the call, which run_io keeps
+ * as the debug channel, so a stray print never fails a case.
+ */
+export function buildHarness(signature: Signature, unordered: boolean): string {
+  const mutates = signature.returns === 'void'
+  return [
+    PRELUDE,
+    SOLUTION_MARK,
+    '',
+    'import json as _oa_json, sys as _oa_sys',
+    '',
+    'def _oa_norm(value):',
+    '    if isinstance(value, float):',
+    '        value = round(value, 5)',
+    '        return int(value) if value.is_integer() else value',
+    '    if isinstance(value, (list, tuple)):',
+    '        return [_oa_norm(item) for item in value]',
+    '    return value',
+    '',
+    'def _oa_sort(value):',
+    '    if isinstance(value, list):',
+    '        return sorted((_oa_sort(item) for item in value), key=_oa_json.dumps)',
+    '    return value',
+    '',
+    'def _oa_main():',
+    '    lines = [line for line in _oa_sys.stdin.read().splitlines() if line.strip()]',
+    '    args = [_oa_json.loads(line) for line in lines]',
+    '    judged = _oa_sys.stdout',
+    '    _oa_sys.stdout = _oa_sys.stderr',
+    '    try:',
+    `        result = Solution().${signature.name}(*args)`,
+    '    finally:',
+    '        _oa_sys.stdout = judged',
+    ...(mutates ? ['    result = args[0]'] : []),
+    '    result = _oa_norm(result)',
+    ...(unordered ? ['    result = _oa_sort(result)'] : []),
+    "    print(_oa_json.dumps(result, separators=(',', ':'), ensure_ascii=False))",
+    '',
+    '_oa_main()',
+    '',
+  ].join('\n')
+}
+
+/** A function replacer, so a `$&` in the candidate's code stays literal. */
+export function applyHarness(harness: string, source: string): string {
+  return harness.includes(SOLUTION_MARK) ? harness.replace(SOLUTION_MARK, () => source) : source
+}
+
+// ---- the model --------------------------------------------------------------
+
+function matchesType(value: unknown, type: string): boolean {
+  const rest = type.trim()
+  if (rest.endsWith('[]')) {
+    return Array.isArray(value) && value.every((item) => matchesType(item, rest.slice(0, -2)))
+  }
+  const list = /^list<(.+)>$/.exec(rest)
+  if (list) return Array.isArray(value) && value.every((item) => matchesType(item, list[1]))
+  switch (rest) {
+    case 'integer':
+    case 'long':
+      return typeof value === 'number' && Number.isInteger(value)
+    case 'double':
+    case 'float':
+      return typeof value === 'number'
+    case 'boolean':
+      return typeof value === 'boolean'
+    case 'string':
+      return typeof value === 'string'
+    case 'character':
+      return typeof value === 'string' && value.length === 1
+    default:
+      return false
+  }
+}
+
+/** One argument as a stdin line. Models send values or their JSON spelling; take both. */
+function toLine(value: unknown, type: string): string | null {
+  const base = type.trim()
+  if ((base === 'string' || base === 'character') && typeof value === 'string') {
+    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
+      try {
+        const inner: unknown = JSON.parse(value)
+        if (typeof inner === 'string' && matchesType(inner, base)) return JSON.stringify(inner)
+      } catch {
+        // Not a JSON spelling after all. Fall through to the literal value.
+      }
+    }
+    return matchesType(value, base) ? JSON.stringify(value) : null
+  }
+  let parsed = value
+  if (typeof value === 'string') {
+    try {
+      parsed = JSON.parse(value)
+    } catch {
+      return null
+    }
+  }
+  return matchesType(parsed, base) ? JSON.stringify(parsed) : null
+}
+
+function toStdin(entry: unknown, signature: Signature): string | null {
+  if (!Array.isArray(entry) || entry.length !== signature.params.length) return null
+  const lines: string[] = []
+  for (const [index, value] of entry.entries()) {
+    const line = toLine(value, signature.params[index].type)
+    if (line === null) return null
+    lines.push(line)
+  }
+  return lines.join('\n')
+}
+
+function stripFence(code: string): string {
+  return code
+    .trim()
+    .replace(/^```[a-z0-9]*\n/i, '')
+    .replace(/\n?```$/, '')
+    .trim()
+}
+
+export function parseGeneration(raw: string, signature: Signature): Generation {
+  const start = raw.indexOf('{')
+  const end = raw.lastIndexOf('}')
+  if (start < 0 || end <= start) throw new ImportError('The model did not answer with JSON.')
+  let data: { reference?: unknown; inputs?: unknown; unordered?: unknown }
+  try {
+    data = JSON.parse(raw.slice(start, end + 1)) as typeof data
+  } catch {
+    throw new ImportError('The model did not answer with JSON.')
+  }
+  const reference = typeof data.reference === 'string' ? stripFence(data.reference) : ''
+  if (!/class\s+Solution\b/.test(reference)) throw new ImportError('The model did not write a Solution class.')
+
+  const seen = new Set<string>()
+  const inputs: string[] = []
+  for (const entry of Array.isArray(data.inputs) ? data.inputs : []) {
+    const block = toStdin(entry, signature)
+    if (!block || block.length > MAX_INPUT_CHARS || seen.has(block)) continue
+    seen.add(block)
+    inputs.push(block)
+    if (inputs.length >= MAX_GENERATED) break
+  }
+  if (!inputs.length) throw new ImportError('The model wrote no usable inputs.')
+  return { reference, inputs, unordered: data.unordered === true }
+}
+
+export function generationMessages(question: ParsedQuestion): { role: 'system' | 'user'; content: string }[] {
+  const params = question.signature.params.map((param) => `${param.name}: ${param.type}`).join(', ')
+  const examples = question.examples
+    .map((example, index) => `Example ${index + 1} input (one JSON value per parameter, in order):\n${example.input}`)
+    .join('\n\n')
+  return [
+    {
+      role: 'system',
+      content:
+        'You write correct, efficient Python 3 reference solutions and varied test inputs for LeetCode problems. ' +
+        'Reply with one JSON object and nothing else.',
+    },
+    {
+      role: 'user',
+      content: [
+        `Problem ${question.frontendId}. ${question.title}`,
+        '',
+        question.statement,
+        '',
+        `Method: ${question.signature.name}(${params}) -> ${question.signature.returns}`,
+        '',
+        'Starter code:',
+        question.starter,
+        '',
+        examples,
+        '',
+        'Reply with JSON of exactly this shape:',
+        '{"reference": "<complete Python 3 code defining class Solution with the method above>", ' +
+          '"inputs": [[<one JSON value per parameter, in order>], ...], ' +
+          '"unordered": <true only if the statement accepts the answer in any order>}',
+        '',
+        'Rules for inputs:',
+        '- Give 15 inputs. Each is an array with exactly one JSON value per parameter.',
+        '- Stay inside the stated constraints.',
+        '- Mix edge cases (smallest sizes, duplicates, extremes) with a few medium sized cases.',
+        '- Keep each input under 2000 characters of JSON.',
+        '- Do not repeat the examples.',
+      ].join('\n'),
+    },
+  ]
+}
+
+export function assembleProblem(question: ParsedQuestion, generation: Generation, model: string): ImportedProblem {
+  return {
+    ...question,
+    generated: generation.inputs,
+    reference: generation.reference,
+    unordered: generation.unordered,
+    harness: buildHarness(question.signature, generation.unordered),
+    model,
+  }
+}
