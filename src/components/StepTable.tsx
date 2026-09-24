@@ -139,7 +139,7 @@ function renderCall(call: TraceCall): string {
 }
 
 function Calls({ calls }: { calls: TraceCall[] }) {
-  if (calls.length === 0) return <span className="text-line">-</span>
+  if (calls.length === 0) return <span className="text-line-strong">-</span>
   return (
     <span className="whitespace-pre-wrap">
       {calls.map((call, index) => (
@@ -153,7 +153,7 @@ function Calls({ calls }: { calls: TraceCall[] }) {
 
 function Lines({ values, muted }: { values: string[]; muted?: boolean }) {
   if (values.length === 0) {
-    return <span className={muted ? 'text-line' : 'text-muted'}>-</span>
+    return <span className={muted ? 'text-line-strong' : 'text-muted'}>-</span>
   }
   return (
     <span className="whitespace-pre-wrap">
@@ -169,10 +169,10 @@ function Lines({ values, muted }: { values: string[]; muted?: boolean }) {
 export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: boolean }) {
   const hasCalls = rows.some((row) => row.calls.length > 0)
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <div className="overflow-x-auto rounded-xl border border-line">
       <table className="w-full font-mono text-[12px] leading-5">
         <thead>
-          <tr className="border-b border-line bg-surface-alt text-left font-sans text-[11px] font-medium text-muted">
+          <tr className="border-b border-line bg-surface-alt/70 text-left font-sans text-[11px] font-semibold text-muted">
             <th className="w-8 px-2 py-1.5 text-right">#</th>
             <th className="px-3 py-1.5">Command</th>
             {hasCalls && <th className="px-3 py-1.5">Calls</th>}
@@ -184,11 +184,15 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
           {rows.map((row) => (
             <tr
               key={row.index}
-              className={`border-b border-line align-top last:border-0 ${
-                row.diverged || row.truncated ? 'bg-hard/10' : ''
+              className={`border-b border-line align-top transition-colors last:border-0 ${
+                row.diverged || row.truncated
+                  ? 'bg-hard/[0.07] shadow-[inset_2px_0_0_var(--color-hard)]'
+                  : row.unchecked
+                    ? 'opacity-70'
+                    : 'hover:bg-surface-alt/50'
               }`}
             >
-              <td className="px-2 py-1.5 text-right font-sans text-[11px] text-muted">
+              <td className="px-2 py-1.5 text-right font-sans text-[11px] tabular-nums text-muted">
                 {row.index}
               </td>
               <td className="px-3 py-1.5 text-ink">{row.cmd}</td>
@@ -207,9 +211,9 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
                   }`}
                 >
                   {row.truncated ? (
-                    <span>stopped here</span>
+                    <span className="font-sans text-[11px] font-bold uppercase tracking-[0.06em]">stopped here</span>
                   ) : row.unchecked ? (
-                    <span className="text-line">not compared</span>
+                    <span className="font-sans text-[11px] text-muted">not compared</span>
                   ) : (
                     <Lines values={row.actual ?? []} muted />
                   )}

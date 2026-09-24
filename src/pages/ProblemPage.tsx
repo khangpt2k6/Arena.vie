@@ -40,6 +40,8 @@ import { DescriptionPanel } from '../components/DescriptionPanel'
 import { SplitPane } from '../components/SplitPane'
 import { StepResults } from '../components/StepResults'
 import { TutorialPanel } from '../components/TutorialPanel'
+import { EmptyState } from '../components/ui/EmptyState'
+import { Sparkle } from '../components/brand/Sparkle'
 
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
 const CodeEditor = lazy(() => import('../components/CodeEditor'))
@@ -72,6 +74,46 @@ function Spinner() {
     </svg>
   )
 }
+
+function PlayGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+      <path d="M5 3.4v9.2a.6.6 0 0 0 .9.5l7.3-4.6a.6.6 0 0 0 0-1L5.9 2.9a.6.6 0 0 0-.9.5Z" />
+    </svg>
+  )
+}
+
+function SendGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+      <path d="M8 12.5V3.8M4.2 7.4 8 3.6l3.8 3.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function Chevron({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" className={`h-4 w-4 ${flip ? 'rotate-180' : ''}`} fill="none" aria-hidden>
+      <path d="M10 4 6 8l4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** The editor card's own mark, drawn like the tab icons: a stroke and an alpha of it. */
+function CodeGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-[15px] w-[15px] shrink-0" fill="none" aria-hidden>
+      <rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="color-mix(in srgb, var(--color-brand) 18%, transparent)" stroke="var(--color-brand)" />
+      <path d="M6.3 6.2 4.5 8l1.8 1.8M9.7 6.2 11.5 8l-1.8 1.8" stroke="var(--color-brand)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** A card in the workspace. The panes are tiles on the page ground, and the ground between them is the drag seam. */
+const CARD = 'h-full min-h-0 min-w-0 overflow-hidden rounded-xl border border-line bg-surface'
+
+/** SplitPane's gutter is 6px; the workspace wants 8. */
+const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y]]:h-2'
 
 export function ProblemPage() {
   const { slug = '' } = useParams()
@@ -113,6 +155,10 @@ export function ProblemPage() {
   const [narrow, setNarrow] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 1100,
   )
+  /** A phone stacks the statement over the editor instead of beside it. */
+  const [phone, setPhone] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640,
+  )
   const saveTimer = useRef<number | undefined>(undefined)
   /** Slug, language and step the tutorial stubs were last handed over for. */
   const stubbedAt = useRef('')
@@ -133,6 +179,14 @@ export function ProblemPage() {
     return () => query.removeEventListener('change', sync)
   }, [])
 
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px)')
+    const sync = () => setPhone(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+
   const { session } = useAuth()
   // A build with no Supabase credentials has no way to sign anyone in, so it
   // stays the local only app it has always been rather than locking everyone out.
@@ -144,6 +198,12 @@ export function ProblemPage() {
     if (!problem) return undefined
     const index = problems.findIndex((entry) => entry.slug === problem.slug)
     return problems[index + 1]
+  }, [problem])
+
+  const previousProblem = useMemo(() => {
+    if (!problem) return undefined
+    const index = problems.findIndex((entry) => entry.slug === problem.slug)
+    return index > 0 ? problems[index - 1] : undefined
   }, [problem])
 
   // Load the saved draft whenever the problem or the language changes.
@@ -513,69 +573,77 @@ export function ProblemPage() {
 
   if (!problem) {
     return (
-      <div className="grid h-full place-items-center">
-        <div className="animate-fade-up text-center">
-          <p className="text-sm text-ink-soft">Problem not found.</p>
-          <Link to="/" className="btn-brand press mt-4">
-            Back to problems
-          </Link>
-        </div>
+      <div className="grid h-full place-items-center px-4">
+        <EmptyState
+          title="Problem not found"
+          action={
+            <Link to="/" className="btn-brand press">
+              Back to problems
+            </Link>
+          }
+        />
       </div>
     )
   }
 
+  const resetEditor = () => {
+    clearDraft(problem.slug, language)
+    setCode(scaffold)
+    setDraftSeed(problem.slug, language, fingerprint(scaffold))
+    setStaleSeed(false)
+    setResult(null)
+  }
+
   const editorPane = (
-    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-surface">
-      {/*
-        Raised once when the budget runs out, and dismissible. It blocks
-        nothing and pauses nothing: the budget is a guide, and a modal that
-        interrupts somebody mid-thought costs more than running over does.
-      */}
-      {timeUp && (
-        <div className="animate-slide-in flex shrink-0 items-center gap-3 border-b border-line bg-hard/10 px-3 py-2 text-[12px] text-hard">
-          <span className="flex-1">Time's up. Stuck? See the Solution tab.</span>
-          <button
-            type="button"
-            onClick={() => setTimeUp(false)}
-            className="press shrink-0 rounded px-1.5 py-0.5 text-[11px] text-hard/80 hover:bg-hard/10"
+    <div className={`flex flex-col ${CARD}`}>
+      <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-line bg-surface-alt/40 px-2 py-1.5">
+        <span className="flex items-center gap-1.5 px-1.5 text-[13px] font-semibold text-ink">
+          <CodeGlyph />
+          Code
+        </span>
+        <span className="h-4 w-px bg-line" aria-hidden />
+
+        <label className="relative">
+          <span className="sr-only">Language</span>
+          <select
+            value={language}
+            onChange={(event) => {
+              const next = event.target.value as LanguageId
+              setLanguage(next)
+              setPreferredLanguage(next)
+            }}
+            className="press h-8 cursor-pointer appearance-none rounded-lg border border-line bg-surface pr-7 pl-2.5 text-[12px] font-semibold text-ink-soft outline-none hover:border-line-strong hover:text-ink focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand-ring/50"
           >
-            Dismiss
-          </button>
-        </div>
-      )}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <select
-          value={language}
-          onChange={(event) => {
-            const next = event.target.value as LanguageId
-            setLanguage(next)
-            setPreferredLanguage(next)
-          }}
-          className="press cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft outline-none hover:bg-surface-alt focus:border-brand"
-        >
-          {LANGUAGES.map((id) => {
-            const entry = getRuntime(id)
-            const usable = entry.status !== 'unavailable' && Boolean(problem.runner[id])
-            return (
-              <option key={id} value={id}>
-                {entry.label}
-                {usable ? '' : ' (coming soon)'}
-              </option>
-            )
-          })}
-        </select>
+            {LANGUAGES.map((id) => {
+              const entry = getRuntime(id)
+              const usable = entry.status !== 'unavailable' && Boolean(problem.runner[id])
+              return (
+                <option key={id} value={id}>
+                  {entry.label}
+                  {usable ? '' : ' (coming soon)'}
+                </option>
+              )
+            })}
+          </select>
+          <svg
+            viewBox="0 0 16 16"
+            className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+            fill="none"
+            aria-hidden
+          >
+            <path d="M4.5 6.5 8 10l3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </label>
 
         <button
           type="button"
-          onClick={() => {
-            clearDraft(problem.slug, language)
-            setCode(scaffold)
-            setDraftSeed(problem.slug, language, fingerprint(scaffold))
-            setStaleSeed(false)
-            setResult(null)
-          }}
-          className="btn-ghost press px-2.5 py-1.5 text-xs"
+          onClick={resetEditor}
+          title="Reset to the starter code"
+          className="btn-ghost press h-8 gap-1.5 px-2.5 py-0 text-xs"
         >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+            <path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.8v2.6h2.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           Reset
         </button>
 
@@ -588,110 +656,51 @@ export function ProblemPage() {
                 return stubs ? `${current.replace(/\s+$/, '')}\n\n${stubs}` : current
               })
             }
-            className="btn-outline press animate-fade-up px-2.5 py-1.5 text-xs"
+            className="btn-outline press animate-fade-up h-8 gap-1.5 px-2.5 py-0 text-xs"
           >
+            <span className="font-bold text-brand-dark" aria-hidden>
+              +
+            </span>
             {pending.length === 1
               ? `Add level ${pending[0].level} stubs`
               : `Add level ${pending.map((band) => band.level).join(' and ')} stubs`}
           </button>
         )}
-
-        <div className="ml-auto flex items-center gap-2">
-          {/*
-            The clock sits in the toolbar rather than next to the title,
-            because the title lives inside a scrolling tab panel and a
-            countdown that scrolls out of view is a countdown nobody watches.
-          */}
-          <ProblemClock
-            slug={problem.slug}
-            budgetMinutes={problem.budgetMinutes}
-            solved={progress?.status === 'solved'}
-            onTimeUp={() => setTimeUp(true)}
-          />
-          <span className="hidden text-[11px] text-muted xl:block">Ctrl+Enter</span>
-          {/*
-            A tutorial gets one button, not two.
-            Run and Submit are a competition-site convention: try the visible
-            cases, then commit to the whole suite. A guided step has five cases
-            at one level and no reason to split them, and the split actively
-            misleads here - only Submit records progress, so a step whose
-            statement says "press Run" cannot be cleared by pressing Run. One
-            button that does the thing the step is asking for removes the trap
-            rather than documenting it.
-          */}
-          {isTutorial ? (
-            <button
-              type="button"
-              onClick={() => execute(false)}
-              disabled={running || locked}
-              title={locked ? 'Sign in to run' : undefined}
-              className={`btn-brand press px-4 py-1.5 text-xs ${
-                running ? 'animate-ring-pulse' : ''
-              }`}
-            >
-              {running ? (
-                <>
-                  <Spinner />
-                  Running
-                </>
-              ) : (
-                `Run step ${activeLevel}`
-              )}
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => execute(true)}
-                disabled={running || locked}
-                title={locked ? 'Sign in to run' : undefined}
-                className="btn-outline press px-3 py-1.5 text-xs"
-              >
-                Run
-              </button>
-              <button
-                type="button"
-                onClick={() => execute(false)}
-                disabled={running || locked}
-                title={locked ? 'Sign in to submit' : undefined}
-                className={`btn-brand press px-4 py-1.5 text-xs ${
-                  running ? 'animate-ring-pulse' : ''
-                }`}
-              >
-                {running ? (
-                  <>
-                    <Spinner />
-                    Judging
-                  </>
-                ) : (
-                  'Submit'
-                )}
-              </button>
-            </>
-          )}
-        </div>
       </div>
 
+      {/*
+        Raised once when the budget runs out, and dismissible. It blocks
+        nothing and pauses nothing: the budget is a guide, and a modal that
+        interrupts somebody mid-thought costs more than running over does.
+      */}
+      {timeUp && (
+        <div className="animate-slide-in flex shrink-0 items-center gap-2.5 border-b border-hard/20 bg-hard/[0.07] px-3 py-2 text-[12px] font-semibold text-hard">
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden>
+            <circle cx="8" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M8 5.8v2.9l1.8 1.1M6.5 1.8h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <span className="flex-1">Time's up. Stuck? See the Solution tab.</span>
+          <button
+            type="button"
+            onClick={() => setTimeUp(false)}
+            className="press shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-hard/80 hover:bg-hard/10 hover:text-hard"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {notice && (
-        <div className="animate-slide-in shrink-0 border-b border-line bg-brand-soft px-3 py-2 text-xs text-brand-dark">
+        <div className="animate-slide-in flex shrink-0 items-center gap-2 border-b border-brand-ring/50 bg-brand-soft/60 px-3 py-2 text-xs font-medium text-ink">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
           {notice}
         </div>
       )}
 
       {staleSeed && (
-        <div className="animate-slide-in flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-surface-alt px-3 py-2 text-xs text-ink">
+        <div className="animate-slide-in flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-surface-alt/70 px-3 py-2 text-xs font-medium text-ink">
           <span>Starter code changed.</span>
-          <button
-            type="button"
-            onClick={() => {
-              clearDraft(problem.slug, language)
-              setCode(scaffold)
-              setDraftSeed(problem.slug, language, fingerprint(scaffold))
-              setStaleSeed(false)
-              setResult(null)
-            }}
-            className="btn-outline press px-2 py-1 text-[11px]"
-          >
+          <button type="button" onClick={resetEditor} className="btn-outline press h-7 px-2.5 py-0 text-[11px]">
             Load new
           </button>
           <button
@@ -700,7 +709,7 @@ export function ProblemPage() {
               setDraftSeed(problem.slug, language, fingerprint(scaffold))
               setStaleSeed(false)
             }}
-            className="btn-ghost press px-2 py-1 text-[11px]"
+            className="btn-ghost press h-7 px-2.5 py-0 text-[11px]"
           >
             Keep mine
           </button>
@@ -710,8 +719,18 @@ export function ProblemPage() {
       <div className="relative grid min-h-0 min-w-0 flex-1 place-items-stretch overflow-hidden">
         <Suspense
           fallback={
-            <div className="grid h-full place-items-center text-xs text-muted">
-              Loading editor
+            <div className="space-y-2.5 px-5 py-4" aria-label="Loading editor">
+              {[46, 70, 58, 0, 64, 40, 76, 52].map((width, index) =>
+                width === 0 ? (
+                  <div key={index} className="h-2" />
+                ) : (
+                  <div
+                    key={index}
+                    className="skeleton h-3"
+                    style={{ width: `${width}%`, marginLeft: index % 3 === 1 ? '1.5rem' : undefined }}
+                  />
+                ),
+              )}
             </div>
           }
         >
@@ -725,9 +744,10 @@ export function ProblemPage() {
         </Suspense>
 
         {locked && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
-            <div className="animate-fade-up w-full max-w-xs rounded-xl border border-line bg-surface p-4 shadow-lg">
-              <h2 className="mb-3 text-sm font-semibold text-ink">Sign in to write code</h2>
+          <div className="animate-backdrop-in absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
+            <div className="animate-pop-in relative w-full max-w-xs rounded-2xl border border-line bg-surface p-5 shadow-float">
+              <Sparkle size={14} className="absolute top-4 right-4 text-brand" />
+              <h2 className="mb-3 text-[15px] font-bold text-ink">Sign in to write code</h2>
               <SignInPanel compact />
             </div>
           </div>
@@ -737,21 +757,23 @@ export function ProblemPage() {
   )
 
   const consolePane = (
-    <ConsolePanel
-      samples={samples}
-      tiered={totalLevels > 1}
-      result={result}
-      running={running}
-      liveCases={liveCases}
-      progressLabel={progressLabel}
-      analysis={analysis}
-      analysisRunning={analysisRunning}
-      fix={fix}
-      bugsDeclared={countDeclaredBugs(code)}
-      onAnalyze={analyze}
-      history={progress?.history ?? []}
-      onRestore={setCode}
-    />
+    <div className={CARD}>
+      <ConsolePanel
+        samples={samples}
+        tiered={totalLevels > 1}
+        result={result}
+        running={running}
+        liveCases={liveCases}
+        progressLabel={progressLabel}
+        analysis={analysis}
+        analysisRunning={analysisRunning}
+        fix={fix}
+        bugsDeclared={countDeclaredBugs(code)}
+        onAnalyze={analyze}
+        history={progress?.history ?? []}
+        onRestore={setCode}
+      />
+    </div>
   )
 
   // Live cases while a run is in flight, the judged ones once it lands. The
@@ -783,103 +805,240 @@ export function ProblemPage() {
    * tree and remounting.
    */
   const tutorialConsolePane = (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col gap-2">
       {narrow ? (
-        <div className="h-1/2 min-h-0 shrink-0 border-b border-line">{stepResults}</div>
+        <div className={`h-1/2 shrink-0 ${CARD}`}>{stepResults}</div>
       ) : null}
       <div className="min-h-0 flex-1">{consolePane}</div>
     </div>
   )
 
+  const runTitle = locked ? 'Sign in to run' : 'Run the samples (Ctrl+Enter)'
+  const submitTitle = locked ? 'Sign in to submit' : 'Submit (Ctrl+Shift+Enter)'
+
+  /*
+    Run and Submit sit in the middle of the bar above the cards, where the eye
+    lands between the statement and the code. The clock holds the right end,
+    so a countdown never scrolls out of view with the prose.
+  */
+  const actionBar = (
+    <div className="flex shrink-0 items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+      <nav aria-label="Problem navigation" className="flex min-w-0 items-center gap-1.5">
+        <Link to="/" className="btn-icon press px-2.5 lg:px-3" title="All problems" aria-label="All problems">
+          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
+            <path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="2.6" cy="4" r="0.9" fill="currentColor" />
+            <circle cx="2.6" cy="8" r="0.9" fill="currentColor" />
+            <circle cx="2.6" cy="12" r="0.9" fill="currentColor" />
+          </svg>
+          <span className="hidden lg:inline">Problems</span>
+        </Link>
+        <div className="hidden items-center sm:flex">
+          {previousProblem ? (
+            <Link
+              to={`/problem/${previousProblem.slug}`}
+              className="btn-icon press rounded-r-none"
+              title={previousProblem.title}
+              aria-label={`Previous: ${previousProblem.title}`}
+            >
+              <Chevron />
+            </Link>
+          ) : (
+            <span className="btn-icon rounded-r-none opacity-40" aria-hidden>
+              <Chevron />
+            </span>
+          )}
+          {nextProblem ? (
+            <Link
+              to={`/problem/${nextProblem.slug}`}
+              className="btn-icon press -ml-px rounded-l-none"
+              title={nextProblem.title}
+              aria-label={`Next: ${nextProblem.title}`}
+            >
+              <Chevron flip />
+            </Link>
+          ) : (
+            <span className="btn-icon -ml-px rounded-l-none opacity-40" aria-hidden>
+              <Chevron flip />
+            </span>
+          )}
+        </div>
+      </nav>
+
+      <div className="flex items-center gap-2">
+        {/*
+          A tutorial gets one button, not two.
+          Run and Submit are a competition-site convention: try the visible
+          cases, then commit to the whole suite. A guided step has five cases
+          at one level and no reason to split them, and the split actively
+          misleads here - only Submit records progress, so a step whose
+          statement says "press Run" cannot be cleared by pressing Run. One
+          button that does the thing the step is asking for removes the trap
+          rather than documenting it.
+        */}
+        {isTutorial ? (
+          <button
+            type="button"
+            onClick={() => execute(false)}
+            disabled={running || locked}
+            title={locked ? 'Sign in to run' : 'Run this step (Ctrl+Enter)'}
+            className={`btn-amber press h-9 px-4 ${running ? 'animate-ring-pulse' : ''}`}
+          >
+            {running ? (
+              <>
+                <Spinner />
+                Running
+              </>
+            ) : (
+              <>
+                <PlayGlyph />
+                {`Run step ${activeLevel}`}
+              </>
+            )}
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => execute(true)}
+              disabled={running || locked}
+              title={runTitle}
+              className="btn-outline press h-9 px-3 sm:px-3.5"
+            >
+              <PlayGlyph />
+              Run
+            </button>
+            <button
+              type="button"
+              onClick={() => execute(false)}
+              disabled={running || locked}
+              title={submitTitle}
+              className={`btn-amber press h-9 px-3.5 sm:min-w-[6.5rem] sm:px-4 ${running ? 'animate-ring-pulse' : ''}`}
+            >
+              {running ? (
+                <>
+                  <Spinner />
+                  Judging
+                </>
+              ) : (
+                <>
+                  <SendGlyph />
+                  Submit
+                </>
+              )}
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="flex min-w-0 justify-end">
+        <ProblemClock
+          slug={problem.slug}
+          budgetMinutes={problem.budgetMinutes}
+          solved={progress?.status === 'solved'}
+          onTimeUp={() => setTimeUp(true)}
+        />
+      </div>
+    </div>
+  )
+
   return (
-    <div className="h-full">
-      {isTutorial ? (
-        // Three columns: the step, the editor, and just this step's cases. Its
-        // own storage keys throughout, so dragging a tutorial's dividers does
-        // not move them on every ordinary problem.
-        <SplitPane
-          direction="horizontal"
-          initial={30}
-          min={20}
-          max={45}
-          storageKey="tutorial.columns"
-          label="Resize the step and the editor"
-          first={
-            <div className="h-full border-r border-line">
-              <TutorialPanel
-                problem={problem}
-                levelsCleared={levelsCleared}
-                activeLevel={activeLevel}
-                revealed={revealed}
-                onReveal={missedRuns >= 3 ? reveal : null}
-                revealShown={revealShown}
-                justCleared={justCleared}
-                onNextStep={() => {
-                  setJustCleared(null)
-                  // Now they are looking at the editor, so now the newly opened
-                  // step's stubs get their flash.
-                  setHighlight(findBand(activeLevel))
-                }}
-              />
-            </div>
-          }
-          second={
-            <SplitPane
-              direction="horizontal"
-              initial={64}
-              min={40}
-              max={80}
-              storageKey="tutorial.editorResults"
-              label="Resize the editor and the step results"
-              collapse={narrow ? 'second' : 'none'}
-              first={
-                <SplitPane
-                  direction="vertical"
-                  initial={58}
-                  min={25}
-                  max={80}
-                  storageKey="tutorial.editorConsole"
-                  label="Resize the editor and the console"
-                  first={editorPane}
-                  second={tutorialConsolePane}
+    <div className={`flex h-full min-h-0 flex-col gap-2 p-2 ${GUTTERS}`}>
+      {actionBar}
+      <div className="min-h-0 flex-1">
+        {isTutorial ? (
+          // Three columns: the step, the editor, and just this step's cases. Its
+          // own storage keys throughout, so dragging a tutorial's dividers does
+          // not move them on every ordinary problem.
+          <SplitPane
+            direction={phone ? 'vertical' : 'horizontal'}
+            initial={30}
+            min={20}
+            max={45}
+            storageKey="tutorial.columns"
+            label="Resize the step and the editor"
+            gutter
+            first={
+              <div className={CARD}>
+                <TutorialPanel
+                  problem={problem}
+                  levelsCleared={levelsCleared}
+                  activeLevel={activeLevel}
+                  revealed={revealed}
+                  onReveal={missedRuns >= 3 ? reveal : null}
+                  revealShown={revealShown}
+                  justCleared={justCleared}
+                  onNextStep={() => {
+                    setJustCleared(null)
+                    // Now they are looking at the editor, so now the newly opened
+                    // step's stubs get their flash.
+                    setHighlight(findBand(activeLevel))
+                  }}
                 />
-              }
-              second={<div className="h-full border-l border-line">{stepResults}</div>}
-            />
-          }
-        />
-      ) : (
-        <SplitPane
-          direction="horizontal"
-          initial={42}
-          min={25}
-          max={65}
-          storageKey="problem.columns"
-          label="Resize the statement and the editor"
-          first={
-            <div className="h-full border-r border-line">
-              <DescriptionPanel
-                problem={problem}
-                tests={tests}
-                levelsCleared={levelsCleared}
-                activeLevel={activeLevel}
+              </div>
+            }
+            second={
+              <SplitPane
+                direction="horizontal"
+                initial={64}
+                min={40}
+                max={80}
+                storageKey="tutorial.editorResults"
+                label="Resize the editor and the step results"
+                collapse={narrow ? 'second' : 'none'}
+                gutter
+                first={
+                  <SplitPane
+                    direction="vertical"
+                    initial={58}
+                    min={25}
+                    max={80}
+                    storageKey="tutorial.editorConsole"
+                    label="Resize the editor and the console"
+                    gutter
+                    first={editorPane}
+                    second={tutorialConsolePane}
+                  />
+                }
+                second={<div className={CARD}>{stepResults}</div>}
               />
-            </div>
-          }
-          second={
-            <SplitPane
-              direction="vertical"
-              initial={58}
-              min={25}
-              max={80}
-              storageKey="problem.editorConsole"
-              label="Resize the editor and the console"
-              first={editorPane}
-              second={consolePane}
-            />
-          }
-        />
-      )}
+            }
+          />
+        ) : (
+          <SplitPane
+            direction={phone ? 'vertical' : 'horizontal'}
+            initial={42}
+            min={25}
+            max={65}
+            storageKey="problem.columns"
+            label="Resize the statement and the editor"
+            gutter
+            first={
+              <div className={CARD}>
+                <DescriptionPanel
+                  problem={problem}
+                  tests={tests}
+                  levelsCleared={levelsCleared}
+                  activeLevel={activeLevel}
+                />
+              </div>
+            }
+            second={
+              <SplitPane
+                direction="vertical"
+                initial={58}
+                min={25}
+                max={80}
+                storageKey="problem.editorConsole"
+                label="Resize the editor and the console"
+                gutter
+                first={editorPane}
+                second={consolePane}
+              />
+            }
+          />
+        )}
+      </div>
 
       <Celebration
         details={celebration}

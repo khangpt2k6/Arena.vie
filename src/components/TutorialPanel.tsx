@@ -1,45 +1,42 @@
-import { useMemo, useState } from 'react'
-import type { ComponentType } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { highlightCodeBlocks } from '../lib/highlight'
 import type { Problem } from '../problems/types'
 import { CategoryBadge, DifficultyBadge } from './badges'
+import { LevelNode, LockIcon } from './DescriptionPanel'
+import { PanelTabs, panelId, tabId } from './PanelTabs'
+import type { PanelTab } from './PanelTabs'
+import { SpoilerGate } from './SpoilerGate'
+import { Sparkle } from './brand/Sparkle'
 import { DescriptionIcon, RoadmapIcon, SolutionIcon } from './icons'
 
 type Tab = 'step' | 'steps' | 'editorial'
 
-const TAB_LABEL: Record<Tab, string> = {
-  step: 'Step',
-  steps: 'Steps',
-  editorial: 'Solution',
-}
+const TABS: PanelTab<Tab>[] = [
+  { key: 'step', label: 'Step', icon: DescriptionIcon },
+  { key: 'steps', label: 'Steps', icon: RoadmapIcon },
+  { key: 'editorial', label: 'Solution', icon: SolutionIcon },
+]
 
-const TAB_ICON: Record<Tab, ComponentType<{ className?: string }>> = {
-  step: DescriptionIcon,
-  steps: RoadmapIcon,
-  editorial: SolutionIcon,
-}
-
-/** Mirrors DescriptionPanel's LockIcon. Not exported there, so copied rather than shared. */
-function LockIcon() {
+/** One segment per step: brand filled once cleared, a brand edge on the open one. */
+function Track({ total, active, cleared }: { total: number; active: number; cleared: number }) {
   return (
-    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-      <path d="M6 8V6a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 16 9.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15.5v-6A1.5 1.5 0 0 1 5.5 8H6Zm2 0h4V6a2 2 0 1 0-4 0v2Z" />
-    </svg>
-  )
-}
-
-function Dots({ total, active, cleared }: { total: number; active: number; cleared: number }) {
-  return (
-    <div className="flex items-center gap-1.5" aria-label={`Step ${active} of ${total}`}>
+    <div className="flex items-center gap-1" aria-label={`Step ${active} of ${total}`}>
       {Array.from({ length: total }, (_unused, index) => {
         const level = index + 1
-        const state = level <= cleared ? 'bg-easy' : level === active ? 'bg-brand' : 'bg-line'
+        const state =
+          level <= cleared
+            ? 'bg-brand'
+            : level === active
+              ? 'bg-brand-soft ring-1 ring-inset ring-brand'
+              : 'bg-line'
         // The colour change is the only thing marking progress up here, and an
         // instant swap reads as a repaint rather than as a step being taken.
         return (
           <span
             key={level}
-            className={`h-1.5 w-1.5 rounded-full transition-colors duration-500 ${state}`}
+            className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${state} ${
+              level === active ? 'min-w-6' : 'min-w-2.5'
+            }`}
           />
         )
       })}
@@ -92,6 +89,7 @@ export function TutorialPanel({
 }) {
   const [tab, setTab] = useState<Tab>('step')
   const [editorialShown, setEditorialShown] = useState(false)
+  const ids = useId()
 
   const step = problem.levels.find((level) => level.level === activeLevel)
   const total = problem.levels.length
@@ -108,32 +106,23 @@ export function TutorialPanel({
 
   return (
     <div className="flex h-full flex-col bg-surface">
-      <div className="shrink-0 border-b border-line px-4 py-3">
-        <h1 className="text-base font-semibold text-ink">{problem.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <DifficultyBadge value={problem.difficulty} />
-          <CategoryBadge value={problem.category} />
-        </div>
-      </div>
+      <PanelTabs tabs={TABS} value={tab} onChange={setTab} label="Tutorial" idBase={ids} />
 
-      <div className="flex shrink-0 items-center gap-1 border-b border-line px-3">
-        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => {
-          const Icon = TAB_ICON[key]
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`tab press flex items-center gap-1.5 ${tab === key ? 'tab-active' : ''}`}
-            >
-              <Icon />
-              {TAB_LABEL[key]}
-            </button>
-          )
-        })}
-      </div>
+      <div
+        key={tab}
+        id={panelId(ids, tab)}
+        role="tabpanel"
+        aria-labelledby={tabId(ids, tab)}
+        className="animate-fade-up min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-8"
+      >
+        <header className="mb-4">
+          <h1 className="text-[19px] font-extrabold leading-7 tracking-[-0.02em] text-ink">{problem.title}</h1>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <DifficultyBadge value={problem.difficulty} />
+            <CategoryBadge value={problem.category} />
+          </div>
+        </header>
 
-      <div key={tab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {/*
           A step that has just been cleared holds the column until the solver
           moves on. This is the hand-off: it names what they passed, says what
@@ -143,60 +132,77 @@ export function TutorialPanel({
         */}
         {tab === 'step' && clearedStep ? (
           <div className="animate-pop-in space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-easy">Step {clearedStep.level} cleared</span>
-              <Dots total={total} active={activeLevel} cleared={levelsCleared} />
+            <Track total={total} active={activeLevel} cleared={levelsCleared} />
+
+            <div className="relative overflow-hidden rounded-2xl bg-easy/[0.07] px-4 py-4 ring-1 ring-inset ring-easy/25">
+              <Sparkle size={16} className="absolute top-3 right-4 text-brand" />
+              <Sparkle size={10} delay={0.9} className="absolute top-9 right-10 text-easy" />
+              <div className="flex items-center gap-3">
+                <LevelNode n={clearedStep.level} state="done" />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-easy">
+                    Step {clearedStep.level} cleared
+                  </div>
+                  <h2 className="text-[15px] font-bold text-ink">{clearedStep.title}</h2>
+                </div>
+              </div>
             </div>
 
-            <h2 className="text-sm font-semibold text-ink">{clearedStep.title}</h2>
-
             {step && clearedStep.level < total ? (
-              <div className="rounded-lg border border-line bg-surface-alt p-3">
-                <p className="text-xs font-medium text-muted">Next: step {step.level}</p>
-                <p className="mt-1 text-sm font-medium text-ink">{step.title}</p>
-                <p className="mt-1 text-xs text-muted">{step.description}</p>
+              <div className="rounded-2xl px-4 py-3 ring-1 ring-inset ring-line">
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                  Next: step {step.level}
+                </p>
+                <p className="mt-1 text-[14px] font-bold text-ink">{step.title}</p>
+                <p className="mt-1 text-[12px] leading-5 text-muted">{step.description}</p>
               </div>
             ) : null}
 
             {clearedStep.level < total ? (
-              <button type="button" onClick={onNextStep} className="btn-brand press px-4 py-2 text-sm">
+              <button type="button" onClick={onNextStep} className="btn-brand press px-4">
                 Start step {clearedStep.level + 1}
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                  <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             ) : (
-              <button type="button" onClick={onNextStep} className="btn-outline press px-4 py-2 text-sm">
+              <button type="button" onClick={onNextStep} className="btn-outline press px-4">
                 Back to last step
               </button>
             )}
           </div>
         ) : tab === 'step' && step ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted">
-                Step {activeLevel} of {total}
-              </span>
-              <Dots total={total} active={activeLevel} cleared={levelsCleared} />
+            <div className="space-y-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                  Step {activeLevel} of {total}
+                </span>
+              </div>
+              <Track total={total} active={activeLevel} cleared={levelsCleared} />
             </div>
 
-            <h2 className="text-sm font-semibold text-ink">{step.title}</h2>
+            <h2 className="text-[16px] font-bold leading-6 text-ink">{step.title}</h2>
             <div className="prose-problem" dangerouslySetInnerHTML={{ __html: why }} />
             <div
-              className="prose-problem rounded-lg border border-line bg-surface-alt p-3"
+              className="prose-problem rounded-2xl bg-brand-soft/40 px-4 py-1 ring-1 ring-inset ring-brand-ring/60"
               dangerouslySetInnerHTML={{ __html: statement }}
             />
 
             {revealShown ? (
-              <div className="space-y-2 rounded-lg border border-line p-3">
-                <span className="text-xs font-medium text-muted">Answer</span>
+              <div className="animate-fade-up rounded-2xl px-4 pt-3 pb-1 ring-1 ring-inset ring-line">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Answer</span>
                 <div className="prose-problem" dangerouslySetInnerHTML={{ __html: reveal }} />
               </div>
             ) : onReveal ? (
-              <button type="button" onClick={onReveal} className="btn-outline press">
+              <button type="button" onClick={onReveal} className="btn-outline press animate-fade-up">
                 Show answer
               </button>
             ) : null}
 
             {done ? (
-              <p className="text-sm text-ink-soft">
+              <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
+                <Sparkle size={13} className="text-brand" />
                 All steps cleared.
                 {revealed.length === 0
                   ? ''
@@ -207,37 +213,40 @@ export function TutorialPanel({
         ) : null}
 
         {tab === 'steps' ? (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="prose-problem" dangerouslySetInnerHTML={{ __html: intro }} />
-            <ol className="space-y-2">
-              {problem.levels.map((level) => {
+            <ol className="stagger">
+              {problem.levels.map((level, index) => {
                 const locked = level.level > activeLevel
                 const clearedHere = level.level <= levelsCleared
                 const shown = revealed.includes(level.level)
+                const last = index === problem.levels.length - 1
                 return (
-                  <li
-                    key={level.level}
-                    className={`rounded-lg border border-line px-3 py-2 ${locked ? 'opacity-60' : ''}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-ink">
-                        {level.level}. {level.title}
-                      </span>
-                      <span className="shrink-0 text-xs text-muted">
-                        {locked ? (
-                          <LockIcon />
-                        ) : clearedHere ? (
-                          shown ? (
-                            'shown'
-                          ) : (
-                            'solved'
-                          )
-                        ) : (
-                          'open'
-                        )}
-                      </span>
+                  <li key={level.level} className="relative flex gap-3 pb-3 last:pb-0">
+                    {!last && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-7 bottom-0 left-[11px] w-[2px] rounded-full ${
+                          clearedHere ? 'bg-brand' : 'bg-line'
+                        }`}
+                      />
+                    )}
+                    <LevelNode
+                      n={level.level}
+                      state={clearedHere ? 'done' : locked ? 'locked' : 'current'}
+                      size="sm"
+                    />
+                    <div className={`min-w-0 flex-1 pb-1 ${locked ? 'opacity-60' : ''}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] font-bold text-ink">
+                          {level.level}. {level.title}
+                        </span>
+                        <span className="shrink-0 text-[11px] font-semibold text-muted">
+                          {locked ? <LockIcon className="h-3 w-3" /> : clearedHere ? (shown ? 'shown' : 'solved') : 'open'}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[12px] leading-5 text-muted">{level.description}</p>
                     </div>
-                    <p className="mt-1 text-xs text-muted">{level.description}</p>
                   </li>
                 )
               })}
@@ -249,16 +258,7 @@ export function TutorialPanel({
           editorialShown ? (
             <div className="prose-problem" dangerouslySetInnerHTML={{ __html: editorial }} />
           ) : (
-            <div className="rounded-lg border border-line px-5 py-8 text-center">
-              <p className="text-sm text-ink-soft">Spoilers for every step.</p>
-              <button
-                type="button"
-                onClick={() => setEditorialShown(true)}
-                className="btn-outline press mt-4"
-              >
-                Show me anyway
-              </button>
-            </div>
+            <SpoilerGate onOpen={() => setEditorialShown(true)} />
           )
         ) : null}
       </div>

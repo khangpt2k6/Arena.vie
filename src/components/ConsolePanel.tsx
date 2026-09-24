@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { ComponentType } from 'react'
+import { useEffect, useId, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
 import type { TestCase } from '../problems/types'
@@ -8,23 +8,11 @@ import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
 import { StepTable, buildRows, buildReport } from './StepTable'
 import { DuckMascot } from './DuckMascot'
+import { PanelTabs, panelId, tabId } from './PanelTabs'
+import type { PanelTab } from './PanelTabs'
 import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
 
 type Tab = 'cases' | 'result' | 'submissions' | 'analysis'
-
-const TAB_LABEL: Record<Tab, string> = {
-  cases: 'Testcase',
-  result: 'Result',
-  submissions: 'Submissions',
-  analysis: 'Analysis',
-}
-
-const TAB_ICON: Record<Tab, ComponentType<{ className?: string }>> = {
-  cases: TestcaseIcon,
-  result: ResultIcon,
-  submissions: SubmissionsIcon,
-  analysis: AnalysisIcon,
-}
 
 const STATUS_TEXT: Record<SubmissionStatus, string> = {
   accepted: 'Accepted',
@@ -42,6 +30,15 @@ const STATUS_CLASS: Record<SubmissionStatus, string> = {
   'not-supported': 'text-medium',
 }
 
+/** The verdict card's tint, one per outcome. */
+const STATUS_CARD: Record<SubmissionStatus, string> = {
+  accepted: 'bg-easy/[0.07] ring-easy/25',
+  'wrong-answer': 'bg-hard/[0.06] ring-hard/25',
+  'runtime-error': 'bg-hard/[0.06] ring-hard/25',
+  timeout: 'bg-hard/[0.06] ring-hard/25',
+  'not-supported': 'bg-medium/[0.07] ring-medium/25',
+}
+
 const CASE_TONE: Record<CaseResult['status'], string> = {
   passed: 'bg-easy',
   failed: 'bg-hard',
@@ -52,17 +49,52 @@ const CASE_TONE: Record<CaseResult['status'], string> = {
 function Block({ label, body, tone }: { label: string; body: string; tone?: 'bad' }) {
   return (
     <div>
-      <div className="mb-1 text-[11px] font-medium text-muted">{label}</div>
+      <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{label}</div>
       <pre
-        className={`overflow-x-auto whitespace-pre-wrap break-words rounded-lg px-3 py-2 font-mono text-[12px] leading-5 ${
+        className={`overflow-x-auto whitespace-pre-wrap break-words rounded-xl px-3 py-2 font-mono text-[12px] leading-5 ${
           tone === 'bad'
-            ? 'border-l-2 border-hard/50 bg-hard/5 text-hard'
-            : 'bg-surface-alt text-ink'
+            ? 'bg-hard/[0.06] text-hard shadow-[inset_2px_0_0_var(--color-hard)] ring-1 ring-inset ring-hard/20'
+            : 'bg-surface-alt text-ink ring-1 ring-inset ring-line'
         }`}
       >
         {body.length > 0 ? body : ' '}
       </pre>
     </div>
+  )
+}
+
+/** A case switcher pill. The open one is ink; a dot carries the verdict. */
+function CasePill({
+  on,
+  onClick,
+  tone,
+  children,
+}: {
+  on: boolean
+  onClick: () => void
+  tone?: string
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`press inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold tabular-nums ${
+        on ? 'bg-ink text-surface' : 'bg-surface-alt text-ink-soft ring-1 ring-inset ring-line hover:text-ink hover:ring-line-strong'
+      }`}
+    >
+      {tone && <span className={`h-1.5 w-1.5 rounded-full ${tone}`} />}
+      {children}
+    </button>
+  )
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line border-b-2 bg-surface px-1.5 font-sans text-[11px] font-semibold text-ink-soft">
+      {children}
+    </kbd>
   )
 }
 
@@ -103,6 +135,7 @@ export function ConsolePanel({
   const [sampleIndex, setSampleIndex] = useState(0)
   const [resultIndex, setResultIndex] = useState(0)
   const [runSeq, setRunSeq] = useState(0)
+  const ids = useId()
 
   useEffect(() => {
     if (!result) return
@@ -125,77 +158,89 @@ export function ConsolePanel({
   const sample = samples[Math.min(sampleIndex, Math.max(samples.length - 1, 0))]
   const selected = result?.cases[Math.min(resultIndex, Math.max(result.cases.length - 1, 0))]
 
+  const tabs: PanelTab<Tab>[] = [
+    { key: 'cases', label: 'Testcase', icon: TestcaseIcon },
+    {
+      key: 'result',
+      label: 'Result',
+      icon: ResultIcon,
+      badge: result ? (
+        <span
+          className={`animate-pop-in h-1.5 w-1.5 rounded-full ${
+            result.status === 'accepted' ? 'bg-easy' : 'bg-hard'
+          }`}
+        />
+      ) : undefined,
+    },
+    {
+      key: 'submissions',
+      label: 'Submissions',
+      icon: SubmissionsIcon,
+      badge:
+        history.length > 0 ? (
+          <span className="rounded-full bg-surface-alt px-1.5 text-[10px] font-bold tabular-nums text-muted ring-1 ring-inset ring-line">
+            {history.length}
+          </span>
+        ) : undefined,
+    },
+    { key: 'analysis', label: 'Analysis', icon: AnalysisIcon },
+  ]
+
   return (
     <div className="flex h-full flex-col bg-surface">
-      <div className="flex shrink-0 items-center gap-1 border-b border-line px-3">
-        {(Object.keys(TAB_LABEL) as Tab[]).map((key) => {
-          const Icon = TAB_ICON[key]
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`tab press flex items-center gap-1.5 ${tab === key ? 'tab-active' : ''}`}
-            >
-              <Icon />
-              {TAB_LABEL[key]}
-              {key === 'result' && result && (
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    result.status === 'accepted' ? 'bg-easy' : 'bg-hard'
-                  }`}
-                />
-              )}
-              {key === 'submissions' && history.length > 0 && (
-                <span className="tabular-nums text-[11px] text-muted">{history.length}</span>
-              )}
-            </button>
-          )
-        })}
+      <PanelTabs
+        tabs={tabs}
+        value={tab}
+        onChange={setTab}
+        label="Console"
+        idBase={ids}
+        trailing={
+          <>
+            {running && (
+              <span className="animate-slide-in hidden items-center gap-2 text-[12px] font-medium text-muted sm:flex">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
+                {progressLabel}
+              </span>
+            )}
+            {tab === 'analysis' && (analysis || analysisRunning) && (
+              <button
+                type="button"
+                onClick={onAnalyze}
+                disabled={analysisRunning}
+                className="btn-outline press h-8 px-3 text-xs"
+              >
+                {analysisRunning ? 'Analyzing' : 'Analyze again'}
+              </button>
+            )}
+          </>
+        }
+      />
 
-        <div className="ml-auto flex items-center gap-3 pr-1">
-          {running && (
-            <span className="animate-slide-in flex items-center gap-2 text-xs text-muted">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
-              {progressLabel}
-            </span>
-          )}
-          {tab === 'analysis' && (
-            <button
-              type="button"
-              onClick={onAnalyze}
-              disabled={analysisRunning}
-              className="btn-outline press px-2.5 py-1 text-xs"
-            >
-              {analysisRunning ? 'Analyzing' : 'Analyze design'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div key={tab} className="animate-fade-up min-h-0 flex-1 overflow-y-auto">
+      <div
+        key={tab}
+        id={panelId(ids, tab)}
+        role="tabpanel"
+        aria-labelledby={tabId(ids, tab)}
+        className="animate-fade-up min-h-0 flex-1 overflow-y-auto"
+      >
         {tab === 'cases' && (
-          <div className="space-y-3 px-4 py-3">
-            <div className="flex flex-wrap gap-1">
+          <div className="space-y-3 px-4 py-3.5">
+            <div className="flex flex-wrap gap-1.5">
               {samples.map((entry, index) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => setSampleIndex(index)}
-                  className={`press rounded-lg px-2.5 py-1.5 text-[12px] font-medium ${
-                    index === sampleIndex
-                      ? 'bg-surface-alt text-ink'
-                      : 'text-muted hover:bg-surface-alt'
-                  }`}
-                >
+                <CasePill key={entry.id} on={index === sampleIndex} onClick={() => setSampleIndex(index)}>
                   Case {index + 1}
-                </button>
+                </CasePill>
               ))}
             </div>
             {sample && (
-              <div key={sample.id} className="animate-fade-up space-y-2">
-                <div className="text-[12px] text-muted">
-                  {tiered ? `Level ${sample.level} · ${sample.name}` : sample.name}
+              <div key={sample.id} className="animate-fade-up space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+                  {tiered && (
+                    <span className="chip bg-brand-soft py-0 text-[11px] text-ink ring-1 ring-inset ring-brand-ring/70">
+                      Level {sample.level}
+                    </span>
+                  )}
+                  <span className="font-medium">{sample.name}</span>
                 </div>
                 {sample.steps ? (
                   <StepTable rows={buildRows(sample.steps)} showActual={false} />
@@ -211,21 +256,20 @@ export function ConsolePanel({
         )}
 
         {tab === 'result' && (
-          <div className="px-4 py-3">
+          <div className="px-4 py-3.5">
             {running ? (
-              <div className="animate-fade-up space-y-3 py-4">
-                <div className="flex items-center gap-3 text-sm text-ink">
+              <div className="animate-fade-up space-y-3 py-2">
+                <div className="flex items-center gap-3 text-[14px] font-semibold text-ink">
                   <DuckMascot state="running" size={44} />
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
                   {progressLabel || 'Judging'}
                 </div>
-                <div className="judging-bar h-1 overflow-hidden rounded-full bg-surface-alt" />
+                <div className="judging-bar h-1.5 overflow-hidden rounded-full bg-surface-alt" />
                 {liveCases.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {liveCases.map((entry, index) => (
                       <span
                         key={entry.test.id}
-                        className="animate-pop-in flex items-center gap-1.5 rounded-lg bg-surface-alt px-2.5 py-1.5 text-[12px] font-medium text-ink"
+                        className="animate-pop-in inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-alt px-3 text-[12px] font-semibold tabular-nums text-ink-soft ring-1 ring-inset ring-line"
                         style={{ animationDelay: `${Math.min(index, 8) * 20}ms` }}
                       >
                         <span className={`h-1.5 w-1.5 rounded-full ${CASE_TONE[entry.status]}`} />
@@ -236,73 +280,107 @@ export function ConsolePanel({
                 )}
               </div>
             ) : !result ? (
-              <div className="animate-fade-up flex flex-col items-center gap-2 py-6">
-                <DuckMascot state="idle" size={78} />
-                <p className="text-center text-sm text-muted">Run to test, Submit to grade.</p>
+              <div className="animate-fade-up flex flex-col items-center gap-3 py-5">
+                <DuckMascot state="idle" size={72} />
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] font-semibold text-muted">
+                  <span className="flex items-center gap-1">
+                    <Kbd>Ctrl</Kbd>
+                    <Kbd>Enter</Kbd>
+                    <span className="ml-1">Run</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Kbd>Ctrl</Kbd>
+                    <Kbd>Shift</Kbd>
+                    <Kbd>Enter</Kbd>
+                    <span className="ml-1">Submit</span>
+                  </span>
+                </div>
               </div>
             ) : (
-              <div className="space-y-3">
-                <div className="animate-fade-up flex flex-wrap items-center gap-3">
+              <div className="space-y-3.5">
+                <div
+                  className={`animate-fade-up flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-3 py-2.5 ring-1 ring-inset ${STATUS_CARD[result.status]}`}
+                >
                   <DuckMascot
                     key={runSeq}
                     state={result.status === 'accepted' ? 'pass' : 'fail'}
                     size={40}
                   />
-                  <span className={`text-base font-semibold ${STATUS_CLASS[result.status]}`}>
-                    {STATUS_TEXT[result.status]}
-                  </span>
-                  <span className="text-[13px] tabular-nums text-muted">
-                    {result.passed}/{result.total} passed
-                  </span>
-                  {result.notRun > 0 && (
-                    <span className="text-[13px] text-medium">{result.notRun} not run (timeout)</span>
-                  )}
-                  <span className="text-[13px] tabular-nums text-muted">
-                    {result.totalTimeMs} ms
-                  </span>
+                  <div className="min-w-0">
+                    <div
+                      className={`text-[19px] font-extrabold leading-6 tracking-[-0.02em] ${STATUS_CLASS[result.status]}`}
+                    >
+                      {STATUS_TEXT[result.status]}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px] tabular-nums text-muted">
+                      <span>
+                        <span className="font-bold text-ink">{result.passed}</span>/{result.total} passed
+                      </span>
+                      <span>{result.totalTimeMs} ms</span>
+                      {result.notRun > 0 && (
+                        <span className="font-semibold text-medium">{result.notRun} not run (timeout)</span>
+                      )}
+                    </div>
+                  </div>
                   {result.levelsCleared > 0 && (
-                    <span className="chip animate-pop-in">
+                    <span className="chip animate-pop-in ml-auto bg-brand text-on-brand">
                       Level {result.levelsCleared} cleared
                     </span>
                   )}
                 </div>
 
-                <div className="h-1 overflow-hidden rounded-full bg-surface-alt">
-                  <div
-                    className={`animate-bar-grow h-full rounded-full ${
-                      result.status === 'accepted' ? 'bg-easy' : 'bg-hard'
-                    }`}
-                    style={{
-                      width: `${result.total > 0 ? (result.passed / result.total) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
+                {/* One cell per case, in order, so where the failures sit reads at a glance. */}
+                {result.cases.length > 0 ? (
+                  <div className="flex h-1.5 gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
+                    {result.cases.map((entry, index) => (
+                      <span
+                        key={entry.test.id}
+                        className={`animate-fade-up min-w-[2px] flex-1 ${CASE_TONE[entry.status]}`}
+                        style={{ animationDelay: `${Math.min(index, 30) * 12}ms` }}
+                      />
+                    ))}
+                    {Array.from({ length: result.notRun }, (_, index) => (
+                      <span key={`skip-${index}`} className="min-w-[2px] flex-1 bg-line" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt">
+                    <div
+                      className={`animate-bar-grow h-full rounded-full ${
+                        result.status === 'accepted' ? 'bg-easy' : 'bg-hard'
+                      }`}
+                      style={{
+                        width: `${result.total > 0 ? (result.passed / result.total) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                )}
 
                 {result.cases.length > 0 && (
-                  <div className="flex flex-wrap gap-1 border-b border-line pb-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {result.cases.map((entry, index) => (
-                      <button
+                      <CasePill
                         key={entry.test.id}
-                        type="button"
+                        on={index === resultIndex}
                         onClick={() => setResultIndex(index)}
-                        className={`press flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ${
-                          index === resultIndex
-                            ? 'bg-surface-alt text-ink'
-                            : 'text-muted hover:bg-surface-alt'
-                        }`}
+                        tone={CASE_TONE[entry.status]}
                       >
-                        <span className={`h-1.5 w-1.5 rounded-full ${CASE_TONE[entry.status]}`} />
                         Case {index + 1}
-                      </button>
+                      </CasePill>
                     ))}
                   </div>
                 )}
 
                 {selected && (
-                  <div key={selected.test.id} className="animate-fade-up space-y-2">
-                    <div className="text-[12px] text-muted">
-                      {tiered ? `Level ${selected.test.level} · ` : ''}
-                      {selected.test.name} · {selected.timeMs} ms
+                  <div key={selected.test.id} className="animate-fade-up space-y-2.5 border-t border-line pt-3">
+                    <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+                      {tiered && (
+                        <span className="chip bg-brand-soft py-0 text-[11px] text-ink ring-1 ring-inset ring-brand-ring/70">
+                          Level {selected.test.level}
+                        </span>
+                      )}
+                      <span className="font-medium text-ink-soft">{selected.test.name}</span>
+                      <span className="tabular-nums">{selected.timeMs} ms</span>
                     </div>
                     {selected.stderr && <Block label="Error" body={selected.stderr} tone="bad" />}
                     {selected.debug && (
@@ -334,8 +412,8 @@ export function ConsolePanel({
                                 said separately.
                               */}
                               {cut && (
-                                <div className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
-                                  <p>
+                                <div className="rounded-xl bg-hard/[0.07] px-3 py-2 text-[12px] text-hard ring-1 ring-inset ring-hard/20">
+                                  <p className="font-semibold">
                                     Stopped at command {cut.index},{' '}
                                     <span className="font-mono">{cut.cmd}</span>
                                   </p>
@@ -353,8 +431,8 @@ export function ConsolePanel({
                                 </div>
                               )}
                               {bad && (
-                                <div className="rounded-lg bg-hard/10 px-3 py-2 text-[12px] text-hard">
-                                  <p>
+                                <div className="rounded-xl bg-hard/[0.07] px-3 py-2 text-[12px] text-hard ring-1 ring-inset ring-hard/20">
+                                  <p className="font-semibold">
                                     First mismatch at command {bad.index},{' '}
                                     <span className="font-mono">{bad.cmd}</span>
                                   </p>
@@ -413,6 +491,7 @@ export function ConsolePanel({
             running={analysisRunning}
             fix={fix}
             bugsDeclared={bugsDeclared}
+            onAnalyze={onAnalyze}
           />
         )}
       </div>

@@ -137,6 +137,29 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
     return () => observer.disconnect()
   }, [measure, layers])
 
+  /**
+   * An edge that skips a layer would run straight through the boxes between,
+   * label and all. It leaves from the side instead and bends round them.
+   */
+  const skipsLayer = (edge: ClassEdge) =>
+    (depth.get(edge.to) ?? 0) - (depth.get(edge.from) ?? 0) > 1
+
+  const bendX = (from: Box, to: Box) =>
+    Math.min(Math.max(from.right, to.right) + 34, (geometry?.width ?? 0) - 4)
+
+  const edgePath = (edge: ClassEdge, from: Box, to: Box) => {
+    if (skipsLayer(edge)) {
+      const fromY = from.top + (from.bottom - from.top) * 0.6
+      const toY = to.top + 14
+      const x = bendX(from, to)
+      return `M${from.right},${fromY} C${x},${fromY} ${x},${toY} ${to.right + 7},${toY}`
+    }
+    const startY = from.bottom
+    const endY = to.top - 7
+    const midY = (startY + endY) / 2
+    return `M${from.centerX},${startY} C${from.centerX},${midY} ${to.centerX},${midY} ${to.centerX},${endY}`
+  }
+
   const registerBox = useCallback((name: string, element: HTMLElement | null) => {
     if (element) boxRefs.current.set(name, element)
     else boxRefs.current.delete(name)
@@ -154,7 +177,7 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
             onClick={() => setFlowName(flowName === name ? null : name)}
             className={`press rounded-full px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
               flowName === name
-                ? 'bg-brand text-white'
+                ? 'bg-brand text-on-brand'
                 : 'bg-surface text-ink-soft ring-1 ring-line hover:bg-brand-soft hover:text-brand-dark'
             }`}
           >
@@ -193,10 +216,7 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
                 if (!from || !to) return null
 
                 const hop = hopIndex(edge, flow)
-                const startY = from.bottom
-                const endY = to.top - 7
-                const midY = (startY + endY) / 2
-                const path = `M${from.centerX},${startY} C${from.centerX},${midY} ${to.centerX},${midY} ${to.centerX},${endY}`
+                const path = edgePath(edge, from, to)
 
                 return (
                   <path
@@ -211,7 +231,7 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
                     strokeWidth={hop >= 0 ? 2.25 : 1.5}
                     markerEnd="url(#class-map-head)"
                     className={
-                      hop >= 0 ? 'class-map-edge-live text-brand' : 'text-line'
+                      hop >= 0 ? 'class-map-edge-live text-brand' : 'text-line-strong'
                     }
                     stroke="currentColor"
                     style={hop >= 0 ? { animationDelay: `${hop * HOP_MS + HOP_MS / 2}ms` } : undefined}
@@ -224,15 +244,18 @@ export function ClassMapDiagram({ map }: { map: ClassMap }) {
                 const to = geometry.boxes[edge.to]
                 if (!from || !to) return null
                 const hop = hopIndex(edge, flow)
+                const around = skipsLayer(edge)
 
                 return (
                   <text
                     key={`${edgeKey(edge)}-label`}
                     // Sat closer to the target than the midpoint, so several
-                    // arrows leaving one box do not stack their labels.
-                    x={from.centerX + (to.centerX - from.centerX) * 0.74}
-                    y={from.bottom + (to.top - from.bottom) * 0.7}
-                    textAnchor="middle"
+                    // arrows leaving one box do not stack their labels. An
+                    // arrow that goes round a layer carries its label on the
+                    // outside of the bend instead.
+                    x={around ? bendX(from, to) + 6 : from.centerX + (to.centerX - from.centerX) * 0.74}
+                    y={around ? (from.bottom + to.top) / 2 : from.bottom + (to.top - from.bottom) * 0.7}
+                    textAnchor={around ? 'start' : 'middle'}
                     // Painting the stroke first punches the label through the
                     // arrow behind it without needing a background rect.
                     paintOrder="stroke"

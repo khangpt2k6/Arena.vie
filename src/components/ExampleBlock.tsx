@@ -147,7 +147,7 @@ function choose(focus: Line[], required: string[]): { lines: string[]; hidden: n
 
 function Block({ lines }: { lines: string[] }) {
   return (
-    <pre className="overflow-x-auto rounded-lg border border-line bg-surface-alt px-3 py-2 font-mono text-[12px] leading-6 text-ink">
+    <pre className="overflow-x-auto rounded-xl border border-line bg-surface-alt/70 px-3.5 py-2.5 font-mono text-[12px] leading-6 text-ink">
       {lines.join('\n')}
     </pre>
   )
@@ -163,8 +163,8 @@ function Fallback({ sample }: { sample: TestCase }) {
         ] as const
       ).map(([label, body]) => (
         <div key={label}>
-          <div className="mb-1 text-[11px] font-medium text-muted">{label}</div>
-          <pre className="overflow-x-auto rounded-lg bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 text-ink">
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{label}</div>
+          <pre className="overflow-x-auto rounded-xl border border-line bg-surface-alt/70 px-3 py-2 font-mono text-[12px] leading-5 text-ink">
             {body}
           </pre>
         </div>
@@ -190,10 +190,11 @@ export function ExampleBlock({
   const shown = lines.length > 0 ? lines : setup
 
   return (
-    <section className="mt-4">
-      <div className="mb-1.5 flex flex-wrap items-baseline gap-x-2">
-        <h4 className="text-[13px] font-semibold text-ink">Example</h4>
-        <span className="text-[11px] text-muted">{sample.name}</span>
+    <section className="mt-5">
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink">Example</h4>
+        <span className="h-3 w-px bg-line-strong" aria-hidden="true" />
+        <span className="text-[12px] text-muted">{sample.name}</span>
       </div>
 
       {focus.length === 0 && setup.length === 0 ? (
@@ -205,7 +206,7 @@ export function ExampleBlock({
               <button
                 type="button"
                 onClick={() => setSetupOpen((open) => !open)}
-                className="press text-[11px] font-medium text-brand-dark hover:underline"
+                className="press inline-flex items-center gap-1 rounded-full px-1 text-[11px] font-semibold text-ink-soft underline decoration-brand decoration-2 underline-offset-4 hover:text-ink"
               >
                 {setupOpen ? 'Hide setup' : `Show ${setup.length} setup calls`}
               </button>

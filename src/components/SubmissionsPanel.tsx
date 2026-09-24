@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SleepingCat } from './Critters'
 import type { ComponentType } from 'react'
+import { SleepingCat } from './Critters'
+import { ConsoleEmpty } from './ConsoleEmpty'
 import { CODE_SNAPSHOTS } from '../lib/storage'
 import type { SubmissionRecord } from '../lib/storage'
 import type { SubmissionStatus } from '../lib/judge'
@@ -187,17 +188,17 @@ function Summary({ history }: { history: SubmissionRecord[] }) {
     null,
   )
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-2.5 py-1 text-ink-soft ring-1 ring-line">
+    <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+      <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-surface-alt px-2.5 tabular-nums text-ink-soft ring-1 ring-inset ring-line">
         {history.length} {history.length === 1 ? 'submission' : 'submissions'}
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-easy/10 px-2.5 py-1 text-easy ring-1 ring-easy/25">
+      <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-easy/10 px-2.5 tabular-nums text-easy ring-1 ring-inset ring-easy/25">
         <CheckIcon className="h-3 w-3" />
         {accepted.length} accepted
       </span>
       {best !== null && (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-brand-dark ring-1 ring-brand-ring">
-          <ClockIcon className="h-3 w-3" />
+        <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-brand-soft px-2.5 tabular-nums text-ink ring-1 ring-inset ring-brand-ring/70">
+          <ClockIcon className="h-3 w-3 text-brand-dark" />
           best {best} ms
         </span>
       )}
@@ -229,17 +230,10 @@ function CodeViewer({
   }, [copied])
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
-      <div className="flex items-center gap-2 border-b border-line bg-surface-alt px-3 py-2">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-hard/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-medium/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-easy/70" />
-        </span>
-        <span className="ml-1 text-[11px] font-semibold text-ink-soft">
-          {LANGUAGE_LABEL[language] ?? language}
-        </span>
-        <span className="text-[11px] text-muted">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="flex items-center gap-2 border-b border-line bg-surface-alt/70 py-1.5 pr-1.5 pl-3">
+        <span className="text-[11px] font-bold text-ink-soft">{LANGUAGE_LABEL[language] ?? language}</span>
+        <span className="text-[11px] tabular-nums text-muted">
           {lines} {lines === 1 ? 'line' : 'lines'}
         </span>
         <span className="flex-1" />
@@ -249,7 +243,7 @@ function CodeViewer({
             void navigator.clipboard?.writeText(code)
             setCopied(true)
           }}
-          className={`press inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+          className={`press inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-colors ${
             copied ? 'text-easy' : 'text-muted hover:bg-surface hover:text-ink'
           }`}
         >
@@ -259,7 +253,8 @@ function CodeViewer({
         <button
           type="button"
           onClick={() => onRestore(code)}
-          className="press inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-brand-dark"
+          title="Load into the editor"
+          className="btn-brand press h-7 rounded-lg px-3 py-0 text-[11px]"
         >
           Load
         </button>
@@ -268,7 +263,7 @@ function CodeViewer({
         <div className="flex min-w-max">
           <pre
             aria-hidden="true"
-            className="sticky left-0 shrink-0 select-none border-r border-line bg-surface-alt px-3 py-2.5 text-right font-mono text-[12px] leading-5 text-muted"
+            className="sticky left-0 shrink-0 select-none border-r border-line bg-surface px-3 py-2.5 text-right font-mono text-[12px] leading-5 text-muted"
           >
             {Array.from({ length: lines }, (_, index) => index + 1).join('\n')}
           </pre>
@@ -301,16 +296,12 @@ export function SubmissionsPanel({
 
   if (history.length === 0) {
     return (
-      <div className="animate-fade-up flex flex-col items-center px-4 py-10 text-center">
-        <SleepingCat size={120} className="mb-2 text-ink" />
-        <p className="text-sm font-medium text-ink">No submissions yet</p>
-        <p className="mt-1 max-w-xs text-[13px] text-muted">Saved in this browser.</p>
-      </div>
+      <ConsoleEmpty title="No submissions yet" art={<SleepingCat size={96} className="text-ink" />} />
     )
   }
 
   return (
-    <div className="px-4 py-3">
+    <div className="px-4 py-3.5">
       <Summary history={history} />
 
       <div className="stagger flex flex-col gap-1.5">
@@ -328,33 +319,33 @@ export function SubmissionsPanel({
                 type="button"
                 onClick={() => setOpenAt(isOpen ? null : entry.at)}
                 aria-expanded={isOpen}
-                className={`row-hover relative flex w-full items-center gap-3 overflow-hidden rounded-xl border py-2.5 pr-3 pl-4 text-left ${
+                className={`row-hover press relative flex w-full items-center gap-3 overflow-hidden rounded-xl border py-2 pr-3 pl-4 text-left ${
                   isOpen
-                    ? 'border-brand-ring bg-brand-soft/50 shadow-sm'
-                    : 'border-line bg-surface hover:border-brand-ring hover:bg-surface-alt'
+                    ? 'border-brand-ring bg-brand-soft/40'
+                    : 'border-line bg-surface hover:border-line-strong hover:bg-surface-alt/60'
                 }`}
               >
-                <span className={`absolute inset-y-0 left-0 w-1 ${tone.rail}`} aria-hidden="true" />
+                <span className={`absolute inset-y-2 left-0 w-[3px] rounded-r-full ${tone.rail}`} aria-hidden="true" />
 
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${tone.bg} ${tone.fg}`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${tone.bg} ${tone.fg}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-[13px] font-semibold ${tone.fg}`}>{tone.label}</span>
-                  <span className="block text-[11px] text-muted">{when(entry.at)}</span>
+                  <span className={`block truncate text-[13px] font-bold ${tone.fg}`}>{tone.label}</span>
+                  <span className="block text-[11px] tabular-nums text-muted">{when(entry.at)}</span>
                 </span>
 
                 {tiered && (
-                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-surface-alt px-2 py-0.5 text-[11px] font-medium text-ink-soft ring-1 ring-line sm:inline-flex">
+                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-surface-alt px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-soft ring-1 ring-inset ring-line sm:inline-flex">
                     L{entry.levelsCleared}/{entry.totalLevels}
                   </span>
                 )}
 
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${
+                  className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset sm:inline ${
                     LANGUAGE_TONE[entry.language] ?? LANGUAGE_FALLBACK_TONE
                   }`}
                 >
@@ -379,7 +370,7 @@ export function SubmissionsPanel({
                   {entry.code ? (
                     <CodeViewer code={entry.code} language={entry.language} onRestore={onRestore} />
                   ) : (
-                    <p className="rounded-xl border border-dashed border-line bg-surface-alt px-3 py-3 text-[12px] text-muted">
+                    <p className="rounded-xl bg-surface-alt/70 px-3 py-2.5 text-[12px] text-muted ring-1 ring-inset ring-line">
                       {trimmed
                         ? `Code trimmed. Only the last ${CODE_SNAPSHOTS} keep it.`
                         : 'No code saved for this one.'}

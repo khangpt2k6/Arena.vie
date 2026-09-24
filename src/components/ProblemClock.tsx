@@ -25,7 +25,7 @@ const BANK_EVERY_MS = 15_000
 
 function PauseIcon() {
   return (
-    <svg viewBox="0 0 20 20" className="h-3 w-3" fill="currentColor" aria-hidden>
+    <svg viewBox="0 0 20 20" className="relative h-2.5 w-2.5" fill="currentColor" aria-hidden>
       <path d="M6 4h3v12H6V4Zm5 0h3v12h-3V4Z" />
     </svg>
   )
@@ -33,7 +33,7 @@ function PauseIcon() {
 
 function PlayIcon() {
   return (
-    <svg viewBox="0 0 20 20" className="h-3 w-3" fill="currentColor" aria-hidden>
+    <svg viewBox="0 0 20 20" className="relative ml-px h-2.5 w-2.5" fill="currentColor" aria-hidden>
       <path d="M6 4l10 6-10 6V4Z" />
     </svg>
   )
@@ -138,36 +138,61 @@ export function ProblemClock({
     setEditing(false)
   }
 
+  // How much of the budget this sitting has used, for the ring round the
+  // toggle. Full, and red, once past it.
+  const used = target > 0 ? Math.min(1, elapsed / (target * 60_000)) : 0
+
   return (
     <div
-      className={`flex items-center gap-2 rounded-lg border px-2 py-1 ${
-        over ? 'border-hard/40 bg-hard/10' : 'border-line bg-surface-alt'
+      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border pr-2.5 pl-1 transition-colors duration-300 ${
+        over ? 'border-hard/40 bg-hard/10' : 'border-line bg-surface'
       }`}
     >
       <button
         type="button"
         onClick={() => setRunning((on) => !on)}
         title={running ? 'Pause the clock' : 'Start the clock'}
-        className="press rounded border border-line bg-surface p-1 text-muted transition-colors hover:text-ink"
+        aria-label={running ? 'Pause the clock' : 'Start the clock'}
+        className={`press relative grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors hover:bg-surface-alt ${
+          over ? 'text-hard' : running ? 'text-ink' : 'text-muted'
+        }`}
       >
+        <svg viewBox="0 0 28 28" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+          <circle cx="14" cy="14" r="12" fill="none" stroke="var(--color-line)" strokeWidth="2" />
+          <circle
+            cx="14"
+            cy="14"
+            r="12"
+            fill="none"
+            stroke={over ? 'var(--color-hard)' : running ? 'var(--color-brand)' : 'var(--color-line-strong)'}
+            strokeWidth="2"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray="100"
+            strokeDashoffset={100 - used * 100}
+            className="transition-[stroke-dashoffset,stroke] duration-1000 ease-linear"
+          />
+        </svg>
         {running ? <PauseIcon /> : <PlayIcon />}
       </button>
 
       <span
-        className="leading-none"
+        className="flex items-baseline gap-1 leading-none"
         title={`${formatDuration(elapsed)} spent`}
       >
         <span
-          className={`block font-mono text-[15px] font-semibold tabular-nums ${
+          className={`font-mono text-[14px] font-semibold tabular-nums tracking-[-0.02em] ${
             over ? 'text-hard' : running ? 'text-ink' : 'text-muted'
           }`}
         >
           {formatDuration(remaining)}
         </span>
-        <span className={`block text-[10px] ${over ? 'text-hard' : 'text-muted'}`}>
+        <span className={`text-[11px] font-semibold ${over ? 'text-hard' : 'text-muted'}`}>
           {over ? 'over' : 'left'}
         </span>
       </span>
+
+      <span className="hidden h-4 w-px bg-line sm:block" aria-hidden />
 
       {editing ? (
         <input
@@ -182,7 +207,8 @@ export function ProblemClock({
             if (event.key === 'Escape') setEditing(false)
           }}
           placeholder={String(budgetMinutes)}
-          className="w-14 rounded border border-line bg-surface px-1 py-px text-[11px] outline-none focus:border-brand"
+          aria-label="Target minutes"
+          className="h-6 w-14 rounded-md border border-line bg-surface px-1.5 font-mono text-[11px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring/50"
         />
       ) : (
         <button
@@ -196,14 +222,17 @@ export function ProblemClock({
               ? `Default ${budgetMinutes} min, clear to reset`
               : 'Edit target'
           }
-          className="press rounded px-1 py-0.5 text-[11px] leading-none text-muted transition-colors hover:text-ink"
+          className="press hidden rounded-md px-1 py-1 text-[11px] font-semibold leading-none tabular-nums text-muted transition-colors hover:bg-surface-alt hover:text-ink sm:block"
         >
           of {target}m{progress?.targetMinutes ? '*' : ''}
         </button>
       )}
 
       {sessions > 1 && (
-        <span className="text-muted" title={`${sessions} sittings`}>
+        <span
+          className="hidden rounded-full bg-surface-alt px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted sm:inline"
+          title={`${sessions} sittings`}
+        >
           #{sessions}
         </span>
       )}

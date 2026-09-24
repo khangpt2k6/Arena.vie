@@ -43,26 +43,36 @@ export function VisualizePanel({ problem }: { problem: Problem }) {
 
   if (failed) {
     return (
-      <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
-        Visual failed to load. Reload to retry.
-      </p>
+      <div className="flex items-center gap-3 rounded-2xl bg-hard/[0.06] px-4 py-3 text-[13px] font-medium text-hard ring-1 ring-inset ring-hard/20">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-hard" aria-hidden="true" />
+        <span className="flex-1">Visual failed to load.</span>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="btn-outline press h-8 px-3 text-xs"
+        >
+          Reload
+        </button>
+      </div>
     )
   }
 
   if (!adapter) {
     return (
-      <div className="rounded-xl border border-line px-4 py-10 text-center">
-        <div className="mx-auto h-1 w-24 overflow-hidden rounded-full bg-line">
-          <div className="judging-bar h-full" />
+      <div className="space-y-3" aria-label="Loading">
+        <div className="skeleton h-3 w-3/5" />
+        <div className="skeleton h-[220px] rounded-2xl" />
+        <div className="flex gap-2">
+          <div className="skeleton h-8 w-24 rounded-full" />
+          <div className="skeleton h-8 flex-1 rounded-full" />
         </div>
-        <p className="mt-3 text-[13px] text-muted">Loading</p>
       </div>
     )
   }
 
   return (
     <div className="animate-fade-up">
-      <p className="mb-3 text-[13px] leading-6 text-ink-soft">{adapter.caption}</p>
+      <p className="mb-4 text-[13px] leading-6 text-ink-soft">{adapter.caption}</p>
       <TracePlayer adapter={adapter} cases={cases} />
     </div>
   )

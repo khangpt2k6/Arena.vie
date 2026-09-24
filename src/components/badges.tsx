@@ -8,16 +8,18 @@ const DIFFICULTY_STYLE: Record<Difficulty, string> = {
 }
 
 export function DifficultyBadge({ value }: { value: Difficulty }) {
-  return <span className={`text-[13px] font-medium ${DIFFICULTY_STYLE[value]}`}>{value}</span>
+  return <span className={`text-[13px] font-semibold ${DIFFICULTY_STYLE[value]}`}>{value}</span>
 }
 
+// A ring on every pill, so a badge still reads as one on the page ground and
+// not only on a card.
 const CATEGORY_STYLE: Record<Category, string> = {
-  icf: 'bg-brand-soft text-brand-dark',
-  classic: 'bg-surface-alt text-ink-soft',
-  pattern: 'bg-surface-alt text-ink-soft',
-  debug: 'bg-surface-alt text-ink-soft',
-  integration: 'bg-surface-alt text-ink-soft',
-  tutorial: 'bg-surface-alt text-ink-soft',
+  icf: 'bg-brand-soft text-ink ring-brand-ring/70',
+  classic: 'bg-surface-alt text-ink-soft ring-line',
+  pattern: 'bg-surface-alt text-ink-soft ring-line',
+  debug: 'bg-surface-alt text-ink-soft ring-line',
+  integration: 'bg-surface-alt text-ink-soft ring-line',
+  tutorial: 'bg-surface-alt text-ink-soft ring-line',
 }
 
 const CATEGORY_SHORT: Record<Category, string> = {
@@ -32,7 +34,7 @@ const CATEGORY_SHORT: Record<Category, string> = {
 export function CategoryBadge({ value }: { value: Category }) {
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${CATEGORY_STYLE[value]}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${CATEGORY_STYLE[value]}`}
     >
       {CATEGORY_SHORT[value]}
     </span>
