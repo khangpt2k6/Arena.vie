@@ -91,39 +91,47 @@
 
   /* A live session's chrome. See the room section further down for why it is
      a dark band even in the light theme. */
-  --room-bar: #111419;
-  --room-bar-raised: #1d2228;
-  --room-bar-disc: #2a3038;
+  --room-bar: #101816;
+  --room-bar-raised: #1b2522;
+  --room-bar-disc: #283330;
   --room-bar-line: rgb(255 255 255 / 0.1);
-  --room-bar-text: #eceff2;
-  --room-bar-dim: #969ea6;
+  --room-bar-text: #e8f1ee;
+  --room-bar-dim: #93a39d;
   --room-bar-under: transparent;
   /* The band separates itself by being darker than the page. In the dark theme
      that is no longer available, so the signal moves to this edge. */
   --room-bar-edge: transparent;
-  --room-code-hover: #262c33;
+  --room-code-hover: #22302c;
   --room-code-text: #ffffff;
 
-  /* The room's graphite ramp: one cool hue, stepped by value only. Every
-     surface, line and word inside the room is one of these (the room scope
-     further down points the shared names at them), so the practice pages keep
-     their own palette. Light climbs from the recessed ground to the white
-     editor. The dark blocks keep the order, so the editor is still the most
-     raised. Contrast ratios are listed in the room section. */
-  --room-ground: #dde1e6;
-  --room-inset: #e3e7eb;
-  --room-control: #eceff2;
-  --room-hover: #e3e7eb;
-  --room-reading: #f6f7f9;
+  /* The room's neutral ramp: the shell's cool, faintly green paper and ink,
+     stepped by value only. Every surface, line and word inside the room is
+     one of these (the room scope further down points the shared names at
+     them). Light climbs from the recessed ground to the white editor. The
+     dark blocks keep the order, so the editor is still the most raised.
+     Contrast ratios are listed in the room section. */
+  --room-ground: #dbe3e0;
+  --room-inset: #e2e9e6;
+  --room-control: #ebf1ee;
+  --room-hover: #e2e9e6;
+  --room-reading: #f5f8f6;
   --room-work: #ffffff;
-  --room-line: #d4d9df;
-  --room-disc: #dfe3e8;
-  --room-ink: #171b21;
-  --room-ink-2: #434a53;
-  --room-ink-3: #5b636d;
-  --room-ink-4: #7a828c;
+  --room-line: #d3ddd9;
+  --room-disc: #dde5e2;
+  --room-ink: #0f1a17;
+  --room-ink-2: #3e4a46;
+  --room-ink-3: #56635e;
+  --room-ink-4: #75827d;
+  /* A text safe aurora. The shell's brand fill is 2.4:1 on the reading tone
+     and its dark step 3.8:1, so small aurora text, the caret and the focus
+     ring take the dark step pulled a fifth of the way to ink (5.1:1). */
+  --room-aurora-text: color-mix(in srgb, var(--color-brand-dark) 80%, var(--room-ink));
+  /* Red, tuned the same way: the shell's --color-hard is 3.7:1 on the reading
+     tone, this is 5.1:1, and white on it clears 5:1 for the flag badges. */
+  --room-danger: color-mix(in srgb, var(--color-hard) 80%, var(--room-ink));
+  --room-danger-fill: var(--room-danger);
 
-  --room-tile-bg: #101317;
+  --room-tile-bg: #0c1311;
   --room-skel-bg: #e4ebe8;
   --room-skel-sheen: rgb(255 255 255 / 0.85);
 
@@ -173,24 +181,27 @@
     --wm-shadow: rgb(0 0 0 / 0.6);
     --wm-glow: rgb(18 184 134 / 0.14);
 
-    --room-bar: #0e1115;
-    --room-bar-raised: #1c2127;
-    --room-bar-disc: #2c323a;
+    --room-bar: #0c1211;
+    --room-bar-raised: #1a2421;
+    --room-bar-disc: #2c3835;
     --room-bar-under: rgb(255 255 255 / 0.06);
     --room-bar-edge: rgb(18 184 134 / 0.55);
 
-    --room-ground: #08090c;
-    --room-inset: #0d0f12;
-    --room-control: #121519;
-    --room-hover: #1a1e23;
-    --room-reading: #191d22;
-    --room-work: #20252b;
-    --room-line: #2c323a;
-    --room-disc: #2e343c;
-    --room-ink: #e6e9ec;
-    --room-ink-2: #b6bdc5;
-    --room-ink-3: #8f98a2;
-    --room-ink-4: #6f7781;
+    --room-ground: #070b0a;
+    --room-inset: #0b100f;
+    --room-control: #0f1614;
+    --room-hover: #172120;
+    --room-reading: #141c1a;
+    --room-work: #1b2522;
+    --room-line: #283330;
+    --room-disc: #2c3835;
+    --room-ink: #e8f1ee;
+    --room-ink-2: #b3c2bd;
+    --room-ink-3: #8a9b95;
+    --room-ink-4: #6a7a75;
+    --room-aurora-text: var(--color-brand);
+    --room-danger: var(--color-hard);
+    --room-danger-fill: color-mix(in srgb, var(--color-hard) 72%, #000000);
 
     --room-skel-bg: #1a2421;
     --room-skel-sheen: rgb(255 255 255 / 0.07);
@@ -243,24 +254,27 @@
   --wm-shadow: rgb(0 0 0 / 0.6);
   --wm-glow: rgb(18 184 134 / 0.14);
 
-  --room-bar: #0e1115;
-  --room-bar-raised: #1c2127;
-  --room-bar-disc: #2c323a;
+  --room-bar: #0c1211;
+  --room-bar-raised: #1a2421;
+  --room-bar-disc: #2c3835;
   --room-bar-under: rgb(255 255 255 / 0.06);
   --room-bar-edge: rgb(18 184 134 / 0.55);
 
-  --room-ground: #08090c;
-  --room-inset: #0d0f12;
-  --room-control: #121519;
-  --room-hover: #1a1e23;
-  --room-reading: #191d22;
-  --room-work: #20252b;
-  --room-line: #2c323a;
-  --room-disc: #2e343c;
-  --room-ink: #e6e9ec;
-  --room-ink-2: #b6bdc5;
-  --room-ink-3: #8f98a2;
-  --room-ink-4: #6f7781;
+  --room-ground: #070b0a;
+  --room-inset: #0b100f;
+  --room-control: #0f1614;
+  --room-hover: #172120;
+  --room-reading: #141c1a;
+  --room-work: #1b2522;
+  --room-line: #283330;
+  --room-disc: #2c3835;
+  --room-ink: #e8f1ee;
+  --room-ink-2: #b3c2bd;
+  --room-ink-3: #8a9b95;
+  --room-ink-4: #6a7a75;
+  --room-aurora-text: var(--color-brand);
+  --room-danger: var(--color-hard);
+  --room-danger-fill: color-mix(in srgb, var(--color-hard) 72%, #000000);
 
   --room-skel-bg: #1a2421;
   --room-skel-sheen: rgb(255 255 255 / 0.07);
@@ -536,15 +550,20 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   }
 }
 
-.prose-problem { @apply text-[15px] leading-7 text-ink-soft; }
-.prose-problem h3 { @apply mt-6 mb-2 text-base font-semibold text-ink; }
-.prose-problem h4 { @apply mt-4 mb-1 text-sm font-semibold text-ink; }
+/* The statement. Jakarta sets wide, so the leading is a little shorter than a
+   serif would want and inline code steps down to sit level with the words. */
+.prose-problem { @apply text-[15px] leading-[1.72] text-ink-soft; }
+.prose-problem > :first-child { @apply mt-0; }
+.prose-problem h3 { @apply mt-7 mb-2 text-[16px] font-bold tracking-[-0.01em] text-ink; }
+.prose-problem h4 { @apply mt-5 mb-1.5 text-[14px] font-bold text-ink; }
 .prose-problem p { @apply my-3; }
-.prose-problem ul { @apply my-3 list-disc space-y-1 pl-6; }
-.prose-problem ol { @apply my-3 list-decimal space-y-1 pl-6; }
-.prose-problem code { @apply rounded bg-surface-alt px-1.5 py-0.5 font-mono text-[13px] text-ink; }
-.prose-problem pre { @apply my-3 overflow-x-auto rounded-lg bg-surface-alt p-3 font-mono text-[13px] leading-6 text-ink; }
-.prose-problem pre code { @apply bg-transparent p-0; }
+.prose-problem ul { @apply my-3 list-disc space-y-1.5 pl-5; }
+.prose-problem ol { @apply my-3 list-decimal space-y-1.5 pl-5; }
+.prose-problem ul > li::marker { color: var(--color-brand); }
+.prose-problem ol > li::marker { @apply font-semibold text-muted; }
+.prose-problem code { @apply rounded-md bg-surface-alt px-[0.35em] py-[0.1em] font-mono text-[0.84em] font-medium text-ink ring-1 ring-inset ring-line; }
+.prose-problem pre { @apply my-4 overflow-x-auto rounded-xl border border-line bg-surface-alt/70 px-4 py-3 font-mono text-[12.5px] leading-6 text-ink; }
+.prose-problem pre code { @apply bg-transparent p-0 text-[length:inherit] font-normal ring-0; }
 
 /* Python token colours, so read only code in the panels matches what the editor
    shows for the same source. Global rather than scoped to .prose-problem
@@ -568,10 +587,23 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .hl-dec   { color: var(--hl-dec, #af00db); }
 .hl-self  { color: var(--hl-self, #001080); }
 .prose-problem strong { @apply font-semibold text-ink; }
-.prose-problem table { @apply my-3 w-full border-collapse text-sm; }
-.prose-problem p.note { @apply my-3 rounded-lg bg-surface-alt px-3 py-2 text-[13px] text-muted; }
-.prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left; }
-.prose-problem th { @apply bg-surface-alt font-semibold text-ink; }
+.prose-problem table { @apply my-4 w-full border-collapse text-[13px] leading-6; }
+.prose-problem p.note { @apply my-4 rounded-xl bg-surface-alt/70 px-3.5 py-2.5 text-[13px] leading-6 text-muted ring-1 ring-inset ring-line; }
+.prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left align-top; }
+.prose-problem th { @apply bg-surface-alt/70 text-[12px] font-bold text-ink; }
+
+/* A statement's copy button waits for the pointer, so it never sits on top of
+   the first line being read. Touch screens keep it showing. */
+@media (hover: hover) {
+  .prose-problem .code-copy {
+    opacity: 0;
+    transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .prose-problem .code-block:hover .code-copy,
+  .prose-problem .code-copy:focus-visible {
+    opacity: 1;
+  }
+}
 
 /* Copy button, shared by every read only code block. Sits outside the <pre>
    so it does not scroll away when a long line is scrolled sideways. */
@@ -949,19 +981,25 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
    In the dark theme that contrast is gone, because the page is dark too. So the
    signal changes medium rather than value: the band keeps a near black fill and
-   gains an green top edge, which is the one axis still free once everything is
+   gains an aurora top edge, which is the one axis still free once everything is
    dark. Both tokens are at the top of this file.
 
-   Under the band the room is zoned graphite: flat tiles on a darker ground,
-   told apart by value and never by shadow. Three colours, no more.
+   Under the band the room is zoned: flat tiles on a darker ground, told
+   apart by value and never by shadow. Three colours, no more.
 
-   Graphite, the --room-* ramp, for every surface, line and word. From the
-   ground up: ground, control (tab strips, panel heads, action bars), reading
-   (statement, console body, call, notes, chat), work (the editor). The gaps
-   between tiles are the ground showing through, and they are the drag seams.
+   The neutral, the --room-* ramp, for every surface, line and word. It is the
+   shell's cool paper and ink, so the room and the pages around it read as
+   one app. From the ground up: ground, control (tab strips, panel heads,
+   action bars), reading (statement, console body, call, notes, chat), work
+   (the editor). The gaps between tiles are the ground showing through, and
+   they are the drag seams.
 
-   Green for exactly two things, live and the primary action (Submit), plus
-   the focus ring and the caret. At most one green fill per tile.
+   Aurora, the shell's --color-brand, for live, the primary action (Submit),
+   a pass, the active tab, the focus ring and the caret. The room never
+   restates the brand: it inherits it, so it cannot drift from the app. Where
+   small text or a thin line needs more contrast than the fill has, it takes
+   --room-aurora-text, which is derived from the brand. At most one aurora
+   fill per tile.
 
    Red for danger and failure only: Close room, a failed grade, a proctoring
    flag, an away seat.
@@ -970,11 +1008,13 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    marks: a caret and its name tab, a ring on an avatar or a video tile, a dot
    or a 2px rule beside a name. Never as a fill or as the text itself.
 
-   Measured ratios, light: ink on work 17.3, ink on control 15.0, secondary
-   ink on reading 8.4, muted ink on control 5.3 (4.9 on the hover step), icon
-   and placeholder ink on control 3.4. Dark: ink on work 12.7, secondary ink
-   on work 8.1, muted ink on work 5.3, icon ink on work 3.4. The band, both
-   themes: text 16.0 or better, dim text 6.8, danger text 8.8, green 9.1. */
+   Measured ratios, light: ink on work 17.8, ink on control 15.5, secondary
+   ink on reading 8.6, muted ink on control 5.5 (5.1 on the hover step), icon
+   and placeholder ink on control 3.5, aurora text on reading 5.1, red on
+   reading 5.1, dark ink on the aurora fill 6.5. Dark: ink on work 13.7,
+   secondary ink on work 8.5, muted ink on work 5.4, icon ink on work 3.5,
+   aurora on reading 10.3, red on reading 6.3, dark ink on the fill 9.9. The
+   band: text 15.7 or better, dim text 6.8, danger text 8.6, aurora 7.1. */
 
 .room-bar {
   background: var(--room-bar);
@@ -988,15 +1028,21 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 .room-dim { color: var(--room-bar-dim); }
 
-.room-bar :is(button, select, input):focus-visible,
+/* The focus ring is aurora everywhere. On the light tiles it takes the text
+   safe step, because the fill is under 3:1 on them; on the band the fill
+   itself is 7:1. The band rule comes second so it wins inside the band. */
 .room-focus:focus-visible {
+  outline: 2px solid var(--room-aurora-text);
+  outline-offset: 2px;
+}
+.room-bar :is(button, select, input):focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
-/* Buttons on the dark band. Green is reserved for Submit, the one action that
-   answers the room's question; Run only proves the file executes, so it is
-   graphite with everything else and the band stays quiet. */
+/* Buttons on the dark band. The aurora fill is reserved for Submit, the one
+   action that answers the room's question; Run only proves the file
+   executes, so it is neutral with everything else and the band stays quiet. */
 .room-btn {
   display: inline-flex;
   align-items: center;
@@ -1023,7 +1069,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   color: var(--color-on-brand);
   font-weight: 600;
 }
-.room-btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
+/* Hover darkens the fill toward its own ink rather than to --color-brand-dark,
+   which is only 4.1:1 under the dark label. This keeps 5.4:1. */
+.room-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-brand) 88%, var(--color-on-brand));
+  border-color: color-mix(in srgb, var(--color-brand) 88%, var(--color-on-brand));
+}
 .room-btn-primary:disabled { background: rgb(255 255 255 / 0.06); border-color: var(--room-bar-line); color: var(--room-bar-dim); }
 
 /* The literals in this section are deliberate. Everything on the band sits on
@@ -1055,7 +1106,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   text-overflow: ellipsis;
   transition: background-color 150ms ease;
   /* Chevron drawn in the sheet so the control needs no wrapper element. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23969ea6' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 6.5 8 10.5l4-4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2393a39d' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 6.5 8 10.5l4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.35rem center;
   background-size: 14px 14px;
@@ -1086,8 +1137,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   letter-spacing: 0.26em;
   transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-/* Graphite on hover and on copy. The tick and the word say the copy landed;
-   green would claim it was live. */
+/* Neutral on hover and on copy. The tick and the word say the copy landed;
+   aurora would claim it was live. */
 .room-code:hover { border-color: rgb(255 255 255 / 0.28); background: var(--room-code-hover); }
 .room-code:active { transform: translateY(1px) scale(0.99); }
 .room-code[data-copied='true'] {
@@ -1208,7 +1259,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   transition: box-shadow 120ms ease-out;
 }
 
-/* A graphite disc with the seat colour as its ring, the same ring the band's
+/* A neutral disc with the seat colour as its ring, the same ring the band's
    roster draws. On the call the ring gains a halo, and speaking widens it. */
 .room-avatar {
   background: var(--room-disc);
@@ -1231,7 +1282,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 .room-away {
-  background: var(--color-hard);
+  background: var(--room-danger-fill);
   animation: room-away-blink 1.4s ease-in-out infinite;
 }
 
@@ -1256,11 +1307,11 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
 /* The strip is the control tone; a tab only steps down a tone on hover, and
-   the open one is marked by ink and the green underline. */
+   the open one is marked by ink and the aurora underline. */
 .room-side-tab:hover { background: var(--room-hover); }
 .room-side-tab[data-on='true'] {
   color: var(--color-ink);
-  border-bottom-color: var(--color-brand);
+  border-bottom-color: var(--room-aurora-text);
 }
 
 /* ---------- proctoring ---------- */
@@ -1273,7 +1324,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(8 10 12 / 0.74);
+  background: rgb(7 12 11 / 0.74);
   backdrop-filter: blur(6px);
 }
 
@@ -1319,7 +1370,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   to   { opacity: 1; transform: none; }
 }
 
-/* Cut from the band's graphite, so a notice parts from the code under it by
+/* Cut from the band's charcoal, so a notice parts from the code under it by
    value rather than by a shadow. A proctoring flag is the same pill in red. */
 .room-notice {
   border: 1px solid var(--room-bar-line);
@@ -1350,10 +1401,11 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 /* The room's root. It is the recessed ground every tile sits on, and it is
    the scope that points the shared ink, line and surface names at the
-   graphite ramp, so every `text-muted` or `bg-surface-alt` inside the room
+   neutral ramp, so every `text-muted` or `bg-surface-alt` inside the room
    lands on a ramp step without each call site naming the room. The shared
    tokens themselves are untouched, which is why the practice pages do not
-   change.
+   change. The brand is deliberately not in this list: the room inherits the
+   shell's aurora as it is. Red is, only to reach 4.5:1 for small text.
 
    Inside the room `surface` is the work tone (the editor, buttons, fields)
    and `surface-alt` is the control tone (strips and chips). The reading
@@ -1368,6 +1420,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   --color-surface: var(--room-work);
   --color-surface-alt: var(--room-control);
   --room-skel-bg: var(--room-control);
+  --color-hard: var(--room-danger);
+  --color-grade-fail: var(--room-danger);
+  --color-grade-pass: var(--room-aurora-text);
   --scroll-thumb: var(--room-line);
   --scroll-thumb-hover: var(--room-ink-4);
 }
@@ -1375,8 +1430,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* The seam between two tiles is the ground itself. SplitPane draws it this
    way only when the room asks (its `gutter` prop), so the practice page keeps
    its thin rule. It paints nothing until it is touched: on hover a tone step
-   and a short graphite grip, while dragging a stronger grip, and from the
-   keyboard the green focus ring. */
+   and a short neutral grip, while dragging a stronger grip, and from the
+   keyboard the aurora focus ring. */
 .split-gutter {
   border-radius: 3px;
   background: transparent;
@@ -1401,19 +1456,46 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .split-gutter[data-axis='y'] .split-gutter-grip { width: 1.75rem; height: 2px; }
 .split-gutter:hover .split-gutter-grip { opacity: 0.85; }
 .split-gutter[data-dragging='true'] .split-gutter-grip { opacity: 1; background: var(--room-ink-3); }
-.split-gutter:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -1px; }
-.split-gutter:focus-visible .split-gutter-grip { opacity: 1; background: var(--color-brand); }
+.split-gutter:focus-visible { outline: 2px solid var(--room-aurora-text); outline-offset: -1px; }
+.split-gutter:focus-visible .split-gutter-grip { opacity: 1; background: var(--room-aurora-text); }
 
 /* The editor sheet. Monaco paints its own background from the shared theme,
    and in the dark theme that is darker than the room's reading tiles, which
    would sink the one surface that should be most raised. The room repaints
    the sheet in the work tone and keeps the current line mark (the gutter
-   only, see CollabEditor) graphite. Code colours are the shared palette's,
-   exactly as on the practice page; only the chrome around them moves. */
+   only, see CollabEditor) neutral.
+
+   The shared theme also draws its caret, selection, word highlight, active
+   indent guide and bracket match in amber. editorTheme.ts is shared with the
+   practice page and stays as it is, so the room overrides those here: Monaco
+   reads them from --vscode-* properties on .monaco-editor, which this more
+   specific rule replaces with tints of the shell's aurora. The caret and the
+   active guide are literal rules in Monaco's sheet, so they are overridden
+   directly. Code colours are the shared palette's, exactly as on the
+   practice page; only the chrome around them moves. */
 .room-editor .monaco-editor,
 .room-editor .monaco-editor .margin,
 .room-editor .monaco-editor-background {
   background-color: var(--room-work);
+}
+.room-editor .monaco-editor {
+  --vscode-editor-background: var(--room-work);
+  --vscode-editorGutter-background: var(--room-work);
+  --vscode-editor-selectionBackground: color-mix(in srgb, var(--color-brand) 26%, var(--room-work));
+  --vscode-editor-inactiveSelectionBackground: color-mix(in srgb, var(--color-brand) 14%, var(--room-work));
+  --vscode-editor-selectionHighlightBackground: color-mix(in srgb, var(--color-brand) 14%, var(--room-work));
+  --vscode-editor-wordHighlightBackground: color-mix(in srgb, var(--color-brand) 14%, var(--room-work));
+  --vscode-editor-wordHighlightStrongBackground: color-mix(in srgb, var(--color-brand) 22%, var(--room-work));
+  --vscode-editor-wordHighlightTextBackground: color-mix(in srgb, var(--color-brand) 14%, var(--room-work));
+  --vscode-editorBracketMatch-background: color-mix(in srgb, var(--color-brand) 16%, var(--room-work));
+  --vscode-editorBracketMatch-border: var(--room-aurora-text);
+}
+.room-editor .monaco-editor .cursors-layer .cursor {
+  background-color: var(--room-aurora-text);
+  border-color: var(--room-aurora-text);
+}
+.room-editor .monaco-editor .lines-content .core-guide-indent.indent-active {
+  box-shadow: 1px 0 0 0 color-mix(in srgb, var(--color-brand) 55%, var(--room-work)) inset;
 }
 .room-editor .monaco-editor .margin-view-overlays .current-line-margin {
   background-color: color-mix(in srgb, var(--room-ink) 6%, var(--room-work));
@@ -1422,7 +1504,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .room-editor .monaco-editor .line-numbers { color: var(--room-ink-4); }
 .room-editor .monaco-editor .line-numbers.active-line-number { color: var(--room-ink); }
 
-/* Submit at the foot of the console: the band's green, and the only fill in
+/* Submit at the foot of the console: the band's aurora, and the only fill in
    that tile. Flat like everything else in the room, so it does not borrow the
    shared button's lift and glow. */
 .room-primary {
@@ -1439,7 +1521,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   line-height: 1rem;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
-.room-primary:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); }
+.room-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-brand) 88%, var(--color-on-brand));
+  border-color: color-mix(in srgb, var(--color-brand) 88%, var(--color-on-brand));
+}
 .room-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Session length. Monochrome on purpose: green in the room means live or
@@ -1470,8 +1555,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
    answer is right, so the ratio is the loudest thing on it. Everything else
    here exists to keep sixty cases readable underneath that number.
 
-   A pass is strong graphite with a tick, never teal: the room has no fourth
-   hue. Anything that failed is red, which is the only thing red means here. */
+   A pass is aurora with a tick, the same green that means live: both say
+   "this is good". A partial pass stays in ink. Anything that failed is red,
+   which is the only thing red means here. */
 
 .grade-ratio {
   display: flex;
@@ -1492,7 +1578,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   font-weight: 600;
   color: var(--color-muted);
 }
-.grade-ratio[data-tone='pass'] .grade-ratio-passed { color: var(--room-ink); }
+.grade-ratio[data-tone='pass'] .grade-ratio-passed { color: var(--room-aurora-text); }
 .grade-ratio[data-tone='part'] .grade-ratio-passed { color: var(--room-ink); }
 .grade-ratio[data-tone='fail'] .grade-ratio-passed { color: var(--color-grade-fail); }
 
@@ -1509,9 +1595,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   letter-spacing: 0.02em;
 }
 .grade-verdict[data-tone='pass'] {
-  border-color: var(--room-ink);
-  background: var(--room-ink);
-  color: var(--room-work);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 .grade-verdict[data-tone='part'] {
   border-color: rgb(239 71 67 / 0.4);
@@ -1540,7 +1626,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   width: 1.05rem;
   border-radius: 999px;
 }
-.grade-mark[data-passed='true'] { background: var(--room-disc); color: var(--room-ink); }
+.grade-mark[data-passed='true'] { background: var(--color-brand-soft); color: var(--room-aurora-text); }
 .grade-mark[data-passed='false'] { background: rgb(239 71 67 / 0.16); color: var(--color-grade-fail); }
 
 /* Side by side once the console is wide enough to hold two columns of code,
@@ -1606,8 +1692,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   text-align: left;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
-/* The chosen mode is marked in ink, not green: it is a setting, and green in
-   the room is for live and for the primary action. */
+/* The chosen mode is marked in ink, not aurora: it is a setting, and aurora
+   in the room is for live, a pass and the primary action. */
 .authoring-mode:hover { background: var(--color-surface-alt); }
 .authoring-mode[data-on='true'] {
   border-color: var(--room-ink-3);
@@ -1631,7 +1717,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 /* A room control that is currently on, on the dark band: lifted a step and
-   brightened, still graphite. */
+   brightened, still neutral. */
 .room-btn-toggle[data-on='true'] {
   border-color: rgb(255 255 255 / 0.38);
   background: rgb(255 255 255 / 0.16);

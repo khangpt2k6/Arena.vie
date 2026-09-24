@@ -113,8 +113,9 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
         // The shared theme tints the current line cream, which on a sheet
         // the whole room stares at was the largest patch of amber on screen.
         // In the room the mark stays in the gutter, and the room's own sheet
-        // (`.room-editor` in index.css) paints it graphite. The practice
-        // editor keeps the full line.
+        // (`.room-editor` in index.css) paints it neutral, and redraws the
+        // caret, selection and highlights in aurora. The practice editor
+        // keeps the full line and the shared theme.
         renderLineHighlight: 'gutter',
         // The room's panels take their depth from value alone, so the scroll
         // edge does not add a shadow of its own.

@@ -116,7 +116,7 @@ function Card({
   return (
     <div className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="proctor-title">
       {/* The veil already drops the room to near black, so the card parts
-          from it by value alone. The one amber on it is the button. */}
+          from it by value alone. The one aurora on it is the button. */}
       <div className="animate-pop-in w-full max-w-md rounded-xl bg-surface p-5">
         <div className="flex items-center gap-2">
           <span className={tone === 'bad' ? 'text-hard' : 'text-ink'} aria-hidden>
@@ -135,7 +135,7 @@ function Card({
           onClick={onAction}
           disabled={pending}
           autoFocus
-          className="press room-focus mt-4 w-full rounded-lg border border-brand bg-brand px-3 py-2 text-[13px] font-semibold text-on-brand hover:bg-brand-dark disabled:opacity-60"
+          className="press room-focus mt-4 w-full rounded-lg border border-brand bg-brand px-3 py-2 text-[13px] font-semibold text-on-brand hover:bg-[color-mix(in_srgb,var(--color-brand)_88%,var(--color-on-brand))] disabled:opacity-60"
         >
           {action}
         </button>

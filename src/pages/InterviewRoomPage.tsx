@@ -10,6 +10,7 @@ import { useRoomSession } from '../lib/room/useRoomSession'
 import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
 import { forgetSeat, recallSeat } from '../lib/room/handle'
+import { inviteLink } from '../lib/room/invite'
 import { gradeAuthored, gradeBuiltin } from '../lib/room/problem'
 import { recordSubmission } from '../lib/room/history'
 import { recordEvent } from '../lib/room/recorder'
@@ -113,9 +114,9 @@ function fingerprint(userId: string): number {
 /**
  * The badge on the problem strip: a built-in problem's difficulty, or Custom.
  *
- * A graphite outline whatever it says. The practice pages colour difficulty
- * teal, amber and red, and in the room each of those already means something
- * (amber is live, red is failure), so the word carries the level on its own.
+ * A neutral outline whatever it says. The practice pages colour difficulty
+ * teal, amber and red, and in the room colour already means something (green
+ * is live and a pass, red is failure), so the word carries the level alone.
  */
 const STRIP_BADGE = 'border-line bg-surface text-ink-soft'
 
@@ -582,10 +583,10 @@ export function InterviewRoomPage() {
   }
 
   // Six characters on their own are no use in a chat window: whoever gets them
-  // still has to be told where to type them. Invite copies the sentence.
+  // still has to be told where to type them. Invite copies the join link, which
+  // carries the code and opens straight onto the name field.
   const invite = () => {
-    const lobby = `${window.location.origin}/interview`
-    void navigator.clipboard.writeText(`Join the interview: ${lobby}  code: ${code}`)
+    void navigator.clipboard.writeText(inviteLink(code))
     setInvited(true)
     window.setTimeout(() => setInvited(false), 1800)
   }
@@ -606,9 +607,9 @@ export function InterviewRoomPage() {
     //
     // The top of the editor tile, in the control tone, so the step down to the
     // white sheet is what separates them rather than a rule. The names are
-    // graphite; only the small mark beside each one carries a colour, and it
+    // in ink; only the small mark beside each one carries a colour, and it
     // is the colour of that person's caret. Your own caret is Monaco's, which
-    // is amber, so your mark is too.
+    // the room draws in aurora, so your mark is too.
     <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
       <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
       <div className="ml-auto flex min-w-0 items-center gap-2.5 overflow-hidden">
@@ -620,7 +621,7 @@ export function InterviewRoomPage() {
             }`}
           >
             <span
-              className={`h-2 w-1 rounded-sm ${peer.isSelf ? 'bg-brand' : ''}`}
+              className={`h-2 w-1 rounded-sm ${peer.isSelf ? 'bg-(--room-aurora-text)' : ''}`}
               style={peer.isSelf ? undefined : { backgroundColor: peer.colour }}
               aria-hidden
             />
@@ -652,7 +653,7 @@ export function InterviewRoomPage() {
       )}
 
       {/* Seats filling and emptying used to change nothing but a count. The
-          notices are cut from the band's graphite, so they part from the code
+          notices are cut from the band's charcoal, so they part from the code
           behind them by value and need no shadow. */}
       {notices.length > 0 && (
         <div className="pointer-events-none absolute right-4 bottom-3 z-10 flex flex-col items-end gap-1.5">
@@ -706,8 +707,8 @@ export function InterviewRoomPage() {
       <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{statusLine}</span>
       {/* Run execs the file. Submit says whether the answer is right. They are
           different questions, so they are different buttons, and the quieter
-          one is the one that only proves the file parses: graphite, where
-          Submit is the console's one amber fill. */}
+          one is the one that only proves the file parses: neutral, where
+          Submit is the console's one aurora fill. */}
       <button
         type="button"
         onClick={() => void run()}
@@ -719,7 +720,7 @@ export function InterviewRoomPage() {
           {running ? 'Running' : 'Run'}
         </span>
       </button>
-      {/* Dark ink on the amber. White on #ffa116 is under the contrast floor,
+      {/* Dark ink on the aurora. White on the green is under the contrast floor,
           and this one sits on a light sheet where there is nothing to excuse
           it. A room class rather than the shared button, which lifts and
           glows: nothing in the room takes depth from a shadow. */}
@@ -741,8 +742,10 @@ export function InterviewRoomPage() {
   )
 
   // The console's header, in the control tone like every other strip. The
-  // amber underline marks the open tab; the small dots say how the last run
-  // and the last grade went, graphite for fine and red for failed.
+  // aurora underline marks the open tab; the small dots say how the last run
+  // and the last grade went, aurora for fine and red for failed. The line
+  // and the pass badge take the text safe aurora, since the fill is too
+  // faint for a 2px mark on the light strip.
   const tabBar = (
     <div className="flex shrink-0 items-center gap-1 bg-surface-alt px-2">
       {CONSOLE_TABS.map((entry) => {
@@ -758,7 +761,7 @@ export function InterviewRoomPage() {
             }}
             aria-pressed={on}
             className={`press room-focus flex items-center gap-1.5 border-b-2 px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
-              on ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'
+              on ? 'border-(--room-aurora-text) text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             <Icon />
@@ -766,7 +769,7 @@ export function InterviewRoomPage() {
             {entry.id === 'output' && (running || outcome) && (
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  running ? 'bg-brand' : outcome && outcome.ok ? 'bg-ink' : 'bg-hard'
+                  running ? 'bg-brand' : outcome && outcome.ok ? 'bg-(--room-aurora-text)' : 'bg-hard'
                 }`}
                 aria-hidden
               />
@@ -774,7 +777,7 @@ export function InterviewRoomPage() {
             {entry.id === 'results' && (grading || report || gradeError) && (
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  grading ? 'bg-brand' : graded ? 'bg-ink' : 'bg-hard'
+                  grading ? 'bg-brand' : graded ? 'bg-(--room-aurora-text)' : 'bg-hard'
                 }`}
                 aria-hidden
               />
@@ -795,7 +798,7 @@ export function InterviewRoomPage() {
                 <span
                   className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-px text-[10px] font-semibold tabular-nums ${
                     graded
-                      ? 'border-line bg-surface text-ink'
+                      ? 'border-(--room-aurora-text)/40 bg-brand-soft text-(--room-aurora-text)'
                       : 'border-hard/40 bg-hard/10 text-grade-fail'
                   }`}
                 >
@@ -830,7 +833,7 @@ export function InterviewRoomPage() {
                 <span
                   className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${
                     outcome.ok
-                      ? 'border-line bg-surface text-ink'
+                      ? 'border-(--room-aurora-text)/40 bg-brand-soft text-(--room-aurora-text)'
                       : 'border-hard/40 bg-hard/10 text-grade-fail'
                   }`}
                 >
@@ -1325,7 +1328,7 @@ export function InterviewRoomPage() {
                 className={`animate-slide-in border-l-2 pl-2 ${grouped ? 'mt-0.5' : 'mt-2 first:mt-0'}`}
                 style={{
                   // The rule is the seat colour, the one place a message
-                  // carries it, so the name can stay graphite. Faded once the
+                  // carries it, so the name can stay in ink. Faded once the
                   // writer has left, which is the "not here" signal.
                   borderColor: here
                     ? who.colour
@@ -1376,7 +1379,7 @@ export function InterviewRoomPage() {
           disabled={!draft.trim()}
           aria-label="Send"
           className={`press room-focus grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors ${
-            // Graphite, not amber: everything in the sidebar is secondary to
+            // Ink, not aurora: everything in the sidebar is secondary to
             // Submit, and a filled ink key is loud enough to say "ready".
             draft.trim()
               ? 'border-ink bg-ink text-(--room-work) hover:opacity-90'
@@ -1479,7 +1482,7 @@ export function InterviewRoomPage() {
   return (
     // `room-shell` is the recessed ground every panel sits on, and the scope
     // that points the shared ink, line and surface names at the room's
-    // graphite ramp. See the room sections of index.css.
+    // neutral ramp. See the room sections of index.css.
     <div className="room-shell flex h-full min-w-0 flex-col overflow-hidden">
       <ProctorGate proctor={proctor} />
       {/* A live session is its own mode, so the room takes a dark band of
@@ -1557,7 +1560,7 @@ export function InterviewRoomPage() {
                 title={`${peer.displayName}${peer.role === 'owner' ? ' · host' : ''}${peer.isSelf ? ' · you' : ''}${
                   watched?.away ? ' · away' : ''
                 }${watched?.flags ? ` · ${watched.flags} flag${watched.flags === 1 ? '' : 's'}` : ''}`}
-                // A graphite disc. The seat colour is only the ring, the same
+                // A neutral disc. The seat colour is only the ring, the same
                 // mark the caret and the video tile carry, so four people can
                 // still be told apart without four coloured fills on the band.
                 className="animate-pop-in relative grid h-6 w-6 place-items-center rounded-full bg-(--room-bar-disc) text-[11px] font-semibold text-(--room-bar-text)"
@@ -1579,7 +1582,7 @@ export function InterviewRoomPage() {
                 )}
                 {watched && watched.flags > 0 && (
                   <span
-                    className={`absolute -top-1.5 -right-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-hard px-0.5 text-[8px] leading-none font-bold text-white tabular-nums ${
+                    className={`absolute -top-1.5 -right-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-(--room-danger-fill) px-0.5 text-[8px] leading-none font-bold text-white tabular-nums ${
                       watched.away ? 'room-away' : ''
                     }`}
                     style={{ boxShadow: '0 0 0 1.5px var(--room-bar)' }}
@@ -1878,7 +1881,7 @@ function Shell({
 /**
  * A seat's colour as a small dot beside its name.
  *
- * Names in the room are graphite. The colour is identity data, so it rides
+ * Names in the room are in ink. The colour is identity data, so it rides
  * next to the name at the size of a caret's tab, never as the text itself.
  * An author who has left has no seat, and gets no dot.
  */

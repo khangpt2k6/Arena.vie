@@ -22,7 +22,7 @@ interface Props {
   hint: string
   /**
    * The seat colour of whoever submitted, when they are still in the room.
-   * Drawn as a dot beside the name; the name itself stays graphite.
+   * Drawn as a dot beside the name; the name itself stays in ink.
    */
   byColour?: string
 }
@@ -143,7 +143,7 @@ export function ResultsView({ report, grading, step, stage, error, hint, byColou
         </div>
         <div className="min-w-0 flex-1 pb-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            {/* A pass is strong graphite and a tick. Red is kept for the
+            {/* A pass is aurora and a tick. Red is kept for the
                 verdicts that mean something failed. */}
             <span className="grade-verdict" data-tone={verdict.tone}>
               {verdict.tone === 'pass' && <TickIcon />}

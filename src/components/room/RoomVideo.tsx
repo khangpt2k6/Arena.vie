@@ -664,7 +664,7 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
                 onClick={() => void join(false)}
                 disabled={!channel || busy}
                 title="Join with mic"
-                // Secondary to Submit, so graphite. Being on the call is the
+                // Secondary to Submit, so neutral. Being on the call is the
                 // live state, and the seat's ring is what shows it.
                 className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover) disabled:opacity-50"
               >
@@ -834,7 +834,7 @@ function Tile({
         <div className="absolute top-1 right-1 left-1 flex items-center gap-1">
           {lost ? (
             <span
-              className="room-away rounded bg-hard px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
+              className="room-away rounded bg-(--room-danger-fill) px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
               title="Tab stopped reporting"
             >
               No signal
@@ -851,7 +851,7 @@ function Tile({
           )}
           {watched && watched.flags > 0 && (
             <span
-              className="ml-auto inline-flex items-center gap-0.5 rounded bg-hard px-1 text-[9px] leading-[14px] font-bold text-white tabular-nums"
+              className="ml-auto inline-flex items-center gap-0.5 rounded bg-(--room-danger-fill) px-1 text-[9px] leading-[14px] font-bold text-white tabular-nums"
               title={`${watched.flags} flag${watched.flags === 1 ? '' : 's'}`}
             >
               <FlagIcon />
