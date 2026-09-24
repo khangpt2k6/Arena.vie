@@ -49,6 +49,16 @@ const LINKS: { to: string; label: string; icon: ReactNode }[] = [
     ),
   },
   {
+    to: '/companies',
+    label: 'Companies',
+    icon: (
+      <>
+        <path d="M2.5 15.5h13M4 15.5V3.8a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11.7M11 7.5h2a1 1 0 0 1 1 1v7" />
+        <path d="M6.5 6h2M6.5 9h2M6.5 12h2" />
+      </>
+    ),
+  },
+  {
     to: '/guide',
     label: 'Scoring',
     icon: (

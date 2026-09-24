@@ -1,0 +1,5 @@
+/* File logos (AWS, gRPC...) carry dark lettering, so on the dark theme they sit on a small white plate. */
+:root[data-theme="dark"] .tech-plate { background: #fff; border-radius: 3px; padding: 1px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tech-plate { background: #fff; border-radius: 3px; padding: 1px; }
+}

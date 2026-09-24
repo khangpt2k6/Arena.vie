@@ -14,6 +14,7 @@ const LINKS = [
   { to: '/progress', label: 'Progress' },
   { to: '/guide', label: 'Scoring' },
   { to: '/interview', label: 'Interview' },
+  { to: '/companies', label: 'Companies' },
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>

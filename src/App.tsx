@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SignedInGate } from './components/SignedInGate'
@@ -15,6 +16,8 @@ import { InterviewReviewPage } from './pages/InterviewReviewPage'
 import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
 
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
+
 export default function App() {
   const { pathname } = useLocation()
   return (
@@ -29,6 +32,14 @@ export default function App() {
             <Route path="/problem/:slug" element={<ProblemPage />} />
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route
+              path="/companies"
+              element={
+                <Suspense fallback={null}>
+                  <CompaniesPage />
+                </Suspense>
+              }
+            />
             {/* Reading matter, not a room, so it sits outside the sign in gate. */}
             <Route path="/guide" element={<InterviewGuidePage />} />
             {/* Open to a guest: the room code is the only key a candidate needs. */}
