@@ -4,48 +4,112 @@ import runnerPython from './paginated-directory.runner.py?raw'
 import starterPython from './paginated-directory.starter.py?raw'
 
 const description = `
-<p>Design a reader for a user directory that lives behind an HTTP API you do
-not control, then implement the two classes below.</p>
+<h3>Objective</h3>
+<p>Implement a directory reader for a paginated HTTP API.</p>
 
-<p>The judge hands your <code>Directory</code> a client it wrote. You never
-construct it and you cannot change it.</p>
+<p>You are given an API client by the test harness. You must use this client as-is:</p>
 
-<pre><code>client.get(path)      -&gt; (status, body). A failure is a status, not an exception.
-client.sleep(seconds) -&gt; advances a clock. Nothing actually waits.</code></pre>
+<pre><code>client.get(path)      # returns (status, body)
+client.sleep(seconds) # advances simulated time</code></pre>
 
-<h3>The API</h3>
-<pre><code>GET /users?cursor=&lt;c&gt;  -&gt; {"users": [{"id": str, "name": str}, ...], "next": str | None}
-GET /users/&lt;id&gt;        -&gt; {"id": str, "name": str, "team": str}</code></pre>
+<p>HTTP failures are returned through <code>status</code>; <code>client.get()</code> does
+not raise exceptions for HTTP errors.</p>
 
-<p>The first page is <code>cursor=0</code>. <code>next</code> is the cursor for
-the page after this one, or <code>None</code> when there are no more.</p>
+<p>Implement the following classes:</p>
 
-<h3>What it does wrong</h3>
-<ul>
-  <li><code>429</code> with <code>{"retry_after": n}</code>. Wait exactly that
-  long, through <code>client.sleep</code>, then try the same path again.</li>
-  <li><code>5xx</code>. Retryable, with no wait.</li>
-  <li>Give up after three attempts at one path and carry on with what you have.</li>
-  <li>The same id appears on more than one page.</li>
-  <li>A page body that is not an object at all.</li>
-  <li>A <code>next</code> cursor pointing back at a page you have read.</li>
-</ul>
-
-<h3>The classes</h3>
 <pre><code>class RetryPolicy:
     def should_retry(self, status, attempt) -&gt; bool
     def wait_for(self, status, body, attempt) -&gt; int
 
+
 class Directory:
     def __init__(self, client, policy=None)
-    def all_user_ids(self) -&gt; list[str]   # unique, first seen order
-    def fetch_user(self, user_id) -&gt; dict # a second call must not reach the API</code></pre>
+    def all_user_ids(self) -&gt; list[str]
+    def fetch_user(self, user_id) -&gt; dict</code></pre>
 
-<p class="note">Three numbers are judged, not one: the ids you collected, how
-many calls you made, and how long you slept. A solution that refetches a page
-it already has returns the right ids and the wrong call count. Asking for a
-path the script has run out of responses for raises, so an extra call fails
-loudly rather than quietly.</p>
+<h3>API</h3>
+<p>List users:</p>
+<pre><code>GET /users?cursor=&lt;cursor&gt;</code></pre>
+<p>Response:</p>
+<pre><code>{
+    "users": [
+        {"id": str, "name": str},
+        ...
+    ],
+    "next": str | None
+}</code></pre>
+<p>Pagination starts with <code>cursor=0</code>.</p>
+<p><code>next</code> contains the cursor for the following page. A value of
+<code>None</code> means there are no more pages.</p>
+
+<p>Fetch one user:</p>
+<pre><code>GET /users/&lt;id&gt;</code></pre>
+<p>Response:</p>
+<pre><code>{
+    "id": str,
+    "name": str,
+    "team": str
+}</code></pre>
+
+<h3>Retry behavior</h3>
+<p>Each request may be attempted at most <strong>3 times total</strong>, including
+the initial request.</p>
+<p>For a <code>429</code> response with body <code>{"retry_after": n}</code>, call
+<code>client.sleep(n)</code> and retry the same path.</p>
+<p>For any <code>5xx</code> response, retry immediately without sleeping.</p>
+<p>Other status codes are not retryable.</p>
+<p>If all 3 attempts fail, stop retrying that path and continue with whatever
+data has already been collected.</p>
+<p><code>RetryPolicy</code> should contain the retry and wait logic so that
+<code>Directory</code> can focus on pagination and data retrieval.</p>
+
+<h3>Directory.all_user_ids()</h3>
+<p>Return all user IDs in <strong>first-seen order</strong>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Start from <code>cursor=0</code>.</li>
+  <li>Follow each valid <code>next</code> cursor until pagination ends.</li>
+  <li>Remove duplicate user IDs while preserving their first occurrence.</li>
+  <li>Do not request the same page more than once after it has been successfully processed.</li>
+  <li>Stop if <code>next</code> points to a cursor that has already been visited.</li>
+  <li>If a page response body is not a dictionary/object, stop processing that page safely.</li>
+  <li>If a page cannot be fetched after 3 attempts, stop following that path and return the IDs collected so far.</li>
+</ul>
+<p>Example result: <code>["u1", "u2", "u3"]</code></p>
+
+<h3>Directory.fetch_user(user_id)</h3>
+<p>Fetch <code>GET /users/&lt;user_id&gt;</code> and return the user object.</p>
+<p>Successful results must be cached by <code>user_id</code>. Calling
+<code>directory.fetch_user("u2")</code> more than once must return the cached
+result without making another API request.</p>
+<p>The same retry rules apply to this request.</p>
+
+<h3>Important</h3>
+<p>The tests verify three things:</p>
+<ol>
+  <li>The returned data</li>
+  <li>The number of API calls</li>
+  <li>The total simulated sleep time</li>
+</ol>
+<p>Avoid unnecessary requests. For example, requesting a page again after it
+has already been processed may return the correct IDs but still fail the test
+because the API call count is wrong.</p>
+<p>The test client provides only a fixed number of scripted responses. Making an
+unexpected extra request may therefore raise an error.</p>
+
+<h3>Example</h3>
+<p>Given two pages, where one request is rate-limited once:</p>
+<pre><code>directory = Directory(client)
+
+directory.all_user_ids()
+# ["u1", "u2"]
+
+directory.fetch_user("u2")
+# {"id": "u2", "name": "Bo", "team": "ops"}
+
+directory.fetch_user("u2")
+# {"id": "u2", "name": "Bo", "team": "ops"}</code></pre>
+<p>The second <code>fetch_user("u2")</code> must use the cache and make no API call.</p>
 `
 
 export const paginatedDirectory: Problem = {
