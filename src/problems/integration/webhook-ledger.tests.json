@@ -1,0 +1,941 @@
+[
+  {
+    "id": "ex-ledger-api",
+    "level": 1,
+    "name": "Apply, repeat, arrive late, then read the state",
+    "sample": true,
+    "input": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"created\",\"amount\":500,\"version\":1}\nResp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":500,\"version\":2}\nEvent e1 o1 1\nEvent e2 o1 2\nEvent e2 o1 2\nEvent e0 o1 1\nStatus o1\nRevenue",
+    "expected": "handle e1 applied\ncalls 1\nhandle e2 applied\ncalls 2\nhandle e2 duplicate\ncalls 2\nhandle e0 stale\ncalls 2\nstatus o1 paid\nrevenue 500",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"created\",\"amount\":500,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":500,\"version\":2}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 applied",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e2 o1 2",
+        "out": [
+          "handle e2 applied",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e2', 'order_id': 'o1', 'version': 2}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e2 o1 2",
+        "out": [
+          "handle e2 duplicate",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e2', 'order_id': 'o1', 'version': 2}"
+            ],
+            "returns": "'duplicate'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e0 o1 1",
+        "out": [
+          "handle e0 stale",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e0', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'stale'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 paid"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'paid'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 500"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "500"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-fetch-is-newer",
+    "level": 1,
+    "name": "The fetched order is newer than the event, so the next event is stale",
+    "sample": true,
+    "input": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":900,\"version\":3}\nEvent e1 o1 1\nEvent e2 o1 2\nEvent e3 o1 3\nStatus o1\nRevenue",
+    "expected": "handle e1 applied\ncalls 1\nhandle e2 stale\ncalls 1\nhandle e3 stale\ncalls 1\nstatus o1 paid\nrevenue 900",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":900,\"version\":3}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 applied",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e2 o1 2",
+        "out": [
+          "handle e2 stale",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e2', 'order_id': 'o1', 'version': 2}"
+            ],
+            "returns": "'stale'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e3 o1 3",
+        "out": [
+          "handle e3 stale",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e3', 'order_id': 'o1', 'version': 3}"
+            ],
+            "returns": "'stale'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 paid"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'paid'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 900"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "900"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-failed-then-redelivered",
+    "level": 1,
+    "name": "A 503 is not recorded, so the redelivery is processed",
+    "sample": true,
+    "input": "Resp /orders/o1 503\nResp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":250,\"version\":1}\nEvent e1 o1 1\nStatus o1\nEvent e1 o1 1\nStatus o1\nRevenue",
+    "expected": "handle e1 failed\ncalls 1\nstatus o1 None\nhandle e1 applied\ncalls 2\nstatus o1 paid\nrevenue 250",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":250,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 failed",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'failed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 None"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 applied",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 paid"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'paid'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 250"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "250"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-not-found-is-final",
+    "level": 1,
+    "name": "A 404 is recorded, so the redelivery is a duplicate",
+    "sample": false,
+    "input": "Resp /orders/o9 404\nEvent e1 o9 1\nEvent e1 o9 1\nStatus o9\nRevenue",
+    "expected": "handle e1 ignored\ncalls 1\nhandle e1 duplicate\ncalls 1\nstatus o9 None\nrevenue 0",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o9 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e1 o9 1",
+        "out": [
+          "handle e1 ignored",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o9', 'version': 1}"
+            ],
+            "returns": "'ignored'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e1 o9 1",
+        "out": [
+          "handle e1 duplicate",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o9', 'version': 1}"
+            ],
+            "returns": "'duplicate'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o9",
+        "out": [
+          "status o9 None"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o9'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-malformed-body",
+    "level": 1,
+    "name": "A body that is not an object is a failure",
+    "sample": false,
+    "input": "Resp /orders/o1 200 !malformed\nResp /orders/o1 200 {\"id\":\"o1\",\"status\":\"created\",\"amount\":100,\"version\":1}\nEvent e1 o1 1\nEvent e1 o1 1\nStatus o1",
+    "expected": "handle e1 failed\ncalls 1\nhandle e1 applied\ncalls 2\nstatus o1 created",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 200 !malformed",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"created\",\"amount\":100,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 failed",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'failed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 applied",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 created"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'created'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-lagging-read",
+    "level": 1,
+    "name": "An older read never replaces a newer order",
+    "sample": false,
+    "input": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":400,\"version\":2}\nResp /orders/o1 200 {\"id\":\"o1\",\"status\":\"created\",\"amount\":400,\"version\":1}\nEvent e2 o1 2\nEvent e3 o1 3\nStatus o1\nRevenue",
+    "expected": "handle e2 applied\ncalls 1\nhandle e3 applied\ncalls 2\nstatus o1 paid\nrevenue 400",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":400,\"version\":2}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"created\",\"amount\":400,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e2 o1 2",
+        "out": [
+          "handle e2 applied",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e2', 'order_id': 'o1', 'version': 2}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e3 o1 3",
+        "out": [
+          "handle e3 applied",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e3', 'order_id': 'o1', 'version': 3}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 paid"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'paid'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 400"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "400"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-revenue-many-orders",
+    "level": 1,
+    "name": "Only paid orders count toward revenue",
+    "sample": false,
+    "input": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":300,\"version\":1}\nResp /orders/o2 200 {\"id\":\"o2\",\"status\":\"created\",\"amount\":700,\"version\":1}\nResp /orders/o3 200 {\"id\":\"o3\",\"status\":\"paid\",\"amount\":200,\"version\":1}\nResp /orders/o3 200 {\"id\":\"o3\",\"status\":\"refunded\",\"amount\":200,\"version\":2}\nResp /orders/o2 200 {\"id\":\"o2\",\"status\":\"paid\",\"amount\":700,\"version\":2}\nEvent a o1 1\nEvent b o2 1\nEvent c o3 1\nRevenue\nEvent d o3 2\nRevenue\nEvent e o2 2\nRevenue",
+    "expected": "handle a applied\ncalls 1\nhandle b applied\ncalls 2\nhandle c applied\ncalls 3\nrevenue 500\nhandle d applied\ncalls 4\nrevenue 300\nhandle e applied\ncalls 5\nrevenue 1000",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":300,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o2 200 {\"id\":\"o2\",\"status\":\"created\",\"amount\":700,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o3 200 {\"id\":\"o3\",\"status\":\"paid\",\"amount\":200,\"version\":1}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o3 200 {\"id\":\"o3\",\"status\":\"refunded\",\"amount\":200,\"version\":2}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o2 200 {\"id\":\"o2\",\"status\":\"paid\",\"amount\":700,\"version\":2}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event a o1 1",
+        "out": [
+          "handle a applied",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'a', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event b o2 1",
+        "out": [
+          "handle b applied",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'b', 'order_id': 'o2', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event c o3 1",
+        "out": [
+          "handle c applied",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'c', 'order_id': 'o3', 'version': 1}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 500"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "500"
+          }
+        ]
+      },
+      {
+        "cmd": "Event d o3 2",
+        "out": [
+          "handle d applied",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'd', 'order_id': 'o3', 'version': 2}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 300"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "300"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e o2 2",
+        "out": [
+          "handle e applied",
+          "calls 5"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e', 'order_id': 'o2', 'version': 2}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 1000"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "1000"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-empty-ledger",
+    "level": 1,
+    "name": "An unknown order and an empty ledger",
+    "sample": false,
+    "input": "Status o1\nRevenue",
+    "expected": "status o1 None\nrevenue 0",
+    "steps": [
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 None"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 0"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-stale-after-failure",
+    "level": 1,
+    "name": "A failed event comes back after a newer one landed",
+    "sample": false,
+    "input": "Resp /orders/o1 500\nResp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":600,\"version\":2}\nEvent e1 o1 1\nEvent e2 o1 2\nEvent e1 o1 1\nEvent e1 o1 1\nStatus o1\nRevenue",
+    "expected": "handle e1 failed\ncalls 1\nhandle e2 applied\ncalls 2\nhandle e1 stale\ncalls 2\nhandle e1 duplicate\ncalls 2\nstatus o1 paid\nrevenue 600",
+    "steps": [
+      {
+        "cmd": "Resp /orders/o1 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /orders/o1 200 {\"id\":\"o1\",\"status\":\"paid\",\"amount\":600,\"version\":2}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 failed",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'failed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e2 o1 2",
+        "out": [
+          "handle e2 applied",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e2', 'order_id': 'o1', 'version': 2}"
+            ],
+            "returns": "'applied'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 stale",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'stale'"
+          }
+        ]
+      },
+      {
+        "cmd": "Event e1 o1 1",
+        "out": [
+          "handle e1 duplicate",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "handle",
+            "args": [
+              "{'id': 'e1', 'order_id': 'o1', 'version': 1}"
+            ],
+            "returns": "'duplicate'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 paid"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'paid'"
+          }
+        ]
+      },
+      {
+        "cmd": "Revenue",
+        "out": [
+          "revenue 600"
+        ],
+        "calls": [
+          {
+            "target": "Ledger",
+            "method": "revenue",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      }
+    ]
+  }
+]

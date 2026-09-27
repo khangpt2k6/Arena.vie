@@ -1,0 +1,1444 @@
+[
+  {
+    "id": "ex-breaker-api",
+    "level": 1,
+    "name": "Open after two failures, serve the last price, recover after the cooldown",
+    "sample": true,
+    "input": "New 2 10\nResp /prices/a 200 {\"sku\":\"a\",\"price\":100}\nResp /prices/a 503\nResp /prices/a 503\nResp /prices/a 200 {\"sku\":\"a\",\"price\":110}\nPrice a\nPrice a\nPrice a\nState\nPrice a\nTick 10\nState\nPrice a\nState",
+    "expected": "t=0 GET /prices/a -> 200\nprice a 100\nt=0 GET /prices/a -> 503\nprice a 100\nt=0 GET /prices/a -> 503\nprice a 100\nstate open\nprice a 100\nnow 10\nstate half_open\nt=10 GET /prices/a -> 200\nprice a 110\nstate closed",
+    "steps": [
+      {
+        "cmd": "New 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":100}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":110}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 200",
+          "price a 100"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a 100"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a 100"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "price a 100"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 10",
+        "out": [
+          "now 10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state half_open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "10"
+            ],
+            "returns": "'half_open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=10 GET /prices/a -> 200",
+          "price a 110"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "10"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-success-resets-count",
+    "level": 1,
+    "name": "A success in between resets the failure count",
+    "sample": true,
+    "input": "New 2 10\nResp /prices/a 503\nResp /prices/a 200 {\"sku\":\"a\",\"price\":100}\nResp /prices/a 503\nPrice a\nPrice a\nPrice a\nState",
+    "expected": "t=0 GET /prices/a -> 503\nprice a None\nt=0 GET /prices/a -> 200\nprice a 100\nt=0 GET /prices/a -> 503\nprice a 100\nstate closed",
+    "steps": [
+      {
+        "cmd": "New 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":100}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 200",
+          "price a 100"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a 100"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-trial-fails",
+    "level": 1,
+    "name": "A failed trial reopens the breaker from that moment",
+    "sample": true,
+    "input": "New 1 5\nResp /prices/a 503\nResp /prices/a 503\nResp /prices/a 200 {\"sku\":\"a\",\"price\":70}\nPrice a\nState\nTick 5\nState\nPrice a\nState\nTick 4\nState\nPrice a\nTick 1\nState\nPrice a\nState",
+    "expected": "t=0 GET /prices/a -> 503\nprice a None\nstate open\nnow 5\nstate half_open\nt=5 GET /prices/a -> 503\nprice a None\nstate open\nnow 9\nstate open\nprice a None\nnow 10\nstate half_open\nt=10 GET /prices/a -> 200\nprice a 70\nstate closed",
+    "steps": [
+      {
+        "cmd": "New 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":70}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 5",
+        "out": [
+          "now 5"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state half_open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "5"
+            ],
+            "returns": "'half_open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=5 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "5"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 4",
+        "out": [
+          "now 9"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "9"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [
+          "now 10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state half_open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "10"
+            ],
+            "returns": "'half_open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=10 GET /prices/a -> 200",
+          "price a 70"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "70"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "10"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-404-is-not-a-failure",
+    "level": 1,
+    "name": "A 404 returns None and leaves the breaker alone",
+    "sample": false,
+    "input": "New 2 10\nResp /prices/a 503\nResp /prices/b 404\nResp /prices/a 503\nPrice a\nPrice b\nState\nPrice a\nState",
+    "expected": "t=0 GET /prices/a -> 503\nprice a None\nt=0 GET /prices/b -> 404\nprice b None\nstate closed\nt=0 GET /prices/a -> 503\nprice a None\nstate open",
+    "steps": [
+      {
+        "cmd": "New 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/b 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Price b",
+        "out": [
+          "t=0 GET /prices/b -> 404",
+          "price b None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'b'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-open-without-cache",
+    "level": 1,
+    "name": "An open breaker with no earlier price returns None",
+    "sample": false,
+    "input": "New 1 30\nResp /prices/a 500\nPrice a\nPrice a\nPrice b\nState",
+    "expected": "t=0 GET /prices/a -> 500\nprice a None\nprice a None\nprice b None\nstate open",
+    "steps": [
+      {
+        "cmd": "New 1 30",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "1",
+              "30"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 500",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Price b",
+        "out": [
+          "price b None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'b'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-cooldown-boundary",
+    "level": 1,
+    "name": "Still open one second early, half open at the exact second",
+    "sample": false,
+    "input": "New 1 20\nResp /prices/a 503\nResp /prices/a 200 {\"sku\":\"a\",\"price\":42}\nPrice a\nTick 19\nState\nPrice a\nTick 1\nState\nPrice a\nState",
+    "expected": "t=0 GET /prices/a -> 503\nprice a None\nnow 19\nstate open\nprice a None\nnow 20\nstate half_open\nt=20 GET /prices/a -> 200\nprice a 42\nstate closed",
+    "steps": [
+      {
+        "cmd": "New 1 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "1",
+              "20"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":42}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 19",
+        "out": [
+          "now 19"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "19"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [
+          "now 20"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state half_open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "20"
+            ],
+            "returns": "'half_open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=20 GET /prices/a -> 200",
+          "price a 42"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "42"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "20"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-shared-breaker",
+    "level": 1,
+    "name": "Every sku goes through the same breaker",
+    "sample": false,
+    "input": "New 2 10\nResp /prices/a 200 {\"sku\":\"a\",\"price\":5}\nResp /prices/b 200 {\"sku\":\"b\",\"price\":6}\nResp /prices/a 503\nResp /prices/b 503\nResp /prices/b 200 {\"sku\":\"b\",\"price\":7}\nResp /prices/a 200 {\"sku\":\"a\",\"price\":8}\nPrice a\nPrice b\nPrice a\nPrice b\nState\nPrice a\nPrice b\nTick 15\nPrice b\nPrice a",
+    "expected": "t=0 GET /prices/a -> 200\nprice a 5\nt=0 GET /prices/b -> 200\nprice b 6\nt=0 GET /prices/a -> 503\nprice a 5\nt=0 GET /prices/b -> 503\nprice b 6\nstate open\nprice a 5\nprice b 6\nnow 15\nt=15 GET /prices/b -> 200\nprice b 7\nt=15 GET /prices/a -> 200\nprice a 8",
+    "steps": [
+      {
+        "cmd": "New 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":5}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/b 200 {\"sku\":\"b\",\"price\":6}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/b 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/b 200 {\"sku\":\"b\",\"price\":7}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":8}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 200",
+          "price a 5"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Price b",
+        "out": [
+          "t=0 GET /prices/b -> 200",
+          "price b 6"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'b'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a 5"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Price b",
+        "out": [
+          "t=0 GET /prices/b -> 503",
+          "price b 6"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'b'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "price a 5"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Price b",
+        "out": [
+          "price b 6"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'b'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 15",
+        "out": [
+          "now 15"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Price b",
+        "out": [
+          "t=15 GET /prices/b -> 200",
+          "price b 7"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'b'"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=15 GET /prices/a -> 200",
+          "price a 8"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "8"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-429-is-not-a-failure",
+    "level": 1,
+    "name": "Only status 500 and above counts as a failure",
+    "sample": false,
+    "input": "New 1 10\nResp /prices/a 429\nResp /prices/a 200 {\"sku\":\"a\",\"price\":9}\nResp /prices/a 502\nPrice a\nState\nPrice a\nPrice a\nState\nPrice a",
+    "expected": "t=0 GET /prices/a -> 429\nprice a None\nstate closed\nt=0 GET /prices/a -> 200\nprice a 9\nt=0 GET /prices/a -> 502\nprice a 9\nstate open\nprice a 9",
+    "steps": [
+      {
+        "cmd": "New 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 429",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":9}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 502",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 429",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 200",
+          "price a 9"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 502",
+          "price a 9"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "0"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "price a 9"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "9"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-404-during-trial",
+    "level": 1,
+    "name": "A 404 trial leaves the breaker half open",
+    "sample": false,
+    "input": "New 1 10\nResp /prices/a 503\nResp /prices/a 404\nResp /prices/a 200 {\"sku\":\"a\",\"price\":12}\nPrice a\nTick 10\nPrice a\nState\nPrice a\nState",
+    "expected": "t=0 GET /prices/a -> 503\nprice a None\nnow 10\nt=10 GET /prices/a -> 404\nprice a None\nstate half_open\nt=10 GET /prices/a -> 200\nprice a 12\nstate closed",
+    "steps": [
+      {
+        "cmd": "New 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "PriceService",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<CircuitBreaker>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Resp /prices/a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp /prices/a 200 {\"sku\":\"a\",\"price\":12}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=0 GET /prices/a -> 503",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 10",
+        "out": [
+          "now 10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=10 GET /prices/a -> 404",
+          "price a None"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state half_open"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "10"
+            ],
+            "returns": "'half_open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Price a",
+        "out": [
+          "t=10 GET /prices/a -> 200",
+          "price a 12"
+        ],
+        "calls": [
+          {
+            "target": "PriceService",
+            "method": "price",
+            "args": [
+              "'a'"
+            ],
+            "returns": "12"
+          }
+        ]
+      },
+      {
+        "cmd": "State",
+        "out": [
+          "state closed"
+        ],
+        "calls": [
+          {
+            "target": "CircuitBreaker",
+            "method": "state",
+            "args": [
+              "10"
+            ],
+            "returns": "'closed'"
+          }
+        ]
+      }
+    ]
+  }
+]

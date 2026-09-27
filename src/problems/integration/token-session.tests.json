@@ -1,0 +1,829 @@
+[
+  {
+    "id": "ex-session-api",
+    "level": 1,
+    "name": "Reuse a token, then renew it when it expires",
+    "sample": true,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":60}\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":60}\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nTick 30\nGet /me\nTick 30\nGet /me",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}\nnow 30\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}\nnow 60\nPOST /token -> 200\nGET /me [t2] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":60}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":60}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 30",
+        "out": [
+          "now 30"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 30",
+        "out": [
+          "now 60"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t2] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-401-then-ok",
+    "level": 1,
+    "name": "A rejected token is renewed and the request is sent again",
+    "sample": true,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":300}\nResp GET /me 401\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nGet /me",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 401\nPOST /token -> 200\nGET /me [t2] -> 200\nresult {\"id\": \"u1\"}\nGET /me [t2] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 401",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 401",
+          "POST /token -> 200",
+          "GET /me [t2] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "GET /me [t2] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-token-endpoint-down",
+    "level": 1,
+    "name": "No token means no GET request, and the next call asks again",
+    "sample": true,
+    "input": "Resp POST /token 503\nResp POST /token 200 {\"token\":\"t1\",\"expires_in\":60}\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nGet /me",
+    "expected": "POST /token -> 503\nresult None\nPOST /token -> 200\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":60}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 503",
+          "result None"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-401-twice",
+    "level": 1,
+    "name": "A second 401 gives up, and the token is gone for the next call",
+    "sample": false,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":300}\nResp POST /token 200 {\"token\":\"t3\",\"expires_in\":300}\nResp GET /me 401\nResp GET /me 401\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nGet /me",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 401\nPOST /token -> 200\nGET /me [t2] -> 401\nresult None\nPOST /token -> 200\nGET /me [t3] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t3\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 401",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 401",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 401",
+          "POST /token -> 200",
+          "GET /me [t2] -> 401",
+          "result None"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t3] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-other-status-keeps-token",
+    "level": 1,
+    "name": "A 404 or 500 returns None, keeps the token and is not retried",
+    "sample": false,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}\nResp GET /missing 404\nResp GET /orders 500\nResp GET /me 200 {\"id\":\"u1\"}\nGet /missing\nGet /orders\nGet /me",
+    "expected": "POST /token -> 200\nGET /missing [t1] -> 404\nresult None\nGET /orders [t1] -> 500\nresult None\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /missing 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /orders 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /missing",
+        "out": [
+          "POST /token -> 200",
+          "GET /missing [t1] -> 404",
+          "result None"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/missing'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Get /orders",
+        "out": [
+          "GET /orders [t1] -> 500",
+          "result None"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/orders'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-expiry-boundary",
+    "level": 1,
+    "name": "Valid one second before expiry, expired at the exact second",
+    "sample": false,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":60}\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":60}\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nTick 59\nGet /me\nTick 1\nGet /me",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}\nnow 59\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}\nnow 60\nPOST /token -> 200\nGET /me [t2] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":60}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":60}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 59",
+        "out": [
+          "now 59"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [
+          "now 60"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t2] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-expired-then-401",
+    "level": 1,
+    "name": "An expired token and a 401 in the same call need two new tokens",
+    "sample": false,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":10}\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":10}\nResp POST /token 200 {\"token\":\"t3\",\"expires_in\":10}\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /me 401\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nTick 10\nGet /me",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}\nnow 10\nPOST /token -> 200\nGET /me [t2] -> 401\nPOST /token -> 200\nGET /me [t3] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":10}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":10}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t3\",\"expires_in\":10}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 401",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 10",
+        "out": [
+          "now 10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t2] -> 401",
+          "POST /token -> 200",
+          "GET /me [t3] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-renewal-after-401-fails",
+    "level": 1,
+    "name": "The token endpoint fails after a 401",
+    "sample": false,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}\nResp POST /token 500\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":300}\nResp GET /me 401\nResp GET /me 200 {\"id\":\"u1\"}\nGet /me\nGet /me",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 401\nPOST /token -> 500\nresult None\nPOST /token -> 200\nGET /me [t2] -> 200\nresult {\"id\": \"u1\"}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":300}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 401",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 401",
+          "POST /token -> 500",
+          "result None"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t2] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-different-paths",
+    "level": 1,
+    "name": "One token is shared across every path",
+    "sample": false,
+    "input": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":100}\nResp POST /token 200 {\"token\":\"t2\",\"expires_in\":100}\nResp GET /me 200 {\"id\":\"u1\"}\nResp GET /teams 200 {\"teams\":[\"ops\"]}\nResp GET /teams 200 {\"teams\":[\"ops\",\"web\"]}\nGet /me\nTick 40\nGet /teams\nTick 70\nGet /teams",
+    "expected": "POST /token -> 200\nGET /me [t1] -> 200\nresult {\"id\": \"u1\"}\nnow 40\nGET /teams [t1] -> 200\nresult {\"teams\": [\"ops\"]}\nnow 110\nPOST /token -> 200\nGET /teams [t2] -> 200\nresult {\"teams\": [\"ops\", \"web\"]}",
+    "steps": [
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t1\",\"expires_in\":100}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp POST /token 200 {\"token\":\"t2\",\"expires_in\":100}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /me 200 {\"id\":\"u1\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /teams 200 {\"teams\":[\"ops\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Resp GET /teams 200 {\"teams\":[\"ops\",\"web\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Get /me",
+        "out": [
+          "POST /token -> 200",
+          "GET /me [t1] -> 200",
+          "result {\"id\": \"u1\"}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/me'"
+            ],
+            "returns": "{'id': 'u1'}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 40",
+        "out": [
+          "now 40"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /teams",
+        "out": [
+          "GET /teams [t1] -> 200",
+          "result {\"teams\": [\"ops\"]}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/teams'"
+            ],
+            "returns": "{'teams': ['ops']}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 70",
+        "out": [
+          "now 110"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Get /teams",
+        "out": [
+          "POST /token -> 200",
+          "GET /teams [t2] -> 200",
+          "result {\"teams\": [\"ops\", \"web\"]}"
+        ],
+        "calls": [
+          {
+            "target": "Session",
+            "method": "get",
+            "args": [
+              "'/teams'"
+            ],
+            "returns": "{'teams': ['ops', 'web']}"
+          }
+        ]
+      }
+    ]
+  }
+]

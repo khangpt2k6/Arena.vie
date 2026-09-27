@@ -21,7 +21,13 @@ import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
+import { circuitBreaker } from './integration/circuit-breaker'
 import { paginatedDirectory } from './integration/paginated-directory'
+import { rateLimitedUploader } from './integration/rate-limited-uploader'
+import { structuredExtraction } from './integration/structured-extraction'
+import { tokenSession } from './integration/token-session'
+import { toolCallingAgent } from './integration/tool-calling-agent'
+import { webhookLedger } from './integration/webhook-ledger'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
@@ -94,7 +100,13 @@ export const problems: Problem[] = [
   overheatController,
   buildScheduler,
   // Integrating what you do not control
+  tokenSession,
+  structuredExtraction,
+  webhookLedger,
   paginatedDirectory,
+  circuitBreaker,
+  rateLimitedUploader,
+  toolCallingAgent,
 ]
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))

@@ -57,6 +57,13 @@ INTERNAL = {
     # test input is a wire script, so nothing outside the solution can reach
     # them. _get and _remember are already excluded by their leading underscore.
     "paginated-directory": {"should_retry", "wait_for"},
+    # The same shape on the rest of the integration track: a policy or store
+    # class the facade consults, and a test input that is a wire script, so
+    # only the facade's own methods are ever called from outside.
+    "circuit-breaker": {"allow", "record_success", "record_failure"},
+    "rate-limited-uploader": {"wait_time", "take"},
+    "token-session": {"current", "save", "clear"},
+    "tool-calling-agent": {"call"},
     # MinHeap.push is the scheduler's own, reached only from inside
     # Scheduler.add and Scheduler._release, and record_calls only logs the
     # outermost call, so it can never appear in a trace. MinHeap.pop shares

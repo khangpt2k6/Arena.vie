@@ -171,12 +171,14 @@ validate, retry, stay in budget, degrade instead of crash.
 
 | # | Problem | What it tests | Status |
 | --- | --- | --- | --- |
-| 1 | Paginated Directory | Cursor pagination, retry with Retry-After on a virtual clock, dedupe across pages, a per record cache | shipped |
-| 2 | Webhook Ledger | Duplicate and out of order events, idempotency keys, reconstructing the correct final state | queued |
-| 3 | Rate Limited Sync | A client side token bucket, backoff under a wall clock budget | queued |
-| 4 | Structured Extraction | Fenced and malformed JSON, schema validation, a repair retry, a partial fallback | queued |
-| 5 | Tool Calling Agent | A loop over judge written tools, an iteration cap, a tool that raises, a tool that does not exist | queued |
-| 6 | Eval Harness | A judge written scorer, pass rate over a case set, catching a regression between two prompt versions inside a token budget | queued |
+| 1 | Expiring Token Session | Reusing a token until it expires, renewing on a 401 exactly once, never renewing early | shipped |
+| 2 | Structured Extraction | Fenced JSON, trailing commas, field validation, a refusal that stops, a timeout that counts as an attempt | shipped |
+| 3 | Webhook Ledger | Duplicate and out of order events, versions, recording an idempotency key only on a final answer, 404 against 5xx | shipped |
+| 4 | Paginated Directory | Cursor pagination, retry with Retry-After on a virtual clock, dedupe across pages, a per record cache | shipped |
+| 5 | Circuit Breaker | Consecutive failure count, open, half open trial, cooldown on a virtual clock, last good value fallback | shipped |
+| 6 | Rate Limited Uploader | A client side copy of the server's token bucket, zero 429s, 503 retries that cost tokens, a hard deadline | shipped |
+| 7 | Tool Calling Agent | A loop over judge written tools, the full transcript on every call, unknown and raising tools, a step limit | shipped |
+| 8 | Eval Harness | A judge written scorer, pass rate over a case set, catching a regression between two prompt versions inside a token budget | queued |
 
 ## Track F: tutorial track
 

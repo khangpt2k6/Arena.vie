@@ -1,0 +1,663 @@
+[
+  {
+    "id": "ex-agent-api",
+    "level": 1,
+    "name": "One tool call, then the answer",
+    "sample": true,
+    "input": "New 5 add,weather\nReply {\"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 3}}\nReply {\"answer\": \"2 + 3 = 5\"}\nAsk What is 2 + 3?",
+    "expected": "model sees 1 messages, last user: What is 2 + 3?\ntool add {\"a\": 2, \"b\": 3}\nmodel sees 3 messages, last tool: 5\nanswer 2 + 3 = 5",
+    "steps": [
+      {
+        "cmd": "New 5 add,weather",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>, <WeatherTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 3}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"2 + 3 = 5\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask What is 2 + 3?",
+        "out": [
+          "model sees 1 messages, last user: What is 2 + 3?",
+          "tool add {\"a\": 2, \"b\": 3}",
+          "model sees 3 messages, last tool: 5",
+          "answer 2 + 3 = 5"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'What is 2 + 3?'"
+            ],
+            "returns": "'2 + 3 = 5'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-two-tools-history-grows",
+    "level": 1,
+    "name": "Two tool calls, and the model sees the whole history",
+    "sample": true,
+    "input": "New 5 add,weather\nReply {\"tool\": \"weather\", \"args\": {\"city\": \"Paris\"}}\nReply {\"tool\": \"weather\", \"args\": {\"city\": \"Hanoi\"}}\nReply {\"answer\": \"Hanoi is warmer\"}\nAsk Is Paris or Hanoi warmer?",
+    "expected": "model sees 1 messages, last user: Is Paris or Hanoi warmer?\ntool weather {\"city\": \"Paris\"}\nmodel sees 3 messages, last tool: 18C, sunny\ntool weather {\"city\": \"Hanoi\"}\nmodel sees 5 messages, last tool: 31C, humid\nanswer Hanoi is warmer",
+    "steps": [
+      {
+        "cmd": "New 5 add,weather",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>, <WeatherTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"weather\", \"args\": {\"city\": \"Paris\"}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"tool\": \"weather\", \"args\": {\"city\": \"Hanoi\"}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"Hanoi is warmer\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask Is Paris or Hanoi warmer?",
+        "out": [
+          "model sees 1 messages, last user: Is Paris or Hanoi warmer?",
+          "tool weather {\"city\": \"Paris\"}",
+          "model sees 3 messages, last tool: 18C, sunny",
+          "tool weather {\"city\": \"Hanoi\"}",
+          "model sees 5 messages, last tool: 31C, humid",
+          "answer Hanoi is warmer"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Is Paris or Hanoi warmer?'"
+            ],
+            "returns": "'Hanoi is warmer'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-unknown-tool",
+    "level": 1,
+    "name": "An unknown tool name is reported back to the model",
+    "sample": true,
+    "input": "New 5 add,weather\nReply {\"tool\": \"search\", \"args\": {\"q\": \"news\"}}\nReply {\"answer\": \"I cannot search\"}\nAsk Any news today?",
+    "expected": "model sees 1 messages, last user: Any news today?\nmodel sees 3 messages, last tool: error: unknown tool search\nanswer I cannot search",
+    "steps": [
+      {
+        "cmd": "New 5 add,weather",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>, <WeatherTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"search\", \"args\": {\"q\": \"news\"}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"I cannot search\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask Any news today?",
+        "out": [
+          "model sees 1 messages, last user: Any news today?",
+          "model sees 3 messages, last tool: error: unknown tool search",
+          "answer I cannot search"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Any news today?'"
+            ],
+            "returns": "'I cannot search'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-tool-raises",
+    "level": 1,
+    "name": "A tool that raises becomes an error message, not a crash",
+    "sample": true,
+    "input": "New 5 add,weather\nReply {\"tool\": \"weather\", \"args\": {\"city\": \"Oslo\"}}\nReply {\"tool\": \"add\", \"args\": {\"a\": 1}}\nReply {\"answer\": \"No data\"}\nAsk Weather in Oslo, and 1 plus what?",
+    "expected": "model sees 1 messages, last user: Weather in Oslo, and 1 plus what?\ntool weather {\"city\": \"Oslo\"}\nmodel sees 3 messages, last tool: error: no weather for Oslo\ntool add {\"a\": 1}\nmodel sees 5 messages, last tool: error: add needs a and b\nanswer No data",
+    "steps": [
+      {
+        "cmd": "New 5 add,weather",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>, <WeatherTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"weather\", \"args\": {\"city\": \"Oslo\"}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 1}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"No data\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask Weather in Oslo, and 1 plus what?",
+        "out": [
+          "model sees 1 messages, last user: Weather in Oslo, and 1 plus what?",
+          "tool weather {\"city\": \"Oslo\"}",
+          "model sees 3 messages, last tool: error: no weather for Oslo",
+          "tool add {\"a\": 1}",
+          "model sees 5 messages, last tool: error: add needs a and b",
+          "answer No data"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Weather in Oslo, and 1 plus what?'"
+            ],
+            "returns": "'No data'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-invalid-replies",
+    "level": 1,
+    "name": "Prose, an array and an object with neither key are invalid",
+    "sample": false,
+    "input": "New 5 add\nReply Sure! Let me add those.\nReply [\"add\", 1, 2]\nReply {\"thought\": \"use add\"}\nReply {\"answer\": 3}\nAsk What is 1 + 2?",
+    "expected": "model sees 1 messages, last user: What is 1 + 2?\nmodel sees 3 messages, last tool: error: invalid reply\nmodel sees 5 messages, last tool: error: invalid reply\nmodel sees 7 messages, last tool: error: invalid reply\nanswer 3",
+    "steps": [
+      {
+        "cmd": "New 5 add",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply Sure! Let me add those.",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply [\"add\", 1, 2]",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"thought\": \"use add\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": 3}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask What is 1 + 2?",
+        "out": [
+          "model sees 1 messages, last user: What is 1 + 2?",
+          "model sees 3 messages, last tool: error: invalid reply",
+          "model sees 5 messages, last tool: error: invalid reply",
+          "model sees 7 messages, last tool: error: invalid reply",
+          "answer 3"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'What is 1 + 2?'"
+            ],
+            "returns": "'3'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-step-limit",
+    "level": 1,
+    "name": "The model never answers within max_steps",
+    "sample": true,
+    "input": "New 2 add\nReply {\"tool\": \"add\", \"args\": {\"a\": 1, \"b\": 1}}\nReply {\"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 2}}\nAsk Keep adding",
+    "expected": "model sees 1 messages, last user: Keep adding\ntool add {\"a\": 1, \"b\": 1}\nmodel sees 3 messages, last tool: 2\ntool add {\"a\": 2, \"b\": 2}\nanswer error: step limit",
+    "steps": [
+      {
+        "cmd": "New 2 add",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>]",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 1, \"b\": 1}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 2, \"b\": 2}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask Keep adding",
+        "out": [
+          "model sees 1 messages, last user: Keep adding",
+          "tool add {\"a\": 1, \"b\": 1}",
+          "model sees 3 messages, last tool: 2",
+          "tool add {\"a\": 2, \"b\": 2}",
+          "answer error: step limit"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Keep adding'"
+            ],
+            "returns": "'error: step limit'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-model-down",
+    "level": 1,
+    "name": "The model raises, so run stops at once",
+    "sample": false,
+    "input": "New 5 add\nReply {\"tool\": \"add\", \"args\": {\"a\": 4, \"b\": 5}}\nReply !down\nAsk What is 4 + 5?",
+    "expected": "model sees 1 messages, last user: What is 4 + 5?\ntool add {\"a\": 4, \"b\": 5}\nmodel sees 3 messages, last tool: 9\nanswer error: model unavailable",
+    "steps": [
+      {
+        "cmd": "New 5 add",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 4, \"b\": 5}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply !down",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask What is 4 + 5?",
+        "out": [
+          "model sees 1 messages, last user: What is 4 + 5?",
+          "tool add {\"a\": 4, \"b\": 5}",
+          "model sees 3 messages, last tool: 9",
+          "answer error: model unavailable"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'What is 4 + 5?'"
+            ],
+            "returns": "'error: model unavailable'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-judge-tool-no-args",
+    "level": 1,
+    "name": "A tool the statement never names, called without args",
+    "sample": false,
+    "input": "New 5 clock,weather\nReply {\"tool\": \"clock\"}\nReply {\"answer\": \"It is 09:30\"}\nAsk What time is it?",
+    "expected": "model sees 1 messages, last user: What time is it?\ntool clock {}\nmodel sees 3 messages, last tool: 09:30\nanswer It is 09:30",
+    "steps": [
+      {
+        "cmd": "New 5 clock,weather",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<ClockTool>, <WeatherTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"clock\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"It is 09:30\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask What time is it?",
+        "out": [
+          "model sees 1 messages, last user: What time is it?",
+          "tool clock {}",
+          "model sees 3 messages, last tool: 09:30",
+          "answer It is 09:30"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'What time is it?'"
+            ],
+            "returns": "'It is 09:30'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-fresh-history-per-run",
+    "level": 1,
+    "name": "Each run starts a new conversation",
+    "sample": false,
+    "input": "New 5 add\nReply {\"tool\": \"add\", \"args\": {\"a\": 10, \"b\": 5}}\nReply {\"answer\": \"15\"}\nReply {\"answer\": \"Hello\"}\nAsk What is 10 + 5?\nAsk Say hello",
+    "expected": "model sees 1 messages, last user: What is 10 + 5?\ntool add {\"a\": 10, \"b\": 5}\nmodel sees 3 messages, last tool: 15\nanswer 15\nmodel sees 1 messages, last user: Say hello\nanswer Hello",
+    "steps": [
+      {
+        "cmd": "New 5 add",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 10, \"b\": 5}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"15\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"answer\": \"Hello\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask What is 10 + 5?",
+        "out": [
+          "model sees 1 messages, last user: What is 10 + 5?",
+          "tool add {\"a\": 10, \"b\": 5}",
+          "model sees 3 messages, last tool: 15",
+          "answer 15"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'What is 10 + 5?'"
+            ],
+            "returns": "'15'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ask Say hello",
+        "out": [
+          "model sees 1 messages, last user: Say hello",
+          "answer Hello"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Say hello'"
+            ],
+            "returns": "'Hello'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-answer-wins",
+    "level": 1,
+    "name": "An object with both keys is treated as an answer",
+    "sample": false,
+    "input": "New 5 add\nReply {\"answer\": \"done\", \"tool\": \"add\", \"args\": {\"a\": 1, \"b\": 2}}\nAsk Finish now",
+    "expected": "model sees 1 messages, last user: Finish now\nanswer done",
+    "steps": [
+      {
+        "cmd": "New 5 add",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>]",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"answer\": \"done\", \"tool\": \"add\", \"args\": {\"a\": 1, \"b\": 2}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask Finish now",
+        "out": [
+          "model sees 1 messages, last user: Finish now",
+          "answer done"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Finish now'"
+            ],
+            "returns": "'done'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-step-limit-one",
+    "level": 1,
+    "name": "max_steps=1 with an answer on the first reply",
+    "sample": false,
+    "input": "New 1 add\nReply {\"answer\": \"fast\"}\nReply {\"tool\": \"add\", \"args\": {\"a\": 1, \"b\": 2}}\nAsk Quick one\nAsk Slow one",
+    "expected": "model sees 1 messages, last user: Quick one\nanswer fast\nmodel sees 1 messages, last user: Slow one\ntool add {\"a\": 1, \"b\": 2}\nanswer error: step limit",
+    "steps": [
+      {
+        "cmd": "New 1 add",
+        "out": [],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "[<AddTool>]",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply {\"answer\": \"fast\"}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply {\"tool\": \"add\", \"args\": {\"a\": 1, \"b\": 2}}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ask Quick one",
+        "out": [
+          "model sees 1 messages, last user: Quick one",
+          "answer fast"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Quick one'"
+            ],
+            "returns": "'fast'"
+          }
+        ]
+      },
+      {
+        "cmd": "Ask Slow one",
+        "out": [
+          "model sees 1 messages, last user: Slow one",
+          "tool add {\"a\": 1, \"b\": 2}",
+          "answer error: step limit"
+        ],
+        "calls": [
+          {
+            "target": "Agent",
+            "method": "run",
+            "args": [
+              "'Slow one'"
+            ],
+            "returns": "'error: step limit'"
+          }
+        ]
+      }
+    ]
+  }
+]

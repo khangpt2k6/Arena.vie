@@ -1,0 +1,686 @@
+[
+  {
+    "id": "ex-uploader-api",
+    "level": 1,
+    "name": "Two tokens up front, then one every 5 seconds",
+    "sample": true,
+    "input": "New 2 5\nUpload 100 a,b,c,d",
+    "expected": "t=0 PUT /items/a -> 200\nt=0 PUT /items/b -> 200\nt=5 PUT /items/c -> 200\nt=10 PUT /items/d -> 200\nuploaded a,b,c,d\nnow 10",
+    "steps": [
+      {
+        "cmd": "New 2 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Upload 100 a,b,c,d",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=0 PUT /items/b -> 200",
+          "t=5 PUT /items/c -> 200",
+          "t=10 PUT /items/d -> 200",
+          "uploaded a,b,c,d",
+          "now 10"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c', 'd']",
+              "100"
+            ],
+            "returns": "['a', 'b', 'c', 'd']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-deadline-stops",
+    "level": 1,
+    "name": "The next request would be sent after the deadline",
+    "sample": true,
+    "input": "New 2 5\nUpload 7 a,b,c,d",
+    "expected": "t=0 PUT /items/a -> 200\nt=0 PUT /items/b -> 200\nt=5 PUT /items/c -> 200\nuploaded a,b,c\nnow 5",
+    "steps": [
+      {
+        "cmd": "New 2 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Upload 7 a,b,c,d",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=0 PUT /items/b -> 200",
+          "t=5 PUT /items/c -> 200",
+          "uploaded a,b,c",
+          "now 5"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c', 'd']",
+              "7"
+            ],
+            "returns": "['a', 'b', 'c']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-deadline-exact",
+    "level": 1,
+    "name": "A request sent exactly at the deadline is allowed",
+    "sample": false,
+    "input": "New 2 5\nUpload 10 a,b,c,d,e",
+    "expected": "t=0 PUT /items/a -> 200\nt=0 PUT /items/b -> 200\nt=5 PUT /items/c -> 200\nt=10 PUT /items/d -> 200\nuploaded a,b,c,d\nnow 10",
+    "steps": [
+      {
+        "cmd": "New 2 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Upload 10 a,b,c,d,e",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=0 PUT /items/b -> 200",
+          "t=5 PUT /items/c -> 200",
+          "t=10 PUT /items/d -> 200",
+          "uploaded a,b,c,d",
+          "now 10"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c', 'd', 'e']",
+              "10"
+            ],
+            "returns": "['a', 'b', 'c', 'd']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-503-retry-uses-tokens",
+    "level": 1,
+    "name": "Each retry after a 503 waits for its own token",
+    "sample": true,
+    "input": "New 1 3\nFail b 503 503\nUpload 100 a,b,c",
+    "expected": "t=0 PUT /items/a -> 200\nt=3 PUT /items/b -> 503\nt=6 PUT /items/b -> 503\nt=9 PUT /items/b -> 200\nt=12 PUT /items/c -> 200\nuploaded a,b,c\nnow 12",
+    "steps": [
+      {
+        "cmd": "New 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Fail b 503 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 100 a,b,c",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=3 PUT /items/b -> 503",
+          "t=6 PUT /items/b -> 503",
+          "t=9 PUT /items/b -> 200",
+          "t=12 PUT /items/c -> 200",
+          "uploaded a,b,c",
+          "now 12"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c']",
+              "100"
+            ],
+            "returns": "['a', 'b', 'c']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-503-three-times",
+    "level": 1,
+    "name": "Three 503s skip the item and the upload continues",
+    "sample": false,
+    "input": "New 3 4\nFail a 503 503 503\nUpload 100 a,b",
+    "expected": "t=0 PUT /items/a -> 503\nt=0 PUT /items/a -> 503\nt=0 PUT /items/a -> 503\nt=4 PUT /items/b -> 200\nuploaded b\nnow 4",
+    "steps": [
+      {
+        "cmd": "New 3 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "3",
+              "4"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Fail a 503 503 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 100 a,b",
+        "out": [
+          "t=0 PUT /items/a -> 503",
+          "t=0 PUT /items/a -> 503",
+          "t=0 PUT /items/a -> 503",
+          "t=4 PUT /items/b -> 200",
+          "uploaded b",
+          "now 4"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b']",
+              "100"
+            ],
+            "returns": "['b']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-other-status-skips",
+    "level": 1,
+    "name": "A 404 or 500 skips the item with no retry",
+    "sample": false,
+    "input": "New 2 2\nFail b 404\nFail c 500\nUpload 100 a,b,c,d",
+    "expected": "t=0 PUT /items/a -> 200\nt=0 PUT /items/b -> 404\nt=2 PUT /items/c -> 500\nt=4 PUT /items/d -> 200\nuploaded a,d\nnow 4",
+    "steps": [
+      {
+        "cmd": "New 2 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Fail b 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Fail c 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 100 a,b,c,d",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=0 PUT /items/b -> 404",
+          "t=2 PUT /items/c -> 500",
+          "t=4 PUT /items/d -> 200",
+          "uploaded a,d",
+          "now 4"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c', 'd']",
+              "100"
+            ],
+            "returns": "['a', 'd']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-idle-refills-to-capacity",
+    "level": 1,
+    "name": "Idle time refills the bucket, but never past capacity",
+    "sample": true,
+    "input": "New 3 10\nUpload 100 a,b,c\nIdle 100\nUpload 200 d,e,f,g",
+    "expected": "t=0 PUT /items/a -> 200\nt=0 PUT /items/b -> 200\nt=0 PUT /items/c -> 200\nuploaded a,b,c\nnow 0\nnow 100\nt=100 PUT /items/d -> 200\nt=100 PUT /items/e -> 200\nt=100 PUT /items/f -> 200\nt=110 PUT /items/g -> 200\nuploaded d,e,f,g\nnow 110",
+    "steps": [
+      {
+        "cmd": "New 3 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "3",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Upload 100 a,b,c",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=0 PUT /items/b -> 200",
+          "t=0 PUT /items/c -> 200",
+          "uploaded a,b,c",
+          "now 0"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c']",
+              "100"
+            ],
+            "returns": "['a', 'b', 'c']"
+          }
+        ]
+      },
+      {
+        "cmd": "Idle 100",
+        "out": [
+          "now 100"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 200 d,e,f,g",
+        "out": [
+          "t=100 PUT /items/d -> 200",
+          "t=100 PUT /items/e -> 200",
+          "t=100 PUT /items/f -> 200",
+          "t=110 PUT /items/g -> 200",
+          "uploaded d,e,f,g",
+          "now 110"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['d', 'e', 'f', 'g']",
+              "200"
+            ],
+            "returns": "['d', 'e', 'f', 'g']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-refill-on-multiples",
+    "level": 1,
+    "name": "Tokens arrive at multiples of refill_seconds, not after the last request",
+    "sample": false,
+    "input": "New 1 5\nIdle 7\nUpload 100 a,b,c",
+    "expected": "now 7\nt=7 PUT /items/a -> 200\nt=10 PUT /items/b -> 200\nt=15 PUT /items/c -> 200\nuploaded a,b,c\nnow 15",
+    "steps": [
+      {
+        "cmd": "New 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Idle 7",
+        "out": [
+          "now 7"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 100 a,b,c",
+        "out": [
+          "t=7 PUT /items/a -> 200",
+          "t=10 PUT /items/b -> 200",
+          "t=15 PUT /items/c -> 200",
+          "uploaded a,b,c",
+          "now 15"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c']",
+              "100"
+            ],
+            "returns": "['a', 'b', 'c']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-empty-list",
+    "level": 1,
+    "name": "Nothing to upload",
+    "sample": false,
+    "input": "New 2 5\nUpload 10 -",
+    "expected": "uploaded -\nnow 0",
+    "steps": [
+      {
+        "cmd": "New 2 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Upload 10 -",
+        "out": [
+          "uploaded -",
+          "now 0"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "[]",
+              "10"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-deadline-during-retry",
+    "level": 1,
+    "name": "The deadline can stop a retry",
+    "sample": false,
+    "input": "New 1 10\nFail a 503 503\nUpload 15 a,b",
+    "expected": "t=0 PUT /items/a -> 503\nt=10 PUT /items/a -> 503\nuploaded -\nnow 10",
+    "steps": [
+      {
+        "cmd": "New 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Fail a 503 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 15 a,b",
+        "out": [
+          "t=0 PUT /items/a -> 503",
+          "t=10 PUT /items/a -> 503",
+          "uploaded -",
+          "now 10"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b']",
+              "15"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-long-run",
+    "level": 1,
+    "name": "Ten items through a bucket of three",
+    "sample": false,
+    "input": "New 3 2\nFail e 503\nFail h 404\nUpload 12 a,b,c,d,e,f,g,h,i,j",
+    "expected": "t=0 PUT /items/a -> 200\nt=0 PUT /items/b -> 200\nt=0 PUT /items/c -> 200\nt=2 PUT /items/d -> 200\nt=4 PUT /items/e -> 503\nt=6 PUT /items/e -> 200\nt=8 PUT /items/f -> 200\nt=10 PUT /items/g -> 200\nt=12 PUT /items/h -> 404\nuploaded a,b,c,d,e,f,g\nnow 12",
+    "steps": [
+      {
+        "cmd": "New 3 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "TokenBucket",
+            "method": "__init__",
+            "args": [
+              "3",
+              "2"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Uploader",
+            "method": "__init__",
+            "args": [
+              "<ApiClient>",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Fail e 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Fail h 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Upload 12 a,b,c,d,e,f,g,h,i,j",
+        "out": [
+          "t=0 PUT /items/a -> 200",
+          "t=0 PUT /items/b -> 200",
+          "t=0 PUT /items/c -> 200",
+          "t=2 PUT /items/d -> 200",
+          "t=4 PUT /items/e -> 503",
+          "t=6 PUT /items/e -> 200",
+          "t=8 PUT /items/f -> 200",
+          "t=10 PUT /items/g -> 200",
+          "t=12 PUT /items/h -> 404",
+          "uploaded a,b,c,d,e,f,g",
+          "now 12"
+        ],
+        "calls": [
+          {
+            "target": "Uploader",
+            "method": "upload",
+            "args": [
+              "['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']",
+              "12"
+            ],
+            "returns": "['a', 'b', 'c', 'd', 'e', 'f', 'g']"
+          }
+        ]
+      }
+    ]
+  }
+]

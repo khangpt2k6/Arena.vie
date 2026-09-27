@@ -1,0 +1,696 @@
+[
+  {
+    "id": "ex-extraction-api",
+    "level": 1,
+    "name": "Parse a fenced reply, retry a drifted key",
+    "sample": true,
+    "input": "Parse \"```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31,}\\n```\"\nReply \"{\\\"full_name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"\nReply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"\nExtract Ann (31) can be reached at ann@x.io",
+    "expected": "parsed {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}\nresult {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}\ncalls 2",
+    "steps": [
+      {
+        "cmd": "Parse \"```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31,}\\n```\"",
+        "out": [
+          "parsed {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'```json\\n{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 31,}\\n```'"
+            ],
+            "returns": "{'name': 'Ann', 'email': 'ann@x.io', 'age': 31}"
+          }
+        ]
+      },
+      {
+        "cmd": "Reply \"{\\\"full_name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "{'name': 'Ann', 'email': 'ann@x.io', 'age': 31}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-parse-valid-shapes",
+    "level": 1,
+    "name": "Plain JSON, a bare fence, nested trailing commas, extra keys",
+    "sample": true,
+    "input": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"\nParse \"```\\n{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": 45}\\n```\"\nParse \"{\\\"name\\\": \\\"Cy\\\", \\\"email\\\": \\\"cy@z.io\\\", \\\"age\\\": 7, \\\"tags\\\": [\\\"a\\\", \\\"b\\\",],}\"\nParse \"  {\\\"name\\\": \\\"Di\\\", \\\"email\\\": \\\"di@w.io\\\", \\\"age\\\": 0, \\\"city\\\": \\\"Hue\\\"}  \"\nParse \"{\\\"name\\\": \\\"Ed\\\", \\\"email\\\": \\\"ed@v.io\\\", \\\"age\\\": 150}\"",
+    "expected": "parsed {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}\nparsed {\"age\": 45, \"email\": \"bo@y.io\", \"name\": \"Bo\"}\nparsed {\"age\": 7, \"email\": \"cy@z.io\", \"name\": \"Cy\"}\nparsed {\"age\": 0, \"email\": \"di@w.io\", \"name\": \"Di\"}\nparsed {\"age\": 150, \"email\": \"ed@v.io\", \"name\": \"Ed\"}",
+    "steps": [
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [
+          "parsed {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 31}'"
+            ],
+            "returns": "{'name': 'Ann', 'email': 'ann@x.io', 'age': 31}"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"```\\n{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": 45}\\n```\"",
+        "out": [
+          "parsed {\"age\": 45, \"email\": \"bo@y.io\", \"name\": \"Bo\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'```\\n{\"name\": \"Bo\", \"email\": \"bo@y.io\", \"age\": 45}\\n```'"
+            ],
+            "returns": "{'name': 'Bo', 'email': 'bo@y.io', 'age': 45}"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Cy\\\", \\\"email\\\": \\\"cy@z.io\\\", \\\"age\\\": 7, \\\"tags\\\": [\\\"a\\\", \\\"b\\\",],}\"",
+        "out": [
+          "parsed {\"age\": 7, \"email\": \"cy@z.io\", \"name\": \"Cy\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Cy\", \"email\": \"cy@z.io\", \"age\": 7, \"tags\": [\"a\", \"b\",],}'"
+            ],
+            "returns": "{'name': 'Cy', 'email': 'cy@z.io', 'age': 7}"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"  {\\\"name\\\": \\\"Di\\\", \\\"email\\\": \\\"di@w.io\\\", \\\"age\\\": 0, \\\"city\\\": \\\"Hue\\\"}  \"",
+        "out": [
+          "parsed {\"age\": 0, \"email\": \"di@w.io\", \"name\": \"Di\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'  {\"name\": \"Di\", \"email\": \"di@w.io\", \"age\": 0, \"city\": \"Hue\"}  '"
+            ],
+            "returns": "{'name': 'Di', 'email': 'di@w.io', 'age': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ed\\\", \\\"email\\\": \\\"ed@v.io\\\", \\\"age\\\": 150}\"",
+        "out": [
+          "parsed {\"age\": 150, \"email\": \"ed@v.io\", \"name\": \"Ed\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ed\", \"email\": \"ed@v.io\", \"age\": 150}'"
+            ],
+            "returns": "{'name': 'Ed', 'email': 'ed@v.io', 'age': 150}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-parse-invalid-fields",
+    "level": 1,
+    "name": "Each field rule on its own",
+    "sample": true,
+    "input": "Parse \"{\\\"name\\\": \\\"\\\", \\\"email\\\": \\\"a@x.io\\\", \\\"age\\\": 3}\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann.x.io\\\", \\\"age\\\": 3}\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": \\\"31\\\"}\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": true}\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 151}\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 30.5}\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\"}\"",
+    "expected": "parsed None\nparsed None\nparsed None\nparsed None\nparsed None\nparsed None\nparsed None",
+    "steps": [
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"\\\", \\\"email\\\": \\\"a@x.io\\\", \\\"age\\\": 3}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"\", \"email\": \"a@x.io\", \"age\": 3}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann.x.io\\\", \\\"age\\\": 3}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann.x.io\", \"age\": 3}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": \\\"31\\\"}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": \"31\"}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": true}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": true}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 151}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 151}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 30.5}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 30.5}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\"}\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\"}'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-parse-not-an-object",
+    "level": 1,
+    "name": "Arrays, prose, text before a fence, an unclosed fence",
+    "sample": false,
+    "input": "Parse \"[{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}]\"\nParse \"Sure! Ann is 31.\"\nParse \"Here you go:\\n```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\\n```\"\nParse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31\"\nParse \"```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+    "expected": "parsed None\nparsed None\nparsed None\nparsed None\nparsed {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}",
+    "steps": [
+      {
+        "cmd": "Parse \"[{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}]\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'[{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 31}]'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"Sure! Ann is 31.\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'Sure! Ann is 31.'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"Here you go:\\n```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\\n```\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'Here you go:\\n```json\\n{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 31}\\n```'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31\"",
+        "out": [
+          "parsed None"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 31'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse \"```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [
+          "parsed {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}"
+        ],
+        "calls": [
+          {
+            "target": "ReplyParser",
+            "method": "parse",
+            "args": [
+              "'```json\\n{\"name\": \"Ann\", \"email\": \"ann@x.io\", \"age\": 31}'"
+            ],
+            "returns": "{'name': 'Ann', 'email': 'ann@x.io', 'age': 31}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-refusal-stops",
+    "level": 1,
+    "name": "A refusal returns None with no retry",
+    "sample": true,
+    "input": "Reply \"I can't help with personal data.\"\nReply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"\nExtract Ann (31) can be reached at ann@x.io",
+    "expected": "result None\ncalls 1",
+    "steps": [
+      {
+        "cmd": "Reply \"I can't help with personal data.\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result None",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-three-bad-replies",
+    "level": 1,
+    "name": "Three invalid replies use up every attempt",
+    "sample": false,
+    "input": "Reply \"{\\\"name\\\": \\\"Ann\\\"}\"\nReply \"{\\\"name\\\": \\\"Ann\\\", \\\"age\\\": 31}\"\nReply \"not json {\"\nExtract Ann (31) can be reached at ann@x.io",
+    "expected": "result None\ncalls 3",
+    "steps": [
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\"}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"not json {\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result None",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-timeout-then-ok",
+    "level": 1,
+    "name": "A timeout counts as a failed attempt",
+    "sample": false,
+    "input": "Reply !timeout\nReply \"```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\\n```\"\nExtract Ann (31) can be reached at ann@x.io",
+    "expected": "result {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}\ncalls 2",
+    "steps": [
+      {
+        "cmd": "Reply !timeout",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"```json\\n{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\\n```\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "{'name': 'Ann', 'email': 'ann@x.io', 'age': 31}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-max-attempts-two",
+    "level": 1,
+    "name": "max_attempts=2 stops after two calls",
+    "sample": true,
+    "input": "New 2\nReply \"{\\\"name\\\": \\\"Ann\\\", \\\"age\\\": 31}\"\nReply !timeout\nReply \"{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": 45}\"\nExtract Ann (31) can be reached at ann@x.io\nExtract Bo is 45, bo@y.io",
+    "expected": "result None\ncalls 2\nresult {\"age\": 45, \"email\": \"bo@y.io\", \"name\": \"Bo\"}\ncalls 3",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply !timeout",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": 45}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result None",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Extract Bo is 45, bo@y.io",
+        "out": [
+          "result {\"age\": 45, \"email\": \"bo@y.io\", \"name\": \"Bo\"}",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Bo is 45, bo@y.io'"
+            ],
+            "returns": "{'name': 'Bo', 'email': 'bo@y.io', 'age': 45}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-invalid-then-refusal",
+    "level": 1,
+    "name": "A refusal after an invalid reply still stops",
+    "sample": false,
+    "input": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": -1}\"\nReply \"No.\"\nReply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"\nExtract Ann (31) can be reached at ann@x.io",
+    "expected": "result None\ncalls 2",
+    "steps": [
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": -1}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"No.\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result None",
+          "calls 2"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i-two-texts",
+    "level": 1,
+    "name": "Each extract call gets its own attempts",
+    "sample": false,
+    "input": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"\nReply \"{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": \\\"45\\\"}\"\nReply \"{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": 45,}\"\nExtract Ann (31) can be reached at ann@x.io\nExtract Bo is 45, bo@y.io",
+    "expected": "result {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}\ncalls 1\nresult {\"age\": 45, \"email\": \"bo@y.io\", \"name\": \"Bo\"}\ncalls 3",
+    "steps": [
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Ann\\\", \\\"email\\\": \\\"ann@x.io\\\", \\\"age\\\": 31}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": \\\"45\\\"}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Reply \"{\\\"name\\\": \\\"Bo\\\", \\\"email\\\": \\\"bo@y.io\\\", \\\"age\\\": 45,}\"",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Extract Ann (31) can be reached at ann@x.io",
+        "out": [
+          "result {\"age\": 31, \"email\": \"ann@x.io\", \"name\": \"Ann\"}",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "__init__",
+            "args": [
+              "<ModelClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Ann (31) can be reached at ann@x.io'"
+            ],
+            "returns": "{'name': 'Ann', 'email': 'ann@x.io', 'age': 31}"
+          }
+        ]
+      },
+      {
+        "cmd": "Extract Bo is 45, bo@y.io",
+        "out": [
+          "result {\"age\": 45, \"email\": \"bo@y.io\", \"name\": \"Bo\"}",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "Extractor",
+            "method": "extract",
+            "args": [
+              "'Bo is 45, bo@y.io'"
+            ],
+            "returns": "{'name': 'Bo', 'email': 'bo@y.io', 'age': 45}"
+          }
+        ]
+      }
+    ]
+  }
+]
