@@ -4,59 +4,114 @@ import runnerPython from './atm-cash-dispenser.runner.py?raw'
 import starterPython from './atm-cash-dispenser.starter.py?raw'
 
 const description = `
-<p>Design a cash machine that holds notes in a fixed set of denominations. It pays exact amounts only, and it reaches for the largest note it can.</p>
+<h3>Objective</h3>
+<p>Implement a cash machine that holds notes in a fixed set of denominations. It pays exact amounts only, using as many large notes as it can.</p>
 
-<p>Implement the <code>ATM</code> class:</p>
-<pre><code>ATM(denominations: list[int])
-def load(self, denomination: int, count: int) -> int
-def count(self, denomination: int) -> int
-def total(self) -> int
-def notes(self) -> int
-def inventory(self) -> list[str]
-def can_dispense(self, amount: int) -> bool
-def withdraw(self, amount: int) -> list[str]
-def empty(self) -> int</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class ATM:
+    def __init__(self, denominations)
+    def load(self, denomination, count) -&gt; int
+    def count(self, denomination) -&gt; int
+    def total(self) -&gt; int
+    def notes(self) -&gt; int
+    def inventory(self) -&gt; list[str]
+    def can_dispense(self, amount) -&gt; bool
+    def withdraw(self, amount) -&gt; list[str]
+    def empty(self) -&gt; int</code></pre>
+
+<h3>Note entries</h3>
+<p><code>inventory()</code> and <code>withdraw()</code> return a list of entries, one per denomination, in this format:</p>
+<pre><code>'&lt;denomination&gt; x&lt;count&gt;'</code></pre>
+<p>Three notes of 50 is <code>'50 x3'</code>. Both lists are ordered from the largest denomination to the smallest. An entry never has a count of 0.</p>
+
+<h3>Dispensing rule</h3>
 <ul>
-  <li><code>ATM(denominations)</code> builds a machine that accepts those denominations and holds no notes yet.</li>
-  <li><code>load(denomination, count)</code> adds notes of one denomination and returns how many of it the machine now holds.</li>
-  <li><code>count(denomination)</code> returns how many notes of that denomination are held.</li>
-  <li><code>total()</code> returns the cash held, as an amount.</li>
-  <li><code>notes()</code> returns how many notes are held, across every denomination.</li>
-  <li><code>inventory()</code> returns one entry per denomination the machine holds at least one of, largest first.</li>
-  <li><code>can_dispense(amount)</code> returns whether a withdrawal of that amount would succeed. It changes nothing.</li>
-  <li><code>withdraw(amount)</code> hands out the notes for that amount and returns them, largest first.</li>
-  <li><code>empty()</code> removes every note and returns the amount removed.</li>
+  <li>A withdrawal is exact. The machine pays a combination of the notes it holds that sums to the amount, or it pays nothing.</li>
+  <li>When several combinations work, the machine takes as many notes of the largest denomination as possible. If that ties, as many of the next largest, and so on down.</li>
+  <li>This is not the same as paying with the fewest notes. Holding one 6, two 5s and ten 1s, paying 10 takes the 6 and four 1s.</li>
+  <li>The largest note is not always part of a working combination. Holding one 4 and two 3s, paying 6 takes the two 3s.</li>
 </ul>
 
-<h3>Dispensing</h3>
+<h3>ATM(denominations)</h3>
+<p>Create a machine that accepts the given denominations and holds no notes.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A withdrawal is exact. The machine either finds a combination of notes it holds that sums to the amount, or it pays nothing.</li>
-  <li>Among the combinations that work, the machine takes as many of the largest denomination as it can. Where that ties, as many of the next largest, and so on down.</li>
-  <li>Taking the largest note is not always part of an answer. A machine holding one 4 and two 3s can pay 6, and only the two 3s do it.</li>
-  <li>This rule is not the same as paying in the fewest notes. Holding one 6, two 5s and ten 1s, paying 10 takes the 6 and four 1s.</li>
-  <li>A refused withdrawal leaves the machine exactly as it was.</li>
+  <li>If a denomination appears more than once, raise <code>ValueError('denominations must not repeat')</code>.</li>
+  <li>The denominations can be given in any order.</li>
 </ul>
 
-<h3>Validation</h3>
+<h3>ATM.load(denomination, count)</h3>
+<p>Add <code>count</code> notes of one denomination. Return how many notes of that denomination the machine now holds.</p>
+<p>Requirements:</p>
 <ul>
-  <li>The same denomination twice: <code>ValueError('denominations must not repeat')</code>.</li>
-  <li>A denomination the machine does not accept, on <code>load</code> or <code>count</code>: <code>ValueError('unknown denomination')</code>.</li>
-  <li>An amount no combination of held notes reaches: <code>ValueError('cannot dispense that amount')</code>.</li>
+  <li>If the machine does not accept <code>denomination</code>, raise <code>ValueError('unknown denomination')</code>.</li>
+  <li>Loading the same denomination again adds to the notes already held.</li>
 </ul>
 
-<h3>Output format</h3>
-<pre><code>inventory and withdraw entry -> f'{denomination} x{count}'</code></pre>
+<h3>ATM.count(denomination)</h3>
+<p>Return how many notes of that denomination the machine holds.</p>
+<p>Requirements:</p>
 <ul>
-  <li>Three fifties is <code>'50 x3'</code>. Both lists run largest denomination first, and neither ever carries a count of zero.</li>
+  <li>If the machine does not accept <code>denomination</code>, raise <code>ValueError('unknown denomination')</code>.</li>
+  <li>A denomination that was never loaded has a count of 0.</li>
+</ul>
+
+<h3>ATM.total(), ATM.notes(), ATM.inventory()</h3>
+<ul>
+  <li><code>total()</code> returns the value of all notes held: the sum of denomination times count.</li>
+  <li><code>notes()</code> returns the number of notes held across every denomination.</li>
+  <li><code>inventory()</code> returns one entry per denomination with at least one note held, largest first. An empty machine returns <code>[]</code>.</li>
+</ul>
+
+<h3>ATM.can_dispense(amount)</h3>
+<p>Return <code>True</code> if <code>withdraw(amount)</code> would succeed, otherwise <code>False</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>It never raises for an amount that cannot be paid. It returns <code>False</code>.</li>
+  <li>It does not change the notes held.</li>
+</ul>
+
+<h3>ATM.withdraw(amount)</h3>
+<p>Remove the notes for <code>amount</code> and return them as entries, largest denomination first.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The notes paid follow the dispensing rule above.</li>
+  <li>If no combination of held notes sums to <code>amount</code>, raise <code>ValueError('cannot dispense that amount')</code>.</li>
+  <li>A refused withdrawal leaves every count exactly as it was.</li>
+</ul>
+
+<h3>ATM.empty()</h3>
+<p>Remove every note. Return the value of the notes removed.</p>
+<p>Requirements:</p>
+<ul>
+  <li>An empty machine returns <code>0</code>.</li>
+  <li>The machine still accepts the same denominations afterwards and can be loaded again.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Denominations are positive whole numbers, fixed for the life of the machine.</li>
-  <li>Amounts and note counts are positive whole numbers. There is no fractional note and no float anywhere in this problem.</li>
-  <li>The machine holds no accounts, no cards and no limits. Notes are the only scarce thing in it.</li>
-  <li>An empty machine returns <code>[]</code> from <code>inventory()</code> and <code>0</code> from <code>total()</code>, <code>notes()</code> and <code>empty()</code>.</li>
+  <li>Denominations are positive integers.</li>
+  <li>Every <code>count</code> and every <code>amount</code> is a positive integer.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check the return value of every call and the exact message of every <code>ValueError</code>.</p>
+<p>A plain greedy loop is wrong. Holding one 4 and two 3s, it takes the 4, cannot make the remaining 2, and refuses 6. The machine must be able to take fewer notes of a larger denomination and try again.</p>
+
+<h3>Example</h3>
+<pre><code>atm = ATM([50, 20, 10])
+atm.load(50, 2)       # 2
+atm.load(20, 3)       # 3
+atm.load(10, 4)       # 4
+atm.total()           # 200
+atm.notes()           # 9
+atm.inventory()       # ['50 x2', '20 x3', '10 x4']
+atm.can_dispense(80)  # True
+atm.withdraw(80)      # ['50 x1', '20 x1', '10 x1']
+atm.count(50)         # 1
+atm.empty()           # 120
+atm.total()           # 0</code></pre>
 `
 
 export const atmCashDispenser: Problem = {

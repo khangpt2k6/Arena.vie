@@ -4,41 +4,117 @@ import runnerPython from './observer-stock-ticker.runner.py?raw'
 import starterPython from './observer-stock-ticker.starter.py?raw'
 
 const description = `
-<p>Design a stock ticker that notifies several interested parties whenever a price moves. The subject that publishes knows nothing about the concrete classes that listen.</p>
+<h3>Objective</h3>
+<p>Implement a stock ticker that notifies its listeners whenever the price
+changes. The stock does not know the concrete classes of its listeners.</p>
 
-<h3>Stock, the subject</h3>
-<pre><code>Stock(symbol: str, price: float)
-price: float                                   # read only property
-def subscribe(self, observer) -> None
-def unsubscribe(self, observer) -> None
-def set_price(self, price: float) -> None</code></pre>
+<p>The judge brings its own listener class. It inherits from nothing in the
+starter:</p>
+
+<pre><code>class SpyObserver:
+    messages: list[str]
+    def on_price_change(self, symbol, old_price, new_price) -&gt; None  # appends "{symbol} {old:.2f}&gt;{new:.2f}"</code></pre>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class Stock:
+    def __init__(self, symbol, price)
+    @property
+    def price(self) -&gt; float
+    def subscribe(self, observer) -&gt; None
+    def unsubscribe(self, observer) -&gt; None
+    def set_price(self, price) -&gt; None
+
+
+class PriceLogger:
+    messages: list[str]
+    def __init__(self)
+    def on_price_change(self, symbol, old_price, new_price) -&gt; None
+
+
+class ThresholdAlert:
+    messages: list[str]
+    def __init__(self, threshold)
+    def on_price_change(self, symbol, old_price, new_price) -&gt; None</code></pre>
+
+<h3>Listeners</h3>
 <ul>
-  <li><code>Stock(symbol, price)</code> creates a symbol at a starting price. Store it as <code>float(price)</code>, so an <code>int</code> handed to the constructor still reads back as a float.</li>
-  <li><code>price</code> is a read only property giving the current price. The judge reads <code>stock.price</code> with no brackets.</li>
-  <li><code>subscribe(observer)</code> registers any object with <code>on_price_change</code> and <code>messages</code>. Subscribing the same object twice changes nothing and never creates a duplicate.</li>
-  <li><code>unsubscribe(observer)</code> removes a listener. Removing one that is not subscribed changes nothing and does not raise.</li>
-  <li><code>set_price(price)</code> notifies nobody when the new price equals the old one. Otherwise it calls <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
+  <li>A listener is any object with a method <code>on_price_change(symbol, old_price, new_price)</code> and a <code>messages</code> list.</li>
+  <li><code>messages</code> starts as <code>[]</code>. The judge reads it directly.</li>
+  <li><code>PriceLogger</code> appends <code>"{symbol} {old_price:.2f} -&gt; {new_price:.2f}"</code> on every call, for example <code>"ACME 100.00 -&gt; 101.50"</code>.</li>
+  <li><code>ThresholdAlert(threshold)</code> appends <code>"ALERT {symbol} {new_price:.2f}"</code> only when <code>old_price &lt;= threshold &lt; new_price</code>, for example <code>"ALERT ACME 101.50"</code>. Any other change appends nothing.</li>
 </ul>
 
-<h3>The two listeners</h3>
-<p>Both expose <code>on_price_change(symbol: str, old_price: float, new_price: float) -> None</code> and a <code>messages</code> list starting at <code>[]</code>.</p>
+<h3>Extensibility</h3>
 <ul>
-  <li><code>PriceLogger()</code> takes no arguments and appends <code>'ACME 100.00 -&gt; 101.50'</code>, both prices at two decimal places.</li>
-  <li><code>ThresholdAlert(threshold)</code> records only when the price crosses the threshold upward, meaning the old price is at or below it and the new price is strictly above it. The string is <code>'ALERT ACME 101.50'</code>, at two decimal places.</li>
+  <li><code>Stock</code> must not name any listener class and must not check types.</li>
+  <li><code>Stock</code> may only call <code>on_price_change</code> on a listener.</li>
+  <li><code>SpyObserver</code> must work exactly like the built-in listeners, including on several stocks at once.</li>
 </ul>
 
-<h3>Extensibility requirement</h3>
-<p>The judge brings its own listener class. It inherits from nothing in the starter and has exactly one method, <code>on_price_change</code>, plus a <code>messages</code> list. A <code>Stock</code> that checks types or calls into a concrete class fails those cases.</p>
+<h3>Stock(symbol, price)</h3>
+<p>Create a stock with a symbol, a starting price and no listeners.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Store the price as <code>float(price)</code>.</li>
+</ul>
 
-<h3>Output format</h3>
-<pre><code>PriceLogger    -> f'{symbol} {old:.2f} -&gt; {new:.2f}'
-ThresholdAlert -> f'ALERT {symbol} {new:.2f}'</code></pre>
+<h3>Stock.price</h3>
+<p>A read only property that returns the current price. It is read as
+<code>stock.price</code>, without brackets.</p>
+
+<h3>Stock.subscribe(observer)</h3>
+<p>Add <code>observer</code> to the listeners.</p>
+<p>Requirements:</p>
+<ul>
+  <li>New listeners are notified after the ones already subscribed.</li>
+  <li>If <code>observer</code> is already subscribed, do nothing. It is notified once per change, not twice.</li>
+</ul>
+
+<h3>Stock.unsubscribe(observer)</h3>
+<p>Remove <code>observer</code> from the listeners.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>observer</code> is not subscribed, do nothing. Do not raise.</li>
+</ul>
+
+<h3>Stock.set_price(price)</h3>
+<p>Set the current price and notify the listeners.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the new price equals the current price, do nothing and notify nobody.</li>
+  <li>Otherwise store the new price, then call <code>on_price_change(symbol, old_price, new_price)</code> on every listener, in subscription order.</li>
+  <li>A listener subscribed to two stocks is notified by each stock with that stock's symbol.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Prices are <code>float</code> throughout, so <code>100.0</code> and not <code>100</code>. A symbol is a <code>str</code> such as <code>'ACME'</code>.</li>
-  <li>The judge reads <code>observer.messages</code> directly, so both the attribute name and the element format are part of the answer.</li>
+  <li><code>symbol</code> is a non-empty string, for example <code>"ACME"</code>.</li>
+  <li>Prices and thresholds are floats.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify:</p>
+<ol>
+  <li>The value of <code>stock.price</code>, printed with two decimals</li>
+  <li>The contents of every listener's <code>messages</code> list, in order</li>
+</ol>
+<p><code>ThresholdAlert</code> fires only on an upward crossing. A price that
+moves to exactly the threshold does not fire, and a price that is already above
+the threshold and rises again does not fire.</p>
+
+<h3>Example</h3>
+<pre><code>stock = Stock("ACME", 100.0)
+logger = PriceLogger()
+
+stock.subscribe(logger)
+stock.set_price(101.5)
+# logger.messages is ["ACME 100.00 -&gt; 101.50"]
+
+stock.price
+# 101.5
+
+stock.unsubscribe(logger)</code></pre>
 `
 
 export const observerStockTicker: Problem = {

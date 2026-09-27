@@ -4,56 +4,160 @@ import runnerPython from './builder-http-request.runner.py?raw'
 import starterPython from './builder-http-request.starter.py?raw'
 
 const description = `
-<p>Design a builder for HTTP requests. A request has a verb, a base url, path segments, query parameters, headers and possibly a body, and most of that is optional. Collect the parts one call at a time, validate once at the end, and return a finished request that can no longer change.</p>
+<h3>Objective</h3>
+<p>Implement a builder that collects the parts of an HTTP request one call at a
+time, checks them once in <code>build()</code>, and returns a finished
+<code>Request</code> that no later call can change.</p>
 
-<h3>RequestBuilder</h3>
-<pre><code>RequestBuilder(base_url: str)
-def method(self, verb: str) -> RequestBuilder
-def path(self, segment: str) -> RequestBuilder
-def query(self, key: str, value: str) -> RequestBuilder
-def header(self, name: str, value: str) -> RequestBuilder
-def body(self, text: str) -> RequestBuilder
-def build(self) -> Request</code></pre>
-<p>Every setter returns <code>self</code>, so calls chain.</p>
+<p>Implement the following classes:</p>
+
+<pre><code>class RequestBuilder:
+    def __init__(self, base_url)
+    def method(self, verb) -&gt; RequestBuilder
+    def path(self, segment) -&gt; RequestBuilder
+    def query(self, key, value) -&gt; RequestBuilder
+    def header(self, name, value) -&gt; RequestBuilder
+    def body(self, text) -&gt; RequestBuilder
+    def build(self) -&gt; Request
+
+
+class Request:
+    @property
+    def method(self) -&gt; str
+    @property
+    def url(self) -&gt; str
+    @property
+    def headers(self) -&gt; dict[str, str]
+    @property
+    def body(self) -&gt; str | None
+    def render(self) -&gt; str</code></pre>
+
+<p>Only <code>build()</code> creates a <code>Request</code>. The tests never
+construct one directly, so its constructor is up to you.</p>
+
+<h3>URL</h3>
 <ul>
-  <li><code>RequestBuilder(base_url)</code> stores the base with any trailing slash removed. The default verb is <code>'GET'</code>.</li>
-  <li><code>method(verb)</code> uppercases and stores the verb.</li>
-  <li><code>path(segment)</code> appends one segment, stripped of leading and trailing slashes. A segment that is empty after stripping is ignored.</li>
-  <li><code>query(key, value)</code> appends a parameter. Order is kept and the same key may appear more than once, so this is a list of pairs and not a dict.</li>
-  <li><code>header(name, value)</code> stores under the canonical name, so <code>'content-type'</code> and <code>'CONTENT-TYPE'</code> both become <code>'Content-Type'</code>. The last write for a name wins, so this one is a dict.</li>
-  <li><code>body(text)</code> sets the body.</li>
-  <li><code>build()</code> returns a new <code>Request</code>. It may be called any number of times, and it neither resets nor consumes the builder.</li>
+  <li>The url is the base url, then <code>'/'</code> and the path segments joined with <code>'/'</code>, then <code>'?'</code> and the query parameters joined with <code>'&amp;'</code>. Each parameter is written as <code>key=value</code>.</li>
+  <li>With no segments there is no <code>'/'</code> after the base. With no query parameters there is no <code>'?'</code>.</li>
+  <li>Nothing is percent encoded.</li>
+</ul>
+<p>For example, base <code>'https://api.test'</code>, segment <code>'search'</code>
+and the parameters <code>tag=red</code>, <code>page=2</code>, <code>tag=blue</code>
+give <code>'https://api.test/search?tag=red&amp;page=2&amp;tag=blue'</code>.</p>
+
+<h3>Header names</h3>
+<p>A header name is stored in canonical form: split it on <code>'-'</code>, write
+each part with its first letter uppercase and the rest lowercase, and join the
+parts with <code>'-'</code>. <code>'content-type'</code> and
+<code>'CONTENT-TYPE'</code> both become <code>'Content-Type'</code>.
+<code>'x-trace-id'</code> becomes <code>'X-Trace-Id'</code>.</p>
+
+<h3>RequestBuilder(base_url)</h3>
+<p>Create a builder for <code>base_url</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Store the base url with any trailing slashes removed. <code>'https://api.test/'</code> becomes <code>'https://api.test'</code>.</li>
+  <li>The verb starts as <code>'GET'</code>. There are no segments, no query parameters, no headers and no body.</li>
 </ul>
 
-<h3>Request</h3>
-<pre><code>method: str                     # read only property
-url: str                        # read only property
-headers: dict[str, str]         # read only property
-body: str | None                # read only property
-def render(self) -> str</code></pre>
+<h3>RequestBuilder.method(verb)</h3>
+<p>Set the verb and return the builder itself.</p>
+<p>Requirements:</p>
 <ul>
-  <li>The first four are properties, read as <code>request.method</code> and not <code>request.method()</code>.</li>
-  <li><code>method</code> is the uppercase verb, and <code>url</code> is the finished url.</li>
-  <li><code>body</code> is a <code>str</code>, or <code>None</code> when no body was set. It is never the empty string in that case.</li>
-  <li><code>headers</code> is a <code>dict</code> of name to value, and <code>{}</code> when there are none. It hands back a copy, so a caller writing to the result does not reach the request.</li>
-  <li><code>render()</code> returns one string with newlines inside it, not a list of lines: <code>'METHOD url'</code>, then one <code>'Name: value'</code> line per header sorted by name, and when there is a body a blank line followed by the body.</li>
+  <li>Store <code>verb</code> in uppercase. <code>'post'</code> becomes <code>'POST'</code>.</li>
+  <li>Do not check the verb here. <code>build()</code> checks it.</li>
 </ul>
 
-<h3>URL construction</h3>
-<p>The base, then the segments joined with single slashes, then a question mark and the parameters joined with <code>&amp;</code> as <code>key=value</code>. Nothing is percent encoded. With no segments and no parameters, the url is just the base.</p>
-
-<h3>Validation</h3>
-<p>The setters never raise. Both checks run in <code>build</code> and nowhere else, so a half configured builder is a normal state.</p>
+<h3>RequestBuilder.path(segment)</h3>
+<p>Append a path segment and return the builder itself.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A verb outside <code>'GET'</code>, <code>'POST'</code>, <code>'PUT'</code>, <code>'PATCH'</code> and <code>'DELETE'</code> raises <code>ValueError('unsupported method: FETCH')</code>.</li>
-  <li>A body on <code>'GET'</code> or <code>'DELETE'</code> raises <code>ValueError('body not allowed on GET')</code>.</li>
+  <li>Remove leading and trailing slashes from <code>segment</code>, then append it. <code>'/v1/'</code> adds <code>'v1'</code>.</li>
+  <li>A segment that is empty after this is ignored. <code>'/'</code> adds nothing.</li>
 </ul>
 
-<h3>Extensibility requirement</h3>
-<p>Build twice from one builder, change the builder in between, and the first request must be exactly what it was. A builder that hands its own lists and dicts to the product fails this.</p>
+<h3>RequestBuilder.query(key, value)</h3>
+<p>Append a query parameter and return the builder itself.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Parameters keep the order they were added.</li>
+  <li>The same key may be added more than once. Every pair is kept.</li>
+</ul>
+
+<h3>RequestBuilder.header(name, value)</h3>
+<p>Set a header and return the builder itself.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Store <code>value</code> under the canonical form of <code>name</code>.</li>
+  <li>A later value for the same canonical name replaces the earlier one.</li>
+</ul>
+
+<h3>RequestBuilder.body(text)</h3>
+<p>Set the body and return the builder itself.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A later call replaces the earlier body.</li>
+</ul>
+
+<h3>RequestBuilder.build()</h3>
+<p>Return a new <code>Request</code> made from the builder's current state.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the verb is not one of <code>'GET'</code>, <code>'POST'</code>, <code>'PUT'</code>, <code>'PATCH'</code> or <code>'DELETE'</code>, raise <code>ValueError('unsupported method: FETCH')</code> with the uppercase verb.</li>
+  <li>Otherwise, if a body is set and the verb is <code>'GET'</code> or <code>'DELETE'</code>, raise <code>ValueError('body not allowed on GET')</code> with the verb.</li>
+  <li>The request holds copies of the builder's state. Changing the builder after <code>build()</code> does not change a request that was already built.</li>
+  <li><code>build()</code> may be called any number of times. It does not reset the builder.</li>
+</ul>
+
+<h3>Request properties</h3>
+<p>All four are read only properties, read without parentheses, for example <code>request.url</code>.</p>
+<ul>
+  <li><code>method</code>: the uppercase verb.</li>
+  <li><code>url</code>: the finished url.</li>
+  <li><code>headers</code>: a dict of canonical name to value, <code>{}</code> when there are none. Each read returns a new copy, so writing to the returned dict does not change the request.</li>
+  <li><code>body</code>: the body string, or <code>None</code> when no body was set.</li>
+</ul>
+
+<h3>Request.render()</h3>
+<p>Return the request as one string. The lines are joined with
+<code>'\\n'</code> and there is no trailing newline.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The first line is <code>'&lt;METHOD&gt; &lt;url&gt;'</code>, for example <code>'POST https://api.test/v1?page=2'</code>.</li>
+  <li>Then one line <code>'&lt;Name&gt;: &lt;value&gt;'</code> per header, sorted by name.</li>
+  <li>When a body is set: an empty line, then the body.</li>
+  <li>When no body is set, there is no empty line.</li>
+</ul>
 
 <h3>Constraints</h3>
-<p>Every value here is a <code>str</code>. Query values are strings too, so a port or a page number arrives as <code>'2'</code> and is written out as <code>'2'</code> with no conversion.</p>
+<ul>
+  <li>Every argument is a <code>str</code>. A query value such as <code>'2'</code> is written out as <code>'2'</code>.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests read <code>method</code>, <code>url</code>, <code>headers</code>,
+<code>body</code> and <code>render()</code> of built requests and compare them
+exactly. They compare the message of every <code>ValueError</code> raised by
+<code>build()</code>. One test chains setters in a single expression, so every
+setter must return the builder.</p>
+<p>A request that keeps a reference to the builder's own list or dict changes
+when the builder changes. The tests build twice from one builder, change the
+builder in between, and check that the first request is unchanged. They also
+write into the dict returned by <code>headers</code> and check that the request
+is unchanged.</p>
+
+<h3>Example</h3>
+<pre><code>b = RequestBuilder('https://api.test')
+b.method('post')
+b.path('v1')
+b.query('page', '2')
+b.header('accept', 'application/json')
+b.body('{"item": 7}')
+request = b.build()
+
+request.url        # 'https://api.test/v1?page=2'
+request.headers    # {'Accept': 'application/json'}
+request.render()   # 'POST https://api.test/v1?page=2\\nAccept: application/json\\n\\n{"item": 7}'</code></pre>
 `
 
 export const builderHttpRequest: Problem = {

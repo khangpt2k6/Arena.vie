@@ -4,46 +4,142 @@ import runnerPython from './decorator-coffee-order.runner.py?raw'
 import starterPython from './decorator-coffee-order.starter.py?raw'
 
 const description = `
-<p>Design a drinks menu that sells three drinks and lets a customer stack any number of add ons on top. An add on has the same shape as a drink, so it wraps a drink or another add on without knowing which it holds.</p>
+<h3>Objective</h3>
+<p>Implement three base drinks and four add ons. An add on wraps a drink or
+another add on and has the same two methods as a drink, so add ons can be
+stacked in any order and any number.</p>
 
-<h3>The shared contract</h3>
-<pre><code>def cost(self) -> float
-def description(self) -> str</code></pre>
+<p>The starter defines the interface every drink and add on has:</p>
+
+<pre><code>class Beverage:
+    def cost(self) -&gt; float
+    def description(self) -&gt; str</code></pre>
+
+<p>The test harness also brings its own base drink and its own add on. Neither
+inherits from anything in the starter. They have exactly this interface:</p>
+
+<pre><code>class JudgeBrew:
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class JudgeCaramel:
+    def __init__(self, beverage)
+    def cost(self) -&gt; float
+    def description(self) -&gt; str</code></pre>
+
+<p><code>JudgeBrew</code> costs <code>2.0</code> and describes itself as
+<code>'Judge Brew'</code>. <code>JudgeCaramel</code> adds <code>0.25</code> to
+the cost and appends <code>', Caramel'</code> to the description.</p>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class Espresso(Beverage):
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class HouseBlend(Beverage):
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class DarkRoast(Beverage):
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class Milk(Beverage):
+    def __init__(self, beverage)
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class Mocha(Beverage):
+    def __init__(self, beverage)
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class Whip(Beverage):
+    def __init__(self, beverage)
+    def cost(self) -&gt; float
+    def description(self) -&gt; str
+
+
+class Discount(Beverage):
+    def __init__(self, beverage, percent)
+    def cost(self) -&gt; float
+    def description(self) -&gt; str</code></pre>
+
+<h3>Wrapping</h3>
 <ul>
-  <li><code>cost()</code> returns the price in dollars, such as <code>1.99</code>. It takes no argument.</li>
-  <li><code>description()</code> returns one string such as <code>'Espresso, Milk, Whip'</code>, not a list of labels. It takes no argument.</li>
+  <li><code>beverage</code> is any object with <code>cost()</code> and <code>description()</code>: a base drink, an add on, or one of the harness's classes. It is always the wrapped object itself, never a name or a price.</li>
+  <li>An add on computes its cost and description from <code>beverage.cost()</code> and <code>beverage.description()</code> each time it is asked.</li>
+  <li>An add on never changes the beverage it wraps. After <code>Milk(drink)</code>, <code>drink.cost()</code> is unchanged.</li>
+  <li>The same add on may be applied more than once. <code>Mocha(Mocha(HouseBlend()))</code> adds <code>0.45</code> twice.</li>
 </ul>
 
-<h3>The three base drinks</h3>
-<p>None of them takes an argument.</p>
+<h3>Order and the discount</h3>
 <ul>
-  <li><code>Espresso()</code> costs <code>1.99</code> and describes itself as <code>'Espresso'</code>.</li>
-  <li><code>HouseBlend()</code> costs <code>0.89</code> and describes itself as <code>'House Blend'</code>.</li>
-  <li><code>DarkRoast()</code> costs <code>1.05</code> and describes itself as <code>'Dark Roast'</code>.</li>
+  <li>A discount applies to everything it wraps. It does not apply to add ons wrapped around it.</li>
+  <li><code>Discount(Whip(Mocha(DarkRoast())), 10)</code> costs <code>(1.05 + 0.45 + 0.35) * 0.9</code>, which is <code>1.665</code>.</li>
+  <li><code>Whip(Discount(Mocha(DarkRoast()), 10))</code> costs <code>(1.05 + 0.45) * 0.9 + 0.35</code>, which is <code>1.70</code>.</li>
+  <li>Two discounts multiply. Two 50 percent discounts on <code>Espresso()</code> cost <code>1.99 * 0.5 * 0.5</code>, which is <code>0.4975</code>.</li>
 </ul>
-
-<h3>The four add ons</h3>
-<p>Each takes the beverage it wraps as its only positional argument, adds to the cost, and appends <code>', Label'</code> to the description.</p>
-<ul>
-  <li><code>Milk(beverage)</code> adds <code>0.30</code>, label <code>'Milk'</code>.</li>
-  <li><code>Mocha(beverage)</code> adds <code>0.45</code>, label <code>'Mocha'</code>.</li>
-  <li><code>Whip(beverage)</code> adds <code>0.35</code>, label <code>'Whip'</code>.</li>
-  <li><code>Discount(beverage, percent)</code> takes a whole percent, so <code>10</code> and never <code>0.1</code>. It multiplies the cost by <code>1 - percent / 100</code> and appends <code>', -10%'</code> for a percent of 10.</li>
-</ul>
-<p><code>beverage</code> is any object with <code>cost</code> and <code>description</code>. It is always the wrapped object itself, never a name and never a price. The same add on may be applied more than once, and a wrapper never changes the object underneath it.</p>
-
-<h3>Ordering and the discount</h3>
-<p>Milk and mocha commute, so an additive add on hides an ordering mistake. A discount does not. <code>Discount(Whip(drink), 10)</code> and <code>Whip(Discount(drink, 10))</code> are different prices, and the tests check both.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge brings its own add on class and its own base drink. Neither inherits from anything in the starter. The starter's add ons have to wrap the judge's drink, and the judge's add on has to wrap theirs. Any type check inside a wrapper fails those cases.</p>
+<p>Your add ons must wrap the harness's drink, and the harness's add on must be
+able to wrap your drinks and add ons. An add on must use only
+<code>cost()</code> and <code>description()</code> on what it wraps, and must
+not check its type.</p>
 
-<h3>Output format</h3>
-<pre><code>add on description -> f'{inner}, {label}'
-Discount label     -> f'-{percent}%'   # '-10%'</code></pre>
+<h3>Espresso(), HouseBlend(), DarkRoast()</h3>
+<p>The base drinks. Their constructors take no argument.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>Espresso</code>: <code>cost()</code> returns <code>1.99</code>, <code>description()</code> returns <code>'Espresso'</code>.</li>
+  <li><code>HouseBlend</code>: <code>cost()</code> returns <code>0.89</code>, <code>description()</code> returns <code>'House Blend'</code>.</li>
+  <li><code>DarkRoast</code>: <code>cost()</code> returns <code>1.05</code>, <code>description()</code> returns <code>'Dark Roast'</code>.</li>
+</ul>
+
+<h3>Milk(beverage), Mocha(beverage), Whip(beverage)</h3>
+<p>Add ons with a fixed surcharge. Each constructor takes the beverage it wraps as its only argument.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>cost()</code> returns <code>beverage.cost()</code> plus the surcharge: <code>0.30</code> for <code>Milk</code>, <code>0.45</code> for <code>Mocha</code>, <code>0.35</code> for <code>Whip</code>.</li>
+  <li><code>description()</code> returns <code>beverage.description() + ', ' + label</code>. The label is <code>'Milk'</code>, <code>'Mocha'</code> or <code>'Whip'</code>. For example <code>'Dark Roast, Mocha, Whip'</code>.</li>
+</ul>
+
+<h3>Discount(beverage, percent)</h3>
+<p>An add on that takes a whole percent, such as <code>10</code> for ten percent.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>cost()</code> returns <code>beverage.cost() * (1 - percent / 100)</code>.</li>
+  <li><code>description()</code> returns <code>beverage.description()</code> followed by <code>', -&lt;percent&gt;%'</code>. For a percent of 10 it appends <code>', -10%'</code>.</li>
+  <li>A percent of <code>0</code> leaves the cost unchanged and still appends <code>', -0%'</code>.</li>
+</ul>
 
 <h3>Constraints</h3>
-<p>This problem prices in <code>float</code> dollars rather than integer cents. Do not round anywhere in the solution. The judge formats to two decimals when it prints, and rounding earlier makes a stacked order drift.</p>
+<ul>
+  <li><code>percent</code> is an <code>int</code> from <code>0</code> to <code>100</code>.</li>
+  <li>Prices are <code>float</code> dollars.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests print <code>cost()</code> formatted to two decimals with
+<code>'%.2f'</code>, and compare <code>description()</code> exactly.</p>
+<p><code>cost()</code> must return the unrounded value. Rounding inside an add
+on can make a stacked order come out one cent off.</p>
+
+<h3>Example</h3>
+<pre><code>drink = Espresso()
+drink.cost()          # 1.99
+drink.description()   # 'Espresso'
+
+order = Discount(Whip(Mocha(DarkRoast())), 10)
+order.cost()          # 1.665, printed as 1.67
+order.description()   # 'Dark Roast, Mocha, Whip, -10%'</code></pre>
 `
 
 export const decoratorCoffeeOrder: Problem = {

@@ -4,46 +4,149 @@ import runnerPython from './rate-limiter.runner.py?raw'
 import starterPython from './rate-limiter.starter.py?raw'
 
 const description = `
-<p>Design three rate limiting algorithms behind one interface, and a gateway that chooses between them without knowing how any of them works. Every limiter answers two questions about a key at a timestamp, and two keys never share a budget.</p>
+<h3>Objective</h3>
+<p>Implement three rate limiting algorithms behind one interface, and a
+gateway that applies a limiter per route without knowing which algorithm it
+holds.</p>
+
+<p>The test harness also builds its own limiter and installs it into your
+gateway with <code>add_rule</code>. It does not inherit from any class in the
+starter. It has exactly these two methods:</p>
+
+<pre><code>limiter.allow(key, timestamp)       # returns bool
+limiter.remaining(key, timestamp)   # returns int</code></pre>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class Limiter:
+    def allow(self, key, timestamp) -&gt; bool
+    def remaining(self, key, timestamp) -&gt; int
+
+
+class FixedWindow(Limiter):
+    def __init__(self, limit, window)
+    def allow(self, key, timestamp) -&gt; bool
+    def remaining(self, key, timestamp) -&gt; int
+
+
+class SlidingWindowLog(Limiter):
+    def __init__(self, limit, window)
+    def allow(self, key, timestamp) -&gt; bool
+    def remaining(self, key, timestamp) -&gt; int
+
+
+class TokenBucket(Limiter):
+    def __init__(self, capacity, refill_per_second)
+    def allow(self, key, timestamp) -&gt; bool
+    def remaining(self, key, timestamp) -&gt; int
+
+
+class Gateway:
+    def __init__(self)
+    def add_rule(self, route, limiter) -&gt; None
+    def request(self, timestamp, client, route) -&gt; str
+    def stats(self) -&gt; str</code></pre>
 
 <h3>The limiter interface</h3>
-<pre><code>def allow(self, key: str, timestamp: float) -> bool
-def remaining(self, key: str, timestamp: float) -> int</code></pre>
+<p>Every limiter tracks each <code>key</code> separately. Two keys never share
+a budget.</p>
 <ul>
-  <li><code>allow(key, timestamp)</code> returns <code>True</code> when the request is permitted and <code>False</code> when it is not. A <code>True</code> also records the request. A <code>False</code> records nothing.</li>
-  <li><code>remaining(key, timestamp)</code> returns how many requests would be allowed at that moment. It is never negative, and it consumes nothing.</li>
+  <li><code>allow(key, timestamp)</code> returns <code>True</code> if a request for <code>key</code> is permitted at <code>timestamp</code>, otherwise <code>False</code>. <code>True</code> records the request. <code>False</code> records nothing.</li>
+  <li><code>remaining(key, timestamp)</code> returns how many more requests for <code>key</code> would be allowed at <code>timestamp</code>. It is never negative. It records nothing, so calling it any number of times does not change later results.</li>
 </ul>
 
-<h3>The three limiters</h3>
+<h3>FixedWindow(limit, window)</h3>
+<p>Allow at most <code>limit</code> requests per key in each fixed window of
+<code>window</code> seconds.</p>
+<p>Requirements:</p>
 <ul>
-  <li><code>FixedWindow(limit, window)</code> cuts time into windows of fixed length starting at zero, so the window holding a timestamp is <code>int(timestamp // window)</code>. Each key gets <code>limit</code> requests per window, and the counter resets the moment the window index changes. It lets through up to twice the limit around a seam.</li>
-  <li><code>SlidingWindowLog(limit, window)</code> keeps the timestamps at which a key was allowed. Before deciding, drop every entry at or older than <code>timestamp - window</code>, then allow while fewer than <code>limit</code> entries survive. An entry exactly one window old has aged out.</li>
-  <li><code>TokenBucket(capacity, refill_per_second)</code> gives each key a bucket that starts full at the first timestamp that key is seen. Before deciding, add <code>elapsed * refill_per_second</code> tokens, capped at the capacity. A request costs one whole token, so a bucket holding <code>0.97</code> tokens allows nothing.</li>
+  <li>Windows start at time <code>0</code>. The window index of a timestamp is <code>int(timestamp // window)</code>.</li>
+  <li>Each key has a count for its current window index. When a request arrives with a different window index, the count starts again from <code>0</code>.</li>
+  <li><code>allow</code> returns <code>True</code> and adds 1 to the count if the count for the current window is less than <code>limit</code>. Otherwise it returns <code>False</code>.</li>
+  <li><code>remaining</code> returns <code>limit</code> minus the count for the window holding <code>timestamp</code>, and at least <code>0</code>.</li>
+  <li>With <code>limit=2</code> and <code>window=10</code>, requests at 9.0, 9.5, 10.0 and 10.1 are all allowed, because 9.x and 10.x are in different windows.</li>
 </ul>
 
-<h3>The gateway</h3>
-<pre><code>Gateway()
-def add_rule(self, route: str, limiter) -> None
-def request(self, timestamp: float, client: str, route: str) -> str
-def stats(self) -> str</code></pre>
+<h3>SlidingWindowLog(limit, window)</h3>
+<p>Allow at most <code>limit</code> requests per key in any span of
+<code>window</code> seconds.</p>
+<p>Requirements:</p>
 <ul>
-  <li><code>add_rule(route, limiter)</code> attaches a limiter to a route. A second rule for the same route replaces the first.</li>
-  <li><code>request(timestamp, client, route)</code> returns <code>'allow'</code> or <code>'reject'</code>. The limiter key is the client and the route joined by <code>|</code>, so one rule still gives every client its own budget. A route with no rule is always allowed.</li>
-  <li><code>stats()</code> returns <code>'allowed=4 rejected=1'</code>, counting every request the gateway has seen since it was created, including requests to routes with no rule.</li>
+  <li>Each key keeps a log of the timestamps at which a request was allowed.</li>
+  <li>Before deciding, remove every entry with a timestamp less than or equal to <code>timestamp - window</code>. An entry exactly <code>window</code> seconds old is removed.</li>
+  <li><code>allow</code> returns <code>True</code> and appends <code>timestamp</code> to the log if fewer than <code>limit</code> entries remain. Otherwise it returns <code>False</code>.</li>
+  <li><code>remaining</code> returns <code>limit</code> minus the number of entries left after the removal, and at least <code>0</code>.</li>
+  <li>With <code>limit=1</code> and <code>window=10</code>, after an allowed request at 5.0 a request at 14.9 is rejected and a request at 15.0 is allowed.</li>
 </ul>
 
-<h3>Extensibility requirement</h3>
-<p>The judge installs its own limiter into the gateway. It inherits from nothing in the starter and implements only <code>allow</code> and <code>remaining</code>. A gateway that names a concrete limiter, or reaches for a limit or a window, fails those cases.</p>
+<h3>TokenBucket(capacity, refill_per_second)</h3>
+<p>Give each key a bucket of tokens. A request costs one token.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A key's bucket starts full, with <code>capacity</code> tokens, at the first timestamp that key is seen by <code>allow</code> or <code>remaining</code>.</li>
+  <li>Before deciding, add <code>(timestamp - last) * refill_per_second</code> tokens, where <code>last</code> is the previous timestamp seen for that key. The bucket never holds more than <code>capacity</code> tokens.</li>
+  <li>The token count is a float. A bucket can hold part of a token.</li>
+  <li><code>allow</code> returns <code>True</code> and removes one token if the bucket holds at least <code>1.0</code> tokens. Otherwise it returns <code>False</code>. A bucket holding <code>0.97</code> tokens rejects.</li>
+  <li><code>remaining</code> returns the token count rounded down to an int.</li>
+</ul>
 
-<h3>Output format</h3>
-<pre><code>request -> 'allow' or 'reject'
-stats   -> f'allowed={n} rejected={n}'</code></pre>
+<h3>Gateway.add_rule(route, limiter)</h3>
+<p>Attach <code>limiter</code> to <code>route</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A second rule for the same route replaces the first.</li>
+  <li>The same limiter object can be attached to several routes.</li>
+  <li><code>limiter</code> can be any object with <code>allow</code> and <code>remaining</code>, including the harness limiter.</li>
+</ul>
+
+<h3>Gateway.request(timestamp, client, route)</h3>
+<p>Return <code>"allow"</code> or <code>"reject"</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>route</code> has no rule, return <code>"allow"</code>.</li>
+  <li>Otherwise call <code>limiter.allow(key, timestamp)</code> on the route's limiter, where <code>key</code> is <code>client + "|" + route</code>. Return <code>"allow"</code> if it returns <code>True</code>, otherwise <code>"reject"</code>.</li>
+  <li>Because the key holds both parts, each client has its own budget on each route, even when one limiter is shared by several routes.</li>
+  <li>The gateway uses only <code>allow</code> on a limiter. It does not check the limiter's class or read its fields.</li>
+</ul>
+
+<h3>Gateway.stats()</h3>
+<p>Return <code>"allowed=&lt;a&gt; rejected=&lt;r&gt;"</code>, for example
+<code>"allowed=4 rejected=1"</code>. The counts cover every request the gateway
+has handled since it was created, including requests to routes with no
+rule.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Timestamps and window lengths are <code>float</code> seconds. They may have a fractional part such as <code>1.5</code>, and they never go backwards.</li>
-  <li><code>limit</code>, <code>capacity</code> and every value <code>remaining</code> returns are <code>int</code>. A token count held internally is a <code>float</code>, and only <code>remaining</code> rounds it down.</li>
+  <li>Timestamps are float seconds, <code>0</code> or more. They can have a fractional part such as <code>1.5</code>. For one limiter they never go backwards.</li>
+  <li><code>window</code> is a float greater than <code>0</code>.</li>
+  <li><code>limit</code> and <code>capacity</code> are ints, <code>0</code> or more.</li>
+  <li><code>refill_per_second</code> is a float, <code>0</code> or more.</li>
+  <li>Keys, clients and routes are non-empty strings with no spaces.</li>
+  <li>A test makes up to 40,000 calls on one limiter.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify:</p>
+<ol>
+  <li>The result of every <code>allow</code>, <code>remaining</code> and <code>request</code> call</li>
+  <li>The <code>stats</code> string</li>
+  <li>That the gateway works with the harness limiter</li>
+</ol>
+<p>The harness limiter inherits from nothing in the starter. A gateway that
+checks for a concrete limiter class, or reads a limit, window or token field,
+fails every case that installs it.</p>
+<p>The large cases run up to 40,000 calls. A sliding log that never removes
+old entries gets slower on every call.</p>
+
+<h3>Example</h3>
+<pre><code>f = FixedWindow(2, 60)
+f.allow("alice", 0)             # True
+f.remaining("alice", 0)         # 1
+
+g = Gateway()
+g.add_rule("read", f)
+g.request(0, "alice", "read")   # "allow" (key "alice|read" has its own budget)
+g.stats()                       # "allowed=1 rejected=0"</code></pre>
 `
 
 export const rateLimiter: Problem = {

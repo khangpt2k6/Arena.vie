@@ -4,67 +4,132 @@ import runnerPython from './concert-seat-booking.runner.py?raw'
 import starterPython from './concert-seat-booking.starter.py?raw'
 
 const description = `
-<p>Design the box office for one concert. A seat may be held while someone decides and sold once they pay, and no seat is ever sold twice. Time arrives as a tick with every call; there is no clock inside.</p>
+<h3>Objective</h3>
+<p>Implement the box office for one concert. A seat can be held for a limited time and then sold to the holder. A seat is never sold twice.</p>
 
-<p>Implement the <code>BoxOffice</code> class:</p>
-<pre><code>BoxOffice(rows: int, per_row: int, price: int, hold_ticks: int)
-def hold(self, seat: str, holder: str, at: int) -> int
-def confirm(self, seat: str, holder: str, at: int) -> int
-def release(self, seat: str, holder: str, at: int) -> bool
-def status(self, seat: str, at: int) -> str
-def seats_of(self, holder: str, at: int) -> list[str]
-def available(self, at: int) -> int
-def revenue(self) -> int
-def rows(self, at: int) -> list[str]</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class BoxOffice:
+    def __init__(self, rows, per_row, price, hold_ticks)
+    def hold(self, seat, holder, at) -&gt; int
+    def confirm(self, seat, holder, at) -&gt; int
+    def release(self, seat, holder, at) -&gt; bool
+    def status(self, seat, at) -&gt; str
+    def seats_of(self, holder, at) -&gt; list[str]
+    def available(self, at) -&gt; int
+    def revenue(self) -&gt; int
+    def rows(self, at) -&gt; list[str]</code></pre>
+
+<h3>Seat map</h3>
 <ul>
-  <li><code>BoxOffice(rows, per_row, price, hold_ticks)</code> builds an empty house. Every seat costs the same, and a hold lasts <code>hold_ticks</code>.</li>
-  <li><code>hold(seat, holder, at)</code> claims a seat and returns the tick the claim runs out on.</li>
-  <li><code>confirm(seat, holder, at)</code> turns that holder's live hold into a sale and returns the price paid.</li>
-  <li><code>release(seat, holder, at)</code> gives up that holder's live hold and returns whether there was one to give up.</li>
-  <li><code>status(seat, at)</code> returns <code>'free'</code>, <code>'held'</code> or <code>'booked'</code> as of that tick.</li>
-  <li><code>seats_of(holder, at)</code> returns the seats that holder has live holds on or has bought, in seating order.</li>
-  <li><code>available(at)</code> returns how many seats are neither held nor sold at that tick.</li>
-  <li><code>revenue()</code> returns everything taken so far.</li>
-  <li><code>rows(at)</code> returns one entry per row, showing the house as of that tick.</li>
+  <li>Rows are named by one letter starting at <code>A</code>. Seats in a row are numbered from <code>1</code>.</li>
+  <li>A seat label is the row letter followed by the seat number. The third seat of the second row is <code>'B3'</code>.</li>
+  <li>Seating order is row <code>A</code> first, then <code>B</code>, and so on. Within a row, seat <code>1</code> first.</li>
+  <li>Every seat costs <code>price</code>.</li>
 </ul>
 
-<h3>Holds</h3>
+<h3>Time and holds</h3>
 <ul>
-  <li>A hold placed at <code>t</code> runs out at <code>t + hold_ticks</code>. The window is half-open: at exactly that tick the hold is already gone and the seat reads <code>'free'</code>.</li>
-  <li>Nothing sweeps expired holds. A hold is live only when the tick being asked about is still before its expiry, so the same stored hold reads live at one tick and gone at a later one.</li>
-  <li>Holding a seat you already hold live replaces the claim and pushes the expiry out from the new tick.</li>
-  <li>Holding a seat someone else holds live: <code>ValueError('seat is held by someone else')</code>. Once their hold runs out, the seat is yours to take.</li>
+  <li>Time is an integer tick passed in as <code>at</code> on every call. There is no clock inside the class.</li>
+  <li>A hold placed at tick <code>t</code> has expiry <code>t + hold_ticks</code>.</li>
+  <li>A hold with expiry <code>e</code> is live at tick <code>at</code> when <code>at &lt; e</code>. At exactly <code>e</code> the hold is gone.</li>
+  <li>Calls can ask about ticks in any order. A hold placed at tick 10 with expiry 15 is live when asked about at tick 0, 12 or 14, and gone at tick 15 or 20.</li>
+  <li>A seat is <code>'booked'</code> once sold, <code>'held'</code> if it has a live hold, otherwise <code>'free'</code>.</li>
 </ul>
 
-<h3>Sales</h3>
+<h3>BoxOffice(rows, per_row, price, hold_ticks)</h3>
+<p>Create a house of <code>rows</code> rows with <code>per_row</code> seats each. Every seat starts free.</p>
+<p>Requirements:</p>
 <ul>
-  <li>Only a live hold can be confirmed, and only by the holder that placed it. Anything else: <code>ValueError('no live hold to confirm')</code>.</li>
-  <li>A sale is permanent. A booked seat cannot be held, confirmed again or released, and <code>hold</code> and <code>confirm</code> both answer <code>ValueError('seat is already booked')</code>.</li>
-  <li><code>release</code> never raises over state. It returns <code>False</code> for a seat this holder has no live hold on, including one that is booked or already expired.</li>
-  <li><code>revenue()</code> only moves on a confirmed sale. A hold earns nothing.</li>
+  <li>If <code>rows</code> is greater than 26, raise <code>ValueError('rows must be at most 26')</code>.</li>
 </ul>
 
-<h3>Validation</h3>
+<h3>BoxOffice.hold(seat, holder, at)</h3>
+<p>Give <code>holder</code> a hold on <code>seat</code> starting at tick <code>at</code>. Return the expiry, <code>at + hold_ticks</code>.</p>
+<p>Requirements, checked in this order:</p>
 <ul>
-  <li>More than 26 rows: <code>ValueError('rows must be at most 26')</code>, since rows are named by a single letter.</li>
-  <li>A seat this house does not have: <code>ValueError('unknown seat')</code>.</li>
+  <li>If the house has no such seat, raise <code>ValueError('unknown seat')</code>.</li>
+  <li>If the seat is booked, raise <code>ValueError('seat is already booked')</code>.</li>
+  <li>If another holder has a live hold on the seat at <code>at</code>, raise <code>ValueError('seat is held by someone else')</code>.</li>
+  <li>Otherwise the new hold replaces any previous hold on the seat. If <code>holder</code> already held it, the expiry moves to <code>at + hold_ticks</code>.</li>
+  <li>A seat whose hold has expired can be held by anyone.</li>
 </ul>
 
-<h3>Output format</h3>
-<pre><code>seat label  -> f'{row_letter}{seat_number}'
-rows entry  -> f'{row_letter} {marks}'</code></pre>
+<h3>BoxOffice.confirm(seat, holder, at)</h3>
+<p>Sell <code>seat</code> to <code>holder</code>. Return the price paid.</p>
+<p>Requirements, checked in this order:</p>
 <ul>
-  <li>Rows are lettered from <code>A</code>, seats within a row numbered from <code>1</code>, so the third seat of the second row is <code>'B3'</code>.</li>
-  <li>A mark is <code>'.'</code> free, <code>'h'</code> held, <code>'B'</code> booked, one per seat left to right. A row of four with the second sold is <code>'A .B..'</code>.</li>
+  <li>If the house has no such seat, raise <code>ValueError('unknown seat')</code>.</li>
+  <li>If the seat is booked, raise <code>ValueError('seat is already booked')</code>.</li>
+  <li>If <code>holder</code> has no live hold on the seat at <code>at</code>, raise <code>ValueError('no live hold to confirm')</code>. This covers a seat nobody holds, a seat another holder holds and an expired hold.</li>
+  <li>On success the hold is removed, the seat is booked by <code>holder</code>, and <code>price</code> is added to revenue.</li>
+  <li>A booked seat stays booked forever.</li>
+</ul>
+
+<h3>BoxOffice.release(seat, holder, at)</h3>
+<p>Remove the live hold of <code>holder</code> on <code>seat</code>. Return <code>True</code> if one was removed, otherwise <code>False</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the house has no such seat, raise <code>ValueError('unknown seat')</code>.</li>
+  <li>Return <code>False</code> and change nothing when <code>holder</code> has no live hold on the seat at <code>at</code>. This includes a booked seat and an expired hold.</li>
+  <li>After a release the seat is free and can be held by anyone.</li>
+</ul>
+
+<h3>BoxOffice.status(seat, at)</h3>
+<p>Return <code>'free'</code>, <code>'held'</code> or <code>'booked'</code> for <code>seat</code> at tick <code>at</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the house has no such seat, raise <code>ValueError('unknown seat')</code>.</li>
+</ul>
+
+<h3>BoxOffice.seats_of(holder, at)</h3>
+<p>Return the labels of the seats that <code>holder</code> has a live hold on at <code>at</code> or has bought, in seating order.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>[]</code> when the holder has none.</li>
+</ul>
+
+<h3>BoxOffice.available(at), BoxOffice.revenue()</h3>
+<ul>
+  <li><code>available(at)</code> returns the number of seats that are free at tick <code>at</code>.</li>
+  <li><code>revenue()</code> returns <code>price</code> times the number of seats sold. A hold adds nothing.</li>
+</ul>
+
+<h3>BoxOffice.rows(at)</h3>
+<p>Return one string per row, row <code>A</code> first, showing the house at tick <code>at</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Each entry is the row letter, one space, then one mark per seat from seat <code>1</code> to the last seat.</li>
+  <li>The marks are <code>'.'</code> for free, <code>'h'</code> for held and <code>'B'</code> for booked.</li>
+  <li>A row of four seats with seat 2 booked is <code>'A .B..'</code>.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Ticks are whole numbers handed in by the caller. Nothing expires in the background and no call moves time on its own.</li>
-  <li>Holders are opaque strings, compared exactly and never parsed.</li>
-  <li>Every seat costs the same. There is no seating tier, no fee and no refund.</li>
-  <li>One show. There is no calendar here and no second night.</li>
+  <li><code>rows</code> and <code>per_row</code> are positive integers.</li>
+  <li><code>price</code> is an integer, 0 or more.</li>
+  <li><code>hold_ticks</code> is a positive integer.</li>
+  <li><code>at</code> is an integer, 0 or more.</li>
+  <li>Holders are non-empty strings, compared exactly.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check the return value of every call and the exact message of every <code>ValueError</code>.</p>
+<p>Nothing removes expired holds in the background. Whether a hold is live depends only on its expiry and the <code>at</code> of the current call.</p>
+
+<h3>Example</h3>
+<pre><code>office = BoxOffice(2, 3, 50, 5)
+office.rows(0)                  # ['A ...', 'B ...']
+office.available(0)             # 6
+office.hold('A1', 'ann', 0)     # 5
+office.status('A1', 0)          # 'held'
+office.seats_of('ann', 0)       # ['A1']
+office.confirm('A1', 'ann', 2)  # 50
+office.revenue()                # 50
+office.hold('A2', 'ann', 3)     # 8
+office.release('A2', 'ann', 3)  # True
+office.rows(3)                  # ['A B..', 'B ...']
+office.available(3)             # 5</code></pre>
 `
 
 export const concertSeatBooking: Problem = {

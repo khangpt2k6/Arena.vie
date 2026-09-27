@@ -4,73 +4,164 @@ import runnerPython from './state-vending-machine.runner.py?raw'
 import starterPython from './state-vending-machine.starter.py?raw'
 
 const description = `
-<p>Design a vending machine in which the same operation behaves differently depending on the state the machine is in.</p>
-<p>The machine is in one of three states: <code>'idle'</code> with no money in it, <code>'has_money'</code> with money in but no item selected, and <code>'ready'</code> with an item selected and paid for, waiting to be dispensed.</p>
+<h3>Objective</h3>
+<p>Implement a vending machine in which the same operation behaves differently
+depending on the machine's current state. Each state is its own class.</p>
 
-<h3>The state classes</h3>
-<p>Each state is a class, not a string stored on the machine. Implement all four:</p>
-<pre><code>class State                  # the base, and the default answer to every action
-class IdleState(State)
-class HasMoneyState(State)
-class ReadyState(State)
+<p>Implement the following classes:</p>
 
-def insert_coin(self, machine, amount: int) -> str
-def select(self, machine, item: str) -> str
-def dispense(self, machine) -> str
-def refund(self, machine) -> str</code></pre>
+<pre><code>class State:
+    name: str
+    def insert_coin(self, machine, amount) -&gt; str
+    def select(self, machine, item) -&gt; str
+    def dispense(self, machine) -&gt; str
+    def refund(self, machine) -&gt; str
+
+
+class IdleState(State):
+    name: str
+
+
+class HasMoneyState(State):
+    name: str
+
+
+class ReadyState(State):
+    name: str
+
+
+class VendingMachine:
+    def __init__(self)
+    def restock(self, item, count, price) -&gt; str
+    def stock(self, item) -&gt; int
+    def state_name(self) -&gt; str
+    def insert_coin(self, amount) -&gt; str
+    def select(self, item) -&gt; str
+    def dispense(self) -&gt; str
+    def refund(self) -&gt; str</code></pre>
+
+<h3>States</h3>
+<p>The machine is always in one of three states:</p>
 <ul>
-  <li>A state holds no data of its own. Every method takes the machine, which owns the slots, the balance, the selection and the current state.</li>
-  <li><code>State</code> carries the default behaviour, which is to refuse, plus <code>refund</code>, which is legal in every state. A concrete state overrides only what it actually allows.</li>
-  <li><code>IdleState</code> allows a coin. <code>HasMoneyState</code> allows coins and selection. <code>ReadyState</code> allows everything has money does, plus dispensing.</li>
-  <li>The judge constructs <code>VendingMachine</code> and nothing else, so a mode string plus an if chain also passes. It is the design this problem exists to replace, and it is what the follow-up questions are aimed at.</li>
+  <li><code>"idle"</code>: no money in the machine. The machine starts here.</li>
+  <li><code>"has_money"</code>: money inserted, no item selected.</li>
+  <li><code>"ready"</code>: an item is selected and paid for, waiting to be dispensed.</li>
 </ul>
 
-<p>Implement the <code>VendingMachine</code> class:</p>
-<pre><code>VendingMachine()
-def restock(self, item: str, count: int, price: int) -> str
-def insert_coin(self, amount: int) -> str
-def select(self, item: str) -> str
-def dispense(self) -> str
-def refund(self) -> str
-def state_name(self) -> str
-def stock(self, item: str) -> int</code></pre>
+<h3>State classes</h3>
 <ul>
-  <li><code>restock(item, count, price)</code> returns <code>'stocked cola 3 @ 75'</code>. When the slot already exists it adds to the count and takes the new price. It works in any state and never changes the state.</li>
-  <li><code>insert_coin(amount)</code> returns <code>'balance 75'</code> with the new total, or <code>'rejected'</code> for an amount that is not positive, which changes nothing. From <code>'idle'</code> the machine moves to <code>'has_money'</code>. From <code>'ready'</code> it stays in <code>'ready'</code>.</li>
-  <li><code>select(item)</code> returns one of the five results listed below.</li>
-  <li><code>dispense()</code> returns <code>'dispensed cola change 25'</code>, or <code>'nothing selected'</code> in any state other than <code>'ready'</code>.</li>
-  <li><code>refund()</code> returns <code>'refunded 75'</code>. It works in any state, and a zero balance still returns <code>'refunded 0'</code>.</li>
-  <li><code>state_name()</code> returns the current state as one of the three names above, never an enum member and never a state object.</li>
-  <li><code>stock(item)</code> returns the remaining count, or <code>0</code> when the machine has no such item.</li>
+  <li><code>IdleState</code>, <code>HasMoneyState</code> and <code>ReadyState</code> have <code>name</code> <code>"idle"</code>, <code>"has_money"</code> and <code>"ready"</code>.</li>
+  <li><code>VendingMachine</code> holds one state object. It forwards <code>insert_coin</code>, <code>select</code>, <code>dispense</code> and <code>refund</code> to that object and passes itself as <code>machine</code>.</li>
+  <li>A state object holds no data. The machine holds the slots, the balance, the selection and the current state.</li>
+  <li><code>State</code> holds the default behaviour: <code>select</code> returns <code>"insert coin first"</code>, <code>dispense</code> returns <code>"nothing selected"</code>, and <code>refund</code> works as described below.</li>
+  <li>A concrete state overrides only the actions it allows. <code>IdleState</code> allows <code>insert_coin</code>. <code>HasMoneyState</code> allows <code>insert_coin</code> and <code>select</code>. <code>ReadyState</code> allows <code>insert_coin</code>, <code>select</code> and <code>dispense</code>.</li>
 </ul>
 
-<h3>Select</h3>
+<h3>Slots</h3>
 <ul>
-  <li>In state <code>'idle'</code>: <code>'insert coin first'</code>.</li>
-  <li>An unknown item: <code>'unknown item'</code>.</li>
-  <li>An item with no stock: <code>'sold out'</code>.</li>
-  <li>Not enough money: <code>'need 25 more'</code> with the shortfall, leaving the state and any existing selection untouched.</li>
-  <li>Enough money: record the selection, move to <code>'ready'</code>, and return <code>'ready cola'</code>.</li>
+  <li>Each item has one slot with a count and a price.</li>
+  <li>A slot exists once the item has been restocked, even with a count of <code>0</code>.</li>
+  <li>The balance is the total of accepted coins since the last dispense or refund.</li>
 </ul>
 
-<h3>Dispense</h3>
-<p>Decrement the stock, compute the change as balance minus price, zero the balance, clear the selection, and return to <code>'idle'</code>.</p>
+<h3>VendingMachine()</h3>
+<p>Create a machine in state <code>"idle"</code>, with balance <code>0</code>,
+no selection and no slots.</p>
 
-<h3>Output format</h3>
-<pre><code>restock  -> f'stocked {item} {count} @ {price}'
-insert   -> f'balance {total}' or 'rejected'
-select   -> f'ready {item}'
-         -> f'need {shortfall} more'
-         -> 'insert coin first', 'unknown item', 'sold out'
-dispense -> f'dispensed {item} change {change}'
-         -> 'nothing selected'
-refund   -> f'refunded {amount}'</code></pre>
+<h3>VendingMachine.restock(item, count, price)</h3>
+<p>Add <code>count</code> units of <code>item</code> at <code>price</code>, and
+return <code>"stocked {item} {total} @ {price}"</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>item</code> has no slot, create one with <code>count</code> and <code>price</code>.</li>
+  <li>If <code>item</code> has a slot, add <code>count</code> to its count and replace its price with <code>price</code>.</li>
+  <li><code>total</code> is the slot's count after restocking, not the count added. Restocking 2 onto 1 returns <code>"stocked cola 3 @ 80"</code>.</li>
+  <li>Works in every state. It never changes the state, the balance or the selection.</li>
+</ul>
+
+<h3>VendingMachine.stock(item)</h3>
+<p>Return the slot's current count, or <code>0</code> if <code>item</code> has
+no slot.</p>
+
+<h3>VendingMachine.state_name()</h3>
+<p>Return the name of the current state: <code>"idle"</code>,
+<code>"has_money"</code> or <code>"ready"</code>.</p>
+
+<h3>VendingMachine.insert_coin(amount)</h3>
+<p>Add <code>amount</code> to the balance and return
+<code>"balance {balance}"</code> with the new balance.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>amount &lt;= 0</code>, return <code>"rejected"</code>. Nothing changes.</li>
+  <li>In <code>"idle"</code>, an accepted coin moves the machine to <code>"has_money"</code>.</li>
+  <li>In <code>"has_money"</code>, the machine stays in <code>"has_money"</code>.</li>
+  <li>In <code>"ready"</code>, the machine stays in <code>"ready"</code> and keeps its selection.</li>
+</ul>
+
+<h3>VendingMachine.select(item)</h3>
+<p>Select <code>item</code> and return the result.</p>
+<p>Requirements:</p>
+<ul>
+  <li>In <code>"idle"</code>, return <code>"insert coin first"</code>, whatever the item.</li>
+  <li>In <code>"has_money"</code> or <code>"ready"</code>, apply these checks in order:
+    <ol>
+      <li>If <code>item</code> has no slot, return <code>"unknown item"</code>.</li>
+      <li>If the slot's count is <code>0</code>, return <code>"sold out"</code>.</li>
+      <li>If the balance is less than the price, return <code>"need {shortfall} more"</code>, where <code>shortfall</code> is the price minus the balance.</li>
+      <li>Otherwise set the selection to <code>item</code>, move to <code>"ready"</code>, and return <code>"ready {item}"</code>.</li>
+    </ol>
+  </li>
+  <li>Every result except <code>"ready {item}"</code> leaves the state and the current selection unchanged.</li>
+  <li>A successful select in <code>"ready"</code> replaces the previous selection.</li>
+</ul>
+
+<h3>VendingMachine.dispense()</h3>
+<p>Dispense the selected item and return
+<code>"dispensed {item} change {change}"</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>In <code>"idle"</code> or <code>"has_money"</code>, return <code>"nothing selected"</code>. Nothing changes.</li>
+  <li>In <code>"ready"</code>, subtract 1 from the selected item's count.</li>
+  <li><code>change</code> is the balance minus the item's current price.</li>
+  <li>Then set the balance to <code>0</code>, clear the selection, and move to <code>"idle"</code>.</li>
+</ul>
+
+<h3>VendingMachine.refund()</h3>
+<p>Return the whole balance as <code>"refunded {balance}"</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Works in every state.</li>
+  <li>Set the balance to <code>0</code>, clear the selection, and move to <code>"idle"</code>.</li>
+  <li>With a balance of <code>0</code>, return <code>"refunded 0"</code>.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>All money is a whole <code>int</code>: coin amounts, prices, balances, change and shortfalls. There are no decimal points anywhere, so a price prints as <code>75</code> and never <code>75.0</code>.</li>
-  <li>Item names are <code>str</code>. Every method returns a <code>str</code> except <code>stock</code>, and none of them raise or return <code>None</code>.</li>
+  <li>Item names are non-empty strings with no spaces.</li>
+  <li><code>count</code> and <code>price</code> are ints, <code>0</code> or greater.</li>
+  <li><code>amount</code> is an int. It may be zero or negative.</li>
+  <li>All money is whole ints. No value is ever printed with a decimal point.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests call only <code>VendingMachine</code> methods. They verify the
+string returned by every call, the value of <code>state_name()</code> and the
+value of <code>stock(item)</code>.</p>
+<p><code>"ready"</code> still accepts coins and <code>select</code>. A coin in
+<code>"ready"</code> raises the balance and keeps the selection, and a select
+that is short of money returns <code>"need {shortfall} more"</code> and keeps
+the earlier selection.</p>
+
+<h3>Example</h3>
+<pre><code>machine = VendingMachine()
+
+machine.restock("cola", 2, 75)   # "stocked cola 2 @ 75"
+machine.stock("cola")            # 2
+machine.insert_coin(100)         # "balance 100"
+machine.select("cola")           # "ready cola"
+machine.state_name()             # "ready"
+machine.dispense()               # "dispensed cola change 25"
+machine.refund()                 # "refunded 0"</code></pre>
 `
 
 export const stateVendingMachine: Problem = {

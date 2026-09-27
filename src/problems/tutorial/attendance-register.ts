@@ -4,19 +4,25 @@ import runnerPython from './attendance-register.runner.py?raw'
 import starterPython from './attendance-register.starter.py?raw'
 
 const description = `
-<p>A guided build. Seven steps, each one small, and the next one does not open
-until the current one passes.</p>
+<h3>Objective</h3>
+<p>Build a <code>Register</code> class that tracks which names are in a room. The
+class is built in seven steps. Each step adds methods to the same class, and the
+next step opens when the current one passes.</p>
 
-<p>You are writing a <code>Register</code>: the list of who is in a room right
-now. By the end it has seven methods and one private list, and nothing outside
-the class has ever touched that list.</p>
+<h3>State</h3>
+<p>The register keeps the names in one private list, <code>self._present</code>.
+The starter's <code>__init__</code> already creates it. Code outside the class
+never reads or changes this list directly.</p>
 
-<p>That is the whole lesson. A class owns its data and decides what the outside
-is allowed to ask. Every step is one more move in that argument.</p>
+<h3>Names</h3>
+<ul>
+  <li>A name is a string with no spaces.</li>
+  <li>Names are compared exactly. <code>"Ana"</code> and <code>"ana"</code> are different names, and so are <code>"ana"</code> and <code>"anabel"</code>.</li>
+</ul>
 
-<p class="note">Stuck on a step? Run it three times and a button appears that
-shows you the answer for that step. Taking it is recorded, and it does not open
-the next step: that still takes a green run.</p>
+<p class="note">After three runs that do not pass a step, a Show answer button
+appears. Using it is recorded, and the next step still opens only on a passing
+run.</p>
 `
 
 export const tutorialAttendanceRegister: Problem = {
@@ -41,11 +47,28 @@ export const tutorialAttendanceRegister: Problem = {
       goal: 'Hold the names, and add one.',
       description: 'What the register owns, and the method that puts a name in it.',
       statement: `
-<p>Write <code>__init__</code> and <code>check_in(name)</code>.</p>
-<p><code>__init__</code> starts with nobody in the room.
-<code>check_in(name)</code> adds the name and returns <code>True</code>. If the
-name is already in the room it changes nothing and returns
-<code>False</code>.</p>`,
+<h3>Objective</h3>
+<p>Let a name check in to the room.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def __init__(self)
+    def check_in(self, name) -&gt; bool</code></pre>
+
+<h3>Register()</h3>
+<p>A new register has nobody in the room. The starter already does this.</p>
+
+<h3>Register.check_in(name)</h3>
+<p>Add <code>name</code> to the room. Return whether it was added.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>name</code> is not in the room, add it and return <code>True</code>.</li>
+  <li>If <code>name</code> is already in the room, change nothing and return <code>False</code>.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.check_in("ana")   # True
+register.check_in("ben")   # True</code></pre>`,
       why: `
 <p>Before any behaviour, decide what this class is the owner of. A register is
 the list of who is here. One list, named <code>_present</code>, and the leading
@@ -71,8 +94,22 @@ That is the shape every method here will have.</p>`,
       goal: 'Answer a question about the room.',
       description: 'The first method that answers instead of changing anything.',
       statement: `
-<p>Write <code>is_present(name)</code>. Return <code>True</code> when that name
-is in the room and <code>False</code> otherwise.</p>`,
+<h3>Objective</h3>
+<p>Answer whether a name is in the room.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def is_present(self, name) -&gt; bool</code></pre>
+
+<h3>Register.is_present(name)</h3>
+<p>Return <code>True</code> if <code>name</code> is in the room, otherwise
+<code>False</code>. The register is not changed.</p>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.check_in("ana")      # True
+register.check_in("ben")      # True
+register.is_present("ana")    # True
+register.is_present("cleo")   # False</code></pre>`,
       why: `
 <p>There are two ways to let somebody find out whether a name is here. Hand them
 the list and let them search it, or answer the question yourself.</p>
@@ -92,7 +129,25 @@ on a set or a dict, so the day the storage changes, this method does not.</p>`,
       goal: 'Let the class count, not the caller.',
       description: 'The second question the register answers about itself.',
       statement: `
-<p>Write <code>count()</code>. Return how many names are in the room.</p>`,
+<h3>Objective</h3>
+<p>Report how many names are in the room.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def count(self) -&gt; int</code></pre>
+
+<h3>Register.count()</h3>
+<p>Return the number of names in the room. An empty room returns <code>0</code>.
+The register is not changed.</p>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.count()             # 0
+register.check_in("ana")     # True
+register.count()             # 1
+register.check_in("ben")     # True
+register.check_in("ana")     # False
+register.count()             # 2
+register.is_present("ben")   # True</code></pre>`,
       why: `
 <p>This is the same argument as step 2 with the stakes raised. A caller who wants
 a count could ask for the list and take its length. If the register ever started
@@ -111,9 +166,30 @@ the callers has as many definitions as there are callers.</p>`,
       goal: 'Remove a name, and decide what happens when there is nothing to remove.',
       description: 'Returning False instead of raising, and who that decision belongs to.',
       statement: `
-<p>Write <code>check_out(name)</code>. Remove the name and return
-<code>True</code>. If the name is not in the room, change nothing and return
-<code>False</code>.</p>`,
+<h3>Objective</h3>
+<p>Let a name check out of the room.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def check_out(self, name) -&gt; bool</code></pre>
+
+<h3>Register.check_out(name)</h3>
+<p>Remove <code>name</code> from the room. Return whether it was removed.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>name</code> is in the room, remove it and return <code>True</code>.</li>
+  <li>If <code>name</code> is not in the room, change nothing and return <code>False</code>. Do not raise.</li>
+  <li>A name that has checked out can check in again.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.check_in("ana")      # True
+register.check_in("ben")      # True
+register.check_out("ana")     # True
+register.count()              # 1
+register.is_present("ana")    # False
+register.check_out("cleo")    # False
+register.count()              # 1</code></pre>`,
       why: `
 <p>Somebody checks out who was never here. Is that an error?</p>
 <p>The register cannot know. Maybe it is a double-click on a button, which is
@@ -138,10 +214,36 @@ methods that report the same way is easier to use than a pair that do not.</p>`,
       goal: 'Hand back the names without handing back the list.',
       description: 'The step this whole tutorial is built around.',
       statement: `
-<p>Write <code>roll()</code>. Return the names in the room, in the order they
-checked in.</p>
-<p>Some of this step's tests take what you return, edit it, and then ask the
-register what it holds. The register must be unchanged.</p>`,
+<h3>Objective</h3>
+<p>Return the names in the room in arrival order, without giving out the
+register's own list.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def roll(self) -&gt; list[str]</code></pre>
+
+<h3>Register.roll()</h3>
+<p>Return the names in the room, in the order they checked in.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A name that checked out and checked in again is placed at its latest check-in.</li>
+  <li>An empty room returns an empty list.</li>
+  <li>Return a new list. Changing the returned list must not change the register.</li>
+</ul>
+
+<h3>Important</h3>
+<p>Some tests change the list that <code>roll()</code> returned, then call
+<code>roll()</code> and <code>count()</code> again. Both must report the register
+as it was before the change.</p>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.check_in("ana")     # True
+register.check_in("ben")     # True
+register.check_in("cleo")    # True
+register.check_out("ben")    # True
+register.roll()              # ["ana", "cleo"]
+register.check_in("ben")     # True
+register.roll()              # ["ana", "cleo", "ben"]</code></pre>`,
       why: `
 <p><code>return self._present</code> passes the obvious tests and is wrong.</p>
 <p>It does not return the names. It returns the register's own list, and from
@@ -164,8 +266,32 @@ owns, copy it on the way out.</p>`,
       goal: 'Clear the register and report what was dropped.',
       description: 'A change that also answers a question.',
       statement: `
-<p>Write <code>reset()</code>. Empty the room and return how many names were
-dropped.</p>`,
+<h3>Objective</h3>
+<p>Empty the room and report how many names were removed.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def reset(self) -&gt; int</code></pre>
+
+<h3>Register.reset()</h3>
+<p>Remove every name from the room. Return how many names were in the room just
+before the call.</p>
+<p>Requirements:</p>
+<ul>
+  <li>An empty room returns <code>0</code>.</li>
+  <li>Names can check in again after a reset.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.check_in("ana")    # True
+register.check_in("ben")    # True
+register.reset()            # 2
+register.count()            # 0
+register.roll()             # []
+register.check_in("cleo")   # True
+register.roll()             # ["cleo"]
+register.reset()            # 1
+register.reset()            # 0</code></pre>`,
       why: `
 <p>The caller is about to lose information, so give it to them on the way out.
 Returning the number dropped from <code>reset</code> costs one line and saves
@@ -189,9 +315,29 @@ this method wrong.</p>`,
       goal: 'Answer a question about data the caller brought.',
       description: 'The caller hands in a roster, the register answers, and the list still never leaves.',
       statement: `
-<p>Write <code>absent(roster)</code>. <code>roster</code> is a list of names.
-Return the ones that are not in the room, in the order they appear in
-<code>roster</code>.</p>`,
+<h3>Objective</h3>
+<p>Given a roster, return the names on it that are not in the room.</p>
+<p>This level adds:</p>
+<pre><code>class Register:
+    def absent(self, roster) -&gt; list[str]</code></pre>
+
+<h3>Register.absent(roster)</h3>
+<p>Return the names in <code>roster</code> that are not in the room.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>roster</code> is a list of names.</li>
+  <li>Keep the order of <code>roster</code>, not the order the names checked in.</li>
+  <li>If every name in <code>roster</code> is in the room, return an empty list.</li>
+  <li>The register is not changed.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>register = Register()
+register.check_in("ben")                          # True
+register.check_in("ana")                          # True
+register.absent(["ana", "ben", "cleo", "dane"])   # ["cleo", "dane"]
+register.check_out("ana")                         # True
+register.absent(["ana", "ben", "cleo", "dane"])   # ["ana", "cleo", "dane"]</code></pre>`,
       why: `
 <p>This is the shape everything so far has been building toward. The caller owns
 the roster. The register owns who is here. Neither one hands its list to the

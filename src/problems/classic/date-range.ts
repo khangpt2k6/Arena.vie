@@ -4,59 +4,154 @@ import runnerPython from './date-range.runner.py?raw'
 import starterPython from './date-range.starter.py?raw'
 
 const description = `
-<p>Design an immutable <code>DateRange</code> value object: a half-open span of days, <code>[start, end)</code>. Every operation returns a new range and leaves both operands as they were.</p>
-<p>Half open means the end day is not included, so <code>[1,4)</code> and <code>[4,9)</code> are neighbours that do not overlap. Ranges in this form tile a timeline with no gap and no double count at a seam.</p>
+<h3>Objective</h3>
+<p>Implement an immutable value object for a span of days. Every operation returns a new range and leaves both operands unchanged.</p>
 
-<p>Implement the <code>DateRange</code> class:</p>
-<pre><code>DateRange(start: int, end: int)
-start: int                                     # read only property
-end: int                                       # read only property
-def days(self) -> int
-def contains(self, day: int) -> bool
-def covers(self, other: DateRange) -> bool
-def overlaps(self, other: DateRange) -> bool
-def touches(self, other: DateRange) -> bool
-def intersect(self, other: DateRange) -> DateRange | None
-def union(self, other: DateRange) -> DateRange | None
-def difference(self, other: DateRange) -> list[DateRange]
-def shift(self, days: int) -> DateRange
-def merge_all(cls, ranges: list[DateRange]) -> list[DateRange]   # classmethod
-def format(self) -> str</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class DateRange:
+    def __init__(self, start, end)
+    @property
+    def start(self) -&gt; int
+    @property
+    def end(self) -&gt; int
+    def days(self) -&gt; int
+    def contains(self, day) -&gt; bool
+    def covers(self, other) -&gt; bool
+    def overlaps(self, other) -&gt; bool
+    def touches(self, other) -&gt; bool
+    def intersect(self, other) -&gt; DateRange | None
+    def union(self, other) -&gt; DateRange | None
+    def difference(self, other) -&gt; list[DateRange]
+    def shift(self, days) -&gt; DateRange
+    @classmethod
+    def merge_all(cls, ranges) -&gt; list[DateRange]
+    def format(self) -&gt; str
+    def __eq__(self, other) -&gt; bool
+    def __hash__(self) -&gt; int</code></pre>
+
+<h3>Ranges</h3>
 <ul>
-  <li><code>DateRange(start, end)</code> takes two whole day numbers. A day is a plain integer, not a date.</li>
-  <li><code>start</code> and <code>end</code> are read only properties.</li>
-  <li><code>days()</code> returns how many days the range holds.</li>
-  <li><code>contains(day)</code> returns whether that day falls inside the range.</li>
-  <li><code>covers(other)</code> returns whether this range wholly contains the other.</li>
-  <li><code>overlaps(other)</code> returns whether the two share at least one day. Meeting at a seam is not sharing.</li>
-  <li><code>touches(other)</code> returns whether the two meet exactly at a seam, in either order.</li>
-  <li><code>intersect(other)</code> returns the shared span, or <code>None</code> when there is none.</li>
-  <li><code>union(other)</code> returns one range covering both, or <code>None</code> when a gap separates them.</li>
-  <li><code>difference(other)</code> returns what is left once the other is taken out: zero, one or two ranges.</li>
-  <li><code>shift(days)</code> returns a range of the same length moved along the timeline.</li>
-  <li><code>merge_all(ranges)</code> is a <code>classmethod</code>. It folds overlapping and touching ranges into the fewest ranges that cover the same days, earliest first.</li>
-  <li><code>format()</code> returns the bounds in half-open notation, such as <code>'[3,7)'</code>.</li>
-  <li><code>__eq__</code> and <code>__hash__</code> make two ranges with the same bounds one value, so a range can be a dictionary key.</li>
+  <li>A day is an integer. Days can be negative.</li>
+  <li>A range is half open: <code>[start, end)</code> holds every day <code>d</code> with <code>start &lt;= d &lt; end</code>. The end day is not included.</li>
+  <li><code>[1,4)</code> and <code>[4,9)</code> share no day. They meet at day 4.</li>
+  <li>A range always holds at least one day.</li>
 </ul>
 
-<h3>Union across a gap</h3>
-<p><code>[1,3)</code> and <code>[8,9)</code> are five days apart. No single range covers both without also covering days that belong to neither, so <code>union</code> returns <code>None</code> rather than widening. <code>merge_all</code> is the method for a list that has gaps in it, and it returns several ranges.</p>
-
-<h3>Validation</h3>
+<h3>DateRange(start, end)</h3>
+<p>Create the range <code>[start, end)</code>.</p>
+<p>Requirements:</p>
 <ul>
-  <li>An end at or before the start: <code>ValueError('end must be after start: 5..5')</code>. An empty range is never built.</li>
+  <li>If <code>end &lt;= start</code>, raise <code>ValueError('end must be after start: &lt;start&gt;..&lt;end&gt;')</code>. For <code>DateRange(5, 4)</code> the message is <code>'end must be after start: 5..4'</code>.</li>
 </ul>
 
-<h3>Output format</h3>
-<pre><code>format -> f'[{start},{end})'</code></pre>
+<h3>start, end, days(), format()</h3>
+<ul>
+  <li><code>start</code> and <code>end</code> are read only properties that return the bounds.</li>
+  <li>Assigning to <code>start</code> on an instance raises <code>AttributeError</code>, and the range keeps its bounds.</li>
+  <li><code>days()</code> returns <code>end - start</code>.</li>
+  <li><code>format()</code> returns <code>'[&lt;start&gt;,&lt;end&gt;)'</code> with no spaces, for example <code>'[3,7)'</code> or <code>'[-5,-1)'</code>.</li>
+</ul>
+
+<h3>DateRange.contains(day)</h3>
+<p>Return <code>True</code> when <code>start &lt;= day &lt; end</code>, otherwise <code>False</code>.</p>
+
+<h3>DateRange.covers(other)</h3>
+<p>Return <code>True</code> when every day of <code>other</code> is in this range: <code>start &lt;= other.start</code> and <code>other.end &lt;= end</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A range covers itself.</li>
+  <li><code>a.covers(b)</code> and <code>b.covers(a)</code> can differ.</li>
+</ul>
+
+<h3>DateRange.overlaps(other)</h3>
+<p>Return <code>True</code> when the two ranges share at least one day: <code>start &lt; other.end</code> and <code>other.start &lt; end</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>[1,4)</code> and <code>[4,9)</code> do not overlap.</li>
+</ul>
+
+<h3>DateRange.touches(other)</h3>
+<p>Return <code>True</code> when one range ends exactly where the other starts: <code>end == other.start</code> or <code>other.end == start</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The order does not matter. <code>[1,4)</code> touches <code>[4,9)</code> and <code>[4,9)</code> touches <code>[1,4)</code>.</li>
+</ul>
+
+<h3>DateRange.intersect(other)</h3>
+<p>Return the range of days shared by both, from <code>max(start, other.start)</code> to <code>min(end, other.end)</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> when the ranges do not overlap, including when they only touch.</li>
+</ul>
+
+<h3>DateRange.union(other)</h3>
+<p>Return one range from <code>min(start, other.start)</code> to <code>max(end, other.end)</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> when the ranges neither overlap nor touch. <code>[1,3)</code> and <code>[8,9)</code> give <code>None</code>.</li>
+  <li>Touching ranges join: <code>[1,4)</code> and <code>[4,9)</code> give <code>[1,9)</code>.</li>
+</ul>
+
+<h3>DateRange.difference(other)</h3>
+<p>Return the days of this range that are not in <code>other</code>, as a list of 0, 1 or 2 ranges, earliest first.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the ranges do not overlap, return a list holding one range equal to this one.</li>
+  <li>If <code>other</code> covers this range, return <code>[]</code>.</li>
+  <li><code>[1,10)</code> minus <code>[4,6)</code> is <code>[[1,4), [6,10)]</code>. <code>[1,10)</code> minus <code>[1,4)</code> is <code>[[4,10)]</code>.</li>
+</ul>
+
+<h3>DateRange.shift(days)</h3>
+<p>Return <code>[start + days, end + days)</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>days</code> can be negative or 0. A shift by 0 returns a range equal to this one.</li>
+</ul>
+
+<h3>DateRange.merge_all(ranges)</h3>
+<p>A classmethod, called as <code>DateRange.merge_all(ranges)</code>. Return the fewest ranges that hold exactly the days of the input, earliest first.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Ranges that overlap or touch are merged into one.</li>
+  <li>The input can be in any order.</li>
+  <li>An empty list returns <code>[]</code>.</li>
+  <li>The input ranges are not changed.</li>
+</ul>
+
+<h3>Equality and hashing</h3>
+<ul>
+  <li>Two ranges are equal when both <code>start</code> and <code>end</code> are equal. <code>!=</code> is the opposite of <code>==</code>.</li>
+  <li>Comparing a range with a value that is not a <code>DateRange</code> returns <code>False</code> and does not raise.</li>
+  <li>Equal ranges have equal hashes, so they are the same dictionary key. A range built by <code>shift</code>, <code>intersect</code> or <code>union</code> keys the same as an equal range built by the constructor.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Every number is an <code>int</code>. Days may be negative, and a range may sit entirely below zero.</li>
-  <li>Comparing a range to something that is not a range returns <code>False</code> rather than raising.</li>
-  <li>Writing to an instance after construction must not quietly succeed.</li>
-  <li><code>merge_all</code> receives ranges in any order, and may receive an empty list.</li>
+  <li><code>start</code>, <code>end</code>, <code>day</code> and <code>days</code> are integers.</li>
+  <li><code>other</code> is always a <code>DateRange</code> in <code>covers</code>, <code>overlaps</code>, <code>touches</code>, <code>intersect</code>, <code>union</code> and <code>difference</code>.</li>
+  <li><code>ranges</code> is a list of <code>DateRange</code> objects.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check the return value of every call, printed through <code>format()</code> for ranges, and the exact message of the <code>ValueError</code>. Boolean methods must return <code>True</code> or <code>False</code>, not another truthy value.</p>
+<p>The end day is not in the range. <code>[3,7)</code> does not contain 7, and two ranges that meet at a day touch but do not overlap.</p>
+
+<h3>Example</h3>
+<pre><code>a = DateRange(3, 7)
+b = DateRange(5, 9)
+a.start, a.end               # (3, 7)
+a.days()                     # 4
+a.format()                   # '[3,7)'
+a.contains(5)                # True
+a.covers(b)                  # False
+a.overlaps(b)                # True
+a.touches(b)                 # False
+a.intersect(b).format()      # '[5,7)'
+a.union(b).format()          # '[3,9)'
+a.difference(b)              # list of 1 range: [3,5)
+a.shift(2).format()          # '[5,9)'
+DateRange.merge_all([a, b])  # list of 1 range: [3,9)</code></pre>
 `
 
 export const dateRange: Problem = {

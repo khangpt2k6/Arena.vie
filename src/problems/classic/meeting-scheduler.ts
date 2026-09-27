@@ -4,50 +4,108 @@ import runnerPython from './meeting-scheduler.runner.py?raw'
 import starterPython from './meeting-scheduler.starter.py?raw'
 
 const description = `
-<p>Design a scheduler that assigns meetings to rooms. Two constraints govern every operation: a meeting occupies the smallest room able to hold it, and no two meetings occupy one room over overlapping intervals.</p>
+<h3>Objective</h3>
+<p>Implement a scheduler that assigns meetings to rooms. Each meeting goes to the smallest free room that can hold it, and two meetings in one room never overlap.</p>
 
-<p>Implement the <code>Scheduler</code> class:</p>
-<pre><code>Scheduler()
-def add_room(self, room_id: str, capacity: int) -> bool
-def book(self, meeting_id: str, start: int, end: int, attendees: int) -> str | None
-def cancel(self, meeting_id: str) -> bool
-def move(self, meeting_id: str, start: int, end: int) -> str | None
-def availability(self, start: int, end: int, attendees: int) -> list[str]
-def schedule(self, room_id: str) -> list[str]</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class Scheduler:
+    def __init__(self)
+    def add_room(self, room_id, capacity) -&gt; bool
+    def book(self, meeting_id, start, end, attendees) -&gt; str | None
+    def cancel(self, meeting_id) -&gt; bool
+    def move(self, meeting_id, start, end) -&gt; str | None
+    def availability(self, start, end, attendees) -&gt; list[str]
+    def schedule(self, room_id) -&gt; list[str]</code></pre>
+
+<p>The starter also has a <code>Room</code> class with <code>__init__(self, room_id, capacity)</code>. The tests never call it directly. Its other methods are up to you.</p>
+
+<h3>Intervals</h3>
 <ul>
-  <li><code>add_room(room_id, capacity)</code> registers a room and returns <code>True</code>. It returns <code>False</code> when a room with that id already exists.</li>
-  <li><code>book(meeting_id, start, end, attendees)</code> returns the id of the room it booked, or <code>None</code> when the booking is refused.</li>
-  <li><code>cancel(meeting_id)</code> returns <code>True</code> when a meeting was released, and <code>False</code> when no such meeting exists.</li>
-  <li><code>move(meeting_id, start, end)</code> returns the id of the room holding the meeting after the move, which may differ from the previous room, or <code>None</code> when the move is refused.</li>
-  <li><code>availability(start, end, attendees)</code> returns the ids of the rooms that could accept that booking, sorted ascending.</li>
-  <li><code>schedule(room_id)</code> returns that room's bookings formatted as <code>'m1 9-10'</code>, earliest start first. A room with no bookings and an unknown room both return <code>[]</code>.</li>
+  <li>Times are integers. <code>9</code> means hour 9. Times can be 0 or negative.</li>
+  <li>A meeting occupies the half open interval <code>[start, end)</code>. A meeting from 9 to 10 and one from 10 to 11 do not overlap.</li>
+  <li>Two intervals overlap when <code>start1 &lt; end2</code> and <code>start2 &lt; end1</code>.</li>
 </ul>
-<p>The <code>Room</code> class in the starter is yours to shape. The tests call only the <code>Scheduler</code> methods above.</p>
 
 <h3>Room selection</h3>
-<p>The candidates are the rooms with sufficient capacity that are free for the whole interval. Select the candidate with the smallest capacity, breaking a tie on the room id ascending.</p>
-
-<h3>Refusing a booking</h3>
-<p><code>book</code> returns <code>None</code> and changes nothing in each of these cases.</p>
 <ul>
-  <li>A meeting id that is already booked.</li>
-  <li>An <code>end</code> at or before the <code>start</code>.</li>
-  <li>An attendee count of zero or less.</li>
-  <li>No room with sufficient capacity free for the interval.</li>
+  <li>A room is a candidate for an interval and an attendee count when its capacity is at least the attendee count and none of its meetings overlaps the interval.</li>
+  <li>The chosen room is the candidate with the smallest capacity. A tie goes to the room id that sorts first.</li>
 </ul>
 
-<h3>Moving a meeting</h3>
-<p>A move disregards the meeting's own current booking when testing for a clash, so a meeting from 9 to 12 may move to 10 to 11 in the same room. When no room can accept the new interval, <code>move</code> returns <code>None</code> and the meeting keeps its original room and interval.</p>
+<h3>Scheduler.add_room(room_id, capacity)</h3>
+<p>Register a room. Return <code>True</code> if it was added.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If a room with <code>room_id</code> already exists, return <code>False</code> and change nothing.</li>
+  <li>A room with capacity 0 is allowed. It can hold no meeting.</li>
+</ul>
 
-<h3>Output format</h3>
-<pre><code>schedule entry -> f'{meeting_id} {start}-{end}'</code></pre>
+<h3>Scheduler.book(meeting_id, start, end, attendees)</h3>
+<p>Book the meeting into the chosen room. Return the room id.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> and change nothing if <code>meeting_id</code> is already booked.</li>
+  <li>Return <code>None</code> and change nothing if <code>end &lt;= start</code>.</li>
+  <li>Return <code>None</code> and change nothing if <code>attendees &lt;= 0</code>.</li>
+  <li>Return <code>None</code> and change nothing if there is no candidate room.</li>
+  <li>Otherwise book the meeting into the chosen room by the room selection rule.</li>
+  <li>The meeting id of a cancelled meeting can be booked again.</li>
+</ul>
+
+<h3>Scheduler.cancel(meeting_id)</h3>
+<p>Remove the meeting and free its interval. Return <code>True</code> if a meeting was removed.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If no meeting has that id, return <code>False</code>.</li>
+</ul>
+
+<h3>Scheduler.move(meeting_id, start, end)</h3>
+<p>Give the meeting a new interval. Return the id of the room that holds it after the move.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> if no meeting has that id.</li>
+  <li>Return <code>None</code> and change nothing if <code>end &lt;= start</code>.</li>
+  <li>The meeting's own current booking is ignored when looking for candidates. A meeting from 9 to 12 can move to 10 to 11 in the same room.</li>
+  <li>The room is chosen again by the room selection rule over all rooms, with the meeting's original attendee count. The new room can differ from the old one even when the old room is still free.</li>
+  <li>If there is no candidate room, return <code>None</code>. The meeting keeps its original room and interval, and that interval stays occupied.</li>
+</ul>
+
+<h3>Scheduler.availability(start, end, attendees)</h3>
+<p>Return the ids of every candidate room for that interval and attendee count, sorted ascending.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>[]</code> if <code>end &lt;= start</code> or <code>attendees &lt;= 0</code>.</li>
+  <li>It changes nothing.</li>
+</ul>
+
+<h3>Scheduler.schedule(room_id)</h3>
+<p>Return the meetings in the room as <code>'&lt;meeting_id&gt; &lt;start&gt;-&lt;end&gt;'</code> strings, for example <code>'m1 9-10'</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Sort by start, then by end, then by meeting id.</li>
+  <li>Return <code>[]</code> for a room with no meetings and for an unknown room id.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Times, capacities and attendee counts are <code>int</code>, never floats and never clock strings, so <code>9</code> denotes hour 9.</li>
-  <li>An interval is half-open, <code>[start, end)</code>, so 9 to 10 and 10 to 11 do not clash.</li>
-  <li>Room ids and meeting ids are <code>str</code>.</li>
+  <li><code>capacity</code> is an integer, 0 or more.</li>
+  <li><code>start</code>, <code>end</code> and <code>attendees</code> are integers.</li>
+  <li>Room ids and meeting ids are non-empty strings.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check the return value of every call.</p>
+<p>The chosen room is the smallest one that fits, not the first one added or the first one free. A meeting of 4 goes to a free room of 4 before a free room of 10.</p>
+
+<h3>Example</h3>
+<pre><code>app = Scheduler()
+app.add_room('r1', 10)      # True
+app.book('m1', 9, 10, 8)    # 'r1'
+app.schedule('r1')          # ['m1 9-10']
+app.move('m1', 11, 12)      # 'r1'
+app.availability(9, 10, 8)  # ['r1']
+app.cancel('m1')            # True</code></pre>
 `
 
 export const meetingScheduler: Problem = {

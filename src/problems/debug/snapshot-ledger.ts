@@ -4,45 +4,111 @@ import runnerPython from './snapshot-ledger.runner.py?raw'
 import starterPython from './snapshot-ledger.starter.py?raw'
 
 const description = `
-<p>This editor already holds a complete transaction ledger. It runs, and it is
-wrong.</p>
+<h3>Objective</h3>
+<p>The editor holds a complete transaction ledger with named snapshots. It runs,
+but it has three bugs. Fix all three and name them in the <code>BUGS</code>
+list.</p>
 
-<p>Three bugs are planted in it. Some of the tests pass right now and have to keep
-passing, which is the part that makes this harder than writing the class from
-scratch: the fix must not break what already works.</p>
+<p>The ledger has the following class:</p>
 
-<h3>What the ledger is supposed to do</h3>
-<pre><code>post(label, amount) -&gt; the new balance. amount may be negative.
-balance()           -&gt; the balance now.
-entries()           -&gt; the labels held, oldest first.
-snapshot(name)      -&gt; freeze the state under a name, return how many entries were frozen.
-restore(name)       -&gt; roll back to that snapshot, return the balance now.
-                       An unknown name changes nothing.
-undo_last()         -&gt; drop the most recent entry, True, or False when empty.
-names()             -&gt; every snapshot name, in the order first taken.</code></pre>
+<pre><code>class Ledger:
+    def __init__(self)
+    def post(self, label, amount) -&gt; int
+    def balance(self) -&gt; int
+    def entries(self) -&gt; list[str]
+    def snapshot(self, name) -&gt; int
+    def restore(self, name) -&gt; int
+    def undo_last(self) -&gt; bool
+    def names(self) -&gt; list[str]</code></pre>
 
-<h3>Also name them</h3>
-<p>Fixing the code is half of it. Fill in the <code>BUGS</code> list at the top of
-the file, one entry per bug, as a tuple of the method name and one line on the
-root cause. Methods are written <code>Class.method</code>. The
-<code>Declare</code> test reads that list back, and the names are judged.</p>
+<p>The file also defines <code>Entry</code> and <code>Snapshot</code>, which
+<code>Ledger</code> uses. A <code>BUGS</code> entry can name a method of any class
+in the file.</p>
+
+<h3>Ledger state</h3>
+<p>The ledger holds a list of entries, oldest first, and a balance. Each entry has
+a label and an amount. The balance is always the sum of the amounts of the
+entries held.</p>
+<p>A snapshot is a saved copy of the entries and the balance, stored under a
+name.</p>
+
+<h3>Ledger.post(label, amount)</h3>
+<p>Append an entry and return the new balance. <code>amount</code> can be
+negative.</p>
+
+<h3>Ledger.balance(), Ledger.entries()</h3>
+<ul>
+  <li><code>balance()</code> returns the current balance.</li>
+  <li><code>entries()</code> returns the labels of the entries held, oldest first.</li>
+</ul>
+
+<h3>Ledger.snapshot(name)</h3>
+<p>Save the current entries and balance under <code>name</code>. Return the number
+of entries saved.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Later changes to the ledger do not change a saved snapshot.</li>
+  <li>A snapshot under a name that is already taken replaces the saved state. The name keeps its place in <code>names()</code>.</li>
+</ul>
+
+<h3>Ledger.restore(name)</h3>
+<p>Set the entries and the balance back to the snapshot saved under
+<code>name</code>. Return the balance after the restore.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If no snapshot has that name, change nothing and return the current balance.</li>
+  <li>The snapshot stays saved and can be restored again.</li>
+</ul>
+
+<h3>Ledger.undo_last()</h3>
+<p>Remove the most recent entry. Return whether an entry was removed.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the ledger has entries, remove the most recent one, subtract its amount from the balance and return <code>True</code>.</li>
+  <li>If the ledger has no entries, change nothing and return <code>False</code>.</li>
+</ul>
+
+<h3>Ledger.names()</h3>
+<p>Return every snapshot name, in the order each name was first used.</p>
+
+<h3>BUGS list</h3>
+<p>Fill in the <code>BUGS</code> list at the top of the file, one entry per bug.
+Each entry is a tuple of the method name and one line on the root cause. Methods
+are written <code>Class.method</code>.</p>
 
 <pre><code>BUGS = [
     ('Ledger.restore', 'one line on why this was wrong'),
 ]</code></pre>
 
-<p class="note">The reasons are never compared against anything. They are there
-because naming a bug is the thing a debugging round is actually asking for.</p>
+<p>The <code>Declare</code> test prints <code>bug &lt;name&gt;</code> for each entry,
+sorted by name. The names are judged. The reasons are not compared.</p>
 
-<h3>One bug hides another</h3>
-<p>These three do not fail independently. Fixing one can leave a test just as red
-as it was, because a second bug was masking it. Reproduce, change one thing, and
-re-read the failure rather than stacking guesses.</p>
+<h3>Constraints</h3>
+<ul>
+  <li><code>label</code> and <code>name</code> are strings with no spaces.</li>
+  <li><code>amount</code> is an int.</li>
+</ul>
 
-<h3>A hint about where to look</h3>
-<p>When two accessors disagree about the same object, one of them is reading
-state the other one forgot to update. Ask <code>entries()</code> and
-<code>balance()</code> the same question and see whether they agree.</p>
+<h3>Important</h3>
+<p>The tests check the value returned by every call.</p>
+<p>Some tests already pass on the starter. They must still pass after the fix.</p>
+<p>Some failing tests are caused by two bugs at once. Fixing one of those bugs
+leaves such a test failing until the other one is fixed too.</p>
+<p>Change only the methods that hold a bug. A rewrite of the classes is reported
+as a rewrite, not a fix.</p>
+
+<h3>Example</h3>
+<pre><code>ledger = Ledger()
+ledger.post("rent", -500)   # -500
+ledger.post("pay", 900)     # 400
+ledger.balance()            # 400
+ledger.entries()            # ["rent", "pay"]
+ledger.snapshot("start")    # 2
+ledger.restore("start")     # 400
+ledger.balance()            # 400
+ledger.undo_last()          # True
+ledger.entries()            # ["rent"]
+ledger.names()              # ["start"]</code></pre>
 `
 
 export const debugSnapshotLedger: Problem = {

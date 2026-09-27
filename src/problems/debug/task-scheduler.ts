@@ -4,51 +4,126 @@ import runnerPython from './task-scheduler.runner.py?raw'
 import starterPython from './task-scheduler.starter.py?raw'
 
 const description = `
-<p>This editor already holds a complete task scheduler. It runs, and it is
-wrong.</p>
+<h3>Objective</h3>
+<p>The editor holds a complete task scheduler. It runs, but it has four bugs,
+spread across two of its three classes. Fix all four and name them in the
+<code>BUGS</code> list.</p>
 
-<p>Four bugs are planted in it, spread across two of its three classes. Some of the tests
-pass right now and have to keep passing, which is the part that makes this harder
-than writing the class from scratch: the fix must not break what already
-works.</p>
+<p>The scheduler has the following class:</p>
 
-<h3>What the scheduler is supposed to do</h3>
-<pre><code>add(name, priority, after) -&gt; how many of 'after' it is still waiting on.
-                              A name that is unknown, done or cancelled does not block.
-pop()                      -&gt; the next runnable task name, or None when there is none.
-                              Lower priority number runs first. Ties run in the order added.
-complete(name)             -&gt; mark it done, release what was waiting on it,
-                              return how many that released.
-cancel(name)               -&gt; True if it was cancelled now, False if it was already
-                              cancelled, already done, or unknown. A cancelled task
-                              releases its dependents too, because it will never run.
-pending()                  -&gt; how many tasks are neither done nor cancelled.
-order()                    -&gt; the names popped so far, in the order they came out.</code></pre>
+<pre><code>class Scheduler:
+    def __init__(self)
+    def add(self, name, priority, after) -&gt; int
+    def pop(self) -&gt; str | None
+    def complete(self, name) -&gt; int
+    def cancel(self, name) -&gt; bool
+    def pending(self) -&gt; int
+    def order(self) -&gt; list[str]</code></pre>
 
-<h3>Also name them</h3>
-<p>Fixing the code is half of it. Fill in the <code>BUGS</code> list at the top of
-the file, one entry per bug, as a tuple of the method name and one line on the
-root cause. Methods are written <code>Class.method</code>. The
-<code>Declare</code> test reads that list back, and the names are judged.</p>
+<p>The file also defines <code>MinHeap</code> and <code>Task</code>, which
+<code>Scheduler</code> uses. A <code>BUGS</code> entry can name a method of any
+class in the file, including a private one such as
+<code>MinHeap._sift_down</code>.</p>
+
+<h3>Tasks</h3>
+<p>Each task has a name, a priority and a number of blockers. A blocker is an
+earlier task that this task waits for.</p>
+<p>A task is runnable when it has no blockers left, is not cancelled and has not
+been popped yet.</p>
+<p>A task is pending until it is completed or cancelled.</p>
+
+<h3>Ordering</h3>
+<ul>
+  <li><code>pop</code> returns the runnable task with the lowest priority number.</li>
+  <li>Tasks with the same priority come out in the order they were added.</li>
+</ul>
+
+<h3>Scheduler.add(name, priority, after)</h3>
+<p>Add a task and return how many of the names in <code>after</code> it is waiting
+on.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>after</code> is a list of task names. It can be empty.</li>
+  <li>A name in <code>after</code> blocks the new task only if that task has been added and is neither done nor cancelled.</li>
+  <li>An unknown name, a done task or a cancelled task does not block.</li>
+  <li>A task with no blockers is runnable at once.</li>
+</ul>
+
+<h3>Scheduler.pop()</h3>
+<p>Return the name of the next runnable task, following the ordering rules, or
+<code>None</code> when no task is runnable.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A cancelled task is never returned.</li>
+  <li>Popping does not complete a task. A popped task stays pending until it is completed or cancelled.</li>
+  <li>When no task is runnable, return <code>None</code>. Do not raise.</li>
+</ul>
+
+<h3>Scheduler.complete(name)</h3>
+<p>Mark the task as done and return how many tasks became runnable because of
+it.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>name</code> is unknown or already done, return <code>0</code>.</li>
+  <li>If the task was cancelled, release nothing and return <code>0</code>. Its waiting tasks were released when it was cancelled.</li>
+  <li>Otherwise every task waiting on <code>name</code> has one blocker fewer. Each of them that now has no blockers and is not cancelled becomes runnable.</li>
+  <li>Return the number of tasks that became runnable.</li>
+</ul>
+
+<h3>Scheduler.cancel(name)</h3>
+<p>Cancel the task. Return whether this call cancelled it.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>name</code> is unknown, already cancelled or already done, change nothing and return <code>False</code>.</li>
+  <li>Otherwise mark the task cancelled and release the tasks waiting on it, the same way <code>complete</code> does. Return <code>True</code>.</li>
+</ul>
+
+<h3>Scheduler.pending(), Scheduler.order()</h3>
+<ul>
+  <li><code>pending()</code> returns how many tasks are neither done nor cancelled.</li>
+  <li><code>order()</code> returns the names returned by <code>pop</code> so far, in the order they were returned.</li>
+</ul>
+
+<h3>BUGS list</h3>
+<p>Fill in the <code>BUGS</code> list at the top of the file, one entry per bug.
+Each entry is a tuple of the method name and one line on the root cause. Methods
+are written <code>Class.method</code>.</p>
 
 <pre><code>BUGS = [
     ('MinHeap._sift_down', 'one line on why this was wrong'),
 ]</code></pre>
 
-<p class="note">The reasons are never compared against anything. They are there
-because naming a bug is the thing a debugging round is actually asking for.</p>
+<p>The <code>Declare</code> test prints <code>bug &lt;name&gt;</code> for each entry,
+sorted by name. The names are judged. The reasons are not compared.</p>
 
-<h3>One of these only shows up at size</h3>
-<p>The ordering scripts that only ever hold a task or two pass on the code as it
-stands. One of the four bugs cannot fire until the structure is big enough to
-have a shape, so reaching for the smallest possible reproduction will hide it
-rather than find it. When a small case passes and a large one fails, the size is
-the clue.</p>
+<h3>Constraints</h3>
+<ul>
+  <li>Task names are unique strings with no spaces.</li>
+  <li><code>priority</code> is an int.</li>
+</ul>
 
-<h3>And one bug hides another</h3>
-<p>Two of the four sit on the same code path. Fixing one can leave a test just as
-red as it was. Change one thing, re-read the failure, and resist stacking a
-second guess on top of the first.</p>
+<h3>Important</h3>
+<p>The tests check the value returned by every call.</p>
+<p>Some tests already pass on the starter. They must still pass after the fix.</p>
+<p>One bug only shows when four or more tasks are waiting to be popped at the
+same time. With three or fewer it has no effect.</p>
+<p>Some failing tests are caused by more than one bug. Fixing one of those bugs
+leaves such a test failing until the others are fixed too.</p>
+<p>Change only the methods that hold a bug. A rewrite of the classes is reported
+as a rewrite, not a fix.</p>
+
+<h3>Example</h3>
+<pre><code>scheduler = Scheduler()
+scheduler.add("build", 1, [])         # 0
+scheduler.add("test", 2, ["build"])   # 1
+scheduler.pending()                   # 2
+scheduler.pop()                       # "build"
+scheduler.complete("build")           # 1
+scheduler.pop()                       # "test"
+scheduler.complete("test")            # 0
+scheduler.pending()                   # 0
+scheduler.order()                     # ["build", "test"]
+scheduler.cancel("build")             # False</code></pre>
 `
 
 export const debugTaskScheduler: Problem = {

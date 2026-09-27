@@ -4,37 +4,87 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<p>Design a cache that holds a fixed number of entries and evicts the least-recently-used entry when it overflows.</p>
+<h3>Objective</h3>
+<p>Implement a cache that holds at most <code>capacity</code> entries. When a new entry does not fit, it evicts the least recently used entry.</p>
 
-<p>Implement the <code>LRUCache</code> class:</p>
-<pre><code>LRUCache(capacity: int)
-def get(self, key: str) -> int
-def put(self, key: str, value: int) -> None
-def size(self) -> int
-def keys(self) -> list[str]
-def stats(self) -> dict[str, int]</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class LRUCache:
+    def __init__(self, capacity)
+    def get(self, key) -&gt; int
+    def put(self, key, value) -&gt; None
+    def size(self) -&gt; int
+    def keys(self) -&gt; list[str]
+    def stats(self) -&gt; dict[str, int]</code></pre>
+
+<p>The starter also includes a <code>Node</code> class with <code>key</code>, <code>value</code>, <code>prev</code> and <code>next</code> fields, for a doubly linked list. The tests never call it.</p>
+
+<h3>Recency</h3>
 <ul>
-  <li><code>LRUCache(capacity)</code> builds a cache of that capacity, which may be <code>0</code>.</li>
-  <li><code>get(key)</code> returns the value held for the key, or <code>-1</code> when the key is absent. Finding a key marks it most recently used.</li>
-  <li><code>put(key, value)</code> replaces the value when the key is present and inserts the pair when it is not. Either way the key becomes most recently used. When an insert takes the cache over capacity, the least-recently-used key is evicted.</li>
-  <li><code>size()</code> returns how many entries the cache holds.</li>
-  <li><code>keys()</code> returns every key held, most recently used first. The order is part of the answer.</li>
-  <li><code>stats()</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>, those three keys exactly and no others.</li>
+  <li>A key becomes the most recently used when <code>get</code> finds it or when <code>put</code> writes it.</li>
+  <li>A <code>get</code> that misses does not change the order.</li>
+  <li><code>size</code>, <code>keys</code> and <code>stats</code> do not change the order.</li>
 </ul>
 
 <h3>Counters</h3>
 <ul>
-  <li>All three start at <code>0</code>, only ever rise, and nothing resets them.</li>
-  <li>A <code>get</code> that finds a key counts a hit, and one that does not counts a miss. <code>put</code> counts neither.</li>
-  <li>Every eviction caused by a full cache counts an eviction.</li>
+  <li>The cache keeps three counters: hits, misses and evictions. All start at 0 and are never reset.</li>
+  <li>A <code>get</code> that finds its key adds 1 to hits. A <code>get</code> that does not adds 1 to misses.</li>
+  <li><code>put</code> never changes hits or misses.</li>
+  <li>Each entry removed to make room adds 1 to evictions.</li>
+</ul>
+
+<h3>LRUCache(capacity)</h3>
+<p>Create an empty cache that holds at most <code>capacity</code> entries.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>capacity</code> can be 0. A cache of capacity 0 never stores anything.</li>
+</ul>
+
+<h3>LRUCache.get(key)</h3>
+<p>Return the value stored for <code>key</code>, or <code>-1</code> if the key is not in the cache.</p>
+<p>Requirements:</p>
+<ul>
+  <li>On a hit, <code>key</code> becomes the most recently used and hits goes up by 1.</li>
+  <li>On a miss, misses goes up by 1.</li>
+  <li>A stored value of <code>0</code> is a hit and returns <code>0</code>.</li>
+</ul>
+
+<h3>LRUCache.put(key, value)</h3>
+<p>Store <code>value</code> for <code>key</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>key</code> is already in the cache, replace its value and make it the most recently used. Nothing is evicted.</li>
+  <li>If <code>key</code> is new and the cache holds <code>capacity</code> entries, first remove the least recently used entry and add 1 to evictions.</li>
+  <li>Then insert the new entry as the most recently used.</li>
+  <li>If <code>capacity</code> is 0, store nothing and do not count an eviction.</li>
+</ul>
+
+<h3>LRUCache.size(), LRUCache.keys(), LRUCache.stats()</h3>
+<ul>
+  <li><code>size()</code> returns the number of entries held.</li>
+  <li><code>keys()</code> returns every key held, from most recently used to least recently used. An empty cache returns <code>[]</code>.</li>
+  <li><code>stats()</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code> with exactly these three keys.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Keys are <code>str</code> and values are <code>int</code>. No method raises.</li>
-  <li><code>get</code> and <code>put</code> run in O(1) average time, which rules out scanning for the least-recently-used key. <code>keys</code> is O(n), because it returns n items.</li>
-  <li>With <code>capacity == 0</code> the cache holds nothing: <code>put</code> stores nothing, <code>get</code> returns <code>-1</code> and counts a miss, and the eviction count stays at <code>0</code>.</li>
+  <li><code>capacity</code> is an integer, 0 or more, up to 30000.</li>
+  <li>Keys are non-empty strings. Values are integers.</li>
+  <li><code>get</code> and <code>put</code> must run in O(1) average time. <code>size</code> and <code>stats</code> run in O(1). <code>keys</code> runs in O(n) for n entries held.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check the return value of every <code>get</code>, <code>keys</code>, <code>size</code> and <code>stats</code> call. Three scale cases run tens of thousands of <code>get</code> and <code>put</code> calls under a time limit.</p>
+<p>Finding the least recently used key by scanning all keys, or keeping the order in a Python list and removing from its middle, makes <code>get</code> and <code>put</code> O(n) per call.</p>
+
+<h3>Example</h3>
+<pre><code>cache = LRUCache(2)
+cache.put('a', 1)
+cache.get('a')  # 1
+cache.keys()    # ['a']
+cache.size()    # 1
+cache.stats()   # {'hits': 1, 'misses': 0, 'evictions': 0}</code></pre>
 `
 
 export const lruCache: Problem = {

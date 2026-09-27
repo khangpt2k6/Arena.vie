@@ -4,52 +4,95 @@ import runnerPython from './shopping-cart.runner.py?raw'
 import starterPython from './shopping-cart.starter.py?raw'
 
 const description = `
-<p>Design a shopping cart that holds one line per sku. The cart owns its lines, so nothing outside it changes a quantity or a price directly.</p>
+<h3>Objective</h3>
+<p>Implement a shopping cart that holds one line per sku. The cart owns its
+lines: quantities and prices change only through its methods.</p>
 
-<p>Implement the <code>Cart</code> class:</p>
-<pre><code>Cart()
-def add(self, sku: str, quantity: int, unit_price: int) -> int
-def remove(self, sku: str, quantity: int) -> int
-def quantity(self, sku: str) -> int
-def count(self) -> int
-def subtotal(self) -> int
-def lines(self) -> list[str]
-def clear(self) -> int</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class Cart:
+    def __init__(self)
+    def add(self, sku, quantity, unit_price) -&gt; int
+    def remove(self, sku, quantity) -&gt; int
+    def quantity(self, sku) -&gt; int
+    def count(self) -&gt; int
+    def subtotal(self) -&gt; int
+    def lines(self) -&gt; list[str]
+    def clear(self) -&gt; int</code></pre>
+
+<h3>Lines</h3>
+<p>A line holds a sku, a quantity and a unit price. The cart has at most one
+line per sku. Prices are ints in cents, so <code>150</code> means 1.50.</p>
+<p>Lines are kept in the order their sku was first added:</p>
 <ul>
-  <li><code>Cart()</code> creates an empty cart.</li>
-  <li><code>add(sku, quantity, unit_price)</code> adds to that sku's line and returns the quantity now held.</li>
-  <li><code>remove(sku, quantity)</code> takes that many off the line and returns what is left, or <code>0</code> once the line is gone.</li>
-  <li><code>quantity(sku)</code> returns how many of that sku the cart holds, or <code>0</code>.</li>
-  <li><code>count()</code> returns the total number of items across every line.</li>
-  <li><code>subtotal()</code> returns the total price in cents.</li>
-  <li><code>lines()</code> returns one string per line, shaped <code>'apple x3 @150'</code>.</li>
-  <li><code>clear()</code> empties the cart and returns how many lines were dropped.</li>
+  <li>Adding to a sku that already has a line keeps that line in its place.</li>
+  <li>A sku that has no line goes on the end.</li>
+  <li>A line that is removed completely is gone. If that sku is added again, it gets a new line on the end, not its old place.</li>
+</ul>
+<p><code>Cart()</code> creates an empty cart.</p>
+
+<h3>Cart.add(sku, quantity, unit_price)</h3>
+<p>Add <code>quantity</code> items of <code>sku</code> and return the quantity
+the line now holds.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>quantity</code> is <code>0</code> or less, raise <code>ValueError("quantity must be positive")</code>.</li>
+  <li>If <code>unit_price</code> is negative, raise <code>ValueError("price must not be negative")</code>. A price of <code>0</code> is allowed.</li>
+  <li>The quantity check runs first. <code>add("apple", 0, -5)</code> raises <code>"quantity must be positive"</code>.</li>
+  <li>A call that raises changes nothing.</li>
+  <li>If the sku has no line, create one with <code>quantity</code> and <code>unit_price</code> at the end of the cart.</li>
+  <li>If the sku already has a line, add <code>quantity</code> to it and replace its unit price with <code>unit_price</code>. The new price applies to the whole line.</li>
 </ul>
 
-<h3>Rules</h3>
+<h3>Cart.remove(sku, quantity)</h3>
+<p>Take <code>quantity</code> items of <code>sku</code> off its line and return
+the quantity left.</p>
+<p>Requirements:</p>
 <ul>
-  <li>Adding a sku the cart already holds adds to the quantity and takes the new price, so the newest price applies to the whole line.</li>
-  <li>Adding to an existing line keeps that line's place in <code>lines()</code>. A sku the cart has never held goes on the end.</li>
-  <li>A line removed down to zero is gone. Adding that sku again puts a new line on the end rather than restoring the old position.</li>
-  <li>Removing more than the line holds removes the line and returns <code>0</code> rather than raising.</li>
-  <li>Removing a sku the cart never held returns <code>0</code> and changes nothing.</li>
+  <li>If <code>quantity</code> is <code>0</code> or less, raise <code>ValueError("quantity must be positive")</code>. This check runs before the sku is looked up.</li>
+  <li>If the sku has no line, return <code>0</code> and change nothing.</li>
+  <li>If <code>quantity</code> is greater than or equal to the line's quantity, delete the line and return <code>0</code>. Removing more than the line holds does not raise.</li>
+  <li>Otherwise subtract <code>quantity</code> from the line and return what is left. The unit price does not change.</li>
 </ul>
 
-<h3>Validation</h3>
+<h3>Queries</h3>
 <ul>
-  <li>A quantity of zero or less, on <code>add</code> or <code>remove</code>: <code>ValueError('quantity must be positive')</code>.</li>
-  <li>A negative price: <code>ValueError('price must not be negative')</code>. A price of <code>0</code> is permitted.</li>
+  <li><code>quantity(sku)</code> returns the quantity on the sku's line, or <code>0</code> if the sku has no line.</li>
+  <li><code>count()</code> returns the sum of the quantities of every line.</li>
+  <li><code>subtotal()</code> returns the sum of <code>quantity * unit_price</code> over every line, in cents.</li>
+  <li><code>lines()</code> returns one string per line in cart order, each shaped <code>"&lt;sku&gt; x&lt;quantity&gt; @&lt;unit_price&gt;"</code>, for example <code>"apple x3 @150"</code>.</li>
+  <li>An empty cart returns <code>[]</code> from <code>lines()</code> and <code>0</code> from <code>quantity</code>, <code>count</code> and <code>subtotal</code>.</li>
 </ul>
 
-<h3>Output format</h3>
-<pre><code>lines entry -> f'{sku} x{quantity} @{unit_price}'</code></pre>
+<h3>Cart.clear()</h3>
+<p>Remove every line and return the number of lines removed. Clearing an
+empty cart returns <code>0</code>.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Prices are an <code>int</code> number of cents, so <code>150</code> is one dollar fifty. There are no floats in this problem.</li>
-  <li>Skus are opaque strings and are never parsed.</li>
-  <li>An empty cart returns <code>[]</code> from <code>lines()</code> and <code>0</code> from every other query.</li>
+  <li><code>quantity</code> and <code>unit_price</code> are ints. There are no floats.</li>
+  <li>Skus are non-empty strings with no spaces. They are never parsed.</li>
+  <li>A cart holds up to 10,000 lines.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify the return value of every call, the exact
+<code>ValueError</code> messages, and the order and text of
+<code>lines()</code>.</p>
+<p>A line removed down to zero must be deleted, not kept with quantity
+<code>0</code>. A zero line still appears in <code>lines()</code>, and when the
+sku is added again it keeps its old place instead of going on the end.</p>
+
+<h3>Example</h3>
+<pre><code>cart = Cart()
+
+cart.add("apple", 3, 150)   # 3
+cart.remove("apple", 1)     # 2
+cart.quantity("apple")      # 2
+cart.count()                # 2
+cart.subtotal()             # 300
+cart.lines()                # ["apple x2 @150"]
+cart.clear()                # 1</code></pre>
 `
 
 export const shoppingCart: Problem = {

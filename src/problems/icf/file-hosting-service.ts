@@ -4,14 +4,35 @@ import runnerPython from './file-hosting-service.runner.py?raw'
 import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
-<p>Design an in-memory file hosting service. Every file has a unique name and an integer size.</p>
-<p>The requirements arrive in four levels, all on the same <code>FileHostingService</code> class. Each level's methods and rules appear once the level before it is cleared.</p>
+<h3>Objective</h3>
+<p>Build an in-memory file hosting service on one class,
+<code>FileHostingService</code>. The requirements come in four levels. Each
+level adds methods and rules to the same class.</p>
+
+<p>Implement the following class:</p>
+
+<pre><code>class FileHostingService:
+    def __init__(self)</code></pre>
+
+<p>Each level lists the methods it adds. The starter also defines a small
+<code>File</code> class that holds a file's name and size. Using it is
+optional.</p>
+
+<h3>Files</h3>
+<ul>
+  <li>A file has a name and an integer size.</li>
+  <li>No two files have the same name.</li>
+  <li>A name is an opaque string. It is never parsed as a path, so <code>"/a/b.txt"</code> is one flat name.</li>
+</ul>
+
+<h3>Return values</h3>
+<p>No method raises an exception. A method that cannot do what was asked
+returns the failure value named in its own section.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Sizes and counts are <code>int</code>. There are no floats and no units, so a size of <code>100</code> is <code>100</code>.</li>
-  <li>File names are <code>str</code>. A name is opaque and is never parsed as a path, so <code>'/a/b.txt'</code> is one flat name.</li>
-  <li>No method raises. A method that cannot do what was asked says so through its return value.</li>
+  <li>Sizes are <code>int</code>s of <code>0</code> or more.</li>
+  <li>File names are non-empty strings without spaces.</li>
 </ul>
 `
 
@@ -38,18 +59,57 @@ export const fileHostingService: Problem = {
       goal: "Add, size, delete",
       description: "The storage layer every later level builds on.",
       statement: `
-<p>Implement the <code>FileHostingService</code> class:</p>
-<pre><code>def add_file(self, name: str, size: int) -> bool
-def get_file_size(self, name: str) -> int | None
-def delete_file(self, name: str) -> int | None</code></pre>
+<h3>Objective</h3>
+<p>Add files, read their sizes and delete them.</p>
 
-<h4>Behaviour</h4>
+<p>This level adds:</p>
+
+<pre><code>class FileHostingService:
+    def add_file(self, name: str, size: int) -&gt; bool
+    def get_file_size(self, name: str) -&gt; int | None
+    def delete_file(self, name: str) -&gt; int | None</code></pre>
+
+<h3>FileHostingService.add_file(name, size)</h3>
+<p>Store a new file and return <code>True</code>.</p>
+<p>Requirements:</p>
 <ul>
-  <li><code>add_file(name, size)</code> stores the file and returns <code>True</code>. It returns <code>False</code> when a file already has that name, and the stored size is left as it was.</li>
-  <li><code>get_file_size(name)</code> returns the stored size, or <code>None</code> when no file has that name.</li>
-  <li><code>delete_file(name)</code> removes the file and returns the size it held, or <code>None</code> when no file has that name.</li>
+  <li>Return <code>False</code> if a file with this name already exists. Keep the existing file and its size.</li>
+  <li>A size of <code>0</code> is valid.</li>
+  <li>After a file is deleted, its name can be used again.</li>
 </ul>
-<p><code>add_file</code> reports failure as <code>False</code>. The other two report it as <code>None</code>. Each method returns the failure value its own signature names.</p>
+
+<h3>FileHostingService.get_file_size(name)</h3>
+<p>Return the size of the file.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> if no file has this name.</li>
+</ul>
+
+<h3>FileHostingService.delete_file(name)</h3>
+<p>Remove the file and return the size it had.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> if no file has this name.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p>A failed <code>add_file</code> returns <code>False</code>. A failed
+<code>get_file_size</code> or <code>delete_file</code> returns
+<code>None</code>. A file of size <code>0</code> returns <code>0</code> from
+both, not <code>None</code>.</p>
+
+<h3>Example</h3>
+<pre><code>service = FileHostingService()
+
+service.add_file("/a/b.txt", 100)      # True
+service.add_file("/a/c.txt", 250)      # True
+service.add_file("/a/b.txt", 999)      # False
+service.get_file_size("/a/b.txt")      # 100
+service.get_file_size("/a/zzz.txt")    # None
+service.delete_file("/a/c.txt")        # 250
+service.delete_file("/a/c.txt")        # None
+service.get_file_size("/a/c.txt")      # None</code></pre>
 `,
     },
     {
@@ -58,22 +118,44 @@ def delete_file(self, name: str) -> int | None</code></pre>
       goal: "Filter by prefix and suffix",
       description: "Query the store with a two key ordering and a result cap.",
       statement: `
-<p>This level adds to the <code>FileHostingService</code> class:</p>
-<pre><code>def find_files(self, prefix: str, suffix: str) -> list[str]</code></pre>
+<h3>Objective</h3>
+<p>Search files by the start and end of their names.</p>
 
-<h4>Behaviour</h4>
-<p><code>find_files(prefix, suffix)</code> returns every file whose name starts with <code>prefix</code> and ends with <code>suffix</code>. No match returns <code>[]</code>.</p>
-<p>Each entry is the file's own name with its size appended in brackets. Nothing is added to the name and nothing is stripped from it:</p>
-<pre><code>f'{name}({size})'      # a file named 'report.txt' of size 100 gives 'report.txt(100)'
-                       # a file named '/data/a.txt' of size 300 gives '/data/a.txt(300)'</code></pre>
-<p>An empty <code>prefix</code> matches every name, and so does an empty <code>suffix</code>.</p>
+<p>This level adds:</p>
 
-<h4>Ordering</h4>
-<ol>
-  <li>Size descending.</li>
-  <li>Name ascending, between files of equal size.</li>
-  <li>At most 10 entries are returned.</li>
-</ol>
+<pre><code>class FileHostingService:
+    def find_files(self, prefix: str, suffix: str) -&gt; list[str]</code></pre>
+
+<h3>FileHostingService.find_files(prefix, suffix)</h3>
+<p>Return the files whose name starts with <code>prefix</code> and ends with
+<code>suffix</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Each entry is the string <code>f"{name}({size})"</code>. A file named <code>"/data/a.txt"</code> of size <code>300</code> gives <code>"/data/a.txt(300)"</code>.</li>
+  <li>Sort by size, largest first. Between equal sizes, sort by name in ascending string order.</li>
+  <li>Return at most <code>10</code> entries: the first 10 in that order.</li>
+  <li>An empty <code>prefix</code> matches every name. An empty <code>suffix</code> matches every name.</li>
+  <li>The prefix and the suffix are checked separately, so they may overlap in the name.</li>
+  <li>If no file matches, return <code>[]</code>.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests check every return value, including the order of the list.</p>
+<p>The list is cut to 10 entries after sorting. Cutting before sorting returns
+the wrong files.</p>
+
+<h3>Example</h3>
+<pre><code>service = FileHostingService()
+
+service.add_file("/data/a.txt", 300)    # True
+service.add_file("/data/b.txt", 100)    # True
+service.add_file("/data/c.txt", 300)    # True
+service.add_file("/data/d.log", 900)    # True
+service.add_file("/other/e.txt", 50)    # True
+service.find_files("/data", ".txt")     # ["/data/a.txt(300)", "/data/c.txt(300)", "/data/b.txt(100)"]
+service.find_files("/data", "")         # ["/data/d.log(900)", "/data/a.txt(300)", "/data/c.txt(300)", "/data/b.txt(100)"]
+service.find_files("", ".log")          # ["/data/d.log(900)"]
+service.find_files("/nope", ".txt")     # []</code></pre>
 `,
     },
     {
@@ -82,24 +164,80 @@ def delete_file(self, name: str) -> int | None</code></pre>
       goal: "Capacity accounting and account merges",
       description: "Files gain owners, and owners have a budget.",
       statement: `
-<p>This level adds to the <code>FileHostingService</code> class:</p>
-<pre><code>def add_user(self, user_id: str, capacity: int) -> int | None
-def add_file_by(self, user_id: str, name: str, size: int) -> int | None
-def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
-<p>A user id is a <code>str</code>, and a capacity is an <code>int</code> in the same units as a file size.</p>
+<h3>Objective</h3>
+<p>Add users with a storage capacity, let them own files, and merge two
+users.</p>
 
-<h4>Behaviour</h4>
+<p>This level adds:</p>
+
+<pre><code>class FileHostingService:
+    def add_user(self, user_id: str, capacity: int) -&gt; int | None
+    def add_file_by(self, user_id: str, name: str, size: int) -&gt; int | None
+    def merge_users(self, target_id: str, source_id: str) -&gt; int | None</code></pre>
+
+<h3>Users</h3>
 <ul>
-  <li><code>add_user(user_id, capacity)</code> creates the user and returns <code>capacity</code>. It returns <code>None</code> when that id already exists.</li>
-  <li><code>add_file_by(user_id, name, size)</code> stores the file against that user and returns the capacity left afterwards. It returns <code>None</code> when the user does not exist, when the name is taken, or when the remaining capacity is smaller than <code>size</code>.</li>
-  <li><code>merge_users(target_id, source_id)</code> moves every file from the source to the target, adds the source capacity to the target capacity, then removes the source user. It returns the target's remaining capacity, and <code>None</code> when either id is unknown or the two ids are equal.</li>
+  <li>A user has a string id and a capacity, in the same units as a file size.</li>
+  <li>A user's used space is the total size of the files the user owns. The remaining capacity is <code>capacity - used</code>.</li>
+  <li>A file added with <code>add_file</code> has no owner and counts against nobody's capacity.</li>
+  <li>Owned and unowned files share one set of names. <code>get_file_size</code> and <code>find_files</code> treat them the same.</li>
+  <li><code>delete_file</code> on an owned file frees its size from the owner's used space.</li>
 </ul>
 
-<h4>Ownership</h4>
+<h3>FileHostingService.add_user(user_id, capacity)</h3>
+<p>Create a user with no files and return <code>capacity</code>.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A file added through <code>add_file</code> has no owner and counts against nobody's capacity. Owned and unowned files sit in the same store.</li>
-  <li><code>delete_file</code> returns the freed space to the file's owner when it has one.</li>
+  <li>Return <code>None</code> if a user with this id exists. Change nothing.</li>
 </ul>
+
+<h3>FileHostingService.add_file_by(user_id, name, size)</h3>
+<p>Store a new file owned by the user and return the user's remaining capacity
+afterwards.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> if the user does not exist.</li>
+  <li>Return <code>None</code> if a file with this name already exists.</li>
+  <li>Return <code>None</code> if the remaining capacity is less than <code>size</code>. A file that fills the capacity exactly is valid and returns <code>0</code>.</li>
+  <li>A call that returns <code>None</code> changes nothing.</li>
+</ul>
+
+<h3>FileHostingService.merge_users(target_id, source_id)</h3>
+<p>Move the source user into the target user and return the target's remaining
+capacity afterwards.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> if the two ids are the same.</li>
+  <li>Return <code>None</code> if either user does not exist.</li>
+  <li>Every file of the source becomes owned by the target.</li>
+  <li>The source capacity is added to the target capacity.</li>
+  <li>The source user is removed. Its id can be used again with <code>add_user</code>.</li>
+</ul>
+
+<h3>Constraints</h3>
+<ul>
+  <li>Capacities are <code>int</code>s of <code>0</code> or more.</li>
+  <li>User ids are non-empty strings without spaces.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p>A merge moves the source's files as well as its capacity. After the merge,
+deleting a file that came from the source frees space on the target.</p>
+
+<h3>Example</h3>
+<pre><code>service = FileHostingService()
+
+service.add_user("alice", 400)              # 400
+service.add_user("bob", 600)                # 600
+service.add_file_by("alice", "a1", 100)     # 300
+service.add_file_by("bob", "b1", 200)       # 400
+service.add_file_by("bob", "b2", 100)       # 300
+service.merge_users("alice", "bob")         # 600
+service.merge_users("alice", "bob")         # None
+service.merge_users("alice", "alice")       # None
+service.add_file_by("alice", "a2", 600)     # 0
+service.add_file_by("alice", "a3", 601)     # None</code></pre>
 `,
     },
     {
@@ -108,21 +246,63 @@ def merge_users(self, target_id: str, source_id: str) -> int | None</code></pre>
       goal: "Snapshot state and rebuild it",
       description: "Capture a user's files and put them back later.",
       statement: `
-<p>This level adds to the <code>FileHostingService</code> class:</p>
-<pre><code>def backup_user(self, user_id: str) -> int | None
-def restore_user(self, user_id: str) -> int | None</code></pre>
+<h3>Objective</h3>
+<p>Back up a user's files and restore them later.</p>
 
-<h4>Behaviour</h4>
+<p>This level adds:</p>
+
+<pre><code>class FileHostingService:
+    def backup_user(self, user_id: str) -&gt; int | None
+    def restore_user(self, user_id: str) -&gt; int | None</code></pre>
+
+<h3>Backups</h3>
 <ul>
-  <li><code>backup_user(user_id)</code> records the names and sizes of the user's files and returns how many it recorded. A new snapshot replaces the previous one. It returns <code>None</code> when the user does not exist.</li>
-  <li><code>restore_user(user_id)</code> deletes the user's current files, re-adds the files in the snapshot, and returns how many it re-added. It returns <code>None</code> when the user does not exist or has no snapshot.</li>
+  <li>A user has at most one backup. It records the name and size of each file the user owned when it was taken.</li>
+  <li>A backup of a user with no files is still a backup. It holds no files.</li>
+  <li>A backup belongs to its user. A merge does not change the target's backup. The source's backup is removed with the source user.</li>
 </ul>
 
-<h4>Rules</h4>
+<h3>FileHostingService.backup_user(user_id)</h3>
+<p>Record a backup of the user's files and return the number of files
+recorded.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A snapshot name that someone else has claimed since is skipped rather than overwritten, so a restore can return less than the <code>backup_user</code> that produced the snapshot did.</li>
-  <li>A user backed up while holding no files has a snapshot. Restoring it returns <code>0</code>. A user that was never backed up returns <code>None</code>.</li>
+  <li>Return <code>None</code> if the user does not exist.</li>
+  <li>A new backup replaces the user's earlier backup.</li>
 </ul>
+
+<h3>FileHostingService.restore_user(user_id)</h3>
+<p>Replace the user's files with the files in the backup and return the number
+of files restored.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>None</code> if the user does not exist.</li>
+  <li>Return <code>None</code> if the user has never been backed up. Change nothing.</li>
+  <li>First delete every file the user owns now. This frees their space.</li>
+  <li>Then add each file in the backup with its recorded size, owned by the user.</li>
+  <li>Skip a backed up file whose name is now used by another file. That file stays as it is, and the skipped file is not counted.</li>
+  <li>The backup is kept. The user can be restored from it again.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p>A restore removes the files the user added after the backup. Restoring the
+backed up files on top of the current ones leaves those files in place and
+uses the wrong amount of capacity.</p>
+
+<h3>Example</h3>
+<pre><code>service = FileHostingService()
+
+service.add_user("alice", 500)              # 500
+service.add_file_by("alice", "f1", 100)     # 400
+service.add_file_by("alice", "f2", 100)     # 300
+service.backup_user("alice")                # 2
+service.add_file_by("alice", "f3", 100)     # 200
+service.delete_file("f1")                   # 100
+service.restore_user("alice")               # 2
+service.get_file_size("f1")                 # 100
+service.get_file_size("f3")                 # None
+service.add_file_by("alice", "f4", 200)     # 100</code></pre>
 `,
     },
   ],

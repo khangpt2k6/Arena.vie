@@ -4,52 +4,160 @@ import runnerPython from './money-value-object.runner.py?raw'
 import starterPython from './money-value-object.starter.py?raw'
 
 const description = `
-<p>Design an immutable <code>Money</code> value object. It holds an amount and a currency, it never changes after it is built, and every operation returns a new one.</p>
+<h3>Objective</h3>
+<p>Implement an immutable <code>Money</code> value object. A Money holds an
+amount in whole cents and a currency code. It never changes after it is built,
+and every operation returns a new Money.</p>
 
-<p>Implement the <code>Money</code> class:</p>
-<pre><code>Money(amount: int, currency: str)
-amount: int                                # read only property
-currency: str                              # read only property
-def plus(self, other: Money) -> Money
-def minus(self, other: Money) -> Money
-def times(self, factor: int) -> Money
-def negate(self) -> Money
-def split(self, ways: int) -> list[Money]
-def is_zero(self) -> bool
-def compare(self, other: Money) -> int
-def format(self) -> str</code></pre>
-<ul>
-  <li><code>Money(amount, currency)</code> takes whole cents and a three letter code. The code is stored uppercase, so <code>'usd'</code> and <code>'USD'</code> are the same currency.</li>
-  <li><code>amount</code> and <code>currency</code> are read only properties, read as <code>money.amount</code> with no brackets.</li>
-  <li><code>plus(other)</code> and <code>minus(other)</code> return a new Money. Neither operand is changed.</li>
-  <li><code>times(factor)</code> multiplies by a whole number, which may be <code>0</code> or negative.</li>
-  <li><code>negate()</code> returns the same amount with the opposite sign.</li>
-  <li><code>split(ways)</code> divides the amount into that many parts that add up to the original exactly, for <code>ways</code> of at least 1. Leftover cents go one each to the parts at the front.</li>
-  <li><code>is_zero()</code> returns whether the amount is <code>0</code>.</li>
-  <li><code>compare(other)</code> returns <code>-1</code>, <code>0</code> or <code>1</code>.</li>
-  <li><code>format()</code> returns the code, a space, then the amount in major units with exactly two decimals, such as <code>'USD 12.34'</code>.</li>
-  <li><code>__eq__</code> and <code>__hash__</code> make two Money objects with the same amount and the same currency one value, so a Money can be a dictionary key.</li>
-</ul>
+<p>Implement the following class:</p>
 
-<h3>Validation</h3>
-<ul>
-  <li>A code that is not three letters: <code>ValueError('bad currency: usdd')</code>.</li>
-  <li><code>plus</code>, <code>minus</code> or <code>compare</code> across two currencies: <code>ValueError('currency mismatch: USD and EUR')</code>.</li>
-</ul>
+<pre><code>class Money:
+    def __init__(self, amount, currency)
+    @property
+    def amount(self) -&gt; int
+    @property
+    def currency(self) -&gt; str
+    def plus(self, other) -&gt; Money
+    def minus(self, other) -&gt; Money
+    def times(self, factor) -&gt; Money
+    def negate(self) -&gt; Money
+    def split(self, ways) -&gt; list[Money]
+    def is_zero(self) -&gt; bool
+    def compare(self, other) -&gt; int
+    def format(self) -&gt; str
+    def __eq__(self, other) -&gt; bool
+    def __hash__(self) -&gt; int</code></pre>
+
+<h3>Amounts and currencies</h3>
+<p>An amount is an <code>int</code> number of cents. <code>1234</code> means
+12.34 in major units. Negative amounts and zero are allowed.</p>
+<p>A currency is a three letter code. It is stored uppercase, so
+<code>"usd"</code>, <code>"UsD"</code> and <code>"USD"</code> are the same
+currency.</p>
 
 <h3>Immutability</h3>
-<p>Writing to an instance after construction must not quietly succeed. Either refuse the write or expose no way to make one. The amount a Money reports has to be the amount it was built with, for as long as it exists.</p>
-<p>The equality contract depends on that. A value used as a dictionary key must hash the same every time it is asked.</p>
+<ul>
+  <li>Assigning to <code>amount</code> or <code>currency</code> on an existing Money raises <code>AttributeError</code>.</li>
+  <li>No method changes <code>self</code> or <code>other</code>. Every operation builds and returns a new Money.</li>
+  <li>A Money reports the same amount and currency for as long as it exists.</li>
+</ul>
 
-<h3>Output format</h3>
-<pre><code>format -> f'{currency} {whole}.{cents:02d}'</code></pre>
+<h3>Money(amount, currency)</h3>
+<p>Build a Money.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Store <code>amount</code> as given.</li>
+  <li>Store <code>currency</code> converted to uppercase.</li>
+  <li>If the uppercased code is not exactly three letters, raise <code>ValueError("bad currency: &lt;currency&gt;")</code>, where <code>&lt;currency&gt;</code> is the argument as it was passed. For example <code>Money(100, "usdd")</code> raises <code>ValueError("bad currency: usdd")</code>, and <code>Money(100, "U5D")</code> raises <code>ValueError("bad currency: U5D")</code>.</li>
+</ul>
+
+<h3>Money.amount and Money.currency</h3>
+<ul>
+  <li><code>amount</code> returns the amount in cents.</li>
+  <li><code>currency</code> returns the uppercase code.</li>
+  <li>Both are read only properties, read as <code>money.amount</code> with no parentheses.</li>
+</ul>
+
+<h3>Money.plus(other) and Money.minus(other)</h3>
+<p>Return a new Money in the same currency.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>plus</code> returns the amount <code>self.amount + other.amount</code>.</li>
+  <li><code>minus</code> returns the amount <code>self.amount - other.amount</code>. The result can be negative.</li>
+  <li>If the two currencies differ, raise <code>ValueError("currency mismatch: &lt;self currency&gt; and &lt;other currency&gt;")</code>. The receiver's currency comes first: <code>Money(100, "EUR").plus(Money(100, "USD"))</code> raises <code>ValueError("currency mismatch: EUR and USD")</code>.</li>
+</ul>
+
+<h3>Money.times(factor)</h3>
+<p>Return a new Money with the amount <code>self.amount * factor</code> in the
+same currency.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>factor</code> can be <code>0</code> or negative.</li>
+</ul>
+
+<h3>Money.negate()</h3>
+<p>Return a new Money with the amount <code>-self.amount</code> in the same
+currency. Negating zero gives zero.</p>
+
+<h3>Money.split(ways)</h3>
+<p>Return a list of <code>ways</code> Money objects in the same currency whose
+amounts add up to exactly <code>self.amount</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Every part starts with <code>base = self.amount // ways</code> (floor division).</li>
+  <li>The leftover is <code>self.amount - base * ways</code>. It is always between <code>0</code> and <code>ways - 1</code>.</li>
+  <li>The first <code>leftover</code> parts in the list get one extra cent each.</li>
+  <li><code>1234</code> split 3 ways gives <code>412, 411, 411</code>.</li>
+  <li><code>-100</code> split 3 ways gives <code>-33, -33, -34</code>.</li>
+  <li><code>3</code> split 7 ways gives <code>1, 1, 1, 0, 0, 0, 0</code>.</li>
+</ul>
+
+<h3>Money.is_zero()</h3>
+<p>Return <code>True</code> if the amount is <code>0</code>, otherwise
+<code>False</code>.</p>
+
+<h3>Money.compare(other)</h3>
+<p>Compare the two amounts.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>-1</code> if <code>self.amount</code> is smaller, <code>0</code> if the amounts are equal, <code>1</code> if <code>self.amount</code> is larger.</li>
+  <li>If the two currencies differ, raise the same <code>ValueError</code> as <code>plus</code>, with the receiver's currency first.</li>
+</ul>
+
+<h3>Money.format()</h3>
+<p>Return the currency, a space, then the amount in major units with exactly
+two decimals.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The format is <code>&lt;currency&gt; &lt;sign&gt;&lt;whole&gt;.&lt;cents&gt;</code>, where <code>whole</code> is <code>abs(amount) // 100</code> and <code>cents</code> is <code>abs(amount) % 100</code> padded to two digits.</li>
+  <li>The sign is <code>-</code> for a negative amount and empty otherwise.</li>
+  <li>There are no thousands separators.</li>
+  <li>Examples: <code>1234</code> gives <code>"USD 12.34"</code>, <code>0</code> gives <code>"USD 0.00"</code>, <code>-5</code> gives <code>"USD -0.05"</code>, <code>123456789</code> gives <code>"USD 1234567.89"</code>.</li>
+</ul>
+
+<h3>Equality and hashing</h3>
+<ul>
+  <li><code>a == b</code> is <code>True</code> when both are Money with the same amount and the same currency, otherwise <code>False</code>. <code>Money(0, "USD")</code> and <code>Money(0, "EUR")</code> are not equal.</li>
+  <li><code>a != b</code> is the opposite of <code>a == b</code>.</li>
+  <li>Comparing a Money with a value that is not a Money, for example <code>money == "text"</code>, gives <code>False</code> and does not raise.</li>
+  <li>Equal Money objects have equal hashes, so equal values are the same dictionary key.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>All money is an <code>int</code> number of cents, so <code>1234</code> is twelve dollars thirty four. There are no floats anywhere in this problem.</li>
-  <li>Comparing a Money to something that is not a Money returns <code>False</code> rather than raising.</li>
-  <li>A negative amount is ordinary, and <code>format</code> puts the sign in front of the digits, as in <code>'USD -12.34'</code>.</li>
+  <li><code>amount</code> and <code>factor</code> are <code>int</code>. There are no floats.</li>
+  <li><code>ways</code> is at least 1.</li>
+  <li><code>currency</code> is a string.</li>
+  <li><code>other</code> is always a Money for <code>plus</code>, <code>minus</code> and <code>compare</code>.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify:</p>
+<ol>
+  <li>The formatted result of every operation, and the <code>amount</code> and <code>currency</code> read back</li>
+  <li>The exact <code>ValueError</code> messages</li>
+  <li>That <code>==</code>, <code>!=</code> and <code>is_zero</code> give the bools <code>True</code> and <code>False</code>, not <code>1</code>, <code>0</code> or another truthy value</li>
+  <li>That assigning to <code>amount</code> raises <code>AttributeError</code></li>
+  <li>That equal Money objects count as one dictionary key</li>
+</ol>
+<p>Defining <code>__eq__</code> without <code>__hash__</code> makes the class
+unhashable in Python, so using a Money as a dictionary key raises
+<code>TypeError</code>.</p>
+
+<h3>Example</h3>
+<pre><code>a = Money(1234, "USD")
+b = Money(266, "USD")
+
+a.amount               # 1234
+a.currency             # "USD"
+a.format()             # "USD 12.34"
+a.plus(b).format()     # "USD 15.00"
+a.minus(b).format()    # "USD 9.68"
+a.times(3).format()    # "USD 37.02"
+a.negate().format()    # "USD -12.34"
+a.split(3)             # amounts 412, 411, 411: "USD 4.12", "USD 4.11", "USD 4.11"
+a.is_zero()            # False
+a.compare(b)           # 1</code></pre>
 `
 
 export const moneyValueObject: Problem = {

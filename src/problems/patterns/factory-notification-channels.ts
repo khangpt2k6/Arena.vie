@@ -4,44 +4,153 @@ import runnerPython from './factory-notification-channels.runner.py?raw'
 import starterPython from './factory-notification-channels.starter.py?raw'
 
 const description = `
-<p>Design a notification service whose set of channels keeps growing. Creation lives in one factory that grows by registration, so a new channel is added without editing the factory.</p>
+<h3>Objective</h3>
+<p>Implement a notification factory that builds channel objects by kind. A new
+kind is added by registering a builder, without editing the factory.</p>
 
-<h3>The three channels</h3>
-<p>Every channel exposes <code>send(recipient: str, message: str) -> str</code>, which returns one formatted string and prints nothing.</p>
+<p>The judge brings its own channel class. It inherits from nothing in the
+starter:</p>
+
+<pre><code>class WebhookNotification:
+    def __init__(self, url)
+    def send(self, recipient, message) -&gt; str   # returns "webhook {url} -&gt; {recipient}: {message}"</code></pre>
+
+<p>The judge registers it with a builder of its own, for example
+<code>factory.register("hook", lambda cfg: WebhookNotification(cfg.get("url", "https://example.com/hook")))</code>.</p>
+
+<p>Implement the following classes and function:</p>
+
+<pre><code>class EmailNotification:
+    def __init__(self, sender="no-reply")
+    def send(self, recipient, message) -&gt; str
+
+
+class SmsNotification:
+    def __init__(self, max_length=20)
+    def send(self, recipient, message) -&gt; str
+
+
+class PushNotification:
+    def __init__(self, priority="normal")
+    def send(self, recipient, message) -&gt; str
+
+
+class NotificationFactory:
+    def __init__(self)
+    def register(self, kind, builder) -&gt; None
+    def unregister(self, kind) -&gt; None
+    def kinds(self) -&gt; list[str]
+    def create(self, kind, config=None) -&gt; object
+    def send(self, kind, recipient, message, config=None) -&gt; str
+
+
+def default_factory() -&gt; NotificationFactory</code></pre>
+
+<h3>Channels</h3>
+<p>A channel is any object with a method <code>send(recipient, message)</code>
+that returns one string. <code>send</code> prints nothing.</p>
 <ul>
-  <li><code>EmailNotification(sender='no-reply')</code> sends <code>'email no-reply -&gt; bob: hi'</code>.</li>
-  <li><code>SmsNotification(max_length=20)</code> sends <code>'sms -&gt; bob: hi'</code>. When the message is longer than <code>max_length</code>, cut it to <code>max_length - 3</code> characters and append three dots.</li>
-  <li><code>PushNotification(priority='normal')</code> sends <code>'push[normal] -&gt; bob: hi'</code>.</li>
+  <li><code>EmailNotification.send</code> returns <code>"email {sender} -&gt; {recipient}: {message}"</code>.</li>
+  <li><code>SmsNotification.send</code> returns <code>"sms -&gt; {recipient}: {body}"</code>. If <code>len(message) &lt;= max_length</code>, <code>body</code> is the message. Otherwise <code>body</code> is the first <code>max_length - 3</code> characters of the message followed by <code>"..."</code>.</li>
+  <li><code>PushNotification.send</code> returns <code>"push[{priority}] -&gt; {recipient}: {message}"</code>.</li>
 </ul>
 
-<h3>NotificationFactory</h3>
-<pre><code>NotificationFactory()
-def register(self, kind: str, builder) -> None
-def unregister(self, kind: str) -> None
-def kinds(self) -> list[str]
-def create(self, kind: str, config: dict = None)
-def send(self, kind: str, recipient: str, message: str, config: dict = None) -> str</code></pre>
+<h3>Builders and config</h3>
 <ul>
-  <li><code>register(kind, builder)</code> registers a callable that takes exactly one argument, a config dict, and returns a notification object. Registering a kind that already exists replaces its builder.</li>
-  <li><code>unregister(kind)</code> removes a kind, and does nothing for one that is not there. It does not raise and does not return a bool.</li>
-  <li><code>kinds()</code> returns the kind names in registration order.</li>
-  <li><code>create(kind, config)</code> returns a fresh notification object, never a class and never a string. Two calls never return the same object. <code>config</code> may be omitted or <code>None</code>, and both mean <code>{}</code>. An unregistered kind raises <code>KeyError</code>.</li>
-  <li><code>send(kind, recipient, message, config)</code> creates one object and sends through it, so an unregistered kind raises <code>KeyError</code> here too.</li>
+  <li>A builder is a callable that takes exactly one argument, a config dict, and returns a new channel object.</li>
+  <li>A config dict maps constructor argument names to values, for example <code>{"sender": "bot@example.com"}</code>.</li>
+  <li>A key that is missing from the config means the constructor default is used.</li>
+  <li>Every config value the judge passes is a string. <code>{"max_length": "30"}</code> holds the string <code>"30"</code>, not the int <code>30</code>.</li>
 </ul>
 
-<h3>default_factory</h3>
-<p><code>default_factory()</code> takes no arguments and returns a factory with three kinds already registered, in the order <code>'email'</code>, <code>'sms'</code>, <code>'push'</code>. A config passed in overrides the corresponding class default.</p>
+<h3>Extensibility</h3>
+<ul>
+  <li><code>NotificationFactory</code> must not name any channel class. It only stores builders and calls them.</li>
+  <li>The judge registers <code>WebhookNotification</code> under a new kind, and in one case over the existing kind <code>"email"</code>. Both must work through <code>kinds</code>, <code>create</code> and <code>send</code>.</li>
+</ul>
 
-<h3>Extensibility requirement</h3>
-<p>The judge registers a kind it wrote itself, and in one case registers over the built in <code>'email'</code> kind. The factory has to handle both without knowing what that class is.</p>
+<h3>NotificationFactory.register(kind, builder)</h3>
+<p>Store <code>builder</code> under <code>kind</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A new kind is added at the end of the registration order.</li>
+  <li>Registering a kind that already exists replaces its builder. The kind keeps its original position in the registration order.</li>
+</ul>
 
-<h3>Output format</h3>
-<pre><code>email -> f'email {sender} -&gt; {recipient}: {message}'
-sms   -> f'sms -&gt; {recipient}: {message}'
-push  -> f'push[{priority}] -&gt; {recipient}: {message}'</code></pre>
+<h3>NotificationFactory.unregister(kind)</h3>
+<p>Remove <code>kind</code> and its builder.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>kind</code> is not registered, do nothing. Do not raise.</li>
+  <li>Return <code>None</code>.</li>
+</ul>
+
+<h3>NotificationFactory.kinds()</h3>
+<p>Return the registered kinds as a list, in registration order.</p>
+
+<h3>NotificationFactory.create(kind, config=None)</h3>
+<p>Return a new channel object built by the builder registered for
+<code>kind</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Call the builder with a config dict and return what it returns.</li>
+  <li>If <code>config</code> is omitted or <code>None</code>, pass <code>{}</code>.</li>
+  <li>Every call builds a new object. Two calls never return the same object, so do not cache created objects.</li>
+  <li>If <code>kind</code> is not registered, raise <code>KeyError</code>.</li>
+</ul>
+
+<h3>NotificationFactory.send(kind, recipient, message, config=None)</h3>
+<p>Return the string produced by sending <code>message</code> to
+<code>recipient</code> through a new channel of <code>kind</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Create one channel with <code>create(kind, config)</code> and return its <code>send(recipient, message)</code>.</li>
+  <li>If <code>kind</code> is not registered, raise <code>KeyError</code>.</li>
+</ul>
+
+<h3>default_factory()</h3>
+<p>Return a new <code>NotificationFactory</code> with three kinds registered,
+in this order:</p>
+<ul>
+  <li><code>"email"</code> builds <code>EmailNotification</code> with <code>sender</code> from the config, default <code>"no-reply"</code>.</li>
+  <li><code>"sms"</code> builds <code>SmsNotification</code> with <code>max_length</code> from the config converted with <code>int()</code>, default <code>20</code>.</li>
+  <li><code>"push"</code> builds <code>PushNotification</code> with <code>priority</code> from the config, default <code>"normal"</code>.</li>
+</ul>
 
 <h3>Constraints</h3>
-<p><code>kind</code> is always a <code>str</code> such as <code>'email'</code>. <code>config</code> is always a <code>dict</code> whose keys are constructor argument names.</p>
+<ul>
+  <li><code>kind</code> and <code>recipient</code> are non-empty strings with no spaces.</li>
+  <li><code>message</code> is a string.</li>
+  <li>Config keys are constructor argument names of the kind being built.</li>
+  <li><code>max_length</code> is at least <code>4</code>.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests verify:</p>
+<ol>
+  <li>The string returned by every <code>send</code></li>
+  <li>The list returned by <code>kinds</code></li>
+  <li>That two <code>create</code> calls for the same kind return two different objects</li>
+  <li>That an unregistered kind raises <code>KeyError</code> from <code>send</code></li>
+</ol>
+<p>Config values arrive as strings. Comparing a message length with
+<code>"30"</code> raises <code>TypeError</code>, so the sms builder must
+convert <code>max_length</code> with <code>int()</code>.</p>
+
+<h3>Example</h3>
+<pre><code>factory = default_factory()
+factory.kinds()
+# ["email", "sms", "push"]
+
+factory.register("hook", lambda cfg: WebhookNotification(cfg.get("url", "https://example.com/hook")))
+factory.send("hook", "oncall-team", "deploy finished", {})
+# "webhook https://example.com/hook -&gt; oncall-team: deploy finished"
+
+factory.create("hook", {}) is not factory.create("hook", {})
+# True
+
+factory.unregister("sms")
+# None, "sms" is no longer registered</code></pre>
 `
 
 export const factoryNotificationChannels: Problem = {

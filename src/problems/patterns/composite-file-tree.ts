@@ -4,53 +4,173 @@ import runnerPython from './composite-file-tree.runner.py?raw'
 import starterPython from './composite-file-tree.starter.py?raw'
 
 const description = `
-<p>Design a file tree in which a directory holds files and other directories. Every question that can be asked of a file can be asked of a directory, so a caller holding a node never has to know which kind it holds.</p>
+<h3>Objective</h3>
+<p>Implement a file tree in which a directory holds files and other directories.
+A file and a directory answer the same four questions, so a caller holding a
+node does not need to know which kind it holds.</p>
 
-<h3>The shared node contract</h3>
-<pre><code>name: str                                              # plain attribute
-def size(self) -> int
-def count(self) -> int
-def listing(self, prefix: str) -> list[tuple[str, int]]
-def render(self, depth: int) -> list[str]</code></pre>
+<p>The starter defines the node interface:</p>
+
+<pre><code>class Node:
+    name: str
+    def size(self) -&gt; int
+    def count(self) -&gt; int
+    def listing(self, prefix) -&gt; list[tuple[str, int]]
+    def render(self, depth) -&gt; list[str]</code></pre>
+
+<p>The test harness also adds its own node to directories. It inherits from
+nothing in the starter, it is a leaf, and it has exactly this interface:</p>
+
+<pre><code>class ArchiveNode:
+    name: str
+    def __init__(self, name, size)
+    def size(self) -&gt; int
+    def count(self) -&gt; int
+    def listing(self, prefix) -&gt; list[tuple[str, int]]
+    def render(self, depth) -&gt; list[str]</code></pre>
+
+<p>It has no <code>add</code>, <code>remove</code>, <code>find</code> or
+<code>largest</code>. It reports two files inside itself: <code>count()</code>
+returns <code>2</code>, and <code>listing(prefix)</code> returns
+<code>(prefix + name + '!/one', size // 2)</code> and
+<code>(prefix + name + '!/two', size - size // 2)</code>. It renders as one line
+such as <code>'backup [1001]'</code>, indented two spaces per depth level.</p>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class FileNode(Node):
+    def __init__(self, name, size)
+    def size(self) -&gt; int
+    def count(self) -&gt; int
+    def listing(self, prefix) -&gt; list[tuple[str, int]]
+    def render(self, depth) -&gt; list[str]
+
+
+class Directory(Node):
+    def __init__(self, name)
+    def size(self) -&gt; int
+    def count(self) -&gt; int
+    def listing(self, prefix) -&gt; list[tuple[str, int]]
+    def render(self, depth) -&gt; list[str]
+    def add(self, node) -&gt; node
+    def remove(self, name) -&gt; bool
+    def find(self, path) -&gt; Node | None
+    def largest(self, n) -&gt; list[str]</code></pre>
+
+<h3>Nodes</h3>
 <ul>
-  <li><code>name</code> is a plain attribute, read as <code>node.name</code> and not <code>node.name()</code>.</li>
-  <li><code>size()</code> returns bytes. A file returns its own size, and a directory returns the sum of its children.</li>
-  <li><code>count()</code> returns how many files are at or below the node. A file is <code>1</code>. A directory is the sum of its children and does not count itself.</li>
-  <li><code>listing(prefix)</code> returns one <code>(path, size)</code> tuple per file at or below the node. A directory holding no files returns <code>[]</code>.</li>
-  <li><code>render(depth)</code> returns one line per node, not a joined string. Each level indents two spaces. A file is <code>'main.py (100)'</code>. A directory is <code>'src/'</code> followed by its children rendered at <code>depth + 1</code>, in name order.</li>
-</ul>
-
-<h3>FileNode</h3>
-<p><code>FileNode(name: str, size: int)</code> has no children. It is where every recursion stops.</p>
-
-<h3>Directory</h3>
-<pre><code>Directory(name: str)
-def add(self, node) -> node
-def remove(self, name: str) -> bool
-def find(self, path: str) -> Node | None
-def largest(self, n: int) -> list[str]</code></pre>
-<ul>
-  <li><code>Directory(name)</code> starts empty.</li>
-  <li><code>add(node)</code> returns the node that was passed in, not <code>self</code>, so calls can be nested. A name already present raises <code>ValueError('duplicate name: main.py')</code>.</li>
-  <li><code>remove(name)</code> returns <code>True</code> when a child was detached and <code>False</code> when there was no such child. It removes the whole subtree, not one file out of it.</li>
-  <li><code>find(path)</code> returns the node object itself, or <code>None</code> when any step is missing. <code>path</code> is slash separated, such as <code>'src/lib/util.py'</code>. A path that tries to descend through a file is missing, and the empty string returns the directory itself.</li>
-  <li><code>largest(n)</code> returns at most <code>n</code> strings shaped <code>'src/main.py(100)'</code>, sorted by size descending then path ascending. Paths are relative to this directory and do not include its own name.</li>
+  <li><code>name</code> is a plain attribute on every node, read as <code>node.name</code>.</li>
+  <li>A <code>FileNode</code> has a name and a size in bytes, and no children.</li>
+  <li>A <code>Directory</code> starts with no children. Two children of one directory never share a name.</li>
+  <li>Whenever a directory goes through its children, in <code>listing</code>, <code>render</code> and <code>largest</code>, it goes in ascending name order.</li>
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>The judge puts its own node into the directory. It inherits from nothing in the starter, it is a leaf that nevertheless reports two files inside itself, and it renders in its own style. Every total, listing and rendering still has to come out right. A directory that checks types or reaches into a child's internals fails those cases.</p>
+<p>A directory must use a child only through <code>name</code>,
+<code>size()</code>, <code>count()</code>, <code>listing(prefix)</code> and
+<code>render(depth)</code>. It must not check the type of a child or read its
+internal fields. A tree holding the harness's node must still give correct
+sizes, counts, largest files and renderings.</p>
 
-<h3>Output format</h3>
-<pre><code>file render      -> f'{name} ({size})'   # one space
-directory render -> f'{name}/'
-listing entry    -> ({path}, {size})     # a tuple
-largest entry    -> f'{path}({size})'    # no space</code></pre>
+<h3>size()</h3>
+<p>Return the size in bytes.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>FileNode</code>: its own size.</li>
+  <li><code>Directory</code>: the sum of <code>size()</code> over its children, or <code>0</code> when it has none.</li>
+</ul>
+
+<h3>count()</h3>
+<p>Return how many files are at or below the node.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>FileNode</code>: <code>1</code>.</li>
+  <li><code>Directory</code>: the sum of <code>count()</code> over its children, or <code>0</code> when it has none. A directory does not count itself or its subdirectories.</li>
+</ul>
+
+<h3>listing(prefix)</h3>
+<p>Return one <code>(path, size)</code> tuple per file at or below the node.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>FileNode</code>: <code>[(prefix + name, size)]</code>.</li>
+  <li><code>Directory</code>: the entries of <code>child.listing(prefix + name + '/')</code> for each child in name order, joined into one list. Return <code>[]</code> when there is no file below it.</li>
+  <li>For example, a directory <code>'src'</code> holding <code>main.py</code> of size 500 returns <code>[('src/main.py', 500)]</code> for <code>listing('')</code>.</li>
+</ul>
+
+<h3>render(depth)</h3>
+<p>Return a list of strings, one per line. Each line is indented by two spaces per depth level.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>FileNode</code>: one line, the name, a space and the size in parentheses, for example <code>'main.py (100)'</code>.</li>
+  <li><code>Directory</code>: the line <code>'&lt;name&gt;/'</code>, for example <code>'src/'</code>, then the lines of <code>child.render(depth + 1)</code> for each child in name order.</li>
+</ul>
+
+<h3>Directory.add(node)</h3>
+<p>Add <code>node</code> as a child and return the node that was passed in, not <code>self</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Accept any node, including the harness's node.</li>
+  <li>If a child with the same name already exists, raise <code>ValueError('duplicate name: main.py')</code> with that name, and leave the directory unchanged.</li>
+</ul>
+
+<h3>Directory.remove(name)</h3>
+<p>Remove the direct child called <code>name</code>, together with everything below it.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>True</code> when a child was removed.</li>
+  <li>Return <code>False</code> when this directory has no direct child with that name.</li>
+</ul>
+
+<h3>Directory.find(path)</h3>
+<p>Return the node at <code>path</code>, or <code>None</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>path</code> is relative to this directory, with parts separated by <code>'/'</code>, for example <code>'src/lib/util.py'</code>. It does not include this directory's own name.</li>
+  <li>Return the node object itself.</li>
+  <li>Return <code>None</code> when any part of the path does not exist.</li>
+  <li>Return <code>None</code> when the path continues below a node that is not a directory, for example <code>'src/main.py/deeper'</code>.</li>
+  <li>Empty parts are ignored. An empty path returns this directory.</li>
+</ul>
+
+<h3>Directory.largest(n)</h3>
+<p>Return the <code>n</code> largest files below this directory as strings
+shaped <code>'src/main.py(500)'</code>: the path, then the size in parentheses
+with no space.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The files are the entries of <code>child.listing('')</code> over all children. Each path is relative to this directory and does not include its own name. Entries reported by the harness's node are included.</li>
+  <li>Sort by size descending, then by path ascending.</li>
+  <li>Return at most <code>n</code> strings. Return <code>[]</code> when there are no files.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Sizes, counts and <code>depth</code> are <code>int</code>. Names and paths are <code>str</code>.</li>
-  <li><code>listing</code> and <code>render</code> both return lists, but of different element types: tuples in one, strings in the other.</li>
+  <li>Sizes are <code>int</code> values, <code>0</code> or more. <code>n</code> is a positive <code>int</code>.</li>
+  <li>Names contain no <code>'/'</code>.</li>
+  <li>The tests call <code>render(0)</code>.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests compare the results of <code>size()</code>, <code>count()</code>,
+<code>find</code> (the found node's name and size, or none),
+<code>largest</code> and <code>remove</code>, every rendered line, and the
+message of the duplicate name error.</p>
+<p>A file renders with a space before the size, <code>'main.py (100)'</code>. A
+<code>largest</code> entry has no space, <code>'src/main.py(100)'</code>.</p>
+<p>Counting <code>FileNode</code> objects gives wrong totals. The harness's node
+is one child that reports two files, so <code>count()</code> and
+<code>largest()</code> must ask each child.</p>
+
+<h3>Example</h3>
+<pre><code>root = Directory('root')
+root.add(FileNode('notes.txt', 120))
+
+root.size()                # 120
+root.count()               # 1
+root.find('notes.txt')     # the FileNode named 'notes.txt'
+root.largest(1)            # ['notes.txt(120)']
+root.render(0)             # ['root/', '  notes.txt (120)']
+root.remove('notes.txt')   # True</code></pre>
 `
 
 export const compositeFileTree: Problem = {

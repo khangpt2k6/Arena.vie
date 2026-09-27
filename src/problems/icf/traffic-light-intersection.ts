@@ -4,31 +4,43 @@ import runnerPython from './traffic-light-intersection.runner.py?raw'
 import starterPython from './traffic-light-intersection.starter.py?raw'
 
 const description = `
-<p>Design the controller for one road junction. Each approach takes the green in turn, and the junction is the only thing that decides who has it. Time moves in ticks handed in by the caller; nothing runs on its own.</p>
+<h3>Objective</h3>
+<p>Build the traffic light controller for one road junction. The approaches
+take the green one at a time. Time moves only when the caller ticks the
+junction. The requirements come in four levels. Each level adds methods and
+rules to the same class.</p>
 
-<p>Implement the <code>Intersection</code> class:</p>
-<pre><code>Intersection(green_ticks: int, yellow_ticks: int, directions: list[str])</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class Intersection:
+    def __init__(self, green_ticks: int, yellow_ticks: int, directions: list[str])</code></pre>
+
+<p>Each level lists the methods it adds.</p>
+
+<h3>Approaches</h3>
 <ul>
-  <li><code>Intersection(green_ticks, yellow_ticks, directions)</code> builds a junction whose approaches take the green in the order given. The clock starts at zero with the first approach already green.</li>
+  <li><code>directions</code> lists the approaches, for example <code>["north", "east"]</code>. The list order is the order in which the approaches take the green.</li>
+  <li>Each approach shows one colour: <code>"green"</code>, <code>"yellow"</code> or <code>"red"</code>.</li>
+  <li>At most one approach is green or yellow at any tick. Every other approach is red.</li>
+  <li>Direction names are compared exactly.</li>
 </ul>
 
-<h3>The rule that never breaks</h3>
-<ul>
-  <li>At most one approach is green at any tick. Every level adds something that changes who gets the green and when, and none of them may break this.</li>
-  <li>Approach names are opaque strings, compared exactly and never parsed.</li>
-</ul>
+<h3>Ticks</h3>
+<p>The junction counts ticks from <code>0</code>. At tick <code>0</code> the
+first approach in <code>directions</code> is green.</p>
 
-<h3>Validation</h3>
+<h3>Errors</h3>
 <ul>
-  <li>The same direction twice: <code>ValueError('directions must not repeat')</code>.</li>
-  <li>An approach the junction does not have: <code>ValueError('unknown direction')</code>.</li>
+  <li>The constructor raises <code>ValueError("directions must not repeat")</code> if a direction appears twice in <code>directions</code>.</li>
+  <li>A method that takes a direction raises <code>ValueError("unknown direction")</code> if the junction has no approach with that name.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Ticks are whole numbers. <code>green_ticks</code> is at least 1, <code>yellow_ticks</code> at least 0, and there is at least one approach. There is no wall clock and no timer.</li>
-  <li>A junction of one approach is allowed.</li>
-  <li>The clock only ever moves forward, and only when the caller moves it.</li>
+  <li><code>green_ticks</code> is an <code>int</code> of at least <code>1</code>.</li>
+  <li><code>yellow_ticks</code> is an <code>int</code> of <code>0</code> or more.</li>
+  <li><code>directions</code> has at least one entry. A junction with one approach is valid.</li>
+  <li>Direction names are non-empty strings without spaces.</li>
 </ul>
 `
 
@@ -55,33 +67,75 @@ export const trafficLightIntersection: Problem = {
       goal: 'One approach at a time, on a timer',
       description: 'Hand the green round in a fixed order and report the junction.',
       statement: `
-<p>This level adds to the <code>Intersection</code> class:</p>
-<pre><code>def tick(self) -> str
-def light(self, direction: str) -> str
-def green(self) -> str
-def lights(self) -> list[str]
-def elapsed(self) -> int</code></pre>
-<ul>
-  <li><code>tick()</code> advances the clock one tick and returns the phase that tick lands on.</li>
-  <li><code>light(direction)</code> returns <code>'green'</code>, <code>'yellow'</code> or <code>'red'</code> for that approach.</li>
-  <li><code>green()</code> returns the approach holding the green, or <code>'-'</code> when none is.</li>
-  <li><code>lights()</code> returns one entry per approach, in the order the junction was built with.</li>
-  <li><code>elapsed()</code> returns how many ticks have passed.</li>
-</ul>
+<h3>Objective</h3>
+<p>Give the green to each approach in turn on a fixed timer.</p>
+
+<p>This level adds:</p>
+
+<pre><code>class Intersection:
+    def tick(self) -&gt; str
+    def light(self, direction: str) -&gt; str
+    def green(self) -&gt; str
+    def lights(self) -&gt; list[str]
+    def elapsed(self) -&gt; int</code></pre>
 
 <h3>The cycle</h3>
 <ul>
-  <li>An approach holds the junction for <code>green_ticks</code> on green and then <code>yellow_ticks</code> on yellow. The next approach in the list takes over, and after the last one the order begins again.</li>
-  <li>Every other approach reads <code>'red'</code> for that whole span, yellow included.</li>
-  <li>Nobody holds the green during a yellow, so <code>green()</code> returns <code>'-'</code> there while <code>lights()</code> still shows the yellow.</li>
-  <li>A <code>yellow_ticks</code> of <code>0</code> is allowed. The junction then steps straight from one green to the next.</li>
+  <li>At every tick the junction is in one phase: the green of one approach, or the yellow of one approach.</li>
+  <li>A green lasts <code>green_ticks</code> ticks. A yellow lasts <code>yellow_ticks</code> ticks.</li>
+  <li>When an approach's green ends, its yellow starts. When its yellow ends, the next approach in <code>directions</code> gets its green. After the last approach, the first approach is next.</li>
+  <li>If <code>yellow_ticks</code> is <code>0</code>, there is no yellow. The next approach's green starts as soon as the green ends.</li>
+  <li>With a single approach, that approach gets the green again after its yellow.</li>
+</ul>
+<p>With <code>green_ticks = 2</code>, <code>yellow_ticks = 1</code> and
+<code>["north", "east"]</code>: north is green at ticks 0 and 1 and yellow at
+tick 2. East is green at ticks 3 and 4 and yellow at tick 5. North is green
+again at tick 6.</p>
+
+<h3>Intersection.tick()</h3>
+<p>Advance the clock by one tick and return the phase at the new tick.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return <code>f"{direction} {colour}"</code> for the approach that holds the phase, for example <code>"north green"</code> or <code>"north yellow"</code>.</li>
 </ul>
 
-<h3>Output format</h3>
-<pre><code>tick and lights entry -> f'{direction} {colour}'</code></pre>
+<h3>Intersection.light(direction)</h3>
+<p>Return the colour of the approach now: <code>"green"</code>,
+<code>"yellow"</code> or <code>"red"</code>.</p>
+
+<h3>Intersection.green()</h3>
+<p>Return the approach that is green now.</p>
+<p>Requirements:</p>
 <ul>
-  <li>An approach on green is <code>'north green'</code>.</li>
+  <li>Return <code>"-"</code> if no approach is green. During a yellow, no approach is green.</li>
 </ul>
+
+<h3>Intersection.lights()</h3>
+<p>Return one entry per approach, in the order of <code>directions</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Each entry is <code>f"{direction} {colour}"</code>, for example <code>"east red"</code>.</li>
+</ul>
+
+<h3>Intersection.elapsed()</h3>
+<p>Return the number of ticks since the junction was built.</p>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p><code>tick()</code> returns the phase after the clock has moved. The first
+call returns the phase at tick 1, not tick 0.</p>
+
+<h3>Example</h3>
+<pre><code>junction = Intersection(2, 1, ["north", "east"])
+
+junction.green()           # "north"
+junction.lights()          # ["north green", "east red"]
+junction.light("north")    # "green"
+junction.tick()            # "north green"
+junction.green()           # "north"
+junction.tick()            # "north yellow"
+junction.green()           # "-"
+junction.elapsed()         # 2</code></pre>
 `,
     },
     {
@@ -90,28 +144,58 @@ def elapsed(self) -> int</code></pre>
       goal: 'An event that the clock cannot predict',
       description: 'Let an emergency book the next green and cut the current one short.',
       statement: `
-<p>This level adds to the <code>Intersection</code> class:</p>
-<pre><code>def request(self, direction: str) -> int
-def pending(self) -> str</code></pre>
+<h3>Objective</h3>
+<p>Let an emergency vehicle book the next green for an approach.</p>
+
+<p>This level adds:</p>
+
+<pre><code>class Intersection:
+    def request(self, direction: str) -&gt; int
+    def pending(self) -&gt; str</code></pre>
+
+<h3>Bookings</h3>
 <ul>
-  <li><code>request(direction)</code> books the next green for that approach and returns the tick it will get it.</li>
-  <li><code>pending()</code> returns the approach a request is booked for, or <code>'-'</code> when none is.</li>
+  <li>At most one approach is booked at a time. A new booking replaces the earlier one.</li>
+  <li>When the next green is due, a booked approach gets it instead of the next approach in the list. The booking is then cleared.</li>
+  <li>After that green, the order continues from the approach that was let through. The approach after it in <code>directions</code> is next.</li>
 </ul>
 
-<h3>Serving a request</h3>
+<h3>Intersection.request(direction)</h3>
+<p>Book the next green for <code>direction</code> and return the tick at which
+it gets the green.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A request for the approach that is green right now changes nothing and returns the current tick. It already has what it asked for.</li>
-  <li>A request during a green cuts that green short. Clearing time is still served: the junction goes to yellow for <code>yellow_ticks</code> and the booked approach takes the green after it.</li>
-  <li>With <code>yellow_ticks</code> of <code>0</code> there is no clearing time to serve, so the booked approach takes the green immediately and the returned tick is the current one.</li>
-  <li>A request during a yellow leaves that yellow alone and is served when it runs out.</li>
-  <li>A second request replaces the first. Only one can be booked at a time.</li>
-  <li>The booking is cleared the moment it is served, so <code>pending()</code> goes back to <code>'-'</code>.</li>
+  <li>If <code>direction</code> is green now, change nothing and return <code>elapsed()</code>.</li>
+  <li>If another approach is green and <code>yellow_ticks</code> is above <code>0</code>, end that green now and start its yellow, which lasts a full <code>yellow_ticks</code>. Book <code>direction</code>. Return <code>elapsed() + yellow_ticks</code>.</li>
+  <li>If another approach is green and <code>yellow_ticks</code> is <code>0</code>, give <code>direction</code> the green now, lasting a full <code>green_ticks</code>. Nothing is booked. Return <code>elapsed()</code>.</li>
+  <li>If an approach is yellow, the yellow keeps running. Book <code>direction</code>. Return <code>elapsed()</code> plus the ticks left in the yellow. This also applies when <code>direction</code> is the approach that is yellow.</li>
 </ul>
+<p>The ticks left in a phase are the number of <code>tick()</code> calls until
+the phase ends.</p>
 
-<h3>After the emergency</h3>
-<ul>
-  <li>The order carries on from the approach that was let through, not from where it was interrupted. The approach after that one in the list is next.</li>
-</ul>
+<h3>Intersection.pending()</h3>
+<p>Return the booked approach, or <code>"-"</code> if none is booked.</p>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p>After a booked green, the order continues from the booked approach, not
+from the approach that was cut short. With <code>["north", "east",
+"south"]</code> and a booking for south, north is next after south.</p>
+
+<h3>Example</h3>
+<pre><code>junction = Intersection(3, 1, ["north", "east", "south"])
+
+junction.tick()              # "north green"
+junction.request("south")    # 2
+junction.pending()           # "south"
+junction.green()             # "-"
+junction.tick()              # "south green"
+junction.green()             # "south"
+junction.pending()           # "-"
+junction.tick()              # "south green"
+junction.elapsed()           # 3</code></pre>
+<p>The request at tick 1 cuts north's green short. North is yellow at tick 1,
+and south is green from tick 2.</p>
 `,
     },
     {
@@ -120,27 +204,58 @@ def pending(self) -> str</code></pre>
       goal: 'Give the green to an approach that has somebody on it',
       description: 'Count what is waiting and pass over an approach with nobody on it.',
       statement: `
-<p>This level adds to the <code>Intersection</code> class:</p>
-<pre><code>def arrive(self, direction: str) -> int
-def waiting(self, direction: str) -> int</code></pre>
+<h3>Objective</h3>
+<p>Count the vehicles on each approach and pass over approaches with nobody on
+them.</p>
+
+<p>This level adds:</p>
+
+<pre><code>class Intersection:
+    def arrive(self, direction: str) -&gt; int
+    def waiting(self, direction: str) -&gt; int</code></pre>
+
+<h3>Vehicles</h3>
 <ul>
-  <li><code>arrive(direction)</code> records one vehicle joining that approach and returns how many are now on it.</li>
-  <li><code>waiting(direction)</code> returns how many are on that approach.</li>
+  <li>Every approach starts with <code>0</code> vehicles waiting.</li>
+  <li>When <code>tick()</code> is called during an approach's green, one vehicle leaves that approach before the clock moves, if it has any.</li>
+  <li>No vehicle leaves during a yellow. No vehicle leaves an approach that is red.</li>
+  <li>A count never goes below <code>0</code>.</li>
 </ul>
 
-<h3>Choosing who is next</h3>
-<ul>
-  <li>When a slot ends, the junction passes over any approach with nobody on it and gives the green to the next one in the list that has somebody.</li>
-  <li>If nobody is on any approach, the order runs exactly as it did before. This is what keeps a junction nobody has arrived at behaving the way level 1 says it does.</li>
-  <li>A booked emergency still wins. It is served whether anybody is on that approach or not, and the skipping only decides what happens when nothing is booked.</li>
-</ul>
+<h3>Choosing the next green</h3>
+<p>When the next green is due, it goes to:</p>
+<ol>
+  <li>The booked approach, if there is one.</li>
+  <li>Otherwise, if any approach has a vehicle waiting: the first approach with a vehicle waiting, searching from the approach after the current one in <code>directions</code> order and wrapping around. The current approach is checked last, so it gets the green again if it is the only one with vehicles.</li>
+  <li>Otherwise, the next approach in <code>directions</code>, as at level 1.</li>
+</ol>
+<p>The counts used are the ones after the vehicle that left on this tick.</p>
 
-<h3>Clearing the queue</h3>
-<ul>
-  <li>One vehicle leaves the approach that holds the green on each tick, so a green of three ticks clears at most three.</li>
-  <li>Nothing leaves during a yellow, and nothing leaves an approach that is red.</li>
-  <li>A count never falls below zero. A green with nobody on it simply serves nobody.</li>
-</ul>
+<h3>Intersection.arrive(direction)</h3>
+<p>Add one vehicle to the approach and return the number of vehicles now
+waiting on it.</p>
+
+<h3>Intersection.waiting(direction)</h3>
+<p>Return the number of vehicles waiting on the approach.</p>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p>The vehicle that leaves on a tick is removed before the next green is
+chosen. An approach whose last vehicle leaves on the final tick of its green
+counts as empty for that choice.</p>
+
+<h3>Example</h3>
+<pre><code>junction = Intersection(2, 0, ["north", "east", "south"])
+
+junction.arrive("south")     # 1
+junction.waiting("south")    # 1
+junction.tick()              # "north green"
+junction.tick()              # "south green"
+junction.green()             # "south"
+junction.waiting("south")    # 1
+junction.tick()              # "south green"
+junction.waiting("south")    # 0</code></pre>
+<p>East has nobody on it, so it is passed over.</p>
 `,
     },
     {
@@ -149,27 +264,63 @@ def waiting(self, direction: str) -> int</code></pre>
       goal: 'A slot that belongs to no approach at all',
       description: 'Insert an all red phase for pedestrians, then resume.',
       statement: `
-<p>This level adds to the <code>Intersection</code> class:</p>
-<pre><code>def press(self) -> int
-def walk(self) -> bool</code></pre>
+<h3>Objective</h3>
+<p>Add a pedestrian crossing phase in which every approach is red.</p>
+
+<p>This level adds:</p>
+
+<pre><code>class Intersection:
+    def press(self) -&gt; int
+    def walk(self) -&gt; bool</code></pre>
+
+<h3>The crossing</h3>
 <ul>
-  <li><code>press()</code> asks for a crossing and returns the tick it will open on.</li>
-  <li><code>walk()</code> returns whether the crossing is open right now.</li>
+  <li>A press asks for one crossing phase. It does not cut the current green or yellow short.</li>
+  <li>The crossing starts when the current approach's turn ends: after its yellow, or after its green when <code>yellow_ticks</code> is <code>0</code>. A press during a yellow starts the crossing when that yellow ends.</li>
+  <li>The crossing lasts <code>green_ticks</code> ticks.</li>
+  <li>During the crossing every approach is red, <code>green()</code> returns <code>"-"</code>, <code>tick()</code> returns <code>"- walk"</code>, and no vehicle leaves any approach.</li>
+  <li>When the crossing ends, the next green is chosen with the rules from level 3. The search starts from the approach that held the junction before the crossing.</li>
+  <li>If an approach is booked when the crossing is due, the crossing runs first. The booked approach gets the green when the crossing ends.</li>
+  <li>A <code>request()</code> that cuts a green short also brings forward a crossing that was asked for. The crossing starts when that yellow ends.</li>
 </ul>
 
-<h3>The crossing phase</h3>
+<h3>Intersection.press()</h3>
+<p>Ask for a crossing and return the tick at which it opens.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A press does not interrupt anything. The crossing opens once the slot that is running has finished, green and yellow both.</li>
-  <li>The crossing stays open for <code>green_ticks</code> ticks, the same span an approach gets.</li>
-  <li>While it is open every approach reads <code>'red'</code> and <code>green()</code> returns <code>'-'</code>. The phase belongs to no approach, so <code>tick()</code> reports it as <code>'- walk'</code>.</li>
-  <li>Pressing again while the crossing is open changes nothing and returns the current tick.</li>
-  <li>When it closes, the order carries on and chooses the next approach the way it otherwise would.</li>
+  <li>During a green, return <code>elapsed()</code> plus the ticks left in the green plus <code>yellow_ticks</code>.</li>
+  <li>During a yellow, return <code>elapsed()</code> plus the ticks left in the yellow.</li>
+  <li>During the crossing, change nothing and return <code>elapsed()</code>.</li>
+  <li>Pressing again before the crossing opens changes nothing. There is still one crossing.</li>
 </ul>
 
-<h3>Two things waiting at once</h3>
+<h3>Intersection.walk()</h3>
+<p>Return <code>True</code> while the crossing is open, and <code>False</code>
+otherwise.</p>
+
+<h3>Intersection.request(direction) with a crossing</h3>
 <ul>
-  <li>A booked emergency and a pressed crossing can both be waiting. The crossing runs first, since it was the running slot that ended, and the booked approach takes the green after it.</li>
+  <li>During the crossing, <code>request()</code> books the approach and returns <code>elapsed()</code> plus the ticks left in the crossing.</li>
+  <li>During a green or a yellow, <code>request()</code> returns the same value as at level 2, even when a crossing is also due. In that case the booked approach gets the green later than the returned tick, after the crossing.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check every return value.</p>
+<p>A press never interrupts the running phase. The crossing waits for the
+current green and its yellow to finish.</p>
+
+<h3>Example</h3>
+<pre><code>junction = Intersection(2, 1, ["north", "east"])
+
+junction.press()      # 3
+junction.walk()       # False
+junction.tick()       # "north green"
+junction.tick()       # "north yellow"
+junction.green()      # "-"
+junction.tick()       # "- walk"
+junction.walk()       # True
+junction.green()      # "-"
+junction.elapsed()    # 3</code></pre>
 `,
     },
   ],

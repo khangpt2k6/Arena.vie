@@ -4,58 +4,155 @@ import runnerPython from './expense-splitter.runner.py?raw'
 import starterPython from './expense-splitter.starter.py?raw'
 
 const description = `
-<p>Design an expense sharing ledger for a group that needs to know who owes whom. It has two parts: a set of interchangeable split rules, and a ledger that never loses a cent to rounding.</p>
+<h3>Objective</h3>
+<p>Implement an expense sharing ledger for a group. Split rules decide how an expense is divided. The ledger records who owes whom and never loses a cent to rounding.</p>
 
-<h3>The split rules</h3>
-<pre><code>def shares(self, amount: int, participants: list[str]) -> list[int]</code></pre>
-<p><code>shares</code> returns one cent amount per participant, in the same order, summing to <code>amount</code> exactly.</p>
+<p>The judge also hands in its own split rule. It inherits from nothing in the starter and has exactly one method:</p>
+
+<pre><code>strategy.shares(amount, participants)   # returns list[int]</code></pre>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class SplitStrategy:
+    def shares(self, amount, participants) -&gt; list[int]
+
+
+class EqualSplit(SplitStrategy):
+    def shares(self, amount, participants) -&gt; list[int]
+
+
+class ExactSplit(SplitStrategy):
+    def __init__(self, values)
+    def shares(self, amount, participants) -&gt; list[int]
+
+
+class PercentSplit(SplitStrategy):
+    def __init__(self, percentages)
+    def shares(self, amount, participants) -&gt; list[int]
+
+
+class ExpenseSharing:
+    def __init__(self)
+    def add_user(self, user_id) -&gt; None
+    def add_expense(self, paid_by, amount, participants, strategy) -&gt; None
+    def settle(self, payer, payee, amount) -&gt; None
+    def balances(self, user_id) -&gt; str
+    def net(self, user_id) -&gt; int
+    def simplify(self) -&gt; list[str]</code></pre>
+
+<h3>Money</h3>
 <ul>
-  <li><code>EqualSplit()</code> divides evenly. Leftover cents go one each to the participants at the front of the list.</li>
-  <li><code>ExactSplit(values)</code> hands back the cents it was given. A count that does not match the participants raises <code>ValueError('wrong number of values')</code>.</li>
-  <li><code>PercentSplit(percentages)</code> takes whole percents, so <code>[50, 30, 20]</code> and never <code>[0.5, 0.3, 0.2]</code>. Each share is <code>amount * pct // 100</code>, and the leftover is handed out from the front. Percentages that do not add up to 100 raise <code>ValueError('percentages must add up to 100')</code>.</li>
+  <li>All money is an integer number of cents. <code>1000</code> is ten dollars.</li>
+  <li><code>shares(amount, participants)</code> returns one share per participant, in the same order as <code>participants</code>.</li>
+  <li>Handing out leftover cents from the front means: the first <code>leftover</code> participants each get 1 extra cent.</li>
 </ul>
 
-<h3>The ledger</h3>
-<pre><code>ExpenseSharing()
-def add_user(self, user_id: str) -> None
-def add_expense(self, paid_by: str, amount: int, participants: list[str], strategy) -> None
-def settle(self, payer: str, payee: str, amount: int) -> None
-def balances(self, user_id: str) -> str
-def net(self, user_id: str) -> int
-def simplify(self) -> list[str]</code></pre>
+<h3>EqualSplit.shares(amount, participants)</h3>
+<p>Return equal shares that sum to <code>amount</code>.</p>
+<p>Requirements:</p>
 <ul>
-  <li><code>add_user(user_id)</code> registers someone. A repeat raises <code>ValueError('duplicate user: alice')</code>.</li>
-  <li><code>add_expense(paid_by, amount, participants, strategy)</code> asks the strategy for the shares and moves the ledger by them. The payer does not owe their own share, and does not have to be one of the participants.</li>
-  <li><code>settle(payer, payee, amount)</code> records a real payment. It may clear a debt exactly, leave part of it standing, or overshoot and reverse it.</li>
-  <li><code>balances(user_id)</code> returns pairs joined by a space, sorted by the other user id, such as <code>'bob=1000 carol=-250'</code>. Anyone at zero is left out. A user who is settled up returns <code>'-'</code>. A positive number means that person owes the user, a negative one means the user owes them.</li>
-  <li><code>net(user_id)</code> returns the sum of those numbers in cents. A positive result means the group owes the user.</li>
-  <li><code>simplify()</code> returns the transfers that clear every debt in the fewest payments, each shaped <code>'carol pays alice 1000'</code>. It reports them without performing them, so the ledger is unchanged. A group that is already settled returns <code>[]</code>.</li>
+  <li>Each share starts as <code>amount // len(participants)</code>.</li>
+  <li>The leftover cents are handed out from the front. <code>1001</code> over 3 people is <code>[334, 334, 333]</code>.</li>
 </ul>
 
-<h3>How simplify works</h3>
-<p>Work from the net position of each user, not from the pairwise debts. Repeatedly take the largest creditor and the largest debtor, move the smaller of the two amounts between them, and record it. Break a tie on either side by the lower user id, so the output is deterministic.</p>
-
-<h3>Extensibility requirement</h3>
-<p>The judge supplies its own split rule. It inherits from nothing in the starter and has only a <code>shares</code> method. An <code>add_expense</code> that branches on the kind of rule it was handed fails that case.</p>
-
-<h3>Validation</h3>
+<h3>ExactSplit(values)</h3>
+<p><code>shares(amount, participants)</code> returns <code>values</code> as given.</p>
+<p>Requirements:</p>
 <ul>
-  <li>An unknown user anywhere: <code>ValueError('unknown user: dave')</code>.</li>
-  <li>Shares that do not add up to the amount: <code>ValueError('shares do not add up')</code>. The ledger performs this check, not the rule that produced the shares.</li>
+  <li>If <code>len(values)</code> differs from <code>len(participants)</code>, <code>shares</code> raises <code>ValueError('wrong number of values')</code>.</li>
+  <li><code>ExactSplit</code> does not check that the values sum to <code>amount</code>. The ledger checks that.</li>
 </ul>
-<p>A rejected expense leaves the ledger exactly as it was.</p>
 
-<h3>Output format</h3>
-<pre><code>balances pair  -> f'{other_id}={cents}'
-balances       -> pairs joined by ' '
-               -> '-' when settled up
-simplify entry -> f'{payer} pays {payee} {cents}'</code></pre>
+<h3>PercentSplit(percentages)</h3>
+<p><code>percentages</code> are whole percents, such as <code>[50, 30, 20]</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If the percentages do not sum to 100, the constructor raises <code>ValueError('percentages must add up to 100')</code>.</li>
+  <li>If <code>len(percentages)</code> differs from <code>len(participants)</code>, <code>shares</code> raises <code>ValueError('wrong number of values')</code>.</li>
+  <li>Each share starts as <code>amount * pct // 100</code>. The leftover cents are handed out from the front.</li>
+</ul>
+
+<h3>ExpenseSharing.add_user(user_id)</h3>
+<p>Register a user.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>user_id</code> is already registered, raise <code>ValueError('duplicate user: &lt;user_id&gt;')</code>, for example <code>'duplicate user: alice'</code>.</li>
+</ul>
+
+<h3>ExpenseSharing.add_expense(paid_by, amount, participants, strategy)</h3>
+<p>Record that <code>paid_by</code> paid <code>amount</code> for <code>participants</code>, split by <code>strategy</code>.</p>
+<p>Requirements, checked in this order:</p>
+<ul>
+  <li>If <code>paid_by</code> is not registered, raise <code>ValueError('unknown user: &lt;id&gt;')</code>, for example <code>'unknown user: dave'</code>.</li>
+  <li>If any participant is not registered, raise the same error for the first unknown participant.</li>
+  <li>Call <code>strategy.shares(amount, participants)</code>. An error it raises passes through unchanged.</li>
+  <li>If the shares do not sum to <code>amount</code>, raise <code>ValueError('shares do not add up')</code>.</li>
+  <li>Otherwise each participant now owes <code>paid_by</code> their share.</li>
+  <li>The payer does not owe their own share. The payer does not have to be a participant.</li>
+  <li>A rejected expense leaves the ledger unchanged.</li>
+  <li>The ledger must use only <code>strategy.shares</code>. It works with any object that has that method.</li>
+</ul>
+
+<h3>ExpenseSharing.settle(payer, payee, amount)</h3>
+<p>Record a payment of <code>amount</code> from <code>payer</code> to <code>payee</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>payer</code> or <code>payee</code> is not registered, raise <code>ValueError('unknown user: &lt;id&gt;')</code>. <code>payer</code> is checked first.</li>
+  <li>The payment reduces what <code>payer</code> owes <code>payee</code> by <code>amount</code>.</li>
+  <li>If <code>amount</code> is more than that debt, the debt is cleared and <code>payee</code> now owes <code>payer</code> the difference. With no debt at all, <code>payee</code> owes <code>payer</code> the whole amount.</li>
+</ul>
+
+<h3>ExpenseSharing.balances(user_id)</h3>
+<p>Return what each other user owes <code>user_id</code>, as <code>'&lt;other&gt;=&lt;cents&gt;'</code> pairs joined by one space.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>user_id</code> is not registered, raise <code>ValueError('unknown user: &lt;id&gt;')</code>.</li>
+  <li>Debts in both directions between two users are netted into one number.</li>
+  <li>A positive number means the other user owes <code>user_id</code>. A negative number means <code>user_id</code> owes the other user.</li>
+  <li>Pairs are sorted by the other user id. Users at 0 are left out.</li>
+  <li>If every pair is 0, return <code>'-'</code>.</li>
+  <li>Example: <code>'bob=1000 carol=-250'</code>.</li>
+</ul>
+
+<h3>ExpenseSharing.net(user_id)</h3>
+<p>Return the sum of the numbers in <code>balances(user_id)</code>. A positive result means the group owes the user.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>user_id</code> is not registered, raise <code>ValueError('unknown user: &lt;id&gt;')</code>.</li>
+</ul>
+
+<h3>ExpenseSharing.simplify()</h3>
+<p>Return a list of transfers that would settle the whole group, each as <code>'&lt;debtor&gt; pays &lt;creditor&gt; &lt;cents&gt;'</code>, for example <code>'carol pays alice 1000'</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Start from <code>net(user)</code> for every user. A positive net is a creditor, a negative net is a debtor.</li>
+  <li>Repeat while there is at least one creditor and one debtor: take the creditor with the largest net and the debtor with the most negative net, move the smaller of the two amounts between them, and record the transfer.</li>
+  <li>A tie on either side goes to the lower user id.</li>
+  <li>The ledger does not change. Calling <code>simplify()</code> twice returns the same list.</li>
+  <li>A settled group returns <code>[]</code>.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>All money is an <code>int</code> number of cents, so <code>1000</code> means ten dollars and there is never a fractional cent.</li>
-  <li>User ids are strings such as <code>'alice'</code>.</li>
+  <li><code>amount</code> is a positive integer in <code>add_expense</code> and <code>settle</code>.</li>
+  <li><code>participants</code> is a non-empty list of distinct user ids.</li>
+  <li><code>values</code> and <code>percentages</code> are lists of non-negative integers.</li>
+  <li>User ids are non-empty strings such as <code>'alice'</code>.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests check the output of <code>balances</code>, <code>net</code> and <code>simplify</code>, and the exact message of every <code>ValueError</code>.</p>
+<p>One case passes a split rule written by the judge. An <code>add_expense</code> that checks which class the strategy is, or reads its fields, fails that case.</p>
+
+<h3>Example</h3>
+<pre><code>app = ExpenseSharing()
+app.add_user('alice')
+app.add_user('bob')
+app.add_expense('alice', 1000, ['alice', 'bob'], EqualSplit())
+app.balances('alice')  # 'bob=500'
+app.net('alice')       # 500
+app.settle('bob', 'alice', 200)
+app.simplify()         # ['bob pays alice 300']</code></pre>
 `
 
 export const expenseSplitter: Problem = {

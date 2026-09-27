@@ -4,40 +4,155 @@ import runnerPython from './chain-expense-approval.runner.py?raw'
 import starterPython from './chain-expense-approval.starter.py?raw'
 
 const description = `
-<p>Design an approval ladder that an expense request climbs until it reaches an approver with the authority to sign it. Each rung knows only its own rule and its own successor, so the ladder is assembled at runtime rather than written into one class.</p>
-<p><code>ExpenseRequest(request_id, requester, amount, category)</code> is given in the starter. It carries a <code>trail</code> attribute, a list of names, and every handler that sees the request appends its own name to it. The judge reads <code>request.trail</code> directly, so both the names and their order are part of the answer.</p>
+<h3>Objective</h3>
+<p>Implement a chain of approval handlers. An expense request enters the chain
+at one handler and moves from handler to handler until one of them approves or
+rejects it, or the chain ends.</p>
 
-<h3>Handler</h3>
-<pre><code>Handler(name: str)
-def set_next(self, handler) -> handler
-def handle(self, request: ExpenseRequest) -> str</code></pre>
+<p>The starter defines the request. Do not change it:</p>
+
+<pre><code>class ExpenseRequest:
+    def __init__(self, request_id, requester, amount, category)
+    request_id: str
+    requester: str
+    amount: int
+    category: str
+    trail: list[str]</code></pre>
+
+<p><code>trail</code> starts as an empty list.</p>
+
+<p>The test harness also puts its own handler into chains, at the head and in
+the middle. It inherits from nothing in the starter and has exactly this
+interface:</p>
+
+<pre><code>class AuditTap:
+    name: str
+    def __init__(self, name)
+    def set_next(self, handler) -&gt; handler
+    def handle(self, request) -&gt; str</code></pre>
+
+<p>It never decides. Its <code>handle</code> appends <code>name + '*'</code> to
+<code>request.trail</code>, then returns its successor's
+<code>handle(request)</code>, or <code>'DENIED'</code> when it has no
+successor.</p>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class Handler:
+    def __init__(self, name)
+    def set_next(self, handler) -&gt; handler
+    def handle(self, request) -&gt; str
+
+
+class AmountApprover(Handler):
+    def __init__(self, name, limit)
+
+
+class ComplianceCheck(Handler):
+    def __init__(self, name, blocked)
+
+
+class BudgetPool(Handler):
+    def __init__(self, name, budget)
+    @property
+    def remaining(self) -&gt; int</code></pre>
+
+<h3>Results</h3>
+<p><code>handle</code> returns one of three strings:</p>
 <ul>
-  <li><code>Handler(name)</code> starts with no successor. Every concrete handler takes that name as its first argument.</li>
-  <li><code>set_next(handler)</code> returns the handler that was passed in, not <code>self</code>, so <code>a.set_next(b).set_next(c)</code> builds a three link chain. Calling it again replaces the successor.</li>
-  <li><code>handle(request)</code> returns <code>'APPROVED by alice'</code>, <code>'REJECTED by alice'</code> or <code>'DENIED'</code>. A handler with no successor and no decision of its own returns <code>'DENIED'</code>.</li>
+  <li><code>'APPROVED by &lt;name&gt;'</code> when the handler called <code>name</code> approves, for example <code>'APPROVED by lead'</code>.</li>
+  <li><code>'REJECTED by &lt;name&gt;'</code> when the handler called <code>name</code> rejects.</li>
+  <li><code>'DENIED'</code> when the request reaches the end of the chain and no handler decided.</li>
 </ul>
 
-<h3>The three concrete handlers</h3>
+<h3>Trail</h3>
 <ul>
-  <li><code>AmountApprover(name, limit)</code> approves when the amount is at or below the limit, and otherwise passes the request on.</li>
-  <li><code>ComplianceCheck(name, blocked)</code> rejects when the category is in <code>blocked</code>. It never approves anything, so in every other case it passes the request on.</li>
-  <li><code>BudgetPool(name, budget)</code> approves and subtracts the amount when the request fits in what is left. Otherwise it passes the request on and takes nothing. <code>remaining</code> is a read only property, read as <code>pool.remaining</code>.</li>
+  <li>Every handler that receives the request appends its own name to <code>request.trail</code> before it decides.</li>
+  <li>Handlers after the one that decides never receive the request, so they are not in the trail.</li>
+  <li>Any handler can be the entry point. Handlers before the entry point are not visited.</li>
 </ul>
-<p>Where a handler sits in the chain decides what it does. A compliance gate in front of the approvers blocks a category, and the same gate behind them never runs.</p>
 
 <h3>Extensibility requirement</h3>
-<p>The judge inserts its own handler, at the head of the chain and again in the middle of it. That class inherits from nothing in the starter and has exactly <code>set_next</code> and <code>handle</code>. A handler that reaches into its successor for anything else fails those cases.</p>
+<p>A handler must work with any successor that has <code>handle(request)</code>,
+including the harness's own handler. A handler passes the request on by calling
+<code>successor.handle(request)</code> and returning its result unchanged. It
+must not check the type of its successor or use anything else on it.</p>
 
-<h3>Output format</h3>
-<pre><code>approved -> f'APPROVED by {name}'
-rejected -> f'REJECTED by {name}'
-neither  -> 'DENIED'</code></pre>
+<h3>Handler(name)</h3>
+<p>Create a handler with the given name and no successor.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Every concrete handler takes the name as its first argument.</li>
+</ul>
+
+<h3>Handler.set_next(handler)</h3>
+<p>Set the successor and return the handler that was passed in, not <code>self</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li><code>a.set_next(b).set_next(c)</code> builds the chain a, then b, then c.</li>
+  <li>Calling <code>set_next</code> again replaces the successor.</li>
+</ul>
+
+<h3>Handler.handle(request)</h3>
+<p>Return the result for <code>request</code>, decided by this handler or by the rest of the chain.</p>
+<p>Apply these steps in order:</p>
+<ol>
+  <li>Append this handler's name to <code>request.trail</code>.</li>
+  <li>Apply this handler's own rule. If it decides, return its result.</li>
+  <li>If there is a successor, return <code>successor.handle(request)</code>.</li>
+  <li>Otherwise return <code>'DENIED'</code>.</li>
+</ol>
+
+<h3>AmountApprover(name, limit)</h3>
+<p>Approves requests up to a limit.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>request.amount</code> is less than or equal to <code>limit</code>, return <code>'APPROVED by &lt;name&gt;'</code>.</li>
+  <li>Otherwise pass the request on.</li>
+</ul>
+
+<h3>ComplianceCheck(name, blocked)</h3>
+<p>Rejects blocked categories. <code>blocked</code> is a list of category strings.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>request.category</code> is in <code>blocked</code>, return <code>'REJECTED by &lt;name&gt;'</code>.</li>
+  <li>Otherwise pass the request on. A compliance check never approves.</li>
+</ul>
+
+<h3>BudgetPool(name, budget)</h3>
+<p>Approves requests while its budget lasts.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The pool starts with <code>budget</code> remaining.</li>
+  <li>If <code>request.amount</code> is less than or equal to what remains, subtract the amount and return <code>'APPROVED by &lt;name&gt;'</code>.</li>
+  <li>Otherwise pass the request on and leave the remaining amount unchanged.</li>
+  <li><code>remaining</code> is a read only property that returns what is left, read as <code>pool.remaining</code>.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Money is a whole <code>int</code>, with no cents and no floats.</li>
-  <li><code>handle</code> always returns a <code>str</code>, never a bool and never <code>None</code>.</li>
+  <li><code>amount</code>, <code>limit</code> and <code>budget</code> are positive <code>int</code> values.</li>
+  <li>A chain has no cycles.</li>
+  <li>Each request object is handled once.</li>
 </ul>
+
+<h3>Important</h3>
+<p>After every <code>handle</code> call the tests compare the returned string
+and the full <code>request.trail</code>, names and order. They also read
+<code>pool.remaining</code>.</p>
+<p>The tests build chains with <code>a.set_next(b).set_next(c)</code> in one
+expression. If <code>set_next</code> returns <code>self</code>, that links
+<code>a</code> to <code>c</code> and drops <code>b</code>.</p>
+
+<h3>Example</h3>
+<pre><code>lead = AmountApprover('lead', 1000)
+pool = BudgetPool('pool', 2000)
+lead.set_next(pool)
+
+request = ExpenseRequest('r1', 'alice', 4000, 'travel')
+lead.handle(request)   # 'DENIED'
+request.trail          # ['lead', 'pool']
+pool.remaining         # 2000</code></pre>
 `
 
 export const chainExpenseApproval: Problem = {

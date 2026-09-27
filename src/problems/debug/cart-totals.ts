@@ -4,39 +4,105 @@ import runnerPython from './cart-totals.runner.py?raw'
 import starterPython from './cart-totals.starter.py?raw'
 
 const description = `
-<p>This editor already holds a complete shopping cart. It runs, and it is wrong.</p>
+<h3>Objective</h3>
+<p>The editor holds a complete shopping cart. It runs, but it has two bugs. Fix
+both bugs and name them in the <code>BUGS</code> list.</p>
 
-<p>Two bugs are planted in it. Some of the tests pass right now and have to keep
-passing, which is the part that makes this harder than writing the class from
-scratch: the fix must not break what already works.</p>
+<p>The cart has the following class:</p>
 
-<h3>What the cart is supposed to do</h3>
-<pre><code>add(sku, qty, price) -&gt; the quantity now held. An existing line takes the new price.
-remove(sku, qty)     -&gt; what is left on the line, or 0 once the line is gone.
-quantity(sku)        -&gt; how many of that sku, or 0.
-count()              -&gt; total items across every line.
-subtotal()           -&gt; total price in cents.
-lines()              -&gt; one string per line, shaped 'apple x3 @150'.
-clear()              -&gt; empty the cart, return how many lines were dropped.</code></pre>
+<pre><code>class Cart:
+    def __init__(self)
+    def add(self, sku, quantity, unit_price) -&gt; int
+    def remove(self, sku, quantity) -&gt; int
+    def quantity(self, sku) -&gt; int
+    def count(self) -&gt; int
+    def subtotal(self) -&gt; int
+    def lines(self) -&gt; list[str]
+    def clear(self) -&gt; int</code></pre>
 
-<h3>Also name them</h3>
-<p>Fixing the code is half of it. Fill in the <code>BUGS</code> list at the top of
-the file, one entry per bug, as a tuple of the method name and one line on the
-root cause. Methods are written <code>Class.method</code>. The
-<code>Declare</code> test reads that list back, and the names are judged.</p>
+<h3>Lines</h3>
+<p>The cart holds one line per sku. A line has a quantity and a unit price in
+cents.</p>
+<p>Lines are kept in the order their sku was first added. A sku whose line was
+deleted and is added again goes to the end.</p>
+
+<h3>Cart.add(sku, quantity, unit_price)</h3>
+<p>Add items to the line for <code>sku</code> and return the quantity now on that
+line.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>quantity &lt;= 0</code>, raise <code>ValueError('quantity must be positive')</code>.</li>
+  <li>If <code>unit_price &lt; 0</code>, raise <code>ValueError('price must not be negative')</code>.</li>
+  <li>The quantity is checked before the price. When an error is raised, the cart is unchanged.</li>
+  <li>If there is no line for <code>sku</code>, create one at the end of the cart.</li>
+  <li>If the line exists, add <code>quantity</code> to it and set its unit price to <code>unit_price</code>. The line keeps its position.</li>
+</ul>
+
+<h3>Cart.remove(sku, quantity)</h3>
+<p>Remove items from the line for <code>sku</code> and return the quantity left on
+that line.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>quantity &lt;= 0</code>, raise <code>ValueError('quantity must be positive')</code>.</li>
+  <li>If there is no line for <code>sku</code>, return <code>0</code>.</li>
+  <li>If <code>quantity</code> is greater than or equal to the quantity on the line, delete the line and return <code>0</code>.</li>
+  <li>Otherwise subtract <code>quantity</code> from the line and return what is left.</li>
+</ul>
+
+<h3>Cart.quantity(sku), Cart.count(), Cart.subtotal()</h3>
+<ul>
+  <li><code>quantity(sku)</code> returns the quantity on the line for <code>sku</code>, or <code>0</code> if there is no line.</li>
+  <li><code>count()</code> returns the total quantity over every line.</li>
+  <li><code>subtotal()</code> returns the sum of quantity times unit price over every line, in cents.</li>
+</ul>
+
+<h3>Cart.lines()</h3>
+<p>Return one string per line, in cart order, formatted as
+<code>'&lt;sku&gt; x&lt;quantity&gt; @&lt;unit_price&gt;'</code>, for example
+<code>'apple x3 @150'</code>. An empty cart returns an empty list.</p>
+
+<h3>Cart.clear()</h3>
+<p>Delete every line and return how many lines were deleted.</p>
+
+<h3>BUGS list</h3>
+<p>Fill in the <code>BUGS</code> list at the top of the file, one entry per bug.
+Each entry is a tuple of the method name and one line on the root cause. Methods
+are written <code>Class.method</code>.</p>
 
 <pre><code>BUGS = [
     ('Cart.add', 'one line on why this was wrong'),
 ]</code></pre>
 
-<p class="note">The reasons are never compared against anything. They are there
-because naming a bug is the thing a debugging round is actually asking for.</p>
+<p>The <code>Declare</code> test prints <code>bug &lt;name&gt;</code> for each entry,
+sorted by name. The names are judged. The reasons are not compared.</p>
 
-<h3>These two do not hide each other</h3>
-<p>Both bugs fail on their own inputs and neither masks the other. Fix one and
-the tests it owns go green, on their own. That is what makes this the easy end of
-the track, so use it to practise the habit: change one thing, run, read the
-failure, then change the next thing.</p>
+<h3>Constraints</h3>
+<ul>
+  <li><code>sku</code> is a string with no spaces.</li>
+  <li><code>quantity</code> and <code>unit_price</code> are ints.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests check the value returned by every call, every string from
+<code>lines()</code>, and the exact message of every <code>ValueError</code>.</p>
+<p>Some tests already pass on the starter. They must still pass after the fix.</p>
+<p>The two bugs are independent. Each one fails its own tests, and fixing one
+does not change the result of the tests that fail because of the other.</p>
+<p>Change only the methods that hold a bug. A rewrite of the class is reported as
+a rewrite, not a fix.</p>
+
+<h3>Example</h3>
+<pre><code>cart = Cart()
+cart.add("apple", 3, 150)   # 3
+cart.add("pear", 2, 90)     # 2
+cart.quantity("apple")      # 3
+cart.count()                # 5
+cart.subtotal()             # 630
+cart.lines()                # ["apple x3 @150", "pear x2 @90"]
+cart.remove("pear", 1)      # 1
+cart.clear()                # 2
+cart.add("plum", 2, 60)     # 2
+cart.remove("plum", 1)      # 1</code></pre>
 `
 
 export const debugCartTotals: Problem = {

@@ -4,41 +4,134 @@ import runnerPython from './strategy-shipping-quotes.runner.py?raw'
 import starterPython from './strategy-shipping-quotes.starter.py?raw'
 
 const description = `
-<p>Design a shipping quote service whose list of pricing schemes keeps growing. Each scheme is its own class, and the service calls one shared method on whichever scheme it was given.</p>
+<h3>Objective</h3>
+<p>Implement a shipping quote service. Each pricing scheme is its own strategy
+class, and the calculator calls one shared method on whichever strategy is
+registered under a name.</p>
 
-<h3>The scheme contract</h3>
-<pre><code>def quote(self, weight: float, distance: float) -> float</code></pre>
+<p>The judge brings two strategy classes of its own. They inherit from nothing
+in the starter:</p>
+
+<pre><code>class FlatRateShipping:
+    def __init__(self, amount)
+    def quote(self, weight, distance) -&gt; float   # returns amount
+
+class PerKiloShipping:
+    def __init__(self, rate)
+    def quote(self, weight, distance) -&gt; float   # returns rate * weight</code></pre>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class StandardShipping:
+    def quote(self, weight, distance) -&gt; float
+
+
+class ExpressShipping:
+    def quote(self, weight, distance) -&gt; float
+
+
+class FreightShipping:
+    def quote(self, weight, distance) -&gt; float
+
+
+class ShippingCalculator:
+    def __init__(self)
+    def register(self, name, strategy) -&gt; None
+    def unregister(self, name) -&gt; None
+    def names(self) -&gt; list[str]
+    def quote(self, name, weight, distance) -&gt; float
+    def quote_all(self, weight, distance) -&gt; list[tuple[str, float]]
+    def cheapest(self, weight, distance) -&gt; tuple[str, float] | None</code></pre>
+
+<h3>Pricing</h3>
+<p>A strategy is any object with a method <code>quote(weight, distance)</code>
+that returns a price as a float. Weight is in kilograms and distance is in
+kilometres.</p>
 <ul>
-  <li><code>StandardShipping</code> charges <code>0.5 * weight + 0.1 * distance</code>.</li>
-  <li><code>ExpressShipping</code> charges <code>1.2 * weight + 0.25 * distance + 5.0</code>.</li>
-  <li><code>FreightShipping</code> charges a flat <code>40.0</code> below 50 kg, and <code>0.3 * weight + 0.05 * distance</code> at 50 kg and above.</li>
+  <li><code>StandardShipping</code>: <code>0.5 * weight + 0.1 * distance</code>.</li>
+  <li><code>ExpressShipping</code>: <code>1.2 * weight + 0.25 * distance + 5.0</code>.</li>
+  <li><code>FreightShipping</code>: <code>40.0</code> when <code>weight &lt; 50</code>. Otherwise <code>0.3 * weight + 0.05 * distance</code>.</li>
+  <li>Prices are not rounded.</li>
 </ul>
 
-<h3>ShippingCalculator</h3>
-<pre><code>ShippingCalculator()
-def register(self, name: str, strategy) -> None
-def unregister(self, name: str) -> None
-def names(self) -> list[str]
-def quote(self, name: str, weight: float, distance: float) -> float
-def quote_all(self, weight: float, distance: float) -> list[tuple[str, float]]
-def cheapest(self, weight: float, distance: float) -> tuple[str, float] | None</code></pre>
+<h3>Extensibility</h3>
 <ul>
-  <li><code>register(name, strategy)</code> registers any object with a <code>quote</code> method. Registering the same name again replaces the old scheme and keeps its original position in the ordering.</li>
-  <li><code>unregister(name)</code> removes a scheme, and does nothing for a name that is not there. It does not raise and does not return a bool.</li>
-  <li><code>names()</code> returns the scheme names in registration order.</li>
-  <li><code>quote(name, weight, distance)</code> returns a bare price, not a tuple and not a string. An unregistered name raises <code>KeyError</code>.</li>
-  <li><code>quote_all(weight, distance)</code> returns one <code>(name, price)</code> tuple per registered scheme, in registration order.</li>
-  <li><code>cheapest(weight, distance)</code> returns a single <code>(name, price)</code> tuple, with the earlier registration winning a tie. With nothing registered it returns <code>None</code>, not <code>[]</code> and not an empty tuple.</li>
+  <li><code>ShippingCalculator</code> must not name any strategy class, check types, or branch on a strategy name.</li>
+  <li><code>ShippingCalculator</code> may only call <code>quote(weight, distance)</code> on a strategy.</li>
+  <li>The judge registers <code>FlatRateShipping</code> and <code>PerKiloShipping</code> under new names, and in one case over an existing name. Every method must work with them.</li>
 </ul>
 
-<h3>Extensibility requirement</h3>
-<p>The judge registers classes it wrote itself, which inherit from nothing in the starter. A <code>ShippingCalculator</code> that branches on a name or on a type anywhere fails those cases.</p>
+<h3>ShippingCalculator.register(name, strategy)</h3>
+<p>Store <code>strategy</code> under <code>name</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A new name is added at the end of the registration order.</li>
+  <li>Registering a name that already exists replaces its strategy. The name keeps its original position in the registration order.</li>
+</ul>
+
+<h3>ShippingCalculator.unregister(name)</h3>
+<p>Remove <code>name</code> and its strategy.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>name</code> is not registered, do nothing. Do not raise.</li>
+  <li>Return <code>None</code>.</li>
+</ul>
+
+<h3>ShippingCalculator.names()</h3>
+<p>Return the registered names as a list, in registration order.</p>
+
+<h3>ShippingCalculator.quote(name, weight, distance)</h3>
+<p>Return the price from the strategy registered under <code>name</code>.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return the float from <code>strategy.quote(weight, distance)</code>, not a tuple and not a string.</li>
+  <li>If <code>name</code> is not registered, raise <code>KeyError</code>.</li>
+</ul>
+
+<h3>ShippingCalculator.quote_all(weight, distance)</h3>
+<p>Return one <code>(name, price)</code> tuple per registered strategy, in
+registration order.</p>
+<p>Requirements:</p>
+<ul>
+  <li>With nothing registered, return <code>[]</code>.</li>
+</ul>
+
+<h3>ShippingCalculator.cheapest(weight, distance)</h3>
+<p>Return the <code>(name, price)</code> tuple with the lowest price.</p>
+<p>Requirements:</p>
+<ul>
+  <li>On a tie, return the strategy that comes first in registration order.</li>
+  <li>With nothing registered, return <code>None</code>, not <code>[]</code> and not an empty tuple.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Weight is kilograms and distance is kilometres, both <code>float</code>. A price comes back as an unrounded <code>float</code> in dollars, because the caller decides how to print it.</li>
-  <li>A scheme <code>name</code> is a <code>str</code> such as <code>'standard'</code>.</li>
+  <li><code>name</code> is a non-empty string with no spaces.</li>
+  <li><code>weight</code> and <code>distance</code> are floats, <code>0</code> or greater.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify:</p>
+<ol>
+  <li>Every price, printed with two decimals</li>
+  <li>The list returned by <code>names</code> and the order of <code>quote_all</code></li>
+  <li>The name and price returned by <code>cheapest</code>, or that it returned <code>None</code></li>
+  <li>That an unregistered name raises <code>KeyError</code> from <code>quote</code></li>
+</ol>
+<p>A tie in <code>cheapest</code> goes to the earlier registration. Picking the
+last of several equal prices, for example by comparing with
+<code>&lt;=</code>, returns the wrong name.</p>
+
+<h3>Example</h3>
+<pre><code>calc = ShippingCalculator()
+calc.register("std", StandardShipping())
+calc.register("exp", ExpressShipping())
+
+calc.names()                     # ["std", "exp"]
+calc.quote("std", 10.0, 100.0)   # 15.0
+calc.quote_all(10.0, 100.0)      # [("std", 15.0), ("exp", 42.0)]
+calc.cheapest(10.0, 100.0)       # ("std", 15.0)
+calc.unregister("exp")           # None</code></pre>
 `
 
 export const strategyShippingQuotes: Problem = {

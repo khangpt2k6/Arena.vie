@@ -4,22 +4,54 @@ import runnerPython from './first-debug.runner.py?raw'
 import starterPython from './first-debug.starter.py?raw'
 
 const description = `
-<p>A guided debugging round. Five steps, and the code in the editor is already
-complete: it runs, and it is wrong.</p>
+<h3>Objective</h3>
+<p>A guided debugging round in five steps. The editor holds a complete
+<code>WordCount</code> class. It runs, but it has two bugs.</p>
+<p>Fix the class by changing the existing code. Do not rewrite it.</p>
 
-<p>Two bugs are planted in a small <code>WordCount</code> class. You are not going
-to be told where. You are going to be walked through the method for finding
-them, which is the thing a debugging round is actually testing.</p>
+<p>The class has the following methods:</p>
 
-<pre><code>add_line(line) -&gt; count every word on the line, return how many distinct words are known
-count(word)    -&gt; how many times that word was seen, whatever case it is typed in
-lines()        -&gt; how many lines were added
-total()        -&gt; how many words were seen in all, counting repeats
-distinct()     -&gt; how many different words are known
-top(size)      -&gt; the most common words, most first, ties alphabetical</code></pre>
+<pre><code>class WordCount:
+    def __init__(self)
+    def add_line(self, line) -&gt; int
+    def count(self, word) -&gt; int
+    def lines(self) -&gt; int
+    def total(self) -&gt; int
+    def distinct(self) -&gt; int
+    def top(self, size) -&gt; list[str]</code></pre>
 
-<p class="note">Do not rewrite the class. The last step asks you to name the two
-bugs, and a rewrite has nothing to name.</p>
+<h3>Words</h3>
+<ul>
+  <li>A line is split into words on runs of spaces.</li>
+  <li>Words are case insensitive. <code>"Cat"</code>, <code>"cat"</code> and <code>"CAT"</code> are the same word.</li>
+  <li>The class stores every word in lowercase.</li>
+</ul>
+
+<h3>WordCount.add_line(line)</h3>
+<p>Count every word on <code>line</code>. Return how many different words have
+been seen so far, over all lines.</p>
+
+<h3>WordCount.count(word)</h3>
+<p>Return how many times <code>word</code> has been seen, or <code>0</code> if it
+has never been seen. <code>word</code> can be typed in any case:
+<code>count("Cat")</code> and <code>count("cat")</code> return the same
+number.</p>
+
+<h3>WordCount.lines(), WordCount.total(), WordCount.distinct()</h3>
+<ul>
+  <li><code>lines()</code> returns how many lines have been added.</li>
+  <li><code>total()</code> returns how many words have been seen in all, counting repeats.</li>
+  <li><code>distinct()</code> returns how many different words have been seen.</li>
+</ul>
+
+<h3>WordCount.top(size)</h3>
+<p>Return the <code>size</code> most common words, in lowercase.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A word with a higher count comes first.</li>
+  <li>Words with the same count come in alphabetical order.</li>
+  <li>If fewer than <code>size</code> words are known, return all of them.</li>
+</ul>
 `
 
 export const tutorialFirstDebug: Problem = {
@@ -44,9 +76,25 @@ export const tutorialFirstDebug: Problem = {
       goal: 'See the code work before you decide it is broken.',
       description: 'Reproduce before you change anything.',
       statement: `
-<p>Change nothing. Press Run.</p>
-<p>This step's cases already pass. Read the output next to the expected output
-and confirm they match.</p>`,
+<h3>Objective</h3>
+<p>Run the starter without changing it and confirm that this step's tests
+pass.</p>
+
+<h3>Rules</h3>
+<ul>
+  <li>Change nothing in the file.</li>
+  <li>This step's tests pass on the starter. Compare each output with the expected output.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>counter = WordCount()
+counter.add_line("the cat sat")       # 3
+counter.add_line("the dog sat the")   # 4
+counter.lines()                       # 2
+counter.total()                       # 7
+counter.distinct()                    # 4
+counter.count("sat")                  # 2
+counter.top(2)                        # ["the", "sat"]</code></pre>`,
       why: `
 <p>The first move in a debugging round is not reading the code. It is running it.</p>
 <p>You need to know two things before a fix can mean anything: that you can make
@@ -65,12 +113,25 @@ class, because this step's inputs do not reach either bug.</p>`,
       goal: 'Prove that counting works, so the bug is somewhere else.',
       description: 'Use the tests that pass to shrink where a bug can hide.',
       statement: `
-<p>Change nothing. Press Run.</p>
-<p>This step's cases type words in something other than lowercase, and in
-several of them the same word is typed more than one way. Between them they
-check <code>lines()</code>, <code>total()</code>, <code>distinct()</code> and
-a <code>count()</code> asked entirely in lowercase. They pass.</p>
-<p>Before moving on, say to yourself what that rules out.</p>`,
+<h3>Objective</h3>
+<p>Run the starter again and use this step's passing tests to rule out part of
+the class.</p>
+
+<h3>Rules</h3>
+<ul>
+  <li>Change nothing in the file.</li>
+  <li>This step's tests add words in mixed case. Several of them type the same word in more than one case.</li>
+  <li>They check <code>lines()</code>, <code>total()</code>, <code>distinct()</code>, <code>top()</code> and <code>count()</code>. Every <code>count()</code> call asks in lowercase.</li>
+  <li>They pass on the starter.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>counter = WordCount()
+counter.add_line("The cat sat")   # 3
+counter.add_line("the cat ran")   # 4
+counter.distinct()                # 4
+counter.total()                   # 6
+counter.count("cat")              # 2</code></pre>`,
       why: `
 <p>A passing test is evidence, and most people throw it away.</p>
 <p>One of this step's cases feeds in <code>Dog Cat</code>, then
@@ -93,9 +154,26 @@ about <code>_counts</code>. Look at <code>count</code> and <code>top</code>.</p>
       goal: 'Fix the one that shows when you ask with a capital letter.',
       description: 'Change one thing, then read the failure again.',
       statement: `
-<p>Run this step. Its cases ask for words with capital letters and get
-<code>0</code> back.</p>
-<p>Find the method responsible and fix it. Change one thing, then run again.</p>`,
+<h3>Objective</h3>
+<p>Fix the bug that makes a word asked with a capital letter return
+<code>0</code>.</p>
+
+<h3>Rules</h3>
+<ul>
+  <li>This step's tests call <code>count()</code> with words that contain a capital letter. On the starter those calls return <code>0</code>.</li>
+  <li><code>count(word)</code> returns the same number whatever case <code>word</code> is typed in.</li>
+  <li>Change only the method responsible.</li>
+  <li>The tests of steps 1 and 2 must still pass.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>counter = WordCount()
+counter.add_line("The cat sat")   # 3
+counter.add_line("the cat ran")   # 4
+counter.count("The")              # 2
+counter.count("Cat")              # 2
+counter.count("cat")              # 2
+counter.count("CAT")              # 2</code></pre>`,
       why: `
 <p>Step 2 narrowed it to the reading side. This step gives you the failure that
 points at which reader.</p>
@@ -118,9 +196,24 @@ is, and only one of them did.</p>`,
       goal: 'Fix the one that only shows when two words tie.',
       description: 'A bug that needs the right input before it says anything.',
       statement: `
-<p>Run this step. Its cases call <code>top()</code> on text where several words
-were seen the same number of times.</p>
-<p>Fix it. Do not touch the method you fixed in step 3.</p>`,
+<h3>Objective</h3>
+<p>Fix the bug that returns words with the same count in the wrong order.</p>
+
+<h3>Rules</h3>
+<ul>
+  <li>This step's tests call <code>top()</code> on text where several words were seen the same number of times.</li>
+  <li>Words with the same count come out in alphabetical order.</li>
+  <li>Do not change the method fixed in step 3.</li>
+  <li>The tests of steps 1 to 3 must still pass.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>counter = WordCount()
+counter.add_line("pear apple pear")   # 2
+counter.add_line("fig apple date")    # 4
+counter.add_line("date fig")          # 4
+counter.top(3)                        # ["apple", "date", "fig"]
+counter.top(5)                        # ["apple", "date", "fig", "pear"]</code></pre>`,
       why: `
 <p>This bug was there the whole time and nothing you ran in steps 1 to 3 showed
 it. Those steps did call <code>top()</code>, and every time they did, the words
@@ -149,16 +242,32 @@ down.</p>`,
       goal: 'Fill in the BUGS list.',
       description: 'Why naming the bug is what the round was actually asking for.',
       statement: `
-<p>Fill in the <code>BUGS</code> list at the top of the file. One tuple per bug:
-the method name, written <code>Class.method</code>, and one line on the root
-cause.</p>
+<h3>Objective</h3>
+<p>Name the two bugs in the <code>BUGS</code> list at the top of the file.</p>
+<p>This level adds:</p>
 <pre><code>BUGS = [
     ('WordCount.count', 'one line on why this was wrong'),
 ]</code></pre>
-<p>The names are judged. The reasons are not.</p>
-<p>This step's other four cases run the whole class one more time, both fixes
-together. They are already green, and nothing here asks you to touch the code
-again.</p>`,
+
+<h3>BUGS list</h3>
+<ul>
+  <li>Add one tuple per bug: the method name, written <code>Class.method</code>, and one line on the root cause.</li>
+  <li>The <code>Declare</code> test prints <code>bug &lt;name&gt;</code> for each entry, sorted by name.</li>
+  <li>The names are judged. The reasons are not compared.</li>
+</ul>
+
+<h3>Important</h3>
+<p>This step's other four tests run the whole class with both fixes in place.
+They pass once steps 3 and 4 are done. This step does not change the class.</p>
+
+<h3>Example</h3>
+<pre><code>BUGS = [
+    ('WordCount.count', '...'),
+    ('WordCount.top', '...'),
+]
+# Declare prints:
+# bug WordCount.count
+# bug WordCount.top</code></pre>`,
       why: `
 <p>The tests are green. Why is there another step?</p>
 <p>Because "the red went away" and "I know what was wrong" are different states,

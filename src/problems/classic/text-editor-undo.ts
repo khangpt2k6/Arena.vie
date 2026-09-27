@@ -4,39 +4,112 @@ import runnerPython from './text-editor-undo.runner.py?raw'
 import starterPython from './text-editor-undo.starter.py?raw'
 
 const description = `
-<p>Design a text editor with typing, backspace, cursor movement, undo and redo. It holds one document and one cursor position.</p>
+<h3>Objective</h3>
+<p>Implement a text editor with typing, backspace, cursor movement, undo and
+redo. The editor holds one document and one cursor position.</p>
 
-<p>Implement the <code>TextEditor</code> class:</p>
-<pre><code>TextEditor()
-def type(self, chunk: str) -> str
-def delete(self, count: int) -> str
-def move(self, position: int) -> str
-def undo(self) -> str
-def redo(self) -> str
-def text(self) -> str
-def cursor(self) -> int</code></pre>
-<ul>
-  <li><code>type(chunk)</code> inserts the chunk at the cursor and returns the resulting text. The cursor ends up after what was inserted.</li>
-  <li><code>delete(count)</code> removes up to <code>count</code> characters before the cursor, as backspace does, and returns the resulting text. It stops at the start of the document rather than going past it.</li>
-  <li><code>move(position)</code> moves the cursor to an absolute position, clamped to <code>0..len(text)</code>, and returns the text unchanged.</li>
-  <li><code>undo()</code> reverses the most recent change and returns the resulting text. With nothing to reverse it changes nothing.</li>
-  <li><code>redo()</code> replays the change that was most recently undone and returns the resulting text. With nothing to replay it changes nothing.</li>
-  <li><code>text()</code> returns the whole document, and <code>cursor()</code> returns the cursor position.</li>
-</ul>
+<p>Implement the following class:</p>
+
+<pre><code>class TextEditor:
+    def __init__(self)
+    def type(self, chunk) -&gt; str
+    def delete(self, count) -&gt; str
+    def move(self, position) -&gt; str
+    def undo(self) -&gt; str
+    def redo(self) -&gt; str
+    def text(self) -&gt; str
+    def cursor(self) -&gt; int</code></pre>
+
+<h3>Document and cursor</h3>
+<p>The document is one string. A new editor has the empty document and the
+cursor at <code>0</code>.</p>
+<p>The cursor is a position between characters, counted from <code>0</code>.
+Position <code>0</code> is before the first character and
+<code>len(text)</code> is after the last one.</p>
 
 <h3>History</h3>
 <ul>
-  <li>Only <code>type</code> and <code>delete</code> enter the history. <code>move</code> is not a content change, so it neither enters the history nor clears the redo queue.</li>
-  <li>Undo restores the contents and the cursor to exactly what they were before that change ran.</li>
-  <li>A <code>type</code> or <code>delete</code> after an undo clears the redo queue.</li>
+  <li>Every call to <code>type</code> or <code>delete</code> is recorded as one change, even when it changes nothing. <code>type("")</code> and <code>delete(0)</code> are changes, and each one takes one <code>undo</code> to reverse.</li>
+  <li><code>move</code> is not a change. It is not recorded and it does not affect the redo list.</li>
+  <li><code>undo</code> reverses the most recent change that has not been undone.</li>
+  <li><code>redo</code> applies again the change that was most recently undone.</li>
+  <li>A <code>type</code> or <code>delete</code> after an <code>undo</code> clears the redo list.</li>
+</ul>
+
+<h3>TextEditor.type(chunk)</h3>
+<p>Insert <code>chunk</code> at the cursor and return the text.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The cursor moves to just after the inserted text.</li>
+  <li><code>chunk</code> can contain spaces and can be empty.</li>
+</ul>
+
+<h3>TextEditor.delete(count)</h3>
+<p>Remove up to <code>count</code> characters before the cursor, like
+backspace, and return the text.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If fewer than <code>count</code> characters are before the cursor, remove all of them. Deleting never goes past the start of the document.</li>
+  <li>Characters after the cursor are not removed.</li>
+  <li>The cursor moves back by the number of characters removed.</li>
+</ul>
+
+<h3>TextEditor.move(position)</h3>
+<p>Move the cursor to <code>position</code> and return the text unchanged.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A position below <code>0</code> moves the cursor to <code>0</code>.</li>
+  <li>A position above <code>len(text)</code> moves the cursor to <code>len(text)</code>.</li>
+</ul>
+
+<h3>TextEditor.undo()</h3>
+<p>Reverse the most recent change and return the text.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The text and the cursor become exactly what they were just before that change ran. This holds even if the cursor was moved after the change.</li>
+  <li>If there is no change to undo, change nothing, including the cursor.</li>
+</ul>
+
+<h3>TextEditor.redo()</h3>
+<p>Apply the most recently undone change again and return the text.</p>
+<p>Requirements:</p>
+<ul>
+  <li>The text and the cursor become exactly what they were just after that change first ran.</li>
+  <li>The redone change can be undone again.</li>
+  <li>If there is no change to redo, change nothing, including the cursor.</li>
+</ul>
+
+<h3>TextEditor.text() and TextEditor.cursor()</h3>
+<ul>
+  <li><code>text()</code> returns the whole document.</li>
+  <li><code>cursor()</code> returns the cursor position.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>The document is one <code>str</code>. Positions and counts are <code>int</code>, measured in characters from <code>0</code>.</li>
-  <li>No method raises.</li>
-  <li>Every mutating method returns the text as it stands after the change. <code>text()</code> and <code>cursor()</code> are how the judge reads the state.</li>
+  <li><code>chunk</code> is a string with no line breaks.</li>
+  <li><code>count</code> is an int, <code>0</code> or more.</li>
+  <li><code>position</code> is an int. It can be negative or larger than the document.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify the text and the cursor position after every
+<code>type</code>, <code>delete</code>, <code>move</code>, <code>undo</code>
+and <code>redo</code>. No method raises.</p>
+<p>Restoring the text on <code>undo</code> without restoring the cursor gives
+the right document but fails the test, and so does the next
+<code>type</code>, which inserts at the wrong place.</p>
+
+<h3>Example</h3>
+<pre><code>editor = TextEditor()
+
+editor.type("hello")   # "hello", cursor 5
+editor.delete(2)       # "hel", cursor 3
+editor.move(0)         # "hel", cursor 0
+editor.undo()          # "hello", cursor 5 (back to where it was before the delete)
+editor.redo()          # "hel", cursor 3
+editor.text()          # "hel"
+editor.cursor()        # 3</code></pre>
 `
 
 export const textEditorUndo: Problem = {

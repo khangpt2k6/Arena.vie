@@ -4,64 +4,107 @@ import runnerPython from './tic-tac-toe.runner.py?raw'
 import starterPython from './tic-tac-toe.starter.py?raw'
 
 const description = `
-<p>Design a square tic tac toe board of any size that owns the turn order. X moves first, and the board decides when the game is finished.</p>
+<h3>Objective</h3>
+<p>Implement a square tic tac toe board of any size. The board owns the turn
+order, starts with X, and decides when the game is won or drawn.</p>
 
-<p>Implement the <code>TicTacToe</code> class:</p>
-<pre><code>TicTacToe(size: int)
-def play(self, row: int, col: int) -> str
-def turn(self) -> str
-def winner(self) -> str
-def over(self) -> bool
-def cell(self, row: int, col: int) -> str
-def rows(self) -> list[str]
-def moves(self) -> int
-def reset(self) -> int</code></pre>
+<p>Implement the following class:</p>
+
+<pre><code>class TicTacToe:
+    def __init__(self, size)
+    def play(self, row, col) -&gt; str
+    def turn(self) -&gt; str
+    def winner(self) -&gt; str
+    def over(self) -&gt; bool
+    def cell(self, row, col) -&gt; str
+    def rows(self) -&gt; list[str]
+    def moves(self) -&gt; int
+    def reset(self) -&gt; int</code></pre>
+
+<h3>Board</h3>
+<p><code>TicTacToe(size)</code> builds an empty <code>size</code> by
+<code>size</code> board with X on turn.</p>
+<p><code>row</code> and <code>col</code> are zero based. <code>(0, 0)</code>
+is the top left cell. A coordinate is on the board when it is from
+<code>0</code> to <code>size - 1</code>.</p>
+<p>A cell holds <code>"X"</code>, <code>"O"</code>, or <code>"."</code> when
+it is free. <code>"-"</code> means no player.</p>
+
+<h3>Turns and the end of the game</h3>
 <ul>
-  <li><code>TicTacToe(size)</code> builds an empty <code>size</code> by <code>size</code> board with X on turn.</li>
-  <li><code>play(row, col)</code> places the mark of whoever is on turn and returns what that move did: <code>'X'</code> or <code>'O'</code> if it completed a line, <code>'draw'</code> if it filled the last free cell without completing one, and <code>'ok'</code> otherwise.</li>
-  <li><code>turn()</code> returns <code>'X'</code> or <code>'O'</code> for whoever moves next, or <code>'-'</code> once the game is over.</li>
-  <li><code>winner()</code> returns <code>'X'</code> or <code>'O'</code>, or <code>'-'</code> while nobody has completed a line. A draw leaves it at <code>'-'</code>.</li>
-  <li><code>over()</code> returns whether the game has finished, by a win or by a draw.</li>
-  <li><code>cell(row, col)</code> returns <code>'X'</code>, <code>'O'</code>, or <code>'.'</code> for a free cell.</li>
-  <li><code>rows()</code> returns one string per row, top row first.</li>
-  <li><code>moves()</code> returns how many marks are on the board.</li>
-  <li><code>reset()</code> empties the board, puts X back on turn, and returns how many marks were removed.</li>
+  <li>X moves first on a new board and after every <code>reset</code>. The players then alternate.</li>
+  <li>The turn passes only when a move is accepted. A refused move leaves the board and the turn unchanged.</li>
+  <li>A line is a full row, a full column, the main diagonal (<code>row == col</code>) or the anti diagonal (<code>row + col == size - 1</code>). On a board of size <code>n</code> a line is <code>n</code> cells long.</li>
+  <li>The game is won the moment a move fills a line with one mark. That mark is the winner.</li>
+  <li>The game is drawn when a move fills the last free cell without completing a line. A move that fills the last free cell and completes a line is a win, not a draw.</li>
+  <li>Once the game is won or drawn it is over. Nobody is on turn and every <code>play</code> is refused until <code>reset</code>.</li>
 </ul>
 
-<h3>Turn order</h3>
+<h3>TicTacToe.play(row, col)</h3>
+<p>Place the mark of the player on turn at <code>(row, col)</code> and return
+what the move did.</p>
+<p>Requirements:</p>
 <ul>
-  <li>X moves first on a new board, and again after every <code>reset</code>.</li>
-  <li>The turn passes only on an accepted move. A refused move leaves the same player on turn and the board unchanged.</li>
+  <li>If the game is over, raise <code>ValueError("the game is over")</code>. This check runs before the coordinates are checked.</li>
+  <li>If <code>row</code> or <code>col</code> is not on the board, raise <code>ValueError("coordinates must be on the board")</code>.</li>
+  <li>If the cell is not free, raise <code>ValueError("cell is taken")</code>.</li>
+  <li>If the move completes a line, return the mark that was placed, <code>"X"</code> or <code>"O"</code>.</li>
+  <li>Otherwise, if the move fills the last free cell, return <code>"draw"</code>.</li>
+  <li>Otherwise return <code>"ok"</code> and pass the turn to the other player.</li>
 </ul>
 
-<h3>Ending the game</h3>
+<h3>Game state</h3>
 <ul>
-  <li>A line is a full row, a full column, or one of the two diagonals, carrying the same mark in every cell. On a board of size <code>n</code> a line is <code>n</code> cells long.</li>
-  <li>The game ends the moment a line is completed, and the mark that completed it is the winner.</li>
-  <li>The game also ends when the last free cell is filled without completing a line. That is a draw, and <code>winner()</code> stays <code>'-'</code>.</li>
-  <li>A finished game has no next turn, so <code>turn()</code> returns <code>'-'</code> and <code>play</code> is refused.</li>
+  <li><code>turn()</code> returns <code>"X"</code> or <code>"O"</code> for the player who moves next, or <code>"-"</code> once the game is over.</li>
+  <li><code>winner()</code> returns <code>"X"</code> or <code>"O"</code> once that player has completed a line, otherwise <code>"-"</code>. After a draw it returns <code>"-"</code>.</li>
+  <li><code>over()</code> returns <code>True</code> once the game is won or drawn, otherwise <code>False</code>.</li>
+  <li><code>moves()</code> returns the number of marks on the board.</li>
 </ul>
 
-<h3>Validation</h3>
+<h3>TicTacToe.cell(row, col)</h3>
+<p>Return <code>"X"</code>, <code>"O"</code> or <code>"."</code> for the cell
+at <code>(row, col)</code>.</p>
+<p>Requirements:</p>
 <ul>
-  <li>A row or column outside the board, on <code>play</code> or on <code>cell</code>: <code>ValueError('coordinates must be on the board')</code>.</li>
-  <li><code>play</code> on an occupied cell: <code>ValueError('cell is taken')</code>.</li>
-  <li><code>play</code> on a finished game: <code>ValueError('the game is over')</code>, checked before the coordinates are.</li>
+  <li>If <code>row</code> or <code>col</code> is not on the board, raise <code>ValueError("coordinates must be on the board")</code>.</li>
 </ul>
 
-<h3>Output format</h3>
-<pre><code>rows entry -> f'{cell_0}{cell_1}...{cell_last}'</code></pre>
-<ul>
-  <li>One character per cell, left to right, with no separator. A row holding X, then a free cell, then O is <code>'X.O'</code>.</li>
-</ul>
+<h3>TicTacToe.rows()</h3>
+<p>Return one string per row, top row first. Each string has one character
+per cell, left to right, with no separator. A row holding X, a free cell, then
+O is <code>"X.O"</code>.</p>
+
+<h3>TicTacToe.reset()</h3>
+<p>Empty the board, put X on turn, clear the winner, and return the number of
+marks that were removed.</p>
 
 <h3>Constraints</h3>
 <ul>
-  <li>The board is square and <code>size</code> is at least <code>1</code>. A board of size <code>1</code> is won by the first move.</li>
-  <li>Marks are the single characters <code>'X'</code> and <code>'O'</code>. A free cell is <code>'.'</code>, and the absence of a player is <code>'-'</code>.</li>
-  <li><code>row</code> and <code>col</code> are zero-based, with <code>(0, 0)</code> in the top left.</li>
-  <li>The board can be large enough that rescanning a line after each move is too slow. <code>play</code> is expected to settle a move in constant time.</li>
+  <li><code>size</code> is an int from <code>1</code> to <code>500</code>. A board of size <code>1</code> is won by the first move.</li>
+  <li><code>row</code> and <code>col</code> are ints. They can be negative or too large.</li>
+  <li>A test plays up to 250,000 moves on one board.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify the return value of every call, the exact
+<code>ValueError</code> messages, and the <code>rows()</code> strings.</p>
+<p>The large case plays about 250,000 moves on a 500 by 500 board. Checking
+for a win by rescanning the row, the column and the diagonals after each move
+costs <code>size</code> steps per move and is too slow. <code>play</code> must
+settle a move in constant time, for example by keeping a running count for
+every row, column and diagonal.</p>
+
+<h3>Example</h3>
+<pre><code>game = TicTacToe(3)
+
+game.play(0, 0)   # "ok"
+game.turn()       # "O"
+game.cell(0, 0)   # "X"
+game.rows()       # ["X..", "...", "..."]
+game.moves()      # 1
+game.winner()     # "-"
+game.over()       # False
+game.reset()      # 1</code></pre>
 `
 
 export const ticTacToe: Problem = {

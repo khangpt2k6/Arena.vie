@@ -4,53 +4,160 @@ import runnerPython from './middleware-pipeline.runner.py?raw'
 import starterPython from './middleware-pipeline.starter.py?raw'
 
 const description = `
-<p>Design a middleware pipeline. A request passes through a stack of middleware on its way to a handler, and the response passes back out through the same stack in reverse. A middleware wraps the rest of the pipeline, so it runs code on the way in and again on the way out.</p>
+<h3>Objective</h3>
+<p>Implement a middleware pipeline. A request passes through a stack of
+middleware to a terminal handler, and the response passes back out through the
+same stack in reverse order.</p>
 
-<h3>The middleware contract</h3>
-<pre><code>name: str
-def handle(self, request: str, nxt) -> str</code></pre>
-<p><code>nxt(request) -&gt; str</code> runs the rest of the pipeline. A middleware may call it, call it with a changed request, or never call it at all.</p>
+<p>The judge brings two middleware classes of its own. They inherit from
+nothing in the starter:</p>
 
-<h3>Pipeline</h3>
-<pre><code>Pipeline(terminal)
-def use(self, middleware) -> Pipeline
-def names(self) -> str
-def handle(self, request: str) -> str</code></pre>
+<pre><code>class TraceMiddleware:
+    name: str                              # the mark it was built with
+    def handle(self, request, nxt) -&gt; str  # logs "in:{name}", calls nxt(request), logs "out:{name}", returns that response
+
+class HaltMiddleware:
+    name = "halt"
+    def handle(self, request, nxt) -&gt; str  # returns a fixed answer and never calls nxt</code></pre>
+
+<p>Implement the following classes:</p>
+
+<pre><code>class Terminal:
+    name: str
+    def __init__(self, prefix)
+    def handle(self, request) -&gt; str
+
+
+class TagMiddleware:
+    name: str
+    def __init__(self, tag)
+    def handle(self, request, nxt) -&gt; str
+
+
+class AuthMiddleware:
+    name: str
+    def __init__(self, token)
+    def handle(self, request, nxt) -&gt; str
+
+
+class RewriteMiddleware:
+    name: str
+    def __init__(self, find, replace)
+    def handle(self, request, nxt) -&gt; str
+
+
+class CacheMiddleware:
+    name: str
+    hits: int
+    misses: int
+    def __init__(self)
+    def handle(self, request, nxt) -&gt; str
+
+
+class Pipeline:
+    def __init__(self, terminal)
+    def use(self, middleware) -&gt; Pipeline
+    def names(self) -&gt; str
+    def handle(self, request) -&gt; str</code></pre>
+
+<h3>Middleware and terminal</h3>
 <ul>
-  <li><code>Pipeline(terminal)</code> takes the innermost handler. A terminal has <code>handle(request) -&gt; str</code> with no <code>nxt</code>, because nothing sits behind it.</li>
-  <li><code>use(middleware)</code> adds a layer and returns the pipeline, so calls chain. The first one added is the outermost.</li>
-  <li><code>names()</code> returns the layer names joined by a space, outermost first, or <code>'-'</code> when there are none.</li>
-  <li><code>handle(request)</code> runs the request through every layer and returns the response.</li>
+  <li>A middleware is any object with a <code>name</code> attribute and a method <code>handle(request, nxt)</code> that returns a response string.</li>
+  <li><code>nxt</code> is a function. <code>nxt(request)</code> runs the rest of the pipeline and returns its response.</li>
+  <li>A middleware may call <code>nxt</code> with the request, call it with a changed request, or not call it at all.</li>
+  <li>A terminal is the innermost handler. It has <code>handle(request)</code> with no <code>nxt</code>.</li>
 </ul>
 
-<h3>The terminal and the four middleware</h3>
+<h3>Built-in handlers</h3>
 <ul>
-  <li><code>Terminal(prefix)</code> returns <code>'prefix:request'</code>. Its <code>name</code> is <code>'terminal'</code>, and it is never one of the layers.</li>
-  <li><code>TagMiddleware(tag)</code> takes its <code>name</code> from the tag and returns <code>'&lt;tag&gt;' + inner + '&lt;/tag&gt;'</code>, so it changes the response as well as passing the request on.</li>
-  <li><code>AuthMiddleware(token)</code> returns <code>'401'</code> without calling <code>nxt</code> when the token is not in the request. Otherwise it passes the request through untouched.</li>
-  <li><code>RewriteMiddleware(find, replace)</code> replaces every occurrence in the request before passing it on, and leaves the response alone.</li>
-  <li><code>CacheMiddleware()</code> returns a stored response for a request it has already seen, without calling <code>nxt</code> again. It keeps <code>hits</code> and <code>misses</code> counters, which the judge reads directly.</li>
+  <li><code>Terminal(prefix)</code>: <code>name</code> is <code>"terminal"</code>. <code>handle(request)</code> returns <code>"{prefix}:{request}"</code>.</li>
+  <li><code>TagMiddleware(tag)</code>: <code>name</code> is <code>tag</code>. Returns <code>"&lt;{tag}&gt;" + nxt(request) + "&lt;/{tag}&gt;"</code>.</li>
+  <li><code>AuthMiddleware(token)</code>: <code>name</code> is <code>"auth"</code>. If <code>token</code> is not a substring of the request, return <code>"401"</code> and do not call <code>nxt</code>. Otherwise return <code>nxt(request)</code> unchanged.</li>
+  <li><code>RewriteMiddleware(find, replace)</code>: <code>name</code> is <code>"rewrite"</code>. Replace every occurrence of <code>find</code> in the request with <code>replace</code>, call <code>nxt</code> with the new request, and return its response unchanged.</li>
+  <li><code>CacheMiddleware()</code>: <code>name</code> is <code>"cache"</code>. <code>hits</code> and <code>misses</code> start at <code>0</code>.</li>
+</ul>
+
+<h3>Cache</h3>
+<ul>
+  <li>The cache key is the request as it reaches the <code>CacheMiddleware</code>.</li>
+  <li>If the key is stored, add 1 to <code>hits</code> and return the stored response. Do not call <code>nxt</code>.</li>
+  <li>Otherwise add 1 to <code>misses</code>, call <code>nxt(request)</code>, store the response under the key, and return it.</li>
+  <li>The store and the counters belong to the <code>CacheMiddleware</code> object. If one object is used in two pipelines, both pipelines share its store and its counters.</li>
 </ul>
 
 <h3>Layer order</h3>
-<p>With <code>use(a)</code> then <code>use(b)</code>, a request reaches <code>a</code> first, then <code>b</code>, then the terminal, and the response comes back out through <code>b</code> then <code>a</code>.</p>
-<p>Auth in front of cache refuses a request before anything is stored. Cache in front of auth can serve a stored response to a request that would now be refused. Both arrangements are legal, and they behave differently.</p>
+<ul>
+  <li>The first middleware added with <code>use</code> is the outermost layer.</li>
+  <li>After <code>use(a)</code> then <code>use(b)</code>, a request reaches <code>a</code>, then <code>b</code>, then the terminal. The response comes back through <code>b</code>, then <code>a</code>.</li>
+  <li>A pipeline with no layers passes the request straight to the terminal.</li>
+  <li>The same middleware object may be added more than once. Each addition is a separate layer.</li>
+</ul>
 
-<h3>Extensibility requirement</h3>
-<p>The judge adds middleware it wrote itself, including one that never calls <code>nxt</code>. It inherits from nothing in the starter and has exactly <code>name</code> and <code>handle</code>. A pipeline that names a concrete middleware, or reaches for anything else on a layer, fails those cases.</p>
+<h3>Extensibility</h3>
+<ul>
+  <li><code>Pipeline</code> must not name any middleware class and must not check types.</li>
+  <li>On a layer, <code>Pipeline</code> may only read <code>name</code> and call <code>handle(request, nxt)</code>. On the terminal it may only call <code>handle(request)</code>.</li>
+  <li><code>TraceMiddleware</code> and <code>HaltMiddleware</code> must work in any position, alongside the built-in middleware.</li>
+</ul>
 
-<h3>Output format</h3>
-<pre><code>Terminal       -> f'{prefix}:{request}'
-TagMiddleware  -> f'&lt;{tag}&gt;{inner}&lt;/{tag}&gt;'
-AuthMiddleware -> '401' when the token is missing
-names          -> names joined by ' ', else '-'</code></pre>
+<h3>Pipeline(terminal)</h3>
+<p>Create a pipeline around <code>terminal</code>, with no layers.</p>
+
+<h3>Pipeline.use(middleware)</h3>
+<p>Add <code>middleware</code> as a new layer inside all existing layers, and
+return the pipeline.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Return the same <code>Pipeline</code> object, so calls can be chained: <code>pipe.use(a).use(b)</code>.</li>
+</ul>
+
+<h3>Pipeline.names()</h3>
+<p>Return the layer names joined by a single space, outermost first.</p>
+<p>Requirements:</p>
+<ul>
+  <li>With no layers, return <code>"-"</code>.</li>
+  <li>The terminal's name is never included.</li>
+</ul>
+
+<h3>Pipeline.handle(request)</h3>
+<p>Run <code>request</code> through every layer and the terminal, and return
+the response.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Each layer receives an <code>nxt</code> that runs the layers after it. The innermost layer's <code>nxt</code> runs the terminal.</li>
+  <li><code>handle</code> may be called any number of times on the same pipeline.</li>
+</ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li>Requests and responses are plain strings.</li>
-  <li>An empty pipeline hands the request straight to the terminal.</li>
-  <li>A layer may be added to two pipelines, and may appear twice in one.</li>
+  <li>Requests, prefixes, tags, tokens, <code>find</code> and <code>replace</code> are non-empty strings with no spaces.</li>
+  <li>Responses are strings.</li>
 </ul>
+
+<h3>Important</h3>
+<p>The tests verify:</p>
+<ol>
+  <li>The response of every <code>handle</code> call</li>
+  <li>The value of <code>names()</code></li>
+  <li>The order of the <code>TraceMiddleware</code> log, which shows which layers ran</li>
+  <li>The <code>hits</code> and <code>misses</code> of every <code>CacheMiddleware</code></li>
+</ol>
+<p>Building the <code>nxt</code> functions in a loop with a lambda that reads
+the loop variable gives every layer the last value of that variable, because
+Python reads the variable when the lambda runs, not when it is created. Every
+layer then calls the same <code>nxt</code>.</p>
+
+<h3>Example</h3>
+<pre><code>pipe = Pipeline(Terminal("api"))
+
+pipe.use(TagMiddleware("outer"))
+# returns pipe
+
+pipe.names()
+# "outer"
+
+pipe.handle("hi")
+# "&lt;outer&gt;api:hi&lt;/outer&gt;"</code></pre>
 `
 
 export const middlewarePipeline: Problem = {

@@ -4,36 +4,91 @@ import runnerPython from './lru-eviction.runner.py?raw'
 import starterPython from './lru-eviction.starter.py?raw'
 
 const description = `
-<p>This editor already holds a complete LRU cache. It runs, and it is wrong.</p>
+<h3>Objective</h3>
+<p>The editor holds a complete least recently used (LRU) cache. It runs, but it
+has three bugs. Fix all three and name them in the <code>BUGS</code> list.</p>
 
-<p>Three bugs are planted in it. Some of the tests pass right now and have to
-keep passing, which is the part that makes this harder than writing the class
-from scratch: the fix must not break what already works.</p>
+<p>The cache has the following class:</p>
 
-<h3>What the cache is supposed to do</h3>
-<pre><code>get(key)    -&gt; the value, or -1 when the key is absent. A read counts as use.
-put(key, v) -&gt; store it. At capacity, drop the least-recently-used key first.
-size()      -&gt; how many keys are held.
-keys()      -&gt; every key held, most recently used first.
-stats()     -&gt; {"hits": int, "misses": int, "evictions": int}</code></pre>
+<pre><code>class LRUCache:
+    def __init__(self, capacity)
+    def get(self, key) -&gt; int
+    def put(self, key, value) -&gt; None
+    def size(self) -&gt; int
+    def keys(self) -&gt; list[str]
+    def stats(self) -&gt; dict</code></pre>
 
-<h3>Also name them</h3>
-<p>Fixing the code is half of it. Fill in the <code>BUGS</code> list at the top
-of the file, one entry per bug, as a tuple of the function name and one line on
-the root cause. Methods are written <code>Class.method</code>. The
-<code>Declare</code> test reads that list back, and the names are judged.</p>
+<p>The file also defines <code>Node</code> and <code>RecencyList</code>, which
+<code>LRUCache</code> uses to keep its keys in recency order. A <code>BUGS</code>
+entry can name a method of any class in the file.</p>
+
+<h3>Recency order</h3>
+<p>The cache orders its keys from most recently used to least recently used.</p>
+<p>A key becomes the most recently used key when <code>put</code> stores it and
+when <code>get</code> finds it. A <code>get</code> that misses does not change the
+order.</p>
+
+<h3>LRUCache.get(key)</h3>
+<p>Return the value stored for <code>key</code>, or <code>-1</code> if the key is
+not in the cache.</p>
+<p>Requirements:</p>
+<ul>
+  <li>A hit makes <code>key</code> the most recently used key and adds 1 to <code>hits</code>.</li>
+  <li>A miss adds 1 to <code>misses</code>.</li>
+</ul>
+
+<h3>LRUCache.put(key, value)</h3>
+<p>Store <code>value</code> under <code>key</code>. Return nothing.</p>
+<p>Requirements:</p>
+<ul>
+  <li>If <code>key</code> is already in the cache, replace its value and make it the most recently used key. Nothing is evicted.</li>
+  <li>If the capacity is <code>0</code>, store nothing.</li>
+  <li>If the cache is full, first evict the least recently used key and add 1 to <code>evictions</code>.</li>
+  <li>Then store <code>key</code> as the most recently used key.</li>
+</ul>
+
+<h3>LRUCache.size(), LRUCache.keys(), LRUCache.stats()</h3>
+<ul>
+  <li><code>size()</code> returns the number of keys in the cache.</li>
+  <li><code>keys()</code> returns every key in the cache, most recently used first.</li>
+  <li><code>stats()</code> returns <code>{"hits": int, "misses": int, "evictions": int}</code>, counted since the cache was created.</li>
+</ul>
+
+<h3>BUGS list</h3>
+<p>Fill in the <code>BUGS</code> list at the top of the file, one entry per bug.
+Each entry is a tuple of the method name and one line on the root cause. Methods
+are written <code>Class.method</code>.</p>
 
 <pre><code>BUGS = [
     ('LRUCache.put', 'one line on why this was wrong'),
 ]</code></pre>
 
-<p class="note">The reasons are never compared against anything. They are there
-because naming a bug is the thing a debugging round is actually asking for.</p>
+<p>The <code>Declare</code> test prints <code>bug &lt;name&gt;</code> for each entry,
+sorted by name. The names are judged. The reasons are not compared.</p>
 
-<h3>One bug hides another</h3>
-<p>These three do not fail independently. Fixing one can leave a test just as
-red as it was, because a second bug was masking it. Reproduce, change one
-thing, and re-read the failure rather than stacking guesses.</p>
+<h3>Constraints</h3>
+<ul>
+  <li><code>capacity</code> is an int, <code>0</code> or greater.</li>
+  <li><code>key</code> is a string with no spaces. <code>value</code> is an int.</li>
+</ul>
+
+<h3>Important</h3>
+<p>The tests check the value returned by every <code>get</code>,
+<code>size</code>, <code>keys</code> and <code>stats</code> call.</p>
+<p>Some tests already pass on the starter. They must still pass after the fix.</p>
+<p>Some failing tests are caused by two bugs at once. Fixing one of those bugs
+leaves such a test failing until the other one is fixed too.</p>
+<p>Change only the methods that hold a bug. A rewrite of the classes is reported
+as a rewrite, not a fix.</p>
+
+<h3>Example</h3>
+<pre><code>cache = LRUCache(2)
+cache.put("a", 1)
+cache.put("b", 2)
+cache.keys()      # ["b", "a"]
+cache.size()      # 2
+cache.get("a")    # 1
+cache.stats()     # {"hits": 1, "misses": 0, "evictions": 0}</code></pre>
 `
 
 export const debugLruEviction: Problem = {
