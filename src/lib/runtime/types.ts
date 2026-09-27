@@ -50,6 +50,30 @@ export interface LanguageRuntime {
    * When it is present the payload also carries a `fix` report.
    */
   analyze(userCode: string, starterCode?: string): Promise<string | null>
+  /**
+   * Runs one terminal line against a codebase problem's files.
+   *
+   * Only `python` and `pytest` reach the runtime; the terminal answers the
+   * file commands itself. Optional because only the Python runtime has it.
+   */
+  runCommand?(request: CommandRequest): Promise<CommandResult>
   /** Drops the underlying worker so the next run starts clean. */
   reset(): void
+}
+
+export interface CommandRequest {
+  /** Every file in the workspace, path to contents. */
+  files: Record<string, string>
+  /** One shell line, for example `pytest -k late` or `python main.py 2026-03`. */
+  command: string
+  timeoutMs: number
+}
+
+export interface CommandResult {
+  /** Standard output and standard error, interleaved as they were written. */
+  output: string
+  /** The process exit code. 0 is success. */
+  code: number
+  timeMs: number
+  timedOut: boolean
 }

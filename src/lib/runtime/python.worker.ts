@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import harnessSource from './py/harness.py?raw'
 import analyzerSource from './py/analyzer.py?raw'
+import workspaceSource from './py/workspace.py?raw'
 
 const PYODIDE_VERSION = 'v0.28.3'
 const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`
@@ -11,16 +12,19 @@ type Incoming =
   | { type: 'run'; id: number; userCode: string; runnerCode: string; input: string }
   | { type: 'runIo'; id: number; userCode: string; input: string }
   | { type: 'analyze'; id: number; userCode: string; starterCode?: string }
+  | { type: 'command'; id: number; files: string; command: string }
 
 interface PyModule {
   oop_arena_run?: (a: string, b: string, c: string) => string
   oop_arena_run_io?: (a: string, b: string) => string
   analyze?: (a: string) => string
   review_fix?: (starter: string, submission: string) => string
+  run_command?: (files: string, command: string) => string
 }
 
 let harness: PyModule | null = null
 let analyzer: PyModule | null = null
+let workspace: PyModule | null = null
 let booting: Promise<void> | null = null
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope
@@ -30,7 +34,7 @@ function post(message: unknown) {
 }
 
 async function boot(): Promise<void> {
-  if (harness && analyzer) return
+  if (harness && analyzer && workspace) return
   if (!booting) {
     booting = (async () => {
       post({ type: 'progress', message: 'Downloading the Python runtime, about 10MB on first load' })
@@ -40,9 +44,11 @@ async function boot(): Promise<void> {
       py.FS.mkdirTree(MODULE_DIR)
       py.FS.writeFile(`${MODULE_DIR}/oop_harness.py`, harnessSource, { encoding: 'utf8' })
       py.FS.writeFile(`${MODULE_DIR}/oop_analyzer.py`, analyzerSource, { encoding: 'utf8' })
+      py.FS.writeFile(`${MODULE_DIR}/oop_workspace.py`, workspaceSource, { encoding: 'utf8' })
       py.runPython(`import sys\nsys.path.insert(0, ${JSON.stringify(MODULE_DIR)})`)
       harness = py.pyimport('oop_harness')
       analyzer = py.pyimport('oop_analyzer')
+      workspace = py.pyimport('oop_workspace')
     })().catch((error) => {
       booting = null
       throw error
@@ -75,6 +81,11 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
   try {
     if (message.type === 'run') {
       const raw = harness!.oop_arena_run!(message.userCode, message.runnerCode, message.input)
+      post({ type: 'runResult', id, payload: raw })
+    } else if (message.type === 'command') {
+      // A codebase problem's terminal: the files are written into a fresh
+      // folder, one shell line runs there, and the folder is thrown away.
+      const raw = workspace!.run_command!(message.files, message.command)
       post({ type: 'runResult', id, payload: raw })
     } else if (message.type === 'runIo') {
       // A problem written in a room has no runner: the file is the whole

@@ -27,10 +27,18 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
  * the well-known object modelling exercises, `pattern` drills a single design
  * pattern until it is muscle memory, `debug` hands over code that already runs
  * and is wrong, `integration` hands over a collaborator the solver does not
- * control and cannot trust, and `tutorial` walks one design a step at a time
- * and does not open the next step until the current one passes.
+ * control and cannot trust, `tutorial` walks one design a step at a time
+ * and does not open the next step until the current one passes, and
+ * `codebase` hands over a small repository with a README and a terminal.
  */
-export type Category = 'icf' | 'classic' | 'pattern' | 'debug' | 'integration' | 'tutorial'
+export type Category =
+  | 'icf'
+  | 'classic'
+  | 'pattern'
+  | 'debug'
+  | 'integration'
+  | 'tutorial'
+  | 'codebase'
 
 /** One real call the command made into the solver's classes. */
 export interface TraceCall {
@@ -152,6 +160,7 @@ export type TopicGroupId =
   | 'pluggable'
   | 'simulation'
   | 'integration'
+  | 'codebase'
 
 export interface TopicGroup {
   id: TopicGroupId
@@ -206,12 +215,35 @@ export const TOPIC_GROUPS: TopicGroup[] = [
     title: 'Integrating what you do not control',
     after: ['interfaces', 'composition'],
   },
+  {
+    id: 'codebase',
+    title: 'Working in a codebase',
+    after: ['debugging', 'modelling'],
+  },
 ]
 
 export const TOPIC_GROUP_LABEL: Record<TopicGroupId, string> = TOPIC_GROUPS.reduce(
   (all, group) => ({ ...all, [group.id]: group.title }),
   {} as Record<TopicGroupId, string>,
 )
+
+/**
+ * The repository a codebase problem opens, as path to file contents.
+ *
+ * Paths use forward slashes and are relative to the project root. The judge
+ * writes these into a fresh folder for every run, so a file here behaves like
+ * a file on disk: it can be imported, opened and read by relative path.
+ */
+export interface CodebaseWorkspace {
+  /** What the solver opens, README.md included. */
+  files: Record<string, string>
+  /** The reference version of every file the solution changes or adds. */
+  solution: Record<string, string>
+  /** Grading tests, keyed by the path they are written to at grading time. */
+  hidden: Record<string, string>
+  /** Files open in the editor on a fresh start, the first one focused. */
+  open: string[]
+}
 
 export interface Problem {
   slug: string
@@ -260,6 +292,8 @@ export interface Problem {
    */
   loadTests: () => Promise<TestCase[]>
   timeoutMs?: number
+  /** Present only on a `codebase` problem, which has no single file to edit. */
+  workspace?: CodebaseWorkspace
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -269,6 +303,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   debug: 'Debugging round',
   integration: 'Integration round',
   tutorial: 'Guided tutorial',
+  codebase: 'Codebase task',
 }
 
 export const DIFFICULTY_ORDER: Record<Difficulty, number> = {

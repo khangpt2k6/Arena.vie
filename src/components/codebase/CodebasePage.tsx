@@ -1,0 +1,611 @@
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { problems } from '../../problems'
+import { encodeWorkspace } from '../../problems/codebase/build'
+import type { Problem } from '../../problems/types'
+import { getRuntime, prewarm } from '../../lib/runtime'
+import { judge } from '../../lib/judge'
+import type { CaseResult, JudgeResult } from '../../lib/judge'
+import { clearDraft, getDraft, getProgress, recordSubmission, saveDraft } from '../../lib/storage'
+import { useProblemProgress } from '../../hooks/useProgress'
+import { useAuth } from '../../lib/auth'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { highlightCodeBlocks, handleCodeCopy } from '../../lib/highlight'
+import { SignInPanel } from '../SignInPanel'
+import { ProblemClock } from '../ProblemClock'
+import { Celebration } from '../Celebration'
+import type { CelebrationDetails } from '../Celebration'
+import { SplitPane } from '../SplitPane'
+import { DifficultyBadge } from '../badges'
+import { FileTree } from './FileTree'
+import { MarkdownView } from './MarkdownView'
+import { ResultsPanel } from './ResultsPanel'
+import { Terminal } from './Terminal'
+import type { TerminalRequest } from './Terminal'
+import { changes, decodeDraft, encodeDraft } from './workspaceState'
+import type { Files } from './workspaceState'
+
+const WorkspaceEditor = lazy(() => import('./WorkspaceEditor'))
+
+const CARD = 'h-full min-h-0 min-w-0 overflow-hidden rounded-xl border border-line bg-surface'
+const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y]]:h-2'
+const SOLUTION = 'solution:'
+const COMMAND_TIMEOUT_MS = 10000
+
+type Panel = 'terminal' | 'results' | 'notes'
+
+function basename(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1)
+}
+
+function Spinner() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 animate-spin" fill="none" aria-hidden>
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
+      <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Chevron({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" className={`h-4 w-4 ${flip ? 'rotate-180' : ''}`} fill="none" aria-hidden>
+      <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * The practice page for a codebase problem: an explorer, tabbed files, and a
+ * terminal, laid out like a small editor.
+ *
+ * Everything the solver changes lives in `files`. The terminal and Submit both
+ * send the whole map to the Python runtime, which writes it into a fresh
+ * folder for every run, so what runs is always exactly what is on screen.
+ */
+export function CodebasePage({ problem }: { problem: Problem }) {
+  const workspace = problem.workspace!
+  const starter = workspace.files
+  const navigate = useNavigate()
+  const progress = useProblemProgress(problem.slug)
+  const { session } = useAuth()
+  const locked = isSupabaseConfigured && !session
+  const runtime = getRuntime('python')
+
+  const [files, setFiles] = useState<Files>(() => decodeDraft(starter, getDraft(problem.slug, 'python')))
+  const [tabs, setTabs] = useState<string[]>(() => workspace.open.filter((path) => path in starter))
+  // The README is the task statement, so a fresh start opens on it.
+  const [active, setActive] = useState<string | null>(() => workspace.open[0] ?? null)
+  const [source, setSource] = useState<Set<string>>(() => new Set())
+  const [panel, setPanel] = useState<Panel>('terminal')
+  const [request, setRequest] = useState<TerminalRequest | null>(null)
+  const [terminalBusy, setTerminalBusy] = useState(false)
+  const [judging, setJudging] = useState(false)
+  const [progressLabel, setProgressLabel] = useState('')
+  const [result, setResult] = useState<JudgeResult | null>(null)
+  const [live, setLive] = useState<CaseResult[]>([])
+  const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
+  const [solutionShown, setSolutionShown] = useState(false)
+  const [confirming, setConfirming] = useState<'reset' | 'solution' | null>(null)
+  const [notice, setNotice] = useState('')
+  const [timeUp, setTimeUp] = useState(false)
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.innerWidth < 760)
+  const [explorerOpen, setExplorerOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 760)
+  const saveTimer = useRef<number | undefined>(undefined)
+  const requestSeq = useRef(0)
+
+  useEffect(() => {
+    prewarm('python')
+  }, [])
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 759px)')
+    const sync = () => {
+      setPhone(query.matches)
+      if (query.matches) setExplorerOpen(false)
+    }
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+
+  // Save as you type, debounced, and only what differs from the starter.
+  useEffect(() => {
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(
+      () => saveDraft(problem.slug, 'python', encodeDraft(starter, files)),
+      400,
+    )
+    return () => window.clearTimeout(saveTimer.current)
+  }, [files, problem.slug, starter])
+
+  const changed = useMemo(() => changes(starter, files), [files, starter])
+  const paths = useMemo(() => Object.keys(files), [files])
+  const index = problems.findIndex((entry) => entry.slug === problem.slug)
+  const previousProblem = index > 0 ? problems[index - 1] : undefined
+  const nextProblem = problems[index + 1]
+  const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
+
+  const openFile = useCallback((key: string) => {
+    setTabs((current) => (current.includes(key) ? current : [...current, key]))
+    setActive(key)
+    if (window.matchMedia('(max-width: 759px)').matches) setExplorerOpen(false)
+  }, [])
+
+  const closeTab = (key: string) => {
+    const next = tabs.filter((entry) => entry !== key)
+    if (active === key) setActive(next[Math.min(tabs.indexOf(key), next.length - 1)] ?? null)
+    setTabs(next)
+  }
+
+  const createFile = useCallback(
+    (path: string) => {
+      setFiles((current) => (path in current ? current : { ...current, [path]: '' }))
+      openFile(path)
+    },
+    [openFile],
+  )
+
+  const deleteFile = useCallback((path: string) => {
+    setFiles((current) => {
+      const next = { ...current }
+      delete next[path]
+      return next
+    })
+    setTabs((current) => current.filter((entry) => entry !== path))
+    setActive((current) => (current === path ? null : current))
+  }, [])
+
+  const revertFile = useCallback(
+    (path: string) => {
+      setFiles((current) => ({ ...current, [path]: starter[path] }))
+    },
+    [starter],
+  )
+
+  const execute = useCallback(
+    async (line: string) => {
+      if (locked) return { output: 'Sign in to run code.\n', code: 1 }
+      if (!runtime.runCommand) return { output: 'This runtime has no terminal.\n', code: 1 }
+      return runtime.runCommand({ files, command: line, timeoutMs: COMMAND_TIMEOUT_MS })
+    },
+    [files, locked, runtime],
+  )
+
+  const runInTerminal = useCallback((line: string) => {
+    setPanel('terminal')
+    requestSeq.current += 1
+    setRequest({ id: requestSeq.current, line })
+  }, [])
+
+  const submit = useCallback(async () => {
+    if (judging) return
+    if (locked) {
+      setNotice('Sign in to submit.')
+      return
+    }
+    setNotice('')
+    setPanel('results')
+    setJudging(true)
+    setResult(null)
+    setLive([])
+    setProgressLabel('Booting Python')
+    try {
+      const wasSolved = getProgress(problem.slug)?.status === 'solved'
+      await runtime.ensureReady((message) => setProgressLabel(message))
+      const outcome = await judge({
+        problem,
+        language: 'python',
+        userCode: encodeWorkspace(files),
+        sampleOnly: false,
+        onProgress: (done, total) => setProgressLabel(`Running test ${done}/${total}`),
+        onCase: (entry) => setLive((current) => [...current, entry]),
+      })
+      setResult(outcome)
+      recordSubmission(problem.slug, {
+        at: Date.now(),
+        language: 'python',
+        status: outcome.status,
+        passed: outcome.passed,
+        total: outcome.total,
+        timeMs: outcome.totalTimeMs,
+        levelsCleared: outcome.levelsCleared,
+        totalLevels: 1,
+        code: encodeDraft(starter, files),
+      })
+      if (outcome.status === 'accepted') {
+        setCelebration({
+          title: problem.title,
+          passed: outcome.passed,
+          total: outcome.total,
+          timeMs: outcome.totalTimeMs,
+          levelsCleared: 1,
+          totalLevels: 1,
+          firstSolve: !wasSolved,
+        })
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : String(error))
+    } finally {
+      setJudging(false)
+      setProgressLabel('')
+    }
+  }, [files, judging, locked, problem, runtime, starter])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key !== 'Enter') return
+      event.preventDefault()
+      if (event.shiftKey) void submit()
+      else runInTerminal('pytest')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [runInTerminal, submit])
+
+  const confirm = (what: 'reset' | 'solution') => {
+    if (confirming !== what) {
+      setConfirming(what)
+      window.setTimeout(() => setConfirming((current) => (current === what ? null : current)), 3500)
+      return
+    }
+    setConfirming(null)
+    if (what === 'reset') {
+      setFiles({ ...starter })
+      setTabs(workspace.open.filter((path) => path in starter))
+      setActive(workspace.open[0] ?? null)
+      clearDraft(problem.slug, 'python')
+    } else {
+      setSolutionShown(true)
+      const keys = Object.keys(workspace.solution).sort().map((path) => SOLUTION + path)
+      setTabs((current) => [...current, ...keys.filter((key) => !current.includes(key))])
+      setActive(keys[0] ?? null)
+      setPanel('notes')
+    }
+  }
+
+  const activeIsSolution = active?.startsWith(SOLUTION) ?? false
+  const activePath = active ? (activeIsSolution ? active.slice(SOLUTION.length) : active) : null
+  const activeExists = activePath !== null && (activeIsSolution ? activePath in workspace.solution : activePath in files)
+  const showMarkdown = activeExists && !activeIsSolution && activePath!.endsWith('.md') && !source.has(activePath!)
+  const hasMain = 'main.py' in files
+
+  const actionBar = (
+    <div className="flex shrink-0 items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+      <nav aria-label="Problem navigation" className="flex min-w-0 items-center gap-1.5">
+        <Link to="/" className="btn-icon press px-2.5" title="All problems" aria-label="All problems">
+          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
+            <path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="2.6" cy="4" r="0.9" fill="currentColor" />
+            <circle cx="2.6" cy="8" r="0.9" fill="currentColor" />
+            <circle cx="2.6" cy="12" r="0.9" fill="currentColor" />
+          </svg>
+        </Link>
+        <div className="hidden items-center sm:flex">
+          {previousProblem ? (
+            <Link to={`/problem/${previousProblem.slug}`} className="btn-icon press rounded-r-none" title={previousProblem.title} aria-label={`Previous: ${previousProblem.title}`}>
+              <Chevron />
+            </Link>
+          ) : (
+            <span className="btn-icon rounded-r-none opacity-40" aria-hidden>
+              <Chevron />
+            </span>
+          )}
+          {nextProblem ? (
+            <Link to={`/problem/${nextProblem.slug}`} className="btn-icon press -ml-px rounded-l-none" title={nextProblem.title} aria-label={`Next: ${nextProblem.title}`}>
+              <Chevron flip />
+            </Link>
+          ) : (
+            <span className="btn-icon -ml-px rounded-l-none opacity-40" aria-hidden>
+              <Chevron flip />
+            </span>
+          )}
+        </div>
+        <div className="ml-1 hidden min-w-0 items-center gap-2 lg:flex">
+          <h1 className="truncate text-[14px] font-bold text-ink">{problem.title}</h1>
+          <DifficultyBadge value={problem.difficulty} />
+        </div>
+      </nav>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => runInTerminal('pytest')}
+          disabled={terminalBusy || locked}
+          title="Run pytest in the terminal (Ctrl+Enter)"
+          className="btn-outline press h-9 whitespace-nowrap px-3 sm:px-3.5"
+        >
+          {terminalBusy ? (
+            <Spinner />
+          ) : (
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+              <path d="M5 3.4v9.2a.6.6 0 0 0 .9.5l7.3-4.6a.6.6 0 0 0 0-1L5.9 2.9a.6.6 0 0 0-.9.5Z" />
+            </svg>
+          )}
+          Run tests
+        </button>
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={judging || locked}
+          title="Run every test, hidden ones included (Ctrl+Shift+Enter)"
+          className={`btn-amber press h-9 px-3.5 sm:min-w-[6.5rem] sm:px-4 ${judging ? 'animate-ring-pulse' : ''}`}
+        >
+          {judging ? (
+            <>
+              <Spinner />
+              Judging
+            </>
+          ) : (
+            <>
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                <path d="M8 12.5V3.8M4.2 7.4 8 3.6l3.8 3.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Submit
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="flex min-w-0 items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => confirm('reset')}
+          className={`press hidden h-8 rounded-lg px-2.5 text-[12px] font-semibold md:block ${confirming === 'reset' ? 'bg-hard/10 text-hard' : 'text-muted hover:bg-surface-alt hover:text-ink'}`}
+          title="Put every file back the way it started"
+        >
+          {confirming === 'reset' ? 'Reset all files?' : 'Reset'}
+        </button>
+        <button
+          type="button"
+          onClick={() => confirm('solution')}
+          disabled={solutionShown}
+          className={`press hidden h-8 rounded-lg px-2.5 text-[12px] font-semibold md:block ${confirming === 'solution' ? 'bg-medium/10 text-medium' : 'text-muted hover:bg-surface-alt hover:text-ink'} disabled:opacity-50`}
+          title="Open the reference solution"
+        >
+          {confirming === 'solution' ? 'Show solution?' : 'Solution'}
+        </button>
+        <ProblemClock
+          slug={problem.slug}
+          budgetMinutes={problem.budgetMinutes}
+          solved={progress?.status === 'solved'}
+          onTimeUp={() => setTimeUp(true)}
+        />
+      </div>
+    </div>
+  )
+
+  const tabBar = (
+    <div className="flex h-9 shrink-0 items-stretch overflow-x-auto border-b border-line bg-surface-alt/50">
+      <button
+        type="button"
+        onClick={() => setExplorerOpen((open) => !open)}
+        className={`press grid w-9 shrink-0 place-items-center border-r border-line ${explorerOpen ? 'text-ink' : 'text-muted'} hover:text-ink`}
+        title={explorerOpen ? 'Hide the explorer' : 'Show the explorer'}
+        aria-label="Toggle the explorer"
+      >
+        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
+          <path d="M2 4.2a1 1 0 0 1 1-1h3.2l1.4 1.5H13a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.2Z" stroke="currentColor" strokeWidth="1.3" />
+        </svg>
+      </button>
+      {tabs.map((key) => {
+        const isSolution = key.startsWith(SOLUTION)
+        const path = isSolution ? key.slice(SOLUTION.length) : key
+        const selected = key === active
+        return (
+          <div
+            key={key}
+            className={`group flex shrink-0 items-center border-r border-line ${selected ? 'bg-surface text-ink shadow-[inset_0_-2px_0_var(--color-brand)]' : 'text-muted hover:text-ink'}`}
+          >
+            <button type="button" onClick={() => setActive(key)} className="flex h-full items-center gap-1.5 pr-1 pl-3 text-[12.5px]" title={isSolution ? `${path} (solution)` : path}>
+              <span className={isSolution ? 'italic' : changed.has(path) ? 'text-medium' : ''}>{basename(path)}</span>
+              {isSolution && <span className="text-[10.5px] font-semibold text-medium">solution</span>}
+            </button>
+            <button
+              type="button"
+              onClick={() => closeTab(key)}
+              className="mr-1.5 grid h-5 w-5 place-items-center rounded text-muted opacity-60 hover:bg-surface-alt hover:text-ink group-hover:opacity-100"
+              aria-label={`Close ${basename(path)}`}
+            >
+              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden>
+                <path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+
+  const editorPane = (
+    <div className={`${CARD} relative flex flex-col`}>
+      {tabBar}
+      {activeExists && (
+        <div className="flex h-7 shrink-0 items-center gap-2 border-b border-line px-3 font-mono text-[11.5px] text-muted">
+          <span className="truncate">
+            {activePath!.split('/').join(' / ')}
+            {activeIsSolution && ' (solution, read only)'}
+          </span>
+          {!activeIsSolution && activePath!.endsWith('.md') && (
+            <button
+              type="button"
+              onClick={() =>
+                setSource((current) => {
+                  const next = new Set(current)
+                  if (next.has(activePath!)) next.delete(activePath!)
+                  else next.add(activePath!)
+                  return next
+                })
+              }
+              className="press ml-auto rounded px-1.5 py-0.5 font-sans text-[11px] font-semibold hover:bg-surface-alt hover:text-ink"
+            >
+              {showMarkdown ? 'Edit source' : 'Preview'}
+            </button>
+          )}
+        </div>
+      )}
+      <div className="relative min-h-0 flex-1">
+        {!activeExists ? (
+          <div className="grid h-full place-items-center px-6 text-center text-[13px] text-muted">
+            Open a file from the explorer.
+          </div>
+        ) : showMarkdown ? (
+          <MarkdownView source={files[activePath!]} />
+        ) : (
+          <Suspense fallback={<div className="px-5 py-4 text-xs text-muted">Loading editor</div>}>
+            <WorkspaceEditor
+              modelPath={`${problem.slug}/${activeIsSolution ? 'solution' : 'workspace'}/${activePath}`}
+              path={activePath!}
+              value={activeIsSolution ? workspace.solution[activePath!] : files[activePath!]}
+              onChange={(text) => {
+                if (activeIsSolution || locked) return
+                setFiles((current) => ({ ...current, [activePath!]: text }))
+              }}
+              readOnly={activeIsSolution || locked}
+            />
+          </Suspense>
+        )}
+        {locked && (
+          <div className="animate-backdrop-in absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
+            <div className="animate-pop-in w-full max-w-xs rounded-2xl border border-line bg-surface p-5 shadow-float">
+              <h2 className="mb-3 text-[15px] font-bold text-ink">Sign in to write code</h2>
+              <SignInPanel compact />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+
+  const panelTab = (key: Panel, label: string, extra?: string) => (
+    <button
+      type="button"
+      onClick={() => setPanel(key)}
+      className={`relative h-full px-3 text-[11.5px] font-bold uppercase tracking-[0.06em] ${panel === key ? 'text-ink shadow-[inset_0_-2px_0_var(--color-brand)]' : 'text-muted hover:text-ink'}`}
+    >
+      {label}
+      {extra && <span className="ml-1.5 font-mono text-[10.5px] normal-case tracking-normal">{extra}</span>}
+    </button>
+  )
+
+  const bottomPane = (
+    <div className={`${CARD} flex flex-col`}>
+      <div className="flex h-9 shrink-0 items-stretch gap-1 border-b border-line px-1.5">
+        {panelTab('terminal', 'Terminal')}
+        {panelTab('results', 'Results', result ? `${result.passed}/${result.total}` : undefined)}
+        {solutionShown && panelTab('notes', 'Solution notes')}
+        {panel === 'terminal' && (
+          <div className="ml-auto flex items-center gap-1">
+            <button type="button" onClick={() => runInTerminal('pytest')} disabled={terminalBusy || locked} className="press rounded-md px-2 py-1 font-mono text-[11.5px] text-muted hover:bg-surface-alt hover:text-ink disabled:opacity-50">
+              pytest
+            </button>
+            {hasMain && (
+              <button type="button" onClick={() => runInTerminal('python main.py')} disabled={terminalBusy || locked} className="press rounded-md px-2 py-1 font-mono text-[11.5px] text-muted hover:bg-surface-alt hover:text-ink disabled:opacity-50">
+                python main.py
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="min-h-0 flex-1">
+        <div className={panel === 'terminal' ? 'h-full' : 'hidden'}>
+          <Terminal
+            project={problem.slug}
+            files={files}
+            starter={starter}
+            execute={execute}
+            onOpen={openFile}
+            onCreate={createFile}
+            onDelete={deleteFile}
+            request={request}
+            disabled={locked}
+            onBusy={setTerminalBusy}
+          />
+        </div>
+        {panel === 'results' && <ResultsPanel result={result} live={live} running={judging} progress={progressLabel} />}
+        {panel === 'notes' && (
+          <div className="h-full overflow-y-auto px-5 py-4">
+            <div className="prose-problem max-w-3xl" onClick={(event) => handleCodeCopy(event.target)} dangerouslySetInnerHTML={{ __html: editorial }} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+
+  return (
+    <div className={`flex h-full min-h-0 flex-col gap-2 p-2 ${GUTTERS}`}>
+      {actionBar}
+      {(notice || timeUp) && (
+        <div className="animate-slide-in flex shrink-0 items-center gap-2 rounded-lg border border-line bg-surface-alt px-3 py-1.5 text-xs font-medium text-ink">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+          <span className="flex-1">{notice || "Time's up. Stuck? Press Solution to see the reference."}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setNotice('')
+              setTimeUp(false)
+            }}
+            className="press rounded px-1.5 text-[11px] font-semibold text-muted hover:text-ink"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      <div className="min-h-0 flex-1">
+        {/* Keyed by the breakpoint: a phone split is not a desk split, and
+            carrying one state across would save the phone's 45% under the
+            desk's storage key. */}
+        <SplitPane
+          key={phone ? 'phone' : 'desk'}
+          direction="horizontal"
+          initial={phone ? 45 : 19}
+          min={12}
+          max={phone ? 70 : 40}
+          storageKey={phone ? undefined : 'codebase.explorer'}
+          label="Resize the explorer"
+          collapse={explorerOpen ? 'none' : 'first'}
+          gutter
+          first={
+            <div className={CARD}>
+              <FileTree
+                paths={paths}
+                changed={changed}
+                active={activeIsSolution ? null : activePath}
+                onOpen={openFile}
+                onCreate={createFile}
+                onDelete={deleteFile}
+                onRevert={revertFile}
+                readOnly={locked}
+              />
+            </div>
+          }
+          second={
+            <SplitPane
+              direction="vertical"
+              initial={62}
+              min={25}
+              max={85}
+              storageKey="codebase.editorPanel"
+              label="Resize the editor and the terminal"
+              gutter
+              first={editorPane}
+              second={bottomPane}
+            />
+          }
+        />
+      </div>
+
+      <Celebration
+        details={celebration}
+        onClose={() => setCelebration(null)}
+        onNext={
+          nextProblem
+            ? () => {
+                setCelebration(null)
+                navigate(`/problem/${nextProblem.slug}`)
+              }
+            : undefined
+        }
+      />
+    </div>
+  )
+}

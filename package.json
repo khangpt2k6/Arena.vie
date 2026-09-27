@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "gen": "py scripts/fill_expected.py",
-    "verify": "tsx --import ./scripts/register-hooks.mjs scripts/check_leetcode.ts && tsx --import ./scripts/register-hooks.mjs scripts/verify.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_visuals.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_hatch.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_clock.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_trace.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_clock_render.tsx && py scripts/check_levels.py && py scripts/check_specs.py && py scripts/check_samples.py && py scripts/check_examples.py && py scripts/check_difficulty.py && py scripts/check_budget.py && py scripts/check_design.py && py scripts/check_debug.py && py scripts/check_integration.py && py scripts/check_tutorial.py",
+    "verify": "tsx --import ./scripts/register-hooks.mjs scripts/check_leetcode.ts && tsx --import ./scripts/register-hooks.mjs scripts/verify.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_visuals.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_hatch.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_clock.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_trace.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_clock_render.tsx && py scripts/check_levels.py && py scripts/check_specs.py && py scripts/check_samples.py && py scripts/check_examples.py && py scripts/check_difficulty.py && py scripts/check_budget.py && py scripts/check_design.py && py scripts/check_debug.py && py scripts/check_integration.py && py scripts/check_tutorial.py && py scripts/gen_codebase.py --check",
     "check-leetcode": "tsx --import ./scripts/register-hooks.mjs scripts/check_leetcode.ts",
     "check-levels": "py scripts/check_levels.py",
     "check-specs": "py scripts/check_specs.py",
@@ -26,7 +26,8 @@
     "check-design": "py scripts/check_design.py",
     "check-debug": "py scripts/check_debug.py",
     "check-integration": "py scripts/check_integration.py",
-    "check-tutorial": "py scripts/check_tutorial.py"
+    "check-tutorial": "py scripts/check_tutorial.py",
+    "gen-codebase": "py scripts/gen_codebase.py"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
@@ -38,6 +39,7 @@
     "@tiptap/pm": "^3.31.3",
     "@tiptap/react": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
+    "marked": "^16.4.2",
     "monaco-editor": "^0.52.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

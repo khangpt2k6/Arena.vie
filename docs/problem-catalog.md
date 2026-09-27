@@ -193,3 +193,16 @@ solver toward.
 | --- | --- | --- | --- |
 | 1 | Tutorial: Attendance Register | Encapsulation across seven guided steps: owning a private list, answering questions about it instead of handing it over, and returning a copy from `roll()` rather than the live list | shipped |
 | 2 | Tutorial: Your First Debugging Round | The reproduce, narrow, fix, fix, name sequence over two planted bugs: a lookup in `count()` that was never lowercased to match storage, and a tie-break in `top()` that sorted by count alone instead of a total order | shipped |
+
+## Track G: codebase tasks
+
+A small repository instead of a class: a README with the task, an explorer,
+tabbed files and a terminal that runs pytest and Python in the browser. The
+work is reading unfamiliar code, finding the right file, and changing it the
+way the codebase already does things.
+
+| # | Problem | What it tests | Status |
+| --- | --- | --- | --- |
+| 1 | Budget Tracker: Monthly Report | Finishing three report functions with the helpers the package already has, and a parser bug fixed at its source | shipped |
+| 2 | Library: Late Fees | A service that ignores the clock it was given, a double return, late fees kept in the policy module, a check before a state change | shipped |
+| 3 | Checkout: Discount Rules | A pricing engine that stacks discounts in the wrong order on the wrong total, a new rule added as a plugin file, a clear error for bad config | shipped |

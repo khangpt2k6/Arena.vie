@@ -561,6 +561,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .prose-problem > :first-child { @apply mt-0; }
 .prose-problem h3 { @apply mt-7 mb-2 text-[16px] font-bold tracking-[-0.01em] text-ink; }
 .prose-problem h4 { @apply mt-5 mb-1.5 text-[14px] font-bold text-ink; }
+.prose-readme h1 { @apply mt-0 mb-3 border-b border-line pb-2 text-[24px] font-extrabold tracking-[-0.02em] text-ink; }
+.prose-readme h2 { @apply mt-8 mb-2.5 border-b border-line pb-1.5 text-[18px] font-bold tracking-[-0.01em] text-ink; }
+.prose-readme h3 { @apply mt-6 mb-2 text-[15.5px]; }
 .prose-problem p { @apply my-3; }
 .prose-problem ul { @apply my-3 list-disc space-y-1.5 pl-5; }
 .prose-problem ol { @apply my-3 list-decimal space-y-1.5 pl-5; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { problems } from '../../problems'
+import { problems, roomReady } from '../../problems'
 import { Segmented } from '../ui/Segmented'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { easeOutCubic, sliceAt, spinTo } from '../../lib/wheel'
@@ -24,7 +24,7 @@ function short(text: string): string {
   return text.length > 16 ? `${text.slice(0, 15)}…` : text
 }
 
-const BUILTIN: Slice[] = problems.map((problem) => ({
+const BUILTIN: Slice[] = problems.filter(roomReady).map((problem) => ({
   key: problem.slug,
   label: short(problem.title),
   title: problem.title,

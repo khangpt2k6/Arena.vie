@@ -6,7 +6,7 @@ import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
 import { Walkthrough } from './components/Walkthrough'
 import { ProblemListPage } from './pages/ProblemListPage'
-import { ProblemPage } from './pages/ProblemPage'
+import { ProblemRoute } from './pages/ProblemRoute'
 import { ProgressPage } from './pages/ProgressPage'
 import { InterviewGuidePage } from './pages/InterviewGuidePage'
 import { InterviewLobbyPage } from './pages/InterviewLobbyPage'
@@ -29,7 +29,7 @@ export default function App() {
         <ErrorBoundary resetKey={pathname}>
           <Routes>
             <Route path="/" element={<ProblemListPage />} />
-            <Route path="/problem/:slug" element={<ProblemPage />} />
+            <Route path="/problem/:slug" element={<ProblemRoute />} />
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route

@@ -1,5 +1,5 @@
 import PythonWorker from './python.worker.ts?worker'
-import type { LanguageRuntime, RunRequest, RunResult } from './types'
+import type { CommandRequest, CommandResult, LanguageRuntime, RunRequest, RunResult } from './types'
 
 interface Pending {
   resolve: (payload: string) => void
@@ -144,6 +144,38 @@ class PythonRuntime implements LanguageRuntime {
         stderr: timedOut
           ? `Timed out after ${request.timeoutMs} ms. Most likely an endless loop.`
           : toMessage(error),
+        timeMs: Math.round(performance.now() - started),
+        timedOut,
+      }
+    }
+  }
+
+  async runCommand(request: CommandRequest): Promise<CommandResult> {
+    const started = performance.now()
+    try {
+      await this.ensureReady()
+    } catch (error) {
+      return { output: `${toMessage(error)}\n`, code: 1, timeMs: 0, timedOut: false }
+    }
+    try {
+      const raw = await this.dispatch(
+        { type: 'command', files: JSON.stringify(request.files), command: request.command },
+        request.timeoutMs,
+      )
+      const parsed = JSON.parse(raw) as { output: string; code: number }
+      return {
+        output: parsed.output,
+        code: parsed.code,
+        timeMs: Math.round(performance.now() - started),
+        timedOut: false,
+      }
+    } catch (error) {
+      const timedOut = error instanceof TimeoutError
+      return {
+        output: timedOut
+          ? `Killed after ${request.timeoutMs / 1000} seconds. Most likely an endless loop.\n`
+          : `${toMessage(error)}\n`,
+        code: timedOut ? 137 : 1,
         timeMs: Math.round(performance.now() - started),
         timedOut,
       }

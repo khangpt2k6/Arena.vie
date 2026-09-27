@@ -18,6 +18,7 @@ const SHORT: Record<Category, string> = {
   debug: 'Debugging',
   integration: 'Integration',
   tutorial: 'Tutorials',
+  codebase: 'Codebase',
 }
 
 const HUE: Record<Category, string> = {
@@ -27,6 +28,7 @@ const HUE: Record<Category, string> = {
   debug: 'text-hard',
   integration: 'text-aurora-3',
   tutorial: 'text-brand-dark',
+  codebase: 'text-accent-1',
 }
 
 function Glyph({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -84,6 +86,12 @@ const SHAPE: Record<Category, ReactNode> = {
     <>
       <path d="M8 2.6 15 6 8 9.4 1 6l7-3.4Z" fill="currentColor" fillOpacity="0.2" />
       <path d="M4 7.6v3.2c0 1 1.8 2 4 2s4-1 4-2V7.6M14 6.6v3.6" />
+    </>
+  ),
+  codebase: (
+    <>
+      <path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.4 1.6h5.6a1 1 0 0 1 1 1v6.9a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" fill="currentColor" fillOpacity="0.16" />
+      <path d="m6.4 8.2-1.6 1.5 1.6 1.5M9.6 8.2l1.6 1.5-1.6 1.5" />
     </>
   ),
 }

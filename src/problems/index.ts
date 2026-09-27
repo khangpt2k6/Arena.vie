@@ -1,5 +1,8 @@
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { concertSeatBooking } from './classic/concert-seat-booking'
+import { budgetReport } from './codebase/budget-report/meta'
+import { checkoutDiscountRules } from './codebase/checkout-discount-rules/meta'
+import { libraryLateFees } from './codebase/library-late-fees/meta'
 import { dateRange } from './classic/date-range'
 import { elevatorSystem } from './classic/elevator-system'
 import { expenseSplitter } from './classic/expense-splitter'
@@ -107,7 +110,21 @@ export const problems: Problem[] = [
   circuitBreaker,
   rateLimitedUploader,
   toolCallingAgent,
+  // Working in a codebase
+  budgetReport,
+  libraryLateFees,
+  checkoutDiscountRules,
 ]
+
+/**
+ * Whether a problem can be opened in an interview room.
+ *
+ * A room shares one editor buffer between two people, and a codebase problem
+ * is a whole folder with a terminal, so it stays on the practice page.
+ */
+export function roomReady(problem: Problem): boolean {
+  return problem.category !== 'codebase'
+}
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))
 
@@ -119,7 +136,15 @@ export const allTopics: string[] = [
   ...new Set(problems.flatMap((problem) => problem.topics)),
 ].sort((a, b) => a.localeCompare(b, 'vi'))
 
-export const allCategories = ['icf', 'classic', 'pattern', 'debug', 'integration', 'tutorial'] as const
+export const allCategories = [
+  'icf',
+  'classic',
+  'pattern',
+  'debug',
+  'integration',
+  'tutorial',
+  'codebase',
+] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
 export const _allCategoriesExhaustive: Exclude<Category, (typeof allCategories)[number]> extends never

@@ -1,0 +1,4 @@
+[
+  {"type": "percent_off", "percent": 10, "min_subtotal_cents": 2000, "priority": 50},
+  {"type": "bulk", "sku": "soap", "min_qty": 3, "cents_off_each": 50, "priority": 20}
+]

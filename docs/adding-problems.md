@@ -182,6 +182,43 @@ drifted keys, a raised rate limit, a response over the token budget. Prompt text
 is never judged. What is judged is whether bad output was detected, whether the
 retry count was right, and whether the run degraded instead of crashing.
 
+## The codebase track
+
+A problem in `src/problems/codebase/<slug>/` is a small repository, not a
+class. The solver gets an explorer, tabbed files, a README with the task, and
+a terminal that runs `pytest` and `python <file>` in the browser. It is laid
+out as real files so it can also be run locally with real Python.
+
+```
+src/problems/codebase/<slug>/workspace/   what the solver opens: README.md, the package, tests/
+src/problems/codebase/<slug>/solution/    the reference version of each file it changes or adds
+src/problems/codebase/<slug>/hidden/      grading tests, written to judge/ at grading time
+src/problems/codebase/<slug>/meta.ts      defineCodebase({...}): title, difficulty, hints, editorial
+src/problems/codebase/<slug>/files.gen.ts generated, do not edit
+```
+
+- The README is the statement. Follow the same plain spec shape as every
+  other statement: what the project is, how to run it, the layout, then one
+  numbered section per task with exact rules, then how it is graded.
+- Every `def test_*` at the top level of a `tests/` file or a `hidden/` file
+  is one graded case. Visible tests are the samples. Keep grading tests plain
+  functions (no parametrize, no classes) so the case list can be read off the
+  source.
+- Tests are graded from the copy the problem ships, so a solver who edits a
+  visible test does not change their grade.
+- Standard library only. The runner is a small pytest look alike in
+  `src/lib/runtime/py/workspace.py`: plain asserts with values shown,
+  `pytest.raises`, `pytest.approx`, `pytest.mark.parametrize`, `tmp_path`
+  and `capsys`.
+- After adding or renaming any file, run `npm run gen-codebase` to rewrite
+  `files.gen.ts`. `npm run verify` fails on a stale manifest, runs the
+  reference (workspace plus solution) against every grading test, and fails
+  if the starter already passes all of them.
+
+Register the export from `meta.ts` in `src/problems/index.ts` under the
+"Working in a codebase" group. Codebase problems are kept out of interview
+rooms by `roomReady`, because a room shares a single editor buffer.
+
 ## The tutorial track
 
 A problem in `src/problems/tutorial` is not a new mechanism. A tutorial step

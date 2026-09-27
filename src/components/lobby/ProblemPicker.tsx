@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { problems } from '../../problems'
+import { problems, roomReady } from '../../problems'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Difficulty } from '../../problems/types'
 import { Picker } from '../ui/Picker'
@@ -53,7 +53,7 @@ export function ProblemPicker({
       ...LEVELS.map((level) => ({
         label: level,
         options: problems
-          .filter((problem) => problem.difficulty === level)
+          .filter((problem) => roomReady(problem) && problem.difficulty === level)
           .map((problem) => ({
             value: problem.slug,
             label: problem.title,

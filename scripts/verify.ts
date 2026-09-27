@@ -247,6 +247,26 @@ for (const problem of selected) {
     }
   }
 
+  // A codebase task that is already done when the folder opens is not a task.
+  // The starter has to fail at least one grading test, visible or hidden.
+  if (problem.category === 'codebase') {
+    const starterRuns = runProblem(
+      problem.starter.python ?? '',
+      runner,
+      tests.map((test) => ({ id: test.id, input: test.input })),
+    )
+    const green = starterRuns.filter(
+      (run) => run.ok && normalize(run.stdout) === normalize('PASSED'),
+    ).length
+    if (green === tests.length) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: 'the starter workspace already passes every grading test',
+      })
+    }
+  }
+
   if (samples === 0) {
     failures.push({ problem: problem.slug, test: '-', detail: 'No sample test cases' })
   }

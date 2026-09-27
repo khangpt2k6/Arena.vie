@@ -20,6 +20,7 @@ const CATEGORY_STYLE: Record<Category, string> = {
   debug: 'bg-surface-alt text-ink-soft ring-line',
   integration: 'bg-surface-alt text-ink-soft ring-line',
   tutorial: 'bg-surface-alt text-ink-soft ring-line',
+  codebase: 'bg-surface-alt text-ink-soft ring-line',
 }
 
 const CATEGORY_SHORT: Record<Category, string> = {
@@ -29,6 +30,7 @@ const CATEGORY_SHORT: Record<Category, string> = {
   debug: 'Debugging',
   integration: 'Integration',
   tutorial: 'Tutorial',
+  codebase: 'Codebase',
 }
 
 export function CategoryBadge({ value }: { value: Category }) {
