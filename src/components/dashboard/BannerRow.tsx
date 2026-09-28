@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { groupedProblems, problems } from '../../problems'
+import { groupedProblems } from '../../problems'
+import { useVisibleProblems } from '../../lib/scope'
 import { sparklePath } from '../brand/Sparkle'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 
@@ -323,8 +324,6 @@ const scoringArt = (
   </>
 )
 
-const simCount = problems.filter((problem) => problem.category === 'icf').length
-
 function Nudge({ back, onClick }: { back?: boolean; onClick: () => void }) {
   return (
     <button
@@ -349,6 +348,7 @@ function Nudge({ back, onClick }: { back?: boolean; onClick: () => void }) {
 }
 
 export function BannerRow({ onSims }: { onSims: () => void }) {
+  const simCount = useVisibleProblems().filter((problem) => problem.category === 'icf').length
   const strip = useRef<HTMLDivElement>(null)
   const [edges, setEdges] = useState({ left: false, right: false })
   const still = useReducedMotion()

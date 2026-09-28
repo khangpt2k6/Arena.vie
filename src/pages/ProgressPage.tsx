@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CritterGif } from '../components/CritterGif'
-import { allDifficulties, problems } from '../problems'
+import { allDifficulties } from '../problems'
+import { useVisibleProblems } from '../lib/scope'
 import { CATEGORY_LABEL } from '../problems/types'
 import type { Category, Difficulty } from '../problems/types'
 import {
@@ -242,7 +243,8 @@ export function ProgressPage() {
     const outcome = importProgress(await file.text(), 'merge')
     setNotice(outcome.message)
   }
-  const entries = problems.map((problem) => ({ problem, entry: progress[problem.slug] }))
+  const visible = useVisibleProblems()
+  const entries = visible.map((problem) => ({ problem, entry: progress[problem.slug] }))
   const spentMs = entries.reduce((total, row) => total + (row.entry?.spentMs ?? 0), 0)
 
   const solved = entries.filter((row) => row.entry?.status === 'solved').length
@@ -328,7 +330,7 @@ export function ProgressPage() {
       )}
 
       <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <SolvedHero solved={solved} total={problems.length} byDifficulty={byDifficulty} />
+        <SolvedHero solved={solved} total={visible.length} byDifficulty={byDifficulty} />
         <Tile
           label="Time spent"
           icon={

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { problems } from '../problems'
+import { useVisibleProblems } from '../lib/scope'
 import { useProgress } from '../hooks/useProgress'
 import { AccountMenu } from './AccountMenu'
 import { openWalkthrough } from '../lib/walkthrough'
@@ -51,7 +51,8 @@ function SolvedRing({ solved, total }: { solved: number; total: number }) {
 
 export function Navbar() {
   const progress = useProgress()
-  const solved = problems.filter((problem) => progress[problem.slug]?.status === 'solved').length
+  const visible = useVisibleProblems()
+  const solved = visible.filter((problem) => progress[problem.slug]?.status === 'solved').length
 
   const { pathname } = useLocation()
   const { ref: strip, style: pill, ready } = useIndicator<HTMLElement>('[aria-current="page"]', pathname)
@@ -122,13 +123,13 @@ export function Navbar() {
           <Link
             to="/progress"
             className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"
-            title={`${solved} of ${problems.length} solved`}
-            aria-label={`${solved} of ${problems.length} solved`}
+            title={`${solved} of ${visible.length} solved`}
+            aria-label={`${solved} of ${visible.length} solved`}
           >
-            <SolvedRing solved={solved} total={problems.length} />
+            <SolvedRing solved={solved} total={visible.length} />
             <span className="text-[12.5px] font-bold text-ink">
               {solved}
-              <span className="font-semibold text-muted">/{problems.length}</span>
+              <span className="font-semibold text-muted">/{visible.length}</span>
             </span>
           </Link>
           <button

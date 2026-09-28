@@ -15,6 +15,9 @@ type Authored = Omit<
   solution: Record<string, string>
   hidden: Record<string, string>
   open?: string[]
+  /** A debugging round in a sandbox keeps its own category and roadmap group. */
+  category?: Problem['category']
+  group?: Problem['group']
 }
 
 /**
@@ -85,7 +88,7 @@ export function codebaseCases(workspace: CodebaseWorkspace): TestCase[] {
  * judge.ts, verify.ts and the console exactly as they are.
  */
 export function defineCodebase(authored: Authored): Problem {
-  const { files, solution, hidden, open, ...meta } = authored
+  const { files, solution, hidden, open, category, group, ...meta } = authored
   const workspace: CodebaseWorkspace = {
     files,
     solution,
@@ -100,8 +103,8 @@ export function defineCodebase(authored: Authored): Problem {
 
   return {
     ...meta,
-    category: 'codebase',
-    group: 'codebase',
+    category: category ?? 'codebase',
+    group: group ?? 'codebase',
     levels: [],
     description: `<p>${meta.summary}</p>`,
     starter: { python: encodeWorkspace(files) },

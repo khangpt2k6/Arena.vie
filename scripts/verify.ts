@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { problems } from '../src/problems'
 import { methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
 import type { Problem } from '../src/problems/types'
+import { ADVANCED } from '../src/problems/tiers'
 
 const DRIVER = `
 import io, json, sys, time, traceback
@@ -194,7 +195,7 @@ for (const problem of selected) {
   // BUGS manifest, which is the one thing only a fix-up has.
   const fixUpTutorial =
     problem.category === 'tutorial' && /BUGS\s*=\s*\[/.test(problem.starter.python ?? '')
-  if (problem.category === 'debug' || fixUpTutorial) {
+  if ((problem.category === 'debug' && !problem.workspace) || fixUpTutorial) {
     const starterSource = problem.starter.python ?? ''
     const starterRuns = runProblem(
       starterSource,
@@ -247,9 +248,11 @@ for (const problem of selected) {
     }
   }
 
-  // A codebase task that is already done when the folder opens is not a task.
-  // The starter has to fail at least one grading test, visible or hidden.
-  if (problem.category === 'codebase') {
+  // A sandbox task that is already done when the folder opens is not a task.
+  // The starter has to fail at least one grading test, visible or hidden. A
+  // debugging round in a sandbox also has to pass at least one on the starter:
+  // those are the regressions a fix must not break.
+  if (problem.workspace) {
     const starterRuns = runProblem(
       problem.starter.python ?? '',
       runner,
@@ -263,6 +266,13 @@ for (const problem of selected) {
         problem: problem.slug,
         test: '-',
         detail: 'the starter workspace already passes every grading test',
+      })
+    }
+    if (problem.category === 'debug' && green === 0) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: 'a debugging round needs regression tests that already pass on the starter',
       })
     }
   }
@@ -323,6 +333,14 @@ for (const problem of selected) {
 }
 
 rmSync(workDir, { recursive: true, force: true })
+
+// A slug in the advanced list that no problem carries hides nothing and would
+// quietly start hiding the next problem to take that name.
+for (const slug of ADVANCED) {
+  if (!problems.some((problem) => problem.slug === slug)) {
+    failures.push({ problem: slug, test: '-', detail: 'listed in src/problems/tiers.ts but no such problem' })
+  }
+}
 
 if (failures.length > 0) {
   console.log(`\n${failures.length} failures:\n`)

@@ -17,6 +17,7 @@ import { CalendarCard } from '../components/dashboard/CalendarCard'
 import { ProgressCard } from '../components/dashboard/ProgressCard'
 import { GroupChips } from '../components/dashboard/GroupChips'
 import { dailyProblem } from '../components/dashboard/dates'
+import { useVisibleProblems } from '../lib/scope'
 
 const NO_FILTERS: Filters = { difficulty: 'all', status: 'all', group: 'all' }
 
@@ -35,10 +36,11 @@ export function ProblemListPage() {
   const [sort, setSort] = useState<SortState>({ key: 'default', dir: 'asc' })
 
   const daily = useMemo(() => dailyProblem(), [])
+  const visible = useVisibleProblems()
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    const shown = problems.filter((problem) => {
+    const shown = visible.filter((problem) => {
       const problemStatus: ProblemStatus = progress[problem.slug]?.status ?? 'todo'
       if (favoritesOnly && !favorites.has(problem.slug)) return false
       if (category !== 'all' && problem.category !== category) return false
@@ -66,27 +68,27 @@ export function ProblemListPage() {
         sign * compare[sort.key as keyof typeof compare](a, b) ||
         (catalogIndex.get(a.slug) ?? 0) - (catalogIndex.get(b.slug) ?? 0),
     )
-  }, [category, favorites, favoritesOnly, filters, progress, query, sort, topic])
+  }, [category, favorites, favoritesOnly, filters, progress, query, sort, topic, visible])
 
   const counts = useMemo(() => {
     const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
     const done = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
     let attempted = 0
-    for (const problem of problems) {
+    for (const problem of visible) {
       total[problem.difficulty] += 1
       const status = progress[problem.slug]?.status
       if (status === 'solved') done[problem.difficulty] += 1
       if (status === 'attempted') attempted += 1
     }
     return { total, done, attempted }
-  }, [progress])
+  }, [progress, visible])
 
   const solved = counts.done.Easy + counts.done.Medium + counts.done.Hard
-  const favoritesCount = problems.filter((problem) => favorites.has(problem.slug)).length
+  const favoritesCount = visible.filter((problem) => favorites.has(problem.slug)).length
 
   const shuffle = () => {
     const unsolved = (problem: Problem) => progress[problem.slug]?.status !== 'solved'
-    const pool = [rows.filter(unsolved), problems.filter(unsolved), problems].find((list) => list.length) ?? problems
+    const pool = [rows.filter(unsolved), visible.filter(unsolved), visible].find((list) => list.length) ?? visible
     navigate(`/problem/${pool[Math.floor(Math.random() * pool.length)].slug}`)
   }
 
@@ -131,7 +133,7 @@ export function ProblemListPage() {
                 onFilters={(patch) => setFilters((was) => ({ ...was, ...patch }))}
                 onClearFilters={() => setFilters(NO_FILTERS)}
                 solved={solved}
-                total={problems.length}
+                total={visible.length}
                 onShuffle={shuffle}
                 favoritesOnly={favoritesOnly}
                 onFavorites={() => setFavoritesOnly((was) => !was)}

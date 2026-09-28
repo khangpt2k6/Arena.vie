@@ -1,4 +1,4 @@
-import { groupedProblems } from '../../problems'
+import { useVisibleGroups } from '../../lib/scope'
 import type { TopicGroupId } from '../../problems/types'
 
 export function GroupChips({
@@ -8,11 +8,12 @@ export function GroupChips({
   active: 'all' | TopicGroupId
   onPick: (group: 'all' | TopicGroupId) => void
 }) {
+  const groups = useVisibleGroups().filter(({ problems }) => problems.length > 0)
   return (
     <section className="card p-4" aria-label="Topic groups">
       <h2 className="mb-3 text-[15px] font-bold tracking-[-0.01em] text-ink">Topic groups</h2>
       <div className="flex flex-wrap gap-1.5">
-        {groupedProblems.map(({ group, problems }) => {
+        {groups.map(({ group, problems }) => {
           const on = active === group.id
           return (
             <button

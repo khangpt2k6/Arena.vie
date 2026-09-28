@@ -320,8 +320,8 @@ code.</p>
 
 <h3>Where to go next</h3>
 <p><a href="/problem/debug-cart-totals">Debug: Cart Totals</a> is the same round
-with nobody walking you through it: two planted bugs in a shopping cart, one
-statement, and no step telling you which method to look at.</p>
+with nobody walking you through it: a small shop repository, two bug reports,
+a terminal to run the tests, and no step telling you which method to look at.</p>
 `,
   starter: { python: starterPython },
   runner: { python: runnerPython },

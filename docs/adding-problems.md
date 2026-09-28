@@ -117,44 +117,29 @@ level that introduces it.
 
 ## The debug track
 
-A problem in `src/problems/debug` inverts what the starter is. It is not a
-skeleton: it is a complete, runnable, wrong implementation, and the solver's job
-is diagnosis. `reference.py` is that same file with the bugs fixed and nothing
-else changed.
+A debugging round is a sandbox, built exactly like a codebase problem (see
+below) and kept in `src/problems/codebase/debug-<name>/`. Its `meta.ts` passes
+`category: 'debug'` and `group: 'debugging'` to `defineCodebase`, so it stays
+under "Reading code you did not write" on the roadmap.
 
-- `levels` is `[]`. A debugging round is not tiered. A harder problem carries
-  more bugs, not more levels.
-- The starter opens with `BUGS = []` and a comment on the format. The reference
-  ships it filled in, one `(name, reason)` tuple per bug, and that list is the
-  manifest.
-- The runner gets a `Declare` command that emits `bug <name>` for each entry,
-  sorted. The name is judged. The reason is not, because free text cannot be
-  diffed, but the trace records it and it is what an interviewer reads.
-- Mark every case that passes on the buggy starter with `"regression": true`.
-  They have to be at least a third of the suite, counting every case except
-  `Declare`. Writing them takes care: an input that reaches a planted bug is
-  not a regression case.
-- The starter must not contain `NotImplementedError`.
+- The workspace is a small repository with the bugs already in it. It has to
+  run: `python main.py` should show at least one report happening.
+- The README states how the code should behave, then lists the bugs as bug
+  reports: what a user saw, never the line that causes it. Say when bugs hide
+  each other, and say which reports have no test yet.
+- `solution/` holds the fixed files and nothing else changed in them.
+- Some grading tests must already pass on the starter: those are the
+  regressions a fix must not break. `npm run verify` fails a debugging round
+  whose starter passes none, and one whose starter passes all.
+- No `BUGS` list and no `Declare` command. In a sandbox the tests are the
+  grade, the same as a real bug bash.
 
-`npm run verify` runs the suite against the starter as well as the reference and
-fails if a regression case is not green there, or if every case is. `npm run
-check-debug` holds the reference's `BUGS` list to the actual diff, so a bug that
-was planted and never declared, or declared and never planted, fails the build.
+The single file machinery (`BUGS`, `Declare`, `regression` cases, the
+surgical fix report) is still used by the fix-up tutorial, see below.
 
-Add an entry to the `INTERNAL` map in `scripts/check_examples.py` only when the
-starter declares a public method that no worked example can call. Underscore
-prefixed helpers and `__init__` never need one, because `publicMethods` in
-`src/problems/starter.ts` already skips them.
-
-One thing to design for rather than fight. Bugs mask each other, so a fix can
-leave a test exactly as red as it was. That is realistic and it is the reason
-the round rewards changing one variable at a time. Say so in the editorial
-instead of contorting the bugs to be independent.
-
-Any statement or editorial sentence that counts something, how many classes
-hold bugs, how many tests already pass, which tests stay red, has to be
-checked against an actual run of the starter. The build gates check the code
-and never the prose, so a wrong count sails through `npm run verify` clean.
+Any sentence in a README or editorial that counts something, how many bugs,
+which tests already pass, has to be checked against a real run of the
+starter. The build gates check the code and never the prose.
 
 ## The integration track
 

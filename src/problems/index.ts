@@ -14,10 +14,10 @@ import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
-import { debugCartTotals } from './debug/cart-totals'
-import { debugLruEviction } from './debug/lru-eviction'
-import { debugSnapshotLedger } from './debug/snapshot-ledger'
-import { debugTaskScheduler } from './debug/task-scheduler'
+import { debugCartTotals } from './codebase/debug-cart-totals/meta'
+import { debugLruEviction } from './codebase/debug-lru-eviction/meta'
+import { debugSnapshotLedger } from './codebase/debug-snapshot-ledger/meta'
+import { debugTaskScheduler } from './codebase/debug-task-scheduler/meta'
 import { bankingSystem } from './icf/banking-system'
 import { buildScheduler } from './icf/build-scheduler'
 import { fileHostingService } from './icf/file-hosting-service'
@@ -119,11 +119,12 @@ export const problems: Problem[] = [
 /**
  * Whether a problem can be opened in an interview room.
  *
- * A room shares one editor buffer between two people, and a codebase problem
- * is a whole folder with a terminal, so it stays on the practice page.
+ * A room shares one editor buffer between two people, and a sandbox problem
+ * (a codebase task or a debugging round) is a whole folder with a terminal, so
+ * it stays on the practice page.
  */
 export function roomReady(problem: Problem): boolean {
-  return problem.category !== 'codebase'
+  return !problem.workspace
 }
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))

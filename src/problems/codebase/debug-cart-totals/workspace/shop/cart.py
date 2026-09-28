@@ -1,0 +1,60 @@
+class Cart:
+    """A basket of lines, one per sku, that owns its own contents.
+
+    The lines live in a dict keyed by sku, which in Python keeps insertion
+    order. That order is part of what the cart promises: the receipt prints
+    lines in the order they were first added.
+    """
+
+    def __init__(self):
+        # sku -> [quantity, unit_price]. Nothing outside ever sees this.
+        self._lines = {}
+
+    @staticmethod
+    def _check(quantity, unit_price=None):
+        if quantity <= 0:
+            raise ValueError("quantity must be positive")
+        if unit_price is not None and unit_price < 0:
+            raise ValueError("price must not be negative")
+
+    def add(self, sku, quantity, unit_price):
+        """Add to a line, repricing it, and report the quantity now held."""
+        self._check(quantity, unit_price)
+        line = self._lines.get(sku)
+        if line is None:
+            self._lines[sku] = [quantity, unit_price]
+            return quantity
+        # Adding to a line keeps its place in the basket and takes the new
+        # price, because the newest price is the one the shopper just saw.
+        line[0] += quantity
+        return line[0]
+
+    def remove(self, sku, quantity):
+        """Take some off a line and report what is left, or 0 once it is gone."""
+        self._check(quantity)
+        line = self._lines.get(sku)
+        if line is None:
+            return 0
+        if quantity > line[0]:
+            del self._lines[sku]
+            return 0
+        line[0] -= quantity
+        return line[0]
+
+    def quantity(self, sku):
+        line = self._lines.get(sku)
+        return line[0] if line else 0
+
+    def count(self):
+        return sum(line[0] for line in self._lines.values())
+
+    def subtotal(self):
+        return sum(line[0] * line[1] for line in self._lines.values())
+
+    def lines(self):
+        return ["%s x%d @%d" % (sku, line[0], line[1]) for sku, line in self._lines.items()]
+
+    def clear(self):
+        dropped = len(self._lines)
+        self._lines = {}
+        return dropped

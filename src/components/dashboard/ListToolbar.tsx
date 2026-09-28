@@ -5,6 +5,7 @@ import { TOPIC_GROUP_LABEL } from '../../problems/types'
 import type { Difficulty, TopicGroupId } from '../../problems/types'
 import type { ProblemStatus } from '../../lib/storage'
 import { Picker } from '../ui/Picker'
+import { advancedCount, setShowAdvanced, useShowAdvanced } from '../../lib/scope'
 
 export type StatusFilter = 'all' | ProblemStatus
 export type SortKey = 'default' | 'difficulty' | 'time' | 'title'
@@ -282,6 +283,24 @@ function SolvedRing({ solved, total }: { solved: number; total: number }) {
   )
 }
 
+function AdvancedToggle() {
+  const show = useShowAdvanced()
+  return (
+    <button
+      type="button"
+      onClick={() => setShowAdvanced(!show)}
+      aria-pressed={show}
+      title={show ? 'Hide advanced problems' : 'Show advanced problems'}
+      className={`${CHIP} flex items-center gap-1.5 ${show ? CHIP_ON : CHIP_OFF}`}
+    >
+      Advanced
+      <span className={`rounded-full px-1.5 text-[11px] font-bold leading-[18px] tabular-nums ${show ? 'bg-brand text-on-brand' : 'bg-surface text-muted'}`}>
+        {advancedCount}
+      </span>
+    </button>
+  )
+}
+
 export function ListToolbar({
   query,
   onQuery,
@@ -348,6 +367,10 @@ export function ListToolbar({
           />
         </svg>
       </button>
+
+      {/* Off by default: the list is the intern set. On adds the problems
+          intern loops rarely ask. See src/problems/tiers.ts. */}
+      <AdvancedToggle />
 
       <div className="ml-auto flex items-center gap-2">
         <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-ink-soft">

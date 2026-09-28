@@ -8,8 +8,9 @@ const CodebasePage = lazy(() =>
 )
 
 /**
- * `/problem/:slug`. A codebase problem is a folder with a terminal rather than
- * one file, so it gets its own page; every other problem keeps the usual one.
+ * `/problem/:slug`. A sandbox problem, a codebase task or a debugging round, is
+ * a folder with a terminal rather than one file, so it gets its own page; every
+ * other problem keeps the usual one.
  *
  * Keyed by slug so moving between two codebase problems starts from a clean
  * page instead of carrying one problem's open tabs into the next.
@@ -17,7 +18,7 @@ const CodebasePage = lazy(() =>
 export function ProblemRoute() {
   const { slug = '' } = useParams()
   const problem = getProblem(slug)
-  if (problem?.category === 'codebase') {
+  if (problem?.workspace) {
     return (
       <Suspense fallback={null}>
         <CodebasePage key={slug} problem={problem} />

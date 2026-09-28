@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import { problems } from '../../problems'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useVisibleProblems } from '../../lib/scope'
+import type { Problem } from '../../problems/types'
 
 /** Most used first, so the one line that shows collapsed is the useful one. */
-const TAGS: { name: string; count: number }[] = (() => {
+function tagCounts(list: Problem[]): { name: string; count: number }[] {
   const counts = new Map<string, number>()
-  for (const problem of problems) {
+  for (const problem of list) {
     for (const topic of problem.topics) counts.set(topic, (counts.get(topic) ?? 0) + 1)
   }
   return [...counts]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-})()
+}
 
 const LINE = 28
 
@@ -29,6 +30,8 @@ export function TopicTags({
   active: string | null
   onPick: (topic: string | null) => void
 }) {
+  const visible = useVisibleProblems()
+  const TAGS = useMemo(() => tagCounts(visible), [visible])
   const box = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [overflows, setOverflows] = useState(false)

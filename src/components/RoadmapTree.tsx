@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { groupedProblems } from '../problems'
+import { useVisibleGroups } from '../lib/scope'
 import type { Problem, TopicGroup, TopicGroupId } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
 import { Sparkle } from './brand/Sparkle'
@@ -29,8 +29,9 @@ export interface GroupStat {
 /** Solved counts per group, and the first group that still has work in it. */
 export function useGroupStats(): { stats: GroupStat[]; current: TopicGroupId | null } {
   const progress = useProgress()
+  const groups = useVisibleGroups()
   return useMemo(() => {
-    const stats = groupedProblems.map(({ group, problems }) => ({
+    const stats = groups.map(({ group, problems }) => ({
       group,
       problems,
       total: problems.length,
@@ -38,7 +39,7 @@ export function useGroupStats(): { stats: GroupStat[]; current: TopicGroupId | n
     }))
     const current = stats.find((stat) => stat.total > 0 && stat.solved < stat.total)?.group.id ?? null
     return { stats, current }
-  }, [progress])
+  }, [groups, progress])
 }
 
 /** The soft green ping on whatever is current. Reduced motion stops it with everything else. */
