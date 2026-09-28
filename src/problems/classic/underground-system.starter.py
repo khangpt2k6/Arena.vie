@@ -1,0 +1,17 @@
+class UndergroundSystem:
+    """Tracks card check ins and check outs, and average trip times per route."""
+
+    def __init__(self) -> None:
+        raise NotImplementedError
+
+    def check_in(self, card_id: int, station: str, t: int) -> bool:
+        """False, changing nothing, if the card is already checked in."""
+        raise NotImplementedError
+
+    def check_out(self, card_id: int, station: str, t: int) -> bool:
+        """False, changing nothing, if the card is not checked in."""
+        raise NotImplementedError
+
+    def average_time(self, start: str, end: str) -> float | None:
+        """Mean time of completed trips from start to end, or None if there are none."""
+        raise NotImplementedError

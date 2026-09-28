@@ -1,0 +1,2498 @@
+[
+  {
+    "id": "ex-leaderboard-api",
+    "level": 1,
+    "name": "Scores, ranks, top and a reset",
+    "sample": true,
+    "input": "New\nAdd alice 50\nAdd bob 30\nAdd cara 30\nAdd dan 10\nRank bob\nRank dan\nTop 2\nReset alice\nRank alice\nTop 5",
+    "expected": "add alice 50\nadd bob 30\nadd cara 30\nadd dan 10\nrank bob 2\nrank dan 4\ntop 2 80\nrank alice none\ntop 5 70",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add alice 50",
+        "out": [
+          "add alice 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'alice'",
+              "50"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bob 30",
+        "out": [
+          "add bob 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'bob'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Add cara 30",
+        "out": [
+          "add cara 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'cara'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Add dan 10",
+        "out": [
+          "add dan 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'dan'",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank bob",
+        "out": [
+          "rank bob 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank dan",
+        "out": [
+          "rank dan 4"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'dan'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 80"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "80"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset alice",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank alice",
+        "out": [
+          "rank alice none"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 5",
+        "out": [
+          "top 5 70"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "5"
+            ],
+            "returns": "70"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "add-accumulates",
+    "level": 1,
+    "name": "Totals accumulate across calls",
+    "sample": true,
+    "input": "New\nAdd alice 10\nAdd alice 15\nAdd bob 20\nAdd alice 5\nRank alice\nRank bob\nTop 1\nTop 2",
+    "expected": "add alice 10\nadd alice 25\nadd bob 20\nadd alice 30\nrank alice 1\nrank bob 2\ntop 1 30\ntop 2 50",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add alice 10",
+        "out": [
+          "add alice 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'alice'",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Add alice 15",
+        "out": [
+          "add alice 25"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'alice'",
+              "15"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bob 20",
+        "out": [
+          "add bob 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'bob'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Add alice 5",
+        "out": [
+          "add alice 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'alice'",
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank alice",
+        "out": [
+          "rank alice 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank bob",
+        "out": [
+          "rank bob 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top 1 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "50"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ties-share-rank",
+    "level": 1,
+    "name": "Equal totals share the best rank",
+    "sample": true,
+    "input": "New\nAdd a 40\nAdd b 40\nAdd c 40\nAdd d 20\nAdd e 20\nAdd f 5\nRank a\nRank b\nRank c\nRank d\nRank e\nRank f\nTop 4",
+    "expected": "add a 40\nadd b 40\nadd c 40\nadd d 20\nadd e 20\nadd f 5\nrank a 1\nrank b 1\nrank c 1\nrank d 4\nrank e 4\nrank f 6\ntop 4 140",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 40",
+        "out": [
+          "add a 40"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "40"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 40",
+        "out": [
+          "add b 40"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "40"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 40",
+        "out": [
+          "add c 40"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'c'",
+              "40"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Add d 20",
+        "out": [
+          "add d 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'d'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Add e 20",
+        "out": [
+          "add e 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'e'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Add f 5",
+        "out": [
+          "add f 5"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'f'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank a",
+        "out": [
+          "rank a 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank c",
+        "out": [
+          "rank c 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'c'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank d",
+        "out": [
+          "rank d 4"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'d'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank e",
+        "out": [
+          "rank e 4"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'e'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank f",
+        "out": [
+          "rank f 6"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'f'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top 4 140"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "140"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reset-removes-player",
+    "level": 1,
+    "name": "A reset takes the player off the board",
+    "sample": true,
+    "input": "New\nAdd alice 50\nAdd bob 30\nReset alice\nRank alice\nRank bob\nTop 2\nAdd alice 5\nRank alice\nTop 2",
+    "expected": "add alice 50\nadd bob 30\nrank alice none\nrank bob 1\ntop 2 30\nadd alice 5\nrank alice 2\ntop 2 35",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add alice 50",
+        "out": [
+          "add alice 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'alice'",
+              "50"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bob 30",
+        "out": [
+          "add bob 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'bob'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset alice",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank alice",
+        "out": [
+          "rank alice none"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank bob",
+        "out": [
+          "rank bob 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Add alice 5",
+        "out": [
+          "add alice 5"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'alice'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank alice",
+        "out": [
+          "rank alice 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 35"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "35"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "top-fewer-than-k",
+    "level": 1,
+    "name": "Top with fewer players than k",
+    "sample": false,
+    "input": "New\nTop 3\nAdd x 7\nTop 3\nAdd y 9\nTop 1\nTop 2\nTop 10",
+    "expected": "top 3 0\nadd x 7\ntop 3 7\nadd y 9\ntop 1 9\ntop 2 16\ntop 10 16",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top 3 0"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add x 7",
+        "out": [
+          "add x 7"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'x'",
+              "7"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top 3 7"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Add y 9",
+        "out": [
+          "add y 9"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'y'",
+              "9"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top 1 9"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 16"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "16"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 10",
+        "out": [
+          "top 10 16"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "10"
+            ],
+            "returns": "16"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rank-unknown-player",
+    "level": 1,
+    "name": "A player never added has no rank",
+    "sample": false,
+    "input": "New\nRank ghost\nAdd amy 12\nRank ghost\nRank amy",
+    "expected": "rank ghost none\nadd amy 12\nrank ghost none\nrank amy 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank ghost",
+        "out": [
+          "rank ghost none"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'ghost'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Add amy 12",
+        "out": [
+          "add amy 12"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'amy'",
+              "12"
+            ],
+            "returns": "12"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank ghost",
+        "out": [
+          "rank ghost none"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'ghost'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank amy",
+        "out": [
+          "rank amy 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'amy'"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reset-unknown-changes-nothing",
+    "level": 1,
+    "name": "Resetting a player not on the board changes nothing",
+    "sample": false,
+    "input": "New\nAdd a 10\nAdd b 20\nReset zed\nRank a\nRank b\nTop 5\nReset b\nReset b\nRank a\nRank b\nTop 5",
+    "expected": "add a 10\nadd b 20\nrank a 2\nrank b 1\ntop 5 30\nrank a 1\nrank b none\ntop 5 10",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 10",
+        "out": [
+          "add a 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 20",
+        "out": [
+          "add b 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset zed",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'zed'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank a",
+        "out": [
+          "rank a 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'a'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 5",
+        "out": [
+          "top 5 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset b",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'b'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Reset b",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'b'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank a",
+        "out": [
+          "rank a 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b none"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 5",
+        "out": [
+          "top 5 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "5"
+            ],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "overtake",
+    "level": 1,
+    "name": "A new score can change every rank",
+    "sample": false,
+    "input": "New\nAdd a 30\nAdd b 20\nAdd c 10\nRank c\nAdd c 25\nRank c\nRank a\nRank b\nAdd b 15\nRank a\nRank b\nRank c",
+    "expected": "add a 30\nadd b 20\nadd c 10\nrank c 3\nadd c 35\nrank c 1\nrank a 2\nrank b 3\nadd b 35\nrank a 3\nrank b 1\nrank c 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 30",
+        "out": [
+          "add a 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 20",
+        "out": [
+          "add b 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 10",
+        "out": [
+          "add c 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'c'",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank c",
+        "out": [
+          "rank c 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'c'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 25",
+        "out": [
+          "add c 35"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'c'",
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank c",
+        "out": [
+          "rank c 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'c'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank a",
+        "out": [
+          "rank a 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'a'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 15",
+        "out": [
+          "add b 35"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "15"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank a",
+        "out": [
+          "rank a 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'a'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank c",
+        "out": [
+          "rank c 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'c'"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "all-tied",
+    "level": 1,
+    "name": "Everyone tied is everyone first",
+    "sample": false,
+    "input": "New\nAdd p 5\nAdd q 5\nAdd r 5\nRank p\nRank q\nRank r\nTop 2",
+    "expected": "add p 5\nadd q 5\nadd r 5\nrank p 1\nrank q 1\nrank r 1\ntop 2 10",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add p 5",
+        "out": [
+          "add p 5"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'p'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Add q 5",
+        "out": [
+          "add q 5"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'q'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Add r 5",
+        "out": [
+          "add r 5"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'r'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank p",
+        "out": [
+          "rank p 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'p'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank q",
+        "out": [
+          "rank q 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'q'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank r",
+        "out": [
+          "rank r 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'r'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "top-cuts-through-tie",
+    "level": 1,
+    "name": "Top k cuts through a tie",
+    "sample": false,
+    "input": "New\nAdd a 50\nAdd b 30\nAdd c 30\nAdd d 10\nTop 1\nTop 2\nTop 3\nTop 4",
+    "expected": "add a 50\nadd b 30\nadd c 30\nadd d 10\ntop 1 50\ntop 2 80\ntop 3 110\ntop 4 120",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 50",
+        "out": [
+          "add a 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "50"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 30",
+        "out": [
+          "add b 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 30",
+        "out": [
+          "add c 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'c'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Add d 10",
+        "out": [
+          "add d 10"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'d'",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top 1 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 80"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "80"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top 3 110"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 4",
+        "out": [
+          "top 4 120"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "4"
+            ],
+            "returns": "120"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reset-leader-moves-others-up",
+    "level": 1,
+    "name": "Resetting the leader moves everyone up",
+    "sample": false,
+    "input": "New\nAdd a 90\nAdd b 60\nAdd c 60\nAdd d 30\nRank d\nReset a\nRank b\nRank c\nRank d\nReset b\nRank c\nRank d",
+    "expected": "add a 90\nadd b 60\nadd c 60\nadd d 30\nrank d 4\nrank b 1\nrank c 1\nrank d 3\nrank c 1\nrank d 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 90",
+        "out": [
+          "add a 90"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "90"
+            ],
+            "returns": "90"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 60",
+        "out": [
+          "add b 60"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "60"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Add c 60",
+        "out": [
+          "add c 60"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'c'",
+              "60"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Add d 30",
+        "out": [
+          "add d 30"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'d'",
+              "30"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank d",
+        "out": [
+          "rank d 4"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'d'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset a",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'a'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank c",
+        "out": [
+          "rank c 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'c'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank d",
+        "out": [
+          "rank d 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'d'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset b",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'b'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank c",
+        "out": [
+          "rank c 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'c'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank d",
+        "out": [
+          "rank d 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'d'"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "readd-starts-at-zero",
+    "level": 1,
+    "name": "Adding after a reset starts from zero",
+    "sample": false,
+    "input": "New\nAdd a 40\nAdd a 40\nReset a\nAdd a 1\nAdd b 2\nRank a\nRank b\nTop 1",
+    "expected": "add a 40\nadd a 80\nadd a 1\nadd b 2\nrank a 2\nrank b 1\ntop 1 2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 40",
+        "out": [
+          "add a 40"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "40"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 40",
+        "out": [
+          "add a 80"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "40"
+            ],
+            "returns": "80"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset a",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'a'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add a 1",
+        "out": [
+          "add a 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add b 2",
+        "out": [
+          "add b 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank a",
+        "out": [
+          "rank a 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'a'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank b",
+        "out": [
+          "rank b 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'b'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top 1 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "single-player",
+    "level": 1,
+    "name": "One player on the board",
+    "sample": false,
+    "input": "New\nAdd solo 3\nRank solo\nTop 1\nTop 3\nReset solo\nTop 1\nRank solo",
+    "expected": "add solo 3\nrank solo 1\ntop 1 3\ntop 3 3\ntop 1 0\nrank solo none",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add solo 3",
+        "out": [
+          "add solo 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'solo'",
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank solo",
+        "out": [
+          "rank solo 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top 1 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top 3 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset solo",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'solo'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Top 1",
+        "out": [
+          "top 1 0"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "1"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank solo",
+        "out": [
+          "rank solo none"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'solo'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "long-mixed-workload",
+    "level": 1,
+    "name": "Long mixed workload",
+    "sample": false,
+    "input": "New\nAdd ann 20\nAdd ben 35\nAdd cat 20\nAdd dev 50\nAdd eve 5\nRank cat\nTop 3\nAdd eve 45\nRank eve\nRank dev\nReset dev\nRank eve\nRank ben\nAdd ann 15\nRank ann\nRank ben\nTop 2\nReset zed\nTop 10",
+    "expected": "add ann 20\nadd ben 35\nadd cat 20\nadd dev 50\nadd eve 5\nrank cat 3\ntop 3 105\nadd eve 50\nrank eve 1\nrank dev 1\nrank eve 1\nrank ben 2\nadd ann 35\nrank ann 2\nrank ben 2\ntop 2 85\ntop 10 140",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add ann 20",
+        "out": [
+          "add ann 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'ann'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Add ben 35",
+        "out": [
+          "add ben 35"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'ben'",
+              "35"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Add cat 20",
+        "out": [
+          "add cat 20"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'cat'",
+              "20"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Add dev 50",
+        "out": [
+          "add dev 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'dev'",
+              "50"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eve 5",
+        "out": [
+          "add eve 5"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'eve'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank cat",
+        "out": [
+          "rank cat 3"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'cat'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 3",
+        "out": [
+          "top 3 105"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "3"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eve 45",
+        "out": [
+          "add eve 50"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'eve'",
+              "45"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank eve",
+        "out": [
+          "rank eve 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'eve'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank dev",
+        "out": [
+          "rank dev 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'dev'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset dev",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'dev'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rank eve",
+        "out": [
+          "rank eve 1"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'eve'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank ben",
+        "out": [
+          "rank ben 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add ann 15",
+        "out": [
+          "add ann 35"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "add_score",
+            "args": [
+              "'ann'",
+              "15"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank ann",
+        "out": [
+          "rank ann 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rank ben",
+        "out": [
+          "rank ben 2"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "rank",
+            "args": [
+              "'ben'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Top 2",
+        "out": [
+          "top 2 85"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "2"
+            ],
+            "returns": "85"
+          }
+        ]
+      },
+      {
+        "cmd": "Reset zed",
+        "out": [],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "reset",
+            "args": [
+              "'zed'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Top 10",
+        "out": [
+          "top 10 140"
+        ],
+        "calls": [
+          {
+            "target": "Leaderboard",
+            "method": "top",
+            "args": [
+              "10"
+            ],
+            "returns": "140"
+          }
+        ]
+      }
+    ]
+  }
+]

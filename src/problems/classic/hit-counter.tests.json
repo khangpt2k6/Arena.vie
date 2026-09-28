@@ -1,0 +1,1964 @@
+[
+  {
+    "id": "ex-counter-api",
+    "level": 1,
+    "name": "Hits over the default 300 second window",
+    "sample": true,
+    "input": "New\nHit 1\nHit 2\nHit 3\nGet 4\nHit 300\nGet 300\nGet 301",
+    "expected": "get 4 3\nget 300 4\nget 301 3",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 4",
+        "out": [
+          "get 4 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "4"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 300",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "300"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 300",
+        "out": [
+          "get 300 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "300"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 301",
+        "out": [
+          "get 301 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "301"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "window-boundary",
+    "level": 1,
+    "name": "A hit exactly window seconds old is out",
+    "sample": true,
+    "input": "New 10\nHit 5\nGet 14\nGet 15\nHit 15\nGet 15\nGet 24\nGet 25",
+    "expected": "get 14 1\nget 15 0\nget 15 1\nget 24 1\nget 25 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 14",
+        "out": [
+          "get 14 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "14"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 15",
+        "out": [
+          "get 15 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "15"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 15",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "15"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 15",
+        "out": [
+          "get 15 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "15"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 24",
+        "out": [
+          "get 24 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "24"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 25",
+        "out": [
+          "get 25 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "25"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "same-timestamp",
+    "level": 1,
+    "name": "Hits that share a timestamp all count and all expire together",
+    "sample": true,
+    "input": "New 60\nHit 10\nHit 10\nHit 10\nGet 10\nHit 11\nGet 69\nGet 70\nGet 71",
+    "expected": "get 10 3\nget 69 4\nget 70 1\nget 71 0",
+    "steps": [
+      {
+        "cmd": "New 60",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 10",
+        "out": [
+          "get 10 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "10"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 69",
+        "out": [
+          "get 69 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "69"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 70",
+        "out": [
+          "get 70 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "70"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 71",
+        "out": [
+          "get 71 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "71"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gap-then-new-hits",
+    "level": 1,
+    "name": "A long gap empties the window, then new hits count from zero",
+    "sample": true,
+    "input": "New 10\nHit 1\nHit 2\nHit 3\nGet 3\nGet 1000\nHit 1000\nHit 1001\nGet 1001\nGet 1010\nGet 1011",
+    "expected": "get 3 3\nget 1000 0\nget 1001 2\nget 1010 1\nget 1011 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 3",
+        "out": [
+          "get 3 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "3"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1000",
+        "out": [
+          "get 1000 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1000"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1000",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1001",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1001"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1001",
+        "out": [
+          "get 1001 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1001"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1010",
+        "out": [
+          "get 1010 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1010"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1011",
+        "out": [
+          "get 1011 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1011"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "empty-counter",
+    "level": 1,
+    "name": "No hits at all",
+    "sample": false,
+    "input": "New\nGet 1\nGet 300\nGet 100000",
+    "expected": "get 1 0\nget 300 0\nget 100000 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1",
+        "out": [
+          "get 1 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 300",
+        "out": [
+          "get 300 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "300"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 100000",
+        "out": [
+          "get 100000 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "100000"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "default-window-edge",
+    "level": 1,
+    "name": "The default window ends exactly 300 seconds later",
+    "sample": false,
+    "input": "New\nHit 100\nGet 399\nGet 400",
+    "expected": "get 399 1\nget 400 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 399",
+        "out": [
+          "get 399 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "399"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 400",
+        "out": [
+          "get 400 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "400"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "window-one",
+    "level": 1,
+    "name": "A one second window only sees the current second",
+    "sample": false,
+    "input": "New 1\nHit 5\nHit 5\nGet 5\nGet 6\nHit 6\nGet 6",
+    "expected": "get 5 2\nget 6 0\nget 6 1",
+    "steps": [
+      {
+        "cmd": "New 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 5",
+        "out": [
+          "get 5 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "5"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 6",
+        "out": [
+          "get 6 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "6"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 6",
+        "out": [
+          "get 6 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "6"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "timestamp-zero",
+    "level": 1,
+    "name": "A hit at time 0",
+    "sample": false,
+    "input": "New 5\nHit 0\nGet 0\nGet 4\nGet 5",
+    "expected": "get 0 1\nget 4 1\nget 5 0",
+    "steps": [
+      {
+        "cmd": "New 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 0",
+        "out": [
+          "get 0 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "0"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 4",
+        "out": [
+          "get 4 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "4"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 5",
+        "out": [
+          "get 5 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "5"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "repeated-get",
+    "level": 1,
+    "name": "Asking twice at the same time gives the same answer",
+    "sample": false,
+    "input": "New 10\nHit 3\nGet 5\nGet 5\nGet 5\nGet 12\nGet 12\nGet 13\nGet 13",
+    "expected": "get 5 1\nget 5 1\nget 5 1\nget 12 1\nget 12 1\nget 13 0\nget 13 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 5",
+        "out": [
+          "get 5 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 5",
+        "out": [
+          "get 5 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 5",
+        "out": [
+          "get 5 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "5"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 12",
+        "out": [
+          "get 12 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "12"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 12",
+        "out": [
+          "get 12 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "12"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 13",
+        "out": [
+          "get 13 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "13"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 13",
+        "out": [
+          "get 13 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "13"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "get-then-hit-same-second",
+    "level": 1,
+    "name": "A hit after a get at the same timestamp is counted",
+    "sample": false,
+    "input": "New 10\nGet 7\nHit 7\nGet 7\nHit 7\nGet 7\nGet 16\nGet 17",
+    "expected": "get 7 0\nget 7 1\nget 7 2\nget 16 2\nget 17 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 7",
+        "out": [
+          "get 7 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "7"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 7",
+        "out": [
+          "get 7 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "7"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 7",
+        "out": [
+          "get 7 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "7"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 16",
+        "out": [
+          "get 16 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "16"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 17",
+        "out": [
+          "get 17 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "17"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sliding-count",
+    "level": 1,
+    "name": "One hit per second through a three second window",
+    "sample": false,
+    "input": "New 3\nHit 1\nHit 2\nHit 3\nHit 4\nHit 5\nGet 5\nHit 6\nGet 6\nGet 7\nGet 8\nGet 9",
+    "expected": "get 5 3\nget 6 3\nget 7 2\nget 8 1\nget 9 0",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 5",
+        "out": [
+          "get 5 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "5"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 6",
+        "out": [
+          "get 6 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "6"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 7",
+        "out": [
+          "get 7 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "7"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 8",
+        "out": [
+          "get 8 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "8"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 9",
+        "out": [
+          "get 9 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "9"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hits-without-gets",
+    "level": 1,
+    "name": "Many hits before the first get",
+    "sample": false,
+    "input": "New 5\nHit 1\nHit 2\nHit 3\nHit 10\nHit 11\nHit 12\nGet 12",
+    "expected": "get 12 3",
+    "steps": [
+      {
+        "cmd": "New 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "12"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 12",
+        "out": [
+          "get 12 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "12"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "large-window-mixed",
+    "level": 1,
+    "name": "A 1000 second window over a long run",
+    "sample": false,
+    "input": "New 1000\nHit 1\nHit 1\nHit 500\nHit 999\nGet 999\nGet 1000\nGet 1001\nHit 1500\nGet 1500\nGet 1999\nGet 2000\nGet 2499\nGet 2500",
+    "expected": "get 999 4\nget 1000 4\nget 1001 2\nget 1500 2\nget 1999 1\nget 2000 1\nget 2499 1\nget 2500 0",
+    "steps": [
+      {
+        "cmd": "New 1000",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "1000"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 500",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "500"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 999",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "999"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 999",
+        "out": [
+          "get 999 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "999"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1000",
+        "out": [
+          "get 1000 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1000"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1001",
+        "out": [
+          "get 1001 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1001"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 1500",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "1500"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1500",
+        "out": [
+          "get 1500 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1500"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 1999",
+        "out": [
+          "get 1999 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "1999"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 2000",
+        "out": [
+          "get 2000 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "2000"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 2499",
+        "out": [
+          "get 2499 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "2499"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 2500",
+        "out": [
+          "get 2500 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "2500"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "burst-then-trickle",
+    "level": 1,
+    "name": "A burst at one second, then one hit every few seconds",
+    "sample": false,
+    "input": "New 20\nHit 2\nHit 2\nHit 2\nHit 2\nHit 2\nHit 8\nHit 15\nGet 21\nGet 22\nHit 29\nGet 29\nGet 35\nGet 36\nGet 49",
+    "expected": "get 21 7\nget 22 2\nget 29 2\nget 35 1\nget 36 1\nget 49 0",
+    "steps": [
+      {
+        "cmd": "New 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 15",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "15"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 21",
+        "out": [
+          "get 21 7"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "21"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 22",
+        "out": [
+          "get 22 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "22"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 29",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "29"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 29",
+        "out": [
+          "get 29 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "29"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 35",
+        "out": [
+          "get 35 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "35"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 36",
+        "out": [
+          "get 36 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "36"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 49",
+        "out": [
+          "get 49 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "49"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  }
+]

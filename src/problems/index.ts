@@ -1,4 +1,12 @@
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
+import { autocompleteSystem } from './classic/autocomplete-system'
+import { browserHistory } from './classic/browser-history'
+import { hitCounter } from './classic/hit-counter'
+import { leaderboard } from './classic/leaderboard'
+import { miniTwitter } from './classic/mini-twitter'
+import { snakeGame } from './classic/snake-game'
+import { timeBasedKvStore } from './classic/time-based-kv-store'
+import { undergroundSystem } from './classic/underground-system'
 import { concertSeatBooking } from './classic/concert-seat-booking'
 import { budgetReport } from './codebase/budget-report/meta'
 import { checkoutDiscountRules } from './codebase/checkout-discount-rules/meta'
@@ -60,10 +68,16 @@ export const problems: Problem[] = [
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,
+  hitCounter,
+  leaderboard,
   ticTacToe,
   lruCache,
+  timeBasedKvStore,
+  undergroundSystem,
   parkingLot,
   meetingScheduler,
+  miniTwitter,
+  autocompleteSystem,
   atmCashDispenser,
   // Program to an interface
   observerStockTicker,
@@ -87,8 +101,10 @@ export const problems: Problem[] = [
   debugSnapshotLedger,
   debugTaskScheduler,
   // State & history
+  browserHistory,
   stateVendingMachine,
   textEditorUndo,
+  snakeGame,
   elevatorSystem,
   // Pluggable systems
   middlewarePipeline,

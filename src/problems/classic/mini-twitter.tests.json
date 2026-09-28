@@ -1,0 +1,2600 @@
+[
+  {
+    "id": "ex-twitter-api",
+    "level": 1,
+    "name": "Post, follow, read, unfollow",
+    "sample": true,
+    "input": "New\nPost 1 5\nFeed 1\nFollow 1 2\nPost 2 6\nFeed 1\nUnfollow 1 2\nFeed 1",
+    "expected": "feed 1 5\nfeed 1 6,5\nfeed 1 5",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 5"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[5]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 6,5"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[6, 5]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 5"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[5]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-ten-most-recent",
+    "level": 1,
+    "name": "Only the ten newest tweets",
+    "sample": true,
+    "input": "New\nPost 1 101\nPost 1 102\nPost 1 103\nPost 1 104\nPost 1 105\nPost 1 106\nPost 1 107\nPost 1 108\nPost 1 109\nPost 1 110\nPost 1 111\nPost 1 112\nFeed 1",
+    "expected": "feed 1 112,111,110,109,108,107,106,105,104,103",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "101"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 102",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "102"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 103",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "103"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 104",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "104"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 105",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "105"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 106",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "106"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 107",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "107"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 108",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "108"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 109",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "109"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 110",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "110"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 111",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "111"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 112",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "112"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 112,111,110,109,108,107,106,105,104,103"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[112, 111, 110, 109, 108, 107, 106, 105, 104, 103]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-post-order-not-id",
+    "level": 1,
+    "name": "Newest means posted last, not the largest id",
+    "sample": true,
+    "input": "New\nPost 1 100\nPost 2 3\nPost 1 50\nPost 2 7\nPost 3 999\nFollow 1 2\nFeed 1\nFeed 2\nFeed 3",
+    "expected": "feed 1 7,50,3,100\nfeed 2 7,3\nfeed 3 999",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 999",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "999"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 7,50,3,100"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[7, 50, 3, 100]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 2",
+        "out": [
+          "feed 2 7,3"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "2"
+            ],
+            "returns": "[7, 3]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 3",
+        "out": [
+          "feed 3 999"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "3"
+            ],
+            "returns": "[999]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-self-and-double-follow",
+    "level": 1,
+    "name": "Following yourself or following twice changes nothing",
+    "sample": true,
+    "input": "New\nPost 1 10\nPost 2 20\nFollow 1 1\nFeed 1\nFollow 1 2\nFollow 1 2\nFeed 1\nUnfollow 1 1\nFeed 1\nUnfollow 1 2\nFeed 1",
+    "expected": "feed 1 10\nfeed 1 20,10\nfeed 1 20,10\nfeed 1 10",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 10"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[10]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 20,10"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[20, 10]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 20,10"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[20, 10]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 10"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[10]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-unfollow-stranger",
+    "level": 1,
+    "name": "Unfollowing someone you do not follow changes nothing",
+    "sample": false,
+    "input": "New\nPost 1 1\nPost 3 3\nUnfollow 1 3\nFeed 1\nUnfollow 7 1\nFeed 7\nFollow 1 3\nUnfollow 1 2\nFeed 1",
+    "expected": "feed 1 1\nfeed 7 -\nfeed 1 3,1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 1"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[1]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 7 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "7",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 7",
+        "out": [
+          "feed 7 -"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "7"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 3,1"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[3, 1]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-follow-brings-history",
+    "level": 1,
+    "name": "A follow shows tweets posted before it, an unfollow hides them",
+    "sample": false,
+    "input": "New\nPost 2 21\nPost 2 22\nPost 1 11\nFollow 1 2\nFeed 1\nUnfollow 1 2\nFeed 1\nPost 2 23\nFollow 1 2\nFeed 1",
+    "expected": "feed 1 11,22,21\nfeed 1 11\nfeed 1 23,11,22,21",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 21",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "21"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 22",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "22"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 11,22,21"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[11, 22, 21]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 11"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[11]"
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 23",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "23"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 23,11,22,21"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[23, 11, 22, 21]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-empty-feeds",
+    "level": 1,
+    "name": "Feeds with nothing in them",
+    "sample": false,
+    "input": "New\nFeed 1\nFollow 1 2\nFeed 1\nPost 3 30\nFeed 1\nFeed 3",
+    "expected": "feed 1 -\nfeed 1 -\nfeed 1 -\nfeed 3 30",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 -"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 -"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 30",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 -"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 3",
+        "out": [
+          "feed 3 30"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "3"
+            ],
+            "returns": "[30]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-follow-is-one-way",
+    "level": 1,
+    "name": "Following is one way",
+    "sample": false,
+    "input": "New\nFollow 1 2\nPost 1 11\nPost 2 22\nFeed 1\nFeed 2",
+    "expected": "feed 1 22,11\nfeed 2 22",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 22",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "22"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 22,11"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[22, 11]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 2",
+        "out": [
+          "feed 2 22"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "2"
+            ],
+            "returns": "[22]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-merge-four-sources",
+    "level": 1,
+    "name": "The ten newest across four followees",
+    "sample": false,
+    "input": "New\nFollow 1 2\nFollow 1 3\nFollow 1 4\nFollow 1 5\nPost 2 201\nPost 6 601\nPost 3 301\nPost 1 101\nPost 4 401\nPost 5 501\nPost 2 202\nPost 6 602\nPost 3 302\nPost 5 502\nPost 4 402\nPost 2 203\nPost 1 102\nPost 6 603\nPost 3 303\nPost 5 503\nFeed 1\nFeed 6\nFeed 3",
+    "expected": "feed 1 503,303,102,203,402,502,302,202,501,401\nfeed 6 603,602,601\nfeed 3 303,302,301",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 201",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "201"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 601",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "601"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 301",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "301"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "101"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 401",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "401"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 5 501",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "5",
+              "501"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 202",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "202"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 602",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "602"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 302",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "302"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 5 502",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "5",
+              "502"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 402",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "402"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 203",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "203"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 102",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "102"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 603",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "603"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 303",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "303"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 5 503",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "5",
+              "503"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 503,303,102,203,402,502,302,202,501,401"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[503, 303, 102, 203, 402, 502, 302, 202, 501, 401]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 6",
+        "out": [
+          "feed 6 603,602,601"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "6"
+            ],
+            "returns": "[603, 602, 601]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 3",
+        "out": [
+          "feed 3 303,302,301"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "3"
+            ],
+            "returns": "[303, 302, 301]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-one-busy-followee",
+    "level": 1,
+    "name": "One busy followee fills the whole feed",
+    "sample": false,
+    "input": "New\nPost 3 31\nPost 3 32\nPost 1 11\nPost 2 50\nPost 2 49\nPost 2 48\nPost 2 47\nPost 2 46\nPost 2 45\nPost 2 44\nPost 2 43\nPost 2 42\nPost 2 41\nPost 2 40\nPost 2 39\nFollow 1 2\nFollow 1 3\nFeed 1\nUnfollow 1 2\nFeed 1",
+    "expected": "feed 1 39,40,41,42,43,44,45,46,47,48\nfeed 1 11,32,31",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 31",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "31"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 32",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "32"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 49",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "49"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 48",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "48"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 47",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "47"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 46",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "46"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 45",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "45"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 44",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "44"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 43",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "43"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 42",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "42"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 41",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "41"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 40",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 39",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "39"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 39,40,41,42,43,44,45,46,47,48"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[39, 40, 41, 42, 43, 44, 45, 46, 47, 48]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 11,32,31"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[11, 32, 31]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-exactly-ten-then-eleven",
+    "level": 1,
+    "name": "Ten tweets all fit, the eleventh pushes the oldest out",
+    "sample": false,
+    "input": "New\nFollow 2 1\nPost 1 70\nPost 2 15\nPost 1 33\nPost 2 8\nPost 1 91\nPost 2 42\nPost 1 5\nPost 2 60\nPost 1 27\nPost 2 19\nFeed 2\nFeed 2\nPost 1 84\nFeed 2\nFeed 1",
+    "expected": "feed 2 19,27,60,5,42,91,8,33,15,70\nfeed 2 19,27,60,5,42,91,8,33,15,70\nfeed 2 84,19,27,60,5,42,91,8,33,15\nfeed 1 84,27,5,91,33,70",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 2 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 70",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "70"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 15",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "15"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 33",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "33"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 91",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "91"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 42",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "42"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 60",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 27",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "27"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 19",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "19"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 2",
+        "out": [
+          "feed 2 19,27,60,5,42,91,8,33,15,70"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "2"
+            ],
+            "returns": "[19, 27, 60, 5, 42, 91, 8, 33, 15, 70]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 2",
+        "out": [
+          "feed 2 19,27,60,5,42,91,8,33,15,70"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "2"
+            ],
+            "returns": "[19, 27, 60, 5, 42, 91, 8, 33, 15, 70]"
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 84",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "84"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 2",
+        "out": [
+          "feed 2 84,19,27,60,5,42,91,8,33,15"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "2"
+            ],
+            "returns": "[84, 19, 27, 60, 5, 42, 91, 8, 33, 15]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 84,27,5,91,33,70"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[84, 27, 5, 91, 33, 70]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-mixed-workload",
+    "level": 1,
+    "name": "Five users following and unfollowing",
+    "sample": false,
+    "input": "New\nPost 0 0\nFollow 0 1\nFollow 1 0\nPost 1 15\nPost 2 8\nFeed 0\nFeed 1\nFollow 0 2\nPost 3 4\nPost 2 16\nFeed 0\nUnfollow 0 1\nFeed 0\nFollow 3 0\nFollow 3 2\nPost 0 23\nFeed 3\nUnfollow 3 3\nUnfollow 3 4\nFeed 3\nPost 4 42\nFollow 4 3\nFollow 4 4\nFeed 4",
+    "expected": "feed 0 15,0\nfeed 1 15,0\nfeed 0 16,8,15,0\nfeed 0 16,8,0\nfeed 3 23,16,4,8,0\nfeed 3 23,16,4,8,0\nfeed 4 42,4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 0 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 15",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "15"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 0",
+        "out": [
+          "feed 0 15,0"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "0"
+            ],
+            "returns": "[15, 0]"
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 15,0"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[15, 0]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 0 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 16",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "16"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 0",
+        "out": [
+          "feed 0 16,8,15,0"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "0"
+            ],
+            "returns": "[16, 8, 15, 0]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 0 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 0",
+        "out": [
+          "feed 0 16,8,0"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "0"
+            ],
+            "returns": "[16, 8, 0]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 3 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "3",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 3 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "3",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 0 23",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "0",
+              "23"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 3",
+        "out": [
+          "feed 3 23,16,4,8,0"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "3"
+            ],
+            "returns": "[23, 16, 4, 8, 0]"
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 3 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Unfollow 3 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "3",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 3",
+        "out": [
+          "feed 3 23,16,4,8,0"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "3"
+            ],
+            "returns": "[23, 16, 4, 8, 0]"
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 42",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "42"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 4 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "4",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 4 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "4",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 4",
+        "out": [
+          "feed 4 42,4"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "4"
+            ],
+            "returns": "[42, 4]"
+          }
+        ]
+      }
+    ]
+  }
+]

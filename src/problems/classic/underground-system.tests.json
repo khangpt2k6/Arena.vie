@@ -1,0 +1,2364 @@
+[
+  {
+    "id": "ex-system-api",
+    "level": 1,
+    "name": "Two trips on one route, and the reverse direction",
+    "sample": true,
+    "input": "New\nIn 45 Leyton 3\nIn 27 Leyton 10\nOut 45 Waterloo 15\nOut 27 Waterloo 21\nAvg Leyton Waterloo\nAvg Waterloo Leyton",
+    "expected": "in 45 True\nin 27 True\nout 45 True\nout 27 True\navg Leyton Waterloo 11.50\navg Waterloo Leyton None",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 45 Leyton 3",
+        "out": [
+          "in 45 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "45",
+              "'Leyton'",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 27 Leyton 10",
+        "out": [
+          "in 27 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "27",
+              "'Leyton'",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 45 Waterloo 15",
+        "out": [
+          "out 45 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "45",
+              "'Waterloo'",
+              "15"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 27 Waterloo 21",
+        "out": [
+          "out 27 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "27",
+              "'Waterloo'",
+              "21"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Leyton Waterloo",
+        "out": [
+          "avg Leyton Waterloo 11.50"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Leyton'",
+              "'Waterloo'"
+            ],
+            "returns": "11.5"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Waterloo Leyton",
+        "out": [
+          "avg Waterloo Leyton None"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Waterloo'",
+              "'Leyton'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "double-check-in",
+    "level": 1,
+    "name": "A second check in is refused and the first one stands",
+    "sample": true,
+    "input": "New\nIn 1 Leyton 3\nIn 1 Paradise 5\nOut 1 Cambridge 10\nAvg Leyton Cambridge\nAvg Paradise Cambridge",
+    "expected": "in 1 True\nin 1 False\nout 1 True\navg Leyton Cambridge 7.00\navg Paradise Cambridge None",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Leyton 3",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Leyton'",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Paradise 5",
+        "out": [
+          "in 1 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Paradise'",
+              "5"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Cambridge 10",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Cambridge'",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Leyton Cambridge",
+        "out": [
+          "avg Leyton Cambridge 7.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Leyton'",
+              "'Cambridge'"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Paradise Cambridge",
+        "out": [
+          "avg Paradise Cambridge None"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Paradise'",
+              "'Cambridge'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "check-out-not-checked-in",
+    "level": 1,
+    "name": "Checking out a card that is not checked in",
+    "sample": true,
+    "input": "New\nOut 7 Leyton 5\nIn 7 Leyton 6\nOut 7 Waterloo 9\nOut 7 Waterloo 12\nAvg Leyton Waterloo",
+    "expected": "out 7 False\nin 7 True\nout 7 True\nout 7 False\navg Leyton Waterloo 3.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Out 7 Leyton 5",
+        "out": [
+          "out 7 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "7",
+              "'Leyton'",
+              "5"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "In 7 Leyton 6",
+        "out": [
+          "in 7 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "7",
+              "'Leyton'",
+              "6"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 7 Waterloo 9",
+        "out": [
+          "out 7 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "7",
+              "'Waterloo'",
+              "9"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 7 Waterloo 12",
+        "out": [
+          "out 7 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "7",
+              "'Waterloo'",
+              "12"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Leyton Waterloo",
+        "out": [
+          "avg Leyton Waterloo 3.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Leyton'",
+              "'Waterloo'"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-decimal-averages",
+    "level": 1,
+    "name": "Averages that are not whole numbers",
+    "sample": true,
+    "input": "New\nIn 1 Bank 0\nIn 2 Bank 1\nIn 3 Bank 2\nOut 1 Oval 3\nOut 2 Oval 4\nOut 3 Oval 6\nAvg Bank Oval\nIn 4 Holborn 10\nOut 4 Angel 15\nIn 5 Holborn 20\nOut 5 Angel 26\nAvg Holborn Angel",
+    "expected": "in 1 True\nin 2 True\nin 3 True\nout 1 True\nout 2 True\nout 3 True\navg Bank Oval 3.33\nin 4 True\nout 4 True\nin 5 True\nout 5 True\navg Holborn Angel 5.50",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 0",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 2 Bank 1",
+        "out": [
+          "in 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "2",
+              "'Bank'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 3 Bank 2",
+        "out": [
+          "in 3 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "3",
+              "'Bank'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 3",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Oval 4",
+        "out": [
+          "out 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Oval'",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 3 Oval 6",
+        "out": [
+          "out 3 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "3",
+              "'Oval'",
+              "6"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 3.33"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "3.333333"
+          }
+        ]
+      },
+      {
+        "cmd": "In 4 Holborn 10",
+        "out": [
+          "in 4 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "4",
+              "'Holborn'",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 4 Angel 15",
+        "out": [
+          "out 4 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "4",
+              "'Angel'",
+              "15"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 5 Holborn 20",
+        "out": [
+          "in 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "5",
+              "'Holborn'",
+              "20"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 5 Angel 26",
+        "out": [
+          "out 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "5",
+              "'Angel'",
+              "26"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Holborn Angel",
+        "out": [
+          "avg Holborn Angel 5.50"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Holborn'",
+              "'Angel'"
+            ],
+            "returns": "5.5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "direction-matters",
+    "level": 1,
+    "name": "Trips from A to B never count for B to A",
+    "sample": false,
+    "input": "New\nIn 1 Bank 0\nOut 1 Oval 10\nIn 1 Oval 12\nOut 1 Bank 16\nAvg Bank Oval\nAvg Oval Bank\nIn 2 Oval 20\nOut 2 Bank 26\nAvg Oval Bank\nAvg Bank Oval",
+    "expected": "in 1 True\nout 1 True\nin 1 True\nout 1 True\navg Bank Oval 10.00\navg Oval Bank 4.00\nin 2 True\nout 2 True\navg Oval Bank 5.00\navg Bank Oval 10.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 0",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 10",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Oval 12",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Oval'",
+              "12"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Bank 16",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Bank'",
+              "16"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 10.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Oval Bank",
+        "out": [
+          "avg Oval Bank 4.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Oval'",
+              "'Bank'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "In 2 Oval 20",
+        "out": [
+          "in 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "2",
+              "'Oval'",
+              "20"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Bank 26",
+        "out": [
+          "out 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Bank'",
+              "26"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Oval Bank",
+        "out": [
+          "avg Oval Bank 5.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Oval'",
+              "'Bank'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 10.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "card-reused-after-check-out",
+    "level": 1,
+    "name": "A card can start a new trip once it has checked out",
+    "sample": false,
+    "input": "New\nIn 5 Bank 1\nOut 5 Oval 4\nIn 5 Bank 10\nOut 5 Oval 19\nAvg Bank Oval\nIn 5 Oval 20",
+    "expected": "in 5 True\nout 5 True\nin 5 True\nout 5 True\navg Bank Oval 6.00\nin 5 True",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 5 Bank 1",
+        "out": [
+          "in 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "5",
+              "'Bank'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 5 Oval 4",
+        "out": [
+          "out 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "5",
+              "'Oval'",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 5 Bank 10",
+        "out": [
+          "in 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "5",
+              "'Bank'",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 5 Oval 19",
+        "out": [
+          "out 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "5",
+              "'Oval'",
+              "19"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 6.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "In 5 Oval 20",
+        "out": [
+          "in 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "5",
+              "'Oval'",
+              "20"
+            ],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "same-station-trip",
+    "level": 1,
+    "name": "A trip that ends where it started",
+    "sample": false,
+    "input": "New\nIn 1 Bank 5\nOut 1 Bank 9\nAvg Bank Bank\nAvg Bank Oval",
+    "expected": "in 1 True\nout 1 True\navg Bank Bank 4.00\navg Bank Oval None",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 5",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Bank 9",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Bank'",
+              "9"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Bank",
+        "out": [
+          "avg Bank Bank 4.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Bank'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval None"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zero-length-trip",
+    "level": 1,
+    "name": "A trip that takes no time still counts",
+    "sample": false,
+    "input": "New\nIn 1 Bank 5\nOut 1 Oval 5\nAvg Bank Oval\nIn 2 Bank 7\nOut 2 Oval 13\nAvg Bank Oval",
+    "expected": "in 1 True\nout 1 True\navg Bank Oval 0.00\nin 2 True\nout 2 True\navg Bank Oval 3.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 5",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 5",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 0.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "In 2 Bank 7",
+        "out": [
+          "in 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "2",
+              "'Bank'",
+              "7"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Oval 13",
+        "out": [
+          "out 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Oval'",
+              "13"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 3.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-trip-not-averaged",
+    "level": 1,
+    "name": "An open trip does not count until it checks out",
+    "sample": false,
+    "input": "New\nAvg Bank Oval\nIn 1 Bank 1\nAvg Bank Oval\nOut 1 Oval 4\nAvg Bank Oval",
+    "expected": "avg Bank Oval None\nin 1 True\navg Bank Oval None\nout 1 True\navg Bank Oval 3.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval None"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 1",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval None"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 4",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 3.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "refused-check-in-keeps-time",
+    "level": 1,
+    "name": "A refused check in at the same station keeps the first time",
+    "sample": false,
+    "input": "New\nIn 1 Bank 0\nIn 1 Bank 5\nOut 1 Oval 10\nAvg Bank Oval",
+    "expected": "in 1 True\nin 1 False\nout 1 True\navg Bank Oval 10.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 0",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 5",
+        "out": [
+          "in 1 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "5"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 10",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 10.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "refused-check-out-changes-nothing",
+    "level": 1,
+    "name": "Refused check outs leave every card and route alone",
+    "sample": false,
+    "input": "New\nIn 1 Bank 0\nOut 2 Oval 3\nOut 1 Oval 4\nOut 1 Oval 6\nAvg Bank Oval\nIn 2 Bank 7\nOut 2 Oval 15\nAvg Bank Oval",
+    "expected": "in 1 True\nout 2 False\nout 1 True\nout 1 False\navg Bank Oval 4.00\nin 2 True\nout 2 True\navg Bank Oval 6.00",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 0",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Oval 3",
+        "out": [
+          "out 2 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Oval'",
+              "3"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 4",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 6",
+        "out": [
+          "out 1 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "6"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 4.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "In 2 Bank 7",
+        "out": [
+          "in 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "2",
+              "'Bank'",
+              "7"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Oval 15",
+        "out": [
+          "out 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Oval'",
+              "15"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 6.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "routes-sharing-start",
+    "level": 1,
+    "name": "Routes from one station to different ends are kept apart",
+    "sample": false,
+    "input": "New\nIn 1 Bank 0\nIn 2 Bank 0\nIn 3 Bank 1\nOut 1 Oval 5\nOut 3 Oval 8\nOut 2 Angel 9\nAvg Bank Oval\nAvg Bank Angel\nAvg Oval Angel",
+    "expected": "in 1 True\nin 2 True\nin 3 True\nout 1 True\nout 3 True\nout 2 True\navg Bank Oval 6.00\navg Bank Angel 9.00\navg Oval Angel None",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 0",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 2 Bank 0",
+        "out": [
+          "in 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "2",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 3 Bank 1",
+        "out": [
+          "in 3 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "3",
+              "'Bank'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 5",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 3 Oval 8",
+        "out": [
+          "out 3 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "3",
+              "'Oval'",
+              "8"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Angel 9",
+        "out": [
+          "out 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Angel'",
+              "9"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 6.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Angel",
+        "out": [
+          "avg Bank Angel 9.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Angel'"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Oval Angel",
+        "out": [
+          "avg Oval Angel None"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Oval'",
+              "'Angel'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "many-cards-interleaved",
+    "level": 1,
+    "name": "Several cards travelling at once",
+    "sample": false,
+    "input": "New\nIn 10 Leyton 1\nIn 11 Paradise 2\nIn 12 Leyton 3\nOut 11 Cambridge 12\nIn 11 Cambridge 13\nOut 10 Waterloo 16\nOut 12 Waterloo 20\nIn 10 Leyton 21\nOut 11 Paradise 30\nAvg Leyton Waterloo\nAvg Paradise Cambridge\nAvg Cambridge Paradise\nOut 10 Waterloo 34\nAvg Leyton Waterloo\nIn 12 Leyton 35\nIn 12 Leyton 36\nOut 12 Waterloo 45\nAvg Leyton Waterloo",
+    "expected": "in 10 True\nin 11 True\nin 12 True\nout 11 True\nin 11 True\nout 10 True\nout 12 True\nin 10 True\nout 11 True\navg Leyton Waterloo 16.00\navg Paradise Cambridge 10.00\navg Cambridge Paradise 17.00\nout 10 True\navg Leyton Waterloo 15.00\nin 12 True\nin 12 False\nout 12 True\navg Leyton Waterloo 13.75",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 10 Leyton 1",
+        "out": [
+          "in 10 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "10",
+              "'Leyton'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 11 Paradise 2",
+        "out": [
+          "in 11 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "11",
+              "'Paradise'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 12 Leyton 3",
+        "out": [
+          "in 12 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "12",
+              "'Leyton'",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 11 Cambridge 12",
+        "out": [
+          "out 11 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "11",
+              "'Cambridge'",
+              "12"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 11 Cambridge 13",
+        "out": [
+          "in 11 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "11",
+              "'Cambridge'",
+              "13"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 10 Waterloo 16",
+        "out": [
+          "out 10 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "10",
+              "'Waterloo'",
+              "16"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 12 Waterloo 20",
+        "out": [
+          "out 12 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "12",
+              "'Waterloo'",
+              "20"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 10 Leyton 21",
+        "out": [
+          "in 10 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "10",
+              "'Leyton'",
+              "21"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 11 Paradise 30",
+        "out": [
+          "out 11 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "11",
+              "'Paradise'",
+              "30"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Leyton Waterloo",
+        "out": [
+          "avg Leyton Waterloo 16.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Leyton'",
+              "'Waterloo'"
+            ],
+            "returns": "16"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Paradise Cambridge",
+        "out": [
+          "avg Paradise Cambridge 10.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Paradise'",
+              "'Cambridge'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Cambridge Paradise",
+        "out": [
+          "avg Cambridge Paradise 17.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Cambridge'",
+              "'Paradise'"
+            ],
+            "returns": "17"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 10 Waterloo 34",
+        "out": [
+          "out 10 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "10",
+              "'Waterloo'",
+              "34"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Leyton Waterloo",
+        "out": [
+          "avg Leyton Waterloo 15.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Leyton'",
+              "'Waterloo'"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "In 12 Leyton 35",
+        "out": [
+          "in 12 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "12",
+              "'Leyton'",
+              "35"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 12 Leyton 36",
+        "out": [
+          "in 12 False"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "12",
+              "'Leyton'",
+              "36"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 12 Waterloo 45",
+        "out": [
+          "out 12 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "12",
+              "'Waterloo'",
+              "45"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Leyton Waterloo",
+        "out": [
+          "avg Leyton Waterloo 13.75"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Leyton'",
+              "'Waterloo'"
+            ],
+            "returns": "13.75"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "average-after-each-trip",
+    "level": 1,
+    "name": "The average moves as trips are added",
+    "sample": false,
+    "input": "New\nIn 1 Bank 0\nOut 1 Oval 1\nIn 2 Bank 1\nOut 2 Oval 2\nIn 3 Bank 2\nOut 3 Oval 2\nAvg Bank Oval\nIn 4 Bank 3\nOut 4 Oval 5\nAvg Bank Oval\nIn 5 Bank 6\nOut 5 Oval 13\nAvg Bank Oval\nIn 6 Bank 14\nOut 6 Oval 15\nIn 7 Bank 16\nOut 7 Oval 19\nAvg Bank Oval",
+    "expected": "in 1 True\nout 1 True\nin 2 True\nout 2 True\nin 3 True\nout 3 True\navg Bank Oval 0.67\nin 4 True\nout 4 True\navg Bank Oval 1.00\nin 5 True\nout 5 True\navg Bank Oval 2.20\nin 6 True\nout 6 True\nin 7 True\nout 7 True\navg Bank Oval 2.14",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "In 1 Bank 0",
+        "out": [
+          "in 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "1",
+              "'Bank'",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 1 Oval 1",
+        "out": [
+          "out 1 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "1",
+              "'Oval'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 2 Bank 1",
+        "out": [
+          "in 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "2",
+              "'Bank'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 2 Oval 2",
+        "out": [
+          "out 2 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "2",
+              "'Oval'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 3 Bank 2",
+        "out": [
+          "in 3 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "3",
+              "'Bank'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 3 Oval 2",
+        "out": [
+          "out 3 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "3",
+              "'Oval'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 0.67"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "0.666667"
+          }
+        ]
+      },
+      {
+        "cmd": "In 4 Bank 3",
+        "out": [
+          "in 4 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "4",
+              "'Bank'",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 4 Oval 5",
+        "out": [
+          "out 4 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "4",
+              "'Oval'",
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 1.00"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "In 5 Bank 6",
+        "out": [
+          "in 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "5",
+              "'Bank'",
+              "6"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 5 Oval 13",
+        "out": [
+          "out 5 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "5",
+              "'Oval'",
+              "13"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 2.20"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "2.2"
+          }
+        ]
+      },
+      {
+        "cmd": "In 6 Bank 14",
+        "out": [
+          "in 6 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "6",
+              "'Bank'",
+              "14"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 6 Oval 15",
+        "out": [
+          "out 6 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "6",
+              "'Oval'",
+              "15"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "In 7 Bank 16",
+        "out": [
+          "in 7 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_in",
+            "args": [
+              "7",
+              "'Bank'",
+              "16"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Out 7 Oval 19",
+        "out": [
+          "out 7 True"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "check_out",
+            "args": [
+              "7",
+              "'Oval'",
+              "19"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avg Bank Oval",
+        "out": [
+          "avg Bank Oval 2.14"
+        ],
+        "calls": [
+          {
+            "target": "UndergroundSystem",
+            "method": "average_time",
+            "args": [
+              "'Bank'",
+              "'Oval'"
+            ],
+            "returns": "2.142857"
+          }
+        ]
+      }
+    ]
+  }
+]
