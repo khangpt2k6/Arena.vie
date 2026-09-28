@@ -1,0 +1,4102 @@
+[
+  {
+    "id": "ex-editing-api",
+    "level": 1,
+    "name": "Type, move the cursor, delete",
+    "sample": true,
+    "input": "New\nAppend hello world\nMove 5\nAppend ,\nMove 100\nDelete 5\nAppend there",
+    "expected": "append [hello world]\nmove [hello world]\nappend [hello, world]\nmove [hello, world]\ndelete [hello, ]\nappend [hello, there]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello world",
+        "out": [
+          "append [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello world'"
+            ],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 5",
+        "out": [
+          "move [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "5"
+            ],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append ,",
+        "out": [
+          "append [hello, world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "','"
+            ],
+            "returns": "'hello, world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 100",
+        "out": [
+          "move [hello, world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "100"
+            ],
+            "returns": "'hello, world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 5",
+        "out": [
+          "delete [hello, ]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "5"
+            ],
+            "returns": "'hello, '"
+          }
+        ]
+      },
+      {
+        "cmd": "Append there",
+        "out": [
+          "append [hello, there]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'there'"
+            ],
+            "returns": "'hello, there'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-insert-at-cursor",
+    "level": 1,
+    "name": "Text goes in at the cursor, not at the end",
+    "sample": true,
+    "input": "New\nAppend ace\nMove 1\nAppend b\nMove 3\nAppend d\nMove 0\nAppend _",
+    "expected": "append [ace]\nmove [ace]\nappend [abce]\nmove [abce]\nappend [abcde]\nmove [abcde]\nappend [_abcde]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append ace",
+        "out": [
+          "append [ace]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'ace'"
+            ],
+            "returns": "'ace'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 1",
+        "out": [
+          "move [ace]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "1"
+            ],
+            "returns": "'ace'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append b",
+        "out": [
+          "append [abce]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'abce'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "move [abce]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "3"
+            ],
+            "returns": "'abce'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append d",
+        "out": [
+          "append [abcde]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'d'"
+            ],
+            "returns": "'abcde'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "move [abcde]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'abcde'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append _",
+        "out": [
+          "append [_abcde]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'_'"
+            ],
+            "returns": "'_abcde'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-delete-keeps-text-after-cursor",
+    "level": 1,
+    "name": "Backspace in the middle keeps what follows",
+    "sample": true,
+    "input": "New\nAppend abcdef\nMove 4\nDelete 2\nAppend XY",
+    "expected": "append [abcdef]\nmove [abcdef]\ndelete [abef]\nappend [abXYef]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abcdef",
+        "out": [
+          "append [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abcdef'"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 4",
+        "out": [
+          "move [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "4"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 2",
+        "out": [
+          "delete [abef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "2"
+            ],
+            "returns": "'abef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append XY",
+        "out": [
+          "append [abXYef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'XY'"
+            ],
+            "returns": "'abXYef'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-move-clamps",
+    "level": 1,
+    "name": "Positions outside the text are clamped",
+    "sample": false,
+    "input": "New\nAppend abc\nMove -5\nAppend X\nMove 99\nAppend Y\nMove 4\nAppend Z",
+    "expected": "append [abc]\nmove [abc]\nappend [Xabc]\nmove [Xabc]\nappend [XabcY]\nmove [XabcY]\nappend [XabcZY]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abc",
+        "out": [
+          "append [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abc'"
+            ],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move -5",
+        "out": [
+          "move [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "-5"
+            ],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [Xabc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'Xabc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 99",
+        "out": [
+          "move [Xabc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "99"
+            ],
+            "returns": "'Xabc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append Y",
+        "out": [
+          "append [XabcY]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'Y'"
+            ],
+            "returns": "'XabcY'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 4",
+        "out": [
+          "move [XabcY]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "4"
+            ],
+            "returns": "'XabcY'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append Z",
+        "out": [
+          "append [XabcZY]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'Z'"
+            ],
+            "returns": "'XabcZY'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-delete-past-start",
+    "level": 1,
+    "name": "Delete stops at the start of the text",
+    "sample": false,
+    "input": "New\nAppend hello\nMove 2\nDelete 10\nDelete 1\nMove 100\nDelete 2",
+    "expected": "append [hello]\nmove [hello]\ndelete [llo]\ndelete [llo]\nmove [llo]\ndelete [l]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello",
+        "out": [
+          "append [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 2",
+        "out": [
+          "move [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "2"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 10",
+        "out": [
+          "delete [llo]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "10"
+            ],
+            "returns": "'llo'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 1",
+        "out": [
+          "delete [llo]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "1"
+            ],
+            "returns": "'llo'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 100",
+        "out": [
+          "move [llo]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "100"
+            ],
+            "returns": "'llo'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 2",
+        "out": [
+          "delete [l]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "2"
+            ],
+            "returns": "'l'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-spaces-are-characters",
+    "level": 1,
+    "name": "Spaces are inserted and deleted like any character",
+    "sample": false,
+    "input": "New\nAppend one two\nAppend  three\nMove 3\nDelete 3\nMove 100\nDelete 6",
+    "expected": "append [one two]\nappend [one two three]\nmove [one two three]\ndelete [ two three]\nmove [ two three]\ndelete [ two]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append one two",
+        "out": [
+          "append [one two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'one two'"
+            ],
+            "returns": "'one two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append  three",
+        "out": [
+          "append [one two three]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "' three'"
+            ],
+            "returns": "'one two three'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "move [one two three]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "3"
+            ],
+            "returns": "'one two three'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 3",
+        "out": [
+          "delete [ two three]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "3"
+            ],
+            "returns": "' two three'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 100",
+        "out": [
+          "move [ two three]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "100"
+            ],
+            "returns": "' two three'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 6",
+        "out": [
+          "delete [ two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "6"
+            ],
+            "returns": "' two'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-empty-document",
+    "level": 1,
+    "name": "An empty document",
+    "sample": false,
+    "input": "New\nMove 5\nDelete 3\nAppend x\nMove -1\nDelete 1",
+    "expected": "move []\ndelete []\nappend [x]\nmove [x]\ndelete [x]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Move 5",
+        "out": [
+          "move []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "5"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 3",
+        "out": [
+          "delete []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "3"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Append x",
+        "out": [
+          "append [x]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'x'"
+            ],
+            "returns": "'x'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move -1",
+        "out": [
+          "move [x]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "-1"
+            ],
+            "returns": "'x'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 1",
+        "out": [
+          "delete [x]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "1"
+            ],
+            "returns": "'x'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-clipboard-api",
+    "level": 2,
+    "name": "Cut a word, paste it back, replace a selection",
+    "sample": true,
+    "input": "New\nAppend brown quick fox\nSelect 0 6\nCut\nMove 6\nPaste\nSelect 12 15\nCopy\nAppend dog",
+    "expected": "append [brown quick fox]\nselect [brown ]\ncut [quick fox]\nmove [quick fox]\npaste [quick brown fox]\nselect [fox]\ncopy [fox]\nappend [quick brown dog]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append brown quick fox",
+        "out": [
+          "append [brown quick fox]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'brown quick fox'"
+            ],
+            "returns": "'brown quick fox'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 6",
+        "out": [
+          "select [brown ]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "6"
+            ],
+            "returns": "'brown '"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut",
+        "out": [
+          "cut [quick fox]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cut",
+            "args": [],
+            "returns": "'quick fox'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 6",
+        "out": [
+          "move [quick fox]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "6"
+            ],
+            "returns": "'quick fox'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [quick brown fox]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'quick brown fox'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 12 15",
+        "out": [
+          "select [fox]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "12",
+              "15"
+            ],
+            "returns": "'fox'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy [fox]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "'fox'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append dog",
+        "out": [
+          "append [quick brown dog]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'dog'"
+            ],
+            "returns": "'quick brown dog'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-delete-removes-selection",
+    "level": 2,
+    "name": "Delete removes the selection, whatever the count",
+    "sample": true,
+    "input": "New\nAppend abcdefgh\nSelect 2 5\nDelete 1\nAppend X\nSelect 0 1\nDelete 99",
+    "expected": "append [abcdefgh]\nselect [cde]\ndelete [abfgh]\nappend [abXfgh]\nselect [a]\ndelete [bXfgh]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abcdefgh",
+        "out": [
+          "append [abcdefgh]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abcdefgh'"
+            ],
+            "returns": "'abcdefgh'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 2 5",
+        "out": [
+          "select [cde]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": "'cde'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 1",
+        "out": [
+          "delete [abfgh]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "1"
+            ],
+            "returns": "'abfgh'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [abXfgh]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'abXfgh'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 1",
+        "out": [
+          "select [a]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 99",
+        "out": [
+          "delete [bXfgh]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "99"
+            ],
+            "returns": "'bXfgh'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-empty-clipboard",
+    "level": 2,
+    "name": "Nothing copied yet",
+    "sample": true,
+    "input": "New\nAppend hello\nPaste\nCopy\nCut\nSelect 0 1\nPaste\nAppend J",
+    "expected": "append [hello]\npaste [hello]\ncopy []\ncut [hello]\nselect [h]\npaste [hello]\nappend [Jello]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello",
+        "out": [
+          "append [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut",
+        "out": [
+          "cut [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cut",
+            "args": [],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 1",
+        "out": [
+          "select [h]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'h'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append J",
+        "out": [
+          "append [Jello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'J'"
+            ],
+            "returns": "'Jello'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-move-ends-selection",
+    "level": 2,
+    "name": "Moving the cursor ends the selection",
+    "sample": false,
+    "input": "New\nAppend hello\nSelect 1 4\nMove 5\nAppend !\nDelete 1",
+    "expected": "append [hello]\nselect [ell]\nmove [hello]\nappend [hello!]\ndelete [hello]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello",
+        "out": [
+          "append [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 1 4",
+        "out": [
+          "select [ell]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "1",
+              "4"
+            ],
+            "returns": "'ell'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 5",
+        "out": [
+          "move [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "5"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append !",
+        "out": [
+          "append [hello!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'!'"
+            ],
+            "returns": "'hello!'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 1",
+        "out": [
+          "delete [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "1"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-select-clamps-and-empty",
+    "level": 2,
+    "name": "Select clamps, and an empty range selects nothing",
+    "sample": false,
+    "input": "New\nAppend abcdef\nSelect -3 2\nSelect 4 100\nSelect 3 3\nAppend X\nSelect 10 20\nAppend Y",
+    "expected": "append [abcdef]\nselect [ab]\nselect [ef]\nselect []\nappend [abcXdef]\nselect []\nappend [abcXdefY]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abcdef",
+        "out": [
+          "append [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abcdef'"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select -3 2",
+        "out": [
+          "select [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "-3",
+              "2"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 4 100",
+        "out": [
+          "select [ef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "4",
+              "100"
+            ],
+            "returns": "'ef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 3 3",
+        "out": [
+          "select []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [abcXdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'abcXdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 10 20",
+        "out": [
+          "select []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "10",
+              "20"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Append Y",
+        "out": [
+          "append [abcXdefY]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'Y'"
+            ],
+            "returns": "'abcXdefY'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-copy-keeps-selection",
+    "level": 2,
+    "name": "Copy keeps the selection, paste replaces it",
+    "sample": false,
+    "input": "New\nAppend ab\nSelect 0 2\nCopy\nCopy\nPaste\nPaste\nPaste",
+    "expected": "append [ab]\nselect [ab]\ncopy [ab]\ncopy [ab]\npaste [ab]\npaste [abab]\npaste [ababab]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append ab",
+        "out": [
+          "append [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'ab'"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 2",
+        "out": [
+          "select [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [abab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'abab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [ababab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'ababab'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-copy-replaces-clipboard",
+    "level": 2,
+    "name": "The clipboard holds the latest copy and can be pasted again",
+    "sample": false,
+    "input": "New\nAppend one two\nSelect 0 4\nCut\nSelect 0 3\nCopy\nMove 100\nPaste\nPaste",
+    "expected": "append [one two]\nselect [one ]\ncut [two]\nselect [two]\ncopy [two]\nmove [two]\npaste [twotwo]\npaste [twotwotwo]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append one two",
+        "out": [
+          "append [one two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'one two'"
+            ],
+            "returns": "'one two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 4",
+        "out": [
+          "select [one ]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "4"
+            ],
+            "returns": "'one '"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut",
+        "out": [
+          "cut [two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cut",
+            "args": [],
+            "returns": "'two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 3",
+        "out": [
+          "select [two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "3"
+            ],
+            "returns": "'two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy [two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "'two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 100",
+        "out": [
+          "move [two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "100"
+            ],
+            "returns": "'two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [twotwo]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'twotwo'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [twotwotwo]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'twotwotwo'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-select-replaces-selection",
+    "level": 2,
+    "name": "A new selection replaces the old one",
+    "sample": false,
+    "input": "New\nAppend abcdef\nSelect 0 2\nSelect 3 5\nAppend X",
+    "expected": "append [abcdef]\nselect [ab]\nselect [de]\nappend [abcXf]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abcdef",
+        "out": [
+          "append [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abcdef'"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 2",
+        "out": [
+          "select [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 3 5",
+        "out": [
+          "select [de]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "3",
+              "5"
+            ],
+            "returns": "'de'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [abcXf]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'abcXf'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-history-api",
+    "level": 3,
+    "name": "Undo, redo, and a new change clears redo",
+    "sample": true,
+    "input": "New\nAppend hello\nAppend  world\nMove 0\nUndo\nAppend !\nRedo\nUndo\nRedo",
+    "expected": "append [hello]\nappend [hello world]\nmove [hello world]\nundo [hello]\nappend [hello!]\nredo [hello!]\nundo [hello]\nredo [hello!]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello",
+        "out": [
+          "append [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append  world",
+        "out": [
+          "append [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "' world'"
+            ],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "move [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append !",
+        "out": [
+          "append [hello!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'!'"
+            ],
+            "returns": "'hello!'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [hello!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'hello!'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [hello!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'hello!'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-undo-delete",
+    "level": 3,
+    "name": "Undoing a delete puts the characters and the cursor back",
+    "sample": true,
+    "input": "New\nAppend abcdef\nDelete 2\nMove 0\nUndo\nAppend X",
+    "expected": "append [abcdef]\ndelete [abcd]\nmove [abcd]\nundo [abcdef]\nappend [abcdefX]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abcdef",
+        "out": [
+          "append [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abcdef'"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 2",
+        "out": [
+          "delete [abcd]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "2"
+            ],
+            "returns": "'abcd'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "move [abcd]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'abcd'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [abcdefX]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'abcdefX'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-undo-selection-change",
+    "level": 3,
+    "name": "Undoing a replaced selection does not bring the selection back",
+    "sample": true,
+    "input": "New\nAppend hello world\nSelect 0 5\nAppend HEY\nUndo\nAppend !",
+    "expected": "append [hello world]\nselect [hello]\nappend [HEY world]\nundo [hello world]\nappend [hello! world]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello world",
+        "out": [
+          "append [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello world'"
+            ],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 5",
+        "out": [
+          "select [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "5"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append HEY",
+        "out": [
+          "append [HEY world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'HEY'"
+            ],
+            "returns": "'HEY world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append !",
+        "out": [
+          "append [hello! world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'!'"
+            ],
+            "returns": "'hello! world'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-cut-undo-keeps-clipboard",
+    "level": 3,
+    "name": "Undo leaves the clipboard alone",
+    "sample": false,
+    "input": "New\nAppend abc\nSelect 0 1\nCut\nUndo\nMove 100\nPaste\nRedo",
+    "expected": "append [abc]\nselect [a]\ncut [bc]\nundo [abc]\nmove [abc]\npaste [abca]\nredo [abca]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abc",
+        "out": [
+          "append [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abc'"
+            ],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 1",
+        "out": [
+          "select [a]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut",
+        "out": [
+          "cut [bc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cut",
+            "args": [],
+            "returns": "'bc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 100",
+        "out": [
+          "move [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "100"
+            ],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [abca]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'abca'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [abca]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'abca'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-no-change-not-recorded",
+    "level": 3,
+    "name": "Calls that change nothing are not recorded",
+    "sample": false,
+    "input": "New\nUndo\nRedo\nAppend ab\nMove 0\nDelete 3\nCut\nPaste\nUndo\nUndo",
+    "expected": "undo []\nredo []\nappend [ab]\nmove [ab]\ndelete [ab]\ncut [ab]\npaste [ab]\nundo []\nundo []",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Append ab",
+        "out": [
+          "append [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'ab'"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "move [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 3",
+        "out": [
+          "delete [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "3"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut",
+        "out": [
+          "cut [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cut",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-many-undos-and-redos",
+    "level": 3,
+    "name": "Undo back to the start, then redo to the end",
+    "sample": false,
+    "input": "New\nAppend a\nAppend b\nAppend c\nUndo\nUndo\nUndo\nUndo\nRedo\nRedo\nRedo\nRedo",
+    "expected": "append [a]\nappend [ab]\nappend [abc]\nundo [ab]\nundo [a]\nundo []\nundo []\nredo [a]\nredo [ab]\nredo [abc]\nredo [abc]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append a",
+        "out": [
+          "append [a]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append b",
+        "out": [
+          "append [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append c",
+        "out": [
+          "append [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [a]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [a]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'abc'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-redo-with-nothing-keeps-selection",
+    "level": 3,
+    "name": "Redo with nothing to redo keeps the selection",
+    "sample": false,
+    "input": "New\nAppend abc\nSelect 0 1\nRedo\nAppend X\nUndo\nAppend Y",
+    "expected": "append [abc]\nselect [a]\nredo [abc]\nappend [Xbc]\nundo [abc]\nappend [aYbc]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abc",
+        "out": [
+          "append [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abc'"
+            ],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 1",
+        "out": [
+          "select [a]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [Xbc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'Xbc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [abc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'abc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append Y",
+        "out": [
+          "append [aYbc]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'Y'"
+            ],
+            "returns": "'aYbc'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l3-redo-survives-non-changes",
+    "level": 3,
+    "name": "Moving, selecting and copying keep the redo history",
+    "sample": false,
+    "input": "New\nAppend one\nAppend  two\nUndo\nMove 0\nDelete 1\nSelect 0 2\nCopy\nMove 3\nRedo\nUndo\nUndo",
+    "expected": "append [one]\nappend [one two]\nundo [one]\nmove [one]\ndelete [one]\nselect [on]\ncopy [on]\nmove [one]\nredo [one two]\nundo [one]\nundo []",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append one",
+        "out": [
+          "append [one]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'one'"
+            ],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append  two",
+        "out": [
+          "append [one two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "' two'"
+            ],
+            "returns": "'one two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [one]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "move [one]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Delete 1",
+        "out": [
+          "delete [one]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "delete",
+            "args": [
+              "1"
+            ],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 2",
+        "out": [
+          "select [on]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'on'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy [on]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "'on'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "move [one]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "3"
+            ],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [one two]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'one two'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [one]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'one'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-documents-api",
+    "level": 4,
+    "name": "Two documents, each with its own history",
+    "sample": true,
+    "input": "New\nAppend hello\nAppend  world\nCreate notes\nCreate main\nSwitch notes\nAppend bye\nSwitch main\nUndo",
+    "expected": "append [hello]\nappend [hello world]\ncreate notes true\ncreate main false\nswitch notes true\nappend [bye]\nswitch main true\nundo [hello]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hello",
+        "out": [
+          "append [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hello'"
+            ],
+            "returns": "'hello'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append  world",
+        "out": [
+          "append [hello world]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "' world'"
+            ],
+            "returns": "'hello world'"
+          }
+        ]
+      },
+      {
+        "cmd": "Create notes",
+        "out": [
+          "create notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Create main",
+        "out": [
+          "create main false"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'main'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch notes",
+        "out": [
+          "switch notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append bye",
+        "out": [
+          "append [bye]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'bye'"
+            ],
+            "returns": "'bye'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [hello]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'hello'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-clipboard-shared",
+    "level": 4,
+    "name": "The clipboard is shared between documents",
+    "sample": true,
+    "input": "New\nAppend red\nSelect 0 3\nCopy\nMove 3\nCreate notes\nSwitch notes\nPaste\nAppend  blue\nSelect 3 8\nCut\nSwitch main\nPaste",
+    "expected": "append [red]\nselect [red]\ncopy [red]\nmove [red]\ncreate notes true\nswitch notes true\npaste [red]\nappend [red blue]\nselect [ blue]\ncut [red]\nswitch main true\npaste [red blue]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append red",
+        "out": [
+          "append [red]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'red'"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 3",
+        "out": [
+          "select [red]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "3"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Copy",
+        "out": [
+          "copy [red]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "copy",
+            "args": [],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "move [red]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "3"
+            ],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Create notes",
+        "out": [
+          "create notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch notes",
+        "out": [
+          "switch notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [red]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Append  blue",
+        "out": [
+          "append [red blue]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "' blue'"
+            ],
+            "returns": "'red blue'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 3 8",
+        "out": [
+          "select [ blue]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "3",
+              "8"
+            ],
+            "returns": "' blue'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cut",
+        "out": [
+          "cut [red]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "cut",
+            "args": [],
+            "returns": "'red'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste [red blue]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "'red blue'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-history-per-document",
+    "level": 4,
+    "name": "Undo never reaches into another document",
+    "sample": false,
+    "input": "New\nAppend a1\nCreate b\nSwitch b\nAppend b1\nSwitch main\nAppend a2\nSwitch b\nAppend b2\nUndo\nUndo\nUndo\nSwitch main\nUndo\nRedo",
+    "expected": "append [a1]\ncreate b true\nswitch b true\nappend [b1]\nswitch main true\nappend [a1a2]\nswitch b true\nappend [b1b2]\nundo [b1]\nundo []\nundo []\nswitch main true\nundo [a1]\nredo [a1a2]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append a1",
+        "out": [
+          "append [a1]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'a1'"
+            ],
+            "returns": "'a1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Create b",
+        "out": [
+          "create b true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch b",
+        "out": [
+          "switch b true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append b1",
+        "out": [
+          "append [b1]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'b1'"
+            ],
+            "returns": "'b1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append a2",
+        "out": [
+          "append [a1a2]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'a2'"
+            ],
+            "returns": "'a1a2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch b",
+        "out": [
+          "switch b true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'b'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append b2",
+        "out": [
+          "append [b1b2]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'b2'"
+            ],
+            "returns": "'b1b2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [b1]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'b1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo [a1]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "'a1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Redo",
+        "out": [
+          "redo [a1a2]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "redo",
+            "args": [],
+            "returns": "'a1a2'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-cursor-and-selection-kept",
+    "level": 4,
+    "name": "A document keeps its cursor and selection while inactive",
+    "sample": false,
+    "input": "New\nAppend abcdef\nMove 3\nCreate other\nSwitch other\nAppend zzz\nSwitch main\nAppend X\nSelect 0 2\nSwitch other\nMove 0\nSwitch main\nAppend Y",
+    "expected": "append [abcdef]\nmove [abcdef]\ncreate other true\nswitch other true\nappend [zzz]\nswitch main true\nappend [abcXdef]\nselect [ab]\nswitch other true\nmove [zzz]\nswitch main true\nappend [YcXdef]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append abcdef",
+        "out": [
+          "append [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'abcdef'"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 3",
+        "out": [
+          "move [abcdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "3"
+            ],
+            "returns": "'abcdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Create other",
+        "out": [
+          "create other true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'other'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch other",
+        "out": [
+          "switch other true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'other'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append zzz",
+        "out": [
+          "append [zzz]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'zzz'"
+            ],
+            "returns": "'zzz'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append X",
+        "out": [
+          "append [abcXdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'X'"
+            ],
+            "returns": "'abcXdef'"
+          }
+        ]
+      },
+      {
+        "cmd": "Select 0 2",
+        "out": [
+          "select [ab]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "select",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'ab'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch other",
+        "out": [
+          "switch other true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'other'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Move 0",
+        "out": [
+          "move [zzz]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "move",
+            "args": [
+              "0"
+            ],
+            "returns": "'zzz'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append Y",
+        "out": [
+          "append [YcXdef]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'Y'"
+            ],
+            "returns": "'YcXdef'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-switch-unknown-and-self",
+    "level": 4,
+    "name": "Switching to a missing document changes nothing",
+    "sample": false,
+    "input": "New\nAppend hi\nSwitch ghost\nAppend !\nSwitch main\nAppend ?",
+    "expected": "append [hi]\nswitch ghost false\nappend [hi!]\nswitch main true\nappend [hi!?]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append hi",
+        "out": [
+          "append [hi]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'hi'"
+            ],
+            "returns": "'hi'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch ghost",
+        "out": [
+          "switch ghost false"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'ghost'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Append !",
+        "out": [
+          "append [hi!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'!'"
+            ],
+            "returns": "'hi!'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append ?",
+        "out": [
+          "append [hi!?]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'?'"
+            ],
+            "returns": "'hi!?'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-create-duplicate-keeps-content",
+    "level": 4,
+    "name": "Creating a name that exists fails and keeps the document",
+    "sample": false,
+    "input": "New\nCreate notes\nSwitch notes\nAppend keep\nCreate notes\nAppend  me\nSwitch main\nSwitch notes\nAppend !",
+    "expected": "create notes true\nswitch notes true\nappend [keep]\ncreate notes false\nappend [keep me]\nswitch main true\nswitch notes true\nappend [keep me!]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Create notes",
+        "out": [
+          "create notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch notes",
+        "out": [
+          "switch notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append keep",
+        "out": [
+          "append [keep]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'keep'"
+            ],
+            "returns": "'keep'"
+          }
+        ]
+      },
+      {
+        "cmd": "Create notes",
+        "out": [
+          "create notes false"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Append  me",
+        "out": [
+          "append [keep me]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "' me'"
+            ],
+            "returns": "'keep me'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch main",
+        "out": [
+          "switch main true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'main'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch notes",
+        "out": [
+          "switch notes true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'notes'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append !",
+        "out": [
+          "append [keep me!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'!'"
+            ],
+            "returns": "'keep me!'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l4-create-does-not-switch",
+    "level": 4,
+    "name": "A new document is empty and not active until switched to",
+    "sample": false,
+    "input": "New\nAppend main text\nCreate side\nAppend !\nSwitch side\nUndo\nPaste\nAppend fresh",
+    "expected": "append [main text]\ncreate side true\nappend [main text!]\nswitch side true\nundo []\npaste []\nappend [fresh]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Append main text",
+        "out": [
+          "append [main text]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'main text'"
+            ],
+            "returns": "'main text'"
+          }
+        ]
+      },
+      {
+        "cmd": "Create side",
+        "out": [
+          "create side true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "create",
+            "args": [
+              "'side'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Append !",
+        "out": [
+          "append [main text!]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'!'"
+            ],
+            "returns": "'main text!'"
+          }
+        ]
+      },
+      {
+        "cmd": "Switch side",
+        "out": [
+          "switch side true"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "switch",
+            "args": [
+              "'side'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "undo",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Paste",
+        "out": [
+          "paste []"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "paste",
+            "args": [],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Append fresh",
+        "out": [
+          "append [fresh]"
+        ],
+        "calls": [
+          {
+            "target": "TextEditor",
+            "method": "append",
+            "args": [
+              "'fresh'"
+            ],
+            "returns": "'fresh'"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -20,6 +20,14 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
 RULES = {
+    "document-editor": {
+        "forbidden": {
+            1: ["select [", "copy [", "cut [", "paste [", "undo [", "redo [", "create ", "switch "],
+            2: ["undo [", "redo [", "create ", "switch "],
+            3: ["create ", "switch "],
+        },
+        "required": {2: "select [", 3: "undo [", 4: "switch "},
+    },
     "overheat-controller": {
         "forbidden": {1: ["cooling", "shutdown"], 2: ["shutdown"]},
         "required": {2: "cooling", 3: "shutdown"},

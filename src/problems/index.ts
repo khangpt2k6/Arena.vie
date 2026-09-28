@@ -28,6 +28,7 @@ import { debugSnapshotLedger } from './codebase/debug-snapshot-ledger/meta'
 import { debugTaskScheduler } from './codebase/debug-task-scheduler/meta'
 import { bankingSystem } from './icf/banking-system'
 import { buildScheduler } from './icf/build-scheduler'
+import { documentEditor } from './icf/document-editor'
 import { fileHostingService } from './icf/file-hosting-service'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
@@ -116,6 +117,7 @@ export const problems: Problem[] = [
   fileHostingService,
   inMemoryDatabase,
   bankingSystem,
+  documentEditor,
   overheatController,
   buildScheduler,
   // Integrating what you do not control
