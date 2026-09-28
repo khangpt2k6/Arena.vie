@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase, isSupabaseConfigured } from './supabase'
+import { supabase, isSupabaseConfigured, supabaseEndpoint } from './supabase'
 import { pullFromCloud, startPushing, stopPushing } from './sync'
 
 export type SyncState = 'off' | 'signed-out' | 'syncing' | 'ready' | 'error'
@@ -71,7 +71,39 @@ if (supabase) {
   })
 }
 
-export type OAuthProvider = 'google' | 'github'
+export type OAuthProvider = 'google' | 'github' | 'azure' | 'discord' | 'gitlab' | 'linkedin_oidc'
+
+let enabled: Promise<ReadonlySet<string>> | null = null
+
+/**
+ * Which sign in providers are switched on in the Supabase project.
+ *
+ * Read from the project's public auth settings, the same endpoint the
+ * dashboard's provider list reflects, so turning a provider on there is all it
+ * takes for its button to appear. A button for a provider that is off would
+ * send the user to a raw "Unsupported provider" error page, so a failed read
+ * means no buttons, and the magic link is still there.
+ */
+export function enabledProviders(): Promise<ReadonlySet<string>> {
+  if (!supabaseEndpoint) return Promise.resolve(new Set())
+  const { url, anonKey } = supabaseEndpoint
+  enabled ??= fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } })
+    .then((response) => (response.ok ? response.json() : { external: {} }))
+    .then(
+      (settings: { external?: Record<string, boolean> }) =>
+        new Set(
+          Object.entries(settings.external ?? {})
+            .filter(([, on]) => on === true)
+            .map(([name]) => name),
+        ),
+    )
+    .catch(() => {
+      // Try again on the next panel that opens rather than caching a failure.
+      enabled = null
+      return new Set<string>()
+    })
+  return enabled
+}
 
 /**
  * Hands the browser to the provider and comes back to the page you left.
@@ -89,7 +121,12 @@ export async function signInWithProvider(
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.href },
+    options: {
+      redirectTo: window.location.href,
+      // Microsoft only returns an email address when asked for it, and an
+      // account with no email cannot be told apart from a new one.
+      scopes: provider === 'azure' ? 'email' : undefined,
+    },
   })
   if (error) return { ok: false, message: error.message }
   // On success the browser is already navigating away, so nothing to report.

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
-import { sendMagicLink, signInWithProvider } from '../lib/auth'
+import { enabledProviders, sendMagicLink, signInWithProvider } from '../lib/auth'
 import type { OAuthProvider } from '../lib/auth'
 
 /**
@@ -42,32 +42,69 @@ function GoogleMark() {
   )
 }
 
+function MicrosoftMark() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" aria-hidden="true">
+      <path fill="#F25022" d="M1 1h6.6v6.6H1z" />
+      <path fill="#7FBA00" d="M8.4 1H15v6.6H8.4z" />
+      <path fill="#00A4EF" d="M1 8.4h6.6V15H1z" />
+      <path fill="#FFB900" d="M8.4 8.4H15V15H8.4z" />
+    </svg>
+  )
+}
+
+function DiscordMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+      <path fill="#5865F2" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
+    </svg>
+  )
+}
+
+function GitLabMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+      <path fill="#FC6D26" d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z" />
+    </svg>
+  )
+}
+
+function LinkedInMark() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" aria-hidden="true">
+      <rect width="16" height="16" rx="2.5" fill="#0A66C2" />
+      <path fill="#fff" d="M3.6 6.2h1.9V12H3.6zM4.55 3.3a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM6.8 6.2h1.8v.8c.3-.5 1-.95 2-.95 1.9 0 2.3 1.2 2.3 2.8V12H11V9.2c0-.7 0-1.55-.95-1.55-.95 0-1.1.74-1.1 1.5V12H6.8z" />
+    </svg>
+  )
+}
+
+/** Every provider the panel knows how to draw, in the order they are offered. */
 const ALL_PROVIDERS: { id: OAuthProvider; label: string; Mark: ComponentType }[] = [
-  { id: 'github', label: 'Continue with GitHub', Mark: GitHubMark },
   { id: 'google', label: 'Continue with Google', Mark: GoogleMark },
+  { id: 'github', label: 'Continue with GitHub', Mark: GitHubMark },
+  { id: 'azure', label: 'Continue with Microsoft', Mark: MicrosoftMark },
+  { id: 'linkedin_oidc', label: 'Continue with LinkedIn', Mark: LinkedInMark },
+  { id: 'discord', label: 'Continue with Discord', Mark: DiscordMark },
+  { id: 'gitlab', label: 'Continue with GitLab', Mark: GitLabMark },
 ]
 
-/**
- * Which providers this deployment actually has turned on, as a comma separated
- * list in VITE_OAUTH_PROVIDERS.
- *
- * A provider has to be enabled on the Supabase project with a client id and
- * secret from the provider itself, and the browser has no way to ask whether
- * that was done. Offering a button for a provider that is off sends the user
- * to a raw `{"error_code":"validation_failed","msg":"Unsupported provider"}`
- * page, so the default is none and a button appears only once the deployment
- * says the provider is ready.
- */
-const ENABLED = new Set(
-  ((import.meta.env.VITE_OAUTH_PROVIDERS as string | undefined) ?? '')
-    .split(',')
-    .map((name) => name.trim().toLowerCase())
-    .filter(Boolean),
-)
-
-const PROVIDERS = ALL_PROVIDERS.filter((provider) => ENABLED.has(provider.id))
+/** The providers switched on in the Supabase project. Empty until the settings arrive. */
+function useProviders() {
+  const [on, setOn] = useState<ReadonlySet<string>>(() => new Set())
+  useEffect(() => {
+    let live = true
+    void enabledProviders().then((names) => {
+      if (live) setOn(names)
+    })
+    return () => {
+      live = false
+    }
+  }, [])
+  return ALL_PROVIDERS.filter((provider) => on.has(provider.id))
+}
 
 export function SignInPanel({ compact = false }: { compact?: boolean }) {
+  const PROVIDERS = useProviders()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState<OAuthProvider | 'email' | null>(null)
   const [notice, setNotice] = useState<{ ok: boolean; message: string } | null>(null)

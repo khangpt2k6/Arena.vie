@@ -29,3 +29,7 @@ export const supabase: SupabaseClient | null =
     : null
 
 export const isSupabaseConfigured = supabase !== null
+
+/** Where the project lives, for the few public endpoints the client library does not wrap. */
+export const supabaseEndpoint: { url: string; anonKey: string } | null =
+  url && anonKey ? { url, anonKey } : null
