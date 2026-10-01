@@ -21,6 +21,8 @@ const CATEGORY_STYLE: Record<Category, string> = {
   integration: 'bg-surface-alt text-ink-soft ring-line',
   tutorial: 'bg-surface-alt text-ink-soft ring-line',
   codebase: 'bg-surface-alt text-ink-soft ring-line',
+  review: 'bg-surface-alt text-ink-soft ring-line',
+  ai: 'bg-brand-soft text-ink ring-brand-ring/70',
 }
 
 const CATEGORY_SHORT: Record<Category, string> = {
@@ -31,6 +33,8 @@ const CATEGORY_SHORT: Record<Category, string> = {
   integration: 'Integration',
   tutorial: 'Tutorial',
   codebase: 'Codebase',
+  review: 'PR review',
+  ai: 'AI round',
 }
 
 export function CategoryBadge({ value }: { value: Category }) {

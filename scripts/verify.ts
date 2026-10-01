@@ -118,6 +118,8 @@ if (wanted && selected.length === 0) {
 }
 
 for (const problem of selected) {
+  // A review has nothing to run. scripts/check_review.py holds its answer key.
+  if (problem.review) continue
   const reference = problem.reference.python
   const runner = problem.runner.python
   if (!reference || !runner) {

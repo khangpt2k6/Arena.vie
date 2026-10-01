@@ -28,8 +28,11 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
  * pattern until it is muscle memory, `debug` hands over code that already runs
  * and is wrong, `integration` hands over a collaborator the solver does not
  * control and cannot trust, `tutorial` walks one design a step at a time
- * and does not open the next step until the current one passes, and
- * `codebase` hands over a small repository with a README and a terminal.
+ * and does not open the next step until the current one passes,
+ * `codebase` hands over a small repository with a README and a terminal,
+ * `review` hands over a pull request to review rather than code to write, and
+ * `ai` is a codebase task with an assistant in the room that can read the
+ * files but cannot edit them.
  */
 export type Category =
   | 'icf'
@@ -39,6 +42,8 @@ export type Category =
   | 'integration'
   | 'tutorial'
   | 'codebase'
+  | 'review'
+  | 'ai'
 
 /** One real call the command made into the solver's classes. */
 export interface TraceCall {
@@ -161,6 +166,8 @@ export type TopicGroupId =
   | 'simulation'
   | 'integration'
   | 'codebase'
+  | 'parsing'
+  | 'review'
 
 export interface TopicGroup {
   id: TopicGroupId
@@ -220,6 +227,16 @@ export const TOPIC_GROUPS: TopicGroup[] = [
     title: 'Working in a codebase',
     after: ['debugging', 'modelling'],
   },
+  {
+    id: 'parsing',
+    title: 'Parsing & data wrangling',
+    after: ['modelling'],
+  },
+  {
+    id: 'review',
+    title: 'Reviewing a pull request',
+    after: ['debugging'],
+  },
 ]
 
 export const TOPIC_GROUP_LABEL: Record<TopicGroupId, string> = TOPIC_GROUPS.reduce(
@@ -243,6 +260,48 @@ export interface CodebaseWorkspace {
   hidden: Record<string, string>
   /** Files open in the editor on a fresh start, the first one focused. */
   open: string[]
+}
+
+/** How much a missed issue costs. A critical one blocks the merge on its own. */
+export type ReviewSeverity = 'critical' | 'major' | 'minor'
+
+/** One file the pull request touches. `before` is empty for a new file. */
+export interface ReviewFile {
+  path: string
+  before: string
+  after: string
+}
+
+/**
+ * One problem planted in the pull request.
+ *
+ * Anchored by text rather than line number, so editing the file above it does
+ * not silently move the issue. `anchor` must appear exactly once in the file's
+ * `after`; the issue covers the lines it spans plus `extra` more below it.
+ * `scripts/check_review.py` holds every anchor to that.
+ */
+export interface ReviewIssue {
+  id: string
+  file: string
+  anchor: string
+  extra?: number
+  severity: ReviewSeverity
+  /** One line, shown once the review is submitted. */
+  title: string
+  /** Why it is a problem and what it breaks, as HTML. */
+  explanation: string
+  /** The corrected code, shown under the explanation. */
+  fix?: string
+}
+
+/** A pull request to review: the PR page, the diff, and the answer key. */
+export interface ReviewSpec {
+  title: string
+  author: string
+  /** The PR description, as HTML. Written the way an author would, so it can be wrong. */
+  description: string
+  files: ReviewFile[]
+  issues: ReviewIssue[]
 }
 
 export interface Problem {
@@ -294,6 +353,8 @@ export interface Problem {
   timeoutMs?: number
   /** Present only on a `codebase` problem, which has no single file to edit. */
   workspace?: CodebaseWorkspace
+  /** Present only on a `review` problem, which has nothing to run. */
+  review?: ReviewSpec
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -304,6 +365,8 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   integration: 'Integration round',
   tutorial: 'Guided tutorial',
   codebase: 'Codebase task',
+  review: 'Pull request review',
+  ai: 'AI-assisted round',
 }
 
 export const DIFFICULTY_ORDER: Record<Difficulty, number> = {

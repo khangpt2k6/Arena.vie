@@ -163,6 +163,8 @@ export const allCategories = [
   'integration',
   'tutorial',
   'codebase',
+  'review',
+  'ai',
 ] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
