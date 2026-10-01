@@ -21,6 +21,7 @@ import { FileTree } from './FileTree'
 import { MarkdownView } from './MarkdownView'
 import { ResultsPanel } from './ResultsPanel'
 import { Terminal } from './Terminal'
+import { AssistantPanel } from './AssistantPanel'
 import type { TerminalRequest } from './Terminal'
 import { changes, decodeDraft, encodeDraft } from './workspaceState'
 import type { Files } from './workspaceState'
@@ -32,7 +33,7 @@ const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y
 const SOLUTION = 'solution:'
 const COMMAND_TIMEOUT_MS = 10000
 
-type Panel = 'terminal' | 'results' | 'notes'
+type Panel = 'terminal' | 'results' | 'notes' | 'assistant'
 
 function basename(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1)
@@ -71,6 +72,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const { session } = useAuth()
   const locked = isSupabaseConfigured && !session
   const runtime = getRuntime('python')
+  // An AI-assisted round puts the assistant beside the editor, the way the
+  // interview does. It reads files and answers, and cannot edit anything.
+  const assisted = problem.category === 'ai'
 
   const [files, setFiles] = useState<Files>(() => decodeDraft(starter, getDraft(problem.slug, 'python')))
   const [tabs, setTabs] = useState<string[]>(() => workspace.open.filter((path) => path in starter))
@@ -91,6 +95,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const [timeUp, setTimeUp] = useState(false)
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.innerWidth < 760)
   const [explorerOpen, setExplorerOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 760)
+  const [assistantOpen, setAssistantOpen] = useState(true)
   const saveTimer = useRef<number | undefined>(undefined)
   const requestSeq = useRef(0)
 
@@ -347,6 +352,17 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       </div>
 
       <div className="flex min-w-0 items-center justify-end gap-1.5">
+        {assisted && !phone && (
+          <button
+            type="button"
+            onClick={() => setAssistantOpen((open) => !open)}
+            aria-pressed={assistantOpen}
+            className={`press h-8 rounded-lg px-2.5 text-[12px] font-semibold ${assistantOpen ? 'bg-brand-soft text-ink' : 'text-muted hover:bg-surface-alt hover:text-ink'}`}
+            title={assistantOpen ? 'Hide the assistant' : 'Show the assistant'}
+          >
+            Assistant
+          </button>
+        )}
         <button
           type="button"
           onClick={() => confirm('reset')}
@@ -476,6 +492,16 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     </div>
   )
 
+  const assistant = assisted ? (
+    <AssistantPanel
+      slug={problem.slug}
+      title={problem.title}
+      files={files}
+      tabs={tabs.filter((key) => !key.startsWith(SOLUTION))}
+      signedIn={Boolean(session)}
+    />
+  ) : null
+
   const panelTab = (key: Panel, label: string, extra?: string) => (
     <button
       type="button"
@@ -493,6 +519,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         {panelTab('terminal', 'Terminal')}
         {panelTab('results', 'Results', result ? `${result.passed}/${result.total}` : undefined)}
         {solutionShown && panelTab('notes', 'Solution notes')}
+        {assisted && phone && panelTab('assistant', 'Assistant')}
         {panel === 'terminal' && (
           <div className="ml-auto flex items-center gap-1">
             <button type="button" onClick={() => runInTerminal('pytest')} disabled={terminalBusy || locked} className="press rounded-md px-2 py-1 font-mono text-[11.5px] text-muted hover:bg-surface-alt hover:text-ink disabled:opacity-50">
@@ -522,6 +549,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
           />
         </div>
         {panel === 'results' && <ResultsPanel result={result} live={live} running={judging} progress={progressLabel} />}
+        {panel === 'assistant' && assistant}
         {panel === 'notes' && (
           <div className="h-full overflow-y-auto px-5 py-4">
             <div className="prose-problem max-w-3xl" onClick={(event) => handleCodeCopy(event.target)} dangerouslySetInnerHTML={{ __html: editorial }} />
@@ -529,6 +557,20 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         )}
       </div>
     </div>
+  )
+
+  const workArea = (
+    <SplitPane
+      direction="vertical"
+      initial={62}
+      min={25}
+      max={85}
+      storageKey="codebase.editorPanel"
+      label="Resize the editor and the terminal"
+      gutter
+      first={editorPane}
+      second={bottomPane}
+    />
   )
 
   return (
@@ -579,17 +621,22 @@ export function CodebasePage({ problem }: { problem: Problem }) {
             </div>
           }
           second={
-            <SplitPane
-              direction="vertical"
-              initial={62}
-              min={25}
-              max={85}
-              storageKey="codebase.editorPanel"
-              label="Resize the editor and the terminal"
-              gutter
-              first={editorPane}
-              second={bottomPane}
-            />
+            assisted && !phone ? (
+              <SplitPane
+                direction="horizontal"
+                initial={70}
+                min={40}
+                max={82}
+                storageKey="codebase.assistant"
+                label="Resize the assistant"
+                collapse={assistantOpen ? 'none' : 'second'}
+                gutter
+                first={workArea}
+                second={<div className={CARD}>{assistant}</div>}
+              />
+            ) : (
+              workArea
+            )
           }
         />
       </div>

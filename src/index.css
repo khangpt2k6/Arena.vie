@@ -598,6 +598,15 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .hl-dec   { color: var(--hl-dec, #af00db); }
 .hl-self  { color: var(--hl-self, #001080); }
 .prose-problem strong { @apply font-semibold text-ink; }
+
+/* The statement's type a size down, for chat answers and review notes that sit
+   in a side panel. After the rules above on purpose: same specificity, so
+   source order lets these win. */
+.prose-compact { @apply text-[13.5px] leading-[1.6]; }
+.prose-compact p { @apply my-2; }
+.prose-compact ul, .prose-compact ol { @apply my-2 space-y-1; }
+.prose-compact pre { @apply my-2.5 px-3 py-2 text-[12px] leading-[1.55]; }
+.prose-compact h1, .prose-compact h2, .prose-compact h3, .prose-compact h4 { @apply mt-4 mb-1.5 text-[14px]; }
 .prose-problem table { @apply my-4 w-full border-collapse text-[13px] leading-6; }
 .prose-problem p.note { @apply my-4 rounded-xl bg-surface-alt/70 px-3.5 py-2.5 text-[13px] leading-6 text-muted ring-1 ring-inset ring-line; }
 .prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left align-top; }

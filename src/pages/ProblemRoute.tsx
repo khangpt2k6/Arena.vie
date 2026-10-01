@@ -7,10 +7,15 @@ const CodebasePage = lazy(() =>
   import('../components/codebase/CodebasePage').then((module) => ({ default: module.CodebasePage })),
 )
 
+const ReviewPage = lazy(() =>
+  import('../components/review/ReviewPage').then((module) => ({ default: module.ReviewPage })),
+)
+
 /**
  * `/problem/:slug`. A sandbox problem, a codebase task or a debugging round, is
- * a folder with a terminal rather than one file, so it gets its own page; every
- * other problem keeps the usual one.
+ * a folder with a terminal rather than one file, so it gets its own page, and
+ * so does a pull request review, which has nothing to run at all. Every other
+ * problem keeps the usual one.
  *
  * Keyed by slug so moving between two codebase problems starts from a clean
  * page instead of carrying one problem's open tabs into the next.
@@ -18,6 +23,13 @@ const CodebasePage = lazy(() =>
 export function ProblemRoute() {
   const { slug = '' } = useParams()
   const problem = getProblem(slug)
+  if (problem?.review) {
+    return (
+      <Suspense fallback={null}>
+        <ReviewPage key={slug} problem={problem} />
+      </Suspense>
+    )
+  }
   if (problem?.workspace) {
     return (
       <Suspense fallback={null}>
