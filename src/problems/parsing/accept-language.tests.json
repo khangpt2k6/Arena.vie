@@ -1,0 +1,4866 @@
+[
+  {
+    "id": "ex-matcher-api",
+    "level": 1,
+    "name": "Exact, prefix, wildcard and q in one header",
+    "sample": true,
+    "input": "New en-US en-GB fr-FR de-DE\nParse fr-FR;q=0.8, EN, *;q=0.1, en_US\nMatch fr-FR;q=0.8, EN, *;q=0.1, en_US\nMatch de;q=0, *",
+    "expected": "parse fr-fr:0.8 en:1 *:0.1\nmatch en-US en-GB fr-FR de-DE\nmatch en-US en-GB fr-FR",
+    "steps": [
+      {
+        "cmd": "New en-US en-GB fr-FR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'en-GB', 'fr-FR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse fr-FR;q=0.8, EN, *;q=0.1, en_US",
+        "out": [
+          "parse fr-fr:0.8 en:1 *:0.1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'fr-FR;q=0.8, EN, *;q=0.1, en_US'"
+            ],
+            "returns": "[('fr-fr', 0.8), ('en', 1), ('*', 0.1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-FR;q=0.8, EN, *;q=0.1, en_US",
+        "out": [
+          "match en-US en-GB fr-FR de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-FR;q=0.8, EN, *;q=0.1, en_US'"
+            ],
+            "returns": "['en-US', 'en-GB', 'fr-FR', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match de;q=0, *",
+        "out": [
+          "match en-US en-GB fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de;q=0, *'"
+            ],
+            "returns": "['en-US', 'en-GB', 'fr-FR']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exact-tags",
+    "level": 1,
+    "name": "Exact tags in header order, case ignored",
+    "sample": true,
+    "input": "New en-US fr-CA fr-FR\nMatch en-US, fr-CA\nMatch fr-fr, EN-us\nMatch es-ES, it\nMatch",
+    "expected": "match en-US fr-CA\nmatch fr-FR en-US\nmatch -\nmatch -",
+    "steps": [
+      {
+        "cmd": "New en-US fr-CA fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-CA', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, fr-CA",
+        "out": [
+          "match en-US fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, fr-CA'"
+            ],
+            "returns": "['en-US', 'fr-CA']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-fr, EN-us",
+        "out": [
+          "match fr-FR en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-fr, EN-us'"
+            ],
+            "returns": "['fr-FR', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es-ES, it",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es-ES, it'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "''"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "language-prefix",
+    "level": 1,
+    "name": "A bare language matches its regions in supported order",
+    "sample": true,
+    "input": "New en-US fr-CA en-GB fr-FR en\nMatch en\nMatch fr, en-GB\nMatch en-GB, en\nMatch e\nMatch en-US-x",
+    "expected": "match en-US en-GB en\nmatch fr-CA fr-FR en-GB\nmatch en-GB en-US en\nmatch -\nmatch -",
+    "steps": [
+      {
+        "cmd": "New en-US fr-CA en-GB fr-FR en",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-CA', 'en-GB', 'fr-FR', 'en']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en-US en-GB en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en-US', 'en-GB', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr, en-GB",
+        "out": [
+          "match fr-CA fr-FR en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr, en-GB'"
+            ],
+            "returns": "['fr-CA', 'fr-FR', 'en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-GB, en",
+        "out": [
+          "match en-GB en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-GB, en'"
+            ],
+            "returns": "['en-GB', 'en-US', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match e",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'e'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US-x",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US-x'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wildcard",
+    "level": 1,
+    "name": "The wildcard fills in what nothing else names",
+    "sample": true,
+    "input": "New en-US fr-FR de-DE es-ES\nMatch *\nMatch fr-FR, *\nMatch *, fr-FR\nMatch de;q=0.5, *;q=0.8\nMatch *;q=0",
+    "expected": "match en-US fr-FR de-DE es-ES\nmatch fr-FR en-US de-DE es-ES\nmatch en-US de-DE es-ES fr-FR\nmatch en-US fr-FR es-ES de-DE\nmatch -",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE es-ES",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE', 'es-ES']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *",
+        "out": [
+          "match en-US fr-FR de-DE es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*'"
+            ],
+            "returns": "['en-US', 'fr-FR', 'de-DE', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-FR, *",
+        "out": [
+          "match fr-FR en-US de-DE es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-FR, *'"
+            ],
+            "returns": "['fr-FR', 'en-US', 'de-DE', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, fr-FR",
+        "out": [
+          "match en-US de-DE es-ES fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, fr-FR'"
+            ],
+            "returns": "['en-US', 'de-DE', 'es-ES', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match de;q=0.5, *;q=0.8",
+        "out": [
+          "match en-US fr-FR es-ES de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de;q=0.5, *;q=0.8'"
+            ],
+            "returns": "['en-US', 'fr-FR', 'es-ES', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "q-factors",
+    "level": 1,
+    "name": "Higher q first, ties keep header order, q=0 rules a tag out",
+    "sample": true,
+    "input": "New en-US fr-FR de-DE ja-JP\nParse fr;q=0.5, de;q=0.9, ja;q=0.5, en;q=0\nMatch fr;q=0.5, de;q=0.9, ja;q=0.5, en;q=0\nMatch *, en;q=0\nMatch en-US, en;q=0",
+    "expected": "parse fr:0.5 de:0.9 ja:0.5 en:0\nmatch de-DE fr-FR ja-JP\nmatch fr-FR de-DE ja-JP\nmatch en-US",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE ja-JP",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE', 'ja-JP']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse fr;q=0.5, de;q=0.9, ja;q=0.5, en;q=0",
+        "out": [
+          "parse fr:0.5 de:0.9 ja:0.5 en:0"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'fr;q=0.5, de;q=0.9, ja;q=0.5, en;q=0'"
+            ],
+            "returns": "[('fr', 0.5), ('de', 0.9), ('ja', 0.5), ('en', 0)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr;q=0.5, de;q=0.9, ja;q=0.5, en;q=0",
+        "out": [
+          "match de-DE fr-FR ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr;q=0.5, de;q=0.9, ja;q=0.5, en;q=0'"
+            ],
+            "returns": "['de-DE', 'fr-FR', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, en;q=0",
+        "out": [
+          "match fr-FR de-DE ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, en;q=0'"
+            ],
+            "returns": "['fr-FR', 'de-DE', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, en;q=0",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, en;q=0'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "malformed-parts",
+    "level": 1,
+    "name": "Malformed parts are skipped and the rest still count",
+    "sample": true,
+    "input": "New en-US fr-FR de-DE\nParse en_US, fr;q=1.5, de ; Q = 0.7 ,, en-;q=0.5, fr-FR;level=1\nMatch en_US, fr;q=1.5, de ; Q = 0.7 ,, en-;q=0.5, fr-FR;level=1",
+    "expected": "parse de:0.7\nmatch de-DE",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en_US, fr;q=1.5, de ; Q = 0.7 ,, en-;q=0.5, fr-FR;level=1",
+        "out": [
+          "parse de:0.7"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en_US, fr;q=1.5, de ; Q = 0.7 ,, en-;q=0.5, fr-FR;level=1'"
+            ],
+            "returns": "[('de', 0.7)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en_US, fr;q=1.5, de ; Q = 0.7 ,, en-;q=0.5, fr-FR;level=1",
+        "out": [
+          "match de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en_US, fr;q=1.5, de ; Q = 0.7 ,, en-;q=0.5, fr-FR;level=1'"
+            ],
+            "returns": "['de-DE']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-001",
+    "level": 1,
+    "name": "Exact tags ignore case and keep the server spelling",
+    "sample": false,
+    "input": "New en-US FR-ca\nMatch EN-US\nMatch fr-CA\nMatch Fr-Ca, en-us",
+    "expected": "match en-US\nmatch FR-ca\nmatch FR-ca en-US",
+    "steps": [
+      {
+        "cmd": "New en-US FR-ca",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'FR-ca']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match EN-US",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'EN-US'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-CA",
+        "out": [
+          "match FR-ca"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-CA'"
+            ],
+            "returns": "['FR-ca']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match Fr-Ca, en-us",
+        "out": [
+          "match FR-ca en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'Fr-Ca, en-us'"
+            ],
+            "returns": "['FR-ca', 'en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-002",
+    "level": 1,
+    "name": "Unsupported tags are ignored",
+    "sample": false,
+    "input": "New en-US\nMatch es, it-IT, en-US, zh\nMatch es, it-IT",
+    "expected": "match en-US\nmatch -",
+    "steps": [
+      {
+        "cmd": "New en-US",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match es, it-IT, en-US, zh",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es, it-IT, en-US, zh'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es, it-IT",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es, it-IT'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-003",
+    "level": 1,
+    "name": "A tag the header repeats appears once",
+    "sample": false,
+    "input": "New en-US fr-FR\nMatch en-US, fr-FR, en-US\nMatch en, en-US\nMatch en-US, en",
+    "expected": "match en-US fr-FR\nmatch en-US\nmatch en-US",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, fr-FR, en-US",
+        "out": [
+          "match en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, fr-FR, en-US'"
+            ],
+            "returns": "['en-US', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en, en-US",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en, en-US'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, en",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, en'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-004",
+    "level": 1,
+    "name": "A bare language matches every region in supported order",
+    "sample": false,
+    "input": "New en-GB fr-FR en-US en-AU\nMatch en\nMatch en-AU, en\nMatch fr, en",
+    "expected": "match en-GB en-US en-AU\nmatch en-AU en-GB en-US\nmatch fr-FR en-GB en-US en-AU",
+    "steps": [
+      {
+        "cmd": "New en-GB fr-FR en-US en-AU",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-GB', 'fr-FR', 'en-US', 'en-AU']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en-GB en-US en-AU"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en-GB', 'en-US', 'en-AU']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-AU, en",
+        "out": [
+          "match en-AU en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-AU, en'"
+            ],
+            "returns": "['en-AU', 'en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr, en",
+        "out": [
+          "match fr-FR en-GB en-US en-AU"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr, en'"
+            ],
+            "returns": "['fr-FR', 'en-GB', 'en-US', 'en-AU']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-005",
+    "level": 1,
+    "name": "A prefix needs a hyphen after it",
+    "sample": false,
+    "input": "New eng-US en-US english\nMatch en\nMatch eng\nMatch english\nMatch e",
+    "expected": "match en-US\nmatch eng-US\nmatch english\nmatch -",
+    "steps": [
+      {
+        "cmd": "New eng-US en-US english",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['eng-US', 'en-US', 'english']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match eng",
+        "out": [
+          "match eng-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'eng'"
+            ],
+            "returns": "['eng-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match english",
+        "out": [
+          "match english"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'english'"
+            ],
+            "returns": "['english']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match e",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'e'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-006",
+    "level": 1,
+    "name": "A longer header tag does not match a shorter supported tag",
+    "sample": false,
+    "input": "New en fr\nMatch en-US\nMatch en-US, fr-CA\nMatch en\nMatch en-US, *",
+    "expected": "match -\nmatch -\nmatch en\nmatch en fr",
+    "steps": [
+      {
+        "cmd": "New en fr",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'fr']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, fr-CA",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, fr-CA'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, *",
+        "out": [
+          "match en fr"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, *'"
+            ],
+            "returns": "['en', 'fr']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-007",
+    "level": 1,
+    "name": "Prefixes work at every depth",
+    "sample": false,
+    "input": "New zh-Hant-TW zh-Hans-CN zh-Hant-HK zh\nMatch zh-Hant\nMatch zh\nMatch zh-hant-tw\nMatch zh-Hans, zh-Hant",
+    "expected": "match zh-Hant-TW zh-Hant-HK\nmatch zh-Hant-TW zh-Hans-CN zh-Hant-HK zh\nmatch zh-Hant-TW\nmatch zh-Hans-CN zh-Hant-TW zh-Hant-HK",
+    "steps": [
+      {
+        "cmd": "New zh-Hant-TW zh-Hans-CN zh-Hant-HK zh",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['zh-Hant-TW', 'zh-Hans-CN', 'zh-Hant-HK', 'zh']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match zh-Hant",
+        "out": [
+          "match zh-Hant-TW zh-Hant-HK"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'zh-Hant'"
+            ],
+            "returns": "['zh-Hant-TW', 'zh-Hant-HK']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match zh",
+        "out": [
+          "match zh-Hant-TW zh-Hans-CN zh-Hant-HK zh"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'zh'"
+            ],
+            "returns": "['zh-Hant-TW', 'zh-Hans-CN', 'zh-Hant-HK', 'zh']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match zh-hant-tw",
+        "out": [
+          "match zh-Hant-TW"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'zh-hant-tw'"
+            ],
+            "returns": "['zh-Hant-TW']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match zh-Hans, zh-Hant",
+        "out": [
+          "match zh-Hans-CN zh-Hant-TW zh-Hant-HK"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'zh-Hans, zh-Hant'"
+            ],
+            "returns": "['zh-Hans-CN', 'zh-Hant-TW', 'zh-Hant-HK']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-008",
+    "level": 1,
+    "name": "An exact tag and its language in one header",
+    "sample": false,
+    "input": "New en-US en-GB en\nMatch en-GB, en\nMatch en, en-GB\nMatch en;q=0.5, en-GB",
+    "expected": "match en-GB en-US en\nmatch en-US en-GB en\nmatch en-GB en-US en",
+    "steps": [
+      {
+        "cmd": "New en-US en-GB en",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'en-GB', 'en']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-GB, en",
+        "out": [
+          "match en-GB en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-GB, en'"
+            ],
+            "returns": "['en-GB', 'en-US', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en, en-GB",
+        "out": [
+          "match en-US en-GB en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en, en-GB'"
+            ],
+            "returns": "['en-US', 'en-GB', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.5, en-GB",
+        "out": [
+          "match en-GB en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.5, en-GB'"
+            ],
+            "returns": "['en-GB', 'en-US', 'en']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-009",
+    "level": 1,
+    "name": "The Stripe example",
+    "sample": false,
+    "input": "New en-US fr-CA fr-FR\nMatch en-US, fr-CA, fr-FR\nMatch fr-BE\nMatch fr-FR, fr\nMatch fr-CA, fr-FR;q=0.8, en-US;q=0.9",
+    "expected": "match en-US fr-CA fr-FR\nmatch -\nmatch fr-FR fr-CA\nmatch fr-CA en-US fr-FR",
+    "steps": [
+      {
+        "cmd": "New en-US fr-CA fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-CA', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, fr-CA, fr-FR",
+        "out": [
+          "match en-US fr-CA fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, fr-CA, fr-FR'"
+            ],
+            "returns": "['en-US', 'fr-CA', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-BE",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-BE'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-FR, fr",
+        "out": [
+          "match fr-FR fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-FR, fr'"
+            ],
+            "returns": "['fr-FR', 'fr-CA']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-CA, fr-FR;q=0.8, en-US;q=0.9",
+        "out": [
+          "match fr-CA en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-CA, fr-FR;q=0.8, en-US;q=0.9'"
+            ],
+            "returns": "['fr-CA', 'en-US', 'fr-FR']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-010",
+    "level": 1,
+    "name": "The wildcard alone returns everything in supported order",
+    "sample": false,
+    "input": "New de-DE en-US fr-FR\nMatch *\nMatch *;q=0.3\nMatch  *",
+    "expected": "match de-DE en-US fr-FR\nmatch de-DE en-US fr-FR\nmatch de-DE en-US fr-FR",
+    "steps": [
+      {
+        "cmd": "New de-DE en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['de-DE', 'en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *",
+        "out": [
+          "match de-DE en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*'"
+            ],
+            "returns": "['de-DE', 'en-US', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.3",
+        "out": [
+          "match de-DE en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.3'"
+            ],
+            "returns": "['de-DE', 'en-US', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match  *",
+        "out": [
+          "match de-DE en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "' *'"
+            ],
+            "returns": "['de-DE', 'en-US', 'fr-FR']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-011",
+    "level": 1,
+    "name": "The wildcard skips tags another part names, whatever its q",
+    "sample": false,
+    "input": "New en-US fr-FR de-DE\nMatch *, fr;q=0.1\nMatch *;q=0.5, fr;q=0.1\nMatch fr;q=0.9, *;q=0.5",
+    "expected": "match en-US de-DE fr-FR\nmatch en-US de-DE fr-FR\nmatch fr-FR en-US de-DE",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, fr;q=0.1",
+        "out": [
+          "match en-US de-DE fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, fr;q=0.1'"
+            ],
+            "returns": "['en-US', 'de-DE', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.5, fr;q=0.1",
+        "out": [
+          "match en-US de-DE fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.5, fr;q=0.1'"
+            ],
+            "returns": "['en-US', 'de-DE', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr;q=0.9, *;q=0.5",
+        "out": [
+          "match fr-FR en-US de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr;q=0.9, *;q=0.5'"
+            ],
+            "returns": "['fr-FR', 'en-US', 'de-DE']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-012",
+    "level": 1,
+    "name": "The wildcard skips a tag named only by a prefix",
+    "sample": false,
+    "input": "New en-US en-GB fr-FR\nMatch *, en;q=0.2\nMatch *, en-GB;q=0.2",
+    "expected": "match fr-FR en-US en-GB\nmatch en-US fr-FR en-GB",
+    "steps": [
+      {
+        "cmd": "New en-US en-GB fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'en-GB', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, en;q=0.2",
+        "out": [
+          "match fr-FR en-US en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, en;q=0.2'"
+            ],
+            "returns": "['fr-FR', 'en-US', 'en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, en-GB;q=0.2",
+        "out": [
+          "match en-US fr-FR en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, en-GB;q=0.2'"
+            ],
+            "returns": "['en-US', 'fr-FR', 'en-GB']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-013",
+    "level": 1,
+    "name": "A wildcard with q=0 adds nothing",
+    "sample": false,
+    "input": "New en-US fr-FR\nMatch en, *;q=0\nMatch *;q=0, fr\nMatch *;q=0.000",
+    "expected": "match en-US\nmatch fr-FR\nmatch -",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en, *;q=0",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en, *;q=0'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0, fr",
+        "out": [
+          "match fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0, fr'"
+            ],
+            "returns": "['fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.000",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-014",
+    "level": 1,
+    "name": "Two wildcards",
+    "sample": false,
+    "input": "New en-US fr-FR\nMatch *, *\nMatch fr, *;q=0.5, *",
+    "expected": "match en-US fr-FR\nmatch fr-FR en-US",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, *",
+        "out": [
+          "match en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, *'"
+            ],
+            "returns": "['en-US', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr, *;q=0.5, *",
+        "out": [
+          "match fr-FR en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr, *;q=0.5, *'"
+            ],
+            "returns": "['fr-FR', 'en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-015",
+    "level": 1,
+    "name": "A wildcard between explicit parts",
+    "sample": false,
+    "input": "New en-US fr-FR de-DE es-ES\nMatch fr;q=0.9, *;q=0.5, de;q=0.7, es;q=0.1\nMatch es, *;q=0.5, de;q=0.5",
+    "expected": "match fr-FR de-DE en-US es-ES\nmatch es-ES en-US fr-FR de-DE",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE es-ES",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE', 'es-ES']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr;q=0.9, *;q=0.5, de;q=0.7, es;q=0.1",
+        "out": [
+          "match fr-FR de-DE en-US es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr;q=0.9, *;q=0.5, de;q=0.7, es;q=0.1'"
+            ],
+            "returns": "['fr-FR', 'de-DE', 'en-US', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es, *;q=0.5, de;q=0.5",
+        "out": [
+          "match es-ES en-US fr-FR de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es, *;q=0.5, de;q=0.5'"
+            ],
+            "returns": "['es-ES', 'en-US', 'fr-FR', 'de-DE']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-016",
+    "level": 1,
+    "name": "q=0 keeps a tag out of the wildcard",
+    "sample": false,
+    "input": "New en-US fr-FR fr-CA de-DE\nMatch *, fr;q=0\nMatch fr-CA;q=0, *\nMatch *;q=0.5, de-DE;q=0, en",
+    "expected": "match en-US de-DE\nmatch en-US fr-FR de-DE\nmatch en-US fr-FR fr-CA",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR fr-CA de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'fr-CA', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, fr;q=0",
+        "out": [
+          "match en-US de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, fr;q=0'"
+            ],
+            "returns": "['en-US', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-CA;q=0, *",
+        "out": [
+          "match en-US fr-FR de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-CA;q=0, *'"
+            ],
+            "returns": "['en-US', 'fr-FR', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.5, de-DE;q=0, en",
+        "out": [
+          "match en-US fr-FR fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.5, de-DE;q=0, en'"
+            ],
+            "returns": "['en-US', 'fr-FR', 'fr-CA']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-017",
+    "level": 1,
+    "name": "q=0 does not cancel another part that asks for the tag",
+    "sample": false,
+    "input": "New en-US en-GB\nMatch en-US, en;q=0\nMatch en;q=0, en-GB;q=0.4\nMatch en;q=0\nMatch en-US;q=0, en-US",
+    "expected": "match en-US\nmatch en-GB\nmatch -\nmatch en-US",
+    "steps": [
+      {
+        "cmd": "New en-US en-GB",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'en-GB']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US, en;q=0",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US, en;q=0'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0, en-GB;q=0.4",
+        "out": [
+          "match en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0, en-GB;q=0.4'"
+            ],
+            "returns": "['en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US;q=0, en-US",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US;q=0, en-US'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-018",
+    "level": 1,
+    "name": "The best q wins when a tag is asked for twice",
+    "sample": false,
+    "input": "New fr-FR en-US\nMatch fr-FR;q=0.2, en-US;q=0.5, fr-FR;q=0.9\nMatch en-US;q=0.5, fr-FR;q=0.4, en-US;q=0.3",
+    "expected": "match fr-FR en-US\nmatch en-US fr-FR",
+    "steps": [
+      {
+        "cmd": "New fr-FR en-US",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['fr-FR', 'en-US']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-FR;q=0.2, en-US;q=0.5, fr-FR;q=0.9",
+        "out": [
+          "match fr-FR en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-FR;q=0.2, en-US;q=0.5, fr-FR;q=0.9'"
+            ],
+            "returns": "['fr-FR', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US;q=0.5, fr-FR;q=0.4, en-US;q=0.3",
+        "out": [
+          "match en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US;q=0.5, fr-FR;q=0.4, en-US;q=0.3'"
+            ],
+            "returns": "['en-US', 'fr-FR']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-019",
+    "level": 1,
+    "name": "Higher q comes first whatever the header order",
+    "sample": false,
+    "input": "New en fr de es it\nMatch it;q=0.1, es;q=0.2, de;q=0.3, fr;q=0.4, en;q=0.5\nMatch en;q=0.5, fr;q=0.4, de;q=0.3, es;q=0.2, it;q=0.1",
+    "expected": "match en fr de es it\nmatch en fr de es it",
+    "steps": [
+      {
+        "cmd": "New en fr de es it",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'fr', 'de', 'es', 'it']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match it;q=0.1, es;q=0.2, de;q=0.3, fr;q=0.4, en;q=0.5",
+        "out": [
+          "match en fr de es it"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'it;q=0.1, es;q=0.2, de;q=0.3, fr;q=0.4, en;q=0.5'"
+            ],
+            "returns": "['en', 'fr', 'de', 'es', 'it']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.5, fr;q=0.4, de;q=0.3, es;q=0.2, it;q=0.1",
+        "out": [
+          "match en fr de es it"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.5, fr;q=0.4, de;q=0.3, es;q=0.2, it;q=0.1'"
+            ],
+            "returns": "['en', 'fr', 'de', 'es', 'it']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-020",
+    "level": 1,
+    "name": "Equal q values keep header order",
+    "sample": false,
+    "input": "New en fr de\nMatch de;q=0.5, en;q=0.5, fr;q=0.5\nMatch de;q=0.5, en;q=0.50, fr;q=0.500\nMatch fr, de;q=1, en;q=1.000",
+    "expected": "match de en fr\nmatch de en fr\nmatch fr de en",
+    "steps": [
+      {
+        "cmd": "New en fr de",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'fr', 'de']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match de;q=0.5, en;q=0.5, fr;q=0.5",
+        "out": [
+          "match de en fr"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de;q=0.5, en;q=0.5, fr;q=0.5'"
+            ],
+            "returns": "['de', 'en', 'fr']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match de;q=0.5, en;q=0.50, fr;q=0.500",
+        "out": [
+          "match de en fr"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de;q=0.5, en;q=0.50, fr;q=0.500'"
+            ],
+            "returns": "['de', 'en', 'fr']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr, de;q=1, en;q=1.000",
+        "out": [
+          "match fr de en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr, de;q=1, en;q=1.000'"
+            ],
+            "returns": "['fr', 'de', 'en']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-021",
+    "level": 1,
+    "name": "No q means q=1",
+    "sample": false,
+    "input": "New en fr\nParse en;q=0.9, fr\nMatch en;q=0.9, fr\nMatch en;q=1, fr",
+    "expected": "parse en:0.9 fr:1\nmatch fr en\nmatch en fr",
+    "steps": [
+      {
+        "cmd": "New en fr",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'fr']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en;q=0.9, fr",
+        "out": [
+          "parse en:0.9 fr:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en;q=0.9, fr'"
+            ],
+            "returns": "[('en', 0.9), ('fr', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.9, fr",
+        "out": [
+          "match fr en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.9, fr'"
+            ],
+            "returns": "['fr', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=1, fr",
+        "out": [
+          "match en fr"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=1, fr'"
+            ],
+            "returns": "['en', 'fr']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-022",
+    "level": 1,
+    "name": "Small q values still count",
+    "sample": false,
+    "input": "New en fr\nParse en;q=0.001, fr;q=0.01\nMatch en;q=0.001, fr;q=0.01",
+    "expected": "parse en:0.001 fr:0.01\nmatch fr en",
+    "steps": [
+      {
+        "cmd": "New en fr",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'fr']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en;q=0.001, fr;q=0.01",
+        "out": [
+          "parse en:0.001 fr:0.01"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en;q=0.001, fr;q=0.01'"
+            ],
+            "returns": "[('en', 0.001), ('fr', 0.01)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.001, fr;q=0.01",
+        "out": [
+          "match fr en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.001, fr;q=0.01'"
+            ],
+            "returns": "['fr', 'en']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-023",
+    "level": 1,
+    "name": "Every valid q spelling",
+    "sample": false,
+    "input": "New\nParse a;q=0, b;q=1, c;q=0.5, d;q=0.25, e;q=0.125, f;q=1.0, g;q=1.000, h;q=0.000, i;Q=0.3",
+    "expected": "parse a:0 b:1 c:0.5 d:0.25 e:0.125 f:1 g:1 h:0 i:0.3",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "[]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse a;q=0, b;q=1, c;q=0.5, d;q=0.25, e;q=0.125, f;q=1.0, g;q=1.000, h;q=0.000, i;Q=0.3",
+        "out": [
+          "parse a:0 b:1 c:0.5 d:0.25 e:0.125 f:1 g:1 h:0 i:0.3"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'a;q=0, b;q=1, c;q=0.5, d;q=0.25, e;q=0.125, f;q=1.0, g;q=1.000, h;q=0.000, i;Q=0.3'"
+            ],
+            "returns": "[('a', 0), ('b', 1), ('c', 0.5), ('d', 0.25), ('e', 0.125), ('f', 1), ('g', 1), ('h', 0), ('i', 0.3)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-024",
+    "level": 1,
+    "name": "Invalid q spellings drop the part",
+    "sample": false,
+    "input": "New en\nParse a;q=1.5, b;q=1.001, c;q=0.1234, d;q=.5, e;q=-0.5, f;q=abc, g;q=, h;q, i;q=2, j;q=0., k;q=1., l;q=00.5, m;q=0.5x, n;q=1e-1, z;q=0.4\nMatch en;q=1.5\nMatch en;q=abc, *;q=0.2",
+    "expected": "parse z:0.4\nmatch -\nmatch en",
+    "steps": [
+      {
+        "cmd": "New en",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse a;q=1.5, b;q=1.001, c;q=0.1234, d;q=.5, e;q=-0.5, f;q=abc, g;q=, h;q, i;q=2, j;q=0., k;q=1., l;q=00.5, m;q=0.5x, n;q=1e-1, z;q=0.4",
+        "out": [
+          "parse z:0.4"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'a;q=1.5, b;q=1.001, c;q=0.1234, d;q=.5, e;q=-0.5, f;q=abc, g;q=, h;q, i;q=2, j;q=0., k;q=1., l;q=00.5, m;q=0.5x, n;q..."
+            ],
+            "returns": "[('z', 0.4)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=1.5",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=1.5'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=abc, *;q=0.2",
+        "out": [
+          "match en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=abc, *;q=0.2'"
+            ],
+            "returns": "['en']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-025",
+    "level": 1,
+    "name": "Only q is allowed after the tag",
+    "sample": false,
+    "input": "New en fr de es it ja\nParse en;level=1, fr;q=0.5;q=0.6, de;, es;q=0.5;, it;charset=utf-8, ja;q=0.2\nMatch en;level=1, fr;q=0.5;q=0.6, de;, es;q=0.5;, it;charset=utf-8, ja;q=0.2",
+    "expected": "parse ja:0.2\nmatch ja",
+    "steps": [
+      {
+        "cmd": "New en fr de es it ja",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'fr', 'de', 'es', 'it', 'ja']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en;level=1, fr;q=0.5;q=0.6, de;, es;q=0.5;, it;charset=utf-8, ja;q=0.2",
+        "out": [
+          "parse ja:0.2"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en;level=1, fr;q=0.5;q=0.6, de;, es;q=0.5;, it;charset=utf-8, ja;q=0.2'"
+            ],
+            "returns": "[('ja', 0.2)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;level=1, fr;q=0.5;q=0.6, de;, es;q=0.5;, it;charset=utf-8, ja;q=0.2",
+        "out": [
+          "match ja"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;level=1, fr;q=0.5;q=0.6, de;, es;q=0.5;, it;charset=utf-8, ja;q=0.2'"
+            ],
+            "returns": "['ja']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-026",
+    "level": 1,
+    "name": "Malformed tags are skipped",
+    "sample": false,
+    "input": "New\nParse en_US, en-, -en, e n, 123, abcdefghi, en-123456789, *-US, en--US, en-US!, **, x, i-klingon, en-419, zh-Hant-TW, abcdefgh",
+    "expected": "parse x:1 i-klingon:1 en-419:1 zh-hant-tw:1 abcdefgh:1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "[]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en_US, en-, -en, e n, 123, abcdefghi, en-123456789, *-US, en--US, en-US!, **, x, i-klingon, en-419, zh-Hant-TW, abcdefgh",
+        "out": [
+          "parse x:1 i-klingon:1 en-419:1 zh-hant-tw:1 abcdefgh:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en_US, en-, -en, e n, 123, abcdefghi, en-123456789, *-US, en--US, en-US!, **, x, i-klingon, en-419, zh-Hant-TW, abcd..."
+            ],
+            "returns": "[('x', 1), ('i-klingon', 1), ('en-419', 1), ('zh-hant-tw', 1), ('abcdefgh', 1)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-027",
+    "level": 1,
+    "name": "Whitespace around commas, semicolons and equals signs",
+    "sample": false,
+    "input": "New en-US fr-FR de-DE\nMatch  en-US ;q = 0.3 ,\tfr-FR\t; q=0.9 ,  de-DE  \nParse  en-US ;q = 0.3 ,\tfr-FR\t; q=0.9 ,  de-DE",
+    "expected": "match de-DE fr-FR en-US\nparse en-us:0.3 fr-fr:0.9 de-de:1",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match  en-US ;q = 0.3 ,\tfr-FR\t; q=0.9 ,  de-DE  ",
+        "out": [
+          "match de-DE fr-FR en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "' en-US ;q = 0.3 ,\\tfr-FR\\t; q=0.9 ,  de-DE'"
+            ],
+            "returns": "['de-DE', 'fr-FR', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse  en-US ;q = 0.3 ,\tfr-FR\t; q=0.9 ,  de-DE",
+        "out": [
+          "parse en-us:0.3 fr-fr:0.9 de-de:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "' en-US ;q = 0.3 ,\\tfr-FR\\t; q=0.9 ,  de-DE'"
+            ],
+            "returns": "[('en-us', 0.3), ('fr-fr', 0.9), ('de-de', 1)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-028",
+    "level": 1,
+    "name": "Whitespace inside a tag breaks it",
+    "sample": false,
+    "input": "New en-US fr-FR de-DE\nParse en US, fr - FR, de-DE\nMatch en US, fr - FR, de-DE",
+    "expected": "parse de-de:1\nmatch de-DE",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en US, fr - FR, de-DE",
+        "out": [
+          "parse de-de:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en US, fr - FR, de-DE'"
+            ],
+            "returns": "[('de-de', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en US, fr - FR, de-DE",
+        "out": [
+          "match de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en US, fr - FR, de-DE'"
+            ],
+            "returns": "['de-DE']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-029",
+    "level": 1,
+    "name": "Empty parts are skipped",
+    "sample": false,
+    "input": "New en-US fr-FR\nMatch ,en-US,,fr-FR,\nMatch ,,,\nParse , ; ,\nMatch  , \t, fr",
+    "expected": "match en-US fr-FR\nmatch -\nparse -\nmatch fr-FR",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match ,en-US,,fr-FR,",
+        "out": [
+          "match en-US fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "',en-US,,fr-FR,'"
+            ],
+            "returns": "['en-US', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ,,,",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "',,,'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse , ; ,",
+        "out": [
+          "parse -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "', ; ,'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match  , \t, fr",
+        "out": [
+          "match fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "' , \\t, fr'"
+            ],
+            "returns": "['fr-FR']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-030",
+    "level": 1,
+    "name": "An empty header matches nothing",
+    "sample": false,
+    "input": "New en-US fr-FR\nMatch\nParse\nMatch    \t  \nMatch en-US",
+    "expected": "match -\nparse -\nmatch -\nmatch en-US",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "''"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse",
+        "out": [
+          "parse -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "''"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match    \t  ",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "''"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-US",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-US'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-031",
+    "level": 1,
+    "name": "No supported tags at all",
+    "sample": false,
+    "input": "New\nMatch *\nMatch en\nParse en, fr;q=0.5",
+    "expected": "match -\nmatch -\nparse en:1 fr:0.5",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "[]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en, fr;q=0.5",
+        "out": [
+          "parse en:1 fr:0.5"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en, fr;q=0.5'"
+            ],
+            "returns": "[('en', 1), ('fr', 0.5)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-032",
+    "level": 1,
+    "name": "Parse keeps header order, repeats and q=0",
+    "sample": false,
+    "input": "New en-US fr-FR\nParse fr;q=0, EN-us, fr;q=0.5, *",
+    "expected": "parse fr:0 en-us:1 fr:0.5 *:1",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse fr;q=0, EN-us, fr;q=0.5, *",
+        "out": [
+          "parse fr:0 en-us:1 fr:0.5 *:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'fr;q=0, EN-us, fr;q=0.5, *'"
+            ],
+            "returns": "[('fr', 0), ('en-us', 1), ('fr', 0.5), ('*', 1)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-033",
+    "level": 1,
+    "name": "Parse lowercases tags",
+    "sample": false,
+    "input": "New zh-Hant-TW\nParse ZH-Hant-TW, En, *\nMatch ZH-HANT-TW",
+    "expected": "parse zh-hant-tw:1 en:1 *:1\nmatch zh-Hant-TW",
+    "steps": [
+      {
+        "cmd": "New zh-Hant-TW",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['zh-Hant-TW']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse ZH-Hant-TW, En, *",
+        "out": [
+          "parse zh-hant-tw:1 en:1 *:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'ZH-Hant-TW, En, *'"
+            ],
+            "returns": "[('zh-hant-tw', 1), ('en', 1), ('*', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ZH-HANT-TW",
+        "out": [
+          "match zh-Hant-TW"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ZH-HANT-TW'"
+            ],
+            "returns": "['zh-Hant-TW']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-034",
+    "level": 1,
+    "name": "Each header is matched on its own",
+    "sample": false,
+    "input": "New en-US fr-FR\nMatch fr\nMatch en\nMatch fr\nMatch *, en;q=0\nMatch en",
+    "expected": "match fr-FR\nmatch en-US\nmatch fr-FR\nmatch fr-FR\nmatch en-US",
+    "steps": [
+      {
+        "cmd": "New en-US fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-US', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr",
+        "out": [
+          "match fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr'"
+            ],
+            "returns": "['fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr",
+        "out": [
+          "match fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr'"
+            ],
+            "returns": "['fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *, en;q=0",
+        "out": [
+          "match fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*, en;q=0'"
+            ],
+            "returns": "['fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-035",
+    "level": 1,
+    "name": "Random headers 1",
+    "sample": false,
+    "input": "New de-DE ja-JP en-GB en-US\nMatch dE-De;q=0.8, De-De;q=0.001,de-dE;q=0.5,\tde-de;q=1 , en\nMatch it-IT;q=0.8, de;q=0,\tJA-jp;q=0.5, En-uS;q=0.5,\tja,en;q=1.5\nParse en_US,\tde-de, es;q=0, * , JA-JP;q=0.50 , *;q=1.0\nMatch en;q=0.3\nMatch pt;q=1.0,ko-KR;q=0.001\nMatch En-us;q=0.8,en, ko-KR;q=0.50 , *\nMatch -de,\tja , fr;, en-us;q=1.0\nMatch de-dE;q=0.001, *;q=0.5, ja;q=1.0 , eN-Us;q=0.50, ja-jp;q=0.50,en;q=0.5\nMatch *;q=1,En-gb;q=0.1,\t*-US,*;q=1,\t*;q=1",
+    "expected": "match de-DE en-GB en-US\nmatch ja-JP en-US\nparse de-de:1 es:0 *:1 ja-jp:0.5 *:1\nmatch en-GB en-US\nmatch -\nmatch en-GB en-US de-DE ja-JP\nmatch ja-JP en-US\nmatch ja-JP en-US en-GB de-DE\nmatch de-DE ja-JP en-US en-GB",
+    "steps": [
+      {
+        "cmd": "New de-DE ja-JP en-GB en-US",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['de-DE', 'ja-JP', 'en-GB', 'en-US']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match dE-De;q=0.8, De-De;q=0.001,de-dE;q=0.5,\tde-de;q=1 , en",
+        "out": [
+          "match de-DE en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'dE-De;q=0.8, De-De;q=0.001,de-dE;q=0.5,\\tde-de;q=1 , en'"
+            ],
+            "returns": "['de-DE', 'en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match it-IT;q=0.8, de;q=0,\tJA-jp;q=0.5, En-uS;q=0.5,\tja,en;q=1.5",
+        "out": [
+          "match ja-JP en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'it-IT;q=0.8, de;q=0,\\tJA-jp;q=0.5, En-uS;q=0.5,\\tja,en;q=1.5'"
+            ],
+            "returns": "['ja-JP', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en_US,\tde-de, es;q=0, * , JA-JP;q=0.50 , *;q=1.0",
+        "out": [
+          "parse de-de:1 es:0 *:1 ja-jp:0.5 *:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en_US,\\tde-de, es;q=0, * , JA-JP;q=0.50 , *;q=1.0'"
+            ],
+            "returns": "[('de-de', 1), ('es', 0), ('*', 1), ('ja-jp', 0.5), ('*', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.3",
+        "out": [
+          "match en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.3'"
+            ],
+            "returns": "['en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match pt;q=1.0,ko-KR;q=0.001",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'pt;q=1.0,ko-KR;q=0.001'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match En-us;q=0.8,en, ko-KR;q=0.50 , *",
+        "out": [
+          "match en-GB en-US de-DE ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'En-us;q=0.8,en, ko-KR;q=0.50 , *'"
+            ],
+            "returns": "['en-GB', 'en-US', 'de-DE', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match -de,\tja , fr;, en-us;q=1.0",
+        "out": [
+          "match ja-JP en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'-de,\\tja , fr;, en-us;q=1.0'"
+            ],
+            "returns": "['ja-JP', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match de-dE;q=0.001, *;q=0.5, ja;q=1.0 , eN-Us;q=0.50, ja-jp;q=0.50,en;q=0.5",
+        "out": [
+          "match ja-JP en-US en-GB de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de-dE;q=0.001, *;q=0.5, ja;q=1.0 , eN-Us;q=0.50, ja-jp;q=0.50,en;q=0.5'"
+            ],
+            "returns": "['ja-JP', 'en-US', 'en-GB', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=1,En-gb;q=0.1,\t*-US,*;q=1,\t*;q=1",
+        "out": [
+          "match de-DE ja-JP en-US en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=1,En-gb;q=0.1,\\t*-US,*;q=1,\\t*;q=1'"
+            ],
+            "returns": "['de-DE', 'ja-JP', 'en-US', 'en-GB']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-036",
+    "level": 1,
+    "name": "Random headers 2",
+    "sample": false,
+    "input": "New es-MX pt-BR en en-US fr-FR fr-CA\nMatch FR-fR;q=1 , pt , pt,*;q=1.0\nMatch en;q=1, en;q=0.8\nMatch * , en;q=0.1 , fr;q=0.1\nMatch fr;q=0.3,fr-Fr;q=0.001,\ten;q=0.8,pT-Br;q=0.001,it-IT,fr-fr;q=1.0\nMatch en-us;q=x,\tzh;q=0.8\nMatch en;q=0.3,\tEN-Us;q=1 , it-IT,\tzh,pt;q=0.9\nMatch es,\ten;q=0.8,ko-KR;q=0.5\nMatch en;q=0.001, eN,en_US, *;q=0.50,en;q=0.1",
+    "expected": "match fr-FR pt-BR es-MX en en-US fr-CA\nmatch en en-US\nmatch es-MX pt-BR en en-US fr-FR fr-CA\nmatch fr-FR en en-US fr-CA pt-BR\nmatch -\nmatch en-US pt-BR en\nmatch es-MX en en-US\nmatch en en-US es-MX pt-BR fr-FR fr-CA",
+    "steps": [
+      {
+        "cmd": "New es-MX pt-BR en en-US fr-FR fr-CA",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['es-MX', 'pt-BR', 'en', 'en-US', 'fr-FR', 'fr-CA']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match FR-fR;q=1 , pt , pt,*;q=1.0",
+        "out": [
+          "match fr-FR pt-BR es-MX en en-US fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'FR-fR;q=1 , pt , pt,*;q=1.0'"
+            ],
+            "returns": "['fr-FR', 'pt-BR', 'es-MX', 'en', 'en-US', 'fr-CA']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=1, en;q=0.8",
+        "out": [
+          "match en en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=1, en;q=0.8'"
+            ],
+            "returns": "['en', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match * , en;q=0.1 , fr;q=0.1",
+        "out": [
+          "match es-MX pt-BR en en-US fr-FR fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'* , en;q=0.1 , fr;q=0.1'"
+            ],
+            "returns": "['es-MX', 'pt-BR', 'en', 'en-US', 'fr-FR', 'fr-CA']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr;q=0.3,fr-Fr;q=0.001,\ten;q=0.8,pT-Br;q=0.001,it-IT,fr-fr;q=1.0",
+        "out": [
+          "match fr-FR en en-US fr-CA pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr;q=0.3,fr-Fr;q=0.001,\\ten;q=0.8,pT-Br;q=0.001,it-IT,fr-fr;q=1.0'"
+            ],
+            "returns": "['fr-FR', 'en', 'en-US', 'fr-CA', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-us;q=x,\tzh;q=0.8",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-us;q=x,\\tzh;q=0.8'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.3,\tEN-Us;q=1 , it-IT,\tzh,pt;q=0.9",
+        "out": [
+          "match en-US pt-BR en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.3,\\tEN-Us;q=1 , it-IT,\\tzh,pt;q=0.9'"
+            ],
+            "returns": "['en-US', 'pt-BR', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es,\ten;q=0.8,ko-KR;q=0.5",
+        "out": [
+          "match es-MX en en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es,\\ten;q=0.8,ko-KR;q=0.5'"
+            ],
+            "returns": "['es-MX', 'en', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.001, eN,en_US, *;q=0.50,en;q=0.1",
+        "out": [
+          "match en en-US es-MX pt-BR fr-FR fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.001, eN,en_US, *;q=0.50,en;q=0.1'"
+            ],
+            "returns": "['en', 'en-US', 'es-MX', 'pt-BR', 'fr-FR', 'fr-CA']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-037",
+    "level": 1,
+    "name": "Random headers 3",
+    "sample": false,
+    "input": "New es-ES es-MX en en-US\nMatch en , -de,*;q=0.9,\teS-mx;q=0.9\nParse en;q=0.9, fr;,ES-es;q=0.9,en\nMatch toolongtag\nMatch *;q=1,\tes,es-ES\nMatch *;q=0.1,\tes-mx;q=0.001, es;q=0.001",
+    "expected": "match en en-US es-ES es-MX\nparse en:0.9 es-es:0.9 en:1\nmatch -\nmatch en en-US es-ES es-MX\nmatch en en-US es-MX es-ES",
+    "steps": [
+      {
+        "cmd": "New es-ES es-MX en en-US",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['es-ES', 'es-MX', 'en', 'en-US']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en , -de,*;q=0.9,\teS-mx;q=0.9",
+        "out": [
+          "match en en-US es-ES es-MX"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en , -de,*;q=0.9,\\teS-mx;q=0.9'"
+            ],
+            "returns": "['en', 'en-US', 'es-ES', 'es-MX']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en;q=0.9, fr;,ES-es;q=0.9,en",
+        "out": [
+          "parse en:0.9 es-es:0.9 en:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en;q=0.9, fr;,ES-es;q=0.9,en'"
+            ],
+            "returns": "[('en', 0.9), ('es-es', 0.9), ('en', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match toolongtag",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'toolongtag'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=1,\tes,es-ES",
+        "out": [
+          "match en en-US es-ES es-MX"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=1,\\tes,es-ES'"
+            ],
+            "returns": "['en', 'en-US', 'es-ES', 'es-MX']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.1,\tes-mx;q=0.001, es;q=0.001",
+        "out": [
+          "match en en-US es-MX es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.1,\\tes-mx;q=0.001, es;q=0.001'"
+            ],
+            "returns": "['en', 'en-US', 'es-MX', 'es-ES']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-038",
+    "level": 1,
+    "name": "Random headers 4",
+    "sample": false,
+    "input": "New en es-ES ja-JP\nMatch es;q=0.001, * , es;q=0.50, ja-Jp\nMatch en,ja-Jp;q=0.001 , -de,\tja\nMatch fr- , es;q=1.0 , *;q=0.001\nMatch eS-eS,\teN,\t*-US\nParse ja-JP;q=0.9 , es-es , es-es;q=0,*\nParse -de,toolongtag,123\nMatch toolongtag , es;q=0.5,\tit-IT, Ja-jp;q=0,ja-jP;q=.5 , -de",
+    "expected": "match en ja-JP es-ES\nmatch en ja-JP\nmatch es-ES en ja-JP\nmatch es-ES en\nparse ja-jp:0.9 es-es:1 es-es:0 *:1\nparse -\nmatch es-ES",
+    "steps": [
+      {
+        "cmd": "New en es-ES ja-JP",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'es-ES', 'ja-JP']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match es;q=0.001, * , es;q=0.50, ja-Jp",
+        "out": [
+          "match en ja-JP es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es;q=0.001, * , es;q=0.50, ja-Jp'"
+            ],
+            "returns": "['en', 'ja-JP', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en,ja-Jp;q=0.001 , -de,\tja",
+        "out": [
+          "match en ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en,ja-Jp;q=0.001 , -de,\\tja'"
+            ],
+            "returns": "['en', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr- , es;q=1.0 , *;q=0.001",
+        "out": [
+          "match es-ES en ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr- , es;q=1.0 , *;q=0.001'"
+            ],
+            "returns": "['es-ES', 'en', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match eS-eS,\teN,\t*-US",
+        "out": [
+          "match es-ES en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'eS-eS,\\teN,\\t*-US'"
+            ],
+            "returns": "['es-ES', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse ja-JP;q=0.9 , es-es , es-es;q=0,*",
+        "out": [
+          "parse ja-jp:0.9 es-es:1 es-es:0 *:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'ja-JP;q=0.9 , es-es , es-es;q=0,*'"
+            ],
+            "returns": "[('ja-jp', 0.9), ('es-es', 1), ('es-es', 0), ('*', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse -de,toolongtag,123",
+        "out": [
+          "parse -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'-de,toolongtag,123'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match toolongtag , es;q=0.5,\tit-IT, Ja-jp;q=0,ja-jP;q=.5 , -de",
+        "out": [
+          "match es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'toolongtag , es;q=0.5,\\tit-IT, Ja-jp;q=0,ja-jP;q=.5 , -de'"
+            ],
+            "returns": "['es-ES']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-039",
+    "level": 1,
+    "name": "Random headers 5",
+    "sample": false,
+    "input": "New es-ES en-GB en-US\nMatch en;level=1 , es-es\nParse *;q=0.5, es;q=0.8,eS-es , ES-es;q=0.5,*;q=0.1234\nMatch en-us;q=0.001 , en;q=0.50,en;level=1\nMatch EN-gB;q=0.3,\tes-eS;q=0, en-gb, en,es;q=x\nMatch fr-, es-es;q=0.9,\t*;q=0.1,\tes-Es;q=0.1,en;level=1 , -de\nMatch *;q=0.001,es;q=0.8, es;q=0.5, en-GB;q=0.5\nMatch es-eS;q=0.3,eN-us\nMatch 123,eN-gb;q=0.001,toolongtag",
+    "expected": "match es-ES\nparse *:0.5 es:0.8 es-es:1 es-es:0.5\nmatch en-GB en-US\nmatch en-GB en-US\nmatch es-ES en-GB en-US\nmatch es-ES en-GB en-US\nmatch en-US es-ES\nmatch en-GB",
+    "steps": [
+      {
+        "cmd": "New es-ES en-GB en-US",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['es-ES', 'en-GB', 'en-US']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;level=1 , es-es",
+        "out": [
+          "match es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;level=1 , es-es'"
+            ],
+            "returns": "['es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse *;q=0.5, es;q=0.8,eS-es , ES-es;q=0.5,*;q=0.1234",
+        "out": [
+          "parse *:0.5 es:0.8 es-es:1 es-es:0.5"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'*;q=0.5, es;q=0.8,eS-es , ES-es;q=0.5,*;q=0.1234'"
+            ],
+            "returns": "[('*', 0.5), ('es', 0.8), ('es-es', 1), ('es-es', 0.5)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-us;q=0.001 , en;q=0.50,en;level=1",
+        "out": [
+          "match en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-us;q=0.001 , en;q=0.50,en;level=1'"
+            ],
+            "returns": "['en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match EN-gB;q=0.3,\tes-eS;q=0, en-gb, en,es;q=x",
+        "out": [
+          "match en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'EN-gB;q=0.3,\\tes-eS;q=0, en-gb, en,es;q=x'"
+            ],
+            "returns": "['en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-, es-es;q=0.9,\t*;q=0.1,\tes-Es;q=0.1,en;level=1 , -de",
+        "out": [
+          "match es-ES en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-, es-es;q=0.9,\\t*;q=0.1,\\tes-Es;q=0.1,en;level=1 , -de'"
+            ],
+            "returns": "['es-ES', 'en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.001,es;q=0.8, es;q=0.5, en-GB;q=0.5",
+        "out": [
+          "match es-ES en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.001,es;q=0.8, es;q=0.5, en-GB;q=0.5'"
+            ],
+            "returns": "['es-ES', 'en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es-eS;q=0.3,eN-us",
+        "out": [
+          "match en-US es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es-eS;q=0.3,eN-us'"
+            ],
+            "returns": "['en-US', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match 123,eN-gb;q=0.001,toolongtag",
+        "out": [
+          "match en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'123,eN-gb;q=0.001,toolongtag'"
+            ],
+            "returns": "['en-GB']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-040",
+    "level": 1,
+    "name": "Random headers 6",
+    "sample": false,
+    "input": "New es-MX es-ES de-DE\nParse es-Mx\nMatch es;q=0.50 , Es-mX;q=0.9,* , es;q=0.3 , Es-eS;q=0.1234, eS-mX;q=0.5\nParse Es-mx;q=0.9,\tEs-Mx;q=1.5, -de, eS-eS;q=.5,pt\nMatch toolongtag\nParse Es-es;q=0,en;level=1,\ttoolongtag\nMatch fr;, *;q=0,de;q=0.3",
+    "expected": "parse es-mx:1\nmatch de-DE es-MX es-ES\nparse es-mx:0.9 pt:1\nmatch -\nparse es-es:0\nmatch de-DE",
+    "steps": [
+      {
+        "cmd": "New es-MX es-ES de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['es-MX', 'es-ES', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Parse es-Mx",
+        "out": [
+          "parse es-mx:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'es-Mx'"
+            ],
+            "returns": "[('es-mx', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es;q=0.50 , Es-mX;q=0.9,* , es;q=0.3 , Es-eS;q=0.1234, eS-mX;q=0.5",
+        "out": [
+          "match de-DE es-MX es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es;q=0.50 , Es-mX;q=0.9,* , es;q=0.3 , Es-eS;q=0.1234, eS-mX;q=0.5'"
+            ],
+            "returns": "['de-DE', 'es-MX', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse Es-mx;q=0.9,\tEs-Mx;q=1.5, -de, eS-eS;q=.5,pt",
+        "out": [
+          "parse es-mx:0.9 pt:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'Es-mx;q=0.9,\\tEs-Mx;q=1.5, -de, eS-eS;q=.5,pt'"
+            ],
+            "returns": "[('es-mx', 0.9), ('pt', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match toolongtag",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'toolongtag'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse Es-es;q=0,en;level=1,\ttoolongtag",
+        "out": [
+          "parse es-es:0"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'Es-es;q=0,en;level=1,\\ttoolongtag'"
+            ],
+            "returns": "[('es-es', 0)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr;, *;q=0,de;q=0.3",
+        "out": [
+          "match de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr;, *;q=0,de;q=0.3'"
+            ],
+            "returns": "['de-DE']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-041",
+    "level": 1,
+    "name": "Random headers 7",
+    "sample": false,
+    "input": "New pt-BR en-US en-GB fr-FR es-ES\nMatch *-US, 123,*;q=0.5,\tzh;q=1,\te n\nMatch toolongtag,\ttoolongtag, es;q=0.8,fr-fr;q=0.1\nParse pT-br;q=0.9,es-eS;q=1.0,\tPt-br, fr-fr;q=0.3 , es-es;q=0.1,en;q=0.50\nParse FR-fr, es;q=0.1,en;level=1 , En-us\nMatch pt;q=x,\tpt-Br;q=0.3,fr-fR;q=.5,en-gb\nParse fr-,\tpt;q=0.1",
+    "expected": "match pt-BR en-US en-GB fr-FR es-ES\nmatch es-ES fr-FR\nparse pt-br:0.9 es-es:1 pt-br:1 fr-fr:0.3 es-es:0.1 en:0.5\nparse fr-fr:1 es:0.1 en-us:1\nmatch en-GB pt-BR\nparse pt:0.1",
+    "steps": [
+      {
+        "cmd": "New pt-BR en-US en-GB fr-FR es-ES",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['pt-BR', 'en-US', 'en-GB', 'fr-FR', 'es-ES']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *-US, 123,*;q=0.5,\tzh;q=1,\te n",
+        "out": [
+          "match pt-BR en-US en-GB fr-FR es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*-US, 123,*;q=0.5,\\tzh;q=1,\\te n'"
+            ],
+            "returns": "['pt-BR', 'en-US', 'en-GB', 'fr-FR', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match toolongtag,\ttoolongtag, es;q=0.8,fr-fr;q=0.1",
+        "out": [
+          "match es-ES fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'toolongtag,\\ttoolongtag, es;q=0.8,fr-fr;q=0.1'"
+            ],
+            "returns": "['es-ES', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse pT-br;q=0.9,es-eS;q=1.0,\tPt-br, fr-fr;q=0.3 , es-es;q=0.1,en;q=0.50",
+        "out": [
+          "parse pt-br:0.9 es-es:1 pt-br:1 fr-fr:0.3 es-es:0.1 en:0.5"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'pT-br;q=0.9,es-eS;q=1.0,\\tPt-br, fr-fr;q=0.3 , es-es;q=0.1,en;q=0.50'"
+            ],
+            "returns": "[('pt-br', 0.9), ('es-es', 1), ('pt-br', 1), ('fr-fr', 0.3), ('es-es', 0.1), ('en', 0.5)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse FR-fr, es;q=0.1,en;level=1 , En-us",
+        "out": [
+          "parse fr-fr:1 es:0.1 en-us:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'FR-fr, es;q=0.1,en;level=1 , En-us'"
+            ],
+            "returns": "[('fr-fr', 1), ('es', 0.1), ('en-us', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match pt;q=x,\tpt-Br;q=0.3,fr-fR;q=.5,en-gb",
+        "out": [
+          "match en-GB pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'pt;q=x,\\tpt-Br;q=0.3,fr-fR;q=.5,en-gb'"
+            ],
+            "returns": "['en-GB', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse fr-,\tpt;q=0.1",
+        "out": [
+          "parse pt:0.1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'fr-,\\tpt;q=0.1'"
+            ],
+            "returns": "[('pt', 0.1)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-042",
+    "level": 1,
+    "name": "Random headers 8",
+    "sample": false,
+    "input": "New en-GB en fr-CA pt-BR es-MX ja-JP\nMatch ko-KR;q=0.3 , en,fR-CA,*;q=x\nParse pt-BR;q=0.8,\tko-KR;q=0.5,fr;q=1.0,\ten;level=1\nParse fr,\tfR-Ca,EN;q=1.0,es,\t*\nMatch fr; , *\nMatch Pt-br;q=0.001 , es\nMatch fr; , en , en, es;q=0.1,\t*;q=0.1\nMatch es-mx;q=0.3 , *;q=0.001 , es;q=0.3 , En , pt-BR, *;q=0.5\nMatch eN-GB;q=0.1\nMatch es;q=0.9 , fr-, -de,en-gb;q=1.0,*,\ten-Gb;q=0.5",
+    "expected": "match en-GB en fr-CA\nparse pt-br:0.8 ko-kr:0.5 fr:1\nparse fr:1 fr-ca:1 en:1 es:1 *:1\nmatch en-GB en fr-CA pt-BR es-MX ja-JP\nmatch es-MX pt-BR\nmatch en-GB en es-MX fr-CA pt-BR ja-JP\nmatch en-GB en pt-BR fr-CA ja-JP es-MX\nmatch en-GB\nmatch en-GB en fr-CA pt-BR ja-JP es-MX",
+    "steps": [
+      {
+        "cmd": "New en-GB en fr-CA pt-BR es-MX ja-JP",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-GB', 'en', 'fr-CA', 'pt-BR', 'es-MX', 'ja-JP']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match ko-KR;q=0.3 , en,fR-CA,*;q=x",
+        "out": [
+          "match en-GB en fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ko-KR;q=0.3 , en,fR-CA,*;q=x'"
+            ],
+            "returns": "['en-GB', 'en', 'fr-CA']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse pt-BR;q=0.8,\tko-KR;q=0.5,fr;q=1.0,\ten;level=1",
+        "out": [
+          "parse pt-br:0.8 ko-kr:0.5 fr:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'pt-BR;q=0.8,\\tko-KR;q=0.5,fr;q=1.0,\\ten;level=1'"
+            ],
+            "returns": "[('pt-br', 0.8), ('ko-kr', 0.5), ('fr', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse fr,\tfR-Ca,EN;q=1.0,es,\t*",
+        "out": [
+          "parse fr:1 fr-ca:1 en:1 es:1 *:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'fr,\\tfR-Ca,EN;q=1.0,es,\\t*'"
+            ],
+            "returns": "[('fr', 1), ('fr-ca', 1), ('en', 1), ('es', 1), ('*', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr; , *",
+        "out": [
+          "match en-GB en fr-CA pt-BR es-MX ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr; , *'"
+            ],
+            "returns": "['en-GB', 'en', 'fr-CA', 'pt-BR', 'es-MX', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match Pt-br;q=0.001 , es",
+        "out": [
+          "match es-MX pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'Pt-br;q=0.001 , es'"
+            ],
+            "returns": "['es-MX', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr; , en , en, es;q=0.1,\t*;q=0.1",
+        "out": [
+          "match en-GB en es-MX fr-CA pt-BR ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr; , en , en, es;q=0.1,\\t*;q=0.1'"
+            ],
+            "returns": "['en-GB', 'en', 'es-MX', 'fr-CA', 'pt-BR', 'ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es-mx;q=0.3 , *;q=0.001 , es;q=0.3 , En , pt-BR, *;q=0.5",
+        "out": [
+          "match en-GB en pt-BR fr-CA ja-JP es-MX"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es-mx;q=0.3 , *;q=0.001 , es;q=0.3 , En , pt-BR, *;q=0.5'"
+            ],
+            "returns": "['en-GB', 'en', 'pt-BR', 'fr-CA', 'ja-JP', 'es-MX']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match eN-GB;q=0.1",
+        "out": [
+          "match en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'eN-GB;q=0.1'"
+            ],
+            "returns": "['en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es;q=0.9 , fr-, -de,en-gb;q=1.0,*,\ten-Gb;q=0.5",
+        "out": [
+          "match en-GB en fr-CA pt-BR ja-JP es-MX"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es;q=0.9 , fr-, -de,en-gb;q=1.0,*,\\ten-Gb;q=0.5'"
+            ],
+            "returns": "['en-GB', 'en', 'fr-CA', 'pt-BR', 'ja-JP', 'es-MX']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-043",
+    "level": 1,
+    "name": "Random headers 9",
+    "sample": false,
+    "input": "New en es-ES es-MX en-GB fr-FR de-DE\nMatch de;q=0, en,\t*;q=0.8,\tDe-de;q=0.8\nMatch pt , en-Gb,de-De;q=x , fr-Fr\nParse -de\nMatch De-dE, en-Gb;q=0 , es,en\nMatch es;q=0.001, en-gb;q=0.1, fr;q=0.1 , de-de;q=0.3\nMatch zh;q=0.50 , es-es;q=1.0, es-mX;q=0\nMatch en;q=0.50, *\nMatch ko-KR,\t123,\ten_US , FR-fr, it-IT;q=0.9 , en",
+    "expected": "match en en-GB es-ES es-MX fr-FR de-DE\nmatch en-GB fr-FR\nparse -\nmatch de-DE es-ES es-MX en en-GB\nmatch de-DE en-GB fr-FR es-ES es-MX\nmatch es-ES\nmatch es-ES es-MX fr-FR de-DE en en-GB\nmatch fr-FR en en-GB",
+    "steps": [
+      {
+        "cmd": "New en es-ES es-MX en-GB fr-FR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'es-ES', 'es-MX', 'en-GB', 'fr-FR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match de;q=0, en,\t*;q=0.8,\tDe-de;q=0.8",
+        "out": [
+          "match en en-GB es-ES es-MX fr-FR de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de;q=0, en,\\t*;q=0.8,\\tDe-de;q=0.8'"
+            ],
+            "returns": "['en', 'en-GB', 'es-ES', 'es-MX', 'fr-FR', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match pt , en-Gb,de-De;q=x , fr-Fr",
+        "out": [
+          "match en-GB fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'pt , en-Gb,de-De;q=x , fr-Fr'"
+            ],
+            "returns": "['en-GB', 'fr-FR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse -de",
+        "out": [
+          "parse -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'-de'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match De-dE, en-Gb;q=0 , es,en",
+        "out": [
+          "match de-DE es-ES es-MX en en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'De-dE, en-Gb;q=0 , es,en'"
+            ],
+            "returns": "['de-DE', 'es-ES', 'es-MX', 'en', 'en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es;q=0.001, en-gb;q=0.1, fr;q=0.1 , de-de;q=0.3",
+        "out": [
+          "match de-DE en-GB fr-FR es-ES es-MX"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es;q=0.001, en-gb;q=0.1, fr;q=0.1 , de-de;q=0.3'"
+            ],
+            "returns": "['de-DE', 'en-GB', 'fr-FR', 'es-ES', 'es-MX']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match zh;q=0.50 , es-es;q=1.0, es-mX;q=0",
+        "out": [
+          "match es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'zh;q=0.50 , es-es;q=1.0, es-mX;q=0'"
+            ],
+            "returns": "['es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.50, *",
+        "out": [
+          "match es-ES es-MX fr-FR de-DE en en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.50, *'"
+            ],
+            "returns": "['es-ES', 'es-MX', 'fr-FR', 'de-DE', 'en', 'en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ko-KR,\t123,\ten_US , FR-fr, it-IT;q=0.9 , en",
+        "out": [
+          "match fr-FR en en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ko-KR,\\t123,\\ten_US , FR-fr, it-IT;q=0.9 , en'"
+            ],
+            "returns": "['fr-FR', 'en', 'en-GB']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-044",
+    "level": 1,
+    "name": "Random headers 10",
+    "sample": false,
+    "input": "New pt-BR en-GB fr-FR en es-ES\nMatch fr- , en-gB;q=1.0,En-gb;q=0.9 , en,\ten;q=0.001,\ten;q=1\nParse en;q=0.5 , en;q=0,en;q=0.3\nParse pt;q=0.3 , *-US,\ten;q=0.3 , eN , 123\nParse pt,\t*-US,\tes-es;q=0.8,eN;q=0.5,\t*;q=0.9, fR-fr\nMatch e n, en;q=0.50 , pT-BR;q=0.9,\tfr,pt-Br;q=0.50 , ko-KR;q=1.5\nMatch en;q=0.1234 , *;q=1.0,\t*\nMatch pt;q=0.8, 123 , toolongtag\nMatch ko-KR,\t*;q=0.8, en-GB, es;q=1.5,\tFR-fr;q=0.50 , pt-bR",
+    "expected": "match en-GB en\nparse en:0.5 en:0 en:0.3\nparse pt:0.3 en:0.3 en:1\nparse pt:1 es-es:0.8 en:0.5 *:0.9 fr-fr:1\nmatch fr-FR pt-BR en-GB en\nmatch pt-BR en-GB fr-FR en es-ES\nmatch pt-BR\nmatch en-GB pt-BR en es-ES fr-FR",
+    "steps": [
+      {
+        "cmd": "New pt-BR en-GB fr-FR en es-ES",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['pt-BR', 'en-GB', 'fr-FR', 'en', 'es-ES']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr- , en-gB;q=1.0,En-gb;q=0.9 , en,\ten;q=0.001,\ten;q=1",
+        "out": [
+          "match en-GB en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr- , en-gB;q=1.0,En-gb;q=0.9 , en,\\ten;q=0.001,\\ten;q=1'"
+            ],
+            "returns": "['en-GB', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en;q=0.5 , en;q=0,en;q=0.3",
+        "out": [
+          "parse en:0.5 en:0 en:0.3"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en;q=0.5 , en;q=0,en;q=0.3'"
+            ],
+            "returns": "[('en', 0.5), ('en', 0), ('en', 0.3)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse pt;q=0.3 , *-US,\ten;q=0.3 , eN , 123",
+        "out": [
+          "parse pt:0.3 en:0.3 en:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'pt;q=0.3 , *-US,\\ten;q=0.3 , eN , 123'"
+            ],
+            "returns": "[('pt', 0.3), ('en', 0.3), ('en', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse pt,\t*-US,\tes-es;q=0.8,eN;q=0.5,\t*;q=0.9, fR-fr",
+        "out": [
+          "parse pt:1 es-es:0.8 en:0.5 *:0.9 fr-fr:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'pt,\\t*-US,\\tes-es;q=0.8,eN;q=0.5,\\t*;q=0.9, fR-fr'"
+            ],
+            "returns": "[('pt', 1), ('es-es', 0.8), ('en', 0.5), ('*', 0.9), ('fr-fr', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match e n, en;q=0.50 , pT-BR;q=0.9,\tfr,pt-Br;q=0.50 , ko-KR;q=1.5",
+        "out": [
+          "match fr-FR pt-BR en-GB en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'e n, en;q=0.50 , pT-BR;q=0.9,\\tfr,pt-Br;q=0.50 , ko-KR;q=1.5'"
+            ],
+            "returns": "['fr-FR', 'pt-BR', 'en-GB', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en;q=0.1234 , *;q=1.0,\t*",
+        "out": [
+          "match pt-BR en-GB fr-FR en es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en;q=0.1234 , *;q=1.0,\\t*'"
+            ],
+            "returns": "['pt-BR', 'en-GB', 'fr-FR', 'en', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match pt;q=0.8, 123 , toolongtag",
+        "out": [
+          "match pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'pt;q=0.8, 123 , toolongtag'"
+            ],
+            "returns": "['pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ko-KR,\t*;q=0.8, en-GB, es;q=1.5,\tFR-fr;q=0.50 , pt-bR",
+        "out": [
+          "match en-GB pt-BR en es-ES fr-FR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ko-KR,\\t*;q=0.8, en-GB, es;q=1.5,\\tFR-fr;q=0.50 , pt-bR'"
+            ],
+            "returns": "['en-GB', 'pt-BR', 'en', 'es-ES', 'fr-FR']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-045",
+    "level": 1,
+    "name": "Random headers 11",
+    "sample": false,
+    "input": "New ja-JP en-US\nMatch JA-jP;q=1,JA-jP,\tja;q=0, en;level=1\nParse en_US,\te n, En-us;q=0.50, eN-Us;q=1 , en;q=x, en\nMatch ja;q=1.5\nMatch ja;q=1.0, *\nMatch en-uS;q=0.5,en-Us;q=0.3,pt , en, en-us;q=1.0\nMatch ja;q=,ja-Jp , 123, ja-jp,\t*;q=0.001",
+    "expected": "match ja-JP\nparse en-us:0.5 en-us:1 en:1\nmatch -\nmatch ja-JP en-US\nmatch en-US\nmatch ja-JP en-US",
+    "steps": [
+      {
+        "cmd": "New ja-JP en-US",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['ja-JP', 'en-US']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match JA-jP;q=1,JA-jP,\tja;q=0, en;level=1",
+        "out": [
+          "match ja-JP"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'JA-jP;q=1,JA-jP,\\tja;q=0, en;level=1'"
+            ],
+            "returns": "['ja-JP']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en_US,\te n, En-us;q=0.50, eN-Us;q=1 , en;q=x, en",
+        "out": [
+          "parse en-us:0.5 en-us:1 en:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en_US,\\te n, En-us;q=0.50, eN-Us;q=1 , en;q=x, en'"
+            ],
+            "returns": "[('en-us', 0.5), ('en-us', 1), ('en', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ja;q=1.5",
+        "out": [
+          "match -"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ja;q=1.5'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ja;q=1.0, *",
+        "out": [
+          "match ja-JP en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ja;q=1.0, *'"
+            ],
+            "returns": "['ja-JP', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-uS;q=0.5,en-Us;q=0.3,pt , en, en-us;q=1.0",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-uS;q=0.5,en-Us;q=0.3,pt , en, en-us;q=1.0'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match ja;q=,ja-Jp , 123, ja-jp,\t*;q=0.001",
+        "out": [
+          "match ja-JP en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'ja;q=,ja-Jp , 123, ja-jp,\\t*;q=0.001'"
+            ],
+            "returns": "['ja-JP', 'en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-046",
+    "level": 1,
+    "name": "Random headers 12",
+    "sample": false,
+    "input": "New en-GB es-ES de-DE pt-BR en-US fr-CA fr-FR\nMatch toolongtag , 123, toolongtag,\tes\nMatch *;q=1.0 , de-de;q=0,\teS-eS;q=0.3,\tfr-ca;q=0.50\nMatch pt;q=0.001 , fr-fR;q=1.0,zh\nMatch dE-dE,\tpt, fr-fr;q=1.5\nMatch en-us;q=1, en-us;q=0.8,\tfR-Fr,fR-Ca\nMatch pt-bR;q=0.9 , *, En-Us,-de,\tpt-br;q=0.9, *;q=0.9\nMatch it-IT;q=1,\ten-gb;q=0.50, fR-fr , de;q=1.0\nMatch EN-uS,\tpt;q=.5,\t-de, es,\teS-es;q=0.1 , -de",
+    "expected": "match es-ES\nmatch en-GB pt-BR en-US fr-FR fr-CA es-ES\nmatch fr-FR pt-BR\nmatch de-DE pt-BR\nmatch en-US fr-FR fr-CA\nmatch en-GB es-ES de-DE fr-CA fr-FR en-US pt-BR\nmatch fr-FR de-DE en-GB\nmatch en-US es-ES",
+    "steps": [
+      {
+        "cmd": "New en-GB es-ES de-DE pt-BR en-US fr-CA fr-FR",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en-GB', 'es-ES', 'de-DE', 'pt-BR', 'en-US', 'fr-CA', 'fr-FR']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match toolongtag , 123, toolongtag,\tes",
+        "out": [
+          "match es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'toolongtag , 123, toolongtag,\\tes'"
+            ],
+            "returns": "['es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=1.0 , de-de;q=0,\teS-eS;q=0.3,\tfr-ca;q=0.50",
+        "out": [
+          "match en-GB pt-BR en-US fr-FR fr-CA es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=1.0 , de-de;q=0,\\teS-eS;q=0.3,\\tfr-ca;q=0.50'"
+            ],
+            "returns": "['en-GB', 'pt-BR', 'en-US', 'fr-FR', 'fr-CA', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match pt;q=0.001 , fr-fR;q=1.0,zh",
+        "out": [
+          "match fr-FR pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'pt;q=0.001 , fr-fR;q=1.0,zh'"
+            ],
+            "returns": "['fr-FR', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match dE-dE,\tpt, fr-fr;q=1.5",
+        "out": [
+          "match de-DE pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'dE-dE,\\tpt, fr-fr;q=1.5'"
+            ],
+            "returns": "['de-DE', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en-us;q=1, en-us;q=0.8,\tfR-Fr,fR-Ca",
+        "out": [
+          "match en-US fr-FR fr-CA"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en-us;q=1, en-us;q=0.8,\\tfR-Fr,fR-Ca'"
+            ],
+            "returns": "['en-US', 'fr-FR', 'fr-CA']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match pt-bR;q=0.9 , *, En-Us,-de,\tpt-br;q=0.9, *;q=0.9",
+        "out": [
+          "match en-GB es-ES de-DE fr-CA fr-FR en-US pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'pt-bR;q=0.9 , *, En-Us,-de,\\tpt-br;q=0.9, *;q=0.9'"
+            ],
+            "returns": "['en-GB', 'es-ES', 'de-DE', 'fr-CA', 'fr-FR', 'en-US', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match it-IT;q=1,\ten-gb;q=0.50, fR-fr , de;q=1.0",
+        "out": [
+          "match fr-FR de-DE en-GB"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'it-IT;q=1,\\ten-gb;q=0.50, fR-fr , de;q=1.0'"
+            ],
+            "returns": "['fr-FR', 'de-DE', 'en-GB']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match EN-uS,\tpt;q=.5,\t-de, es,\teS-es;q=0.1 , -de",
+        "out": [
+          "match en-US es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'EN-uS,\\tpt;q=.5,\\t-de, es,\\teS-es;q=0.1 , -de'"
+            ],
+            "returns": "['en-US', 'es-ES']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-047",
+    "level": 1,
+    "name": "Random headers 13",
+    "sample": false,
+    "input": "New fr-FR ja-JP es-ES en-US en\nMatch EN-US;q=0.3 , *-US\nMatch es;q=0.5,es,En;q=1, it-IT , en;level=1\nMatch es;q=0 , en;q=0.3 , * , es;q=0.1,*\nMatch *-US,\ten;q=0.001\nMatch En;q=0.9, -de , *\nMatch fR-fr,\ten, en\nMatch fr-fR , es\nParse es , pt;q=0.9\nMatch 123,eN-us;q=0.50,es;q=1.0",
+    "expected": "match en-US\nmatch es-ES en-US en\nmatch fr-FR ja-JP en-US en es-ES\nmatch en-US en\nmatch fr-FR ja-JP es-ES en-US en\nmatch fr-FR en-US en\nmatch fr-FR es-ES\nparse es:1 pt:0.9\nmatch es-ES en-US",
+    "steps": [
+      {
+        "cmd": "New fr-FR ja-JP es-ES en-US en",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['fr-FR', 'ja-JP', 'es-ES', 'en-US', 'en']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match EN-US;q=0.3 , *-US",
+        "out": [
+          "match en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'EN-US;q=0.3 , *-US'"
+            ],
+            "returns": "['en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es;q=0.5,es,En;q=1, it-IT , en;level=1",
+        "out": [
+          "match es-ES en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es;q=0.5,es,En;q=1, it-IT , en;level=1'"
+            ],
+            "returns": "['es-ES', 'en-US', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match es;q=0 , en;q=0.3 , * , es;q=0.1,*",
+        "out": [
+          "match fr-FR ja-JP en-US en es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'es;q=0 , en;q=0.3 , * , es;q=0.1,*'"
+            ],
+            "returns": "['fr-FR', 'ja-JP', 'en-US', 'en', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *-US,\ten;q=0.001",
+        "out": [
+          "match en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*-US,\\ten;q=0.001'"
+            ],
+            "returns": "['en-US', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match En;q=0.9, -de , *",
+        "out": [
+          "match fr-FR ja-JP es-ES en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'En;q=0.9, -de , *'"
+            ],
+            "returns": "['fr-FR', 'ja-JP', 'es-ES', 'en-US', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fR-fr,\ten, en",
+        "out": [
+          "match fr-FR en-US en"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fR-fr,\\ten, en'"
+            ],
+            "returns": "['fr-FR', 'en-US', 'en']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match fr-fR , es",
+        "out": [
+          "match fr-FR es-ES"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'fr-fR , es'"
+            ],
+            "returns": "['fr-FR', 'es-ES']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse es , pt;q=0.9",
+        "out": [
+          "parse es:1 pt:0.9"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'es , pt;q=0.9'"
+            ],
+            "returns": "[('es', 1), ('pt', 0.9)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match 123,eN-us;q=0.50,es;q=1.0",
+        "out": [
+          "match es-ES en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'123,eN-us;q=0.50,es;q=1.0'"
+            ],
+            "returns": "['es-ES', 'en-US']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-048",
+    "level": 1,
+    "name": "Random headers 14",
+    "sample": false,
+    "input": "New en en-GB es-MX en-US pt-BR de-DE\nMatch *;q=0.1 , *;q=0.1\nMatch de;q=1\nMatch toolongtag,\tpt;q=1 , pt-br;q=1.0\nMatch *;q=0, De-De;q=1,\tpt\nMatch it-IT;q=.5,\tEN;q=0.9\nParse pt-bR;q=.5 , es-Mx,\te n, pt;q=0.3\nParse en , en-gb;q=0.8,\tit-IT,ko-KR;q=1\nMatch en\nParse dE-de,en;q=1.5 , pt, fr-",
+    "expected": "match en en-GB es-MX en-US pt-BR de-DE\nmatch de-DE\nmatch pt-BR\nmatch de-DE pt-BR\nmatch en en-GB en-US\nparse es-mx:1 pt:0.3\nparse en:1 en-gb:0.8 it-it:1 ko-kr:1\nmatch en en-GB en-US\nparse de-de:1 pt:1",
+    "steps": [
+      {
+        "cmd": "New en en-GB es-MX en-US pt-BR de-DE",
+        "out": [],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "__init__",
+            "args": [
+              "['en', 'en-GB', 'es-MX', 'en-US', 'pt-BR', 'de-DE']"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0.1 , *;q=0.1",
+        "out": [
+          "match en en-GB es-MX en-US pt-BR de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0.1 , *;q=0.1'"
+            ],
+            "returns": "['en', 'en-GB', 'es-MX', 'en-US', 'pt-BR', 'de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match de;q=1",
+        "out": [
+          "match de-DE"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'de;q=1'"
+            ],
+            "returns": "['de-DE']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match toolongtag,\tpt;q=1 , pt-br;q=1.0",
+        "out": [
+          "match pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'toolongtag,\\tpt;q=1 , pt-br;q=1.0'"
+            ],
+            "returns": "['pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match *;q=0, De-De;q=1,\tpt",
+        "out": [
+          "match de-DE pt-BR"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'*;q=0, De-De;q=1,\\tpt'"
+            ],
+            "returns": "['de-DE', 'pt-BR']"
+          }
+        ]
+      },
+      {
+        "cmd": "Match it-IT;q=.5,\tEN;q=0.9",
+        "out": [
+          "match en en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'it-IT;q=.5,\\tEN;q=0.9'"
+            ],
+            "returns": "['en', 'en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse pt-bR;q=.5 , es-Mx,\te n, pt;q=0.3",
+        "out": [
+          "parse es-mx:1 pt:0.3"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'pt-bR;q=.5 , es-Mx,\\te n, pt;q=0.3'"
+            ],
+            "returns": "[('es-mx', 1), ('pt', 0.3)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse en , en-gb;q=0.8,\tit-IT,ko-KR;q=1",
+        "out": [
+          "parse en:1 en-gb:0.8 it-it:1 ko-kr:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'en , en-gb;q=0.8,\\tit-IT,ko-KR;q=1'"
+            ],
+            "returns": "[('en', 1), ('en-gb', 0.8), ('it-it', 1), ('ko-kr', 1)]"
+          }
+        ]
+      },
+      {
+        "cmd": "Match en",
+        "out": [
+          "match en en-GB en-US"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "match",
+            "args": [
+              "'en'"
+            ],
+            "returns": "['en', 'en-GB', 'en-US']"
+          }
+        ]
+      },
+      {
+        "cmd": "Parse dE-de,en;q=1.5 , pt, fr-",
+        "out": [
+          "parse de-de:1 pt:1"
+        ],
+        "calls": [
+          {
+            "target": "LanguageMatcher",
+            "method": "parse",
+            "args": [
+              "'dE-de,en;q=1.5 , pt, fr-'"
+            ],
+            "returns": "[('de-de', 1), ('pt', 1)]"
+          }
+        ]
+      }
+    ]
+  }
+]
