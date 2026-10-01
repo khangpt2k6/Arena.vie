@@ -57,6 +57,9 @@ import { strategyShippingQuotes } from './patterns/strategy-shipping-quotes'
 import { templateReportExport } from './patterns/template-report-export'
 import { tutorialAttendanceRegister } from './tutorial/attendance-register'
 import { tutorialFirstDebug } from './tutorial/first-debug'
+import { reviewProfileCache } from './review/review-profile-cache'
+import { reviewPromoCodes } from './review/review-promo-codes'
+import { reviewWalletTransfer } from './review/review-wallet-transfer'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
@@ -139,6 +142,10 @@ export const problems: Problem[] = [
   logAggregator,
   acceptLanguage,
   transactionFeed,
+  // Reviewing a pull request
+  reviewPromoCodes,
+  reviewWalletTransfer,
+  reviewProfileCache,
 ]
 
 /**

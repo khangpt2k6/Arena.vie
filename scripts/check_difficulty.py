@@ -37,20 +37,29 @@ def read(path):
         return handle.read()
 
 
+REVIEW = re.compile(r"^  category: 'review',$", re.M)
+
+
 def discover():
     found = []
     for folder, _dirs, files in os.walk(ROOT):
         for name in files:
             if name.endswith(".tests.json"):
                 found.append((folder, name[: -len(".tests.json")]))
+            # A review runs no code, so it has no tests.json, but its rating
+            # still belongs in the ramp and the spread.
+            elif name.endswith(".ts") and REVIEW.search(read(os.path.join(folder, name))):
+                found.append((folder, name[: -len(".ts")]))
     return sorted(found, key=lambda item: item[1])
 
 
 def signals(folder, slug):
     meta = read(os.path.join(folder, slug + ".ts"))
-    starter = read(os.path.join(folder, slug + ".starter.py"))
-    reference = read(os.path.join(folder, slug + ".reference.py"))
-    tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+    # A review has no starter, reference or suite, so its code signals are zero.
+    is_review = bool(REVIEW.search(meta))
+    starter = "" if is_review else read(os.path.join(folder, slug + ".starter.py"))
+    reference = "" if is_review else read(os.path.join(folder, slug + ".reference.py"))
+    tests = [] if is_review else json.loads(read(os.path.join(folder, slug + ".tests.json")))
 
     return {
         # The declared slug, not the file name. One problem's file is named

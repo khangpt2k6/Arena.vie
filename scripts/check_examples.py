@@ -66,6 +66,7 @@ def discover():
     found = []
     for folder, _dirs, files in os.walk(ROOT):
         for name in files:
+            # A review problem has no starter and no tests.json, so it never shows up here.
             if name.endswith(".tests.json"):
                 found.append((folder, name[: -len(".tests.json")]))
     return sorted(found, key=lambda item: item[1])

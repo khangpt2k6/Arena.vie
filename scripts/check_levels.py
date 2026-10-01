@@ -185,6 +185,7 @@ def main():
     failures = []
     for folder, _dirs, files in os.walk(ROOT):
         for name in files:
+            # A review problem has no levels and no tests.json, so it is skipped here.
             if not name.endswith(".tests.json"):
                 continue
             slug = name[: -len(".tests.json")]
