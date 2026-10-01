@@ -40,6 +40,9 @@ import { structuredExtraction } from './integration/structured-extraction'
 import { tokenSession } from './integration/token-session'
 import { toolCallingAgent } from './integration/tool-calling-agent'
 import { webhookLedger } from './integration/webhook-ledger'
+import { acceptLanguage } from './parsing/accept-language'
+import { logAggregator } from './parsing/log-aggregator'
+import { transactionFeed } from './parsing/transaction-feed'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
@@ -132,6 +135,10 @@ export const problems: Problem[] = [
   budgetReport,
   libraryLateFees,
   checkoutDiscountRules,
+  // Parsing & data wrangling
+  logAggregator,
+  acceptLanguage,
+  transactionFeed,
 ]
 
 /**
