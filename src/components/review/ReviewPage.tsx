@@ -15,6 +15,7 @@ import {
   foldDiff,
   fullDiff,
   gradeReview,
+  normalizeSpec,
   splitHighlighted,
 } from '../../lib/review'
 import type { DiffRow, IssueVerdict, ReviewComment, ReviewGrade } from '../../lib/review'
@@ -303,7 +304,7 @@ function FileDiff({
           <span className="text-easy">+{stat.added}</span> <span className="text-hard">-{stat.removed}</span>
         </span>
       </header>
-      {!collapsed && <div className="overflow-x-auto py-1 font-mono text-[12.5px] leading-[1.6]">{shown.map(renderRow)}</div>}
+      {!collapsed && <div className="overflow-x-auto py-1 font-mono text-[12.5px] leading-[1.6] [font-variant-ligatures:none]">{shown.map(renderRow)}</div>}
     </section>
   )
 }
@@ -316,7 +317,7 @@ function FileDiff({
  * and the answer key opens under the lines it is about, caught ones first.
  */
 export function ReviewPage({ problem }: { problem: Problem }) {
-  const spec = problem.review!
+  const spec = useMemo(() => normalizeSpec(problem.review!), [problem])
   const navigate = useNavigate()
   const progress = useProblemProgress(problem.slug)
   const [comments, setComments] = useState<ReviewComment[]>(() => decodeComments(getDraft(problem.slug, 'python')))

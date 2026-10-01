@@ -107,6 +107,23 @@ export function foldDiff(rows: DiffRow[], open: ReadonlySet<number>): DiffRow[] 
   return out
 }
 
+/**
+ * The spec with every file's line endings made LF.
+ *
+ * The code under review is imported with `?raw`, and a Windows checkout hands
+ * those files over with CRLF endings. A stray carriage return on every line
+ * would ride into the highlighted HTML and into anchor matching, so it goes
+ * here, once.
+ */
+export function normalizeSpec(spec: ReviewSpec): ReviewSpec {
+  const lf = (text: string) => text.replace(/\r\n?/g, '\n')
+  return {
+    ...spec,
+    files: spec.files.map((file) => ({ ...file, before: lf(file.before), after: lf(file.after) })),
+    issues: spec.issues.map((issue) => ({ ...issue, anchor: lf(issue.anchor) })),
+  }
+}
+
 /** Lines added and removed, for the file header. */
 export function diffStat(rows: DiffRow[]): { added: number; removed: number } {
   let added = 0
