@@ -1,0 +1,16 @@
+request_id,charge,amount,reason
+rr_5001,ch_1001,5000,requested_by_customer
+rr_5002,ch_1002,4000,duplicate
+rr_5003,ch_1002,4000,requested_by_customer
+rr_5004,ch_1003,3000,requested_by_customer
+rr_5005,ch_9999,1000,fraudulent
+rr_5006,ch_1004,8000,requested_by_customer
+rr_5002,ch_1002,4000,duplicate
+rr_5007,ch_1005,1500,requested_by_customer
+rr_5008,ch_1001,100,requested_by_customer
+rr_5009,ch_1006,0,requested_by_customer
+rr_5010,ch_1006,7500,requested_by_customer
+rr_5011,ch_1007,3000,fraudulent
+rr_5012,ch_1008,2000,requested_by_customer
+rr_5013,ch_1002,4000,requested_by_customer
+rr_5014,ch_1002,1,requested_by_customer
