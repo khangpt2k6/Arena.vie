@@ -10,6 +10,8 @@ import { undergroundSystem } from './classic/underground-system'
 import { concertSeatBooking } from './classic/concert-seat-booking'
 import { aiRideFares } from './codebase/ai-ride-fares/meta'
 import { aiWarehouseReservations } from './codebase/ai-warehouse-reservations/meta'
+import { apiIdempotentRefunds } from './codebase/api-idempotent-refunds/meta'
+import { apiOrdersSync } from './codebase/api-orders-sync/meta'
 import { budgetReport } from './codebase/budget-report/meta'
 import { checkoutDiscountRules } from './codebase/checkout-discount-rules/meta'
 import { libraryLateFees } from './codebase/library-late-fees/meta'
@@ -135,7 +137,9 @@ export const problems: Problem[] = [
   paginatedDirectory,
   circuitBreaker,
   rateLimitedUploader,
+  apiOrdersSync,
   toolCallingAgent,
+  apiIdempotentRefunds,
   // Working in a codebase
   budgetReport,
   libraryLateFees,

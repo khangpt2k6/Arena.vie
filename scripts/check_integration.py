@@ -5,6 +5,13 @@ clock is virtual. Both are easy to break by accident: a starter that imports a
 real HTTP library, or a reference that calls time.sleep, turns a judged number
 into something that depends on the network or on wall clock time.
 
+The track also has sandbox problems: a codebase folder whose meta.ts says
+category: 'integration'. There the collaborator is a fake API shipped in the
+workspace as vendor/, so the same two rules apply to every Python file the
+solver starts from and every file of the reference, plus two more. The
+reference must not touch vendor/, and the grader must run against its own
+untouched copy of it, so editing vendor/ cannot buy a passing grade.
+
     py scripts/check_integration.py
 """
 
@@ -14,9 +21,13 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = os.path.join(HERE, "..", "src", "problems", "integration")
+CODEBASE = os.path.join(HERE, "..", "src", "problems", "codebase")
 
 NETWORK = re.compile(r"^\s*(?:import|from)\s+(requests|urllib|http|socket|asyncio)\b", re.M)
-REAL_SLEEP = re.compile(r"\btime\.sleep\s*\(")
+REAL_SLEEP = re.compile(r"\btime\.sleep\s*\(|^\s*from\s+time\s+import\s+[^\n]*\bsleep\b", re.M)
+
+# The line a hidden test uses to put the grader's own vendor/ first on the path.
+PRISTINE_FIRST = "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))"
 
 failures = []
 
@@ -58,9 +69,89 @@ for path in sorted(glob.glob(os.path.join(FOLDER, "*.tests.json"))):
             "{}: the starter defines the client. It has to come from the runner.".format(slug)
         )
 
+
+# ------------------------------------------------------------ sandboxes
+
+
+def python_files(folder):
+    """Relative path to source for every .py file under `folder`."""
+    found = {}
+    for base, dirs, names in os.walk(folder):
+        dirs[:] = [name for name in dirs if name != "__pycache__"]
+        for name in names:
+            if name.endswith(".py"):
+                full = os.path.join(base, name)
+                found[os.path.relpath(full, folder).replace(os.sep, "/")] = read(full)
+    return found
+
+
+def check_sandbox(slug):
+    folder = os.path.join(CODEBASE, slug)
+    starter = python_files(os.path.join(folder, "workspace"))
+    reference = python_files(os.path.join(folder, "solution"))
+    judge = python_files(os.path.join(folder, "hidden"))
+
+    for name, files in (("starter", starter), ("reference", reference)):
+        for path, source in sorted(files.items()):
+            hit = NETWORK.search(source)
+            if hit:
+                failures.append(
+                    "{}: {} in the {} imports {}. The API is the sandbox in vendor/, not the network.".format(
+                        slug, path, name, hit.group(1)
+                    )
+                )
+            if REAL_SLEEP.search(source):
+                failures.append(
+                    "{}: {} in the {} calls time.sleep. Waiting is the sandbox clock.".format(
+                        slug, path, name
+                    )
+                )
+
+    # The solver integrates with the sandbox. They do not write it.
+    vendor = {path: source for path, source in starter.items() if path.startswith("vendor/")}
+    transport = vendor.get("vendor/transport.py", "")
+    if "def request(" not in transport or "def sleep(" not in transport:
+        failures.append(
+            "{}: the workspace ships no vendor/transport.py with request() and sleep()".format(slug)
+        )
+    touched = sorted(path for path in reference if path.startswith("vendor/"))
+    if touched:
+        failures.append(
+            "{}: the reference changes {}. The fake API is not the solver's to edit.".format(
+                slug, ", ".join(touched)
+            )
+        )
+
+    # Grading uses a pristine copy of the sandbox kept next to the hidden
+    # tests, so an edited vendor/ in the workspace changes nothing.
+    pristine = {path: source for path, source in judge.items() if path.startswith("vendor/")}
+    if not pristine:
+        failures.append("{}: hidden/ carries no copy of vendor/ to grade against".format(slug))
+    elif pristine != vendor:
+        drifted = set(pristine) ^ set(vendor)
+        drifted |= {path for path in pristine if path in vendor and pristine[path] != vendor[path]}
+        failures.append(
+            "{}: hidden/vendor differs from workspace/vendor ({}). Copy the workspace one over.".format(
+                slug, ", ".join(sorted(drifted))
+            )
+        )
+    tests = [source for path, source in judge.items() if not path.startswith("vendor/")]
+    if not any(PRISTINE_FIRST in source for source in tests):
+        failures.append(
+            "{}: no hidden test puts the grader's copy of vendor/ first on sys.path".format(slug)
+        )
+
+
+sandboxes = 0
+for slug in sorted(os.listdir(CODEBASE)):
+    meta = os.path.join(CODEBASE, slug, "meta.ts")
+    if os.path.isfile(meta) and re.search(r"^\s*category: 'integration',\s*$", read(meta), re.M):
+        sandboxes += 1
+        check_sandbox(slug)
+
 if failures:
     for line in failures:
         print("FAIL " + line)
     raise SystemExit("{} problem(s) with the integration track".format(len(failures)))
 
-print("integration track checks passed")
+print("integration track checks passed, {} sandbox problem(s) included".format(sandboxes))
