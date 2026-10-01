@@ -253,7 +253,7 @@ function FileDiff({
               type="button"
               onClick={() => onLine({ file: file.path, line })}
               title="Comment on this line"
-              className="relative select-none pr-2 text-right text-muted/70 hover:text-brand-dark"
+              className="relative self-start select-none pr-2 text-right text-muted/70 hover:text-brand-dark"
             >
               <span className="absolute top-1/2 left-0.5 grid h-4 w-4 -translate-y-1/2 place-items-center rounded bg-brand text-[12px] leading-none font-bold text-on-brand opacity-0 group-hover:opacity-100">
                 +
@@ -266,7 +266,7 @@ function FileDiff({
           <span className={`select-none text-center ${row.kind === '+' ? 'text-easy' : row.kind === '-' ? 'text-hard' : 'text-muted/50'}`}>
             {row.kind === ' ' ? '' : row.kind}
           </span>
-          <code className="whitespace-pre-wrap break-all pr-3 text-ink" dangerouslySetInnerHTML={{ __html: html || '&nbsp;' }} />
+          <code className="whitespace-pre-wrap pr-3 text-ink [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: html || '&nbsp;' }} />
         </div>
         {mine.map((comment) =>
           editing === comment.id ? (
@@ -495,7 +495,7 @@ export function ReviewPage({ problem }: { problem: Problem }) {
     <div className="flex h-full min-h-0 flex-col gap-2 p-2">
       {actionBar}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:overflow-hidden">
-        <main className={`${CARD} lg:overflow-y-auto`}>
+        <main className={`${CARD} shrink-0 lg:shrink lg:overflow-y-auto`}>
           <div className="border-b border-line px-5 py-4">
             <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">
               <span className="rounded-full bg-easy/10 px-2 py-0.5 font-bold text-easy">Open</span>
@@ -536,7 +536,7 @@ export function ReviewPage({ problem }: { problem: Problem }) {
           </div>
         </main>
 
-        <aside className={`${CARD} flex flex-col lg:overflow-y-auto`}>
+        <aside className={`${CARD} flex shrink-0 flex-col lg:shrink lg:overflow-y-auto`}>
           <div className="flex flex-col gap-3 p-4">
             <div>
               <h2 className="text-[14px] font-bold text-ink">Your review</h2>
