@@ -1,0 +1,6 @@
+[
+  {"code": "SAVE15", "kind": "percent", "value": 15, "max_discount": "6.00"},
+  {"code": "FIRSTRIDE", "kind": "percent", "value": 50, "max_discount": "10.00", "first_ride_only": true},
+  {"code": "FIVEOFF", "kind": "flat", "value": "5.00", "min_fare": "12.00", "uses_per_rider": 2},
+  {"code": "FALL26", "kind": "percent", "value": 10, "expires": "2026-10-31"}
+]

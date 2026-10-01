@@ -1,0 +1,16 @@
+{
+  "standard": {
+    "base": "2.50",
+    "per_km": "1.15",
+    "per_minute": "0.29",
+    "booking_fee": "1.75",
+    "minimum": "7.00"
+  },
+  "xl": {
+    "base": "3.75",
+    "per_km": "1.95",
+    "per_minute": "0.45",
+    "booking_fee": "2.25",
+    "minimum": "10.00"
+  }
+}
