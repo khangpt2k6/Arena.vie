@@ -8,6 +8,8 @@ import { snakeGame } from './classic/snake-game'
 import { timeBasedKvStore } from './classic/time-based-kv-store'
 import { undergroundSystem } from './classic/underground-system'
 import { concertSeatBooking } from './classic/concert-seat-booking'
+import { aiRideFares } from './codebase/ai-ride-fares/meta'
+import { aiWarehouseReservations } from './codebase/ai-warehouse-reservations/meta'
 import { budgetReport } from './codebase/budget-report/meta'
 import { checkoutDiscountRules } from './codebase/checkout-discount-rules/meta'
 import { libraryLateFees } from './codebase/library-late-fees/meta'
@@ -137,7 +139,9 @@ export const problems: Problem[] = [
   // Working in a codebase
   budgetReport,
   libraryLateFees,
+  aiRideFares,
   checkoutDiscountRules,
+  aiWarehouseReservations,
   // Parsing & data wrangling
   logAggregator,
   acceptLanguage,
