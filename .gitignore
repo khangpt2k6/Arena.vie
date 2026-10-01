@@ -19,3 +19,6 @@ __pycache__/
 .scratch/
 rm*.png
 *.screenshot.png
+
+# Agent worktrees
+.claude/worktrees/

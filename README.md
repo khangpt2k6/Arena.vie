@@ -114,6 +114,23 @@ ones, so the workflow skips itself while the repo stays private. Once the repo i
 then Pages and set the source to GitHub Actions. The site lands at
 `https://<user>.github.io/<repo>/`, and the workflow passes that subpath through `--base`.
 
+## The assistant in AI-assisted rounds
+
+AI-assisted problems put a chat panel next to the editor. It reads the files the solver shares and
+cannot edit anything, the way Meta's AI-enabled round works. It reaches a model one of two ways:
+
+- **The solver's own key.** The gear in the panel takes any OpenAI compatible endpoint, a key and a
+  model id. OpenRouter is the default and has free models (ids ending in `:free`). The key stays in
+  that browser's localStorage and goes only to that endpoint.
+- **The site's key.** The `ai-assist` edge function calls the model on the server and streams the
+  answer back. Signed in accounts only. Deploy it and set its secrets:
+
+  ```
+  supabase functions deploy ai-assist
+  supabase secrets set LLM_API_KEY=sk-or-...
+  # optional: LLM_BASE_URL (defaults to OpenRouter), ASSIST_MODELS (comma separated, tried in order)
+  ```
+
 ## Adding your own problems
 
 See [docs/adding-problems.md](docs/adding-problems.md). Short version: five files in a folder, then
