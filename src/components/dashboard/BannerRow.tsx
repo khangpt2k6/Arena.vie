@@ -52,7 +52,7 @@ function Face({
       </svg>
       <span
         className={`relative flex h-full max-w-[150px] flex-col justify-between p-5 ${
-          light ? 'text-[#0f1a17]' : 'text-white'
+          light ? 'text-[#121820]' : 'text-white'
         }`}
       >
         <span
@@ -64,7 +64,7 @@ function Face({
         </span>
         <span
           className={`text-[11px] font-bold uppercase tracking-[0.09em] ${
-            light ? 'text-[#0f1a17]/60' : 'text-white/70'
+            light ? 'text-[#121820]/60' : 'text-white/70'
           }`}
         >
           {sub}
@@ -73,7 +73,7 @@ function Face({
       {/* Keeps the card's edge off a page of the same value. */}
       <span
         className={`pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ${
-          light ? 'ring-[#0f1a17]/8' : 'ring-white/10'
+          light ? 'ring-[#121820]/8' : 'ring-white/10'
         }`}
       />
     </>
@@ -84,8 +84,8 @@ function Face({
 function AuroraStops({ id, x2 = 1, y2 = 0 }: { id: string; x2?: number; y2?: number }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2={x2} y2={y2}>
-      <stop offset="0" stopColor="#34e8a0" />
-      <stop offset="0.4" stopColor="#13c6b3" />
+      <stop offset="0" stopColor="#a8c7ff" />
+      <stop offset="0.4" stopColor="#7eabfe" />
       <stop offset="0.75" stopColor="#2d8cf0" />
       <stop offset="1" stopColor="#7c6cf5" />
     </linearGradient>
@@ -107,9 +107,9 @@ function InterviewArt({ still }: { still: boolean }) {
     <>
       <defs>
         <linearGradient id="bn-night" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#03080d" />
-          <stop offset="0.55" stopColor="#061319" />
-          <stop offset="1" stopColor="#0a2025" />
+          <stop offset="0" stopColor="#04080e" />
+          <stop offset="0.55" stopColor="#09121c" />
+          <stop offset="1" stopColor="#131d2a" />
         </linearGradient>
         <AuroraStops id="bn-aurora" />
         <filter id="bn-veil" x="-20%" y="-60%" width="140%" height="220%">
@@ -142,7 +142,7 @@ function InterviewArt({ still }: { still: boolean }) {
         />
       </g>
 
-      <g fill="#eafff6">
+      <g fill="#f6f9fe">
         {STARS.map(([x, y, r], index) => (
           <circle
             key={`${x}-${y}`}
@@ -159,16 +159,16 @@ function InterviewArt({ still }: { still: boolean }) {
       <path d="M0 140 58 128l52 8 58-17 66 10 66-13" fill="none" stroke="url(#bn-aurora)" strokeWidth="3" strokeLinejoin="round" opacity="0.9" />
 
       <g transform="rotate(-10 218 76)">
-        <ellipse cx="218" cy="76" rx="76" ry="25" fill="none" stroke="rgb(210 255 236 / 0.2)" strokeWidth="1.2" />
+        <ellipse cx="218" cy="76" rx="76" ry="25" fill="none" stroke="rgb(237 243 255 / 0.2)" strokeWidth="1.2" />
       </g>
 
       <g className="animate-drift" style={drift(15)}>
         <g transform="rotate(-4 215 72)">
-          <rect x="156" y="28" width="120" height="86" rx="9" fill="#0d171c" stroke="rgb(255 255 255 / 0.14)" />
+          <rect x="156" y="28" width="120" height="86" rx="9" fill="#0f161e" stroke="rgb(255 255 255 / 0.14)" />
           <circle cx="170" cy="41" r="3" fill="#ff6b6b" />
           <circle cx="180" cy="41" r="3" fill="#7c6cf5" />
-          <circle cx="190" cy="41" r="3" fill="#34e8a0" />
-          <rect x="168" y="55" width="38" height="5" rx="2.5" fill="#34e8a0" opacity="0.9" />
+          <circle cx="190" cy="41" r="3" fill="#a8c7ff" />
+          <rect x="168" y="55" width="38" height="5" rx="2.5" fill="#a8c7ff" opacity="0.9" />
           <rect x="210" y="55" width="42" height="5" rx="2.5" fill="rgb(255 255 255 / 0.22)" />
           <rect x="178" y="67" width="54" height="5" rx="2.5" fill="rgb(255 255 255 / 0.22)" />
           <rect x="178" y="79" width="32" height="5" rx="2.5" fill="#2d8cf0" opacity="0.85" />
@@ -176,16 +176,16 @@ function InterviewArt({ still }: { still: boolean }) {
           <rect x="168" y="91" width="22" height="5" rx="2.5" fill="#7c6cf5" opacity="0.8" />
           <rect x="194" y="91" width="30" height="5" rx="2.5" fill="rgb(255 255 255 / 0.16)" />
           <rect x="168" y="102" width="64" height="5" rx="2.5" fill="rgb(255 255 255 / 0.12)" />
-          <path d="M233 64v12" stroke="#34e8a0" strokeWidth="2" strokeLinecap="round" />
-          <rect x="233" y="57" width="20" height="8" rx="2" fill="#34e8a0" />
+          <path d="M233 64v12" stroke="#a8c7ff" strokeWidth="2" strokeLinecap="round" />
+          <rect x="233" y="57" width="20" height="8" rx="2" fill="#a8c7ff" />
         </g>
       </g>
 
       {/* The near half of the ring crosses in front of the window. */}
       <g transform="rotate(-10 218 76)">
-        <path d={ORBIT_FRONT} fill="none" stroke="rgb(210 255 236 / 0.55)" strokeWidth="1.5" strokeLinecap="round" />
+        <path d={ORBIT_FRONT} fill="none" stroke="rgb(237 243 255 / 0.55)" strokeWidth="1.5" strokeLinecap="round" />
         {still ? (
-          <path d={sparklePath(6)} transform="translate(160 94)" fill="#34e8a0" stroke="#eafff6" strokeWidth="1" />
+          <path d={sparklePath(6)} transform="translate(160 94)" fill="#a8c7ff" stroke="#f6f9fe" strokeWidth="1" />
         ) : (
           <g>
             <animateMotion dur="10s" repeatCount="indefinite" calcMode="paced">
@@ -193,8 +193,8 @@ function InterviewArt({ still }: { still: boolean }) {
             </animateMotion>
             <path
               d={sparklePath(6)}
-              fill="#34e8a0"
-              stroke="#eafff6"
+              fill="#a8c7ff"
+              stroke="#f6f9fe"
               strokeWidth="1"
               paintOrder="stroke"
               className="animate-twinkle"
@@ -205,7 +205,7 @@ function InterviewArt({ still }: { still: boolean }) {
       </g>
 
       <g transform="translate(284 22)">
-        <path d={sparklePath(7)} fill="#b8f5dc" className="animate-twinkle" style={twinkle(3.2)} />
+        <path d={sparklePath(7)} fill="#d8e6fe" className="animate-twinkle" style={twinkle(3.2)} />
       </g>
     </>
   )
@@ -215,39 +215,39 @@ const roadmapArt = (
   <>
     <defs>
       <linearGradient id="bn-roadmap" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#042126" />
-        <stop offset="0.55" stopColor="#063f47" />
-        <stop offset="1" stopColor="#0a6b70" />
+        <stop offset="0" stopColor="#06192b" />
+        <stop offset="0.55" stopColor="#0b3a5c" />
+        <stop offset="1" stopColor="#0e6390" />
       </linearGradient>
       <radialGradient id="bn-roadmap-glow" cx="0.78" cy="0.45" r="0.55">
-        <stop offset="0" stopColor="#34e8a0" stopOpacity="0.34" />
-        <stop offset="1" stopColor="#34e8a0" stopOpacity="0" />
+        <stop offset="0" stopColor="#a8c7ff" stopOpacity="0.34" />
+        <stop offset="1" stopColor="#a8c7ff" stopOpacity="0" />
       </radialGradient>
       <linearGradient id="bn-roadmap-route" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#34e8a0" />
+        <stop offset="0" stopColor="#a8c7ff" />
         <stop offset="1" stopColor="#2d8cf0" />
       </linearGradient>
     </defs>
     <rect width="300" height="150" fill="url(#bn-roadmap)" />
     <rect width="300" height="150" fill="url(#bn-roadmap-glow)" />
     <g className="animate-drift" style={drift(17, -4)}>
-      <g stroke="rgb(204 251 241 / 0.28)" strokeWidth="1.5" fill="none">
+      <g stroke="rgb(231 240 255 / 0.28)" strokeWidth="1.5" fill="none">
         <path d="M180 38 226 30M180 38l20 44M226 30l40 22M200 82l66-30M200 82l-2 42M200 82l52 36M266 52l-14 66" />
       </g>
       <path d="M180 38l20 44 52 36" fill="none" stroke="url(#bn-roadmap-route)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <g fill="#042126" stroke="#99f6e4" strokeWidth="2">
+      <g fill="#131d2b" stroke="#d2e2ff" strokeWidth="2">
         <circle cx="226" cy="30" r="6" />
         <circle cx="266" cy="52" r="7" />
         <circle cx="198" cy="124" r="5" />
       </g>
-      <g fill="#13c6b3" stroke="#ccfbf1" strokeWidth="2">
+      <g fill="#7eabfe" stroke="#e7f0ff" strokeWidth="2">
         <circle cx="180" cy="38" r="7" />
         <circle cx="200" cy="82" r="8" />
       </g>
-      <circle cx="252" cy="118" r="9" fill="#eafff6" stroke="#34e8a0" strokeWidth="3" />
+      <circle cx="252" cy="118" r="9" fill="#f6f9fe" stroke="#a8c7ff" strokeWidth="3" />
     </g>
     <g transform="translate(272 98)">
-      <path d={sparklePath(6)} fill="#b8f5dc" className="animate-twinkle" style={twinkle(2.9, -0.8)} />
+      <path d={sparklePath(6)} fill="#d8e6fe" className="animate-twinkle" style={twinkle(2.9, -0.8)} />
     </g>
   </>
 )
@@ -261,22 +261,22 @@ const simsArt = (
         <stop offset="1" stopColor="#6a5ae6" />
       </linearGradient>
       <radialGradient id="bn-sims-glow" cx="0.85" cy="0.15" r="0.6">
-        <stop offset="0" stopColor="#13c6b3" stopOpacity="0.35" />
-        <stop offset="1" stopColor="#13c6b3" stopOpacity="0" />
+        <stop offset="0" stopColor="#7eabfe" stopOpacity="0.35" />
+        <stop offset="1" stopColor="#7eabfe" stopOpacity="0" />
       </radialGradient>
     </defs>
     <rect width="300" height="150" fill="url(#bn-sims)" />
     <rect width="300" height="150" fill="url(#bn-sims-glow)" />
     <circle cx="262" cy="20" r="54" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="18" className="animate-drift" style={drift(19, -6)} />
     <g className="animate-drift" style={drift(14, -2)}>
-      <rect x="170" y="104" width="24" height="24" rx="4" fill="rgb(234 240 255 / 0.25)" />
-      <rect x="199" y="86" width="24" height="42" rx="4" fill="rgb(234 240 255 / 0.42)" />
-      <rect x="228" y="68" width="24" height="60" rx="4" fill="rgb(234 240 255 / 0.62)" />
-      <rect x="257" y="50" width="24" height="78" rx="4" fill="rgb(234 240 255 / 0.92)" />
+      <rect x="170" y="104" width="24" height="24" rx="4" fill="rgb(231 241 255 / 0.25)" />
+      <rect x="199" y="86" width="24" height="42" rx="4" fill="rgb(231 241 255 / 0.42)" />
+      <rect x="228" y="68" width="24" height="60" rx="4" fill="rgb(231 241 255 / 0.62)" />
+      <rect x="257" y="50" width="24" height="78" rx="4" fill="rgb(231 241 255 / 0.92)" />
     </g>
-    <path d="M166 128h120" stroke="rgb(234 240 255 / 0.5)" strokeWidth="1.5" />
-    <circle cx="269" cy="30" r="11" fill="#34e8a0" stroke="#eafff6" strokeWidth="2" />
-    <path d="m264 30 3.4 3.4 6.4-6.8" fill="none" stroke="#04231a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M166 128h120" stroke="rgb(231 241 255 / 0.5)" strokeWidth="1.5" />
+    <circle cx="269" cy="30" r="11" fill="#a8c7ff" stroke="#f6f9fe" strokeWidth="2" />
+    <path d="m264 30 3.4 3.4 6.4-6.8" fill="none" stroke="#131e2b" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
   </>
 )
 
@@ -284,16 +284,16 @@ const scoringArt = (
   <>
     <defs>
       <linearGradient id="bn-scoring" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#f0fcf7" />
-        <stop offset="0.55" stopColor="#d8f6ea" />
-        <stop offset="1" stopColor="#d3e5fc" />
+        <stop offset="0" stopColor="#f5f9fe" />
+        <stop offset="0.55" stopColor="#e3effe" />
+        <stop offset="1" stopColor="#d6e5f7" />
       </linearGradient>
       <radialGradient id="bn-scoring-glow" cx="0.8" cy="0.4" r="0.5">
         <stop offset="0" stopColor="#7c6cf5" stopOpacity="0.14" />
         <stop offset="1" stopColor="#7c6cf5" stopOpacity="0" />
       </radialGradient>
       <pattern id="bn-scoring-dots" width="11" height="11" patternUnits="userSpaceOnUse">
-        <circle cx="5.5" cy="5.5" r="0.9" fill="rgb(15 26 23 / 0.09)" />
+        <circle cx="5.5" cy="5.5" r="0.9" fill="rgb(18 24 32 / 0.09)" />
       </pattern>
       <AuroraStops id="bn-scoring-ring" x2={0} y2={1} />
     </defs>
@@ -302,7 +302,7 @@ const scoringArt = (
     <rect width="300" height="150" fill="url(#bn-scoring-dots)" />
     <g className="animate-drift" style={drift(16, -3)}>
       <circle cx="228" cy="68" r="38" fill="#ffffff" fillOpacity="0.6" />
-      <circle cx="228" cy="68" r="38" fill="none" stroke="rgb(15 26 23 / 0.1)" strokeWidth="10" />
+      <circle cx="228" cy="68" r="38" fill="none" stroke="rgb(18 24 32 / 0.1)" strokeWidth="10" />
       <circle
         cx="228"
         cy="68"
@@ -314,12 +314,12 @@ const scoringArt = (
         strokeDasharray="179 239"
         transform="rotate(-90 228 68)"
       />
-      <path d="m215 69 9 9 18-19" fill="none" stroke="#0f1a17" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m215 69 9 9 18-19" fill="none" stroke="#121820" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </g>
-    <rect x="186" y="124" width="84" height="5" rx="2.5" fill="rgb(15 26 23 / 0.12)" />
-    <rect x="186" y="124" width="58" height="5" rx="2.5" fill="#0f1a17" />
+    <rect x="186" y="124" width="84" height="5" rx="2.5" fill="rgb(18 24 32 / 0.12)" />
+    <rect x="186" y="124" width="58" height="5" rx="2.5" fill="#121820" />
     <g transform="translate(276 28)">
-      <path d={sparklePath(7)} fill="#0f1a17" className="animate-twinkle" style={twinkle(3.4, -1.5)} />
+      <path d={sparklePath(7)} fill="#121820" className="animate-twinkle" style={twinkle(3.4, -1.5)} />
     </g>
   </>
 )

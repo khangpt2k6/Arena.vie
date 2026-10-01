@@ -11,7 +11,7 @@ const ENDPOINT = 'https://leetcode.com/graphql'
 const HEADERS = {
   'Content-Type': 'application/json',
   Referer: 'https://leetcode.com/problemset/',
-  'User-Agent': 'Mozilla/5.0 (compatible; OOPArena/1.0)',
+  'User-Agent': 'Mozilla/5.0 (compatible; ArenaVie/1.0)',
 }
 
 const LIST = `query list($skip: Int!, $limit: Int!, $filters: QuestionListFilterInput) {

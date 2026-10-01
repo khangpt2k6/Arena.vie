@@ -47,7 +47,7 @@ export function CompanyLogo({ company }: { company: Company }) {
       {company.logo ? (
         <img src={company.logo} alt="" className="max-h-7 max-w-full object-contain" loading="lazy" />
       ) : (
-        <span className="text-[13px] font-extrabold text-[#0f1a17]">{company.name.slice(0, 2)}</span>
+        <span className="text-[13px] font-extrabold text-[#121820]">{company.name.slice(0, 2)}</span>
       )}
     </span>
   )

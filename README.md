@@ -1,4 +1,4 @@
-# OOP Arena
+# Arena.vie
 
 A LeetCode style practice site built for one thing: object oriented design. Write code, run the
 tests, and then read an analysis of the class structure you actually produced.
@@ -86,7 +86,8 @@ is the only reliable way to interrupt a tight loop inside WebAssembly.
 shown in the console as Stdout, and is never compared against the expected output. You can litter a
 submission with prints and it still passes.
 
-Progress and code drafts live in `localStorage` under the key `oop-arena.v1`. Clearing site data
+Progress and code drafts live in `localStorage` under the key `oop-arena.v1` (the old name, kept so
+nobody loses progress after the rename). Clearing site data
 clears them. Nothing leaves your machine.
 
 ## Language support

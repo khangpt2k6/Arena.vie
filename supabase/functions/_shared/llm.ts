@@ -44,7 +44,7 @@ export async function chatJson<T>(
           Authorization: `Bearer ${config.apiKey}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://github.com/khangpt2k6/OOP',
-          'X-Title': 'OOP Arena',
+          'X-Title': 'Arena.vie',
         },
         body: JSON.stringify({
           model,

@@ -70,7 +70,7 @@ function normalize(text: string): string {
     .replace(/\n+$/, '')
 }
 
-const workDir = mkdtempSync(join(tmpdir(), 'oop-arena-verify-'))
+const workDir = mkdtempSync(join(tmpdir(), 'arena-vie-verify-'))
 const driverPath = join(workDir, 'driver.py')
 writeFileSync(driverPath, DRIVER, 'utf-8')
 

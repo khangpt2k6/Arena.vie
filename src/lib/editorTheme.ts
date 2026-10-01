@@ -39,7 +39,7 @@ export const EDITOR_FONT =
   'Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace'
 
 export function editorThemeName(theme: ThemeName): string {
-  return theme === 'dark' ? 'oop-arena-dark' : 'oop-arena-light'
+  return theme === 'dark' ? 'arena-vie-dark' : 'arena-vie-light'
 }
 
 /** Mirrors the KEYWORDS set in highlight.ts. */
@@ -186,8 +186,8 @@ function buildTheme(name: ThemeName): Monaco.editor.IStandaloneThemeData {
       'editorLineNumber.activeForeground': token.plain,
       'editor.lineHighlightBackground': chrome.lineHighlight,
       'editor.lineHighlightBorder': '#00000000',
-      // Green in this app means live or actionable, and a caret is both.
-      'editorCursor.foreground': '#12b886',
+      // Blue is the app's one accent, and a caret is where the action is.
+      'editorCursor.foreground': '#3b82f6',
       'editor.selectionBackground': chrome.selection,
       'editor.inactiveSelectionBackground': chrome.selectionSoft,
       'editor.selectionHighlightBackground': chrome.selectionSoft,
@@ -196,9 +196,9 @@ function buildTheme(name: ThemeName): Monaco.editor.IStandaloneThemeData {
       // Indentation carries meaning in Python, so the active level is worth
       // brand in either theme.
       'editorIndentGuide.background1': chrome.indentGuide,
-      'editorIndentGuide.activeBackground1': '#7ddcb9',
+      'editorIndentGuide.activeBackground1': '#93b8f8',
       'editorBracketMatch.background': chrome.bracketMatch,
-      'editorBracketMatch.border': '#12b886',
+      'editorBracketMatch.border': '#3b82f6',
       'editorBracketHighlight.foreground1': bracket1,
       'editorBracketHighlight.foreground2': bracket2,
       'editorBracketHighlight.foreground3': bracket3,

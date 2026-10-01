@@ -105,13 +105,13 @@ function Traveller({ orbitId, r, still }: { orbitId: string; r: number; still: b
 }
 
 /**
- * "OOP Arena" in script, ringed by a tilted orbit with a star riding it.
+ * "Arena.vie" in script, ringed by a tilted orbit with a star riding it.
  *
  * The ring is drawn twice, clipped at its long axis: the far half under the
  * letters and the near half over them, with a mask that cuts a gap in the
  * ink where the near half crosses. That gap is what reads as depth. The
  * traveller and its tail are drawn in both halves on the same clock, so it
- * sweeps over OOP and slips behind the end of Arena.
+ * sweeps over the start of the name and slips behind its end.
  *
  * Wrap it in an element with `wordmark-link` to lift the letters on hover.
  */
@@ -143,7 +143,7 @@ export function Wordmark({ size = 'sm', className = '' }: { size?: 'sm' | 'lg'; 
       lengthAdjust="spacingAndGlyphs"
       filter={filter}
     >
-      OOP Arena
+      Arena.vie
     </text>
   )
 
@@ -151,7 +151,7 @@ export function Wordmark({ size = 'sm', className = '' }: { size?: 'sm' | 'lg'; 
     <svg
       viewBox={`0 0 ${VB_W} ${VB_H}`}
       role="img"
-      aria-label="OOP Arena"
+      aria-label="Arena.vie"
       className={`wordmark wm-${size} ${className}`}
     >
       <defs>

@@ -6,7 +6,7 @@
  * first is the one that decides which Monaco the app gets. Doing this setup
  * inside `CodeEditor` meant a room opened without ever loading that module:
  * `@monaco-editor/react` then fell back to fetching Monaco from the CDN, a
- * second instance that has never seen `defineTheme`, so `oop-arena-light`
+ * second instance that has never seen `defineTheme`, so `arena-vie-light`
  * resolved to nothing and Monaco silently served stock `vs` with the stock
  * Python grammar. A room looked like a different product to the same file.
  *

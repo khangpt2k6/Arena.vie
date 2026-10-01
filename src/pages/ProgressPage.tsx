@@ -233,7 +233,7 @@ export function ProgressPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `oop-arena-backup-${new Date().toISOString().slice(0, 10)}.json`
+    link.download = `arena-vie-backup-${new Date().toISOString().slice(0, 10)}.json`
     link.click()
     URL.revokeObjectURL(url)
     setNotice('Backup downloaded.')

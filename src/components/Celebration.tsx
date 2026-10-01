@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CritterGif } from './CritterGif'
 import { Sparkle } from './brand/Sparkle'
 
-const COLORS = ['#34e8a0', '#13c6b3', '#2d8cf0', '#7c6cf5', '#12b886', '#a5f3d0']
+const COLORS = ['#38bdf8', '#3b82f6', '#6366f1', '#8b5cf6', '#2563eb', '#bfdbfe']
 
 function Confetti({ pieces = 40 }: { pieces?: number }) {
   const items = useMemo(

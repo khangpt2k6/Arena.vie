@@ -2,6 +2,8 @@ import type { LanguageId } from './runtime/types'
 import { mergeSessions, mergeSpent } from './clock'
 import type { SubmissionStatus } from './judge'
 
+// Every key in the app keeps the pre-rename `oop-arena.` prefix. Changing it
+// would orphan everyone's saved progress.
 const NAMESPACE = 'oop-arena.v1'
 
 /** Records kept per problem. Older ones fall off the end. */
@@ -376,7 +378,7 @@ export function importProgress(raw: string, mode: 'merge' | 'replace'): ImportOu
 
   const backup = parsed as Partial<BackupFile>
   if (backup?.format !== 'oop-arena-backup' || !backup.store) {
-    return { ok: false, message: 'That file is not an OOP Arena backup.' }
+    return { ok: false, message: 'That file is not an Arena.vie backup.' }
   }
 
   const incoming = backup.store
