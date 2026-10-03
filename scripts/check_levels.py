@@ -62,6 +62,14 @@ RULES = {
         },
         "required": {2: "blocked", 3: "retry ", 4: "policy "},
     },
+    "gemini-expand-string": {
+        "forbidden": {1: ["compress ", "decode "], 2: ["decode "]},
+        "required": {2: "compress ", 3: "decode "},
+    },
+    "gemini-currency-converter": {
+        "forbidden": {1: ["convert ", "best ", " via "], 2: ["best ", " via "]},
+        "required": {2: "convert ", 3: "best "},
+    },
     "attendance-register": {
         "forbidden": {
             1: ["count ", "roll ", "absent "],
