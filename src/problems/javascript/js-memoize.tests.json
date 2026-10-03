@@ -1,0 +1,224 @@
+[
+  {
+    "id": "l1-basic",
+    "level": 1,
+    "name": "A repeat call does not run the function again",
+    "sample": true,
+    "input": "Memo add\nCall 1 2\nCall 1 2\nCall 2 1\nCall 1 2\nCall 2 1",
+    "expected": "memo add\ncall add(1, 2) -> 3 calls=1\ncall add(1, 2) -> 3 calls=1\ncall add(2, 1) -> 3 calls=2\ncall add(1, 2) -> 3 calls=2\ncall add(2, 1) -> 3 calls=2"
+  },
+  {
+    "id": "l1-falsy-results",
+    "level": 1,
+    "name": "0, false and undefined are results worth keeping",
+    "sample": false,
+    "input": "Memo isZero\nCall 0\nCall 5\nCall 5\nCall 0\nMemo zero\nCall\nCall\nMemo half\nCall 3\nCall 3\nCall 4\nCall 4",
+    "expected": "memo isZero\ncall isZero(0) -> true calls=1\ncall isZero(5) -> false calls=2\ncall isZero(5) -> false calls=2\ncall isZero(0) -> true calls=2\nmemo zero\ncall zero() -> 0 calls=1\ncall zero() -> 0 calls=1\nmemo half\ncall half(3) -> undefined calls=1\ncall half(3) -> undefined calls=1\ncall half(4) -> 2 calls=2\ncall half(4) -> 2 calls=2"
+  },
+  {
+    "id": "l1-separator",
+    "level": 1,
+    "name": "1, 23 is not 12, 3",
+    "sample": false,
+    "input": "Memo pair\nCall 1 23\nCall 12 3\nCall 1 23\nCall 12 3\nMemo sum\nCall 1 2 3\nCall 12 3\nCall 1 23\nCall 123\nCall 1 2 3",
+    "expected": "memo pair\ncall pair(1, 23) -> 1023 calls=1\ncall pair(12, 3) -> 12003 calls=2\ncall pair(1, 23) -> 1023 calls=2\ncall pair(12, 3) -> 12003 calls=2\nmemo sum\ncall sum(1, 2, 3) -> 6 calls=1\ncall sum(12, 3) -> 15 calls=2\ncall sum(1, 23) -> 24 calls=3\ncall sum(123) -> 123 calls=4\ncall sum(1, 2, 3) -> 6 calls=4"
+  },
+  {
+    "id": "l1-arity",
+    "level": 1,
+    "name": "The number of arguments is part of the call",
+    "sample": false,
+    "input": "Memo sum\nCall\nCall 0\nCall 0 0\nCall\nCall 0\nCall 0 0 0",
+    "expected": "memo sum\ncall sum() -> 0 calls=1\ncall sum(0) -> 0 calls=2\ncall sum(0, 0) -> 0 calls=3\ncall sum() -> 0 calls=3\ncall sum(0) -> 0 calls=3\ncall sum(0, 0, 0) -> 0 calls=4"
+  },
+  {
+    "id": "l1-fresh-wrapper",
+    "level": 1,
+    "name": "Each memoized function has its own cache",
+    "sample": false,
+    "input": "Memo add\nCall 1 1\nCall 1 1\nMemo add\nCall 1 1\nCall 1 1\nMemo pair\nCall 1 1",
+    "expected": "memo add\ncall add(1, 1) -> 2 calls=1\ncall add(1, 1) -> 2 calls=1\nmemo add\ncall add(1, 1) -> 2 calls=1\ncall add(1, 1) -> 2 calls=1\nmemo pair\ncall pair(1, 1) -> 1001 calls=1"
+  },
+  {
+    "id": "l1-numbers",
+    "level": 1,
+    "name": "Negatives and decimals",
+    "sample": false,
+    "input": "Memo add\nCall -1 1\nCall 1 -1\nCall 0.1 0.2\nCall 0.1 0.2\nCall -1 1\nCall 1.5 -2.25",
+    "expected": "memo add\ncall add(-1, 1) -> 0 calls=1\ncall add(1, -1) -> 0 calls=2\ncall add(0.1, 0.2) -> 0.30000000000000004 calls=3\ncall add(0.1, 0.2) -> 0.30000000000000004 calls=3\ncall add(-1, 1) -> 0 calls=3\ncall add(1.5, -2.25) -> -0.75 calls=4"
+  },
+  {
+    "id": "l1-many",
+    "level": 1,
+    "name": "Many distinct calls, then all of them again",
+    "sample": false,
+    "input": "Memo pair\nCall 1 1\nCall 1 2\nCall 2 1\nCall 2 2\nCall 3 3\nCall 1 1\nCall 1 2\nCall 2 1\nCall 2 2\nCall 3 3",
+    "expected": "memo pair\ncall pair(1, 1) -> 1001 calls=1\ncall pair(1, 2) -> 1002 calls=2\ncall pair(2, 1) -> 2001 calls=3\ncall pair(2, 2) -> 2002 calls=4\ncall pair(3, 3) -> 3003 calls=5\ncall pair(1, 1) -> 1001 calls=5\ncall pair(1, 2) -> 1002 calls=5\ncall pair(2, 1) -> 2001 calls=5\ncall pair(2, 2) -> 2002 calls=5\ncall pair(3, 3) -> 3003 calls=5"
+  },
+  {
+    "id": "l1-fib",
+    "level": 1,
+    "name": "Memoized recursion, fib(1000)",
+    "sample": false,
+    "input": "Memo fib\nCall 1000\nCall 999\nCall 1000\nCall 10",
+    "perf": true,
+    "timeoutMs": 3000,
+    "expected": "memo fib\ncall fib(1000) -> 517691607 calls=1001\ncall fib(999) -> 589888339 calls=1001\ncall fib(1000) -> 517691607 calls=1001\ncall fib(10) -> 55 calls=1001"
+  },
+  {
+    "id": "l2-types",
+    "level": 2,
+    "name": "1 is not \"1\", null is not undefined",
+    "sample": true,
+    "input": "Memo kinds\nCall 1\nCall \"1\"\nCall 1\nCall null\nCall undefined\nCall\nCall \"\"",
+    "expected": "memo kinds\ncall kinds(1) -> \"number\" calls=1\ncall kinds(\"1\") -> \"string\" calls=2\ncall kinds(1) -> \"number\" calls=2\ncall kinds(null) -> \"null\" calls=3\ncall kinds(undefined) -> \"undefined\" calls=4\ncall kinds() -> \"none\" calls=5\ncall kinds(\"\") -> \"string\" calls=6"
+  },
+  {
+    "id": "l2-this-and-objects",
+    "level": 2,
+    "name": "this, and objects by identity",
+    "sample": true,
+    "input": "Memo plusBase\nObj a {\"base\":10}\nObj b {\"base\":20}\nMethod a 1\nMethod b 1\nMethod a 1\nMemo getId\nObj c {\"id\":1}\nObj d {\"id\":1}\nCall @c\nCall @d\nCall @c\nMutate c {\"id\":5}\nCall @c",
+    "expected": "memo plusBase\nobj a {\"base\":10}\nobj b {\"base\":20}\nmethod a.plusBase(1) -> 11 calls=1\nmethod b.plusBase(1) -> 21 calls=2\nmethod a.plusBase(1) -> 11 calls=2\nmemo getId\nobj c {\"id\":1}\nobj d {\"id\":1}\ncall getId(@c) -> 1 calls=1\ncall getId(@d) -> 1 calls=2\ncall getId(@c) -> 1 calls=2\nmutate c {\"id\":5}\ncall getId(@c) -> 1 calls=2"
+  },
+  {
+    "id": "l2-join-traps",
+    "level": 2,
+    "name": "Strings that look like several arguments",
+    "sample": false,
+    "input": "Memo kinds\nCall \"a,b\"\nCall \"a\" \"b\"\nCall \"a,b\"\nCall \"a|b\"\nCall \"a\" \"b\"\nCall \"\"\nCall\nCall \"\" \"\"",
+    "expected": "memo kinds\ncall kinds(\"a,b\") -> \"string\" calls=1\ncall kinds(\"a\", \"b\") -> \"string,string\" calls=2\ncall kinds(\"a,b\") -> \"string\" calls=2\ncall kinds(\"a|b\") -> \"string\" calls=3\ncall kinds(\"a\", \"b\") -> \"string,string\" calls=3\ncall kinds(\"\") -> \"string\" calls=4\ncall kinds() -> \"none\" calls=5\ncall kinds(\"\", \"\") -> \"string,string\" calls=6"
+  },
+  {
+    "id": "l2-json-traps",
+    "level": 2,
+    "name": "Values JSON.stringify cannot tell apart",
+    "sample": false,
+    "input": "Memo kinds\nCall NaN\nCall NaN\nCall null\nCall undefined\nCall \"null\"\nCall \"undefined\"\nCall true\nCall \"true\"\nCall null",
+    "expected": "memo kinds\ncall kinds(NaN) -> \"number\" calls=1\ncall kinds(NaN) -> \"number\" calls=1\ncall kinds(null) -> \"null\" calls=2\ncall kinds(undefined) -> \"undefined\" calls=3\ncall kinds(\"null\") -> \"string\" calls=4\ncall kinds(\"undefined\") -> \"string\" calls=5\ncall kinds(true) -> \"boolean\" calls=6\ncall kinds(\"true\") -> \"string\" calls=7\ncall kinds(null) -> \"null\" calls=7"
+  },
+  {
+    "id": "l2-throws",
+    "level": 2,
+    "name": "A call that throws is not cached",
+    "sample": false,
+    "input": "Memo fail\nCall -1\nCall -1\nCall 3\nCall 3\nCall -1\nCall 0",
+    "expected": "memo fail\ncall fail(-1) throws Error: negative calls=1\ncall fail(-1) throws Error: negative calls=2\ncall fail(3) -> 30 calls=3\ncall fail(3) -> 30 calls=3\ncall fail(-1) throws Error: negative calls=4\ncall fail(0) -> 0 calls=5"
+  },
+  {
+    "id": "l2-this-key",
+    "level": 2,
+    "name": "Same arguments, different this",
+    "sample": false,
+    "input": "Memo plusBase\nObj a {\"base\":1}\nObj b {\"base\":1}\nMethod a 5\nMethod b 5\nMethod a 5\nMethod b 5\nMutate a {\"base\":100}\nMethod a 5\nMethod a 6",
+    "expected": "memo plusBase\nobj a {\"base\":1}\nobj b {\"base\":1}\nmethod a.plusBase(5) -> 6 calls=1\nmethod b.plusBase(5) -> 6 calls=2\nmethod a.plusBase(5) -> 6 calls=2\nmethod b.plusBase(5) -> 6 calls=2\nmutate a {\"base\":100}\nmethod a.plusBase(5) -> 6 calls=2\nmethod a.plusBase(6) -> 106 calls=3"
+  },
+  {
+    "id": "l2-object-args",
+    "level": 2,
+    "name": "Objects among the arguments",
+    "sample": false,
+    "input": "Memo kinds\nObj a {\"x\":1}\nObj b {\"x\":1}\nCall @a\nCall @b\nCall @a\nCall @a @b\nCall @b @a\nCall @a @b\nCall @a 1\nCall @a \"1\"",
+    "expected": "memo kinds\nobj a {\"x\":1}\nobj b {\"x\":1}\ncall kinds(@a) -> \"object\" calls=1\ncall kinds(@b) -> \"object\" calls=2\ncall kinds(@a) -> \"object\" calls=2\ncall kinds(@a, @b) -> \"object,object\" calls=3\ncall kinds(@b, @a) -> \"object,object\" calls=4\ncall kinds(@a, @b) -> \"object,object\" calls=4\ncall kinds(@a, 1) -> \"object,number\" calls=5\ncall kinds(@a, \"1\") -> \"object,string\" calls=6"
+  },
+  {
+    "id": "l2-undefined-vs-missing",
+    "level": 2,
+    "name": "An undefined argument is still an argument",
+    "sample": false,
+    "input": "Memo kinds\nCall undefined\nCall\nCall undefined undefined\nCall undefined\nCall\nCall 1 undefined\nCall 1",
+    "expected": "memo kinds\ncall kinds(undefined) -> \"undefined\" calls=1\ncall kinds() -> \"none\" calls=2\ncall kinds(undefined, undefined) -> \"undefined,undefined\" calls=3\ncall kinds(undefined) -> \"undefined\" calls=3\ncall kinds() -> \"none\" calls=3\ncall kinds(1, undefined) -> \"number,undefined\" calls=4\ncall kinds(1) -> \"number\" calls=5"
+  },
+  {
+    "id": "l2-numbers-still",
+    "level": 2,
+    "name": "Level 1 behaviour is unchanged",
+    "sample": false,
+    "input": "Memo pair\nCall 1 23\nCall 12 3\nCall 1 23\nMemo half\nCall 3\nCall 3",
+    "expected": "memo pair\ncall pair(1, 23) -> 1023 calls=1\ncall pair(12, 3) -> 12003 calls=2\ncall pair(1, 23) -> 1023 calls=2\nmemo half\ncall half(3) -> undefined calls=1\ncall half(3) -> undefined calls=1"
+  },
+  {
+    "id": "l3-lru",
+    "level": 3,
+    "name": "A small cache, eviction and clear",
+    "sample": true,
+    "input": "Memo add 2\nCall 1 1\nCall 2 2\nCall 1 1\nCall 3 3\nCall 2 2\nCall 1 1\nClear\nCall 3 3\nCall 3 3",
+    "expected": "memo add max=2\ncall add(1, 1) -> 2 calls=1\ncall add(2, 2) -> 4 calls=2\ncall add(1, 1) -> 2 calls=2\ncall add(3, 3) -> 6 calls=3\ncall add(2, 2) -> 4 calls=4\ncall add(1, 1) -> 2 calls=5\nclear calls=5\ncall add(3, 3) -> 6 calls=6\ncall add(3, 3) -> 6 calls=6"
+  },
+  {
+    "id": "l3-lru-not-fifo",
+    "level": 3,
+    "name": "A hit makes an entry recent again",
+    "sample": false,
+    "input": "Memo add 3\nCall 1 1\nCall 2 2\nCall 3 3\nCall 1 1\nCall 4 4\nCall 1 1\nCall 3 3\nCall 2 2\nCall 4 4",
+    "expected": "memo add max=3\ncall add(1, 1) -> 2 calls=1\ncall add(2, 2) -> 4 calls=2\ncall add(3, 3) -> 6 calls=3\ncall add(1, 1) -> 2 calls=3\ncall add(4, 4) -> 8 calls=4\ncall add(1, 1) -> 2 calls=4\ncall add(3, 3) -> 6 calls=4\ncall add(2, 2) -> 4 calls=5\ncall add(4, 4) -> 8 calls=6"
+  },
+  {
+    "id": "l3-size-one",
+    "level": 3,
+    "name": "maxSize 1",
+    "sample": false,
+    "input": "Memo add 1\nCall 1 1\nCall 1 1\nCall 2 2\nCall 1 1\nCall 1 1\nCall 2 2",
+    "expected": "memo add max=1\ncall add(1, 1) -> 2 calls=1\ncall add(1, 1) -> 2 calls=1\ncall add(2, 2) -> 4 calls=2\ncall add(1, 1) -> 2 calls=3\ncall add(1, 1) -> 2 calls=3\ncall add(2, 2) -> 4 calls=4"
+  },
+  {
+    "id": "l3-clear-unbounded",
+    "level": 3,
+    "name": "clear on a cache with no limit",
+    "sample": false,
+    "input": "Memo pair\nCall 1 1\nCall 2 2\nCall 1 1\nClear\nCall 1 1\nCall 2 2\nCall 2 2\nClear\nClear\nCall 2 2",
+    "expected": "memo pair\ncall pair(1, 1) -> 1001 calls=1\ncall pair(2, 2) -> 2002 calls=2\ncall pair(1, 1) -> 1001 calls=2\nclear calls=2\ncall pair(1, 1) -> 1001 calls=3\ncall pair(2, 2) -> 2002 calls=4\ncall pair(2, 2) -> 2002 calls=4\nclear calls=4\nclear calls=4\ncall pair(2, 2) -> 2002 calls=5"
+  },
+  {
+    "id": "l3-undefined-results",
+    "level": 3,
+    "name": "undefined results take a slot and count as hits",
+    "sample": false,
+    "input": "Memo half 2\nCall 1\nCall 1\nCall 3\nCall 5\nCall 1\nCall 5\nCall 4",
+    "expected": "memo half max=2\ncall half(1) -> undefined calls=1\ncall half(1) -> undefined calls=1\ncall half(3) -> undefined calls=2\ncall half(5) -> undefined calls=3\ncall half(1) -> undefined calls=4\ncall half(5) -> undefined calls=4\ncall half(4) -> 2 calls=5"
+  },
+  {
+    "id": "l3-this-lru",
+    "level": 3,
+    "name": "this is part of the key in a bounded cache",
+    "sample": false,
+    "input": "Memo plusBase 2\nObj a {\"base\":1}\nObj b {\"base\":2}\nObj c {\"base\":3}\nMethod a 1\nMethod b 1\nMethod a 1\nMethod c 1\nMethod b 1\nMethod a 1\nClear\nMethod c 1",
+    "expected": "memo plusBase max=2\nobj a {\"base\":1}\nobj b {\"base\":2}\nobj c {\"base\":3}\nmethod a.plusBase(1) -> 2 calls=1\nmethod b.plusBase(1) -> 3 calls=2\nmethod a.plusBase(1) -> 2 calls=2\nmethod c.plusBase(1) -> 4 calls=3\nmethod b.plusBase(1) -> 3 calls=4\nmethod a.plusBase(1) -> 2 calls=5\nclear calls=5\nmethod c.plusBase(1) -> 4 calls=6"
+  },
+  {
+    "id": "l3-large-limit",
+    "level": 3,
+    "name": "A limit that is never reached",
+    "sample": false,
+    "input": "Memo kinds 100\nCall 1\nCall \"1\"\nCall null\nCall 1\nCall \"1\"\nCall null",
+    "expected": "memo kinds max=100\ncall kinds(1) -> \"number\" calls=1\ncall kinds(\"1\") -> \"string\" calls=2\ncall kinds(null) -> \"null\" calls=3\ncall kinds(1) -> \"number\" calls=3\ncall kinds(\"1\") -> \"string\" calls=3\ncall kinds(null) -> \"null\" calls=3"
+  },
+  {
+    "id": "l3-throws-bounded",
+    "level": 3,
+    "name": "A throw takes no slot",
+    "sample": false,
+    "input": "Memo fail 2\nCall 1\nCall 2\nCall -1\nCall 1\nCall 2\nCall -1\nCall 1",
+    "expected": "memo fail max=2\ncall fail(1) -> 10 calls=1\ncall fail(2) -> 20 calls=2\ncall fail(-1) throws Error: negative calls=3\ncall fail(1) -> 10 calls=3\ncall fail(2) -> 20 calls=3\ncall fail(-1) throws Error: negative calls=4\ncall fail(1) -> 10 calls=4"
+  },
+  {
+    "id": "l3-perf",
+    "level": 3,
+    "name": "200,000 calls through a cache of 20,000",
+    "sample": false,
+    "input": "Perf 20000 200000 60000 7",
+    "perf": true,
+    "timeoutMs": 4000,
+    "expected": "perf calls=200000 computed=54185 checksum=93670293"
+  },
+  {
+    "id": "l3-perf-mid",
+    "level": 3,
+    "name": "150,000 calls through a cache of 8,000",
+    "sample": false,
+    "input": "Perf 8000 150000 24000 11",
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "perf calls=150000 computed=37242 checksum=321477223"
+  }
+]

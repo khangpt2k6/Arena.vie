@@ -52,9 +52,12 @@ import { structuredExtraction } from './integration/structured-extraction'
 import { tokenSession } from './integration/token-session'
 import { toolCallingAgent } from './integration/tool-calling-agent'
 import { webhookLedger } from './integration/webhook-ledger'
+import { jsAddCommas } from './javascript/js-add-commas'
 import { jsBindCallApply } from './javascript/js-bind-call-apply'
 import { jsFunctionWrappers } from './javascript/js-function-wrappers'
+import { jsMemoize } from './javascript/js-memoize'
 import { jsPromiseAll } from './javascript/js-promise-all'
+import { jsTaggedLogger } from './javascript/js-tagged-logger'
 import { acceptLanguage } from './parsing/accept-language'
 import { hubspotFrequentSubstring } from './parsing/hubspot-frequent-substring'
 import { logAggregator } from './parsing/log-aggregator'
@@ -176,7 +179,10 @@ export const problems: Problem[] = [
   reviewWalletTransfer,
   reviewProfileCache,
   // JavaScript fundamentals
+  jsAddCommas,
+  jsMemoize,
   jsFunctionWrappers,
+  jsTaggedLogger,
   jsPromiseAll,
   jsBindCallApply,
 ]
