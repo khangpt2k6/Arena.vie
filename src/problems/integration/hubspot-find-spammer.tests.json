@@ -1,0 +1,1029 @@
+[
+  {
+    "id": "example",
+    "level": 1,
+    "name": "A spammer among four, then nobody among three",
+    "sample": true,
+    "input": "Users 4\nSpam 2\nMsg 0 1\nMsg 1 3\nMsg 3 0\nFind\nUsers 3\nMsg 0 1\nMsg 1 0\nMsg 0 2\nFind",
+    "expected": "spammer 2\ncalls within 9\nspammer -1\ncalls within 6",
+    "steps": [
+      {
+        "cmd": "Users 4",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 1 3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 3 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 2",
+          "calls within 9"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "4"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 1 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 6"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "3"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "one-user",
+    "level": 1,
+    "name": "One user is the spammer on their own",
+    "sample": true,
+    "input": "Users 1\nFind",
+    "expected": "spammer 0\ncalls within 0",
+    "steps": [
+      {
+        "cmd": "Users 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 0",
+          "calls within 0"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "1"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-users",
+    "level": 1,
+    "name": "Every shape two users can take",
+    "sample": false,
+    "input": "Users 2\nMsg 0 1\nFind\nUsers 2\nMsg 1 0\nFind\nUsers 2\nFind\nUsers 2\nMsg 0 1\nMsg 1 0\nFind",
+    "expected": "spammer 0\ncalls within 3\nspammer 1\ncalls within 3\nspammer -1\ncalls within 3\nspammer -1\ncalls within 3",
+    "steps": [
+      {
+        "cmd": "Users 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 0",
+          "calls within 3"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "2"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 1 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 1",
+          "calls within 3"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "2"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 3"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "2"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 1 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 3"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "2"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spammer-first",
+    "level": 1,
+    "name": "The spammer is user 0",
+    "sample": true,
+    "input": "Users 9\nNoise 3 60\nSpam 0\nFind",
+    "expected": "spammer 0\ncalls within 24",
+    "steps": [
+      {
+        "cmd": "Users 9",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 3 60",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 0",
+          "calls within 24"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "9"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spammer-last",
+    "level": 1,
+    "name": "The spammer is the last user",
+    "sample": false,
+    "input": "Users 9\nNoise 4 60\nSpam 8\nFind",
+    "expected": "spammer 8\ncalls within 24",
+    "steps": [
+      {
+        "cmd": "Users 9",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 4 60",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 8",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 8",
+          "calls within 24"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "9"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "8"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nobody-talks",
+    "level": 1,
+    "name": "Nobody messaged anybody",
+    "sample": false,
+    "input": "Users 6\nFind",
+    "expected": "spammer -1\ncalls within 15",
+    "steps": [
+      {
+        "cmd": "Users 6",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 15"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "6"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "everyone-talks",
+    "level": 1,
+    "name": "Everybody messaged everybody",
+    "sample": false,
+    "input": "Users 7\nNoise 1 100\nFind",
+    "expected": "spammer -1\ncalls within 18",
+    "steps": [
+      {
+        "cmd": "Users 7",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 1 100",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 18"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "7"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missed-one-later",
+    "level": 1,
+    "name": "The spammer skipped one user after them",
+    "sample": false,
+    "input": "Users 8\nNoise 2 70\nSpam 3\nCut 3 6\nFind",
+    "expected": "spammer -1\ncalls within 21",
+    "steps": [
+      {
+        "cmd": "Users 8",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 2 70",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Cut 3 6",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 21"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "8"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missed-one-earlier",
+    "level": 1,
+    "name": "The spammer skipped one user before them",
+    "sample": false,
+    "input": "Users 8\nNoise 2 70\nSpam 5\nCut 5 1\nFind",
+    "expected": "spammer -1\ncalls within 21",
+    "steps": [
+      {
+        "cmd": "Users 8",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 2 70",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 5",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Cut 5 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 21"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "8"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heard-from-earlier",
+    "level": 1,
+    "name": "User 0 messaged the spammer once",
+    "sample": false,
+    "input": "Users 8\nNoise 6 30\nSpam 4\nMsg 0 4\nFind",
+    "expected": "spammer -1\ncalls within 21",
+    "steps": [
+      {
+        "cmd": "Users 8",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 6 30",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 4",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 4",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 21"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "8"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heard-from-later",
+    "level": 1,
+    "name": "The last user messaged the spammer once",
+    "sample": false,
+    "input": "Users 8\nNoise 6 30\nSpam 4\nMsg 7 4\nFind",
+    "expected": "spammer -1\ncalls within 21",
+    "steps": [
+      {
+        "cmd": "Users 8",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 6 30",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 4",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 7 4",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 21"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "8"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ladder",
+    "level": 1,
+    "name": "Each user messaged everyone below them",
+    "sample": true,
+    "input": "Users 12\nLadder\nFind\nUsers 12\nLadder\nCut 11 0\nFind",
+    "expected": "spammer 11\ncalls within 33\nspammer -1\ncalls within 33",
+    "steps": [
+      {
+        "cmd": "Users 12",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ladder",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 11",
+          "calls within 33"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "12"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 12",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ladder",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Cut 11 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 33"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "12"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ladder-wide",
+    "level": 1,
+    "name": "A long ladder where a check-everyone search runs long",
+    "sample": false,
+    "input": "Users 80\nLadder\nFind\nUsers 80\nLadder\nMsg 0 79\nFind",
+    "expected": "spammer 79\ncalls within 237\nspammer -1\ncalls within 237",
+    "steps": [
+      {
+        "cmd": "Users 80",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ladder",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 79",
+          "calls within 237"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "80"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "79"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 80",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Ladder",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Msg 0 79",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 237"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "80"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "busy-network",
+    "level": 1,
+    "name": "A busy network of 60 with a spammer in the middle",
+    "sample": false,
+    "input": "Users 60\nNoise 9 95\nSpam 37\nFind\nUsers 60\nNoise 10 5\nSpam 22\nFind",
+    "expected": "spammer 37\ncalls within 177\nspammer 22\ncalls within 177",
+    "steps": [
+      {
+        "cmd": "Users 60",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 9 95",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 37",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 37",
+          "calls within 177"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "60"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "37"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 60",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 10 5",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Spam 22",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer 22",
+          "calls within 177"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "60"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "22"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiet-network",
+    "level": 1,
+    "name": "A quiet network of 60 with nobody to find",
+    "sample": false,
+    "input": "Users 60\nNoise 11 3\nFind\nUsers 60\nNoise 12 97\nFind",
+    "expected": "spammer -1\ncalls within 177\nspammer -1\ncalls within 177",
+    "steps": [
+      {
+        "cmd": "Users 60",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 11 3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 177"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "60"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Users 60",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Noise 12 97",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Find",
+        "out": [
+          "spammer -1",
+          "calls within 177"
+        ],
+        "calls": [
+          {
+            "target": "SpamFinder",
+            "method": "__init__",
+            "args": [
+              "<MessageLog>",
+              "60"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SpamFinder",
+            "method": "find_spammer",
+            "args": [],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "perf-large",
+    "level": 1,
+    "name": "Three thousand users",
+    "sample": false,
+    "input": "Users 3000\nNoise 5 90\nSpam 1234\nFind\nUsers 3000\nLadder\nFind\nUsers 3000\nLadder\nCut 2999 1500\nFind",
+    "perf": true,
+    "timeoutMs": 4000,
+    "expected": "spammer 1234\ncalls within 8997\nspammer 2999\ncalls within 8997\nspammer -1\ncalls within 8997"
+  }
+]

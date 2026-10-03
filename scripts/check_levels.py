@@ -77,6 +77,10 @@ RULES = {
         "forbidden": {1: ["convert ", "best ", " via "], 2: ["best ", " via "]},
         "required": {2: "convert ", 3: "best "},
     },
+    "hubspot-frequent-substring": {
+        "forbidden": {1: ["top ", "add ", "perf "], 2: ["add ", "perf "]},
+        "required": {2: "top ", 3: "add "},
+    },
     "attendance-register": {
         "forbidden": {
             1: ["count ", "roll ", "absent "],
