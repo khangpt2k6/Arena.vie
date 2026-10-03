@@ -4,6 +4,8 @@ import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
 import type { LeetCodeSpec, TestCase } from '../problems/types'
 import { LeetCodeInput } from './LeetCodeInput'
+import type { CustomCase } from '../lib/judge'
+import { levelSpec } from '../problems/leetcode'
 import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
@@ -117,6 +119,22 @@ interface Props {
   onRestore: (code: string) => void
   /** Set on a LeetCode format problem, so inputs show as `name = value`. */
   leetcode?: LeetCodeSpec
+  /** Testcases the solver added; Run judges them against the reference. */
+  custom?: CustomCase[]
+  onCustom?: (next: CustomCase[]) => void
+  activeLevel?: number
+}
+
+const NEWLINE = String.fromCharCode(10)
+
+/** What a custom input line holds, so the editor can say which value goes where. */
+function inputHint(spec: LeetCodeSpec | undefined, level: number): string {
+  if (!spec) return 'Same format as the sample input.'
+  const entry = levelSpec(spec, level)
+  if (entry.kind === 'function') {
+    return `One JSON value per line: ${entry.params.map((param) => param.name).join(', ')}.`
+  }
+  return 'Two JSON lines: the operations array, then the arguments array.'
 }
 
 export function ConsolePanel({
@@ -134,6 +152,9 @@ export function ConsolePanel({
   history,
   onRestore,
   leetcode,
+  custom = [],
+  onCustom,
+  activeLevel = 1,
 }: Props) {
   const [tab, setTab] = useState<Tab>('cases')
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -159,7 +180,21 @@ export function ConsolePanel({
     if (running) setTab('result')
   }, [running])
 
-  const sample = samples[Math.min(sampleIndex, Math.max(samples.length - 1, 0))]
+  const customAt = sampleIndex - samples.length
+  const editing = onCustom && customAt >= 0 && customAt < custom.length ? custom[customAt] : null
+  const sample = editing ? undefined : samples[Math.min(sampleIndex, Math.max(samples.length - 1, 0))]
+  const addCustom = () => {
+    if (!onCustom) return
+    const base = samples[Math.min(sampleIndex, Math.max(samples.length - 1, 0))]
+    const seed = editing ?? (base ? { input: base.input, level: base.level } : { input: '', level: activeLevel })
+    onCustom([...custom, { input: seed.input, level: seed.level }])
+    setSampleIndex(samples.length + custom.length)
+  }
+  const removeCustom = (at: number) => {
+    if (!onCustom) return
+    onCustom(custom.filter((_, index) => index !== at))
+    setSampleIndex((was) => (was >= samples.length + at ? Math.max(0, was - 1) : was))
+  }
   const selected = result?.cases[Math.min(resultIndex, Math.max(result.cases.length - 1, 0))]
 
   const tabs: PanelTab<Tab>[] = [
@@ -235,7 +270,61 @@ export function ConsolePanel({
                   Case {index + 1}
                 </CasePill>
               ))}
+              {onCustom &&
+                custom.map((_, index) => {
+                  const at = samples.length + index
+                  return (
+                    <span key={`custom-${index}`} className="group/custom relative inline-flex">
+                      <CasePill on={at === sampleIndex} onClick={() => setSampleIndex(at)}>
+                        Case {at + 1}
+                      </CasePill>
+                      <button
+                        type="button"
+                        onClick={() => removeCustom(index)}
+                        aria-label={`Remove case ${at + 1}`}
+                        title="Remove this testcase"
+                        className="press absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-ink text-[10px] leading-none text-surface opacity-0 shadow-card group-hover/custom:opacity-100 focus-visible:opacity-100"
+                      >
+                        x
+                      </button>
+                    </span>
+                  )
+                })}
+              {onCustom && (
+                <button
+                  type="button"
+                  onClick={addCustom}
+                  aria-label="Add a testcase"
+                  title="Add a testcase (copies the selected one)"
+                  className="press inline-grid h-7 w-7 place-items-center rounded-full bg-surface-alt text-[15px] font-semibold text-ink-soft ring-1 ring-inset ring-line hover:text-ink hover:ring-line-strong"
+                >
+                  +
+                </button>
+              )}
             </div>
+            {editing && onCustom && (
+              <div key={`edit-${customAt}`} className="animate-fade-up space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+                  <span className="font-medium">Your testcase</span>
+                  <span>{inputHint(leetcode, editing.level)}</span>
+                </div>
+                <textarea
+                  value={editing.input}
+                  onChange={(event) =>
+                    onCustom(
+                      custom.map((entry, index) => (index === customAt ? { ...entry, input: event.target.value } : entry)),
+                    )
+                  }
+                  spellCheck={false}
+                  rows={Math.min(10, Math.max(3, editing.input.split(NEWLINE).length + 1))}
+                  aria-label="Testcase input"
+                  className="w-full resize-y rounded-xl bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 text-ink outline-none ring-1 ring-inset ring-line focus:ring-brand"
+                />
+                <p className="text-[12px] text-muted">
+                  Run checks your answer against the reference solution on this input.
+                </p>
+              </div>
+            )}
             {sample && (
               <div key={sample.id} className="animate-fade-up space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">

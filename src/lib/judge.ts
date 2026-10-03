@@ -59,7 +59,21 @@ export interface JudgeOptions {
   onProgress?: (done: number, total: number) => void
   /** Fires as each case finishes, so the console can fill in while it runs. */
   onCase?: (result: CaseResult, done: number, total: number) => void
+  /**
+   * Inputs the solver typed into the console. Run mode only. Their expected
+   * output comes from running the reference solution on the same input, the
+   * way LeetCode fills in "Expected" for a custom testcase.
+   */
+  custom?: CustomCase[]
 }
+
+export interface CustomCase {
+  input: string
+  level: number
+}
+
+/** Id prefix that marks a case the solver wrote. */
+export const CUSTOM_PREFIX = 'custom-'
 
 /** What a mode judges, out of a suite already in hand. */
 export function filterTests(
@@ -89,6 +103,18 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
   const runtime = getRuntime(language)
   const runnerCode = problem.runner[language]
   const tests = await selectTests(options)
+  const custom = options.sampleOnly ? options.custom ?? [] : []
+  const customTests: TestCase[] = custom
+    .filter((entry) => entry.input.trim() !== '')
+    .map((entry, index) => ({
+      id: `${CUSTOM_PREFIX}${index + 1}`,
+      level: entry.level,
+      name: 'Your testcase',
+      input: entry.input,
+      expected: '',
+      sample: true,
+    }))
+  tests.push(...customTests)
 
   if (runtime.status === 'unavailable' || !runnerCode) {
     return {
@@ -110,10 +136,34 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     // A perf case carries its own budget, so a solution with the wrong
     // complexity times out there without squeezing every other case.
     const budget = test.timeoutMs ?? timeoutMs
+    const runner = runnerFor(problem, language, test.level) ?? runnerCode
+    if (test.id.startsWith(CUSTOM_PREFIX)) {
+      const reference = problem.reference[language]
+      const truth = reference
+        ? await runtime.run({ userCode: reference, runnerCode: runner, input: test.input, timeoutMs: budget })
+        : null
+      if (!truth || !truth.ok) {
+        const entry: CaseResult = {
+          test,
+          status: 'error',
+          actual: '',
+          debug: '',
+          stderr: truth
+            ? `This input is not valid for the problem: the reference solution failed on it.\n${truth.stderr}`
+            : 'No reference solution in this language to compute the expected output.',
+          timeMs: 0,
+        }
+        cases.push(entry)
+        onProgress?.(index + 1, tests.length)
+        onCase?.(entry, index + 1, tests.length)
+        continue
+      }
+      test.expected = truth.stdout.replace(/\n+$/, '')
+    }
     const result = await runtime.run({
       userCode,
       // A LeetCode format problem generates a runner per level.
-      runnerCode: runnerFor(problem, language, test.level) ?? runnerCode,
+      runnerCode: runner,
       input: test.input,
       timeoutMs: budget,
     })

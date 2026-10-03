@@ -13,6 +13,7 @@ import type { LanguageId } from '../lib/runtime/types'
 import { LANGUAGES, getRuntime, prewarm } from '../lib/runtime'
 import { Picker } from '../components/ui/Picker'
 import { filterTests, judge } from '../lib/judge'
+import type { CustomCase } from '../lib/judge'
 import type { CaseResult, JudgeResult } from '../lib/judge'
 import type { AnalysisResult, AnalyzePayload, FixReport } from '../lib/analysis'
 import { useTests } from '../lib/useTests'
@@ -399,6 +400,36 @@ export function ProblemPage() {
   )
 
   const tests = useTests(problem)
+
+  // Testcases the solver typed into the console, kept per problem in this
+  // browser so a refresh does not lose them.
+  const customKey = `oop-arena.custom.${slug}`
+  const [customCases, setCustomCases] = useState<CustomCase[]>([])
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(customKey)
+      const parsed: unknown = raw ? JSON.parse(raw) : []
+      setCustomCases(
+        Array.isArray(parsed)
+          ? parsed.filter((entry): entry is CustomCase => typeof entry?.input === 'string' && typeof entry?.level === 'number')
+          : [],
+      )
+    } catch {
+      setCustomCases([])
+    }
+  }, [customKey])
+  const updateCustomCases = useCallback(
+    (next: CustomCase[]) => {
+      setCustomCases(next)
+      try {
+        if (next.length) localStorage.setItem(customKey, JSON.stringify(next))
+        else localStorage.removeItem(customKey)
+      } catch {
+        // Blocked storage. The cases still hold for this page.
+      }
+    },
+    [customKey],
+  )
   const samples = useMemo(
     () => filterTests(tests, { sampleOnly: true, maxLevel: activeLevel }),
     [activeLevel, tests],
@@ -429,6 +460,7 @@ export function ProblemPage() {
           userCode: code,
           sampleOnly,
           maxLevel: activeLevel,
+          custom: customCases.filter((entry) => entry.level <= activeLevel),
           onProgress: (done, total) => setProgressLabel(`Running test ${done}/${total}`),
           onCase: (entry) => setLiveCases((current) => [...current, entry]),
         })
@@ -490,6 +522,7 @@ export function ProblemPage() {
     [
       activeLevel,
       code,
+      customCases,
       isTutorial,
       language,
       locked,
@@ -766,6 +799,9 @@ export function ProblemPage() {
         history={progress?.history ?? []}
         onRestore={setCode}
         leetcode={problem.leetcode}
+        custom={customCases}
+        onCustom={updateCustomCases}
+        activeLevel={activeLevel}
       />
     </div>
   )
