@@ -133,6 +133,12 @@ export type LeetCodeUnordered = false | 'outer' | 'deep'
 export interface LeetCodeFunctionLevel extends LeetCodeMethod {
   kind: 'function'
   unordered?: LeetCodeUnordered
+  /**
+   * The method edits its first argument in place and returns a length k, and
+   * the answer judged is the first k items of that argument (LeetCode 26, 80
+   * and 443 print it this way). Any other return value is judged as it is.
+   */
+  prefix?: boolean
 }
 
 /**

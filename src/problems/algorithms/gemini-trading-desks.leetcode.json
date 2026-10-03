@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "countPods",
+      "params": [{ "name": "grid", "type": "character[][]" }],
+      "returns": "integer"
+    }
+  ]
+}

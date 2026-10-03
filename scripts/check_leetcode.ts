@@ -564,6 +564,22 @@ function runHarnessPy(user: string, runner: string, input: string): { ok: boolea
       expected: '["i","h"]',
     },
     {
+      name: 'prefix judges the first k items of the edited first argument',
+      spec: fn('f', ['s'], { returns: 'integer', prefix: true }),
+      py: 'class Solution:\n    def f(self, s: List[str]) -> int:\n        s[0] = "z"\n        return 2',
+      js: 'var f = function(s) { s[0] = "z"; return 2 }',
+      input: '["a","b","c"]',
+      expected: '["z","b"]',
+    },
+    {
+      name: 'prefix leaves a stub answer as null',
+      spec: fn('f', ['s'], { returns: 'integer', prefix: true }),
+      py: 'class Solution:\n    def f(self, s: List[str]) -> int:\n        pass',
+      js: 'var f = function(s) {}',
+      input: '["a","b","c"]',
+      expected: 'null',
+    },
+    {
       name: 'several parameters, one line each, and the prelude names deque',
       spec: fn('f', ['a', 'b']),
       py: 'class Solution:\n    def f(self, a: str, b: int) -> str:\n        return "".join(deque([a] * b))',

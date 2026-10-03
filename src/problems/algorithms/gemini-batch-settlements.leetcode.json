@@ -1,0 +1,13 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "minPeakDay",
+      "params": [
+        { "name": "amounts", "type": "integer[]" },
+        { "name": "days", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

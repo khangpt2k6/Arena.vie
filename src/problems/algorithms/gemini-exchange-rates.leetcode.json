@@ -1,0 +1,15 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "convert",
+      "params": [
+        { "name": "pairs", "type": "list<list<string>>" },
+        { "name": "rates", "type": "double[]" },
+        { "name": "queries", "type": "list<list<string>>" }
+      ],
+      "returns": "double[]"
+    }
+  ],
+  "tolerance": 1e-5
+}
