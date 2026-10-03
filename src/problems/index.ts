@@ -105,6 +105,13 @@ import { tutorialFirstDebug } from './tutorial/first-debug'
 import { reviewProfileCache } from './review/review-profile-cache'
 import { reviewPromoCodes } from './review/review-promo-codes'
 import { reviewWalletTransfer } from './review/review-wallet-transfer'
+import {
+  designCryptoPriceDashboard,
+  designHubspotCrm,
+  designNetflix,
+  designUrlShortener,
+  designWeatherModule,
+} from './design'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
 
@@ -236,6 +243,12 @@ export const problems: Problem[] = [
   quizAsyncAwaitOrder,
   quizAsyncThrow,
   jsBindCallApply,
+  // System design
+  designUrlShortener,
+  designWeatherModule,
+  designHubspotCrm,
+  designCryptoPriceDashboard,
+  designNetflix,
 ]
 
 /**
@@ -243,10 +256,12 @@ export const problems: Problem[] = [
  *
  * A room shares one editor buffer between two people, and a sandbox problem
  * (a codebase task or a debugging round) is a whole folder with a terminal, so
- * it stays on the practice page. An output quiz has no editor to share at all.
+ * it stays on the practice page. An output quiz has no editor to share at all,
+ * and neither does a system design round, whose answer is a set of written
+ * stages and a solo board rather than one buffer.
  */
 export function roomReady(problem: Problem): boolean {
-  return !problem.workspace && !problem.quiz
+  return !problem.workspace && !problem.quiz && !problem.systemDesign
 }
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))
@@ -271,6 +286,7 @@ export const allCategories = [
   'codebase',
   'review',
   'ai',
+  'design',
 ] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
