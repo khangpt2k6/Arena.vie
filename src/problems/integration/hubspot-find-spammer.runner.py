@@ -82,7 +82,7 @@ for _raw in TEST_INPUT.strip().splitlines():
         _noise = 'ladder'
     elif _cmd == 'Find':
         _log = MessageLog(_users, dict(_edges), _spammer, _noise)
-        _found = SpamFinder(_log, _users).find_spammer()
+        _found = find_spammer(_log, _users)
         _limit = 3 * max(_users - 1, 0)
         emit('spammer %s' % _found)
         if _log.calls <= _limit:

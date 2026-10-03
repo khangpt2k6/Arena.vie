@@ -1,6 +1,9 @@
 import type { Problem, TestCase } from '../types'
+import referenceJavaScript from './hubspot-find-spammer.reference.js?raw'
 import referencePython from './hubspot-find-spammer.reference.py?raw'
+import runnerJavaScript from './hubspot-find-spammer.runner.js?raw'
 import runnerPython from './hubspot-find-spammer.runner.py?raw'
+import starterJavaScript from './hubspot-find-spammer.starter.js?raw'
 import starterPython from './hubspot-find-spammer.starter.py?raw'
 
 const description = `
@@ -12,13 +15,20 @@ in a 2025 onsite as a variant of Find the Celebrity, with the follow-up
 
 <p>You are given a message log by the test harness. You must use it as-is:</p>
 
-<pre><code>log.has_messaged(a, b)   # True if user a ever messaged user b</code></pre>
+<pre><code># Python
+log.has_messaged(a, b)   # True if user a ever messaged user b
 
-<p>Implement the following class:</p>
+// JavaScript
+log.hasMessaged(a, b)    // true if user a ever messaged user b</code></pre>
 
-<pre><code>class SpamFinder:
-    def __init__(self, log, users: int)
-    def find_spammer(self) -&gt; int</code></pre>
+<p>Write one function, the way the interviewer asks for it. Nothing is kept
+between searches, so there is no class to build:</p>
+
+<pre><code># Python
+def find_spammer(log, users: int) -&gt; int
+
+// JavaScript
+function findSpammer(log, users)   // returns a number</code></pre>
 
 <h3>The spammer</h3>
 <ul>
@@ -30,26 +40,24 @@ in a 2025 onsite as a variant of Find the Celebrity, with the follow-up
 
 <h3>The log</h3>
 <ul>
-  <li><code>has_messaged(a, b)</code> returns a <code>bool</code>. It says nothing about <code>b</code> messaging <code>a</code>.</li>
+  <li><code>has_messaged(a, b)</code> returns a boolean. It says nothing about <code>b</code> messaging <code>a</code>.</li>
   <li>Every call is counted.</li>
-  <li>It raises <code>ValueError</code> when <code>a</code> or <code>b</code> is not a user, or when <code>a == b</code>. Never ask about a user and themselves.</li>
+  <li>It raises an error (<code>ValueError</code> in Python) when <code>a</code> or <code>b</code> is not a user, or when <code>a == b</code>. Never ask about a user and themselves.</li>
   <li>There is no other way to learn about the users. Do not try to read the log's internals.</li>
 </ul>
 
-<h3>SpamFinder(log, users)</h3>
-<p>Create a finder over <code>users</code> users. Do not call the log here.</p>
-
-<h3>SpamFinder.find_spammer()</h3>
-<p>Return the spammer's number, or <code>-1</code> when there is no spammer.</p>
+<h3>find_spammer(log, users)</h3>
+<p>Search <code>users</code> users through <code>log</code>. Return the
+spammer's number, or <code>-1</code> when there is no spammer.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Make at most <code>3 * (users - 1)</code> calls to <code>has_messaged</code>. With one user that is 0 calls.</li>
+  <li>Make at most <code>3 * (users - 1)</code> calls to <code>has_messaged</code> (<code>hasMessaged</code> in JavaScript). With one user that is 0 calls.</li>
   <li>The answer has to be proved by the calls you made. Returning a user you have not checked against everyone is a guess, and some cases are built so that the obvious guess is wrong.</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
-  <li><code>users</code> is an <code>int</code> from 1 to 3,000.</li>
+  <li><code>users</code> is an integer from 1 to 3,000.</li>
   <li>The log answers the same pair the same way every time.</li>
 </ul>
 
@@ -60,12 +68,10 @@ in a 2025 onsite as a variant of Find the Celebrity, with the follow-up
 <h3>Example</h3>
 <pre><code># 4 users. User 2 messaged 0, 1 and 3, and nobody messaged user 2.
 # Also 0 messaged 1, 1 messaged 3 and 3 messaged 0.
-finder = SpamFinder(log, 4)
-finder.find_spammer()   # 2, using at most 9 calls
+find_spammer(log, 4)   # 2, using at most 9 calls
 
 # 3 users. 0 and 1 messaged each other, 0 messaged 2.
-finder = SpamFinder(log, 3)
-finder.find_spammer()   # -1</code></pre>
+find_spammer(log, 3)   # -1</code></pre>
 `
 
 export const hubspotFindSpammer: Problem = {
@@ -81,10 +87,12 @@ export const hubspotFindSpammer: Problem = {
     'Treat a collaborator call as the cost to minimise, not the CPU',
     'Split a search into a cheap elimination pass and a proving pass',
     'Never ask a collaborator a question you already have the answer to',
+    'Write a plain function when there is no state to keep between calls',
   ],
   summary:
     'Among n users, find the one who messaged everyone and heard from no one, using a judge-written log and at most 3(n - 1) calls to has_messaged.',
   description,
+  functional: true,
   levels: [],
   hints: [
     'One call about a pair (a, b) always rules out one of the two users. Work out which one for each answer.',
@@ -103,6 +111,9 @@ export const hubspotFindSpammer: Problem = {
 for user in range(1, n):
     if not log.has_messaged(candidate, user):
         candidate = user          # candidate skipped someone, user may still qualify</code></pre>
+<p>The two passes are small helper functions next to <code>find_spammer</code>.
+The interview asks for a function, and there is nothing to remember from one
+search to the next, so a class would only add a constructor.</p>
 
 <h3>Why the survivor still needs proving</h3>
 <p>Elimination only says nobody else can be the spammer. It does not say the survivor is one. With nobody messaging anybody, the walk ends on the last user, who messaged nobody. So check the survivor against every other user in both directions, stopping at the first failure. That is at most <code>2(n - 1)</code> calls, <code>3(n - 1)</code> in all.</p>
@@ -119,9 +130,9 @@ for user in range(1, n):
   <li><strong>Near spammers.</strong> Return everyone who messaged at least 90% of users and heard from at most one. The one-call-rules-one-out trick no longer holds, and the honest answer is that it needs far more calls.</li>
 </ul>
 `,
-  starter: { python: starterPython },
-  runner: { python: runnerPython },
-  reference: { python: referencePython },
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: { python: runnerPython, javascript: runnerJavaScript },
+  reference: { python: referencePython, javascript: referenceJavaScript },
   loadTests: () =>
     import('./hubspot-find-spammer.tests.json').then((module) => module.default as TestCase[]),
 }

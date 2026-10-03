@@ -40,18 +40,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "2"
           }
         ]
@@ -84,18 +78,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -123,18 +111,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "1"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "0"
           }
         ]
@@ -167,18 +149,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "0"
           }
         ]
@@ -201,18 +177,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "1"
           }
         ]
@@ -230,18 +200,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -269,18 +233,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -318,18 +276,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "9"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "0"
           }
         ]
@@ -367,18 +319,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "9"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "8"
           }
         ]
@@ -406,18 +352,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "6"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -450,18 +390,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "7"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -504,18 +438,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "8"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -558,18 +486,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "8"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -612,18 +534,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "8"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -666,18 +582,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "8"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -710,18 +620,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "12"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "11"
           }
         ]
@@ -749,18 +653,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "12"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -793,18 +691,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "80"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "79"
           }
         ]
@@ -832,18 +724,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "80"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -881,18 +767,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "60"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "37"
           }
         ]
@@ -920,18 +800,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "60"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "22"
           }
         ]
@@ -964,18 +838,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "60"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
@@ -998,18 +866,12 @@
         ],
         "calls": [
           {
-            "target": "SpamFinder",
-            "method": "__init__",
+            "target": "",
+            "method": "find_spammer",
             "args": [
               "<MessageLog>",
               "60"
             ],
-            "returns": null
-          },
-          {
-            "target": "SpamFinder",
-            "method": "find_spammer",
-            "args": [],
             "returns": "-1"
           }
         ]
