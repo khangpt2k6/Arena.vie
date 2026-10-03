@@ -304,10 +304,20 @@ export interface ReviewSpec {
   issues: ReviewIssue[]
 }
 
+/**
+ * A company whose interviews this problem was taken from or closely mirrors.
+ * Only tag with evidence: a candidate report, an official take-home, or the
+ * company's own assessment format. `src/data/companyTags.ts` holds the names
+ * and logos.
+ */
+export type CompanyTag = 'gemini' | 'hubspot'
+
 export interface Problem {
   slug: string
   title: string
   difficulty: Difficulty
+  /** Companies that ask this or something very close to it. */
+  companies?: CompanyTag[]
   /**
    * How long this problem is worth spending, in minutes, and what the
    * countdown on the problem page starts at.
