@@ -575,6 +575,77 @@ Quizzes take a smaller budget band than coding problems (`scripts/check_budget.p
 for Easy, 5 to 15 for Medium, 10 to 20 for Hard. They sit in the JavaScript fundamentals group and
 follow the same easiest first ordering.
 
+## System design
+
+A system design round is an hour, a set of requirements the interviewer pastes at the start, a
+whiteboard, and follow-up questions. HubSpot runs it for interns and new grads ("designing a common
+web application system from the ground up", per its
+[prep page](https://www.hubspot.com/careers/software-engineering-interview-prep)) and Gemini runs an
+API and database design version for full-time roles. Nothing runs and nothing is graded
+automatically, so the page mirrors the round instead:
+
+- The left side shows the prompt, a 60 minute style countdown (`budgetMinutes`), the interviewer
+  follow-ups (revealed one at a time) and a "Where this comes from" note.
+- The right side has four views. Answer is one textarea per stage. Diagram is the interview
+  room's Excalidraw board with its component kit, run on a local Y.Doc and saved per problem in
+  localStorage. Rubric is a checklist per stage the solver ticks against their own answer, with the
+  reference answer behind a spoiler. AI feedback sends the prompt, rubric and written stages to the
+  assistant (own key or the site key) and streams back a debrief.
+- Score is rubric points ticked over total. "Record score" stores it through the same progress
+  helpers the quiz and review pages use: solved at 80% or more, attempted otherwise.
+- Design rounds are left out of interview rooms (`roomReady`), which share one editor buffer.
+
+A round is one file in `src/problems/design/`, written with `defineSystemDesign`:
+
+```ts
+export const designUrlShortener: Problem = defineSystemDesign({
+  slug: 'design-url-shortener',
+  title: 'Design a URL Shortener',
+  difficulty: 'Easy',
+  budgetMinutes: 45,
+  companies: ['hubspot'],
+  category: 'design',
+  group: 'design',
+  topics: ['System design', 'Caching'],
+  summary: '...',
+  prompt: `<p>...</p><h3>Functional requirements</h3><ul>...</ul>`,
+  source: `<p>Reported ... (links). Filled in here: ...</p>`,
+  stages: {
+    requirements: { guidance: '...', rubric: ['...', '...', '...'] },
+    api: { ... },
+    'data-model': { ... },
+    'high-level': { ... },
+    'deep-dive': { ... },
+    'follow-ups': { ... },
+  },
+  followUps: ['...', '...', '...'],
+  reference: `<h3>...</h3>...`,
+  hints: ['...'],
+})
+```
+
+Export it from `design/index.ts` and add it to the System design block of the problems array,
+easiest first.
+
+Rules for a round:
+
+- Write `prompt` the way an interviewer pastes it: functional requirements, non-functional
+  requirements, and scale numbers. If the report gives no numbers, add a "Scale" block and say in
+  `source` that the numbers are filled in here.
+- `source` separates what candidates reported (with links) from what this site filled in. Do not
+  present a reconstruction as a verbatim leak.
+- Every stage needs at least three rubric points, and each point has to be checkable against what
+  the solver wrote: "Caches weather by zip with a TTL under 10 minutes and serves all users from it",
+  not "discusses caching".
+- At least three follow-ups. Put the reported ones first.
+- The reference answer is concise but complete: numbers, API, data model, design, deep dive.
+- No en dashes or em dashes anywhere.
+
+`scripts/check_system_design.ts` (part of `npm run verify`) holds every round to that shape: all six
+stages in order, a non-empty rubric in each, at least three follow-ups, a source note, and no
+typographic dashes. Budgets use their own band in `scripts/check_budget.py`: 40 to 50 minutes for
+Easy, 45 to 60 for Medium, 50 to 60 for Hard, because the real round is one fixed slot.
+
 ## 7. Register and generate
 
 Add the export to `src/problems/index.ts`, both to the imports and to the `problems` array. Order in

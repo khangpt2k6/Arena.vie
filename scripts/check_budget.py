@@ -36,6 +36,15 @@ QUIZ_BANDS = {
 }
 QUIZ = re.compile(r"= defineQuiz\(")
 
+# A system design round is one interview slot, and the real ones run 45 to 60
+# minutes whatever the prompt, so the band is the slot rather than the rating.
+DESIGN_BANDS = {
+    "Easy": (40, 50),
+    "Medium": (45, 60),
+    "Hard": (50, 60),
+}
+DESIGN = re.compile(r"= defineSystemDesign\(")
+
 STEP = 5
 
 SLUG = re.compile(r"^  slug: '([^']+)',$", re.M)
@@ -86,7 +95,8 @@ def main():
 
         rating = difficulty.group(1)
         minutes = int(budget.group(1))
-        low, high = (QUIZ_BANDS if QUIZ.search(text) else BANDS).get(rating, (0, 0))
+        bands = QUIZ_BANDS if QUIZ.search(text) else DESIGN_BANDS if DESIGN.search(text) else BANDS
+        low, high = bands.get(rating, (0, 0))
 
         if rating not in BANDS:
             failures.append("%s: unknown difficulty %r" % (slug, rating))

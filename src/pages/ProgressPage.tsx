@@ -19,7 +19,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Sparkle } from '../components/brand/Sparkle'
 
-const CATEGORIES = ['algorithm', 'javascript', 'pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial', 'codebase', 'review', 'ai'] as const
+const CATEGORIES = ['algorithm', 'javascript', 'pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial', 'codebase', 'review', 'ai', 'design'] as const
 
 // A missing category here is invisible at runtime, so make it a build error.
 export const _progressCategoriesExhaustive: Exclude<Category, (typeof CATEGORIES)[number]> extends never

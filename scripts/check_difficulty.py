@@ -44,6 +44,8 @@ def read(path):
 REVIEW = re.compile(r"^  category: 'review',$", re.M)
 # An output quiz runs no starter or reference and has no tests.json either.
 QUIZ = re.compile(r"= defineQuiz\(")
+# Nor does a system design round: it is written stages and a self-check.
+DESIGN = re.compile(r"= defineSystemDesign\(")
 
 
 def discover():
@@ -57,6 +59,7 @@ def discover():
             elif name.endswith(".ts") and (
                 REVIEW.search(read(os.path.join(folder, name)))
                 or QUIZ.search(read(os.path.join(folder, name)))
+                or DESIGN.search(read(os.path.join(folder, name)))
             ):
                 found.append((folder, name[: -len(".ts")]))
     return sorted(found, key=lambda item: item[1])
@@ -66,7 +69,7 @@ def signals(folder, slug):
     meta = read(os.path.join(folder, slug + ".ts"))
     # A review or an output quiz has no starter, reference or suite, so its
     # code signals are zero.
-    is_review = bool(REVIEW.search(meta)) or bool(QUIZ.search(meta))
+    is_review = bool(REVIEW.search(meta)) or bool(QUIZ.search(meta)) or bool(DESIGN.search(meta))
     # Python first, else JavaScript: the signals are counted on whichever the
     # problem ships, and a problem that ships both is counted on its Python.
     starter = "" if is_review else source(folder, slug, "starter")[1]

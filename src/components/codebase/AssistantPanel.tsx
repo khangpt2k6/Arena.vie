@@ -66,7 +66,7 @@ const STARTERS = [
   'Here is the failing test output. What is the root cause?',
 ]
 
-function Answer({ text }: { text: string }) {
+export function Answer({ text }: { text: string }) {
   const html = useMemo(() => renderAnswer(text), [text])
   return (
     <div
@@ -77,7 +77,7 @@ function Answer({ text }: { text: string }) {
   )
 }
 
-function Settings({ initial, onSave, onCancel }: { initial: AiSettings; onSave: (next: AiSettings) => void; onCancel: () => void }) {
+export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; onSave: (next: AiSettings) => void; onCancel: () => void }) {
   const [draft, setDraft] = useState(initial)
   const field = 'w-full rounded-md border border-line bg-surface-alt/60 px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-brand'
   return (

@@ -194,6 +194,8 @@ type Judgeable = (typeof LANGUAGES)[number]
 for (const problem of selected) {
   // A review has nothing to run. scripts/check_review.py holds its answer key.
   if (problem.review) continue
+  // Neither does a system design round. scripts/check_system_design.ts holds its stages.
+  if (problem.systemDesign) continue
 
   // An output quiz has no starter, runner or cases. Its answer is what the
   // snippet prints, so run it again and hold the stored answer to that run.

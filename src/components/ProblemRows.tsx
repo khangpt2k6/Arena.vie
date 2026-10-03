@@ -173,6 +173,14 @@ function Row({
             Quiz
           </span>
         )}
+        {problem.systemDesign && (
+          <span
+            title="System design round: requirements, a whiteboard and follow-ups"
+            className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
+          >
+            Design
+          </span>
+        )}
         {companiesOf(problem).map((id) => (
           <CompanyTagMark key={id} id={id} />
         ))}

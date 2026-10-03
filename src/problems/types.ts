@@ -32,9 +32,10 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
  * control and cannot trust, `tutorial` walks one design a step at a time
  * and does not open the next step until the current one passes,
  * `codebase` hands over a small repository with a README and a terminal,
- * `review` hands over a pull request to review rather than code to write, and
+ * `review` hands over a pull request to review rather than code to write,
  * `ai` is a codebase task with an assistant in the room that can read the
- * files but cannot edit them.
+ * files but cannot edit them, and `design` is a system design round: a
+ * pasted set of requirements, an hour, a whiteboard and follow-ups.
  */
 export type Category =
   | 'algorithm'
@@ -48,6 +49,7 @@ export type Category =
   | 'codebase'
   | 'review'
   | 'ai'
+  | 'design'
 
 /** One real call the command made into the solver's classes. */
 export interface TraceCall {
@@ -253,6 +255,7 @@ export type TopicGroupId =
   | 'parsing'
   | 'review'
   | 'javascript'
+  | 'design'
 
 export interface TopicGroup {
   id: TopicGroupId
@@ -331,6 +334,11 @@ export const TOPIC_GROUPS: TopicGroup[] = [
     id: 'javascript',
     title: 'JavaScript fundamentals',
     after: ['modelling'],
+  },
+  {
+    id: 'design',
+    title: 'System design',
+    after: ['integration'],
   },
 ]
 
@@ -416,6 +424,49 @@ export interface QuizSpec {
 }
 
 /**
+ * The stages a system design answer is written in, in the order an
+ * interviewer expects to hear them. Every design problem carries all six, in
+ * this order; `scripts/check_system_design.ts` holds it to that.
+ */
+export const DESIGN_STAGE_IDS = ['requirements', 'api', 'data-model', 'high-level', 'deep-dive', 'follow-ups'] as const
+
+export type DesignStageId = (typeof DESIGN_STAGE_IDS)[number]
+
+/** One stage of a design answer: what to cover and what a strong answer says. */
+export interface DesignStage {
+  id: DesignStageId
+  title: string
+  /** What to write here, as plain text. Shown above the stage's editor. */
+  guidance: string
+  /**
+   * What a strong answer says, one concrete point per entry. The solver ticks
+   * these off against their own answer, so each has to be checkable: "caches
+   * weather by zip with a TTL under 10 minutes", not "discusses caching".
+   */
+  rubric: string[]
+}
+
+/**
+ * A system design round: requirements pasted the way the interviewer pastes
+ * them, an answer written stage by stage next to a whiteboard, follow-ups
+ * revealed one at a time, and a self-check against a rubric. Nothing runs.
+ */
+export interface SystemDesignSpec {
+  /** The requirements, as HTML, exactly as an interviewer would paste them. */
+  prompt: string
+  /**
+   * Where this comes from, as HTML: which parts are reported by candidates
+   * (with links) and which are filled in here. Shown under the prompt.
+   */
+  source: string
+  stages: DesignStage[]
+  /** Interviewer pushes, revealed one at a time. At least three. */
+  followUps: string[]
+  /** A model answer, as HTML, behind a spoiler. */
+  reference: string
+}
+
+/**
  * A company whose interviews this problem was taken from or closely mirrors.
  * Only tag with evidence: a candidate report, an official take-home, or the
  * company's own assessment format. `src/data/companyTags.ts` holds the names
@@ -487,6 +538,8 @@ export interface Problem {
   leetcode?: LeetCodeSpec
   /** Present only on an output quiz, which has no starter, runner or tests. */
   quiz?: QuizSpec
+  /** Present only on a system design round, which has nothing to run. */
+  systemDesign?: SystemDesignSpec
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -501,6 +554,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   codebase: 'Codebase task',
   review: 'Pull request review',
   ai: 'AI-assisted round',
+  design: 'System design',
 }
 
 export const DIFFICULTY_ORDER: Record<Difficulty, number> = {
