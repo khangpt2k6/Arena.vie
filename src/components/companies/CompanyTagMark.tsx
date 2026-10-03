@@ -19,8 +19,11 @@ export function CompanyTagMark({ id, size = 18 }: { id: CompanyTag; size?: numbe
 export function CompanyTagChip({ id }: { id: CompanyTag }) {
   const company = COMPANY_TAGS[id]
   return (
-    <span className="chip inline-flex items-center gap-1.5 py-0.5 pl-1 text-[11px] font-semibold" title={company.rounds}>
-      <CompanyTagMark id={id} size={16} />
+    <span
+      className="inline-flex h-8 items-center gap-2 rounded-full border border-line-strong bg-surface pl-1 pr-3.5 text-[14px] font-bold text-ink shadow-card"
+      title={company.rounds}
+    >
+      <CompanyTagMark id={id} size={24} />
       {company.name}
     </span>
   )
