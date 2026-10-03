@@ -171,7 +171,7 @@ export function ProblemListPage() {
             <ProblemRows
               bare
               items={rows}
-              pinned={favoritesOnly ? undefined : daily}
+              pinned={favoritesOnly || company ? undefined : daily}
               empty={favoritesOnly && favoritesCount === 0 ? 'No favorites yet' : 'No matches'}
             />
           </section>
