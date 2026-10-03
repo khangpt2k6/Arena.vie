@@ -40,6 +40,13 @@ RULES = {
         "forbidden": {1: ["top "], 2: ["IN_PROGRESS", "CASHBACK"], 3: ["merge ", "balance "]},
         "required": {2: "top ", 3: "IN_PROGRESS", 4: "merge "},
     },
+    "gemini-wallet-ledger": {
+        "forbidden": {
+            1: ["txid conflict", "hold ", "settle ", "release ", "available "],
+            2: ["hold ", "settle ", "release ", "available "],
+        },
+        "required": {2: "txid conflict", 3: "available "},
+    },
     "traffic-light-intersection": {
         "forbidden": {
             1: ["request ", "pending ", "arrive ", "waiting ", "press ", "walk"],
