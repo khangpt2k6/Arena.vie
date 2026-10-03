@@ -19,6 +19,7 @@ import { declaredName, methodsAtLevel, starterUpTo, trimDraftTo } from '../src/p
 import type { Problem, TestCase } from '../src/problems/types'
 import { ADVANCED } from '../src/problems/tiers'
 import { runJsCases } from './js_cases'
+import { QUIZ_SETTLE_MS, runQuizSnippet } from '../src/lib/quiz'
 
 const DRIVER = `
 import io, json, sys, time, traceback
@@ -184,6 +185,34 @@ type Judgeable = (typeof LANGUAGES)[number]
 for (const problem of selected) {
   // A review has nothing to run. scripts/check_review.py holds its answer key.
   if (problem.review) continue
+
+  // An output quiz has no starter, runner or cases. Its answer is what the
+  // snippet prints, so run it again and hold the stored answer to that run.
+  // A second run with a much longer wait proves no timer was still pending
+  // when the short one ended.
+  if (problem.quiz) {
+    checked += 1
+    const before = failures.length
+    const { snippet, expected, explanation } = problem.quiz
+    const fail = (detail: string) => failures.push({ problem: problem.slug, test: 'quiz', detail })
+    if (!snippet.trim()) fail('the snippet is empty')
+    if (!explanation.trim()) fail('the explanation is empty')
+    const run = await runQuizSnippet(snippet)
+    const slow = await runQuizSnippet(snippet, QUIZ_SETTLE_MS * 10)
+    if (!run.ok) fail(`the snippet threw:\n${run.error}`)
+    else if (normalize(run.output) !== normalize(expected)) {
+      fail(`the stored answer is stale, run npm run gen-quiz\nstored:\n${expected}\nreal run:\n${run.output}`)
+    } else if (normalize(slow.output) !== normalize(run.output)) {
+      fail(`the snippet still logs after ${QUIZ_SETTLE_MS} ms, keep its timers shorter`)
+    } else if (expected.split('\n').some((line) => line === '' || line !== line.trim())) {
+      // The grader trims every line, so a blank or padded line cannot be typed back.
+      fail('a logged line is blank or has spaces at either end, which the grader cannot tell apart')
+    }
+    const lines = expected ? expected.split('\n').length : 0
+    const mark = failures.length === before ? 'OK ' : 'FAIL'
+    console.log(`${mark} ${problem.slug.padEnd(32)} output quiz, ${lines} lines`)
+    continue
+  }
 
   // A language ships whole or not at all. A starter with no runner opens an
   // editor that can never be judged, and a runner with no reference has no

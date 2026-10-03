@@ -58,6 +58,24 @@ import { jsFunctionWrappers } from './javascript/js-function-wrappers'
 import { jsMemoize } from './javascript/js-memoize'
 import { jsPromiseAll } from './javascript/js-promise-all'
 import { jsTaggedLogger } from './javascript/js-tagged-logger'
+import {
+  quizAsyncAwaitOrder,
+  quizAsyncThrow,
+  quizCallApply,
+  quizClosuresInLoops,
+  quizCoercion,
+  quizDefaultParams,
+  quizEventLoopBasics,
+  quizEventLoopNested,
+  quizFunctionHoisting,
+  quizGettersSetters,
+  quizKeyOrder,
+  quizNewConstructors,
+  quizPrototypeChain,
+  quizSpreadRest,
+  quizThisBinding,
+  quizVarLetTdz,
+} from './javascript/quiz'
 import { acceptLanguage } from './parsing/accept-language'
 import { hubspotFrequentSubstring } from './parsing/hubspot-frequent-substring'
 import { logAggregator } from './parsing/log-aggregator'
@@ -179,12 +197,28 @@ export const problems: Problem[] = [
   reviewPromoCodes,
   reviewWalletTransfer,
   reviewProfileCache,
-  // JavaScript fundamentals
+  // JavaScript fundamentals, output quizzes ahead of the coding problems at each difficulty
+  quizVarLetTdz,
+  quizFunctionHoisting,
+  quizCoercion,
+  quizEventLoopBasics,
+  quizDefaultParams,
   jsAddCommas,
+  quizClosuresInLoops,
+  quizThisBinding,
+  quizCallApply,
+  quizPrototypeChain,
+  quizSpreadRest,
+  quizKeyOrder,
+  quizGettersSetters,
   jsMemoize,
   jsFunctionWrappers,
   jsTaggedLogger,
   jsPromiseAll,
+  quizNewConstructors,
+  quizEventLoopNested,
+  quizAsyncAwaitOrder,
+  quizAsyncThrow,
   jsBindCallApply,
 ]
 
@@ -193,10 +227,10 @@ export const problems: Problem[] = [
  *
  * A room shares one editor buffer between two people, and a sandbox problem
  * (a codebase task or a debugging round) is a whole folder with a terminal, so
- * it stays on the practice page.
+ * it stays on the practice page. An output quiz has no editor to share at all.
  */
 export function roomReady(problem: Problem): boolean {
-  return !problem.workspace
+  return !problem.workspace && !problem.quiz
 }
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))

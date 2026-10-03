@@ -416,6 +416,63 @@ Python-only analyses (the design analyzer, the debug diff, worked examples drawn
 a problem that ships only JavaScript. The general checks (levels, samples, budgets, difficulty order)
 still apply.
 
+## Output quiz
+
+An output quiz asks "What does this code output by `console.log`?", the way BigFrontEnd.dev does.
+The page shows a read-only snippet, the solver types one line per log, and the answer is graded line
+by line: each line trimmed, trailing blank lines ignored. There is no Run button, since running the
+snippet is the answer. After two wrong submissions the solver can reveal the real output, and the
+explanation opens once the quiz is solved or revealed.
+
+A quiz is two files in `src/problems/javascript/quiz/`, with no starter, runner, reference or
+tests.json:
+
+```
+src/problems/javascript/quiz/quiz-var-let-tdz.snippet.js   the code shown, imported with ?raw
+src/problems/javascript/quiz/quiz-var-let-tdz.ts           defineQuiz({ ... }) with the explanation
+```
+
+```ts
+export const quizVarLetTdz: Problem = defineQuiz({
+  slug: 'quiz-var-let-tdz',
+  title: 'Output: var, let and the TDZ',
+  difficulty: 'Easy',
+  budgetMinutes: 5,
+  companies: ['hubspot'],
+  category: 'javascript',
+  group: 'javascript',
+  topic: 'var, let and const hoisting, and the temporal dead zone',
+  topics: ['JavaScript', 'Output quiz', 'Hoisting'],
+  summary: '...',
+  snippet,
+  explanation: `<ul><li>...</li></ul>`,
+  hints: ['...'],
+})
+```
+
+Export it from `quiz/index.ts`, add it to the problems array in `src/problems/index.ts`, then run
+`npm run gen-quiz`. That runs every snippet under Node through the same harness the browser worker
+uses and stores what it printed in `quiz/outputs.json`. Never edit that file by hand: `npm run verify`
+reruns each snippet and fails when the stored answer differs from a real run.
+
+Rules for a snippet:
+
+- It runs in strict mode, as a module would (`src/lib/quiz.ts` prepends `"use strict"`). A detached
+  method sees `this` as `undefined`, and a top-level `var` is not a property of `globalThis`. Say so
+  in the explanation when the sloppy script answer would differ.
+- The output must be deterministic. Promise, `queueMicrotask`, `await` and `setTimeout` ordering is
+  fine. Keep timer delays small: verify reruns with a ten times longer wait and fails if more output
+  appears.
+- Log strings, numbers and booleans. Print objects and arrays with `JSON.stringify` or `join`, so the
+  format is never the question.
+- No blank lines and no output that starts or ends with a space. The grader trims lines, so verify
+  rejects both.
+- An uncaught error fails `gen-quiz`. Catch it and log `error.name` instead.
+
+Quizzes take a smaller budget band than coding problems (`scripts/check_budget.py`): 5 to 10 minutes
+for Easy, 5 to 15 for Medium, 10 to 20 for Hard. They sit in the JavaScript fundamentals group and
+follow the same easiest first ordering.
+
 ## 7. Register and generate
 
 Add the export to `src/problems/index.ts`, both to the imports and to the `problems` array. Order in
