@@ -1,0 +1,13 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxProfit",
+      "params": [
+        { "name": "prices", "type": "integer[]" },
+        { "name": "fee", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

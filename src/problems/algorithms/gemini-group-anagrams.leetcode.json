@@ -1,0 +1,11 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "groupAnagrams",
+      "params": [{ "name": "tags", "type": "string[]" }],
+      "returns": "list<list<string>>",
+      "unordered": "deep"
+    }
+  ]
+}

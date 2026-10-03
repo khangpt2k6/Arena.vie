@@ -421,8 +421,9 @@ still apply.
 The Algorithms track uses LeetCode's own format, so a solution written here pastes into LeetCode and
 back. Such a problem has no runner files. It ships `<slug>.leetcode.json`, and
 `src/problems/leetcode.ts` generates the Python and JavaScript runner for each level from it.
-`src/problems/algorithms/` holds the two that exist, `gemini-expand-string` (three function levels)
-and `hubspot-frequent-substring` (two function levels, then a design level).
+`src/problems/algorithms/` holds them. `gemini-expand-string` (three function levels) and
+`hubspot-frequent-substring` (two function levels, then a design level) show tiered problems; the
+rest of the `gemini-*` set there is one function level each.
 
 ### The spec
 
@@ -446,6 +447,9 @@ and `hubspot-frequent-substring` (two function levels, then a design level).
 - Types use LeetCode's spelling (`string`, `integer`, `double`, `boolean`, `integer[]`,
   `list<string>`). Use the same camelCase names in both languages, as LeetCode does.
 - `returns: "void"` judges the first argument after the call, for problems that edit in place.
+- `"prefix": true` on a level that returns an integer `k` judges the first `k` items of the first
+  argument after the call, the way LeetCode 26, 80 and 443 print their answer
+  (`gemini-string-compression`). Any other return value, a stub's `None` say, is judged as it is.
 - A function level may set `"unordered": "outer"` (the list may come back in any order) or `"deep"`
   (every nested list too). Both sides are sorted before they are compared.
 - `tolerance` lets numbers differ by that much. Answers are already rounded to 5 decimal places, so

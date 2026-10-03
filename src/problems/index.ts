@@ -1,4 +1,12 @@
+import { geminiBatchSettlements } from './algorithms/gemini-batch-settlements'
+import { geminiExchangeRates } from './algorithms/gemini-exchange-rates'
 import { geminiExpandString } from './algorithms/gemini-expand-string'
+import { geminiGroupAnagrams } from './algorithms/gemini-group-anagrams'
+import { geminiMakerFees } from './algorithms/gemini-maker-fees'
+import { geminiNetFlowWindows } from './algorithms/gemini-net-flow-windows'
+import { geminiOrderBacklog } from './algorithms/gemini-order-backlog'
+import { geminiStringCompression } from './algorithms/gemini-string-compression'
+import { geminiTradingDesks } from './algorithms/gemini-trading-desks'
 import { hubspotFrequentSubstring } from './algorithms/hubspot-frequent-substring'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
@@ -111,7 +119,15 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 export const problems: Problem[] = [
   // Algorithms & data structures
   geminiExpandString,
+  geminiGroupAnagrams,
+  geminiStringCompression,
+  geminiTradingDesks,
+  geminiNetFlowWindows,
+  geminiMakerFees,
   hubspotFrequentSubstring,
+  geminiExchangeRates,
+  geminiOrderBacklog,
+  geminiBatchSettlements,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

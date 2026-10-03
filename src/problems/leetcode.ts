@@ -85,6 +85,9 @@ function pythonFunction(level: LeetCodeFunctionLevel): string[] {
     `        raise NameError('class Solution is not defined. Keep the class from the starter and write ${level.name} inside it.')`,
     `    result = Solution().${level.name}(*args)`,
     ...(level.returns === 'void' ? ['    result = args[0]'] : []),
+    ...(level.prefix
+      ? ['    if isinstance(result, int) and not isinstance(result, bool) and result >= 0:', '        result = args[0][:result]']
+      : []),
     '    result = _oa_norm(result)',
     ...(order ? [`    result = _oa_sort(result, ${order === 'deep' ? 'True' : 'False'})`] : []),
     '    _oa_emit(result)',
@@ -187,6 +190,9 @@ function jsFunction(level: LeetCodeFunctionLevel): string[] {
     '  }',
     `  let _oa_result = ${level.name}(..._oa_args)`,
     ...(level.returns === 'void' ? ['  _oa_result = _oa_args[0]'] : []),
+    ...(level.prefix
+      ? ['  if (Number.isInteger(_oa_result) && _oa_result >= 0) _oa_result = _oa_args[0].slice(0, _oa_result)']
+      : []),
     '  _oa_result = _oa_norm(_oa_result)',
     ...(order ? [`  _oa_result = _oa_sort(_oa_result, ${order === 'deep'})`] : []),
     '  await _oa_emit(_oa_result)',

@@ -1,0 +1,11 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "compress",
+      "params": [{ "name": "chars", "type": "character[]" }],
+      "returns": "integer",
+      "prefix": true
+    }
+  ]
+}
