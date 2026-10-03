@@ -1,6 +1,9 @@
 import type { Problem, TestCase } from '../types'
+import referenceJavaScript from './hubspot-expression-api.reference.js?raw'
 import referencePython from './hubspot-expression-api.reference.py?raw'
+import runnerJavaScript from './hubspot-expression-api.runner.js?raw'
 import runnerPython from './hubspot-expression-api.runner.py?raw'
+import starterJavaScript from './hubspot-expression-api.starter.js?raw'
 import starterPython from './hubspot-expression-api.starter.py?raw'
 
 const description = `
@@ -12,23 +15,39 @@ expression evaluator over a tree (r/leetcode), and Hack2Hire lists "evaluate a
 JSON expression tree" for HubSpot. The four parts below are built from those
 reports. They are not the actual question.</p>
 <p>In the interview you write the HTTP code yourself. Here the test harness hands
-you a client, and the four parts are methods the judge calls.</p>
+you a client, and the four parts are methods the judge calls. Frontend
+candidates often take this round in JavaScript, so it runs in Python and in
+JavaScript with the same shape.</p>
 
 <h3>The client</h3>
 <p>You are given an API client by the test harness. You must use this client
 as-is:</p>
-<pre><code>client.get(path)   # returns the parsed JSON body, a dict</code></pre>
+<pre><code># Python
+client.get(path)   # returns the parsed JSON body, a dict
+
+// JavaScript
+client.get(path)   // returns the parsed JSON body, an object (synchronous, no await)</code></pre>
 <p>The dataset endpoint is:</p>
 <pre><code>GET /candidateTest/v3/problem/dataset</code></pre>
 <p>Any other path raises an error.</p>
 
 <p>Implement the following class:</p>
-<pre><code>class ExpressionApi:
+<pre><code># Python
+class ExpressionApi:
     def __init__(self, client)
     def part1(self) -&gt; dict
     def part2(self) -&gt; dict
     def part3(self) -&gt; dict
-    def part4(self) -&gt; list</code></pre>
+    def part4(self) -&gt; list
+
+// JavaScript
+class ExpressionApi {
+  constructor(client)
+  part1()   // returns an object, id to value
+  part2()   // returns an object, id to value
+  part3()   // returns an object, id to value
+  part4()   // returns an array of ids
+}</code></pre>
 <p>Parse the JSON into node objects of your own design. The node classes are
 yours to invent.</p>
 
@@ -51,8 +70,8 @@ yours to invent.</p>
 
 <h3>Rules for every part</h3>
 <ul>
-  <li>Integer arithmetic only. <code>/</code> truncates toward zero: <code>-7 / 2 = -3</code> and <code>7 / -2 = -3</code>. Python's <code>//</code> floors and gives <code>-4</code>.</li>
-  <li>Division by zero makes the value <code>None</code>.</li>
+  <li>Integer arithmetic only. <code>/</code> truncates toward zero: <code>-7 / 2 = -3</code> and <code>7 / -2 = -3</code>. Python's <code>//</code> floors and gives <code>-4</code>. JavaScript's <code>/</code> gives <code>-3.5</code>.</li>
+  <li>Division by zero makes the value <code>None</code> (<code>null</code> in JavaScript).</li>
   <li>An unknown variable is <code>None</code>. A ref to an id that does not exist is <code>None</code>.</li>
   <li>Anything that depends on a <code>None</code> value is <code>None</code>. There is no short circuit: <code>max(None, 5)</code> is <code>None</code>.</li>
   <li>Every value, including intermediate ones, stays within plus or minus 10<sup>15</sup>.</li>
@@ -92,6 +111,9 @@ are called.</p>
 expressions in its dataset, and one that calls <code>part2()</code> at most has
 <code>a</code> and <code>b</code>, so you can solve and submit one part at a
 time.</p>
+<p>In JavaScript the parts return plain objects and arrays, and a missing value
+is <code>null</code>. Values stay within 10<sup>15</sup>, so plain numbers hold
+them exactly.</p>
 
 <h3>Example</h3>
 <pre><code>a1 = (2 + 3) * 4               = 20     depth 3
@@ -163,6 +185,10 @@ part to catch a solution that refetches.</p>
 <code>-4</code>. The spec truncates toward zero. Divide absolute values and fix
 the sign. <code>int(a / b)</code> gives the same answer for small numbers but
 goes through a float, which is the wrong habit for integers.</p>
+<p>In JavaScript every number is a float, and <code>Math.trunc(a / b)</code> is
+exact for the values here. The JavaScript reference still divides the
+remainder-free part, <code>(|a| - |a| % |b|) / |b|</code>, so the integer
+result never depends on rounding.</p>
 
 <h3>Refs, memo and cycles</h3>
 <p><code>Scope</code> holds two things per id: the finished value, and whether
@@ -182,9 +208,9 @@ anything else. A ref is a leaf here, so a cycle cannot make it recurse forever.
 Ids compare as strings in the tie break, so <code>b25</code> sorts before
 <code>b3</code>.</p>
 `,
-  starter: { python: starterPython },
-  runner: { python: runnerPython },
-  reference: { python: referencePython },
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: { python: runnerPython, javascript: runnerJavaScript },
+  reference: { python: referencePython, javascript: referenceJavaScript },
   loadTests: () =>
     import('./hubspot-expression-api.tests.json').then((module) => module.default as TestCase[]),
 }
