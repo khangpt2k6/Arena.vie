@@ -28,6 +28,14 @@ BANDS = {
     "Hard": (45, 90),
 }
 
+# An output quiz is one snippet to read, so it is minutes rather than a round.
+QUIZ_BANDS = {
+    "Easy": (5, 10),
+    "Medium": (5, 15),
+    "Hard": (10, 20),
+}
+QUIZ = re.compile(r"= defineQuiz\(")
+
 STEP = 5
 
 SLUG = re.compile(r"^  slug: '([^']+)',$", re.M)
@@ -78,7 +86,7 @@ def main():
 
         rating = difficulty.group(1)
         minutes = int(budget.group(1))
-        low, high = BANDS.get(rating, (0, 0))
+        low, high = (QUIZ_BANDS if QUIZ.search(text) else BANDS).get(rating, (0, 0))
 
         if rating not in BANDS:
             failures.append("%s: unknown difficulty %r" % (slug, rating))

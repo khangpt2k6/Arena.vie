@@ -11,10 +11,15 @@ const ReviewPage = lazy(() =>
   import('../components/review/ReviewPage').then((module) => ({ default: module.ReviewPage })),
 )
 
+const QuizPage = lazy(() =>
+  import('../components/quiz/QuizPage').then((module) => ({ default: module.QuizPage })),
+)
+
 /**
  * `/problem/:slug`. A sandbox problem, a codebase task or a debugging round, is
  * a folder with a terminal rather than one file, so it gets its own page, and
- * so does a pull request review, which has nothing to run at all. Every other
+ * so does a pull request review, which has nothing to run at all, and an
+ * output quiz, which is a snippet to read and an answer to type. Every other
  * problem keeps the usual one.
  *
  * Keyed by slug so moving between two codebase problems starts from a clean
@@ -27,6 +32,13 @@ export function ProblemRoute() {
     return (
       <Suspense fallback={null}>
         <ReviewPage key={slug} problem={problem} />
+      </Suspense>
+    )
+  }
+  if (problem?.quiz) {
+    return (
+      <Suspense fallback={null}>
+        <QuizPage key={slug} problem={problem} />
       </Suspense>
     )
   }

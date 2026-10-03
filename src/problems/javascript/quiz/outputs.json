@@ -1,0 +1,18 @@
+{
+  "quiz-var-let-tdz": "undefined\n1\nReferenceError\n2\nundefined\nReferenceError",
+  "quiz-function-hoisting": "function\nundefined\nsecond\nTypeError\nhi",
+  "quiz-coercion": "object\nnumber\nfalse\n3\n52\n[object Object]\n1,23\n2\ntrue\nfalse\ntrue\nfalse\ntrue",
+  "quiz-event-loop-basics": "start\nend\npromise\nmicrotask\ntimeout",
+  "quiz-default-params": "Hello, stranger\nHello, Ada\nHi\nHello, null\nHello, 0\n1 10 2\n0 0\nlight 12\nlight 0",
+  "quiz-closures-in-loops": "loops done 3 3\nvar 3\nvar 3\nvar 3\nlet 0\nlet 1\nlet 2\niife 0\niife 1\niife 2",
+  "quiz-this-binding": "Ada\nno this\nundefined\nAda\nLin\nLin\nLin",
+  "quiz-call-apply": "Hi, Ada!\nHello, Ada?\nHey,., Adaundefined\n9\nNaN\n9\n-Infinity",
+  "quiz-prototype-chain": "Cat makes a generic sound\nDog makes a woof sound\nCat makes a loud sound\nDog makes a woof sound\nDog makes a loud sound\nfalse true\nCat makes a loud sound\nreplaced",
+  "quiz-spread-rest": "Ada\nmath,code\nLondon\n[1,[2,3,4]]\n2\n2\n{\"a\":1,\"b\":3,\"c\":5}",
+  "quiz-key-order": "1 2 b a -1 01\n{\"1\":\"one\",\"2\":\"two\",\"b\":1,\"a\":2,\"-1\":\"minus\",\"01\":\"leading zero\"}\nb 2 a 1\n1 2 a -1 01 b",
+  "quiz-getters-setters": "rejected -5\n50\n1\n1\n-1\n{\"_balance\":50,\"reads\":2,\"balance\":50}",
+  "quiz-new-and-constructors": "plain\nreturned object\nkept\nfalse\ntrue\n2\nTypeError\nTypeError",
+  "quiz-event-loop-nested": "A\nI\nE\nH\nG\nB\nC\nD\nF",
+  "quiz-async-await-order": "script start\nfirst start\nsecond\nexecutor\nscript end\nfirst end\nthen\ntimeout",
+  "quiz-async-throw": "fails runs\nafter fails() true\nfails runs\nsync end\ncaught boom\ngot value\nmain caught boom\nfinally\nmain done"
+}

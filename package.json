@@ -28,7 +28,8 @@
     "check-integration": "py scripts/check_integration.py",
     "check-tutorial": "py scripts/check_tutorial.py",
     "check-review": "py scripts/check_review.py",
-    "gen-codebase": "py scripts/gen_codebase.py"
+    "gen-codebase": "py scripts/gen_codebase.py",
+    "gen-quiz": "tsx --import ./scripts/register-hooks.mjs scripts/gen_quiz.ts"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",

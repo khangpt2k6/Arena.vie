@@ -42,6 +42,8 @@ def read(path):
 
 
 REVIEW = re.compile(r"^  category: 'review',$", re.M)
+# An output quiz runs no starter or reference and has no tests.json either.
+QUIZ = re.compile(r"= defineQuiz\(")
 
 
 def discover():
@@ -52,15 +54,19 @@ def discover():
                 found.append((folder, name[: -len(".tests.json")]))
             # A review runs no code, so it has no tests.json, but its rating
             # still belongs in the ramp and the spread.
-            elif name.endswith(".ts") and REVIEW.search(read(os.path.join(folder, name))):
+            elif name.endswith(".ts") and (
+                REVIEW.search(read(os.path.join(folder, name)))
+                or QUIZ.search(read(os.path.join(folder, name)))
+            ):
                 found.append((folder, name[: -len(".ts")]))
     return sorted(found, key=lambda item: item[1])
 
 
 def signals(folder, slug):
     meta = read(os.path.join(folder, slug + ".ts"))
-    # A review has no starter, reference or suite, so its code signals are zero.
-    is_review = bool(REVIEW.search(meta))
+    # A review or an output quiz has no starter, reference or suite, so its
+    # code signals are zero.
+    is_review = bool(REVIEW.search(meta)) or bool(QUIZ.search(meta))
     # Python first, else JavaScript: the signals are counted on whichever the
     # problem ships, and a problem that ships both is counted on its Python.
     starter = "" if is_review else source(folder, slug, "starter")[1]
@@ -100,11 +106,11 @@ def display_order():
     body = source[start : source.index("]", start)]
 
     slug_of = {}
-    for name in os.listdir(ROOT):
-        folder = os.path.join(ROOT, name)
-        if not os.path.isdir(folder):
+    # Walked all the way down, since output quizzes sit in javascript/quiz/.
+    for folder, _dirs, files in os.walk(ROOT):
+        if os.path.samefile(folder, ROOT):
             continue
-        for entry in os.listdir(folder):
+        for entry in files:
             if not entry.endswith(".ts"):
                 continue
             text = read(os.path.join(folder, entry))

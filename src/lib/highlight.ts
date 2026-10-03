@@ -122,6 +122,68 @@ export function highlightPython(source: string): string {
   return output + escapeHtml(source.slice(index))
 }
 
+const JS_KEYWORDS = new Set([
+  'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue',
+  'default', 'delete', 'do', 'else', 'export', 'extends', 'finally', 'for',
+  'from', 'function', 'get', 'if', 'import', 'in', 'instanceof', 'let', 'new',
+  'of', 'return', 'set', 'static', 'super', 'switch', 'throw', 'try', 'typeof',
+  'var', 'void', 'while', 'yield',
+])
+
+const JS_CONSTANTS = new Set(['true', 'false', 'null', 'undefined', 'NaN', 'Infinity'])
+
+const JS_BUILTINS = new Set(['console', 'queueMicrotask', 'setTimeout', 'setInterval', 'clearTimeout', 'globalThis'])
+
+// 1 comment, 2 string or template, 3 number, 4 identifier.
+const JS_TOKEN =
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(\b\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?\b)|([A-Za-z_$][\w$]*)/g
+
+/**
+ * The JavaScript twin of `highlightPython`, for read-only snippets such as an
+ * output quiz. Same token classes, so it picks up the same palette.
+ */
+export function highlightJavaScript(source: string): string {
+  let output = ''
+  let index = 0
+  let previousWord = ''
+
+  JS_TOKEN.lastIndex = 0
+  let match = JS_TOKEN.exec(source)
+  while (match !== null) {
+    output += escapeHtml(source.slice(index, match.index))
+    const [text, comment, string, number, word] = match
+
+    if (comment !== undefined) {
+      output += span('hl-com', text)
+    } else if (string !== undefined) {
+      output += span('hl-str', text)
+    } else if (number !== undefined) {
+      output += span('hl-num', text)
+    } else if (word !== undefined) {
+      const after = source.charAt(match.index + text.length)
+      let className: string | null = null
+      if (JS_KEYWORDS.has(word) && source.charAt(match.index - 1) !== '.') className = 'hl-kw'
+      else if (JS_CONSTANTS.has(word)) className = 'hl-const'
+      else if (word === 'this') className = 'hl-self'
+      else if (previousWord === 'function') className = 'hl-fn'
+      else if (previousWord === 'class' || previousWord === 'extends') className = 'hl-cls'
+      else if (JS_BUILTINS.has(word)) className = 'hl-bi'
+      else if (/^[A-Z][A-Za-z0-9]*$/.test(word) && word.length > 1) className = 'hl-cls'
+      else if (after === '(') className = 'hl-call'
+      output += className === null ? escapeHtml(text) : span(className, text)
+      previousWord = word
+    }
+
+    if (word === undefined && comment === undefined) previousWord = ''
+
+    index = match.index + text.length
+    JS_TOKEN.lastIndex = index
+    match = JS_TOKEN.exec(source)
+  }
+
+  return output + escapeHtml(source.slice(index))
+}
+
 const CODE_BLOCK = /<pre><code>([\s\S]*?)<\/code><\/pre>/g
 
 /**
