@@ -1,0 +1,966 @@
+[
+  {
+    "id": "s-prompt",
+    "level": 1,
+    "name": "The example from the prompt, all four parts",
+    "sample": true,
+    "input": "Var x 3\nVar rate -2\nExpr a1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":4}]}\nExpr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":2}]}\nExpr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":2}]}]}\nExpr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"variable\",\"name\":\"rate\"}]}\nExpr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":10}]},{\"type\":\"number\",\"value\":2}]}\nExpr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":1}]}\nExpr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":7}]}\nExpr c2 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":1}]}\nExpr c3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c4\"},{\"type\":\"number\",\"value\":1}]}\nExpr c4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"number\",\"value\":2}]}\nExpr c5 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"b2\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":2}]}]}]}\nPart1\nPart2\nPart3\nPart4",
+    "expected": "part1 a1 20\npart1 a2 -3\npart1 a3 null\ngets 1\npart2 b1 -6\npart2 b2 -3\npart2 b3 null\ngets 1\npart3 c1 20\npart3 c2 24\npart3 c3 null\npart3 c4 null\npart3 c5 -3\ngets 1\npart4 [\"c5\", \"a1\", \"a3\"]\ngets 1",
+    "steps": [
+      {
+        "cmd": "Var x 3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Var rate -2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":4}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":2}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"variable\",\"name\":\"rate\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":10}]},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":7}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c2 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c4\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c5 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"b2\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":2}]}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 20",
+          "part1 a2 -3",
+          "part1 a3 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': 20, 'a2': -3, 'a3': None}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part2",
+        "out": [
+          "part2 b1 -6",
+          "part2 b2 -3",
+          "part2 b3 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part2",
+            "args": [],
+            "returns": "{'b1': -6, 'b2': -3, 'b3': None}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part3",
+        "out": [
+          "part3 c1 20",
+          "part3 c2 24",
+          "part3 c3 null",
+          "part3 c4 null",
+          "part3 c5 -3",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part3",
+            "args": [],
+            "returns": "{'c1': 20, 'c2': 24, 'c3': None, 'c4': None, 'c5': -3}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part4",
+        "out": [
+          "part4 [\"c5\", \"a1\", \"a3\"]",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part4",
+            "args": [],
+            "returns": "['c5', 'a1', 'a3']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s-part1",
+    "level": 1,
+    "name": "Part 1: division truncates toward zero, divide by zero is null",
+    "sample": true,
+    "input": "Expr a1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":2}]}\nExpr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":-2}]}\nExpr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":-2}]}\nExpr a4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":5}]}\nExpr a5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":10}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":4}]}]}\nExpr a6 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":3}]}]}]}\nExpr a7 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":3}]}\nPart1",
+    "expected": "part1 a1 -3\npart1 a2 -3\npart1 a3 3\npart1 a4 0\npart1 a5 -42\npart1 a6 null\npart1 a7 2\ngets 1",
+    "steps": [
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":-2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":-2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":5}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":10}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":4}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a6 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":3}]}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a7 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":3}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 -3",
+          "part1 a2 -3",
+          "part1 a3 3",
+          "part1 a4 0",
+          "part1 a5 -42",
+          "part1 a6 null",
+          "part1 a7 2",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': -3, 'a2': -3, 'a3': 3, 'a4': 0, 'a5': -42, 'a6': None, 'a7': 2}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s-part2",
+    "level": 1,
+    "name": "Part 2: variables, a missing one, and one that is zero",
+    "sample": true,
+    "input": "Var price 12\nVar qty 4\nVar fee -5\nVar zero 0\nExpr a1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":40},{\"type\":\"number\",\"value\":2}]}\nExpr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"qty\"}]}\nExpr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"fee\"},{\"type\":\"variable\",\"name\":\"zero\"}]}\nExpr b3 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"missing\"},{\"type\":\"number\",\"value\":1}]}\nExpr b4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"fee\"},{\"type\":\"number\",\"value\":10}]},{\"type\":\"variable\",\"name\":\"qty\"}]}\nExpr b5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"zero\"},{\"type\":\"variable\",\"name\":\"price\"}]}\nPart1\nPart2",
+    "expected": "part1 a1 42\ngets 1\npart2 b1 48\npart2 b2 null\npart2 b3 null\npart2 b4 -3\npart2 b5 0\ngets 1",
+    "steps": [
+      {
+        "cmd": "Var price 12",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Var qty 4",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Var fee -5",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Var zero 0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":40},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"qty\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"fee\"},{\"type\":\"variable\",\"name\":\"zero\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b3 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"missing\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"fee\"},{\"type\":\"number\",\"value\":10}]},{\"type\":\"variable\",\"name\":\"qty\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"zero\"},{\"type\":\"variable\",\"name\":\"price\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 42",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': 42}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part2",
+        "out": [
+          "part2 b1 48",
+          "part2 b2 null",
+          "part2 b3 null",
+          "part2 b4 -3",
+          "part2 b5 0",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part2",
+            "args": [],
+            "returns": "{'b1': 48, 'b2': None, 'b3': None, 'b4': -3, 'b5': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s-part3",
+    "level": 1,
+    "name": "Part 3: max, min, sum, refs, cycles and a missing id",
+    "sample": true,
+    "input": "Var x 2\nExpr a1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]}\nExpr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":0}]}\nExpr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":-4}]}\nExpr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":3}]}\nExpr c2 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"x\"}]}\nExpr c3 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"a2\"},{\"type\":\"number\",\"value\":5}]}\nExpr c4 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"ref\",\"id\":\"c4\"}]}\nExpr c5 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c6\"},{\"type\":\"number\",\"value\":1}]}\nExpr c6 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"number\",\"value\":1}]}\nExpr c7 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"number\",\"value\":0}]}\nExpr c8 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c99\"},{\"type\":\"number\",\"value\":1}]}\nExpr c9 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"variable\",\"name\":\"x\"}]}]}\nPart1\nPart2\nPart3",
+    "expected": "part1 a1 5\npart1 a2 null\ngets 1\npart2 b1 -8\ngets 1\npart3 c1 5\npart3 c2 12\npart3 c3 null\npart3 c4 null\npart3 c5 null\npart3 c6 null\npart3 c7 null\npart3 c8 null\npart3 c9 3\ngets 1",
+    "steps": [
+      {
+        "cmd": "Var x 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":0}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":-4}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":3}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c2 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"x\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c3 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"a2\"},{\"type\":\"number\",\"value\":5}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c4 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"ref\",\"id\":\"c4\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c5 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c6\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c6 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c7 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"number\",\"value\":0}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c8 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c99\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c9 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"variable\",\"name\":\"x\"}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 5",
+          "part1 a2 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': 5, 'a2': None}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part2",
+        "out": [
+          "part2 b1 -8",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part2",
+            "args": [],
+            "returns": "{'b1': -8}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part3",
+        "out": [
+          "part3 c1 5",
+          "part3 c2 12",
+          "part3 c3 null",
+          "part3 c4 null",
+          "part3 c5 null",
+          "part3 c6 null",
+          "part3 c7 null",
+          "part3 c8 null",
+          "part3 c9 3",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part3",
+            "args": [],
+            "returns": "{'c1': 5, 'c2': 12, 'c3': None, 'c4': None, 'c5': None, 'c6': None, 'c7': None, 'c8': None, 'c9': 3}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s-part4",
+    "level": 1,
+    "name": "Part 4: ties on depth are broken by id as a string",
+    "sample": true,
+    "input": "Var x 7\nExpr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":2}]},{\"type\":\"number\",\"value\":1}]}\nExpr b25 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":1}]}\nExpr a10 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":2}]}\nExpr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"b3\"},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]}]}\nExpr a9 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":2}]}]},{\"type\":\"number\",\"value\":3}]}\nPart4",
+    "expected": "part4 [\"a9\", \"b25\", \"b3\"]\ngets 1",
+    "steps": [
+      {
+        "cmd": "Var x 7",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":2}]},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b25 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a10 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"b3\"},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a9 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":2}]}]},{\"type\":\"number\",\"value\":3}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part4",
+        "out": [
+          "part4 [\"a9\", \"b25\", \"b3\"]",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part4",
+            "args": [],
+            "returns": "['a9', 'b25', 'b3']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h-any-order",
+    "level": 1,
+    "name": "The prompt example, parts called out of order",
+    "sample": false,
+    "input": "Var x 3\nVar rate -2\nExpr a1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":4}]}\nExpr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":2}]}\nExpr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":2}]}]}\nExpr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"variable\",\"name\":\"rate\"}]}\nExpr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":10}]},{\"type\":\"number\",\"value\":2}]}\nExpr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":1}]}\nExpr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":7}]}\nExpr c2 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":1}]}\nExpr c3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c4\"},{\"type\":\"number\",\"value\":1}]}\nExpr c4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"number\",\"value\":2}]}\nExpr c5 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"b2\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":2}]}]}]}\nPart3\nPart1\nPart4\nPart2",
+    "expected": "part3 c1 20\npart3 c2 24\npart3 c3 null\npart3 c4 null\npart3 c5 -3\ngets 1\npart1 a1 20\npart1 a2 -3\npart1 a3 null\ngets 1\npart4 [\"c5\", \"a1\", \"a3\"]\ngets 1\npart2 b1 -6\npart2 b2 -3\npart2 b3 null\ngets 1",
+    "steps": [
+      {
+        "cmd": "Var x 3",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Var rate -2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":4}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":2}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"variable\",\"name\":\"rate\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":10}]},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a1\"},{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":7}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c2 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c4\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c5 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"b2\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":2}]}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part3",
+        "out": [
+          "part3 c1 20",
+          "part3 c2 24",
+          "part3 c3 null",
+          "part3 c4 null",
+          "part3 c5 -3",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part3",
+            "args": [],
+            "returns": "{'c1': 20, 'c2': 24, 'c3': None, 'c4': None, 'c5': -3}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 20",
+          "part1 a2 -3",
+          "part1 a3 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': 20, 'a2': -3, 'a3': None}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part4",
+        "out": [
+          "part4 [\"c5\", \"a1\", \"a3\"]",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part4",
+            "args": [],
+            "returns": "['c5', 'a1', 'a3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Part2",
+        "out": [
+          "part2 b1 -6",
+          "part2 b2 -3",
+          "part2 b3 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part2",
+            "args": [],
+            "returns": "{'b1': -6, 'b2': -3, 'b3': None}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h-part4-small",
+    "level": 1,
+    "name": "Part 4 with only two expressions",
+    "sample": false,
+    "input": "Expr a1 {\"type\":\"number\",\"value\":5}\nExpr a2 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":1}]}\nPart4",
+    "expected": "part4 [\"a2\", \"a1\"]\ngets 1",
+    "steps": [
+      {
+        "cmd": "Expr a1 {\"type\":\"number\",\"value\":5}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a2 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part4",
+        "out": [
+          "part4 [\"a2\", \"a1\"]",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part4",
+            "args": [],
+            "returns": "['a2', 'a1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h-part1-big",
+    "level": 1,
+    "name": "Part 1 with large values near the bound",
+    "sample": false,
+    "input": "Expr a1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":999999},{\"type\":\"number\",\"value\":-999999}]}\nExpr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-999999},{\"type\":\"number\",\"value\":999999}]},{\"type\":\"number\",\"value\":7}]}\nExpr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":999999},{\"type\":\"number\",\"value\":999999}]},{\"type\":\"number\",\"value\":-1000}]}\nExpr a4 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":31622776},{\"type\":\"number\",\"value\":31622776}]},{\"type\":\"number\",\"value\":1}]}\nExpr a5 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":1000000}]}\nPart1",
+    "expected": "part1 a1 -999998000001\npart1 a2 -142856857143\npart1 a3 -999998000\npart1 a4 999999961946175\npart1 a5 0\ngets 1",
+    "steps": [
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":999999},{\"type\":\"number\",\"value\":-999999}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-999999},{\"type\":\"number\",\"value\":999999}]},{\"type\":\"number\",\"value\":7}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":999999},{\"type\":\"number\",\"value\":999999}]},{\"type\":\"number\",\"value\":-1000}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a4 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":31622776},{\"type\":\"number\",\"value\":31622776}]},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr a5 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":1000000}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 -999998000001",
+          "part1 a2 -142856857143",
+          "part1 a3 -999998000",
+          "part1 a4 999999961946175",
+          "part1 a5 0",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': -999998000001, 'a2': -142856857143, 'a3': -999998000, 'a4': 999999961946175, 'a5': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h-diamond-chain",
+    "level": 1,
+    "name": "Forty refs that each read the previous one twice",
+    "sample": false,
+    "input": "Expr c0 {\"type\":\"number\",\"value\":3}\nExpr c1 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c0\"},{\"type\":\"ref\",\"id\":\"c0\"}]}\nExpr c2 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"ref\",\"id\":\"c1\"}]}\nExpr c3 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c2\"},{\"type\":\"ref\",\"id\":\"c2\"}]}\nExpr c4 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"ref\",\"id\":\"c3\"}]}\nExpr c5 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c4\"},{\"type\":\"ref\",\"id\":\"c4\"}]}\nExpr c6 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"ref\",\"id\":\"c5\"}]}\nExpr c7 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c6\"},{\"type\":\"ref\",\"id\":\"c6\"}]}\nExpr c8 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c7\"},{\"type\":\"ref\",\"id\":\"c7\"}]}\nExpr c9 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c8\"},{\"type\":\"ref\",\"id\":\"c8\"}]}\nExpr c10 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c9\"},{\"type\":\"ref\",\"id\":\"c9\"}]}\nExpr c11 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c10\"},{\"type\":\"ref\",\"id\":\"c10\"}]}\nExpr c12 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c11\"},{\"type\":\"ref\",\"id\":\"c11\"}]}\nExpr c13 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c12\"},{\"type\":\"ref\",\"id\":\"c12\"}]}\nExpr c14 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c13\"},{\"type\":\"ref\",\"id\":\"c13\"}]}\nExpr c15 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c14\"},{\"type\":\"ref\",\"id\":\"c14\"}]}\nExpr c16 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c15\"},{\"type\":\"ref\",\"id\":\"c15\"}]}\nExpr c17 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c16\"},{\"type\":\"ref\",\"id\":\"c16\"}]}\nExpr c18 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c17\"},{\"type\":\"ref\",\"id\":\"c17\"}]}\nExpr c19 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c18\"},{\"type\":\"ref\",\"id\":\"c18\"}]}\nExpr c20 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c19\"},{\"type\":\"ref\",\"id\":\"c19\"}]}\nExpr c21 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c20\"},{\"type\":\"ref\",\"id\":\"c20\"}]}\nExpr c22 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c21\"},{\"type\":\"ref\",\"id\":\"c21\"}]}\nExpr c23 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c22\"},{\"type\":\"ref\",\"id\":\"c22\"}]}\nExpr c24 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c23\"},{\"type\":\"ref\",\"id\":\"c23\"}]}\nExpr c25 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c24\"},{\"type\":\"ref\",\"id\":\"c24\"}]}\nExpr c26 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c25\"},{\"type\":\"ref\",\"id\":\"c25\"}]}\nExpr c27 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c26\"},{\"type\":\"ref\",\"id\":\"c26\"}]}\nExpr c28 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c27\"},{\"type\":\"ref\",\"id\":\"c27\"}]}\nExpr c29 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c28\"},{\"type\":\"ref\",\"id\":\"c28\"}]}\nExpr c30 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c29\"},{\"type\":\"ref\",\"id\":\"c29\"}]}\nExpr c31 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c30\"},{\"type\":\"ref\",\"id\":\"c30\"}]}\nExpr c32 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c31\"},{\"type\":\"ref\",\"id\":\"c31\"}]}\nExpr c33 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c32\"},{\"type\":\"ref\",\"id\":\"c32\"}]}\nExpr c34 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c33\"},{\"type\":\"ref\",\"id\":\"c33\"}]}\nExpr c35 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c34\"},{\"type\":\"ref\",\"id\":\"c34\"}]}\nExpr c36 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c35\"},{\"type\":\"ref\",\"id\":\"c35\"}]}\nExpr c37 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c36\"},{\"type\":\"ref\",\"id\":\"c36\"}]}\nExpr c38 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c37\"},{\"type\":\"ref\",\"id\":\"c37\"}]}\nExpr c39 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c38\"},{\"type\":\"ref\",\"id\":\"c38\"}]}\nExpr c40 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c39\"},{\"type\":\"ref\",\"id\":\"c39\"}]}\nPart3\nPart4",
+    "perf": true,
+    "expected": "part3 c0 3\npart3 c1 3\npart3 c10 3\npart3 c11 3\npart3 c12 3\npart3 c13 3\npart3 c14 3\npart3 c15 3\npart3 c16 3\npart3 c17 3\npart3 c18 3\npart3 c19 3\npart3 c2 3\npart3 c20 3\npart3 c21 3\npart3 c22 3\npart3 c23 3\npart3 c24 3\npart3 c25 3\npart3 c26 3\npart3 c27 3\npart3 c28 3\npart3 c29 3\npart3 c3 3\npart3 c30 3\npart3 c31 3\npart3 c32 3\npart3 c33 3\npart3 c34 3\npart3 c35 3\npart3 c36 3\npart3 c37 3\npart3 c38 3\npart3 c39 3\npart3 c4 3\npart3 c40 3\npart3 c5 3\npart3 c6 3\npart3 c7 3\npart3 c8 3\npart3 c9 3\ngets 1\npart4 [\"c1\", \"c10\", \"c11\"]\ngets 1"
+  },
+  {
+    "id": "h-null-chains",
+    "level": 1,
+    "name": "Part 3: nulls spread through refs and every n-ary op",
+    "sample": false,
+    "input": "Expr a1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":2}]}]}\nExpr b1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"ghost\"},{\"type\":\"number\",\"value\":1}]}\nExpr c1 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":2},{\"type\":\"ref\",\"id\":\"a1\"}]}\nExpr c2 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":100}]}\nExpr c3 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"}]}\nExpr c4 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"ref\",\"id\":\"c5\"}]}\nExpr c5 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":7}]}\nExpr c6 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"ref\",\"id\":\"c5\"}]}\nExpr c7 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c8\"},{\"type\":\"number\",\"value\":2}]}\nExpr c8 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c9\"},{\"type\":\"number\",\"value\":1}]}\nExpr c9 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c7\"},{\"type\":\"number\",\"value\":1}]}\nExpr c10 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c6\"},{\"type\":\"ref\",\"id\":\"c9\"}]}\nPart1\nPart2\nPart3",
+    "expected": "part1 a1 null\ngets 1\npart2 b1 null\ngets 1\npart3 c1 null\npart3 c10 null\npart3 c2 null\npart3 c3 null\npart3 c4 null\npart3 c5 7\npart3 c6 7\npart3 c7 null\npart3 c8 null\npart3 c9 null\ngets 1",
+    "steps": [
+      {
+        "cmd": "Expr a1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":2}]}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr b1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"ghost\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c1 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":2},{\"type\":\"ref\",\"id\":\"a1\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c2 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":100}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c3 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c4 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"ref\",\"id\":\"c5\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c5 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":7}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c6 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"ref\",\"id\":\"c5\"},{\"type\":\"ref\",\"id\":\"c5\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c7 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c8\"},{\"type\":\"number\",\"value\":2}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c8 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"c9\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c9 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c7\"},{\"type\":\"number\",\"value\":1}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Expr c10 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c6\"},{\"type\":\"ref\",\"id\":\"c9\"}]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Part1",
+        "out": [
+          "part1 a1 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "__init__",
+            "args": [
+              "<HubSpotClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpressionApi",
+            "method": "part1",
+            "args": [],
+            "returns": "{'a1': None}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part2",
+        "out": [
+          "part2 b1 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part2",
+            "args": [],
+            "returns": "{'b1': None}"
+          }
+        ]
+      },
+      {
+        "cmd": "Part3",
+        "out": [
+          "part3 c1 null",
+          "part3 c10 null",
+          "part3 c2 null",
+          "part3 c3 null",
+          "part3 c4 null",
+          "part3 c5 7",
+          "part3 c6 7",
+          "part3 c7 null",
+          "part3 c8 null",
+          "part3 c9 null",
+          "gets 1"
+        ],
+        "calls": [
+          {
+            "target": "ExpressionApi",
+            "method": "part3",
+            "args": [],
+            "returns": "{'c1': None, 'c2': None, 'c3': None, 'c4': None, 'c5': 7, 'c6': 7, 'c7': None, 'c8': None, 'c9': None, 'c10': None}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h-random-part1",
+    "level": 1,
+    "name": "Random dataset, part 1 only",
+    "sample": false,
+    "input": "Expr a13 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-14},{\"type\":\"number\",\"value\":20}]}\nExpr a4 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"number\",\"value\":-6}]}\nExpr a29 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"number\",\"value\":-16}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":-8}]}]}]}\nExpr a6 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"number\",\"value\":15}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":17},{\"type\":\"number\",\"value\":-7}]}]},{\"type\":\"number\",\"value\":-272}]}\nExpr a27 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":18},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":-2}]}]}\nExpr a10 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":-10}]},{\"type\":\"number\",\"value\":6}]}\nExpr a9 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":542},{\"type\":\"number\",\"value\":2}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":-201}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":15}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"number\",\"value\":-16}]}]}]}]}\nExpr a12 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"number\",\"value\":15}]}]}]}\nExpr a22 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-7}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-18}]}]},{\"type\":\"number\",\"value\":16}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"number\",\"value\":-17}]},{\"type\":\"number\",\"value\":-17}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":14},{\"type\":\"number\",\"value\":-15}]}]}]}\nExpr a8 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"number\",\"value\":230}]}\nExpr a1 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":866}]}\nExpr a7 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"number\",\"value\":2}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":-2}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":12}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":8}]}]}]}\nExpr a24 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"number\",\"value\":-19}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":-13}]}]}\nExpr a17 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":-745}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"number\",\"value\":14}]}]}]}\nExpr a11 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":-11}]}]}\nExpr a2 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":-9}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":0}]}]}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":3}]}]}\nExpr a26 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":2}]}\nExpr a5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"number\",\"value\":-15}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"number\",\"value\":-2}]}]}\nExpr a30 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":1}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":14}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":19}]}]}]}\nExpr a20 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":4}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":-6}]}]}\nExpr a14 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":-18}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"number\",\"value\":-5}]}]}\nExpr a21 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":15}]},{\"type\":\"number\",\"value\":-883}]}\nExpr a16 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"number\",\"value\":-14}]}]}]}\nExpr a3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"number\",\"value\":-12}]}\nExpr a15 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":10}]},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":9}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":-10}]}]}]}\nExpr a25 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":-10}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":861}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":-5}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-11}]}]}]}\nExpr a19 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":4}]},{\"type\":\"number\",\"value\":20}]}\nExpr a28 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":469},{\"type\":\"number\",\"value\":0}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":19}]}]}\nExpr a23 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-14},{\"type\":\"number\",\"value\":-8}]},{\"type\":\"number\",\"value\":2}]}\nExpr a18 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":17},{\"type\":\"number\",\"value\":-14}]}\nPart1",
+    "expected": "part1 a1 -872\npart1 a10 2\npart1 a11 19\npart1 a12 null\npart1 a13 -34\npart1 a14 -3\npart1 a15 0\npart1 a16 17\npart1 a17 -12\npart1 a18 -1\npart1 a19 -20\npart1 a2 -2\npart1 a20 3\npart1 a21 0\npart1 a22 62\npart1 a23 -4\npart1 a24 -34\npart1 a25 0\npart1 a26 3\npart1 a27 -72\npart1 a28 -469\npart1 a29 -66\npart1 a3 3\npart1 a30 -581\npart1 a4 6\npart1 a5 -540\npart1 a6 -248\npart1 a7 -574\npart1 a8 -220\npart1 a9 2\ngets 1"
+  },
+  {
+    "id": "h-random-part2",
+    "level": 1,
+    "name": "Random dataset, parts 1 and 2",
+    "sample": false,
+    "input": "Var scale 0\nVar offset -7\nVar k 5\nVar rate 11\nVar users 3\nVar z -3\nVar price -3\nVar limit -6\nExpr b20 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"number\",\"value\":-16}]},{\"type\":\"number\",\"value\":-716}]}\nExpr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":215},{\"type\":\"variable\",\"name\":\"limit\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"variable\",\"name\":\"price\"}]}]}\nExpr a26 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":-14}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":646},{\"type\":\"number\",\"value\":12}]},{\"type\":\"number\",\"value\":-18}]}]}\nExpr b8 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"variable\",\"name\":\"k\"}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"limit\"}]}]}]}\nExpr a28 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":6}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"number\",\"value\":-11}]}]}\nExpr b16 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"number\",\"value\":12}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"users\"}]}]}\nExpr a27 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":8}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":20}]}]},{\"type\":\"number\",\"value\":12}]}\nExpr a22 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":18},{\"type\":\"number\",\"value\":-11}]},{\"type\":\"number\",\"value\":461}]}\nExpr a12 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"number\",\"value\":-9}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":-20}]}]}\nExpr a25 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":8}]}\nExpr b9 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-9},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"variable\",\"name\":\"k\"}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":14},{\"type\":\"variable\",\"name\":\"z\"}]}]}]}\nExpr a3 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":-1}]}]}\nExpr a8 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":-11}]}\nExpr b24 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"price\"}]}\nExpr b6 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"variable\",\"name\":\"users\"}]}]},{\"type\":\"number\",\"value\":-7}]}]}\nExpr b28 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"k\"}]}]}\nExpr a23 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":14},{\"type\":\"number\",\"value\":0}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"number\",\"value\":-20}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":20}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":-856}]}]}]}\nExpr a20 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":323}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":-341}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"number\",\"value\":-17}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":18}]}]}]}\nExpr b30 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"number\",\"value\":837}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"offset\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"scale\"}]}]}]}\nExpr a13 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-3}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":20}]}]}\nExpr b27 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"variable\",\"name\":\"rate\"}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":948},{\"type\":\"variable\",\"name\":\"users\"}]}]}\nExpr b15 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"number\",\"value\":-8}]},{\"type\":\"variable\",\"name\":\"price\"}]}\nExpr b13 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"scale\"}]}\nExpr a21 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":498},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":0}]}]}]}]}\nExpr a29 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":19}]},{\"type\":\"number\",\"value\":-19}]}\nExpr b18 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"offset\"}]}\nExpr b21 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"number\",\"value\":-7}]}]}\nExpr a14 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":14}]}]}\nExpr b22 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"variable\",\"name\":\"rate\"}]}]},{\"type\":\"number\",\"value\":4}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":18}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"variable\",\"name\":\"scale\"}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"variable\",\"name\":\"limit\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"variable\",\"name\":\"limit\"}]}]}]}]}\nExpr a30 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":1}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":-7}]}]}\nExpr b26 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"offset\"}]}]}\nExpr a15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":779}]}]}\nExpr b11 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"variable\",\"name\":\"price\"}]},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"number\",\"value\":16}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"rate\"}]}]},{\"type\":\"variable\",\"name\":\"limit\"}]}]}\nExpr a7 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":0}]},{\"type\":\"number\",\"value\":-14}]},{\"type\":\"number\",\"value\":-8}]}]}\nExpr b12 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":6}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"users\"}]}]}]}\nExpr a18 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":3}]},{\"type\":\"number\",\"value\":-12}]}\nExpr a19 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"number\",\"value\":0}]}\nExpr a9 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":104},{\"type\":\"number\",\"value\":-4}]},{\"type\":\"number\",\"value\":6}]}\nExpr a5 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":-19}]}\nExpr b7 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"n\"}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"number\",\"value\":6}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":17}]}]}]}\nExpr b1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"rate\"}]}]}\nExpr b17 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"variable\",\"name\":\"price\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"number\",\"value\":20}]}]}\nExpr a10 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":-18}]}\nExpr b29 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"number\",\"value\":0}]},{\"type\":\"variable\",\"name\":\"x\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"variable\",\"name\":\"offset\"}]}]}\nExpr a1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-394},{\"type\":\"number\",\"value\":14}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"number\",\"value\":14}]}]}\nExpr a11 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"number\",\"value\":-14}]}\nExpr a24 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":17}]}\nExpr b5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"scale\"}]}]},{\"type\":\"variable\",\"name\":\"seats\"}]}\nExpr b23 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"number\",\"value\":-10}]}\nExpr a16 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":3}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":3}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":-9}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"number\",\"value\":-12}]}]}]},{\"type\":\"number\",\"value\":8}]}\nExpr b19 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"scale\"}]}]}\nExpr b14 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"variable\",\"name\":\"price\"}]}\nExpr b10 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":-5}]}]}\nExpr b25 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"price\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"z\"}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":7}]}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":14},{\"type\":\"number\",\"value\":10}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"number\",\"value\":1}]}]}]}]}\nExpr b4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":18},{\"type\":\"variable\",\"name\":\"users\"}]}\nExpr a17 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"number\",\"value\":-11}]}\nExpr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"k\"}]}]},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"number\",\"value\":851}]}\nExpr a6 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":10}]}]}\nExpr a4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":18}]}\nExpr a2 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":5}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":-7}]}]}\nPart1\nPart2",
+    "expected": "part1 a1 -5517\npart1 a10 -20\npart1 a11 -4\npart1 a12 null\npart1 a13 -214\npart1 a14 -7\npart1 a15 -765\npart1 a16 -9\npart1 a17 -6\npart1 a18 612\npart1 a19 0\npart1 a2 -100\npart1 a20 -5841\npart1 a21 null\npart1 a22 0\npart1 a23 5290\npart1 a24 0\npart1 a25 56\npart1 a26 0\npart1 a27 288\npart1 a28 -21\npart1 a29 741\npart1 a3 9\npart1 a30 -12\npart1 a4 1\npart1 a5 18\npart1 a6 null\npart1 a7 null\npart1 a8 -1\npart1 a9 106\ngets 1\npart2 b1 1\npart2 b10 0\npart2 b11 -8\npart2 b12 -28\npart2 b13 null\npart2 b14 -7\npart2 b15 0\npart2 b16 17\npart2 b17 0\npart2 b18 0\npart2 b19 0\npart2 b2 5\npart2 b20 -716\npart2 b21 null\npart2 b22 null\npart2 b23 0\npart2 b24 1\npart2 b25 null\npart2 b26 7\npart2 b27 0\npart2 b28 2\npart2 b29 null\npart2 b3 707\npart2 b30 -3336\npart2 b4 54\npart2 b5 null\npart2 b6 -134\npart2 b7 null\npart2 b8 24\npart2 b9 -2\ngets 1"
+  },
+  {
+    "id": "h-random-part3",
+    "level": 1,
+    "name": "Random dataset, parts 1 to 3",
+    "sample": false,
+    "input": "Var z 0\nVar rate -1\nVar tax -8\nVar scale -6\nVar k -8\nVar y 10\nVar price 12\nVar seats -8\nExpr c8 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"ref\",\"id\":\"b14\"},{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"ref\",\"id\":\"a11\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"ref\",\"id\":\"b25\"}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":12}]},{\"type\":\"ref\",\"id\":\"a7\"}]}]}\nExpr a6 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"number\",\"value\":8}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":4}]}]}]}\nExpr b15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"number\",\"value\":-7}]}\nExpr b14 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"scale\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"number\",\"value\":-10}]}]},{\"type\":\"variable\",\"name\":\"y\"}]}\nExpr b20 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"seats\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"variable\",\"name\":\"tax\"}]}]}]}\nExpr a18 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":13}]},{\"type\":\"number\",\"value\":19}]}]}\nExpr c12 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"a14\"},{\"type\":\"ref\",\"id\":\"c16\"}]}\nExpr c13 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"b1\"},{\"type\":\"number\",\"value\":-2}]}\nExpr b17 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"y\"}]}]}\nExpr b21 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":276},{\"type\":\"number\",\"value\":16}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":20}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"rate\"}]}]}]}\nExpr c9 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"b5\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":-16}]}]}]}\nExpr a1 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":-4}]},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"number\",\"value\":17}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"number\",\"value\":3}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-14},{\"type\":\"number\",\"value\":1}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":13}]},{\"type\":\"number\",\"value\":-7}]}]}]}\nExpr c7 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"ref\",\"id\":\"b10\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"number\",\"value\":15}]}]},{\"type\":\"number\",\"value\":-16}]},{\"type\":\"ref\",\"id\":\"b18\"}]}\nExpr c23 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":4},{\"type\":\"number\",\"value\":-12}]}]},{\"type\":\"ref\",\"id\":\"a7\"}]}\nExpr c6 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c15\"},{\"type\":\"ref\",\"id\":\"a10\"}]}\nExpr c11 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"variable\",\"name\":\"y\"}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"a24\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"number\",\"value\":-17}]}]}\nExpr a10 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":151}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":-3}]}]}\nExpr b22 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"seats\"}]},{\"type\":\"variable\",\"name\":\"bonus\"}]}\nExpr a12 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":16}]}]}\nExpr a9 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":9}]}\nExpr a19 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":0}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":7}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":964}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":-16}]}]}]}\nExpr b10 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"variable\",\"name\":\"k\"}]}\nExpr b18 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"variable\",\"name\":\"price\"}]}]}\nExpr b12 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"seats\"},{\"type\":\"number\",\"value\":0}]}]}\nExpr a25 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-459},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":-7}]},{\"type\":\"number\",\"value\":12}]},{\"type\":\"number\",\"value\":-5}]}]}\nExpr a8 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":11}]}\nExpr c15 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"c21\"}]}\nExpr a11 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":-11}]}]}]}\nExpr c19 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"b25\"},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"a10\"},{\"type\":\"number\",\"value\":-19},{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"z\"}]}]},{\"type\":\"ref\",\"id\":\"c3\"}]}\nExpr a22 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":18}]},{\"type\":\"number\",\"value\":-13}]}\nExpr c25 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":532},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"price\"}]},{\"type\":\"ref\",\"id\":\"c7\"},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"ref\",\"id\":\"c11\"},{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"price\"}]}]}]}\nExpr b6 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":4}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"variable\",\"name\":\"k\"}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"rate\"}]}]}]}\nExpr a4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":-5}]}\nExpr c21 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":301},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"b8\"},{\"type\":\"number\",\"value\":-16}]},{\"type\":\"ref\",\"id\":\"c6\"}]}\nExpr b19 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"seats\"},{\"type\":\"variable\",\"name\":\"k\"}]}]}\nExpr c22 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":8}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"number\",\"value\":-3}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"ref\",\"id\":\"a23\"}]}]},{\"type\":\"ref\",\"id\":\"c10\"}]}\nExpr a15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":16}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-19}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"number\",\"value\":-6}]}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-6}]}]}]}\nExpr b4 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"seats\"},{\"type\":\"number\",\"value\":-1}]}]}\nExpr c18 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"number\",\"value\":6}]},{\"type\":\"number\",\"value\":10},{\"type\":\"variable\",\"name\":\"scale\"}]}]}\nExpr b24 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"seats\"}]},{\"type\":\"number\",\"value\":-6}]}]}\nExpr a7 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"number\",\"value\":-4}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-5}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"number\",\"value\":18}]}]},{\"type\":\"number\",\"value\":-5}]}\nExpr a16 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":-19}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"number\",\"value\":0}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":-20}]},{\"type\":\"number\",\"value\":14}]}]}\nExpr a17 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-14},{\"type\":\"number\",\"value\":4}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":-7}]}]}\nExpr c2 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"a17\"},{\"type\":\"ref\",\"id\":\"b3\"}]},{\"type\":\"number\",\"value\":-18}]},{\"type\":\"ref\",\"id\":\"c25\"},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":-34}]}]}]},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"tax\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"scale\"}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"a23\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"z\"}]}]}]}]},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":6}]},{\"type\":\"variable\",\"name\":\"price\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"ref\",\"id\":\"b12\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":7}]}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a8\"},{\"type\":\"ref\",\"id\":\"c23\"},{\"type\":\"ref\",\"id\":\"a13\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"b8\"},{\"type\":\"ref\",\"id\":\"a21\"}]}]}]}]}]}\nExpr b16 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":-12}]}\nExpr b23 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"variable\",\"name\":\"price\"}]}]}]}\nExpr c20 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"scale\"}]}]}\nExpr a23 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":-19}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":220}]}]}\nExpr b8 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"variable\",\"name\":\"qty\"}]}]}\nExpr a5 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":-19}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":104},{\"type\":\"number\",\"value\":16}]}]}]}\nExpr c14 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"ref\",\"id\":\"a4\"},{\"type\":\"number\",\"value\":-15}]}]}\nExpr c4 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c54\"},{\"type\":\"number\",\"value\":-20},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"seats\"},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"ref\",\"id\":\"a6\"},{\"type\":\"number\",\"value\":14},{\"type\":\"number\",\"value\":4}]}]}]}\nExpr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"variable\",\"name\":\"rate\"}]}]},{\"type\":\"number\",\"value\":-5}]}]}\nExpr b5 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":17},{\"type\":\"number\",\"value\":-11}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"number\",\"value\":2}]}]}\nExpr c17 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c21\"},{\"type\":\"number\",\"value\":2}]}\nExpr b7 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":6}]},{\"type\":\"number\",\"value\":-15}]}]}\nExpr b25 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"variable\",\"name\":\"tax\"}]}\nExpr a14 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":18}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":8}]},{\"type\":\"number\",\"value\":-9}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":-7}]}]},{\"type\":\"number\",\"value\":-16}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"number\",\"value\":16}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-329},{\"type\":\"number\",\"value\":9}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-14},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-20}]}]}]},{\"type\":\"number\",\"value\":7}]}]}\nExpr a2 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":-6}]}]},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":18},{\"type\":\"number\",\"value\":17}]},{\"type\":\"number\",\"value\":952}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":0}]}]}]}]}\nExpr b2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"number\",\"value\":-10}]},{\"type\":\"number\",\"value\":-11}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"variable\",\"name\":\"tax\"}]}]}\nExpr b1 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"scale\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"z\"}]}]}\nExpr c3 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c19\"},{\"type\":\"number\",\"value\":20}]}\nExpr b11 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":1}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"fee\"},{\"type\":\"variable\",\"name\":\"rate\"}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"number\",\"value\":-19}]}]}]},{\"type\":\"number\",\"value\":140}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"scale\"},{\"type\":\"number\",\"value\":18}]}]},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"variable\",\"name\":\"scale\"}]}]}\nExpr c10 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"ref\",\"id\":\"b23\"}]}\nExpr a3 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"number\",\"value\":16}]}\nExpr a21 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":571},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-262},{\"type\":\"number\",\"value\":8}]}]}\nExpr c24 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c74\"}]}\nExpr a20 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":-6}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":-20}]}]}\nExpr b9 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"tax\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"rate\"}]}]}\nExpr b13 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"variable\",\"name\":\"tax\"}]}]}\nExpr c16 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c16\"}]}\nExpr a13 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"number\",\"value\":2}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":0}]}]}]}\nExpr c1 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"number\",\"value\":-11}]}]}]}\nExpr a24 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":-303}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":-3}]}]}\nExpr c5 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"b14\"},{\"type\":\"number\",\"value\":17}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"scale\"}]}]},{\"type\":\"number\",\"value\":2},{\"type\":\"ref\",\"id\":\"c19\"},{\"type\":\"ref\",\"id\":\"b5\"}]}\nPart1\nPart2\nPart3",
+    "expected": "part1 a1 85\npart1 a10 0\npart1 a11 -125\npart1 a12 0\npart1 a13 163\npart1 a14 null\npart1 a15 41\npart1 a16 null\npart1 a17 -53\npart1 a18 null\npart1 a19 -9718\npart1 a2 null\npart1 a20 0\npart1 a21 0\npart1 a22 -319\npart1 a23 0\npart1 a24 287\npart1 a25 3213\npart1 a3 256\npart1 a4 -2\npart1 a5 -26400\npart1 a6 2\npart1 a7 131\npart1 a8 8\npart1 a9 1\ngets 1\npart2 b1 null\npart2 b10 10\npart2 b11 null\npart2 b12 null\npart2 b13 0\npart2 b14 12\npart2 b15 6\npart2 b16 0\npart2 b17 -480\npart2 b18 -23\npart2 b19 -54\npart2 b2 -2\npart2 b20 -2\npart2 b21 null\npart2 b22 null\npart2 b23 -7\npart2 b24 -518\npart2 b25 -14\npart2 b3 18\npart2 b4 1\npart2 b5 0\npart2 b6 10\npart2 b7 -5\npart2 b8 null\npart2 b9 -12\ngets 1\npart3 c1 102\npart3 c10 7\npart3 c11 10\npart3 c12 null\npart3 c13 null\npart3 c14 0\npart3 c15 null\npart3 c16 null\npart3 c17 null\npart3 c18 6\npart3 c19 null\npart3 c2 null\npart3 c20 4\npart3 c21 null\npart3 c22 null\npart3 c23 -112\npart3 c24 null\npart3 c25 -5852\npart3 c3 null\npart3 c4 null\npart3 c5 null\npart3 c6 null\npart3 c7 -23\npart3 c8 null\npart3 c9 0\ngets 1"
+  },
+  {
+    "id": "h-random-all",
+    "level": 1,
+    "name": "Random dataset, all four parts",
+    "sample": false,
+    "input": "Var y 0\nVar k 10\nVar limit -9\nVar offset 10\nVar z 10\nVar qty 7\nVar rate -1\nVar users -2\nExpr c22 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"number\",\"value\":-153},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c17\"},{\"type\":\"number\",\"value\":4}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":-366}]},{\"type\":\"number\",\"value\":-8}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c6\"},{\"type\":\"ref\",\"id\":\"b18\"}]},{\"type\":\"variable\",\"name\":\"qty\"}]},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":-7}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"ref\",\"id\":\"b10\"}]}]}\nExpr c20 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c75\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"number\",\"value\":14}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"b18\"},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"number\",\"value\":-11}]}\nExpr a9 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":20}]},{\"type\":\"number\",\"value\":-10}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":10}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-330},{\"type\":\"number\",\"value\":196}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"number\",\"value\":-17}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":76},{\"type\":\"number\",\"value\":8}]}]}]}]}\nExpr a16 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":-7}]}\nExpr c7 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c8\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":-12}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-18}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a19\"},{\"type\":\"number\",\"value\":2},{\"type\":\"variable\",\"name\":\"qty\"}]},{\"type\":\"variable\",\"name\":\"y\"}]}]}\nExpr b18 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"users\"}]}]}\nExpr b23 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":-7}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":12}]}]}\nExpr a22 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":-4}]}\nExpr a3 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-960},{\"type\":\"number\",\"value\":14}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"number\",\"value\":0}]}]},{\"type\":\"number\",\"value\":6}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-9},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":0}]},{\"type\":\"number\",\"value\":8}]}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":-3}]}]},{\"type\":\"number\",\"value\":-20}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":636},{\"type\":\"number\",\"value\":12}]}]}]}]}\nExpr b3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"number\",\"value\":-6}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"number\",\"value\":-8}]}]}]}\nExpr b25 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"y\"}]}]}\nExpr a20 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":-17}]}\nExpr c4 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c4\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":4}]},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":-7},{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"number\",\"value\":16}]}]}\nExpr b11 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"limit\"}]}]}\nExpr b5 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":4}]}\nExpr b4 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":14}]}\nExpr a14 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"number\",\"value\":-15}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-458},{\"type\":\"number\",\"value\":-9}]}]}\nExpr a23 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":4}]}]},{\"type\":\"number\",\"value\":-945}]}\nExpr b2 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"number\",\"value\":5}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":-3}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"variable\",\"name\":\"k\"}]}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"y\"}]}]}\nExpr c21 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"ref\",\"id\":\"c1\"}]},{\"type\":\"number\",\"value\":0}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"number\",\"value\":9}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"ref\",\"id\":\"b20\"},{\"type\":\"ref\",\"id\":\"b10\"}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":1}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"ref\",\"id\":\"b12\"},{\"type\":\"ref\",\"id\":\"a20\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-15}]}]}]}\nExpr a1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":684},{\"type\":\"number\",\"value\":13}]}\nExpr c6 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-696},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"ref\",\"id\":\"c1\"},{\"type\":\"variable\",\"name\":\"users\"}]}]}]}\nExpr b13 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"number\",\"value\":12}]}]}\nExpr b16 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-93},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"variable\",\"name\":\"limit\"}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":-12}]}]}]}\nExpr c19 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"k\"}]}]}\nExpr c10 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c16\"},{\"type\":\"number\",\"value\":7},{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":-10}]}\nExpr a19 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":8},{\"type\":\"number\",\"value\":11}]}]}\nExpr a8 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"number\",\"value\":-6}]}]},{\"type\":\"number\",\"value\":-17}]}\nExpr b7 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"variable\",\"name\":\"limit\"}]}]}\nExpr c12 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"ref\",\"id\":\"c10\"}]}\nExpr b15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"variable\",\"name\":\"z\"}]}\nExpr c16 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"ref\",\"id\":\"c13\"},{\"type\":\"variable\",\"name\":\"offset\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":914},{\"type\":\"ref\",\"id\":\"a16\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"ref\",\"id\":\"c22\"}]}]},{\"type\":\"ref\",\"id\":\"c12\"}]}\nExpr b9 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"qty\"}]}\nExpr a2 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"number\",\"value\":-767}]}\nExpr a12 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"number\",\"value\":4}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":7}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":17}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":-14}]}]}]}\nExpr b21 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":1},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"number\",\"value\":-16}]}]}\nExpr c24 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c22\"},{\"type\":\"variable\",\"name\":\"qty\"}]},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"number\",\"value\":-4}]}]}]}\nExpr b17 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-19},{\"type\":\"variable\",\"name\":\"qty\"}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"limit\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"number\",\"value\":-15}]}]}]}\nExpr c5 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":17},{\"type\":\"ref\",\"id\":\"c7\"}]}\nExpr c9 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"variable\",\"name\":\"z\"}]}\nExpr a24 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":14}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":16},{\"type\":\"number\",\"value\":-19}]}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":13}]},{\"type\":\"number\",\"value\":-15}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":-18}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"number\",\"value\":-6}]}]}]}]}\nExpr c17 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"variable\",\"name\":\"k\"}]}\nExpr b19 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"number\",\"value\":1}]}]}\nExpr c1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":-19}]},{\"type\":\"number\",\"value\":-5}]}\nExpr a4 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":-6}]}\nExpr c25 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"b8\"},{\"type\":\"ref\",\"id\":\"c19\"}]}]}\nExpr a21 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":980}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"number\",\"value\":-17}]}]}\nExpr a18 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"number\",\"value\":19}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":16}]},{\"type\":\"number\",\"value\":-20}]}]}\nExpr c18 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"b23\"},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"ref\",\"id\":\"b20\"}]},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"b10\"},{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"number\",\"value\":17},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"ref\",\"id\":\"c16\"}]}\nExpr b12 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"variable\",\"name\":\"tax\"}]},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"variable\",\"name\":\"users\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"offset\"}]}]}]}\nExpr a6 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":17},{\"type\":\"number\",\"value\":16}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":4}]}]}\nExpr c3 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"ref\",\"id\":\"b23\"}]}\nExpr c14 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":55},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":13}]},{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"c15\"},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"b9\"},{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"number\",\"value\":1},{\"type\":\"variable\",\"name\":\"qty\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"variable\",\"name\":\"qty\"}]}]}]},{\"type\":\"ref\",\"id\":\"c12\"}]}\nExpr a7 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"number\",\"value\":12}]}\nExpr b8 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"offset\"}]}]}]}\nExpr a10 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"number\",\"value\":3}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":-17}]}]}\nExpr a11 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":299},{\"type\":\"number\",\"value\":-14}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"number\",\"value\":-946}]}]}\nExpr b10 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":-3}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":-9}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":-8}]},{\"type\":\"variable\",\"name\":\"offset\"}]}]}\nExpr a17 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":18},{\"type\":\"number\",\"value\":8}]},{\"type\":\"number\",\"value\":-17}]}]}\nExpr c11 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c37\"},{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"ref\",\"id\":\"b7\"}]}\nExpr b14 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-3}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"variable\",\"name\":\"y\"}]}]},{\"type\":\"variable\",\"name\":\"y\"}]}\nExpr c8 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-9},{\"type\":\"ref\",\"id\":\"c7\"}]}\nExpr b20 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":16}]},{\"type\":\"number\",\"value\":406}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"z\"}]}]}]}]}\nExpr b22 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"rate\"},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-7},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"bonus\"},{\"type\":\"number\",\"value\":1}]}]},{\"type\":\"number\",\"value\":0}]}]}\nExpr c23 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"b8\"},{\"type\":\"number\",\"value\":-8},{\"type\":\"variable\",\"name\":\"rate\"}]}\nExpr b1 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"variable\",\"name\":\"users\"}]}\nExpr c13 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"number\",\"value\":6}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"number\",\"value\":5}]}]}\nExpr b24 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":8}]},{\"type\":\"number\",\"value\":0}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"y\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"number\",\"value\":17}]}]}\nExpr c15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"number\",\"value\":-17}]},{\"type\":\"ref\",\"id\":\"b23\"}]}\nExpr a25 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-19},{\"type\":\"number\",\"value\":-10}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-69},{\"type\":\"number\",\"value\":6}]}]}]}\nExpr a15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":-7}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":-13}]}]}]}\nExpr c2 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"qty\"},{\"type\":\"ref\",\"id\":\"c17\"},{\"type\":\"number\",\"value\":10},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":3}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"number\",\"value\":12}]},{\"type\":\"ref\",\"id\":\"c25\"}]}\nExpr a5 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-441},{\"type\":\"number\",\"value\":-613}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":17},{\"type\":\"number\",\"value\":12}]}]}]}\nExpr a13 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"number\",\"value\":3}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-736},{\"type\":\"number\",\"value\":2}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-19},{\"type\":\"number\",\"value\":17}]},{\"type\":\"number\",\"value\":2}]}]}\nExpr b6 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"variable\",\"name\":\"y\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":-9}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"number\",\"value\":17}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"offset\"}]}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"limit\"},{\"type\":\"variable\",\"name\":\"rate\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"variable\",\"name\":\"qty\"}]}]},{\"type\":\"variable\",\"name\":\"z\"}]}]},{\"type\":\"number\",\"value\":14}]}\nPart1\nPart2\nPart3\nPart4",
+    "expected": "part1 a1 52\npart1 a10 -19\npart1 a11 -643\npart1 a12 0\npart1 a13 0\npart1 a14 0\npart1 a15 -10\npart1 a16 49\npart1 a17 0\npart1 a18 -95\npart1 a19 14\npart1 a2 -779\npart1 a20 68\npart1 a21 0\npart1 a22 -4\npart1 a23 42525\npart1 a24 null\npart1 a25 840\npart1 a3 null\npart1 a4 -3\npart1 a5 848\npart1 a6 25\npart1 a7 27\npart1 a8 0\npart1 a9 null\ngets 1\npart2 b1 null\npart2 b10 -1\npart2 b11 0\npart2 b12 null\npart2 b13 null\npart2 b14 null\npart2 b15 -30\npart2 b16 -84\npart2 b17 9\npart2 b18 0\npart2 b19 0\npart2 b2 null\npart2 b20 -1621266\npart2 b21 0\npart2 b22 null\npart2 b23 0\npart2 b24 null\npart2 b25 0\npart2 b3 6\npart2 b4 -5\npart2 b5 4\npart2 b6 0\npart2 b7 -17\npart2 b8 -6\npart2 b9 1\ngets 1\npart3 c1 95\npart3 c10 null\npart3 c11 null\npart3 c12 null\npart3 c13 11\npart3 c14 null\npart3 c15 -17\npart3 c16 null\npart3 c17 10\npart3 c18 null\npart3 c19 0\npart3 c2 0\npart3 c20 null\npart3 c21 null\npart3 c22 -68884\npart3 c23 -8\npart3 c24 -4\npart3 c25 0\npart3 c3 -13\npart3 c4 null\npart3 c5 null\npart3 c6 -71688\npart3 c7 null\npart3 c8 null\npart3 c9 -22\ngets 1\npart4 [\"a3\", \"b6\", \"a24\"]\ngets 1"
+  },
+  {
+    "id": "h-random-part4",
+    "level": 1,
+    "name": "Random dataset, part 4 only",
+    "sample": false,
+    "input": "Var bonus 0\nVar price -9\nVar tax -10\nVar offset -9\nVar x -12\nVar k 8\nVar z -6\nVar n -1\nExpr b17 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"variable\",\"name\":\"k\"}]}\nExpr b6 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"variable\",\"name\":\"price\"}]}\nExpr a13 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":864},{\"type\":\"number\",\"value\":-2}]}]}\nExpr c12 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"ref\",\"id\":\"c13\"}]}\nExpr b2 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":-468}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"variable\",\"name\":\"n\"}]}]}\nExpr c13 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":-9},{\"type\":\"number\",\"value\":8},{\"type\":\"ref\",\"id\":\"a9\"},{\"type\":\"variable\",\"name\":\"bonus\"}]},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"ref\",\"id\":\"a14\"},{\"type\":\"ref\",\"id\":\"b19\"}]}]},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"number\",\"value\":440},{\"type\":\"variable\",\"name\":\"tax\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"variable\",\"name\":\"n\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"ref\",\"id\":\"b13\"}]}]},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"variable\",\"name\":\"n\"},{\"type\":\"ref\",\"id\":\"b16\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":724}]}]}]},{\"type\":\"ref\",\"id\":\"c12\"}]}\nExpr a19 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-814},{\"type\":\"number\",\"value\":-783}]}\nExpr a20 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":840},{\"type\":\"number\",\"value\":-11}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-20},{\"type\":\"number\",\"value\":5}]}]}\nExpr c6 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"ref\",\"id\":\"c80\"}]}\nExpr c5 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c18\"},{\"type\":\"variable\",\"name\":\"x\"}]},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"number\",\"value\":-18},{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"ref\",\"id\":\"b9\"}]}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"ref\",\"id\":\"a11\"}]}]}\nExpr b13 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"n\"},{\"type\":\"number\",\"value\":-1}]},{\"type\":\"variable\",\"name\":\"n\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"n\"},{\"type\":\"variable\",\"name\":\"bonus\"}]},{\"type\":\"number\",\"value\":1}]}]}\nExpr b14 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"variable\",\"name\":\"scale\"}]}\nExpr a12 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-102},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":-8}]}]},{\"type\":\"number\",\"value\":-1}]}\nExpr b10 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":11}]}\nExpr a8 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":-9}]}\nExpr b19 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":3},{\"type\":\"number\",\"value\":-18}]},{\"type\":\"number\",\"value\":814}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":147},{\"type\":\"number\",\"value\":16}]}]}]},{\"type\":\"variable\",\"name\":\"bonus\"}]}\nExpr a17 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":0}]},{\"type\":\"number\",\"value\":0}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":-6}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-19}]}]}]},{\"type\":\"number\",\"value\":6}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":20}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":9}]}]},{\"type\":\"number\",\"value\":-5}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-2},{\"type\":\"number\",\"value\":-11}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"number\",\"value\":-6}]}]}]}]}]}\nExpr b3 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"users\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"bonus\"},{\"type\":\"variable\",\"name\":\"bonus\"}]}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":-8}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"variable\",\"name\":\"x\"}]}]}]},{\"type\":\"number\",\"value\":-16}]}\nExpr b15 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"n\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"number\",\"value\":7}]}]}\nExpr c15 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"number\",\"value\":20},{\"type\":\"ref\",\"id\":\"c10\"}]}\nExpr c19 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"ref\",\"id\":\"a19\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"number\",\"value\":15}]}]},{\"type\":\"ref\",\"id\":\"c56\"}]}\nExpr c11 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"bonus\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":859},{\"type\":\"number\",\"value\":-493}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"ref\",\"id\":\"b7\"}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"tax\"}]},{\"type\":\"ref\",\"id\":\"b17\"}]}]}]}\nExpr a1 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":14},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":14}]}]}\nExpr c2 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"variable\",\"name\":\"bonus\"},{\"type\":\"ref\",\"id\":\"b20\"}]}]}\nExpr a16 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-4},{\"type\":\"number\",\"value\":18}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":752},{\"type\":\"number\",\"value\":17}]}]}\nExpr c20 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-10},{\"type\":\"ref\",\"id\":\"a18\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-12},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"ref\",\"id\":\"a7\"}]}]},{\"type\":\"variable\",\"name\":\"k\"}]}\nExpr b7 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"offset\"},{\"type\":\"variable\",\"name\":\"offset\"}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"number\",\"value\":-16}]}]}\nExpr c16 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":20},{\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"ref\",\"id\":\"a18\"},{\"type\":\"number\",\"value\":-16}]}]}\nExpr c7 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c12\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"ref\",\"id\":\"a15\"},{\"type\":\"ref\",\"id\":\"b4\"}]}]}\nExpr b11 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"number\",\"value\":-12}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"n\"},{\"type\":\"variable\",\"name\":\"z\"}]}]}\nExpr a14 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-931},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"number\",\"value\":-529}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":-11}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-1},{\"type\":\"number\",\"value\":0}]}]}]}\nExpr c9 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"number\",\"value\":0}]}\nExpr b18 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"z\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"z\"}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"n\"}]}]}]}\nExpr a5 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":-6}]},{\"type\":\"number\",\"value\":19}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"number\",\"value\":12}]}]}]}\nExpr b20 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":9},{\"type\":\"number\",\"value\":-642}]},{\"type\":\"variable\",\"name\":\"bonus\"}]}\nExpr b5 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"variable\",\"name\":\"tax\"}]}\nExpr a4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":17}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":0}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":167},{\"type\":\"number\",\"value\":18}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-6},{\"type\":\"number\",\"value\":3}]}]}]}\nExpr b9 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":5},{\"type\":\"number\",\"value\":2}]},{\"type\":\"number\",\"value\":20}]}\nExpr a10 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-220},{\"type\":\"number\",\"value\":20}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":-4}]}]}\nExpr c18 {\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"ref\",\"id\":\"b14\"},{\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"number\",\"value\":-18},{\"type\":\"number\",\"value\":13},{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-2}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"variable\",\"name\":\"k\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"b2\"},{\"type\":\"variable\",\"name\":\"bonus\"}]}]}\nExpr c14 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"},{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"sum\",\"args\":[{\"type\":\"variable\",\"name\":\"tax\"},{\"type\":\"number\",\"value\":-6},{\"type\":\"ref\",\"id\":\"b19\"},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"bonus\"},{\"type\":\"ref\",\"id\":\"a20\"}]}]},{\"type\":\"variable\",\"name\":\"bonus\"}]},{\"type\":\"variable\",\"name\":\"z\"}]}]}\nExpr b4 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"variable\",\"name\":\"x\"},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":-7}]},{\"type\":\"variable\",\"name\":\"x\"}]},{\"type\":\"variable\",\"name\":\"offset\"}]}]}\nExpr c8 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"ref\",\"id\":\"a2\"},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":161},{\"type\":\"number\",\"value\":4}]}]}\nExpr a2 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-5},{\"type\":\"number\",\"value\":-15}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-14},{\"type\":\"number\",\"value\":19}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"number\",\"value\":0}]}]}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-17},{\"type\":\"number\",\"value\":-11}]}]}\nExpr c1 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"ref\",\"id\":\"c1\"}]}\nExpr b16 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"variable\",\"name\":\"x\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":6},{\"type\":\"number\",\"value\":-10}]}]}\nExpr b1 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"variable\",\"name\":\"price\"},{\"type\":\"variable\",\"name\":\"z\"}]}\nExpr c3 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"c15\"},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"ref\",\"id\":\"a18\"},{\"type\":\"number\",\"value\":-10}]}]}\nExpr c10 {\"type\":\"op\",\"op\":\"min\",\"args\":[{\"type\":\"ref\",\"id\":\"c3\"}]}\nExpr b12 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":12},{\"type\":\"variable\",\"name\":\"z\"}]},{\"type\":\"variable\",\"name\":\"price\"}]}\nExpr b8 {\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"variable\",\"name\":\"n\"}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":11}]}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"variable\",\"name\":\"k\"},{\"type\":\"number\",\"value\":12}]},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-11},{\"type\":\"variable\",\"name\":\"z\"}]}]}]}\nExpr a7 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-3},{\"type\":\"number\",\"value\":-6}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":19},{\"type\":\"number\",\"value\":15}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":6}]},{\"type\":\"number\",\"value\":-14}]}]}\nExpr a9 {\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":-7}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":-130},{\"type\":\"number\",\"value\":18}]}]}\nExpr a18 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":18},{\"type\":\"number\",\"value\":13}]},{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":0},{\"type\":\"number\",\"value\":8}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-16},{\"type\":\"number\",\"value\":756}]},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-15},{\"type\":\"number\",\"value\":-10}]}]}]}\nExpr a11 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":10}]},{\"type\":\"number\",\"value\":-17}]}\nExpr a15 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":11},{\"type\":\"number\",\"value\":16}]}]},{\"type\":\"number\",\"value\":-11}]}\nExpr c4 {\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":2},{\"type\":\"number\",\"value\":-20}]},{\"type\":\"ref\",\"id\":\"c10\"}]}\nExpr a6 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"number\",\"value\":-13},{\"type\":\"number\",\"value\":-14}]}\nExpr a3 {\"type\":\"op\",\"op\":\"-\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":10},{\"type\":\"op\",\"op\":\"+\",\"args\":[{\"type\":\"number\",\"value\":-8},{\"type\":\"number\",\"value\":-10}]}]},{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":7},{\"type\":\"op\",\"op\":\"/\",\"args\":[{\"type\":\"number\",\"value\":-638},{\"type\":\"number\",\"value\":1}]}]}]}\nExpr c17 {\"type\":\"op\",\"op\":\"max\",\"args\":[{\"type\":\"op\",\"op\":\"*\",\"args\":[{\"type\":\"number\",\"value\":15},{\"type\":\"ref\",\"id\":\"b6\"}]}]}\nPart4",
+    "expected": "part4 [\"a17\", \"c14\", \"a2\"]\ngets 1"
+  }
+]

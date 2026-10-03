@@ -38,6 +38,8 @@ import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
 import { circuitBreaker } from './integration/circuit-breaker'
+import { hubspotConcurrentCalls } from './integration/hubspot-concurrent-calls'
+import { hubspotExpressionApi } from './integration/hubspot-expression-api'
 import { paginatedDirectory } from './integration/paginated-directory'
 import { rateLimitedUploader } from './integration/rate-limited-uploader'
 import { structuredExtraction } from './integration/structured-extraction'
@@ -138,8 +140,10 @@ export const problems: Problem[] = [
   circuitBreaker,
   rateLimitedUploader,
   apiOrdersSync,
+  hubspotConcurrentCalls,
   toolCallingAgent,
   apiIdempotentRefunds,
+  hubspotExpressionApi,
   // Working in a codebase
   budgetReport,
   libraryLateFees,
