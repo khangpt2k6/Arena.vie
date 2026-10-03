@@ -114,7 +114,27 @@ RULES = {
 MIN_CASES_PER_LEVEL = 5
 
 
-BAND = re.compile(r"^[ \t]*#[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$", re.IGNORECASE)
+# `# ---- level 2 ----` in Python, `// ---- level 2 ----` in JavaScript.
+BAND = re.compile(
+    r"^[ \t]*(?:#|//)[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$", re.IGNORECASE
+)
+
+# What a starter line declares, mirroring declaredName in src/problems/starter.ts.
+PY_DEF = re.compile(r"\s*def\s+([A-Za-z_]\w*)")
+JS_FUNCTION = re.compile(r"\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(")
+JS_METHOD = re.compile(r"\s+(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{")
+JS_KEYWORDS = {"if", "for", "while", "switch", "catch", "function", "return", "constructor"}
+
+
+def declared_name(line):
+    for pattern in (PY_DEF, JS_FUNCTION):
+        found = pattern.match(line)
+        if found:
+            return found.group(1)
+    found = JS_METHOD.match(line)
+    if found and found.group(1) not in JS_KEYWORDS:
+        return found.group(1)
+    return None
 
 
 def band_levels(source):
@@ -131,9 +151,9 @@ def band_levels(source):
         if band:
             level = int(band.group(1))
             continue
-        signature = re.match(r"\s*def\s+([A-Za-z_]\w*)", line)
-        if signature and not signature.group(1).startswith("__"):
-            found[signature.group(1)] = level
+        name = declared_name(line)
+        if name and not name.startswith("__"):
+            found[name] = level
     return found
 
 
@@ -187,33 +207,42 @@ def check_starter(folder, slug):
     introduces it leaks a later level, which is what the bands exist to stop.
     A method banded at level 3 that level 3 never mentions is the mirror image:
     a stub with no requirements attached to it.
-    """
-    starter_path = os.path.join(folder, slug + ".starter.py")
-    meta_path = os.path.join(folder, slug + ".ts")
-    if not (os.path.exists(starter_path) and os.path.exists(meta_path)):
-        return []
 
+    Every starter the problem ships is held to this, Python and JavaScript
+    alike, so a statement that shows both signatures has to introduce both
+    names at the level that bands them.
+    """
+    meta_path = os.path.join(folder, slug + ".ts")
+    if not os.path.exists(meta_path):
+        return []
     meta = open(meta_path, encoding="utf-8").read()
-    source = open(starter_path, encoding="utf-8").read()
-    # Parsed as well as scanned, so a starter that does not compile fails here
-    # rather than in the browser.
-    ast.parse(source)
-    bands = band_levels(source)
 
     problems = []
-    for name, level in sorted(bands.items()):
-        if not names(visible_through(meta, level), name):
-            problems.append(
-                "{}: starter exposes {} at level {} but level {} never mentions it".format(
-                    slug, name, level, level
+    for ext, label in ((".py", ""), (".js", " (JavaScript)")):
+        starter_path = os.path.join(folder, slug + ".starter" + ext)
+        if not os.path.exists(starter_path):
+            continue
+        source = open(starter_path, encoding="utf-8").read()
+        # Parsed as well as scanned, so a starter that does not compile fails
+        # here rather than in the browser. scripts/verify.ts runs the
+        # JavaScript one, which is its compile check.
+        if ext == ".py":
+            ast.parse(source)
+        bands = band_levels(source)
+
+        for name, level in sorted(bands.items()):
+            if not names(visible_through(meta, level), name):
+                problems.append(
+                    "{}: starter{} exposes {} at level {} but level {} never mentions it".format(
+                        slug, label, name, level, level
+                    )
                 )
-            )
-        elif level > 1 and names(visible_through(meta, level - 1), name):
-            problems.append(
-                "{}: {} is banded at level {} but level {} already names it".format(
-                    slug, name, level, level - 1
+            elif level > 1 and names(visible_through(meta, level - 1), name):
+                problems.append(
+                    "{}: {} is banded at level {}{} but level {} already names it".format(
+                        slug, name, level, label, level - 1
+                    )
                 )
-            )
     return problems
 
 

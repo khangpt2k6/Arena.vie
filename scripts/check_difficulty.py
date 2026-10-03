@@ -19,6 +19,10 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from problem_files import source  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
 ORDER = {"Easy": 0, "Medium": 1, "Hard": 2}
@@ -57,8 +61,10 @@ def signals(folder, slug):
     meta = read(os.path.join(folder, slug + ".ts"))
     # A review has no starter, reference or suite, so its code signals are zero.
     is_review = bool(REVIEW.search(meta))
-    starter = "" if is_review else read(os.path.join(folder, slug + ".starter.py"))
-    reference = "" if is_review else read(os.path.join(folder, slug + ".reference.py"))
+    # Python first, else JavaScript: the signals are counted on whichever the
+    # problem ships, and a problem that ships both is counted on its Python.
+    starter = "" if is_review else source(folder, slug, "starter")[1]
+    reference = "" if is_review else source(folder, slug, "reference")[1]
     tests = [] if is_review else json.loads(read(os.path.join(folder, slug + ".tests.json")))
 
     return {
@@ -70,13 +76,13 @@ def signals(folder, slug):
         "difficulty": re.search(r"difficulty: '([^']+)'", meta).group(1),
         "category": re.search(r"category: '([^']+)'", meta).group(1),
         "group": re.search(r"group: '([^']+)'", meta).group(1),
-        "stubs": len(re.findall(r"NotImplementedError", starter)),
+        "stubs": len(re.findall(r"NotImplementedError|Error\('Not implemented'\)", starter)),
         "classes": len(re.findall(r"^class ", reference, re.M)),
         "ref_loc": len(
             [
                 line
                 for line in reference.splitlines()
-                if line.strip() and not line.strip().startswith("#")
+                if line.strip() and not line.strip().startswith(("#", "//"))
             ]
         ),
         "levels": len({test["level"] for test in tests}),

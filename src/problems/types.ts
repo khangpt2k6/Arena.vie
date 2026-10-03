@@ -347,6 +347,13 @@ export interface Problem {
   editorial: string
   /** Drawn at the top of the solution, behind the same spoiler wall. */
   classMap?: ClassMap
+  /**
+   * The solver writes plain functions, the way the interview asks it, not a
+   * class. The design analyzer then reviews each function on its own and does
+   * not ask for a class. A level that has to keep state between calls may
+   * still ask for one small class.
+   */
+  functional?: boolean
   starter: Partial<Record<LanguageId, string>>
   runner: Partial<Record<LanguageId, string>>
   reference: Partial<Record<LanguageId, string>>

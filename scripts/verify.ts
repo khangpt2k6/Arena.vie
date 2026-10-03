@@ -3,6 +3,11 @@
  * CPython interpreter. Pyodide executes the same source with the same
  * semantics, so a suite that is green here is green in the browser.
  *
+ * Every JavaScript reference runs too, under Node through the harness the
+ * browser worker uses. Expected outputs come from one reference, Python when
+ * the problem ships it, so for a problem that ships both this is also the
+ * check that the two references agree.
+ *
  *   npx tsx scripts/verify.ts [slug]
  */
 import { execFileSync } from 'node:child_process'
@@ -10,9 +15,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { problems } from '../src/problems'
-import { methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
-import type { Problem } from '../src/problems/types'
+import { declaredName, methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
+import type { Problem, TestCase } from '../src/problems/types'
 import { ADVANCED } from '../src/problems/tiers'
+import { runJsCases } from './js_cases'
 
 const DRIVER = `
 import io, json, sys, time, traceback
@@ -117,16 +123,102 @@ if (wanted && selected.length === 0) {
   process.exit(1)
 }
 
+/** What one language's run of every case found. */
+interface Judged {
+  passed: number
+  slowest: number
+}
+
+/**
+ * Compares one language's runs with the expected outputs, and holds a perf
+ * case to a quarter of its budget. A perf case the reference itself cannot
+ * finish well inside its own budget is a broken case, not a slow solver.
+ * CPython and Node here are faster than Pyodide and a busy tab in the browser,
+ * so the reference gets a wide margin.
+ */
+function judge(problem: Problem, tests: TestCase[], runs: CaseRun[], language: string): Judged {
+  const byId = new Map(runs.map((run) => [run.id, run]))
+  const tag = (id: string) => (language === 'python' ? id : `${id} (${language})`)
+  let passed = 0
+  let slowest = 0
+  const seen = new Set<string>()
+  for (const test of tests) {
+    if (seen.has(test.id)) continue
+    seen.add(test.id)
+    const result = byId.get(test.id)
+    if (!result) {
+      failures.push({ problem: problem.slug, test: tag(test.id), detail: 'The driver skipped it' })
+      continue
+    }
+    slowest = Math.max(slowest, result.ms)
+    if (!result.ok) {
+      failures.push({ problem: problem.slug, test: tag(test.id), detail: result.stderr.trim() })
+      continue
+    }
+    if (normalize(result.stdout) !== normalize(test.expected)) {
+      failures.push({
+        problem: problem.slug,
+        test: tag(test.id),
+        detail: `expected:\n${test.expected}\ngot:\n${result.stdout}`,
+      })
+      continue
+    }
+    const budget = test.timeoutMs ?? problem.timeoutMs ?? 8000
+    if (test.perf && result.ms > budget / 4) {
+      failures.push({
+        problem: problem.slug,
+        test: tag(test.id),
+        detail: `perf case: the ${language} reference took ${result.ms} ms of a ${budget} ms budget`,
+      })
+      continue
+    }
+    passed += 1
+  }
+  return { passed, slowest }
+}
+
+/** The languages a reference can be judged in here. */
+const LANGUAGES = ['python', 'javascript'] as const
+type Judgeable = (typeof LANGUAGES)[number]
+
 for (const problem of selected) {
   // A review has nothing to run. scripts/check_review.py holds its answer key.
   if (problem.review) continue
-  const reference = problem.reference.python
-  const runner = problem.runner.python
-  if (!reference || !runner) {
+
+  // A language ships whole or not at all. A starter with no runner opens an
+  // editor that can never be judged, and a runner with no reference has no
+  // proof the cases are right in that language.
+  const shipped = LANGUAGES.filter(
+    (language) =>
+      problem.reference[language] !== undefined ||
+      problem.runner[language] !== undefined ||
+      problem.starter[language] !== undefined,
+  )
+  for (const language of shipped) {
+    const missing = (['starter', 'runner', 'reference'] as const).filter(
+      (kind) => !problem[kind][language],
+    )
+    if (missing.length > 0) {
+      failures.push({
+        problem: problem.slug,
+        test: '-',
+        detail: `ships ${language} but has no ${language} ${missing.join(' or ')}`,
+      })
+    }
+  }
+  const python =
+    problem.reference.python && problem.runner.python
+      ? { reference: problem.reference.python, runner: problem.runner.python }
+      : undefined
+  const javascript =
+    problem.reference.javascript && problem.runner.javascript
+      ? { reference: problem.reference.javascript, runner: problem.runner.javascript }
+      : undefined
+  if (!python && !javascript) {
     failures.push({
       problem: problem.slug,
       test: '-',
-      detail: 'Missing a Python reference solution or runner',
+      detail: 'Missing a reference solution and runner, in Python or in JavaScript',
     })
     continue
   }
@@ -135,57 +227,47 @@ for (const problem of selected) {
   const tests = await problem.loadTests()
   const levels = new Set(tests.map((test) => test.level))
   const samples = tests.filter((test) => test.sample).length
-  let passed = 0
-  let slowest = 0
-
-  const runs = runProblem(
-    reference,
-    runner,
-    tests.map((test) => ({ id: test.id, input: test.input })),
-  )
-  const byId = new Map(runs.map((run) => [run.id, run]))
+  const cases = tests.map((test) => ({ id: test.id, input: test.input }))
 
   const ids = new Set<string>()
   for (const test of tests) {
     checked += 1
     if (ids.has(test.id)) {
       failures.push({ problem: problem.slug, test: test.id, detail: 'Duplicate case id' })
-      continue
     }
     ids.add(test.id)
-
-    const result = byId.get(test.id)
-    if (!result) {
-      failures.push({ problem: problem.slug, test: test.id, detail: 'The driver skipped it' })
-      continue
-    }
-    slowest = Math.max(slowest, result.ms)
-    if (!result.ok) {
-      failures.push({ problem: problem.slug, test: test.id, detail: result.stderr.trim() })
-      continue
-    }
-    if (normalize(result.stdout) !== normalize(test.expected)) {
-      failures.push({
-        problem: problem.slug,
-        test: test.id,
-        detail: `expected:\n${test.expected}\ngot:\n${result.stdout}`,
-      })
-      continue
-    }
-    // A perf case the reference itself cannot finish well inside its own budget
-    // is a broken case, not a slow solver. CPython here is faster than Pyodide
-    // in the browser, so leave the reference a wide margin.
-    const budget = test.timeoutMs ?? problem.timeoutMs ?? 8000
-    if (test.perf && result.ms > budget / 4) {
-      failures.push({
-        problem: problem.slug,
-        test: test.id,
-        detail: `perf case: the reference took ${result.ms} ms of a ${budget} ms budget`,
-      })
-      continue
-    }
-    passed += 1
   }
+
+  const results: Partial<Record<Judgeable, Judged>> = {}
+  if (python) {
+    results.python = judge(problem, tests, runProblem(python.reference, python.runner, cases), 'python')
+  }
+  if (javascript) {
+    const runs = await runJsCases(javascript.reference, javascript.runner, cases)
+    results.javascript = judge(problem, tests, runs, 'javascript')
+
+    // The JavaScript starter is the solver's first file, so it must not be the
+    // answer. Bodies that throw new Error('Not implemented') fail every case,
+    // and a starter that passes them all ships the solution.
+    const starter = problem.starter.javascript
+    if (starter && problem.category !== 'debug' && problem.category !== 'tutorial') {
+      const expected = new Map(tests.map((test) => [test.id, test.expected]))
+      const green = (await runJsCases(starter, javascript.runner, cases)).filter(
+        (run) => run.ok && normalize(run.stdout) === normalize(expected.get(run.id) ?? ''),
+      ).length
+      if (green === tests.length) {
+        failures.push({
+          problem: problem.slug,
+          test: '-',
+          detail: 'the JavaScript starter passes every case, so it ships the solution',
+        })
+      }
+    }
+  }
+  // A case passes only when it passes in every language the problem ships.
+  const judged = Object.values(results)
+  const passed = Math.min(...judged.map((entry) => entry.passed))
+  const slowest = Math.max(...judged.map((entry) => entry.slowest))
 
   // A debug problem's starter is a complete, runnable, wrong implementation
   // rather than a skeleton, so it gets a run of its own. Two things are being
@@ -197,12 +279,12 @@ for (const problem of selected) {
   // BUGS manifest, which is the one thing only a fix-up has.
   const fixUpTutorial =
     problem.category === 'tutorial' && /BUGS\s*=\s*\[/.test(problem.starter.python ?? '')
-  if ((problem.category === 'debug' && !problem.workspace) || fixUpTutorial) {
+  if (python && ((problem.category === 'debug' && !problem.workspace) || fixUpTutorial)) {
     const starterSource = problem.starter.python ?? ''
     const starterRuns = runProblem(
       starterSource,
-      runner,
-      tests.map((test) => ({ id: test.id, input: test.input })),
+      python.runner,
+      cases,
     )
     const starterById = new Map(starterRuns.map((run) => [run.id, run]))
     // The Declare case is excluded from both counts below: it is never green
@@ -254,11 +336,11 @@ for (const problem of selected) {
   // The starter has to fail at least one grading test, visible or hidden. A
   // debugging round in a sandbox also has to pass at least one on the starter:
   // those are the regressions a fix must not break.
-  if (problem.workspace) {
+  if (python && problem.workspace) {
     const starterRuns = runProblem(
       problem.starter.python ?? '',
-      runner,
-      tests.map((test) => ({ id: test.id, input: test.input })),
+      python.runner,
+      cases,
     )
     const green = starterRuns.filter(
       (run) => run.ok && normalize(run.stdout) === normalize('PASSED'),
@@ -296,31 +378,36 @@ for (const problem of selected) {
   // The editor may only ever hold the bands a solver has unlocked. A locked
   // band's signatures give away as much as its statement does, so the scaffold
   // for level N is checked against every band above it.
-  const starter = problem.starter.python ?? ''
-  for (let level = 1; level < declared; level += 1) {
-    const shown = starterUpTo(starter, level)
-    for (let later = level + 1; later <= declared; later += 1) {
-      const leaked = methodsAtLevel(starter, later).filter((name) =>
-        shown.includes(`def ${name}(`),
-      )
-      if (leaked.length > 0) {
+  //
+  // Every language's starter is banded the same way, `# ---- level N ----`
+  // in Python and `// ---- level N ----` in JavaScript.
+  for (const language of shipped) {
+    const starter = problem.starter[language] ?? ''
+    const where = language === 'python' ? '' : ` (${language})`
+    for (let level = 1; level < declared; level += 1) {
+      const shown = starterUpTo(starter, level)
+      const named = new Set(shown.split('\n').map(declaredName))
+      for (let later = level + 1; later <= declared; later += 1) {
+        const leaked = methodsAtLevel(starter, later).filter((name) => named.has(name))
+        if (leaked.length > 0) {
+          failures.push({
+            problem: problem.slug,
+            test: '-',
+            detail: `the level ${level} scaffold${where} already names ${leaked.join(', ')}, which level ${later} introduces`,
+          })
+        }
+      }
+
+      // A saved draft is the other way a locked band reaches the editor, so the
+      // trim that gates drafts on load is exercised on the real starter here.
+      const stale = trimDraftTo(starter, level, starterUpTo(starter, declared))
+      if (stale.replace(/\s+$/, '') !== shown.replace(/\s+$/, '')) {
         failures.push({
           problem: problem.slug,
           test: '-',
-          detail: `the level ${level} scaffold already names ${leaked.join(', ')}, which level ${later} introduces`,
+          detail: `a draft holding every band${where} does not trim back to the level ${level} scaffold`,
         })
       }
-    }
-
-    // A saved draft is the other way a locked band reaches the editor, so the
-    // trim that gates drafts on load is exercised on the real starter here.
-    const stale = trimDraftTo(starter, level, starterUpTo(starter, declared))
-    if (stale.replace(/\s+$/, '') !== shown.replace(/\s+$/, '')) {
-      failures.push({
-        problem: problem.slug,
-        test: '-',
-        detail: `a draft holding every band does not trim back to the level ${level} scaffold`,
-      })
     }
   }
 
@@ -330,7 +417,7 @@ for (const problem of selected) {
     `${mark} ${problem.slug.padEnd(32)} ${String(passed).padStart(4)}/${String(
       tests.length,
     ).padEnd(4)} cases, ${declared || 1} stage(s), ${samples} samples, ${perf} perf, ` +
-      `slowest ${slowest} ms`,
+      `slowest ${slowest} ms${javascript ? `, judged in ${Object.keys(results).join(' and ')}` : ''}`,
   )
 }
 

@@ -12,8 +12,36 @@
  * the signature the judge actually calls the moment either side is edited.
  */
 
-/** `    # ---- level 2 ----------------------------------------------------` */
-const BAND = /^[ \t]*#[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$/i
+/**
+ * `    # ---- level 2 ----------------------------------------------------`, or
+ * the same marker as a `//` comment in a JavaScript starter.
+ */
+const BAND = /^[ \t]*(?:#|\/\/)[ \t]*-*[ \t]*level[ \t]+(\d+)[ \t]*-*[ \t]*$/i
+
+/** Words that open a JavaScript block the way a method header does. */
+const JS_KEYWORDS = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'return', 'constructor'])
+
+/**
+ * The name a starter line declares, or nothing.
+ *
+ * Python: `def name(`. JavaScript: `function name(` at any depth, or a method
+ * header `name(args) {` inside a class body. Filtering out private helpers
+ * and dunders is left to the caller.
+ */
+export function declaredName(line: string): string | undefined {
+  const python = /^\s*def\s+([A-Za-z_]\w*)/.exec(line)
+  if (python) return python[1]
+  const fn = /^\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/.exec(line)
+  if (fn) return fn[1]
+  const method = /^\s+(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/.exec(line)
+  if (method && !JS_KEYWORDS.has(method[1])) return method[1]
+  return undefined
+}
+
+/** Whether `code` declares `name`, in either language. */
+function declares(code: string, name: string): boolean {
+  return lines(code).some((line) => declaredName(line) === name)
+}
 
 interface Band {
   /** 1 for everything above the first marker: the class header and `__init__`. */
@@ -115,8 +143,8 @@ export function starterAtLevel(source: string, level: number): string {
 export function publicMethods(source: string): string[] {
   const names: string[] = []
   for (const line of lines(source)) {
-    const match = /^\s*def\s+([A-Za-z_]\w*)/.exec(line)
-    if (match && !match[1].startsWith('_')) names.push(match[1])
+    const name = declaredName(line)
+    if (name && !name.startsWith('_')) names.push(name)
   }
   return names
 }
@@ -135,8 +163,8 @@ export function methodsRequiredAt(source: string, level: number): string[] {
 export function methodsAtLevel(source: string, level: number): string[] {
   const names: string[] = []
   for (const line of lines(starterAtLevel(source, level))) {
-    const match = /^\s*def\s+([A-Za-z_]\w*)/.exec(line)
-    if (match && !match[1].startsWith('__')) names.push(match[1])
+    const name = declaredName(line)
+    if (name && !name.startsWith('__')) names.push(name)
   }
   return names
 }
@@ -206,7 +234,8 @@ function locate(
  * The stubs to append when someone's draft predates a level they have since
  * unlocked, or is empty of it because they cleared the level in another tab.
  *
- * Presence is judged on `def name`, not on the name anywhere in the file,
+ * Presence is judged on a declaration (`def name`, `function name`, or a
+ * method header), not on the name anywhere in the file,
  * because a solver who has already written `find_files` will very often have
  * mentioned it in a comment or called it from somewhere else first.
  */
@@ -219,7 +248,7 @@ export function pendingBands(
   for (let next = 2; next <= level; next += 1) {
     const names = methodsAtLevel(source, next)
     if (names.length === 0) continue
-    if (names.every((name) => new RegExp(`def\\s+${name}\\s*\\(`).test(code))) continue
+    if (names.every((name) => declares(code, name))) continue
     missing.push({ level: next, text: starterAtLevel(source, next).replace(/\n+$/, '') })
   }
   return missing

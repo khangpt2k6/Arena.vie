@@ -543,7 +543,7 @@ export function ProblemPage() {
       // so the analyzer gets the starter too and answers a second question:
       // how much of it did they have to touch.
       const starterCode = problem.category === 'debug' ? problem.starter.python : undefined
-      const raw = await runtime.analyze(code, starterCode)
+      const raw = await runtime.analyze(code, starterCode, problem.functional)
       if (!raw) {
         setAnalysis({ ok: false, error: 'Analysis not available here.' })
         return

@@ -56,14 +56,25 @@ function cleanStack(error: unknown, userLines: number): string {
   if (!(error instanceof Error)) return `Uncaught ${show(error)}`
   const frames = (error.stack ?? '').split('\n').slice(1)
   const where: string[] = []
+  let stub = ''
   for (const frame of frames) {
     // Chrome: "at eval (eval at ..., <anonymous>:12:5)"; Firefox: "@...:12:5".
     const match = frame.match(/<anonymous>:(\d+):(\d+)\)?\s*$/) ?? frame.match(/Function:(\d+):(\d+)\s*$/)
     if (!match) continue
     // The Function constructor adds two header lines before the body.
     const at = Number(match[1]) - 2
-    if (at >= 1 && at <= userLines) where.push(`    at your code, line ${at}`)
-    else if (at > userLines) where.push('    at the test runner')
+    if (at >= 1 && at <= userLines) {
+      where.push(`    at your code, line ${at}`)
+      // Chrome and Node: "at expand (eval ..."; Firefox: "expand@...".
+      const name = frame.match(/^\s*at (?:async )?(?:new )?([\w$.]+) \(/)?.[1] ?? frame.match(/^([\w$.]+)@/)?.[1]
+      if (!stub && name && name !== 'eval' && name !== 'anonymous') stub = name
+    } else if (at > userLines) where.push('    at the test runner')
+  }
+  // A starter stub still in place is not a bug in the solver's code, it is
+  // code they have not written yet. Say that instead of showing a crash.
+  if (/^not implemented\b/i.test(error.message)) {
+    const what = stub ? `${stub} is still the starter stub` : 'A starter stub is still in place'
+    return `Not implemented: ${what}. Replace the throw with your code.`
   }
   const head = `${error.name}: ${error.message}`
   return [head, ...where.filter((frame, index) => where.indexOf(frame) === index).slice(0, 6)].join('\n')

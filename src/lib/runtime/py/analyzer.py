@@ -162,7 +162,7 @@ def _add(issues, severity, rule, title, detail, line):
 
 def _review_method(issues, class_name, method):
     method_lines = _node_lines(method)
-    label = "{}.{}".format(class_name, method.name)
+    label = "{}.{}".format(class_name, method.name) if class_name else method.name
 
     if method_lines > LONG_METHOD_LINES:
         _add(
@@ -290,7 +290,14 @@ def _review_class(issues, node):
     }
 
 
-def analyze(source):
+def analyze(source, functional=False):
+    """The design review as JSON.
+
+    `functional` is for a problem that asks for plain functions, the way the
+    interview does. There a module with no class is the answer rather than a
+    smell, so the class rules that assume one are skipped, and every module
+    level function is held to the same method rules a class method is.
+    """
     try:
         tree = ast.parse(source)
     except SyntaxError as exc:
@@ -336,7 +343,11 @@ def analyze(source):
             )
             break
 
-    if not class_nodes:
+    if functional:
+        for node in module_functions:
+            _review_method(issues, None, node)
+
+    if not class_nodes and not functional:
         _add(
             issues,
             "high",
@@ -360,7 +371,7 @@ def analyze(source):
             classes[0]["line"],
         )
 
-    if class_nodes and len(module_functions) > 3:
+    if class_nodes and len(module_functions) > 3 and not functional:
         _add(
             issues,
             "low",

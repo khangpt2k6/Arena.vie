@@ -182,9 +182,9 @@ class PythonRuntime implements LanguageRuntime {
     }
   }
 
-  async analyze(userCode: string, starterCode?: string): Promise<string | null> {
+  async analyze(userCode: string, starterCode?: string, functional?: boolean): Promise<string | null> {
     await this.ensureReady()
-    return this.dispatch({ type: 'analyze', userCode, starterCode }, 15000)
+    return this.dispatch({ type: 'analyze', userCode, starterCode, functional }, 15000)
   }
 
   reset(): void {

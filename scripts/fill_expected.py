@@ -4,20 +4,33 @@ Each problem folder holds <slug>.reference.py, <slug>.runner.py and
 <slug>.tests.json. Author the json without "expected", run this, and the
 outputs are computed once, by the reference, and written back in place.
 
+There is one source of truth per problem. A problem that ships Python is
+generated from the Python reference, even when it also ships JavaScript, and
+scripts/verify.ts then holds the JavaScript reference to the same outputs. A
+problem that ships only JavaScript is generated from <slug>.reference.js and
+<slug>.runner.js, run under Node through the same harness the browser uses.
+Those cases get no step table, because the call tracer reads Python. The
+console shows the raw input and expected output for them instead.
+
     py scripts/fill_expected.py [slug]
 """
 
 import io
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import traceback
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 
 import record_calls  # noqa: E402
+from problem_files import ships_python  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
+REPO = os.path.join(HERE, "..")
+ROOT = os.path.join(REPO, "src", "problems")
 
 
 def discover():
@@ -56,6 +69,40 @@ def execute(reference, runner, test_input):
     finally:
         sys.stdout = saved
     return judged.getvalue().rstrip("\n")
+
+
+def execute_js(reference, runner, tests):
+    """Judged output per case id, from the JavaScript reference under Node.
+
+    scripts/js_cases.ts runs every case through src/lib/runtime/jsHarness.ts,
+    the module the browser worker runs, so the bytes match what the app judges.
+    """
+    payload = {
+        "user": reference,
+        "runner": runner,
+        "cases": [{"id": test["id"], "input": test["input"]} for test in tests],
+    }
+    handle, path = tempfile.mkstemp(suffix=".json")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            json.dump(payload, out)
+        done = subprocess.run(
+            ["node", "--import", "tsx", os.path.join("scripts", "js_cases.ts"), path],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    finally:
+        os.remove(path)
+    if done.returncode != 0:
+        raise SystemExit("node failed:" + chr(10) + done.stderr)
+    outputs = {}
+    for run in json.loads(done.stdout):
+        if not run["ok"]:
+            raise RuntimeError("case {} failed:{}{}".format(run["id"], chr(10), run["stderr"]))
+        outputs[run["id"]] = run["stdout"].rstrip("\n")
+    return outputs
 
 
 def trace(reference, runner, starter, test_input):
@@ -100,12 +147,10 @@ def command_count(test_input):
     return len([line for line in test_input.strip().splitlines() if line.strip()])
 
 
-def process(folder, slug):
+def fill_python(folder, slug, tests):
     reference = read(os.path.join(folder, slug + ".reference.py"))
     starter = read(os.path.join(folder, slug + ".starter.py"))
     runner = read(os.path.join(folder, slug + ".runner.py"))
-    tests_path = os.path.join(folder, slug + ".tests.json")
-    tests = json.loads(read(tests_path))
 
     for test in tests:
         output = execute(reference, runner, test["input"])
@@ -122,6 +167,30 @@ def process(folder, slug):
         else:
             test.pop("steps", None)
 
+
+def fill_javascript(folder, slug, tests):
+    reference = read(os.path.join(folder, slug + ".reference.js"))
+    runner = read(os.path.join(folder, slug + ".runner.js"))
+
+    outputs = execute_js(reference, runner, tests)
+    for test in tests:
+        output = outputs[test["id"]]
+        if not output.strip():
+            raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
+        test["expected"] = output
+        test.pop("steps", None)
+
+
+def process(folder, slug):
+    tests_path = os.path.join(folder, slug + ".tests.json")
+    tests = json.loads(read(tests_path))
+
+    python = ships_python(folder, slug)
+    if python:
+        fill_python(folder, slug, tests)
+    else:
+        fill_javascript(folder, slug, tests)
+
     with open(tests_path, "w", encoding="utf-8") as handle:
         json.dump(tests, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
@@ -130,8 +199,13 @@ def process(folder, slug):
     samples = sum(1 for t in tests if t["sample"])
     perf = sum(1 for t in tests if t.get("perf"))
     print(
-        "{:<34} {} cases, levels {}, {} samples, {} perf".format(
-            slug, len(tests), levels, samples, perf
+        "{:<34} {} cases, levels {}, {} samples, {} perf{}".format(
+            slug,
+            len(tests),
+            levels,
+            samples,
+            perf,
+            "" if python else ", from the JavaScript reference",
         )
     )
 

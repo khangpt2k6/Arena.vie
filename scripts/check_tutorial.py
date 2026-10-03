@@ -370,9 +370,13 @@ def check_problems():
     folder = os.path.join(PROBLEMS, "tutorial")
     for slug in tutorial_slugs():
         meta = read(os.path.join(folder, slug + ".ts"))
-        starter = read(os.path.join(folder, slug + ".starter.py"))
-        reference = read(os.path.join(folder, slug + ".reference.py"))
         tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+        # The bands and the BUGS manifest below are read the Python way, and
+        # the escape hatch splices Python bands. A tutorial that ships only
+        # JavaScript still gets the step, hint and case checks.
+        python = os.path.exists(os.path.join(folder, slug + ".reference.py"))
+        starter = read(os.path.join(folder, slug + ".starter.py")) if python else ""
+        reference = read(os.path.join(folder, slug + ".reference.py")) if python else ""
 
         if "category: 'tutorial'" not in meta:
             failures.append("{}: lives in tutorial/ but is not category tutorial".format(slug))
@@ -413,6 +417,9 @@ def check_problems():
                     "{}: step {} has no sample case, so a learner gets nothing worked "
                     "for them before they have to clear it".format(slug, number)
                 )
+
+        if not python:
+            continue
 
         starter_bands = bands(starter)
         if starter_bands:

@@ -14,12 +14,17 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from problem_files import source  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
 # Commands that only drive the scale cases, never a sample.
 BULK = {"Perf", "PerfGw", "Fill", "Bulk", "Rep", "Seed"}
 
-COMMAND = re.compile(r"_cmd == '([A-Za-z]\w*)'")
+# `_cmd == 'New'` in a Python runner, `cmd === 'New'` in a JavaScript one.
+COMMAND = re.compile(r"\b_?cmd\s*===?\s*'([A-Za-z]\w*)'")
 
 
 def read(path):
@@ -47,7 +52,9 @@ def first_tokens(text):
 
 
 def check(folder, slug):
-    runner = read(os.path.join(folder, slug + ".runner.py"))
+    # The Python runner when there is one, else the JavaScript one. A problem
+    # that ships both drives the same commands from each.
+    _language, runner = source(folder, slug, "runner")
     tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
 
     declared = {name for name in COMMAND.findall(runner) if name not in BULK}

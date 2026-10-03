@@ -368,6 +368,54 @@ export const elevatorController: Problem = {
 The Python sources are imported with `?raw`, so the file on disk is the single source of truth. The
 generator and the app read the same bytes.
 
+Set `functional: true` when the interview asks for plain functions rather than a class, as
+`gemini-expand-string` does. The design analyzer then stops asking for a class and holds each
+function to the method rules instead, and `scripts/check_design.py` scores the reference the same way.
+
+## JavaScript
+
+A problem can ship JavaScript next to Python, or JavaScript alone. The files sit beside the Python
+ones with the same names and a `.js` extension, and are imported with `?raw` like the rest:
+
+```ts
+import starterJavaScript from './elevator-controller.starter.js?raw'
+import runnerJavaScript from './elevator-controller.runner.js?raw'
+import referenceJavaScript from './elevator-controller.reference.js?raw'
+
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: { python: runnerPython, javascript: runnerJavaScript },
+  reference: { python: referencePython, javascript: referenceJavaScript },
+```
+
+A language ships whole: starter, runner and reference, or none of them. `npm run verify` fails on a
+partial set.
+
+The runner and the submission are joined into one async function body, so every function and class
+the solver declares is in scope for the runner, and the runner may `await`. The globals are
+`TEST_INPUT` (also `INPUT`), `emit`, `console` and `readline`. `emit` is the judged channel and
+prints values the way `show()` in `src/lib/runtime/jsHarness.ts` formats them. `console.log` is the
+solver's debug output and is never compared. Wrap the whole runner in one `{ ... }` block and prefix
+its names with an underscore, so nothing it declares clashes with the solver's code. Look a level's
+function up lazily (`() => compress`), so a level 1 solution with no `compress` yet does not throw a
+`ReferenceError` on a line that never asks for it.
+
+The starter bands levels with `// ---- level N ----` comments, the same way a Python starter uses
+`#`, and every stub body is `throw new Error('Not implemented')`. The judge reports a stub that is
+still in place as "Not implemented" with the function's name rather than as a crash, and
+`npm run verify` fails when the JavaScript starter passes every case, because then it ships the
+solution. Name things in camelCase (`mostFrequent`, `findSpammer`). A statement that ships both
+languages shows both signatures in one block, `# Python` above `// JavaScript`.
+
+Expected outputs come from one reference. `npm run gen` uses the Python reference whenever there is
+one. For a problem that ships only JavaScript it runs the JavaScript reference under Node, through the
+same harness the browser worker uses, and those cases get no `steps` table, since the call tracer
+reads Python. The console shows the raw input and the expected output for them instead.
+`npm run verify` runs every JavaScript reference against every case with the same perf rule as
+Python, so for a problem that ships both it also proves the two references agree byte for byte.
+Python-only analyses (the design analyzer, the debug diff, worked examples drawn from the trace) skip
+a problem that ships only JavaScript. The general checks (levels, samples, budgets, difficulty order)
+still apply.
+
 ## 7. Register and generate
 
 Add the export to `src/problems/index.ts`, both to the imports and to the `problems` array. Order in
@@ -391,6 +439,8 @@ one problem, or no argument at all to do every problem.
 - `levels` is `[]` unless this really is a multi-level simulation
 - For a tiered problem, no level statement leaks a later level's rules
 - For a tiered problem, the starter stops at level 1 and later levels state their own signatures
+- A JavaScript version, if there is one, ships starter, runner and reference, and its stubs throw
+  `new Error('Not implemented')`
 - `npm run verify` is green
 - The generated expected outputs actually look right
 - For a tutorial, `hints: []` and every level has `why` and `reveal` with real content

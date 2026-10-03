@@ -159,6 +159,10 @@ def debug_slugs():
 def check_problems():
     for slug in debug_slugs():
         folder = os.path.join(PROBLEMS, "debug")
+        # The diff report reads Python's AST, so it has nothing to say about a
+        # debug round that ships only JavaScript.
+        if not os.path.exists(os.path.join(folder, slug + ".reference.py")):
+            continue
         starter = open(os.path.join(folder, slug + ".starter.py"), encoding="utf-8").read()
         reference = open(os.path.join(folder, slug + ".reference.py"), encoding="utf-8").read()
 

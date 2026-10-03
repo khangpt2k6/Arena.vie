@@ -90,10 +90,16 @@ export function DescriptionPanel({
   const description = useMemo(() => highlightCodeBlocks(problem.description), [problem])
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
   const reference = useMemo(() => {
-    const source = problem.reference[language] ?? problem.reference.python ?? ''
+    // The reference in the editor's language, else whichever one the problem
+    // ships, Python first. A JavaScript-only problem has no Python to fall to.
+    const shown = problem.reference[language] !== undefined
+      ? language
+      : problem.reference.python !== undefined
+        ? 'python'
+        : (Object.keys(problem.reference) as (keyof typeof problem.reference)[])[0]
+    const source = shown ? problem.reference[shown] ?? '' : ''
     if (!source) return ''
-    const python = problem.reference[language] === undefined || language === 'python'
-    return codeBlock(python ? highlightPython(source) : escapeHtml(source))
+    return codeBlock(shown === 'python' ? highlightPython(source) : escapeHtml(source))
   }, [language, problem])
   const statements = useMemo(
     () =>
@@ -103,8 +109,9 @@ export function DescriptionPanel({
     [problem],
   )
 
-  // Only ever the Python starter: it is the one language every problem ships,
-  // and all this is read for is which method names a level band introduces.
+  // The Python starter whenever there is one: the traced calls in a sample
+  // come from the Python reference, so its method names are the ones to match.
+  // A JavaScript-only problem has no trace, and its example shows raw input.
   const starter = problem.starter.python ?? problem.starter[language] ?? ''
   const tiered = problem.levels.length > 1
   const flatExample = useMemo(() => tests.find((test) => test.sample && !test.perf), [tests])

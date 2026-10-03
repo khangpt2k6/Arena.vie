@@ -26,6 +26,20 @@ CODEBASE = os.path.join(HERE, "..", "src", "problems", "codebase")
 NETWORK = re.compile(r"^\s*(?:import|from)\s+(requests|urllib|http|socket|asyncio)\b", re.M)
 REAL_SLEEP = re.compile(r"\btime\.sleep\s*\(|^\s*from\s+time\s+import\s+[^\n]*\bsleep\b", re.M)
 
+# The same two rules for a JavaScript file: no real request, no real timer.
+JS_NETWORK = re.compile(
+    r"\b(fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(|\bnew\s+(XMLHttpRequest|WebSocket)\b|"
+    r"\b(?:require|import)\s*\(\s*['\"](?:node:)?(http|https|net)['\"]"
+)
+JS_REAL_SLEEP = re.compile(r"\b(setTimeout|setInterval)\s*\(")
+
+# One entry per language a problem can ship: the file extension, and how to
+# say which rule a hit broke.
+LANGUAGES = (
+    (".py", NETWORK, "imports {}", REAL_SLEEP, "time.sleep"),
+    (".js", JS_NETWORK, "calls {}", JS_REAL_SLEEP, "a real timer"),
+)
+
 # The line a hidden test uses to put the grader's own vendor/ first on the path.
 PRISTINE_FIRST = "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))"
 
@@ -36,29 +50,33 @@ def read(path):
     return open(path, encoding="utf-8").read()
 
 
-for path in sorted(glob.glob(os.path.join(FOLDER, "*.tests.json"))):
-    slug = os.path.basename(path)[: -len(".tests.json")]
-    starter = read(os.path.join(FOLDER, slug + ".starter.py"))
-    reference = read(os.path.join(FOLDER, slug + ".reference.py"))
-    runner = read(os.path.join(FOLDER, slug + ".runner.py"))
+def check_round(slug, ext, network, network_says, sleep, sleep_says):
+    """The integration rules for one language's files of one problem."""
+    label = "" if ext == ".py" else " (JavaScript)"
+    starter = read(os.path.join(FOLDER, slug + ".starter" + ext))
+    reference = read(os.path.join(FOLDER, slug + ".reference" + ext))
+    runner = read(os.path.join(FOLDER, slug + ".runner" + ext))
 
     for name, source in (("starter", starter), ("reference", reference)):
-        hit = NETWORK.search(source)
+        hit = network.search(source)
         if hit:
+            what = next(group for group in hit.groups() if group)
             failures.append(
-                "{}: the {} imports {}. The collaborator is injected, not fetched.".format(
-                    slug, name, hit.group(1)
+                "{}: the {}{} {}. The collaborator is injected, not fetched.".format(
+                    slug, name, label, network_says.format(what)
                 )
             )
-        if REAL_SLEEP.search(source):
+        if sleep.search(source):
             failures.append(
-                "{}: the {} calls time.sleep. Waiting is the client's virtual clock.".format(
-                    slug, name
+                "{}: the {}{} uses {}. Waiting is the client's virtual clock.".format(
+                    slug, name, label, sleep_says
                 )
             )
 
-    if REAL_SLEEP.search(runner):
-        failures.append("{}: the runner calls time.sleep, so its clock is not virtual".format(slug))
+    if sleep.search(runner):
+        failures.append(
+            "{}: the runner{} uses {}, so its clock is not virtual".format(slug, label, sleep_says)
+        )
 
     # The whole point of the track is that the solver does not write the thing
     # they are integrating with. If the starter defines the client, they do.
@@ -66,15 +84,30 @@ for path in sorted(glob.glob(os.path.join(FOLDER, "*.tests.json"))):
     # runner defines and hands in counts (a MessageLog is a client too).
     judge_classes = set(re.findall(r"^class (\w+)", runner, re.M))
     if not judge_classes:
-        failures.append("{}: the runner defines no client to inject".format(slug))
+        failures.append("{}: the runner{} defines no client to inject".format(slug, label))
     if re.search(r"^class \w*Client\b", starter, re.M):
         failures.append(
-            "{}: the starter defines the client. It has to come from the runner.".format(slug)
+            "{}: the starter{} defines the client. It has to come from the runner.".format(
+                slug, label
+            )
         )
     for name in sorted(judge_classes & set(re.findall(r"^class (\w+)", starter, re.M))):
         failures.append(
-            "{}: the starter defines {}, which the runner provides.".format(slug, name)
+            "{}: the starter{} defines {}, which the runner provides.".format(slug, label, name)
         )
+
+
+for path in sorted(glob.glob(os.path.join(FOLDER, "*.tests.json"))):
+    slug = os.path.basename(path)[: -len(".tests.json")]
+    shipped = [
+        language
+        for language in LANGUAGES
+        if os.path.exists(os.path.join(FOLDER, slug + ".reference" + language[0]))
+    ]
+    if not shipped:
+        failures.append("{}: no reference in Python or JavaScript".format(slug))
+    for language in shipped:
+        check_round(slug, *language)
 
 
 # ------------------------------------------------------------ sandboxes

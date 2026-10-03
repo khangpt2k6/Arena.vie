@@ -105,6 +105,11 @@ def example_for(tests, level):
 
 
 def check(folder, slug):
+    # The example is drawn from the call trace, and only a Python reference
+    # can be traced. A problem that ships only JavaScript shows raw input and
+    # expected output instead, so there is nothing here to hold it to.
+    if not os.path.exists(os.path.join(folder, slug + ".starter.py")):
+        return []
     starter = read(os.path.join(folder, slug + ".starter.py"))
     ast.parse(starter)
     tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))

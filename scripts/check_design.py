@@ -27,8 +27,16 @@ analyzer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(analyzer)
 
 
-def score(source):
-    return json.loads(analyzer.analyze(source))
+def score(source, functional=False):
+    return json.loads(analyzer.analyze(source, functional))
+
+
+def is_functional(path):
+    """Whether the problem asks for plain functions (`functional: true` in its meta)."""
+    meta = path[: -len(".reference.py")] + ".ts"
+    if not os.path.exists(meta):
+        return False
+    return "\n  functional: true," in io.open(meta, encoding="utf-8").read()
 
 
 # Each fixture is written to trip exactly one rule. If the rule stops firing,
@@ -193,12 +201,20 @@ def four(): pass
 
 
 def check_references():
+    """Every Python reference scores 100.
+
+    The analyzer reads Python's AST, so this globs .reference.py only and a
+    problem that ships only JavaScript is never scored. A problem marked
+    `functional` asks for plain functions, and is scored the way the app
+    scores its submissions: no class required, every function held to the
+    method rules.
+    """
     problems = []
     checked = 0
     for path in sorted(glob.glob(os.path.join(ROOT, "src", "problems", "*", "*.reference.py"))):
         slug = os.path.basename(path)[: -len(".reference.py")]
         checked += 1
-        result = score(io.open(path, encoding="utf-8").read())
+        result = score(io.open(path, encoding="utf-8").read(), is_functional(path))
         if not result.get("ok"):
             problems.append("%s: the analyzer could not parse it" % slug)
             continue
@@ -208,6 +224,45 @@ def check_references():
             )
             problems.append("%s scores %d, not 100 (%s)" % (slug, result["score"], named))
     print("Scored %d reference solutions." % checked)
+    return problems
+
+
+# Functional mode drops the class rules, so the method rules have to still
+# reach a module level function. Each fixture trips one of them.
+FUNCTIONAL_FIXTURES = {
+    "long-method": "def work(n):\n" + "\n".join("    n += %d" % i for i in range(45)) + "\n    return n\n",
+    "deep-nesting": '''
+def walk(rows):
+    total = 0
+    for a in rows:
+        if a:
+            for b in a:
+                if b:
+                    for c in b:
+                        total += c
+    return total
+''',
+    "mutable-default": '''
+def collect(item, items=[]):
+    items.append(item)
+    return items
+''',
+}
+
+
+def check_functional_mode():
+    problems = []
+    plain = score("def expand(s):\n    return s\n\ndef compress(s):\n    return s\n", True)
+    if plain["score"] != 100:
+        problems.append(
+            "functional mode still marks down plain functions (%s)"
+            % ", ".join(issue["rule"] for issue in plain["issues"])
+        )
+    for rule, source in sorted(FUNCTIONAL_FIXTURES.items()):
+        fired = {issue["rule"] for issue in score(source, True)["issues"]}
+        if rule not in fired:
+            problems.append("functional mode: rule %s no longer fires on a function" % rule)
+    print("Fired %d rules against functions in functional mode." % len(FUNCTIONAL_FIXTURES))
     return problems
 
 
@@ -228,7 +283,7 @@ def check_rules_still_bite():
 
 
 def main():
-    problems = check_references() + check_rules_still_bite()
+    problems = check_references() + check_rules_still_bite() + check_functional_mode()
     if problems:
         print()
         for line in problems:

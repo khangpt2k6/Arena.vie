@@ -60,7 +60,7 @@ def main():
                 for label, text in sections(source):
                     checked += 1
                     failures.extend(check_file(path, label, text))
-            elif name.endswith((".starter.py", ".reference.py")):
+            elif name.endswith((".starter.py", ".reference.py", ".starter.js", ".reference.js")):
                 source = open(path, encoding="utf-8").read()
                 checked += 1
                 failures.extend(check_file(path, "docstring", source))

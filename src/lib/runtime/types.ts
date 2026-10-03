@@ -48,8 +48,11 @@ export interface LanguageRuntime {
    * `starterCode` is only passed for a debug problem, where the submission is
    * an edit of a file the solver was handed rather than something they wrote.
    * When it is present the payload also carries a `fix` report.
+   *
+   * `functional` is set for a problem whose solver writes plain functions,
+   * where asking for a class would be wrong. See `Problem.functional`.
    */
-  analyze(userCode: string, starterCode?: string): Promise<string | null>
+  analyze(userCode: string, starterCode?: string, functional?: boolean): Promise<string | null>
   /**
    * Runs one terminal line against a codebase problem's files.
    *

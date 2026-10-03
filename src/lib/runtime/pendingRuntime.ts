@@ -41,7 +41,7 @@ class PendingRuntime implements LanguageRuntime {
     })
   }
 
-  analyze(_userCode: string, _starterCode?: string): Promise<string | null> {
+  analyze(_userCode: string, _starterCode?: string, _functional?: boolean): Promise<string | null> {
     return Promise.resolve(null)
   }
 
