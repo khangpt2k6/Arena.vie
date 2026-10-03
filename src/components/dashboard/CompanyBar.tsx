@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS, companiesOf } from '../../data/companyTags'
 import type { CompanyTag, Problem } from '../../problems/types'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
+import { toggleSavedCompany, useSavedCompanies } from '../../lib/savedCompanies'
 
 /**
  * One chip per company that has tagged problems, with a count, the way
@@ -24,6 +25,7 @@ export function CompanyBar({
     return out
   }, [problems])
 
+  const saved = useSavedCompanies()
   const shown = ALL_COMPANY_TAGS.filter((id) => (counts.get(id) ?? 0) > 0)
   if (shown.length === 0) return null
 
@@ -32,9 +34,10 @@ export function CompanyBar({
       <span className="mr-1 text-[13px] font-semibold text-muted">Companies</span>
       {shown.map((id) => {
         const on = id === active
+        const isSaved = saved.has(id)
         return (
+          <span key={id} className="flex items-center gap-0.5">
           <button
-            key={id}
             type="button"
             onClick={() => onPick(on ? null : id)}
             aria-pressed={on}
@@ -55,6 +58,21 @@ export function CompanyBar({
               {counts.get(id)}
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => toggleSavedCompany(id)}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? `Unsave ${COMPANY_TAGS[id].name}` : `Save ${COMPANY_TAGS[id].name} to the sidebar`}
+            title={isSaved ? 'Saved to the sidebar' : 'Save to the sidebar'}
+            className={`press grid h-8 w-7 place-items-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
+              isSaved ? 'text-brand' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <svg viewBox="0 0 16 16" className="h-4 w-4" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
+              <path d="M4 2.5h8v11L8 10.8 4 13.5v-11Z" />
+            </svg>
+          </button>
+          </span>
         )
       })}
     </div>

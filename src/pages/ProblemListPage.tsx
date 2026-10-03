@@ -109,6 +109,13 @@ export function ProblemListPage() {
 
   const solved = counts.done.Easy + counts.done.Medium + counts.done.Hard
   const favoritesCount = visible.filter((problem) => favorites.has(problem.slug)).length
+  const companyCounts = useMemo(() => {
+    const out = new Map<CompanyTag, number>()
+    for (const problem of visible) {
+      for (const id of companiesOf(problem)) out.set(id, (out.get(id) ?? 0) + 1)
+    }
+    return out
+  }, [visible])
 
   const shuffle = () => {
     const unsolved = (problem: Problem) => progress[problem.slug]?.status !== 'solved'
@@ -127,6 +134,12 @@ export function ProblemListPage() {
             favoritesCount={favoritesCount}
             onLibrary={() => setFavoritesOnly(false)}
             onFavorites={() => setFavoritesOnly((was) => !was)}
+            company={company}
+            companyCounts={companyCounts}
+            onCompany={(next) => {
+              setFavoritesOnly(false)
+              setCompany(next)
+            }}
           />
         </aside>
 

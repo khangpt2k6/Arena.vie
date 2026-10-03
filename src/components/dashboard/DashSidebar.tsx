@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useIndicator } from '../ui/useIndicator'
+import { COMPANY_TAGS } from '../../data/companyTags'
+import { toggleSavedCompany, useSavedCompanies } from '../../lib/savedCompanies'
+import type { CompanyTag } from '../../problems/types'
+import { CompanyTagMark } from '../companies/CompanyTagMark'
 
 const ITEM =
   'press group relative z-[1] flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand'
@@ -84,14 +88,28 @@ export function DashSidebar({
   favoritesCount,
   onLibrary,
   onFavorites,
+  company = null,
+  companyCounts,
+  onCompany,
 }: {
   favoritesOnly: boolean
   favoritesCount: number
   onLibrary: () => void
   onFavorites: () => void
+  /** The company the list is filtered to, if any. */
+  company?: CompanyTag | null
+  /** Problems per company in the current scope. */
+  companyCounts?: ReadonlyMap<CompanyTag, number>
+  onCompany?: (company: CompanyTag | null) => void
 }) {
-  // One raised card slides between Library and Favorites, the two views this page has.
-  const { ref, style, ready } = useIndicator<HTMLElement>('[data-on="true"]', favoritesOnly)
+  const saved = [...useSavedCompanies()].filter((id) => id in COMPANY_TAGS)
+  const activeSaved = company !== null && saved.includes(company)
+  // One raised card slides between Library, Favorites and a saved company.
+  const { ref, style, ready } = useIndicator<HTMLElement>(
+    '[data-on="true"]',
+    `${favoritesOnly}:${activeSaved ? company : ''}`,
+  )
+  const libraryOn = !favoritesOnly && !activeSaved
 
   return (
     <nav
@@ -109,11 +127,11 @@ export function DashSidebar({
       <button
         type="button"
         onClick={onLibrary}
-        data-on={!favoritesOnly}
-        aria-current={favoritesOnly ? undefined : 'page'}
-        className={`${ITEM} text-[15px] ${favoritesOnly ? OFF : ON}`}
+        data-on={libraryOn}
+        aria-current={libraryOn ? 'page' : undefined}
+        className={`${ITEM} text-[15px] ${libraryOn ? ON : OFF}`}
       >
-        <Glyph on={!favoritesOnly}>
+        <Glyph on={libraryOn}>
           <path d="M2.5 2.5h3v13h-3zM7.5 2.5h3v13h-3z" />
           <path d="m12.2 3.3 2.7-.6 2.5 12-2.7.6z" />
         </Glyph>
@@ -146,6 +164,52 @@ export function DashSidebar({
         <span className="flex-1">Favorites</span>
         <span className="text-[12px] font-semibold tabular-nums text-muted">{favoritesCount}</span>
       </button>
+
+      <hr className="mx-3 my-3 border-line" />
+
+      <div className="px-3 pb-1 text-[12px] font-semibold text-muted">Saved by me</div>
+
+      {saved.length === 0 && (
+        <p className="px-3 py-1 text-[12px] leading-5 text-muted">
+          Save a company from the Companies bar above the list to keep it here.
+        </p>
+      )}
+
+      {saved.map((id) => {
+        const on = company === id && !favoritesOnly
+        return (
+          // data-on sits on the wrapper: the indicator measures offsetTop, and
+          // the button's offset parent is this relative box, not the nav.
+          <div key={id} data-on={on} className="group/saved relative">
+            <button
+              type="button"
+              onClick={() => onCompany?.(on ? null : id)}
+              aria-pressed={on}
+              className={`${ITEM} pr-9 text-[14px] ${on ? ON : OFF}`}
+            >
+              <CompanyTagMark id={id} size={24} />
+              <span className="flex-1 truncate">{COMPANY_TAGS[id].name}</span>
+              <span className="text-[12px] font-semibold tabular-nums text-muted group-hover/saved:opacity-0">
+                {companyCounts?.get(id) ?? 0}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (on) onCompany?.(null)
+                toggleSavedCompany(id)
+              }}
+              aria-label={`Remove ${COMPANY_TAGS[id].name} from saved`}
+              title="Remove from saved"
+              className="press absolute right-2 top-1/2 z-[2] grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md text-muted opacity-0 outline-none hover:bg-line/60 hover:text-ink focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand group-hover/saved:opacity-100"
+            >
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+                <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />
+              </svg>
+            </button>
+          </div>
+        )
+      })}
     </nav>
   )
 }
