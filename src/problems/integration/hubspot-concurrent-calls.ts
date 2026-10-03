@@ -1,6 +1,9 @@
 import type { Problem, TestCase } from '../types'
+import referenceJavaScript from './hubspot-concurrent-calls.reference.js?raw'
 import referencePython from './hubspot-concurrent-calls.reference.py?raw'
+import runnerJavaScript from './hubspot-concurrent-calls.runner.js?raw'
 import runnerPython from './hubspot-concurrent-calls.runner.py?raw'
+import starterJavaScript from './hubspot-concurrent-calls.starter.js?raw'
 import starterPython from './hubspot-concurrent-calls.starter.py?raw'
 
 const description = `
@@ -9,7 +12,9 @@ candidates were sent from about April 2024 to mid 2025. The prompt text and the
 data shapes follow a copy a candidate saved
 (github.com/tumuhairwe/max-concurrent-calls) and several LeetCode Discuss
 reports. In the real assessment you sent the GET and the POST over HTTP. Here
-the test harness hands you a client that plays both endpoints.</p>
+the test harness hands you a client that plays both endpoints. Solve it in
+Python or in JavaScript; the client and the class have the same shape in
+both.</p>
 
 <h3>Objective</h3>
 <p>Many companies use HubSpot to make phone calls to prospects. HubSpot wants
@@ -21,20 +26,32 @@ date, and post the result.</p>
 <h3>The client</h3>
 <p>You are given an API client by the test harness. You must use this client
 as-is:</p>
-<pre><code>client.get(path)         # returns the parsed JSON body, a dict
-client.post(path, body)  # sends body as JSON, returns (status, message)</code></pre>
+<pre><code># Python
+client.get(path)         # returns the parsed JSON body, a dict
+client.post(path, body)  # sends body as JSON, returns (status, message)
+
+// JavaScript
+client.get(path)         // returns the parsed JSON body, an object
+client.post(path, body)  // sends body as JSON, returns [status, message]</code></pre>
 <p>The two endpoints are:</p>
 <pre><code>GET  /candidateTest/v3/problem/dataset
 POST /candidateTest/v3/problem/result</code></pre>
 <p><code>post</code> returns <code>(200, "Correct")</code> when the answer is
 right and <code>(400, "Incorrect answer")</code> otherwise. Any other path
-raises an error. <code>body</code> must be made of dicts, lists, strings and
-integers, as it is serialised to JSON.</p>
+raises an error. <code>body</code> must be made of dicts (plain objects in
+JavaScript), lists, strings and integers, as it is serialised to JSON.</p>
 
 <p>Implement the following class:</p>
-<pre><code>class ConcurrencyReport:
+<pre><code># Python
+class ConcurrencyReport:
     def __init__(self, client)
-    def submit(self) -&gt; int</code></pre>
+    def submit(self) -&gt; int
+
+// JavaScript
+class ConcurrencyReport {
+  constructor(client)
+  submit()   // returns a number
+}</code></pre>
 <p><code>submit()</code> fetches the dataset, computes the answer, posts it,
 and returns the status code of the POST.</p>
 
@@ -189,9 +206,9 @@ day, and times out on the large case.</p>
 gets the right answer and costs one request per customer against a real
 service. The count is printed so that shows up as a failure.</p>
 `,
-  starter: { python: starterPython },
-  runner: { python: runnerPython },
-  reference: { python: referencePython },
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: { python: runnerPython, javascript: runnerJavaScript },
+  reference: { python: referencePython, javascript: referenceJavaScript },
   loadTests: () =>
     import('./hubspot-concurrent-calls.tests.json').then((module) => module.default as TestCase[]),
 }
