@@ -2,7 +2,7 @@
 
 An interview practice platform for the rounds SWE intern and new grad loops actually run: LeetCode
 style algorithms, JavaScript fundamentals, object design, CodeSignal style multi-level simulations,
-HTTP and API rounds, debugging, working in a codebase and reviewing a pull request. Write code in
+HTTP and API rounds, debugging, working in a codebase, reviewing a pull request and system design. Write code in
 Python or JavaScript, run the sample tests, submit against hidden ones.
 
 Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh web worker per run.
@@ -18,6 +18,7 @@ Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh we
 | Integration | A collaborator you do not control (an HTTP client, a flaky API, a message log); the judge counts calls as well as checking answers | Python, JavaScript |
 | Debugging, codebase, AI round | A small repository with a README, a file explorer and a terminal running `pytest` | Python |
 | PR review | Leave line comments on a diff, graded against the planted issues | none |
+| System design | HubSpot and Gemini style rounds: pasted requirements, a 45 to 60 minute clock, answers written stage by stage next to an Excalidraw board, follow-ups revealed one at a time, a rubric self-check and optional AI feedback | none |
 
 **Company tags.** Problems taken from or mirroring a real round carry the company's logo, and the
 Companies bar on the list filters by it (`/?company=hubspot`). Each statement says which report the
@@ -117,6 +118,11 @@ cannot edit anything, the way Meta's AI-enabled round works. It reaches a model 
   supabase secrets set LLM_API_KEY=sk-or-...
   # optional: LLM_BASE_URL (defaults to OpenRouter), ASSIST_MODELS (comma separated, tried in order)
   ```
+
+System design rounds reuse the same two paths for their "AI feedback" view. The request carries
+`kind: 'design'`, which swaps the coding assistant's instructions for an interviewer's debrief. The
+edge function picks that up once it is redeployed; an older deploy still answers, with the coding
+instructions.
 
 ## Adding your own problems
 
