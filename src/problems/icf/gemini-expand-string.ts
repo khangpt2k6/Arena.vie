@@ -41,8 +41,8 @@ export const geminiExpandString: Problem = {
   difficulty: 'Easy',
   budgetMinutes: 25,
   companies: ['gemini'],
-  category: 'icf',
-  group: 'simulation',
+  category: 'algorithm',
+  group: 'algorithms',
   topics: ['Strings', 'Parsing', 'Stack'],
   oopFocus: [
     'Parse with an index you control instead of splitting on patterns',

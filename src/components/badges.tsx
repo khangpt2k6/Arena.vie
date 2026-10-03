@@ -14,6 +14,8 @@ export function DifficultyBadge({ value }: { value: Difficulty }) {
 // A ring on every pill, so a badge still reads as one on the page ground and
 // not only on a card.
 const CATEGORY_STYLE: Record<Category, string> = {
+  algorithm: 'bg-surface-alt text-ink-soft ring-line',
+  javascript: 'bg-surface-alt text-ink-soft ring-line',
   icf: 'bg-brand-soft text-ink ring-brand-ring/70',
   classic: 'bg-surface-alt text-ink-soft ring-line',
   pattern: 'bg-surface-alt text-ink-soft ring-line',
@@ -26,6 +28,8 @@ const CATEGORY_STYLE: Record<Category, string> = {
 }
 
 const CATEGORY_SHORT: Record<Category, string> = {
+  algorithm: 'Algorithm',
+  javascript: 'JavaScript',
   icf: 'Multi-level sim',
   classic: 'Classic OOP',
   pattern: 'Design pattern',

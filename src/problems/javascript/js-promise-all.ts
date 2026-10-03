@@ -42,7 +42,7 @@ export const jsPromiseAll: Problem = {
   difficulty: 'Medium',
   budgetMinutes: 45,
   companies: ['hubspot'],
-  category: 'classic',
+  category: 'javascript',
   group: 'javascript',
   topics: ['JavaScript', 'Promises', 'Async', 'Concurrency'],
   oopFocus: [

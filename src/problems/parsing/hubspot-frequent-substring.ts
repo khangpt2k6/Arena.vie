@@ -39,8 +39,8 @@ export const hubspotFrequentSubstring: Problem = {
   difficulty: 'Medium',
   budgetMinutes: 35,
   companies: ['hubspot'],
-  category: 'classic',
-  group: 'parsing',
+  category: 'algorithm',
+  group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sliding window', 'Streaming'],
   oopFocus: [
     'Write the tie-break into the data structure instead of into a sort',

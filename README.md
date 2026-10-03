@@ -1,22 +1,32 @@
 # Arena.vie
 
-A LeetCode style practice site built for one thing: object oriented design. Write code, run the
-tests, and then read an analysis of the class structure you actually produced.
+An interview practice platform for the rounds SWE intern and new grad loops actually run: LeetCode
+style algorithms, JavaScript fundamentals, object design, CodeSignal style multi-level simulations,
+HTTP and API rounds, debugging, working in a codebase and reviewing a pull request. Write code in
+Python or JavaScript, run the sample tests, submit against hidden ones.
 
-Everything runs client side. No account, no login, no server. Open it and start.
+Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh web worker per run.
 
-## What is different from a normal judge
+## Tracks
 
-Passing tests is table stakes. Two things here are aimed specifically at design practice.
+| Track | Format | Languages |
+| --- | --- | --- |
+| Algorithms | A plain function (or the one small class the round hands over), examples, constraints, hidden and perf tests | Python, JavaScript |
+| JavaScript | Frontend round drills: prototypes, closures, `this`/`bind`, wrappers, promises. Built-ins you are meant to rebuild are blocked while your code runs | JavaScript |
+| Multi-level simulation | One scenario that grows across levels; the next level unlocks when the current one passes, the way CodeSignal's industry framework does it | Python |
+| Classic OOP and pattern drills | Class design sized for one sitting; pattern drills hand your code classes the judge wrote | Python |
+| Integration | A collaborator you do not control (an HTTP client, a flaky API, a message log); the judge counts calls as well as checking answers | Python, JavaScript |
+| Debugging, codebase, AI round | A small repository with a README, a file explorer and a terminal running `pytest` | Python |
+| PR review | Leave line comments on a diff, graded against the planted issues | none |
 
-**The design analyzer.** The Analysis tab parses your submission with Python's own `ast` module and
-reports the shape of your solution: class count, methods per class, inheritance depth, plus design
-smells like god classes, anemic data holders, long methods, deep nesting, mutable default arguments,
-and `isinstance` chains where polymorphism belongs. It scores from 100 downward.
+**Company tags.** Problems taken from or mirroring a real round carry the company's logo, and the
+Companies bar on the list filters by it (`/?company=hubspot`). Each statement says which report the
+problem came from.
 
-**Pattern drills that cannot be faked.** In the design pattern problems the judge registers classes
-it wrote itself, which inherit from nothing you wrote. A solution that hardcodes an `if` chain over
-known types passes the early levels and fails the last one. That is the point.
+**The design analyzer.** For Python object design problems, the Analysis tab parses your submission
+with `ast` and reports class count, methods per class, inheritance depth and design smells such as
+god classes, long methods and `isinstance` chains where polymorphism belongs. Function style
+problems run it in a mode that judges functions instead of asking for classes.
 
 ## Running it
 
@@ -25,45 +35,19 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. The first run downloads the Python runtime, roughly 10MB, and caches it.
+Open the printed URL. The first Python run downloads the Pyodide runtime, roughly 10MB, and caches
+it. JavaScript needs no download.
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dev server |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm run verify` | Run every reference solution against every test, then check level isolation |
+| `npm run verify` | Run every reference solution, in every language it ships, against every test, then the authoring checks |
 | `npm run gen` | Recompute expected outputs from the reference solutions |
 
-`npm run verify` and `npm run gen` need a local Python 3 on `PATH` as `py`. They are authoring tools,
-not part of the app.
-
-## The problem set
-
-Nine problems across three tracks.
-
-**Multi-level simulation.** The format industry coding assessments use: one scenario that grows
-across four levels, each adding methods and changing the rules underneath. You only see the
-requirements for the level you are on. The next one unlocks when every test up to here passes, so
-the design you commit to at level 1 is the design you live with at level 4.
-
-- Overheat Prevention Controller (Hard, 4 levels, 28 tests)
-- File Hosting Service (Medium, 4 levels, 23 tests)
-
-**Classic OOP design.** The interview standards, sized to finish in one sitting. Single stage, one
-description, no level gating.
-
-- LRU Cache (Medium)
-- Multi Size Parking Lot (Medium)
-- Text Editor With Undo (Medium)
-
-**Design pattern drills.** Single stage. Some of the tests hand your code a class the judge wrote,
-which checks the pattern rather than the output.
-
-- Observer: Stock Ticker (Easy)
-- Strategy: Shipping Quotes (Easy)
-- Factory: Notification Channels (Easy)
-- State: Vending Machine (Medium)
+`npm run verify` and `npm run gen` need Python 3 on `PATH` as `py` and Node. They are authoring
+tools, not part of the app.
 
 ## How it works
 
@@ -71,10 +55,12 @@ which checks the pattern rather than the output.
 Browser tab
 ├── React UI (problem list, editor, console, analysis)
 ├── Monaco editor          lazily loaded, only on a problem page
-└── Web Worker
-    └── Pyodide (CPython compiled to WebAssembly)
-        ├── oop_harness.py    runs your code plus the problem runner, captures stdout
-        └── oop_analyzer.py   static design review over the AST
+├── Web Worker (Python)
+│   └── Pyodide (CPython compiled to WebAssembly)
+│       ├── oop_harness.py    runs your code plus the problem runner, captures stdout
+│       └── oop_analyzer.py   static design review over the AST
+└── Web Worker (JavaScript, one per run)
+    └── jsHarness.ts          your code plus the runner in one async function; emit is judged
 ```
 
 Each problem ships a driver script, called the runner, that exercises your classes against a text
@@ -92,8 +78,9 @@ clears them. Nothing leaves your machine.
 
 ## Language support
 
-Python is fully supported. Java and C++ appear in the language dropdown marked coming soon, and the
-runtime layer already has adapters for them behind a common `LanguageRuntime` interface.
+Python and JavaScript are fully supported. A problem ships whichever languages its round uses, and
+the editor opens in one it ships. Java and C++ appear in the dropdown marked coming soon, behind the
+same `LanguageRuntime` interface.
 
 They are not wired up because both need a full toolchain shipped into the browser. Java needs a
 WebAssembly JVM such as CheerpJ plus a compiler like ECJ. C++ needs clang compiled to WebAssembly.

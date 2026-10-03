@@ -23,7 +23,9 @@ import type { LanguageId } from '../lib/runtime/types'
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
 /**
- * `icf` mirrors the multi-level industry coding assessments, `classic` covers
+ * `algorithm` is a LeetCode style function (or a small stateful class the
+ * round hands over), `javascript` drills the language itself the way a
+ * frontend JavaScript round does, `icf` mirrors the multi-level industry coding assessments, `classic` covers
  * the well-known object modelling exercises, `pattern` drills a single design
  * pattern until it is muscle memory, `debug` hands over code that already runs
  * and is wrong, `integration` hands over a collaborator the solver does not
@@ -35,6 +37,8 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard'
  * files but cannot edit them.
  */
 export type Category =
+  | 'algorithm'
+  | 'javascript'
   | 'icf'
   | 'classic'
   | 'pattern'
@@ -156,6 +160,7 @@ export interface ClassMap {
  * The order below is the reading order: each group leans on the ones before it.
  */
 export type TopicGroupId =
+  | 'algorithms'
   | 'modelling'
   | 'interfaces'
   | 'composition'
@@ -178,6 +183,11 @@ export interface TopicGroup {
 }
 
 export const TOPIC_GROUPS: TopicGroup[] = [
+  {
+    id: 'algorithms',
+    title: 'Algorithms & data structures',
+    after: [],
+  },
   {
     id: 'modelling',
     title: 'Encapsulation & modelling',
@@ -381,6 +391,8 @@ export interface Problem {
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
+  algorithm: 'Algorithms',
+  javascript: 'JavaScript',
   icf: 'Multi-level simulation',
   classic: 'Classic OOP design',
   pattern: 'Design pattern drill',

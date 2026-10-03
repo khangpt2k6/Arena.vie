@@ -46,7 +46,7 @@ export const jsBindCallApply: Problem = {
   difficulty: 'Hard',
   budgetMinutes: 50,
   companies: ['hubspot'],
-  category: 'classic',
+  category: 'javascript',
   group: 'javascript',
   topics: ['JavaScript', 'this', 'Prototypes', 'Closures', 'Spread and rest'],
   oopFocus: [

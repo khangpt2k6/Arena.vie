@@ -91,6 +91,9 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
  * quietly putting a Hard problem in front of an Easy one.
  */
 export const problems: Problem[] = [
+  // Algorithms & data structures
+  geminiExpandString,
+  hubspotFrequentSubstring,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,
@@ -138,7 +141,6 @@ export const problems: Problem[] = [
   rateLimiter,
   eventBus,
   // Multi-level simulation
-  geminiExpandString,
   trafficLightIntersection,
   fileHostingService,
   inMemoryDatabase,
@@ -171,7 +173,6 @@ export const problems: Problem[] = [
   aiWarehouseReservations,
   // Parsing & data wrangling
   logAggregator,
-  hubspotFrequentSubstring,
   acceptLanguage,
   transactionFeed,
   // Reviewing a pull request
@@ -209,6 +210,8 @@ export const allTopics: string[] = [
 ].sort((a, b) => a.localeCompare(b, 'vi'))
 
 export const allCategories = [
+  'algorithm',
+  'javascript',
   'icf',
   'classic',
   'pattern',

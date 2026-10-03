@@ -36,7 +36,7 @@ export const jsMemoize: Problem = {
   difficulty: 'Medium',
   budgetMinutes: 35,
   companies: ['hubspot'],
-  category: 'classic',
+  category: 'javascript',
   group: 'javascript',
   topics: ['JavaScript', 'Closures', 'Higher-order functions', 'Caching', 'LRU'],
   oopFocus: [

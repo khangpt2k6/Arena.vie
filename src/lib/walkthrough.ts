@@ -26,9 +26,9 @@ export const STEPS: Step[] = [
     body: 'Ask about duplicates, refused calls and ordering before you code.',
   },
   {
-    title: 'Name the entities',
+    title: 'Name the pieces',
     section: 'Entities and who owns what',
-    body: 'Pull out the nouns. Give each one only the state it owns.',
+    body: 'The data shape for a function, the nouns for a class. Pick the structure that answers fastest.',
   },
   {
     title: 'Signatures, then bodies',
@@ -38,7 +38,7 @@ export const STEPS: Step[] = [
   {
     title: 'Complexity per method',
     section: 'Complexity',
-    body: 'One cost per method, not one for the whole class.',
+    body: 'State time and space per function or method, before you are asked.',
   },
   {
     title: 'Have follow-ups ready',

@@ -44,7 +44,7 @@ export const jsTaggedLogger: Problem = {
   difficulty: 'Medium',
   budgetMinutes: 40,
   companies: ['hubspot'],
-  category: 'classic',
+  category: 'javascript',
   group: 'javascript',
   topics: ['JavaScript', 'Closures', 'Prototypes', 'this and bind', 'Rest and spread'],
   oopFocus: [

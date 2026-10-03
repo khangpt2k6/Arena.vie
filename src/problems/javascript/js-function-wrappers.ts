@@ -43,7 +43,7 @@ export const jsFunctionWrappers: Problem = {
   difficulty: 'Medium',
   budgetMinutes: 40,
   companies: ['hubspot'],
-  category: 'classic',
+  category: 'javascript',
   group: 'javascript',
   topics: ['JavaScript', 'Closures', 'this', 'Higher-order functions', 'Timers'],
   oopFocus: [

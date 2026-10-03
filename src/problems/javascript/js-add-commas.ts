@@ -39,7 +39,7 @@ export const jsAddCommas: Problem = {
   difficulty: 'Easy',
   budgetMinutes: 20,
   companies: ['hubspot'],
-  category: 'classic',
+  category: 'javascript',
   group: 'javascript',
   topics: ['JavaScript', 'Prototypes', 'Strings', 'Unicode', 'Property descriptors'],
   oopFocus: [
