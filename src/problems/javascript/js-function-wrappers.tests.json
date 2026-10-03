@@ -1,0 +1,194 @@
+[
+  {
+    "id": "l1-first-call-only",
+    "level": 1,
+    "name": "Runs on the first call, then returns the cached result",
+    "sample": true,
+    "input": "Spy echo\nOnce\nCall 1 2\nCall 3 4\nCall\nCount",
+    "expected": "ran echo this=none args=[1, 2]\ncall [1, 2] -> \"none(1,2)\"\ncall [3, 4] -> \"none(1,2)\"\ncall [] -> \"none(1,2)\"\nspy ran 1 time"
+  },
+  {
+    "id": "l1-this-and-fresh",
+    "level": 1,
+    "name": "Forwards this, and a second wrapper has its own memory",
+    "sample": true,
+    "input": "Spy echo\nOnce\nCallOn ana 7\nCallOn ben 8\nFresh\nOnce\nCallOn ben 9\nCall 10\nCount",
+    "expected": "ran echo this=ana args=[7]\ncall [7] -> \"ana(7)\"\ncall [8] -> \"ana(7)\"\nran echo this=ben args=[9]\ncall [9] -> \"ben(9)\"\ncall [10] -> \"ben(9)\"\nspy ran 2 times"
+  },
+  {
+    "id": "l1-falsy-results",
+    "level": 1,
+    "name": "Caches undefined, 0, null, empty string and false",
+    "sample": false,
+    "input": "Spy value undefined\nOnce\nCall\nCall\nCount\nSpy value 0\nOnce\nCall\nCall\nCount\nSpy value null\nOnce\nCall\nCall\nCount\nSpy value \"\"\nOnce\nCall\nCall\nCount\nSpy value false\nOnce\nCall\nCall\nCount",
+    "expected": "ran value this=none args=[]\ncall [] -> undefined\ncall [] -> undefined\nspy ran 1 time\nran value this=none args=[]\ncall [] -> 0\ncall [] -> 0\nspy ran 1 time\nran value this=none args=[]\ncall [] -> null\ncall [] -> null\nspy ran 1 time\nran value this=none args=[]\ncall [] -> \"\"\ncall [] -> \"\"\nspy ran 1 time\nran value this=none args=[]\ncall [] -> false\ncall [] -> false\nspy ran 1 time"
+  },
+  {
+    "id": "l1-throw-not-cached",
+    "level": 1,
+    "name": "A call that throws is not remembered",
+    "sample": false,
+    "input": "Spy throws-first\nOnce\nCall 1\nCall 2\nCall 3\nCount",
+    "expected": "ran flaky this=none args=[1]\ncall [1] threw Error: boom 1\nran flaky this=none args=[2]\ncall [2] -> \"ok on run 2\"\ncall [3] -> \"ok on run 2\"\nspy ran 2 times"
+  },
+  {
+    "id": "l1-always-throws",
+    "level": 1,
+    "name": "A function that always throws runs on every call",
+    "sample": false,
+    "input": "Spy throws\nOnce\nCall a\nCall b\nCall c\nCount",
+    "expected": "ran failing this=none args=[\"a\"]\ncall [\"a\"] threw Error: boom 1\nran failing this=none args=[\"b\"]\ncall [\"b\"] threw Error: boom 2\nran failing this=none args=[\"c\"]\ncall [\"c\"] threw Error: boom 3\nspy ran 3 times"
+  },
+  {
+    "id": "l1-all-arguments",
+    "level": 1,
+    "name": "Every argument reaches fn, more than it declares",
+    "sample": false,
+    "input": "Spy echo\nOnce\nCall 1 2 3 4 5 \"six\" true null\nCall 9\nCount",
+    "expected": "ran echo this=none args=[1, 2, 3, 4, 5, \"six\", true, null]\ncall [1, 2, 3, 4, 5, \"six\", true, null] -> \"none(1,2,3,4,5,six,true,)\"\ncall [9] -> \"none(1,2,3,4,5,six,true,)\"\nspy ran 1 time"
+  },
+  {
+    "id": "l1-independent",
+    "level": 1,
+    "name": "Wrappers around the same function do not share state",
+    "sample": false,
+    "input": "Spy echo\nOnce\nCall 1\nFresh\nOnce\nCall 2\nFresh\nOnce\nCallOn cy 3\nCall 4\nCount",
+    "expected": "ran echo this=none args=[1]\ncall [1] -> \"none(1)\"\nran echo this=none args=[2]\ncall [2] -> \"none(2)\"\nran echo this=cy args=[3]\ncall [3] -> \"cy(3)\"\ncall [4] -> \"cy(3)\"\nspy ran 3 times"
+  },
+  {
+    "id": "l2-before-after",
+    "level": 2,
+    "name": "before and after run around fn with the same this and args",
+    "sample": true,
+    "input": "Spy echo\nWrap both\nCall 1 2\nCallOn ana 3\nCount",
+    "expected": "wrap name=\"echo\" length=2\nbefore this=none args=[1, 2]\nran echo this=none args=[1, 2]\nafter this=none result=\"none(1,2)\" args=[1, 2]\ncall [1, 2] -> \"none(1,2)\"\nbefore this=ana args=[3]\nran echo this=ana args=[3]\nafter this=ana result=\"ana(3)\" args=[3]\ncall [3] -> \"ana(3)\"\nspy ran 2 times"
+  },
+  {
+    "id": "l2-timed",
+    "level": 2,
+    "name": "timed reports elapsed time on the judge's clock",
+    "sample": true,
+    "input": "Spy slow 30\nTimed\nCall 1\nCallOn ana 2 3\nSpy slow-throw 5\nTimed\nCall 4",
+    "expected": "timed name=\"slow\" length=3\nran slow this=none args=[1]\nreport { name: \"slow\", ms: 30, ok: true }\ncall [1] -> \"took 30\"\nran slow this=ana args=[2, 3]\nreport { name: \"slow\", ms: 30, ok: true }\ncall [2, 3] -> \"took 30\"\ntimed name=\"slowFail\" length=1\nran slowFail this=none args=[4]\nreport { name: \"slowFail\", ms: 5, ok: false }\ncall [4] threw Error: gave up after 5"
+  },
+  {
+    "id": "l2-shape",
+    "level": 2,
+    "name": "name and length match the wrapped function",
+    "sample": false,
+    "input": "Spy echo\nWrap none\nSpy value 1\nWrap after\nSpy slow 10\nTimed\nSpy throws\nWrap before\nSpy anon\nWrap both\nTimed\nCall",
+    "expected": "wrap name=\"echo\" length=2\nwrap name=\"value\" length=0\ntimed name=\"slow\" length=3\nwrap name=\"failing\" length=1\nwrap name=\"\" length=0\ntimed name=\"\" length=0\nbefore this=none args=[]\nran anon this=none args=[]\nafter this=none result=\"anon\" args=[]\nreport { name: \"anonymous\", ms: 0, ok: true }\ncall [] -> \"anon\""
+  },
+  {
+    "id": "l2-fn-throws",
+    "level": 2,
+    "name": "A throw skips after and rethrows the same error",
+    "sample": false,
+    "input": "Spy throws\nWrap both\nCall 1\nCallOn ana 2\nCount",
+    "expected": "wrap name=\"failing\" length=1\nbefore this=none args=[1]\nran failing this=none args=[1]\ncall [1] threw Error: boom 1\nbefore this=ana args=[2]\nran failing this=ana args=[2]\ncall [2] threw Error: boom 2\nspy ran 2 times"
+  },
+  {
+    "id": "l2-veto",
+    "level": 2,
+    "name": "A throwing before stops fn from running",
+    "sample": false,
+    "input": "Spy echo\nWrap veto\nCall 1\nCallOn ana 2\nCount",
+    "expected": "wrap name=\"echo\" length=2\nbefore this=none args=[1] (throws)\ncall [1] threw Error: vetoed by before\nbefore this=ana args=[2] (throws)\ncall [2] threw Error: vetoed by before\nspy ran 0 times"
+  },
+  {
+    "id": "l2-after-return-ignored",
+    "level": 2,
+    "name": "after sees the result, but the wrapper returns fn's result",
+    "sample": false,
+    "input": "Spy value 42\nWrap after\nCall 1 2\nSpy value undefined\nWrap after\nCallOn ana\nCount",
+    "expected": "wrap name=\"value\" length=0\nran value this=none args=[1, 2]\nafter this=none result=42 args=[1, 2]\ncall [1, 2] -> 42\nwrap name=\"value\" length=0\nran value this=ana args=[]\nafter this=ana result=undefined args=[]\ncall [] -> undefined\nspy ran 1 time"
+  },
+  {
+    "id": "l2-stacked",
+    "level": 2,
+    "name": "Wrappers stack and keep the shape all the way out",
+    "sample": false,
+    "input": "Spy slow 7\nWrap before\nTimed\nWrap after\nCallOn ana 1 2 3\nCount",
+    "expected": "wrap name=\"slow\" length=3\ntimed name=\"slow\" length=3\nwrap name=\"slow\" length=3\nbefore this=ana args=[1, 2, 3]\nran slow this=ana args=[1, 2, 3]\nreport { name: \"slow\", ms: 7, ok: true }\nafter this=ana result=\"took 7\" args=[1, 2, 3]\ncall [1, 2, 3] -> \"took 7\"\nspy ran 1 time"
+  },
+  {
+    "id": "l2-timed-zero",
+    "level": 2,
+    "name": "A fast call reports 0 ms, and a function with no name reports anonymous",
+    "sample": false,
+    "input": "Spy echo\nTimed\nCallOn ben 1\nSpy anon\nTimed\nCall 2",
+    "expected": "timed name=\"echo\" length=2\nran echo this=ben args=[1]\nreport { name: \"echo\", ms: 0, ok: true }\ncall [1] -> \"ben(1)\"\ntimed name=\"\" length=0\nran anon this=none args=[2]\nreport { name: \"anonymous\", ms: 0, ok: true }\ncall [2] -> \"anon\""
+  },
+  {
+    "id": "l3-debounce-burst",
+    "level": 3,
+    "name": "debounce runs once after the burst goes quiet",
+    "sample": true,
+    "input": "Spy echo\nDebounce 100\nCall 1\nAdvance 50\nCall 2\nAdvance 50\nCall 3\nAdvance 99\nAdvance 1\nCall 4\nAdvance 20\nCancel\nAdvance 200\nCount",
+    "expected": "t=0 call [1] -> undefined\nadvance 50 ms from t=0\nt=50 call [2] -> undefined\nadvance 50 ms from t=50\nt=100 call [3] -> undefined\nadvance 99 ms from t=100\nadvance 1 ms from t=199\nt=200 ran echo this=none args=[3]\nt=200 call [4] -> undefined\nadvance 20 ms from t=200\nt=220 cancel\nadvance 200 ms from t=220\nspy ran 1 time"
+  },
+  {
+    "id": "l3-throttle-window",
+    "level": 3,
+    "name": "throttle runs the first call now and the latest skipped one at the end of the window",
+    "sample": true,
+    "input": "Spy echo\nThrottle 100\nCall 1\nAdvance 30\nCall 2\nAdvance 30\nCall 3\nAdvance 40\nAdvance 100\nCall 4\nAdvance 150\nCount",
+    "expected": "t=0 ran echo this=none args=[1]\nt=0 call [1] -> undefined\nadvance 30 ms from t=0\nt=30 call [2] -> undefined\nadvance 30 ms from t=30\nt=60 call [3] -> undefined\nadvance 40 ms from t=60\nt=100 ran echo this=none args=[3]\nadvance 100 ms from t=100\nt=200 ran echo this=none args=[4]\nt=200 call [4] -> undefined\nadvance 150 ms from t=200\nspy ran 3 times"
+  },
+  {
+    "id": "l3-debounce-last-this",
+    "level": 3,
+    "name": "debounce uses the last call's this and args",
+    "sample": false,
+    "input": "Spy echo\nDebounce 40\nCallOn ana 1\nAdvance 10\nCallOn ben 2 3\nAdvance 39\nAdvance 1\nCount",
+    "expected": "t=0 call [1] -> undefined\nadvance 10 ms from t=0\nt=10 call [2, 3] -> undefined\nadvance 39 ms from t=10\nadvance 1 ms from t=49\nt=50 ran echo this=ben args=[2, 3]\nspy ran 1 time"
+  },
+  {
+    "id": "l3-debounce-separate",
+    "level": 3,
+    "name": "Bursts far apart each run once",
+    "sample": false,
+    "input": "Spy echo\nDebounce 100\nCall 1\nAdvance 100\nCall 2\nAdvance 150\nCall 3\nAdvance 99\nCall 4\nAdvance 100\nCount",
+    "expected": "t=0 call [1] -> undefined\nadvance 100 ms from t=0\nt=100 ran echo this=none args=[1]\nt=100 call [2] -> undefined\nadvance 150 ms from t=100\nt=200 ran echo this=none args=[2]\nt=250 call [3] -> undefined\nadvance 99 ms from t=250\nt=349 call [4] -> undefined\nadvance 100 ms from t=349\nt=449 ran echo this=none args=[4]\nspy ran 3 times"
+  },
+  {
+    "id": "l3-debounce-cancel",
+    "level": 3,
+    "name": "cancel drops the pending call, and the next call starts fresh",
+    "sample": false,
+    "input": "Spy echo\nDebounce 50\nCall 1\nAdvance 30\nCancel\nAdvance 100\nCall 2\nAdvance 50\nCancel\nAdvance 10\nCount",
+    "expected": "t=0 call [1] -> undefined\nadvance 30 ms from t=0\nt=30 cancel\nadvance 100 ms from t=30\nt=130 call [2] -> undefined\nadvance 50 ms from t=130\nt=180 ran echo this=none args=[2]\nt=180 cancel\nadvance 10 ms from t=180\nspy ran 1 time"
+  },
+  {
+    "id": "l3-throttle-single",
+    "level": 3,
+    "name": "A lone call runs once, with no trailing repeat",
+    "sample": false,
+    "input": "Spy echo\nThrottle 100\nCall 1\nAdvance 500\nCall 2\nAdvance 99\nCall 3\nAdvance 1\nAdvance 100\nCount",
+    "expected": "t=0 ran echo this=none args=[1]\nt=0 call [1] -> undefined\nadvance 500 ms from t=0\nt=500 ran echo this=none args=[2]\nt=500 call [2] -> undefined\nadvance 99 ms from t=500\nt=599 call [3] -> undefined\nadvance 1 ms from t=599\nt=600 ran echo this=none args=[3]\nadvance 100 ms from t=600\nspy ran 3 times"
+  },
+  {
+    "id": "l3-throttle-stream",
+    "level": 3,
+    "name": "A steady stream runs once per window",
+    "sample": false,
+    "input": "Spy echo\nThrottle 100\nCall 1\nAdvance 25\nCall 2\nAdvance 25\nCall 3\nAdvance 25\nCall 4\nAdvance 25\nCall 5\nAdvance 25\nCall 6\nAdvance 25\nCall 7\nAdvance 25\nCall 8\nAdvance 25\nCall 9\nAdvance 25\nCall 10\nAdvance 25\nCall 11\nAdvance 25\nCall 12\nAdvance 25\nCall 13\nAdvance 25\nAdvance 200\nCount",
+    "expected": "t=0 ran echo this=none args=[1]\nt=0 call [1] -> undefined\nadvance 25 ms from t=0\nt=25 call [2] -> undefined\nadvance 25 ms from t=25\nt=50 call [3] -> undefined\nadvance 25 ms from t=50\nt=75 call [4] -> undefined\nadvance 25 ms from t=75\nt=100 ran echo this=none args=[4]\nt=100 call [5] -> undefined\nadvance 25 ms from t=100\nt=125 call [6] -> undefined\nadvance 25 ms from t=125\nt=150 call [7] -> undefined\nadvance 25 ms from t=150\nt=175 call [8] -> undefined\nadvance 25 ms from t=175\nt=200 ran echo this=none args=[8]\nt=200 call [9] -> undefined\nadvance 25 ms from t=200\nt=225 call [10] -> undefined\nadvance 25 ms from t=225\nt=250 call [11] -> undefined\nadvance 25 ms from t=250\nt=275 call [12] -> undefined\nadvance 25 ms from t=275\nt=300 ran echo this=none args=[12]\nt=300 call [13] -> undefined\nadvance 25 ms from t=300\nadvance 200 ms from t=325\nt=400 ran echo this=none args=[13]\nspy ran 5 times"
+  },
+  {
+    "id": "l3-throttle-cancel",
+    "level": 3,
+    "name": "cancel drops the trailing call and opens a new window",
+    "sample": false,
+    "input": "Spy echo\nThrottle 100\nCall 1\nAdvance 10\nCall 2\nCancel\nCall 3\nAdvance 10\nCallOn ana 4\nAdvance 200\nCount",
+    "expected": "t=0 ran echo this=none args=[1]\nt=0 call [1] -> undefined\nadvance 10 ms from t=0\nt=10 call [2] -> undefined\nt=10 cancel\nt=10 ran echo this=none args=[3]\nt=10 call [3] -> undefined\nadvance 10 ms from t=10\nt=20 call [4] -> undefined\nadvance 200 ms from t=20\nt=110 ran echo this=ana args=[4]\nspy ran 3 times"
+  },
+  {
+    "id": "l3-throttle-this",
+    "level": 3,
+    "name": "The trailing call keeps the latest this and args",
+    "sample": false,
+    "input": "Spy echo\nThrottle 60\nCallOn ana 1\nAdvance 20\nCallOn ben 2\nAdvance 20\nCallOn cy 3 4\nAdvance 20\nAdvance 60\nCount",
+    "expected": "t=0 ran echo this=ana args=[1]\nt=0 call [1] -> undefined\nadvance 20 ms from t=0\nt=20 call [2] -> undefined\nadvance 20 ms from t=20\nt=40 call [3, 4] -> undefined\nadvance 20 ms from t=40\nt=60 ran echo this=cy args=[3, 4]\nadvance 60 ms from t=60\nspy ran 2 times"
+  }
+]

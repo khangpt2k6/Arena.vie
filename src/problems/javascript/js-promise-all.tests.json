@@ -1,0 +1,194 @@
+[
+  {
+    "id": "l1-input-order",
+    "level": 1,
+    "name": "Results come back in input order, not settle order",
+    "sample": true,
+    "input": "All r1 a b c\nResolve c 3\nResolve a 1\nResolve b 2",
+    "expected": "r1 all pending\nresolve c 3\nresolve a 1\nresolve b 2\nr1 all resolved [1, 2, 3]"
+  },
+  {
+    "id": "l1-first-rejection",
+    "level": 1,
+    "name": "The first rejection to happen wins, without waiting for the rest",
+    "sample": true,
+    "input": "All r1 a b c\nResolve a 1\nReject c disk full\nReject b timeout",
+    "expected": "r1 all pending\nresolve a 1\nreject c disk full\nr1 all rejected Error: disk full\nreject b timeout"
+  },
+  {
+    "id": "l1-plain-values",
+    "level": 1,
+    "name": "Plain values pass through, and an empty input resolves []",
+    "sample": false,
+    "input": "All r1 1 2 3\nAll r2\nAll r3 a 7 b\nResolve b \"two\"\nResolve a null",
+    "expected": "r1 all resolved [1, 2, 3]\nr2 all resolved []\nr3 all pending\nresolve b \"two\"\nresolve a null\nr3 all resolved [null, 7, \"two\"]"
+  },
+  {
+    "id": "l1-any-iterable",
+    "level": 1,
+    "name": "A Set, a generator and a string are all iterables",
+    "sample": false,
+    "input": "All r1 set a 5 b\nResolve b 2\nResolve a 1\nAll r2 gen c d\nResolve d 4\nResolve c 3\nAll r3 str xyz",
+    "expected": "r1 all pending\nresolve b 2\nresolve a 1\nr1 all resolved [1, 5, 2]\nr2 all pending\nresolve d 4\nresolve c 3\nr2 all resolved [3, 4]\nr3 all resolved [\"x\", \"y\", \"z\"]"
+  },
+  {
+    "id": "l1-not-iterable",
+    "level": 1,
+    "name": "A value that is not iterable rejects, it does not throw",
+    "sample": false,
+    "input": "All r1 num 42\nAll r2 a\nResolve a 1",
+    "expected": "r1 all rejected TypeError\nr2 all pending\nresolve a 1\nr2 all resolved [1]"
+  },
+  {
+    "id": "l1-same-promise-twice",
+    "level": 1,
+    "name": "The same promise twice fills both slots",
+    "sample": false,
+    "input": "All r1 a a b\nResolve a 1\nResolve b 2",
+    "expected": "r1 all pending\nresolve a 1\nresolve b 2\nr1 all resolved [1, 1, 2]"
+  },
+  {
+    "id": "l1-thenable",
+    "level": 1,
+    "name": "An object with a then method is waited on like a promise",
+    "sample": false,
+    "input": "All r1 ~t a 9\nResolve a 1\nResolve t 5",
+    "expected": "r1 all pending\nresolve a 1\nresolve t 5\nr1 all resolved [5, 1, 9]"
+  },
+  {
+    "id": "l1-falsy-values",
+    "level": 1,
+    "name": "undefined, 0 and false results still count as settled",
+    "sample": false,
+    "input": "All r1 a b c\nResolve a 0\nResolve b false\nResolve c undefined",
+    "expected": "r1 all pending\nresolve a 0\nresolve b false\nresolve c undefined\nr1 all resolved [0, false, undefined]"
+  },
+  {
+    "id": "l1-reject-first",
+    "level": 1,
+    "name": "A rejection before anything resolves still rejects at once",
+    "sample": false,
+    "input": "All r1 a b\nReject b nope\nResolve a 1\nAll r2 c 1\nReject c no reason",
+    "expected": "r1 all pending\nreject b nope\nr1 all rejected Error: nope\nresolve a 1\nr2 all pending\nreject c no reason\nr2 all rejected Error: no reason"
+  },
+  {
+    "id": "l2-settled",
+    "level": 2,
+    "name": "allSettled describes every input and never rejects",
+    "sample": true,
+    "input": "Settled s1 a b 3\nReject b boom\nResolve a 1",
+    "expected": "s1 allSettled pending\nreject b boom\nresolve a 1\ns1 allSettled resolved [{ status: \"fulfilled\", value: 1 }, { status: \"rejected\", reason: Error: boom }, { status: \"fulfilled\", value: 3 }]"
+  },
+  {
+    "id": "l2-any",
+    "level": 2,
+    "name": "any resolves with the first value to fulfil, and rejects only when all reject",
+    "sample": true,
+    "input": "Any y1 a b\nReject a down\nResolve b 2\nAny y2 c d\nReject d late\nReject c early",
+    "expected": "y1 any pending\nreject a down\nresolve b 2\ny1 any resolved 2\ny2 any pending\nreject d late\nreject c early\ny2 any rejected AggregateError errors=[Error: early, Error: late]"
+  },
+  {
+    "id": "l2-settled-empty",
+    "level": 2,
+    "name": "allSettled of nothing is [], any of nothing rejects at once",
+    "sample": false,
+    "input": "Settled s1\nAny y1",
+    "expected": "s1 allSettled resolved []\ny1 any rejected AggregateError errors=[]"
+  },
+  {
+    "id": "l2-any-error-order",
+    "level": 2,
+    "name": "AggregateError.errors follows input order, not rejection order",
+    "sample": false,
+    "input": "Any y1 a b c\nReject c third\nReject a first\nReject b second",
+    "expected": "y1 any pending\nreject c third\nreject a first\nreject b second\ny1 any rejected AggregateError errors=[Error: first, Error: second, Error: third]"
+  },
+  {
+    "id": "l2-any-plain",
+    "level": 2,
+    "name": "A plain value fulfils any right away",
+    "sample": false,
+    "input": "Any y1 a 7\nResolve a 1\nAny y2 set b 8\nReject b x",
+    "expected": "y1 any resolved 7\nresolve a 1\ny2 any resolved 8\nreject b x"
+  },
+  {
+    "id": "l2-settled-order",
+    "level": 2,
+    "name": "allSettled keeps input order and waits for the last one",
+    "sample": false,
+    "input": "Settled s1 a b c\nResolve c 3\nReject a bad\nResolve b 2",
+    "expected": "s1 allSettled pending\nresolve c 3\nreject a bad\nresolve b 2\ns1 allSettled resolved [{ status: \"rejected\", reason: Error: bad }, { status: \"fulfilled\", value: 2 }, { status: \"fulfilled\", value: 3 }]"
+  },
+  {
+    "id": "l2-iterables",
+    "level": 2,
+    "name": "Both accept any iterable, and reject a value that is not one",
+    "sample": false,
+    "input": "Settled s1 gen a 2\nResolve a 1\nAny y1 str q\nSettled s2 num 5\nAny y2 num 5",
+    "expected": "s1 allSettled pending\nresolve a 1\ns1 allSettled resolved [{ status: \"fulfilled\", value: 1 }, { status: \"fulfilled\", value: 2 }]\ny1 any resolved \"q\"\ns2 allSettled rejected TypeError\ny2 any rejected TypeError"
+  },
+  {
+    "id": "l2-thenables",
+    "level": 2,
+    "name": "Thenables count for both",
+    "sample": false,
+    "input": "Settled s1 ~t a\nResolve a 1\nResolve t 2\nAny y1 ~u b\nReject b no\nResolve u 3",
+    "expected": "s1 allSettled pending\nresolve a 1\nresolve t 2\ns1 allSettled resolved [{ status: \"fulfilled\", value: 2 }, { status: \"fulfilled\", value: 1 }]\ny1 any pending\nreject b no\nresolve u 3\ny1 any resolved 3"
+  },
+  {
+    "id": "l3-sliding-window",
+    "level": 3,
+    "name": "A new task starts the moment one finishes, not when the batch does",
+    "sample": true,
+    "input": "Map m1 2 a b c d\nResolve a A\nResolve c C\nResolve b B\nResolve d D",
+    "expected": "start a (index 0, 1 in flight)\nstart b (index 1, 2 in flight)\nm1 mapLimit pending\nresolve a \"A\"\nstart c (index 2, 2 in flight)\nresolve c \"C\"\nstart d (index 3, 2 in flight)\nresolve b \"B\"\nresolve d \"D\"\nm1 mapLimit resolved [\"A\", \"B\", \"C\", \"D\"]\nm1 max in flight 2"
+  },
+  {
+    "id": "l3-first-failure",
+    "level": 3,
+    "name": "The first failure rejects, and nothing new starts after it",
+    "sample": true,
+    "input": "Map m1 2 a b c d\nResolve a 1\nReject b boom\nResolve c 3",
+    "expected": "start a (index 0, 1 in flight)\nstart b (index 1, 2 in flight)\nm1 mapLimit pending\nresolve a 1\nstart c (index 2, 2 in flight)\nreject b boom\nm1 mapLimit rejected Error: boom\nm1 max in flight 2\nresolve c 3"
+  },
+  {
+    "id": "l3-serial",
+    "level": 3,
+    "name": "A limit of 1 runs one at a time",
+    "sample": false,
+    "input": "Map m1 1 a b c\nResolve a 1\nResolve b 2\nResolve c 3",
+    "expected": "start a (index 0, 1 in flight)\nm1 mapLimit pending\nresolve a 1\nstart b (index 1, 1 in flight)\nresolve b 2\nstart c (index 2, 1 in flight)\nresolve c 3\nm1 mapLimit resolved [1, 2, 3]\nm1 max in flight 1"
+  },
+  {
+    "id": "l3-wide-limit",
+    "level": 3,
+    "name": "A limit above the item count starts everything",
+    "sample": false,
+    "input": "Map m1 5 a b c\nResolve b 2\nResolve c 3\nResolve a 1\nMap m2 3",
+    "expected": "start a (index 0, 1 in flight)\nstart b (index 1, 2 in flight)\nstart c (index 2, 3 in flight)\nm1 mapLimit pending\nresolve b 2\nresolve c 3\nresolve a 1\nm1 mapLimit resolved [1, 2, 3]\nm1 max in flight 3\nm2 mapLimit resolved []\nm2 max in flight 0"
+  },
+  {
+    "id": "l3-plain-and-sync-throw",
+    "level": 3,
+    "name": "Plain return values work, and a synchronous throw fails the run",
+    "sample": false,
+    "input": "Map m1 2 =x a =y b\nResolve a 1\nResolve b 2\nMap m2 2 c !d e\nResolve c 3",
+    "expected": "start =x (index 0) returns a plain value\nstart a (index 1, 1 in flight)\nstart =y (index 2) returns a plain value\nstart b (index 3, 2 in flight)\nm1 mapLimit pending\nresolve a 1\nresolve b 2\nm1 mapLimit resolved [\"X\", 1, \"Y\", 2]\nm1 max in flight 2\nstart c (index 0, 1 in flight)\nstart !d (index 1) throws\nm2 mapLimit rejected Error: d failed to start\nm2 max in flight 1\nresolve c 3"
+  },
+  {
+    "id": "l3-out-of-order",
+    "level": 3,
+    "name": "Results land in input order however they finish",
+    "sample": false,
+    "input": "Map m1 3 a b c d e f\nResolve c 3\nResolve a 1\nResolve e 5\nResolve f 6\nResolve b 2\nResolve d 4",
+    "expected": "start a (index 0, 1 in flight)\nstart b (index 1, 2 in flight)\nstart c (index 2, 3 in flight)\nm1 mapLimit pending\nresolve c 3\nstart d (index 3, 3 in flight)\nresolve a 1\nstart e (index 4, 3 in flight)\nresolve e 5\nstart f (index 5, 3 in flight)\nresolve f 6\nresolve b 2\nresolve d 4\nm1 mapLimit resolved [1, 2, 3, 4, 5, 6]\nm1 max in flight 3"
+  },
+  {
+    "id": "l3-late-failure",
+    "level": 3,
+    "name": "A failure after others finished still rejects and stops the rest",
+    "sample": false,
+    "input": "Map m1 2 a b c d e\nResolve a 1\nResolve b 2\nReject d broke\nResolve c 3",
+    "expected": "start a (index 0, 1 in flight)\nstart b (index 1, 2 in flight)\nm1 mapLimit pending\nresolve a 1\nstart c (index 2, 2 in flight)\nresolve b 2\nstart d (index 3, 2 in flight)\nreject d broke\nm1 mapLimit rejected Error: broke\nm1 max in flight 2\nresolve c 3"
+  }
+]

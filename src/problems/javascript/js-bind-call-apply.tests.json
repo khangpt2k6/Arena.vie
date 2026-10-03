@@ -1,0 +1,138 @@
+[
+  {
+    "id": "l1-call-and-apply",
+    "level": 1,
+    "name": "myCall and myApply set this and pass the arguments",
+    "sample": true,
+    "input": "Case call-this-and-args\nCase apply-arrays",
+    "expected": "call describe on Ada -> \"Hi, Ada!\"\ncall describe on Grace -> \"Hello, Grace\"\ncall collect -> [1, \"two\", null, undefined, [3]]\napply sum -> 106\napply describe -> \"Hey, Lin?\"\napply collect keeps undefined, 0 and empty string -> [undefined, 0, \"\"]\napply getThis on null -> globalThis"
+  },
+  {
+    "id": "l1-null-and-primitives",
+    "level": 1,
+    "name": "null and undefined become globalThis, primitives are boxed",
+    "sample": true,
+    "input": "Case call-null-context\nCase call-primitive-context",
+    "expected": "call getThis with null -> globalThis\ncall getThis with undefined -> globalThis\ncall getThis with no arguments -> globalThis\ncall left 0 extra symbol keys on globalThis\ncall on 5 sees typeof this -> \"object\"\ncall on \"hi\" sees typeof this -> \"object\"\ncall on true sees typeof this -> \"object\"\ncall this instanceof Number true, valueOf 5\ncall this instanceof String true, length 2\ncall this instanceof Boolean true, valueOf true"
+  },
+  {
+    "id": "l1-no-trace",
+    "level": 1,
+    "name": "The context keeps its own keys, before and after a throw",
+    "sample": false,
+    "input": "Case call-leaves-no-trace\nCase call-cleans-up-after-throw",
+    "expected": "call peek -> \"fn=\\\"mine\\\" keys=[fn, name]\"\ncall afterwards fn=\"mine\" keys=[fn, name] symbols=0\ncall explode threw Error: inside\ncall afterwards keys=[name] symbols=0"
+  },
+  {
+    "id": "l1-returns-and-nesting",
+    "level": 1,
+    "name": "Return values come back, and calls can nest",
+    "sample": false,
+    "input": "Case call-return-values\nCase call-nested\nCase call-function-context",
+    "expected": "call sum -> 65\ncall sum with no numbers -> 10\ncall a function that returns nothing -> undefined\ncall returns the context itself true\ncall factorial 5 -> 120\ncall afterwards keys=[step] symbols=0\ncall nested on two contexts -> \"outer+hi, inner\"\ncall with a function as context -> \"function host\"\ncall afterwards symbols=0"
+  },
+  {
+    "id": "l1-apply-arguments",
+    "level": 1,
+    "name": "myApply takes no array, null, or any array-like",
+    "sample": false,
+    "input": "Case apply-missing-args\nCase apply-array-like",
+    "expected": "apply collect with no array -> []\napply collect with null -> []\napply collect with undefined -> []\napply collect with an array-like -> [\"a\", \"b\"]\napply collect with arguments -> [7, 8, 9]\napply collect with an empty array-like -> []"
+  },
+  {
+    "id": "l1-bad-input",
+    "level": 1,
+    "name": "TypeError for a bad argument list or a this that is not a function",
+    "sample": false,
+    "input": "Case apply-bad-args\nCase call-not-a-function",
+    "expected": "apply with a number threw TypeError\napply with a string threw TypeError\napply with a boolean threw TypeError\ncall on a plain object threw TypeError\napply on a plain object threw TypeError"
+  },
+  {
+    "id": "l2-bind-basics",
+    "level": 2,
+    "name": "myBind fixes this and some leading arguments",
+    "sample": true,
+    "input": "Case bind-basic\nCase bind-partial",
+    "expected": "bind returns function\nbind call with \"?\" -> \"Hello, Ada?\"\nbind call with nothing -> \"Hello, Ada\"\nbind one fixed -> \"1+2+3=6\"\nbind two fixed -> \"1+2+3=6\"\nbind three fixed, extra ignored by add3 -> \"1+2+3=6\"\nbind extra arguments come after -> [\"x\", \"y\", 1, 2]"
+  },
+  {
+    "id": "l2-bind-fixed-this",
+    "level": 2,
+    "name": "A bound function ignores the this it is called with",
+    "sample": false,
+    "input": "Case bind-fixed-this\nCase bind-twice",
+    "expected": "bind called as a method of Other -> \"Hi, Ada\"\nbind called through myCall on Other -> \"Hi, Ada\"\nbind called through myApply on Other -> \"Hi, Ada!\"\nbind twice, arguments -> [1, 2, 3]\nbind twice, this -> \"Hi, first.\""
+  },
+  {
+    "id": "l2-bind-fresh-arguments",
+    "level": 2,
+    "name": "Each call starts from the bound arguments again",
+    "sample": false,
+    "input": "Case bind-fresh-arguments\nCase bind-null-and-primitive",
+    "expected": "bind first call -> [\"fixed\", 1]\nbind second call -> [\"fixed\", 2, 3]\nbind third call -> [\"fixed\"]\nbind on null -> globalThis\nbind on 7 sees object, instanceof Number true, valueOf 7"
+  },
+  {
+    "id": "l2-bind-callbacks",
+    "level": 2,
+    "name": "Bound functions as callbacks and handlers",
+    "sample": false,
+    "input": "Case bind-as-callback",
+    "expected": "bind as a map callback -> [\"#a@0\", \"#b@1\", \"#c@2\"]\nbind as a stored handler -> [1, 2, 3]\nbind counter afterwards 3, keys=[count] symbols=0"
+  },
+  {
+    "id": "l2-bind-lazy",
+    "level": 2,
+    "name": "Binding runs nothing, and errors pass through",
+    "sample": false,
+    "input": "Case bind-lazy-and-errors\nCase bind-not-a-function",
+    "expected": "bind did not run fn yet: runs=0\nbind first call -> 1\nbind throwing fn threw Error: bound boom\nbind on a plain object threw TypeError"
+  },
+  {
+    "id": "l3-new-basic",
+    "level": 3,
+    "name": "new on a bound function builds a real instance and ignores the context",
+    "sample": true,
+    "input": "Case new-basic",
+    "expected": "new Bound(2) -> { x: 1, y: 2, sawContext: false }\nnew instanceof Point true, instanceof Bound true\nnew sum() -> 3\nnew constructor is Point true\nnew context untouched keys=[label]"
+  },
+  {
+    "id": "l3-new-returned-object",
+    "level": 3,
+    "name": "A constructor that returns an object wins, a primitive does not",
+    "sample": false,
+    "input": "Case new-returned-object",
+    "expected": "new returns the constructor's object -> { made: \"by return\" }\nnew ignores a returned primitive -> { v: 1 }"
+  },
+  {
+    "id": "l3-new-class",
+    "level": 3,
+    "name": "A class can be bound and constructed",
+    "sample": false,
+    "input": "Case new-class",
+    "expected": "new Dog(\"woof\") -> { name: \"Rex\", sound: \"woof\" }\nnew speak() -> \"Rex says woof\"\nnew instanceof Animal true, instanceof Dog true\nnew calling Dog without new threw TypeError"
+  },
+  {
+    "id": "l3-new-arrow",
+    "level": 3,
+    "name": "A bound arrow function can be called but not constructed",
+    "sample": false,
+    "input": "Case new-arrow",
+    "expected": "new plain call still works -> \"xy\"\nnew on a bound arrow threw TypeError"
+  },
+  {
+    "id": "l3-new-and-plain",
+    "level": 3,
+    "name": "The same bound function still works without new",
+    "sample": false,
+    "input": "Case new-still-callable\nCase new-method-on-instance",
+    "expected": "new plain call uses the bound context -> { label: \"ctx\", owner: \"kim\" }\nnew context now keys=[label, owner] symbols=0\nnew call makes a fresh object -> { owner: \"kim\" }, is context false\nnew plain call through an instance -> undefined\nnew context keys=[label, size], widget size 3"
+  },
+  {
+    "id": "l3-new-double",
+    "level": 3,
+    "name": "new on a function bound twice",
+    "sample": false,
+    "input": "Case new-double-bound",
+    "expected": "new on a twice bound function -> { parts: [1, 2, 3] }\nnew instanceof Triple true"
+  }
+]

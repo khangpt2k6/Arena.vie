@@ -98,6 +98,23 @@ RULES = {
         },
         "input_required": {2: "PNL ", 3: "FEE "},
     },
+    "js-function-wrappers": {
+        "forbidden": {
+            1: ["wrap ", "timed ", "before ", "after ", "report ", "advance "],
+            2: ["advance ", "cancel"],
+        },
+        "required": {2: "report ", 3: "advance "},
+        "input_forbidden": {1: ["Wrap", "Timed", "Debounce", "Throttle"], 2: ["Debounce", "Throttle"]},
+        "input_required": {2: "Wrap", 3: "Throttle"},
+    },
+    "js-promise-all": {
+        "forbidden": {1: ["allSettled", " any ", "mapLimit", "start "], 2: ["mapLimit", "start "]},
+        "required": {2: " any ", 3: "mapLimit"},
+    },
+    "js-bind-call-apply": {
+        "forbidden": {1: ["bind ", "new "], 2: ["new "]},
+        "required": {2: "bind ", 3: "new "},
+    },
     "attendance-register": {
         "forbidden": {
             1: ["count ", "roll ", "absent "],
