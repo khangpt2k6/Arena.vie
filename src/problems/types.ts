@@ -168,6 +168,7 @@ export type TopicGroupId =
   | 'codebase'
   | 'parsing'
   | 'review'
+  | 'javascript'
 
 export interface TopicGroup {
   id: TopicGroupId
@@ -236,6 +237,11 @@ export const TOPIC_GROUPS: TopicGroup[] = [
     id: 'review',
     title: 'Reviewing a pull request',
     after: ['debugging'],
+  },
+  {
+    id: 'javascript',
+    title: 'JavaScript fundamentals',
+    after: ['modelling'],
   },
 ]
 
