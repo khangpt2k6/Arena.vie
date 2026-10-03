@@ -81,6 +81,29 @@ RULES = {
         "forbidden": {1: ["top ", "add ", "perf "], 2: ["add ", "perf "]},
         "required": {2: "top ", 3: "add "},
     },
+    "js-add-commas": {
+        "forbidden": {1: ["sep ", "enum ", "desc ", "fmt "], 2: ["fmt "]},
+        "required": {2: "enum ", 3: "fmt "},
+    },
+    "js-tagged-logger": {
+        "forbidden": {
+            1: ["tagged ", "console.info", "console.warn", "console.error",
+                "new ", "plain ", "proto ", "throws ", "bound ", "listeners "],
+            2: ["new ", "plain ", "proto ", "throws ", "bound ", "listeners "],
+            3: ["throws ", "bound ", "listeners "],
+        },
+        "required": {2: "tagged ", 3: "proto ", 4: "bound "},
+    },
+    # Level 1 is numbers only, so a key built with join is still correct there.
+    "js-memoize": {
+        "forbidden": {
+            1: ["method ", "throws ", "obj ", "mutate ", "clear", " max=", "perf "],
+            2: ["clear", " max=", "perf "],
+        },
+        "required": {2: "method ", 3: "clear"},
+        "input_forbidden": {1: ['"', "@", "null", "undefined", "NaN", "true", "false"]},
+        "input_required": {2: '"'},
+    },
     # Level 2 adds no output of its own, only new kinds of input line, so the
     # rule is on the input: no option field and no CANCEL before level 2.
     "gemini-matching-engine": {

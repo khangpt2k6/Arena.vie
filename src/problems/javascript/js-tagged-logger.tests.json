@@ -1,0 +1,250 @@
+[
+  {
+    "id": "l1-dev-and-prod",
+    "level": 1,
+    "name": "Logs in development, silent in production",
+    "sample": true,
+    "input": "Create dev development\nLog dev \"server started\" 8080\nCreate prod production\nLog prod \"server started\" 8080\nLog dev {\"user\":\"ana\",\"id\":7}",
+    "expected": "create dev function\nconsole.log: server started 8080\ncreate prod function\nsilent\nconsole.log: { user: \"ana\", id: 7 }"
+  },
+  {
+    "id": "l1-no-args",
+    "level": 1,
+    "name": "No arguments is still one call",
+    "sample": false,
+    "input": "Create a development\nLog a\nLog a \"\" end\nCreate p production\nLog p",
+    "expected": "create a function\nconsole.log:\nconsole.log:  end\ncreate p function\nsilent"
+  },
+  {
+    "id": "l1-forwarding",
+    "level": 1,
+    "name": "Every argument reaches the console as itself",
+    "sample": false,
+    "input": "Create a development\nLog a [1,2,3] {\"ok\":true} null undefined true 0\nLog a {\"a\":{\"b\":[1,{\"c\":2}]}}\nLog a \"text\" [\"x\",\"y\"]",
+    "expected": "create a function\nconsole.log: [1, 2, 3] { ok: true } null undefined true 0\nconsole.log: { a: { b: [1, { c: 2 }] } }\nconsole.log: text [\"x\", \"y\"]"
+  },
+  {
+    "id": "l1-env-exact",
+    "level": 1,
+    "name": "Only the exact string production is silent",
+    "sample": false,
+    "input": "Create p1 production\nCreate p2 PRODUCTION\nCreate p3 prod\nCreate p4\nCreate p5 staging\nLog p1 x\nLog p2 x\nLog p3 x\nLog p4 x\nLog p5 x",
+    "expected": "create p1 function\ncreate p2 function\ncreate p3 function\ncreate p4 function\ncreate p5 function\nsilent\nconsole.log: x\nconsole.log: x\nconsole.log: x\nconsole.log: x"
+  },
+  {
+    "id": "l1-independent",
+    "level": 1,
+    "name": "Each logger keeps its own env",
+    "sample": false,
+    "input": "Create a development\nCreate b production\nCreate c test\nLog a one\nLog b two\nLog c three\nLog b four\nLog a five",
+    "expected": "create a function\ncreate b function\ncreate c function\nconsole.log: one\nsilent\nconsole.log: three\nsilent\nconsole.log: five"
+  },
+  {
+    "id": "l1-many-args",
+    "level": 1,
+    "name": "Many arguments, one console call",
+    "sample": false,
+    "input": "Create a development\nLog a 1 2 3 4 5 6 7 8 9 10\nLog a -1 2.5 \"three words here\" false",
+    "expected": "create a function\nconsole.log: 1 2 3 4 5 6 7 8 9 10\nconsole.log: -1 2.5 three words here false"
+  },
+  {
+    "id": "l2-levels",
+    "level": 2,
+    "name": "A tag in front, four console methods",
+    "sample": true,
+    "input": "Tagged api api\nCall api log \"GET /users\" 200\nCall api info cache warm\nCall api warn slow 1200\nCall api error {\"code\":500}\nDetach api warn \"still works\"",
+    "expected": "tagged api log,info,warn,error\nconsole.log: [api] GET /users 200\nconsole.info: [api] cache warm\nconsole.warn: [api] slow 1200\nconsole.error: [api] { code: 500 }\nconsole.warn: [api] still works"
+  },
+  {
+    "id": "l2-production",
+    "level": 2,
+    "name": "Production keeps only errors",
+    "sample": false,
+    "input": "Tagged pay payments production\nCall pay log charged 42\nCall pay info retry\nCall pay warn slow\nCall pay error {\"code\":\"E42\"} declined",
+    "expected": "tagged pay log,info,warn,error\nsilent\nsilent\nsilent\nconsole.error: [payments] { code: \"E42\" } declined"
+  },
+  {
+    "id": "l2-detached",
+    "level": 2,
+    "name": "Closures survive being pulled off the object",
+    "sample": false,
+    "input": "Tagged db db\nDetach db info connected\nDetach db error lost 3\nDetach db log\nTagged quiet q production\nDetach quiet info x\nDetach quiet error y",
+    "expected": "tagged db log,info,warn,error\nconsole.info: [db] connected\nconsole.error: [db] lost 3\nconsole.log: [db]\ntagged quiet log,info,warn,error\nsilent\nconsole.error: [q] y"
+  },
+  {
+    "id": "l2-zero-args",
+    "level": 2,
+    "name": "The tag is printed even with nothing after it",
+    "sample": false,
+    "input": "Tagged api api\nCall api info\nCall api log\nCall api error",
+    "expected": "tagged api log,info,warn,error\nconsole.info: [api]\nconsole.log: [api]\nconsole.error: [api]"
+  },
+  {
+    "id": "l2-two-tags",
+    "level": 2,
+    "name": "Two loggers do not share a tag",
+    "sample": false,
+    "input": "Tagged a alpha\nTagged b beta\nCall a info one\nCall b info two\nCall a warn three\nCall b error four",
+    "expected": "tagged a log,info,warn,error\ntagged b log,info,warn,error\nconsole.info: [alpha] one\nconsole.info: [beta] two\nconsole.warn: [alpha] three\nconsole.error: [beta] four"
+  },
+  {
+    "id": "l2-default-env",
+    "level": 2,
+    "name": "The env defaults to development",
+    "sample": false,
+    "input": "Tagged x x\nTagged y y staging\nTagged z z production\nCall x log a\nCall y log b\nCall z log c\nCall z error d",
+    "expected": "tagged x log,info,warn,error\ntagged y log,info,warn,error\ntagged z log,info,warn,error\nconsole.log: [x] a\nconsole.log: [y] b\nsilent\nconsole.error: [z] d"
+  },
+  {
+    "id": "l2-with-level-one",
+    "level": 2,
+    "name": "Both factories side by side",
+    "sample": false,
+    "input": "Create basic development\nTagged api api\nLog basic hello\nCall api log hello\nCreate off production\nLog off hello",
+    "expected": "create basic function\ntagged api log,info,warn,error\nconsole.log: hello\nconsole.log: [api] hello\ncreate off function\nsilent"
+  },
+  {
+    "id": "l2-objects",
+    "level": 2,
+    "name": "Objects after the tag are still objects",
+    "sample": false,
+    "input": "Tagged api checkout-v2\nCall api log [1,2] {\"k\":\"v\"}\nCall api warn null undefined\nCall api error \"a b\" {\"nested\":{\"x\":[true]}}",
+    "expected": "tagged api log,info,warn,error\nconsole.log: [checkout-v2] [1, 2] { k: \"v\" }\nconsole.warn: [checkout-v2] null undefined\nconsole.error: [checkout-v2] a b { nested: { x: [true] } }"
+  },
+  {
+    "id": "l3-prototype",
+    "level": 3,
+    "name": "One Logger, shared methods, child tags",
+    "sample": true,
+    "input": "New app app\nCall app info started\nChild db app db\nCall db warn slow 1200\nPlain pay payments\nCall pay log ok\nBorrow error pay \"card declined\"\nProto log info warn error child\nCtor",
+    "expected": "new app instanceof=true\nconsole.info: [app] started\nchild db instanceof=true\nconsole.warn: [app:db] slow 1200\nplain pay instanceof=true\nconsole.log: [payments] ok\nconsole.error: [payments] card declined\nproto log shared\nproto info shared\nproto warn shared\nproto error shared\nproto child shared\nconstructor intact"
+  },
+  {
+    "id": "l3-child-chain",
+    "level": 3,
+    "name": "A child of a child",
+    "sample": false,
+    "input": "New app app\nChild db app db\nChild pool db pool\nCall pool info size 10\nCall db log ok\nCall app log ok\nChild cache app cache\nCall cache warn miss",
+    "expected": "new app instanceof=true\nchild db instanceof=true\nchild pool instanceof=true\nconsole.info: [app:db:pool] size 10\nconsole.log: [app:db] ok\nconsole.log: [app] ok\nchild cache instanceof=true\nconsole.warn: [app:cache] miss"
+  },
+  {
+    "id": "l3-production-child",
+    "level": 3,
+    "name": "A child inherits the env",
+    "sample": false,
+    "input": "New app app production\nChild db app db\nCall app log hidden\nCall db warn hidden\nCall db error {\"code\":1}\nCall app error down",
+    "expected": "new app instanceof=true\nchild db instanceof=true\nsilent\nsilent\nconsole.error: [app:db] { code: 1 }\nconsole.error: [app] down"
+  },
+  {
+    "id": "l3-shared",
+    "level": 3,
+    "name": "Many loggers, one copy of each method",
+    "sample": false,
+    "input": "New a a\nNew b b\nPlain c c\nChild d a d\nProto log info warn error child\nCall a log 1\nCall d log 2\nCtor",
+    "expected": "new a instanceof=true\nnew b instanceof=true\nplain c instanceof=true\nchild d instanceof=true\nproto log shared\nproto info shared\nproto warn shared\nproto error shared\nproto child shared\nconsole.log: [a] 1\nconsole.log: [a:d] 2\nconstructor intact"
+  },
+  {
+    "id": "l3-borrow",
+    "level": 3,
+    "name": "A prototype method reads this when it runs",
+    "sample": false,
+    "input": "New a alpha\nNew b beta\nBorrow info b hello\nBorrow log a hello\nBorrow warn b 1 2 3\nNew p quiet production\nBorrow warn p x\nBorrow error p y",
+    "expected": "new a instanceof=true\nnew b instanceof=true\nconsole.info: [beta] hello\nconsole.log: [alpha] hello\nconsole.warn: [beta] 1 2 3\nnew p instanceof=true\nsilent\nconsole.error: [quiet] y"
+  },
+  {
+    "id": "l3-without-new",
+    "level": 3,
+    "name": "Forgetting new still gives a Logger",
+    "sample": false,
+    "input": "Plain p payments\nPlain q queue production\nCall p info charged\nCall q info dropped\nCall q error failed\nChild r p refunds\nCall r log 5",
+    "expected": "plain p instanceof=true\nplain q instanceof=true\nconsole.info: [payments] charged\nsilent\nconsole.error: [queue] failed\nchild r instanceof=true\nconsole.log: [payments:refunds] 5"
+  },
+  {
+    "id": "l3-forwarding",
+    "level": 3,
+    "name": "Arguments forwarded as they are",
+    "sample": false,
+    "input": "New app app\nCall app log {\"a\":1} [1,2]\nCall app info\nCall app error null undefined 0 \"\" end\nChild x app x\nCall x warn [\"deep\",{\"y\":2}]",
+    "expected": "new app instanceof=true\nconsole.log: [app] { a: 1 } [1, 2]\nconsole.info: [app]\nconsole.error: [app] null undefined 0  end\nchild x instanceof=true\nconsole.warn: [app:x] [\"deep\", { y: 2 }]"
+  },
+  {
+    "id": "l3-with-closures",
+    "level": 3,
+    "name": "The closure loggers still work next to Logger",
+    "sample": false,
+    "input": "Tagged t tagged\nNew n named\nDetach t info closure\nCall n info proto\nCreate c development\nLog c plain\nProto log info warn error child",
+    "expected": "tagged t log,info,warn,error\nnew n instanceof=true\nconsole.info: [tagged] closure\nconsole.info: [named] proto\ncreate c function\nconsole.log: plain\nproto log shared\nproto info shared\nproto warn shared\nproto error shared\nproto child shared"
+  },
+  {
+    "id": "l4-detached",
+    "level": 4,
+    "name": "Detached methods, bound copies and partial application",
+    "sample": true,
+    "input": "New app app\nDetach app info lost\nBound app\nCallBound app info kept\nPartial app warn 1 retry 3 \"of 5\"",
+    "expected": "new app instanceof=true\nthrows TypeError\nbound app stable=true\nconsole.info: [app] kept\nconsole.warn: [app] retry 3 of 5"
+  },
+  {
+    "id": "l4-listeners",
+    "level": 4,
+    "name": "Bound copies as event listeners",
+    "sample": true,
+    "input": "New a alpha\nNew b beta\nBound a\nRebind a b info \"still alpha\"\nOn a error\nOn b error\nFire boom\nOff a error\nFire again",
+    "expected": "new a instanceof=true\nnew b instanceof=true\nbound a stable=true\nconsole.info: [alpha] still alpha\nlisteners 1\nlisteners 2\nconsole.error: [alpha] boom\nconsole.error: [beta] boom\nlisteners 1\nconsole.error: [beta] again"
+  },
+  {
+    "id": "l4-detach-all",
+    "level": 4,
+    "name": "Every prototype method refuses a missing this",
+    "sample": false,
+    "input": "New app app\nDetach app log x\nDetach app warn x\nDetach app error x\nDetach app child db\nDetach app bound\nCall app log fine",
+    "expected": "new app instanceof=true\nthrows TypeError\nthrows TypeError\nthrows TypeError\nthrows TypeError\nthrows TypeError\nconsole.log: [app] fine"
+  },
+  {
+    "id": "l4-bound-production",
+    "level": 4,
+    "name": "Bound copies keep the production rule",
+    "sample": false,
+    "input": "New p pay production\nBound p\nCallBound p log x\nCallBound p warn y\nCallBound p error z\nChild c p card\nBound c\nCallBound c error declined",
+    "expected": "new p instanceof=true\nbound p stable=true\nsilent\nsilent\nconsole.error: [pay] z\nchild c instanceof=true\nbound c stable=true\nconsole.error: [pay:card] declined"
+  },
+  {
+    "id": "l4-bound-per-logger",
+    "level": 4,
+    "name": "Each logger has its own bound copies",
+    "sample": false,
+    "input": "New a alpha\nNew b beta\nBound a\nBound b\nCallBound a info one\nCallBound b info two\nRebind b a warn three\nPlain c gamma\nBound c\nCallBound c log four",
+    "expected": "new a instanceof=true\nnew b instanceof=true\nbound a stable=true\nbound b stable=true\nconsole.info: [alpha] one\nconsole.info: [beta] two\nconsole.warn: [beta] three\nplain c instanceof=true\nbound c stable=true\nconsole.log: [gamma] four"
+  },
+  {
+    "id": "l4-proto-still-shared",
+    "level": 4,
+    "name": "bound() does not copy methods onto the instance",
+    "sample": false,
+    "input": "New a a\nBound a\nNew b b\nBound b\nChild c a c\nBound c\nProto log info warn error child bound\nCtor",
+    "expected": "new a instanceof=true\nbound a stable=true\nnew b instanceof=true\nbound b stable=true\nchild c instanceof=true\nbound c stable=true\nproto log shared\nproto info shared\nproto warn shared\nproto error shared\nproto child shared\nproto bound shared\nconstructor intact"
+  },
+  {
+    "id": "l4-partial",
+    "level": 4,
+    "name": "bind with leading arguments",
+    "sample": false,
+    "input": "New app app\nPartial app info 0 a b\nPartial app info 2 a b\nPartial app error 1 {\"code\":7} detail\nTagged t tagged\nPartial t warn 1 pre post",
+    "expected": "new app instanceof=true\nconsole.info: [app] a b\nconsole.info: [app] a b\nconsole.error: [app] { code: 7 } detail\ntagged t log,info,warn,error\nconsole.warn: [tagged] pre post"
+  },
+  {
+    "id": "l4-listener-identity",
+    "level": 4,
+    "name": "Adding the same listener twice keeps one",
+    "sample": false,
+    "input": "New a a\nOn a info\nOn a info\nOn a warn\nFire x\nOff a info\nOff a info\nFire y\nOff a warn\nFire z",
+    "expected": "new a instanceof=true\nlisteners 1\nlisteners 1\nlisteners 2\nconsole.info: [a] x\nconsole.warn: [a] x\nlisteners 1\nlisteners 1\nconsole.warn: [a] y\nlisteners 0\nsilent"
+  },
+  {
+    "id": "l4-borrow-check",
+    "level": 4,
+    "name": "Borrowing onto another Logger is still fine",
+    "sample": false,
+    "input": "New a alpha\nNew b beta\nBorrow info b ok\nDetach a info no\nBound b\nCallBound b log yes",
+    "expected": "new a instanceof=true\nnew b instanceof=true\nconsole.info: [beta] ok\nthrows TypeError\nbound b stable=true\nconsole.log: [beta] yes"
+  }
+]

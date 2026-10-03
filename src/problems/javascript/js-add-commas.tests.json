@@ -1,0 +1,178 @@
+[
+  {
+    "id": "l1-hello",
+    "level": 1,
+    "name": "The interview example",
+    "sample": true,
+    "input": "Commas \"hello\"\nCommas \"ab\"\nCommas \"x\"\nCommas \"\"",
+    "expected": "commas \"hello\" -> \"h,e,l,l,o\" string\ncommas \"ab\" -> \"a,b\" string\ncommas \"x\" -> \"x\" string\ncommas \"\" -> \"\" string"
+  },
+  {
+    "id": "l1-empty-and-one",
+    "level": 1,
+    "name": "Empty and one character still return a string primitive",
+    "sample": false,
+    "input": "Commas \"\"\nCommas \"z\"\nCommas \" \"\nCommas \"\"\nCommas \"7\"",
+    "expected": "commas \"\" -> \"\" string\ncommas \"z\" -> \"z\" string\ncommas \" \" -> \" \" string\ncommas \"\" -> \"\" string\ncommas \"7\" -> \"7\" string"
+  },
+  {
+    "id": "l1-emoji",
+    "level": 1,
+    "name": "Surrogate pairs stay whole",
+    "sample": true,
+    "input": "Commas \"a😀b\"\nCommas \"😀😀\"\nCommas \"👍\"",
+    "expected": "commas \"a😀b\" -> \"a,😀,b\" string\ncommas \"😀😀\" -> \"😀,😀\" string\ncommas \"👍\" -> \"👍\" string"
+  },
+  {
+    "id": "l1-code-points",
+    "level": 1,
+    "name": "Code points, not graphemes",
+    "sample": false,
+    "input": "Commas \"🇻🇳\"\nCommas \"👍🏽\"\nCommas \"e\\u0301\"\nCommas \"𝒳y\"",
+    "expected": "commas \"🇻🇳\" -> \"🇻,🇳\" string\ncommas \"👍🏽\" -> \"👍,🏽\" string\ncommas \"e\\u0301\" -> \"e,́\" string\ncommas \"𝒳y\" -> \"𝒳,y\" string"
+  },
+  {
+    "id": "l1-punctuation",
+    "level": 1,
+    "name": "Commas, spaces and digits are characters too",
+    "sample": false,
+    "input": "Commas \"a,b\"\nCommas \"a b\"\nCommas \"12345\"\nCommas \",\"\nCommas \"a\\nb\"",
+    "expected": "commas \"a,b\" -> \"a,,,b\" string\ncommas \"a b\" -> \"a, ,b\" string\ncommas \"12345\" -> \"1,2,3,4,5\" string\ncommas \",\" -> \",\" string\ncommas \"a\\nb\" -> \"a,\\n,b\" string"
+  },
+  {
+    "id": "l1-other-scripts",
+    "level": 1,
+    "name": "Non Latin text",
+    "sample": false,
+    "input": "Commas \"日本語\"\nCommas \"xin chào\"\nCommas \"Ωμέγα\"",
+    "expected": "commas \"日本語\" -> \"日,本,語\" string\ncommas \"xin chào\" -> \"x,i,n, ,c,h,à,o\" string\ncommas \"Ωμέγα\" -> \"Ω,μ,έ,γ,α\" string"
+  },
+  {
+    "id": "l1-repeat",
+    "level": 1,
+    "name": "The same string twice gives the same answer",
+    "sample": false,
+    "input": "Commas \"hubspot\"\nCommas \"hubspot\"\nCommas \"HubSpot\"",
+    "expected": "commas \"hubspot\" -> \"h,u,b,s,p,o,t\" string\ncommas \"hubspot\" -> \"h,u,b,s,p,o,t\" string\ncommas \"HubSpot\" -> \"H,u,b,S,p,o,t\" string"
+  },
+  {
+    "id": "l2-separator",
+    "level": 2,
+    "name": "A separator, and the hidden method",
+    "sample": true,
+    "input": "Sep \"hello\" \"-\"\nSep \"hello\"\nSep \"ab\" \", \"\nEnum \"ab\"\nDesc",
+    "expected": "sep \"hello\" \"-\" -> \"h-e-l-l-o\" string\nsep \"hello\" -> \"h,e,l,l,o\" string\nsep \"ab\" \", \" -> \"a, b\" string\nenum \"ab\" -> 0,1\ndesc function=true enumerable=false writable=true configurable=true"
+  },
+  {
+    "id": "l2-falsy-separators",
+    "level": 2,
+    "name": "Empty string and 0 are real separators",
+    "sample": false,
+    "input": "Sep \"abc\" \"\"\nSep \"abc\" 0\nSep \"abc\" undefined\nSep \"abc\" null\nSep \"abc\" false",
+    "expected": "sep \"abc\" \"\" -> \"abc\" string\nsep \"abc\" 0 -> \"a0b0c\" string\nsep \"abc\" undefined -> \"a,b,c\" string\nsep \"abc\" null -> \"anullbnullc\" string\nsep \"abc\" false -> \"afalsebfalsec\" string"
+  },
+  {
+    "id": "l2-long-separator",
+    "level": 2,
+    "name": "A separator longer than one character",
+    "sample": false,
+    "input": "Sep \"abc\" \" | \"\nSep \"a😀\" \"😀\"\nSep \"x\" \"--\"\nSep \"\" \"--\"",
+    "expected": "sep \"abc\" \" | \" -> \"a | b | c\" string\nsep \"a😀\" \"😀\" -> \"a😀😀\" string\nsep \"x\" \"--\" -> \"x\" string\nsep \"\" \"--\" -> \"\" string"
+  },
+  {
+    "id": "l2-not-enumerable",
+    "level": 2,
+    "name": "for..in sees only the indexes",
+    "sample": false,
+    "input": "Enum \"\"\nEnum \"a\"\nEnum \"abc\"\nDesc",
+    "expected": "enum \"\" -> (none)\nenum \"a\" -> 0\nenum \"abc\" -> 0,1,2\ndesc function=true enumerable=false writable=true configurable=true"
+  },
+  {
+    "id": "l2-descriptor",
+    "level": 2,
+    "name": "Defined like a built-in method",
+    "sample": false,
+    "input": "Desc\nSep \"ok\" \".\"\nDesc",
+    "expected": "desc function=true enumerable=false writable=true configurable=true\nsep \"ok\" \".\" -> \"o.k\" string\ndesc function=true enumerable=false writable=true configurable=true"
+  },
+  {
+    "id": "l2-no-argument-still-commas",
+    "level": 2,
+    "name": "Level 1 calls keep working",
+    "sample": false,
+    "input": "Commas \"hello\"\nSep \"hello\"\nSep \"hello\" \",\"\nEnum \"hi\"",
+    "expected": "commas \"hello\" -> \"h,e,l,l,o\" string\nsep \"hello\" -> \"h,e,l,l,o\" string\nsep \"hello\" \",\" -> \"h,e,l,l,o\" string\nenum \"hi\" -> 0,1"
+  },
+  {
+    "id": "l2-number-separator",
+    "level": 2,
+    "name": "Non string separators are converted",
+    "sample": false,
+    "input": "Sep \"ab\" 1\nSep \"ab\" 2.5\nSep \"ab\" true\nSep \"ab\" NaN",
+    "expected": "sep \"ab\" 1 -> \"a1b\" string\nsep \"ab\" 2.5 -> \"a2.5b\" string\nsep \"ab\" true -> \"atrueb\" string\nsep \"ab\" NaN -> \"aNaNb\" string"
+  },
+  {
+    "id": "l3-basics",
+    "level": 3,
+    "name": "Thousands, small numbers and decimals",
+    "sample": true,
+    "input": "Fmt 1234567.891\nFmt 1000\nFmt 999\nFmt 0\nFmt -1234.5",
+    "expected": "fmt 1234567.891 -> \"1,234,567.891\"\nfmt 1000 -> \"1,000\"\nfmt 999 -> \"999\"\nfmt 0 -> \"0\"\nfmt -1234.5 -> \"-1,234.5\""
+  },
+  {
+    "id": "l3-boundaries",
+    "level": 3,
+    "name": "Group boundaries",
+    "sample": false,
+    "input": "Fmt 1\nFmt 12\nFmt 123\nFmt 1234\nFmt 12345\nFmt 123456\nFmt 1234567\nFmt 100000\nFmt 1000000",
+    "expected": "fmt 1 -> \"1\"\nfmt 12 -> \"12\"\nfmt 123 -> \"123\"\nfmt 1234 -> \"1,234\"\nfmt 12345 -> \"12,345\"\nfmt 123456 -> \"123,456\"\nfmt 1234567 -> \"1,234,567\"\nfmt 100000 -> \"100,000\"\nfmt 1000000 -> \"1,000,000\""
+  },
+  {
+    "id": "l3-negative",
+    "level": 3,
+    "name": "Negative numbers and negative zero",
+    "sample": false,
+    "input": "Fmt -0\nFmt -1\nFmt -999\nFmt -1000\nFmt -123456\nFmt -0.25",
+    "expected": "fmt -0 -> \"0\"\nfmt -1 -> \"-1\"\nfmt -999 -> \"-999\"\nfmt -1000 -> \"-1,000\"\nfmt -123456 -> \"-123,456\"\nfmt -0.25 -> \"-0.25\""
+  },
+  {
+    "id": "l3-long-fractions",
+    "level": 3,
+    "name": "The fraction is never grouped",
+    "sample": false,
+    "input": "Fmt 1234.5678\nFmt 0.123456\nFmt 1000000.0001\nFmt 999999.999\nFmt 0.5",
+    "expected": "fmt 1234.5678 -> \"1,234.5678\"\nfmt 0.123456 -> \"0.123456\"\nfmt 1000000.0001 -> \"1,000,000.0001\"\nfmt 999999.999 -> \"999,999.999\"\nfmt 0.5 -> \"0.5\""
+  },
+  {
+    "id": "l3-float-digits",
+    "level": 3,
+    "name": "The digits String(n) gives, no float noise",
+    "sample": false,
+    "input": "Fmt 0.1\nFmt 1234567.891\nFmt 0.30000000000000004\nFmt 1.005\nFmt 0.000001",
+    "expected": "fmt 0.1 -> \"0.1\"\nfmt 1234567.891 -> \"1,234,567.891\"\nfmt 0.30000000000000004 -> \"0.30000000000000004\"\nfmt 1.005 -> \"1.005\"\nfmt 0.000001 -> \"0.000001\""
+  },
+  {
+    "id": "l3-large",
+    "level": 3,
+    "name": "Past the safe integers",
+    "sample": false,
+    "input": "Fmt 9007199254740991\nFmt 9007199254740993\nFmt 12345678901234567890\nFmt -100000000000000000000",
+    "expected": "fmt 9007199254740991 -> \"9,007,199,254,740,991\"\nfmt 9007199254740993 -> \"9,007,199,254,740,992\"\nfmt 12345678901234567890 -> \"12,345,678,901,234,567,000\"\nfmt -100000000000000000000 -> \"-100,000,000,000,000,000,000\""
+  },
+  {
+    "id": "l3-not-finite",
+    "level": 3,
+    "name": "NaN and the infinities",
+    "sample": false,
+    "input": "Fmt NaN\nFmt Infinity\nFmt -Infinity\nFmt 1000",
+    "expected": "fmt NaN -> \"NaN\"\nfmt Infinity -> \"Infinity\"\nfmt -Infinity -> \"-Infinity\"\nfmt 1000 -> \"1,000\""
+  },
+  {
+    "id": "l3-with-commas",
+    "level": 3,
+    "name": "The string method still works next to the formatter",
+    "sample": false,
+    "input": "Fmt 1234\nCommas \"1234\"\nSep \"1234\" \"\"\nEnum \"12\"",
+    "expected": "fmt 1234 -> \"1,234\"\ncommas \"1234\" -> \"1,2,3,4\" string\nsep \"1234\" \"\" -> \"1234\" string\nenum \"12\" -> 0,1"
+  }
+]
