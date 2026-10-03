@@ -1,20 +1,19 @@
 import type { Problem, TestCase } from '../types'
+import referenceJavaScript from './gemini-expand-string.reference.js?raw'
 import referencePython from './gemini-expand-string.reference.py?raw'
+import runnerJavaScript from './gemini-expand-string.runner.js?raw'
 import runnerPython from './gemini-expand-string.runner.py?raw'
+import starterJavaScript from './gemini-expand-string.starter.js?raw'
 import starterPython from './gemini-expand-string.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build one class, <code>StringCodec</code>, that works with run-length
-strings. The requirements come in three levels. Each level adds one method to
-the same class.</p>
+<p>Write plain functions that work with run-length strings, the way the
+interviewer asks for them. There is no class to build. The requirements come
+in three levels, and each level adds one function.</p>
 
-<p>Implement the following class:</p>
-
-<pre><code>class StringCodec:
-    def __init__(self)</code></pre>
-
-<p>Each level lists the method it adds.</p>
+<p>Each level lists the function it adds, in Python and in JavaScript. Write
+whichever language you picked in the editor.</p>
 
 <h3>Where this comes from</h3>
 <p>A 2024 Gemini full-time loop, reported on LeetCode Discuss (post 5040574), asked level 1
@@ -23,9 +22,9 @@ Submit the same way: say the edge cases out loud, trace one example by hand,
 then submit once.</p>
 
 <h3>Return values</h3>
-<p>Every method takes a string and returns a string. No method raises an
-exception on valid input.</p>
-<p>The judge shows an empty result as <code>(empty)</code>. Your method
+<p>Every function takes a string and returns a string. No function throws on
+valid input.</p>
+<p>The judge shows an empty result as <code>(empty)</code>. Your function
 returns <code>""</code>, not the text <code>"(empty)"</code>.</p>
 
 <h3>Constraints</h3>
@@ -51,8 +50,9 @@ export const geminiExpandString: Problem = {
     'Build long results with a list and one join',
   ],
   summary:
-    'A Gemini screen question in three levels: expand a run-length string, write the inverse, then expand nested repeat brackets.',
+    'A Gemini screen question in three levels, written as plain functions: expand a run-length string, write the inverse, then expand nested repeat brackets.',
   description,
+  functional: true,
   levels: [
     {
       level: 1,
@@ -65,10 +65,13 @@ export const geminiExpandString: Problem = {
 
 <p>This level adds:</p>
 
-<pre><code>class StringCodec:
-    def expand(self, s: str) -&gt; str</code></pre>
+<pre><code># Python
+def expand(s: str) -&gt; str
 
-<h3>StringCodec.expand(s)</h3>
+// JavaScript
+function expand(s)   // returns a string</code></pre>
+
+<h3>expand(s)</h3>
 <p><code>s</code> is a sequence of runs. Each run is one letter followed by a
 count written in decimal. Return the text where each letter is repeated
 count times, with the runs kept in order.</p>
@@ -103,14 +106,12 @@ one digit turns <code>"a12"</code> into one <code>a</code> and a stray
 <p>The last count ends at the end of the string. A loop that only finishes a
 run when it meets the next letter drops the last run.</p>
 <p>Some hidden cases expand to about 200,000 characters. Collect the pieces in
-a list and join them once.</p>
+a list or an array and join them once.</p>
 
 <h3>Example</h3>
-<pre><code>codec = StringCodec()
-
-codec.expand("a3b1")      # "aaab"
-codec.expand("x2y2z2")    # "xxyyzz"
-codec.expand("c1")        # "c"</code></pre>
+<pre><code>expand("a3b1")      # "aaab"
+expand("x2y2z2")    # "xxyyzz"
+expand("c1")        # "c"</code></pre>
 `,
     },
     {
@@ -124,10 +125,13 @@ codec.expand("c1")        # "c"</code></pre>
 
 <p>This level adds:</p>
 
-<pre><code>class StringCodec:
-    def compress(self, s: str) -&gt; str</code></pre>
+<pre><code># Python
+def compress(s: str) -&gt; str
 
-<h3>StringCodec.compress(s)</h3>
+// JavaScript
+function compress(s)   // returns a string</code></pre>
+
+<h3>compress(s)</h3>
 <p>Replace each block of equal adjacent letters with the letter followed by
 the length of the block, written in decimal.</p>
 <p>Requirements:</p>
@@ -159,11 +163,9 @@ the length of the block, written in decimal.</p>
 the other direction.</p>
 
 <h3>Example</h3>
-<pre><code>codec = StringCodec()
-
-codec.compress("aaab")    # "a3b1"
-codec.compress("abc")     # "a1b1c1"
-codec.compress("zzzz")    # "z4"</code></pre>
+<pre><code>compress("aaab")    # "a3b1"
+compress("abc")     # "a1b1c1"
+compress("zzzz")    # "z4"</code></pre>
 `,
     },
     {
@@ -178,10 +180,13 @@ String, which prep guides list for Gemini's online assessment.</p>
 
 <p>This level adds:</p>
 
-<pre><code>class StringCodec:
-    def decode(self, s: str) -&gt; str</code></pre>
+<pre><code># Python
+def decode(s: str) -&gt; str
 
-<h3>StringCodec.decode(s)</h3>
+// JavaScript
+function decode(s)   // returns a string</code></pre>
+
+<h3>decode(s)</h3>
 <p><code>s</code> uses a different format from <code>expand</code>.
 <code>k[...]</code> means the bracketed part repeated <code>k</code> times.
 Letters outside any bracket appear once. Return the expanded text.</p>
@@ -215,20 +220,18 @@ Some hidden cases nest seventeen levels deep and others place 20,000 groups
 side by side, so avoid rebuilding the whole result on every bracket.</p>
 
 <h3>Example</h3>
-<pre><code>codec = StringCodec()
-
-codec.decode("3[a2[c]]")         # "accaccacc"
-codec.decode("2[abc]3[cd]ef")    # "abcabccdcdcdef"
-codec.decode("abc")              # "abc"</code></pre>
+<pre><code>decode("3[a2[c]]")         # "accaccacc"
+decode("2[abc]3[cd]ef")    # "abcabccdcdcdef"
+decode("abc")              # "abc"</code></pre>
 `,
     },
   ],
   hints: [
     'Walk the string with an index. Take the letter, then move a second index forward over every digit that follows it.',
-    'int("03") is 3, so once you have every digit of a count, leading zeros and a zero count need no special handling.',
+    'int("03") in Python and Number("03") in JavaScript are both 3, so once you have every digit of a count, leading zeros and a zero count need no special handling.',
     'For compress, use two indexes: one at the start of a block, one that walks while the letter stays the same. Append the letter and the distance between them.',
     'For decode, keep a stack of (text built so far, repeat count). Push and reset on "[", pop and repeat on "]".',
-    'Append pieces to a list and join once at the end. Adding to a string in a loop can turn a 200,000 character result quadratic.',
+    'Append pieces to a list or an array and join once at the end. Adding to a string in a loop can turn a 200,000 character result quadratic.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
@@ -242,8 +245,14 @@ codec.decode("abc")              # "abc"</code></pre>
 <p>The interviewer in the 2024 report wanted the first run to pass. Saying
 these out loud before coding is how you earn that.</p>
 
+<h3>Why plain functions</h3>
+<p>None of the three keeps anything between calls, so a class would only be a
+namespace. The interview asks for functions, and that is what the judge calls.
+Wrapping them in a class costs a constructor nobody needs and makes every
+call site longer.</p>
+
 <h3>Level 1: one index, two loops</h3>
-<pre><code>def expand(self, s):
+<pre><code>def expand(s):
     out = []
     i, n = 0, len(s)
     while i &lt; n:
@@ -257,6 +266,7 @@ these out loud before coding is how you earn that.</p>
 <ul>
   <li>The inner loop consumes every digit, so <code>a12</code> and <code>a03</code> both work, and the last run ends naturally when <code>j</code> reaches <code>n</code>.</li>
   <li>There is no "flush after the loop" step, which is where most first attempts drop the last run.</li>
+  <li>In JavaScript the same loop uses <code>letter.repeat(Number(s.slice(i + 1, j)))</code> and an array joined with <code>out.join('')</code>.</li>
 </ul>
 
 <h3>Level 2: two pointers</h3>
@@ -266,7 +276,7 @@ then set <code>i = j</code>. The count is written even when it is 1, which
 keeps the output a valid input for level 1.</p>
 
 <h3>Level 3: a stack of frames</h3>
-<pre><code>def decode(self, s):
+<pre><code>def decode(s):
     stack = []
     current, count = [], 0
     for ch in s:
@@ -301,7 +311,7 @@ keeps the output a valid input for level 1.</p>
   <li>Treating a zero count as an error, or as one letter.</li>
   <li>Skipping the count of 1 in <code>compress</code>, which produces <code>"a3b"</code>, a string <code>expand</code> cannot read.</li>
   <li>Merging <code>a</code> and <code>A</code> into one block.</li>
-  <li>Building the result with <code>+=</code> in a loop. CPython often gets away with it, Java's <code>String</code> and many other languages do not.</li>
+  <li>Building the result with <code>+=</code> in a loop. CPython and V8 often get away with it, Java's <code>String</code> and many other languages do not.</li>
 </ul>
 
 <h3>Follow-ups the interviewer will reach for</h3>
@@ -311,28 +321,9 @@ keeps the output a valid input for level 1.</p>
   <li><strong>Random access.</strong> Return the k-th character of the expanded text without building it. Store each run's end offset and binary search, or for level 3 compute lengths bottom up and walk down.</li>
 </ul>
 `,
-  classMap: {
-    nodes: [
-      {
-        name: 'StringCodec',
-        owns: ['nothing between calls, every method is a pure function of its input'],
-        answers: [
-          'what text does this run list stand for',
-          'what run list describes this text',
-          'what does this nested string expand to',
-        ],
-      },
-    ],
-    edges: [],
-    flows: {
-      expand: ['StringCodec'],
-      compress: ['StringCodec'],
-      decode: ['StringCodec'],
-    },
-  },
-  starter: { python: starterPython },
-  runner: { python: runnerPython },
-  reference: { python: referencePython },
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: { python: runnerPython, javascript: runnerJavaScript },
+  reference: { python: referencePython, javascript: referenceJavaScript },
   loadTests: () =>
     import('./gemini-expand-string.tests.json').then((module) => module.default as TestCase[]),
 }
