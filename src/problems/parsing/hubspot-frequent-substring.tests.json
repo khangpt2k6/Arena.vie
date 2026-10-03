@@ -10,16 +10,7 @@
       {
         "cmd": "New inengineering",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'inengineering'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 2",
@@ -28,9 +19,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'inengineering'",
               "2"
             ],
             "returns": "'in'"
@@ -44,9 +36,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'inengineering'",
               "1"
             ],
             "returns": "'n'"
@@ -60,9 +53,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'inengineering'",
               "3"
             ],
             "returns": "'ine'"
@@ -76,9 +70,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'inengineering'",
               "13"
             ],
             "returns": "'inengineering'"
@@ -92,9 +87,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'inengineering'",
               "14"
             ],
             "returns": "''"
@@ -114,16 +110,7 @@
       {
         "cmd": "New aaaa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'aaaa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 2",
@@ -132,9 +119,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'aaaa'",
               "2"
             ],
             "returns": "'aa'"
@@ -148,9 +136,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'aaaa'",
               "3"
             ],
             "returns": "'aaa'"
@@ -164,9 +153,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'aaaa'",
               "4"
             ],
             "returns": "'aaaa'"
@@ -176,16 +166,7 @@
       {
         "cmd": "New abababa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abababa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 3",
@@ -194,9 +175,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abababa'",
               "3"
             ],
             "returns": "'aba'"
@@ -210,9 +192,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abababa'",
               "5"
             ],
             "returns": "'ababa'"
@@ -222,16 +205,7 @@
       {
         "cmd": "New aabaabaa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'aabaabaa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 4",
@@ -240,9 +214,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'aabaabaa'",
               "4"
             ],
             "returns": "'aaba'"
@@ -262,16 +237,7 @@
       {
         "cmd": "New zzaa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'zzaa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -280,9 +246,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'zzaa'",
               "1"
             ],
             "returns": "'z'"
@@ -292,16 +259,7 @@
       {
         "cmd": "New cdababcd",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'cdababcd'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 2",
@@ -310,9 +268,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'cdababcd'",
               "2"
             ],
             "returns": "'cd'"
@@ -322,16 +281,7 @@
       {
         "cmd": "New bbaab",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'bbaab'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -340,9 +290,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'bbaab'",
               "1"
             ],
             "returns": "'b'"
@@ -356,9 +307,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'bbaab'",
               "2"
             ],
             "returns": "'bb'"
@@ -368,16 +320,7 @@
       {
         "cmd": "New xyzxyz",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'xyzxyz'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -386,9 +329,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'xyzxyz'",
               "1"
             ],
             "returns": "'x'"
@@ -402,9 +346,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'xyzxyz'",
               "3"
             ],
             "returns": "'xyz'"
@@ -424,16 +369,7 @@
       {
         "cmd": "New a",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'a'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -442,9 +378,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'a'",
               "1"
             ],
             "returns": "'a'"
@@ -458,9 +395,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'a'",
               "2"
             ],
             "returns": "''"
@@ -470,16 +408,7 @@
       {
         "cmd": "New",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "''"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -488,9 +417,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "''",
               "1"
             ],
             "returns": "''"
@@ -500,16 +430,7 @@
       {
         "cmd": "New hubspot",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'hubspot'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 7",
@@ -518,9 +439,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'hubspot'",
               "7"
             ],
             "returns": "'hubspot'"
@@ -534,9 +456,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'hubspot'",
               "8"
             ],
             "returns": "''"
@@ -550,9 +473,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'hubspot'",
               "6"
             ],
             "returns": "'hubspo'"
@@ -572,16 +496,7 @@
       {
         "cmd": "New abcdefg",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abcdefg'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -590,9 +505,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abcdefg'",
               "1"
             ],
             "returns": "'a'"
@@ -606,9 +522,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abcdefg'",
               "2"
             ],
             "returns": "'ab'"
@@ -622,9 +539,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abcdefg'",
               "5"
             ],
             "returns": "'abcde'"
@@ -634,16 +552,7 @@
       {
         "cmd": "New qwerty",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'qwerty'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 3",
@@ -652,9 +561,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'qwerty'",
               "3"
             ],
             "returns": "'qwe'"
@@ -674,16 +584,7 @@
       {
         "cmd": "New abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaabaabcaadaadddbddbaaccdaccccdccbacdadadaccdadcbabaabcbbcdadddadddcbcbccbbbadbbaabbccccdabbbdbbbddcbdbdaabaadddcbbbbabcbacbddacbabaddbdaddbdcbadabaacccaddbabdcacdcdbbdadbadcccccccbbccdbadaadaaccacbccbcdbbbadbcacabcdcbdcaaabcbcddaccdadbbcbbdbdbbcbdaccbcbdbabbbabacdcbdabcacbbacbbcccccbcdadadbbbdbaabcadcaadbaaabbaaaccbcbdbbaaddccadaaccaddaacabcdddabdbabdbaaadccbaddaacdbcabacdaaacdddaadccdacdbddcadbcdaadccddccccaabddcbadaddacbbdcdcabdbbcaadbdbadcaddbdcbbcbbadccdacadabacaaacbbdabcadcddadabdbdbcaacaaccdabbbaaccdacdccbbbcccbbbbbdbddadbdcbbccbbddadabbbdcdcdbdcddbcdccdcaaadadadbcbcbddbabbcbbcadaadddbccdcdabbacdbbbaacabcdbcbdbccbcbcbbcaadcbddbcadbccdaadddabaaaadcbcbbcabcbcccdcbbcdbcbadbcdbcaabdbbadbadddbbbbaddbbdaabcadcbcadaccadbdcbcacbdaadbbabcadcacdccbbaccddbdbbcbddbcbaabacbccbdabaabaabdbabdbaccadbbdacacbaccdadbdaddacccabacdaddacccaadaddbababacacdcbbdaaabcccbbcbaddaaacdacbacaaaabcabcdbabadaddbdabccaccddaabababbbcaaaabcacdaaaccdcaaabbbdaaabbaacadabdabacccbdbabacbbaababdbacbacbdbaddbacadddbccacbcbaccdddaacadababcbbcbcccbabdabdbbdbddaacbcadbccdbabcdbcbbbcbaacababbcddcabbbbaadabaaaaabadbbabcdabaadcccdbcdabbabdcdddcabbbaddbaabaddcbaccdbbdaababdaabdadacacabaadcbadadbbbaabbacaacddaccaabbacdcccabaddbbccdddbdadbaddbdcaabaabcbabdcbdcbdbddaabdcaaadbacbaabddabcdaaabbaadaabcdbddbcddcaadbacccbcdbdacccddbaacbccbcddcacbbdabbaddbbbcaccdcdddcbbcdbaabbdcbdcbaacbbcbabbdcbcbcaacddcbddcbccaadbcbacadbabbdacacbadbcccbbadbdbcdbddbddacbcccbadaabcacccccdabcdbcbdbacddbdadcabccaacccdcacdbabbdbddaaddaadcaaaabacbdddcdaddcdcabaadbbccdcaddbaadddcabcddddcaaaacadacbbdcbddbcacdbccaaadbdddcddacbbaacbccaadcaddbccbabbaaddaacbcbbaabaadaacdbbabdbdabcdbccacaabddcaaccdddcbaaacdcbacacadacbababddabacddadacaabdaddcbcbbcbcabcddcbbdaddbccbdddacaddbadaabcddccbcdaddcdbcdabcabdcaddadbbdaccaccdcbadbdcdcbcddbaadabacabcabddabcaabcbccdbbdaaddbcccdabdacdabdddcaccbdacddcaaabcdddacdbdcabdcadddacabadbbacbdcacccdbadbdacdabcdbccadbbcadcbcbbacbaccbbbbbabddbbdcbdbdabbbdbdccbaadccdbaadacbcaaddddcacadbddaddacbdabbdbbaabdcaccccdabadaddcaaddbdaabccccabadcbcdcabdcacbbcaaddbdaddcbdadcaccadcbaabccdbcdccaacbcbddadccbadaddbcdabacdcbdbcdbdcdcdbdacbaaccddbcdadadcabdccdaaddcacaadbbbddddacccbbaadcacaaabdbbbcbdddbddabddaadddbcaccbcaabacacaccccbccaddaacaabdddadbdcdbdacdbddbbdbcdcababddcdcaccdacdaadbcccbcabcdabdccccabddabcddcdbadcddcbbbacbdcddcbdaacdbddbbbacdaacccbbdcbaacacccccadabbcdbdbabbbbbccbadaabadbbdcdbdadccbcbaacbdcaaaccccbcadcaacccdacdddcadaadbdcbacdcdaccaacaddcddcdcdcbbbacbcacaacdcbcbacccacbcaccdcbabbbcaabaaabdacaaacbddacbbadacdadbdcbcdbbcbbbbcbcadcdbdcdccbadbccbdcdcabddaaaacbdcddcdcccdadbccabbdcbdbcdcdcdabaabdaadbadbcbdacbbabbdacdccdadbbcabbdcbbcdbcadbababadadacadbcbabdbddcdadadcdcaaaacbccccaabadddcbacaadcabdcacabacbbdccdcaadadaddbdaaacbcacbabadccbdbccabbbdaaacacdcbdbcbadacdbcbbacadcdcadcbbbadccdddabdbcdacccadbdcccabdcdadcadbdaabcdabbbbdbcacdacdaddacbdbabaddcdbabacdabadddbadbdcbadbbcdccbbddddbabbcdbbcdddbbabdab",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab..."
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -692,9 +593,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "1"
             ],
             "returns": "'a'"
@@ -708,9 +610,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "2"
             ],
             "returns": "'db'"
@@ -724,9 +627,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "3"
             ],
             "returns": "'add'"
@@ -740,9 +644,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "4"
             ],
             "returns": "'addb'"
@@ -756,9 +661,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "5"
             ],
             "returns": "'adbdc'"
@@ -772,9 +678,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "6"
             ],
             "returns": "'abddab'"
@@ -788,9 +695,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abbabdbdcbbbcaabddabdbadbaddbcddabdabadbcbabdacaaaacabcddccdbdacdbcbaacddddcdbaadbdcacbdabaccddbbdbcaadabbdcccaacaab...",
               "7"
             ],
             "returns": "'aacabcd'"
@@ -810,16 +718,7 @@
       {
         "cmd": "New mississippi",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'mississippi'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 1",
@@ -828,9 +727,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "1"
             ],
             "returns": "'i'"
@@ -844,9 +744,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "2"
             ],
             "returns": "'is'"
@@ -860,9 +761,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "3"
             ],
             "returns": "'iss'"
@@ -876,9 +778,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "4"
             ],
             "returns": "'issi'"
@@ -892,9 +795,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "1"
             ],
             "returns": "'i'"
@@ -908,9 +812,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "2"
             ],
             "returns": "'is'"
@@ -924,9 +829,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "11"
             ],
             "returns": "'mississippi'"
@@ -940,9 +846,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'mississippi'",
               "12"
             ],
             "returns": "''"
@@ -962,16 +869,7 @@
       {
         "cmd": "New inengineering",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'inengineering'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 2 3",
@@ -980,9 +878,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'inengineering'",
               "2",
               "3"
             ],
@@ -997,9 +896,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'inengineering'",
               "1",
               "2"
             ],
@@ -1014,9 +914,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'inengineering'",
               "2",
               "0"
             ],
@@ -1031,9 +932,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'inengineering'",
               "2"
             ],
             "returns": "'in'"
@@ -1047,9 +949,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'inengineering'",
               "13",
               "5"
             ],
@@ -1064,9 +967,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'inengineering'",
               "14",
               "1"
             ],
@@ -1087,16 +991,7 @@
       {
         "cmd": "New cdababcd",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'cdababcd'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 2 10",
@@ -1105,9 +1000,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'cdababcd'",
               "2",
               "10"
             ],
@@ -1118,16 +1014,7 @@
       {
         "cmd": "New zzaa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'zzaa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 1 2",
@@ -1136,9 +1023,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'zzaa'",
               "1",
               "2"
             ],
@@ -1149,16 +1037,7 @@
       {
         "cmd": "New abcabcabd",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abcabcabd'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 3 3",
@@ -1167,9 +1046,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'abcabcabd'",
               "3",
               "3"
             ],
@@ -1190,16 +1070,7 @@
       {
         "cmd": "New aaaa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'aaaa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 2 5",
@@ -1208,9 +1079,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaaa'",
               "2",
               "5"
             ],
@@ -1225,9 +1097,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaaa'",
               "1",
               "3"
             ],
@@ -1238,16 +1111,7 @@
       {
         "cmd": "New abc",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abc'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 1 9",
@@ -1256,9 +1120,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'abc'",
               "1",
               "9"
             ],
@@ -1273,9 +1138,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'abc'",
               "4",
               "2"
             ],
@@ -1296,16 +1162,7 @@
       {
         "cmd": "New aaabbbaaa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'aaabbbaaa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 2 3",
@@ -1314,9 +1171,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabbbaaa'",
               "2",
               "3"
             ],
@@ -1331,9 +1189,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabbbaaa'",
               "3",
               "4"
             ],
@@ -1344,16 +1203,7 @@
       {
         "cmd": "New abababa",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abababa'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 3 2",
@@ -1362,9 +1212,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'abababa'",
               "3",
               "2"
             ],
@@ -1379,9 +1230,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'abababa'",
               "2",
               "2"
             ],
@@ -1402,16 +1254,7 @@
       {
         "cmd": "New aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabbcccabbbcababbaacabcabaccbbcbacbcccabcabacaaacccbaabbcbcbbcabaacabcaabaaacababccbcbcbacbbcccbbbabacacbabacaabacaaabacbbbcaabaaaccaabccabaccbccbcbcbcbbbcbabaccbccbbbaacaabababbcacbbbbcbbccccbccbbacabacbbabbaaacbabcccabccbbacabbbaacbaaaaabcbabbbaacacababcaccacacbaaaabaabbaccbaabcbbbbbbaaaaaaacabbccaaaabacccbabaaaababacaccabccbbbcaabaabbbcbcaaacbcaaacbabababbabbbcabbacccaabcbaabaaaccbccccccccccbaaabbaaabccbbaabbacbbbababcaabcbaccccaccaabaaaaacacccacbacbbacbaacccbcaaaaabaaabbacbaabacccabcaacbababbababccccbaaabbacacabbbabacbcbbcbccaabcacacccbacacbcacbcaabcbcccabaccaccabcaabbaccaacccbacbaababcbcabccacbabcacaacabccaaaacaaaaacccacaababacaccbbccabbccbaaacaaccaacabbbaccacbbccabbacaaacacababbcababbbbacabbbbbaabbacaabcacbbacbccbbbcbabaabbaacabccbacccbcabbbcaabbbabbabccbaacbbcbababcabbcabacacaccacbacbacbabcbaacbcbbacabbababbcbabccbbcccbcabababbbcbbcababaacacbccccbcaacccccccabccabababaaccabcbbacaaccbbacbcbbaabbaabcabbbaaacbabaaccbbabaabaccaccbbbbaacbcaacaabacbcabcbccaaacbabcacbaaabccaabcbbaaccbcccbbbccbaacaaacbbbbbcbcabcbacacbaaabbcccaabcbbaaccccbbacbbccbbbcacbaabbaaccacabcabbcacbbbbaaaacbabccccacbccacaaccbaaaabacaacbcacbcaaaababcbcabbaaacbabbbcbcbbbcbbccabbbbaabcabcaaabacabbaacbaabaccabacbacbcccbccbbabcccabcacbcbcbbcbacbcccbbcaabbcbabbbbcbbcbacbbbababaaaacabccbacbbcaabccbcbaaccbbacaccbccaaccbabcccabbcccacaabcccabbbacbacacaaaabaccacabaabacbabbbbcacbbaabacbbbcaccbbbacbcbbababccccaacbbcacccacbaaaabcbbbabcabaaabcbabcaccaacbaaaaccaacacbbaaaaccbaaaccacaccacbbabbacaacaacccccbabababaabacbabbbabbaaabbabbccbcabaabcacababacaacaaaaaccbababcbcaacbbcaaacaaaabaaacbcbbcccaccaaabbacaabccccaacabbccbabbabaccaaccabbbcccbcaacabbaacabccabbcacbcacccccbacaacaccacbbbcacbacbababbbcccbccabbbaccbacbbcaaaabccccbbbbcabccbbacccbbaaacaaaabbbcaababbbabbcbccacbcbaaacccbccbbaacccccbcbbaacabcabacacccbcabcacaccaccacbbbaaaaaacaacabcaabbbcacaacccbbbbccbbbaaabbccbababbcccbabbcbbaaabbbbcaccbccccbcbcbccbbcccaabbbacbbaccccacacccabaabaaabbacbabccbcacacbaacbbccacabbbaacaacbacbbbcacbccbabacacaabcaaccccccbccbbaacacbbcbaabcbbaaccbbbabaccbbccaaacaabbcaababaabcccbbbbabbcbaccbacbcbbaabbccccaccababbbccccaaacbbbaccaaabbaabaacaabcccbbcbccacccaabcbbaaccbacbbababcacbccbcbaacaaaaccccacabbbcbbcccbaccbcaacacbacbbbaabbcacabbcabbabbbccacaaabbacacbbbcaabbcbcaacccaaaacbcaaacaabbcacccacccccbbaacbcccbabbcbbabaabcccbccccaccaacbabbbbabccaaaaaccbccababaacaaabcccbcbbbbacabacbababccccaaccbcaccbaacccbacbbccbacccaccccaabbcaacaabacbacaabbabcabbbacbcabcbcbccbaabbacbcabcccbcbcacbbcabbbaccabcccacccbaaacbcbcbcbabcbcbacaaaccacbcabcbcccbccbaabccccabbccbabbabacaabbbbacacaabbcbcbcbbbaaacbbcccbbbabcbcbcabaacabcaabccccbabaaaaabbaaccccbacccccbaaabcaabbbccaccabcbcbccacacabccacbbaacbacccaacacbccbbabcaabbababbabbbcaabaababbbbbacccbbabccacbbbacabacacacbbaabbabaacacccabbccccbbcbababaabaabbcabbbcacabacaccacccabaaabacbaaaabbcaaabaababbbcacacccbaabacbcabcbccabbbcbaacabbaacbcbcccabaccababbbaaabcaaabacbccaababcbaaabacabaabbbccaacabbcaacaaaababcaccaacacbacacaaabcbaaacabcbcbaaccbbcbacabacabaabcbaabccbacbbbabbaccabaaccaacbccccbcacaabaccbbabcbbababbccabcacaacbccbbbbacaabbabccaaaabccabaccbcacacccbbbabbbbabbabacabbbcbcabaabaacaabaababbbaaacabcaacabacaccbccbaccbccbaabcbbaaaabacbabcaccaccaccbabaaaacccbabcbaaabcabcbcccaabbaaabbccbcbcbbbcbacaaabcbbbbbbaacacbbaaaabccacbabccacacabbbccaccbcccbccbaabaaaabbbcaabaccbbcccacbabcacabaacbbbcbbabbbaccbcaabcccbbabaacaccacbacccbabbbaacbaaacabaaacaccaaaaacbacaabcbcbbcacbcabaacabcccccbaacccaacbbcbcaabcacacbcccbaccacababaccacbbcbcccbbbbbbcabbaaccccabaacabcacbacabbbaacabccabbccbabbcbcbcacacbccbcbbccccaccaaaacabacbbacababbbccbbcacacaabbbabaacacccbaaacbcaabbaaaacabcacbacaabcbcbcbbbbcacbabcabbacccccacbcaabaaacabcabcbbcaaccccccbccbaaaabcbbacacacbbbcabaacabccbcacccaababbbbbbbcacaaababaaaacbbbccbcbcabbaaccacbcbaacbbabcbcbcaaabacbbbaaaccbccbabbaccaacabbacacaabcbbbcabcaccaabaabacccababaaacabbcaccacaacaacabbbbcbbcacaabccbacaccbcaaabcbaaaaacbbabcccabcaacaacaaccabbccccababbccbbccbacbbbacbaacbccbbbbbacbbbbc",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabb..."
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 1 3",
@@ -1420,9 +1263,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabb...",
               "1",
               "3"
             ],
@@ -1437,9 +1281,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabb...",
               "2",
               "5"
             ],
@@ -1454,9 +1299,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabb...",
               "3",
               "5"
             ],
@@ -1471,9 +1317,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabb...",
               "5",
               "4"
             ],
@@ -1488,9 +1335,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'aaabaccacacbaaaabcbacacbbacccaaaaabbbabbcaaaccaabcabccbbabbccababbbaaaabacaaccacacaaccbaacabbcbcaccccbacacbccccacabb...",
               "8",
               "3"
             ],
@@ -1511,16 +1359,7 @@
       {
         "cmd": "New",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "''"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 1 3",
@@ -1529,9 +1368,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "''",
               "1",
               "3"
             ],
@@ -1546,9 +1386,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "''",
               "1"
             ],
             "returns": "''"
@@ -1558,16 +1399,7 @@
       {
         "cmd": "New q",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'q'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Top 1 1",
@@ -1576,9 +1408,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'q'",
               "1",
               "1"
             ],
@@ -1593,9 +1426,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "",
+            "method": "top_frequent",
             "args": [
+              "'q'",
               "1",
               "0"
             ],
@@ -1616,16 +1450,7 @@
       {
         "cmd": "New inengin",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'inengin'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Add eering",
@@ -1634,7 +1459,15 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
+            "method": "__init__",
+            "args": [
+              "'inengin'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'eering'"
@@ -1650,8 +1483,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -1666,8 +1499,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "2",
               "3"
@@ -1683,7 +1516,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'in'"
@@ -1699,8 +1532,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -1715,8 +1548,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "3"
             ],
@@ -1737,16 +1570,7 @@
       {
         "cmd": "New",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "''"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 2",
@@ -1755,9 +1579,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "''",
               "2"
             ],
             "returns": "''"
@@ -1771,7 +1596,15 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
+            "method": "__init__",
+            "args": [
+              "''"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'a'"
@@ -1787,8 +1620,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -1803,7 +1636,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'a'"
@@ -1819,8 +1652,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -1835,7 +1668,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'b'"
@@ -1851,7 +1684,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'a'"
@@ -1867,7 +1700,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'b'"
@@ -1883,8 +1716,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -1899,8 +1732,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "2",
               "4"
@@ -1916,8 +1749,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "3"
             ],
@@ -1938,16 +1771,7 @@
       {
         "cmd": "New abab",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'abab'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Most 2",
@@ -1956,9 +1780,10 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "",
             "method": "most_frequent",
             "args": [
+              "'abab'",
               "2"
             ],
             "returns": "'ab'"
@@ -1972,7 +1797,15 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
+            "method": "__init__",
+            "args": [
+              "'abab'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'cdcdcd'"
@@ -1988,8 +1821,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -2004,7 +1837,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'d'"
@@ -2020,8 +1853,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -2036,8 +1869,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "2",
               "3"
@@ -2053,7 +1886,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'abababab'"
@@ -2069,8 +1902,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -2085,8 +1918,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "2",
               "3"
@@ -2108,16 +1941,7 @@
       {
         "cmd": "New xy",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'xy'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Add zx",
@@ -2126,7 +1950,15 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
+            "method": "__init__",
+            "args": [
+              "'xy'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'zx'"
@@ -2142,7 +1974,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'yz'"
@@ -2158,7 +1990,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'xyz'"
@@ -2174,8 +2006,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "3"
             ],
@@ -2190,8 +2022,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "3",
               "3"
@@ -2207,7 +2039,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'x'"
@@ -2223,7 +2055,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'yzx'"
@@ -2239,8 +2071,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "4"
             ],
@@ -2255,8 +2087,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "4",
               "2"
@@ -2286,16 +2118,7 @@
       {
         "cmd": "New cd",
         "out": [],
-        "calls": [
-          {
-            "target": "SubstringCounter",
-            "method": "__init__",
-            "args": [
-              "'cd'"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Add abab",
@@ -2304,7 +2127,15 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
+            "method": "__init__",
+            "args": [
+              "'cd'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'abab'"
@@ -2320,8 +2151,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -2336,7 +2167,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'cd'"
@@ -2352,8 +2183,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],
@@ -2368,8 +2199,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "top",
+            "target": "SubstringStream",
+            "method": "ranking",
             "args": [
               "2",
               "2"
@@ -2385,7 +2216,7 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
+            "target": "SubstringStream",
             "method": "add",
             "args": [
               "'ab'"
@@ -2401,8 +2232,8 @@
         ],
         "calls": [
           {
-            "target": "SubstringCounter",
-            "method": "most_frequent",
+            "target": "SubstringStream",
+            "method": "leader",
             "args": [
               "2"
             ],

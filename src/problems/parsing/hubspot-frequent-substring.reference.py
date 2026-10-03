@@ -1,3 +1,37 @@
+# Levels 1 and 2 are plain functions over a text you already have. Level 3
+# has to remember what it read between calls, so it is the one small class.
+
+
+def _window_counts(text, k):
+    """Every length-k window of text, counted, in first occurrence order.
+
+    A dict keeps insertion order, and windows are inserted in the order they
+    first start, so the dict itself carries the tie-break.
+    """
+    counts = {}
+    for start in range(len(text) - k + 1):
+        window = text[start:start + k]
+        counts[window] = counts.get(window, 0) + 1
+    return counts
+
+
+# ---- level 1 ----------------------------------------------------------
+def most_frequent(text: str, k: int) -> str:
+    counts = _window_counts(text, k)
+    # max() returns the first of several equal maxima, which is the earliest
+    # first occurrence because of the dict's order.
+    return max(counts, key=counts.get) if counts else ''
+
+
+# ---- level 2 ----------------------------------------------------------
+def top_frequent(text: str, k: int, n: int) -> list[str]:
+    counts = _window_counts(text, k)
+    # sorted() is stable, so sorting on the count alone keeps equal counts in
+    # first occurrence order.
+    return sorted(counts, key=lambda window: -counts[window])[:n]
+
+
+# ---- level 3 ----------------------------------------------------------
 class _WindowIndex:
     """Every length-k window read so far, counted, for one value of k.
 
@@ -41,28 +75,26 @@ class _WindowIndex:
         return self._leader
 
     def top(self, n):
-        # The dict is in first occurrence order and sorted() is stable, so
-        # sorting on the count alone already breaks ties the right way.
         ranked = sorted(self._counts, key=lambda window: -self._counts[window])
         return ranked[:n]
 
 
-class SubstringCounter:
-    """Answers which substrings of a growing text occur most often."""
+class SubstringStream:
+    """The same questions over a text that keeps growing."""
 
     def __init__(self, text=''):
         self._chars = list(text)
         self._indexes = {}
 
-    def most_frequent(self, k):
-        return self._index(k).leader()
-
-    def top(self, k, n):
-        return self._index(k).top(n)
-
     def add(self, chunk):
         self._chars.extend(chunk)
         return len(self._chars)
+
+    def leader(self, k):
+        return self._index(k).leader()
+
+    def ranking(self, k, n):
+        return self._index(k).top(n)
 
     def _index(self, k):
         """The index for k, brought up to date with everything read so far."""
