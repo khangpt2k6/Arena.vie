@@ -91,6 +91,7 @@ export const lruCache: Problem = {
   slug: 'lru-cache',
   title: 'LRU Cache',
   difficulty: 'Medium',
+  companies: ['hubspot'],
   budgetMinutes: 35,
   category: 'classic',
   group: 'modelling',

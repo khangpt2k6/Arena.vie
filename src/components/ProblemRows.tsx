@@ -7,6 +7,8 @@ import type { ProblemProgress, ProblemStatus } from '../lib/storage'
 import { toggleFavorite, useFavorites } from '../lib/favorites'
 import { Sparkle } from './brand/Sparkle'
 import { EmptyState } from './ui/EmptyState'
+import { CompanyTagMark } from './companies/CompanyTagMark'
+import { companiesOf } from '../data/companyTags'
 
 /**
  * The problem list, shared by the list page and the roadmap.
@@ -156,12 +158,17 @@ function Row({
       {daily ? <DailyMark /> : <StatusMark value={entry?.status ?? 'todo'} />}
       {/* The link's overlay covers the row, so the whole row opens the problem
           and the star button sits above it. */}
-      <Link
-        to={`/problem/${problem.slug}`}
-        className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl"
-      >
-        <span className="tabular-nums text-muted">{number}.</span> {problem.title}
-      </Link>
+      <span className="flex min-w-0 items-center gap-2">
+        <Link
+          to={`/problem/${problem.slug}`}
+          className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl"
+        >
+          <span className="tabular-nums text-muted">{number}.</span> {problem.title}
+        </Link>
+        {companiesOf(problem).map((id) => (
+          <CompanyTagMark key={id} id={id} />
+        ))}
+      </span>
       <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
         {timeLabel(problem, entry)}
       </span>

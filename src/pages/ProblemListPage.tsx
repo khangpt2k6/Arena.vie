@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { problems } from '../problems'
 import { DIFFICULTY_ORDER } from '../problems/types'
-import type { Category, Difficulty, Problem, TopicGroupId } from '../problems/types'
+import type { Category, CompanyTag, Difficulty, Problem, TopicGroupId } from '../problems/types'
+import { COMPANY_TAGS, companiesOf } from '../data/companyTags'
+import { CompanyBar } from '../components/dashboard/CompanyBar'
 import { ProblemRows } from '../components/ProblemRows'
 import type { ProblemStatus } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
@@ -34,6 +36,21 @@ export function ProblemListPage() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [sort, setSort] = useState<SortState>({ key: 'default', dir: 'asc' })
+  // In the URL, so /?company=hubspot is a link worth sharing.
+  const [params, setParams] = useSearchParams()
+  const companyParam = params.get('company')
+  const company: CompanyTag | null =
+    companyParam && companyParam in COMPANY_TAGS ? (companyParam as CompanyTag) : null
+  const setCompany = (next: CompanyTag | null) =>
+    setParams(
+      (was) => {
+        const out = new URLSearchParams(was)
+        if (next) out.set('company', next)
+        else out.delete('company')
+        return out
+      },
+      { replace: true },
+    )
 
   const daily = useMemo(() => dailyProblem(), [])
   const visible = useVisibleProblems()
@@ -44,12 +61,19 @@ export function ProblemListPage() {
       const problemStatus: ProblemStatus = progress[problem.slug]?.status ?? 'todo'
       if (favoritesOnly && !favorites.has(problem.slug)) return false
       if (category !== 'all' && problem.category !== category) return false
+      if (company && !companiesOf(problem).includes(company)) return false
       if (topic && !problem.topics.includes(topic)) return false
       if (filters.difficulty !== 'all' && problem.difficulty !== filters.difficulty) return false
       if (filters.status !== 'all' && problemStatus !== filters.status) return false
       if (filters.group !== 'all' && problem.group !== filters.group) return false
       if (!needle) return true
-      const haystack = [problem.title, problem.summary, ...problem.topics, ...problem.oopFocus]
+      const haystack = [
+        problem.title,
+        problem.summary,
+        ...problem.topics,
+        ...problem.oopFocus,
+        ...companiesOf(problem).map((id) => COMPANY_TAGS[id].name),
+      ]
         .join(' ')
         .toLowerCase()
       return haystack.includes(needle)
@@ -68,7 +92,7 @@ export function ProblemListPage() {
         sign * compare[sort.key as keyof typeof compare](a, b) ||
         (catalogIndex.get(a.slug) ?? 0) - (catalogIndex.get(b.slug) ?? 0),
     )
-  }, [category, favorites, favoritesOnly, filters, progress, query, sort, topic, visible])
+  }, [category, company, favorites, favoritesOnly, filters, progress, query, sort, topic, visible])
 
   const counts = useMemo(() => {
     const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
@@ -115,6 +139,10 @@ export function ProblemListPage() {
 
           <div className="animate-fade-up mt-7 [animation-delay:60ms]">
             <TopicTags active={topic} onPick={setTopic} />
+          </div>
+
+          <div className="animate-fade-up mt-4 [animation-delay:80ms]">
+            <CompanyBar problems={visible} active={company} onPick={setCompany} />
           </div>
 
           <div className="animate-fade-up mt-4 [animation-delay:100ms]">

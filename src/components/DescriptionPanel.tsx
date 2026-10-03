@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react'
+import { CompanyTagChip } from './companies/CompanyTagMark'
 import { codeBlock, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem, TestCase } from '../problems/types'
 import { hasVisual } from '../visuals'
@@ -170,6 +171,9 @@ export function DescriptionPanel({
                 <DifficultyBadge value={problem.difficulty} />
               </span>
               <CategoryBadge value={problem.category} />
+              {(problem.companies ?? []).map((id) => (
+                <CompanyTagChip key={id} id={id} />
+              ))}
               {problem.topics.map((topic) => (
                 <span key={topic} className="chip py-0.5 text-[11px] font-medium">
                   {topic}

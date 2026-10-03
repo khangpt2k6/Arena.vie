@@ -43,6 +43,7 @@ export const bankingSystem: Problem = {
   slug: 'banking-system',
   title: 'Banking System',
   difficulty: 'Hard',
+  companies: ['hubspot'],
   budgetMinutes: 75,
   category: 'icf',
   group: 'simulation',

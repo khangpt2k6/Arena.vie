@@ -45,6 +45,7 @@ export const inMemoryDatabase: Problem = {
   slug: 'in-memory-database',
   title: 'In Memory Database',
   difficulty: 'Medium',
+  companies: ['hubspot'],
   budgetMinutes: 45,
   category: 'icf',
   group: 'simulation',
