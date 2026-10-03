@@ -62,6 +62,23 @@ RULES = {
         },
         "required": {2: "blocked", 3: "retry ", 4: "policy "},
     },
+    # Level 2 adds no output of its own, only new kinds of input line, so the
+    # rule is on the input: no option field and no CANCEL before level 2.
+    "gemini-matching-engine": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: [" IOC", " FOK", " MOC", "CANCEL "]},
+        "input_required": {2: "CANCEL "},
+    },
+    "gemini-portfolio-pnl": {
+        "forbidden": {1: ["ERROR insufficient"]},
+        "required": {2: "ERROR insufficient"},
+        "input_forbidden": {
+            1: ["POSITION ", "PNL ", "AVGCOST ", "FEE ", "Perf 2", "Perf 3"],
+            2: ["AVGCOST ", "FEE ", "Perf 3"],
+        },
+        "input_required": {2: "PNL ", 3: "FEE "},
+    },
     "attendance-register": {
         "forbidden": {
             1: ["count ", "roll ", "absent "],
@@ -232,6 +249,25 @@ def main():
                         "{}: no level {} case ever produces '{}'".format(
                             slug, level, phrase
                         )
+                    )
+
+            # The same two rules on the input, for a level that changes what
+            # a line may say rather than what comes back.
+            for level, phrases in rules.get("input_forbidden", {}).items():
+                for test in [t for t in tests if t["level"] <= level]:
+                    for phrase in phrases:
+                        if phrase in test["input"]:
+                            failures.append(
+                                "{}: {} is at level {} but its input contains '{}'".format(
+                                    slug, test["id"], test["level"], phrase
+                                )
+                            )
+
+            for level, phrase in rules.get("input_required", {}).items():
+                at_level = [t for t in tests if t["level"] == level]
+                if not any(phrase in t["input"] for t in at_level):
+                    failures.append(
+                        "{}: no level {} case ever sends '{}'".format(slug, level, phrase)
                     )
 
             print("{:<34} levels {} checked".format(slug, levels))

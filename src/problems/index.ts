@@ -34,6 +34,8 @@ import { bankingSystem } from './icf/banking-system'
 import { buildScheduler } from './icf/build-scheduler'
 import { documentEditor } from './icf/document-editor'
 import { fileHostingService } from './icf/file-hosting-service'
+import { geminiMatchingEngine } from './icf/gemini-matching-engine'
+import { geminiPortfolioPnl } from './icf/gemini-portfolio-pnl'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
@@ -126,8 +128,10 @@ export const problems: Problem[] = [
   trafficLightIntersection,
   fileHostingService,
   inMemoryDatabase,
+  geminiPortfolioPnl,
   bankingSystem,
   documentEditor,
+  geminiMatchingEngine,
   overheatController,
   buildScheduler,
   // Integrating what you do not control
