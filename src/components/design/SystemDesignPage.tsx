@@ -15,6 +15,7 @@ import { CompanyTagChip } from '../companies/CompanyTagMark'
 import { SpoilerGate } from '../SpoilerGate'
 import { Segmented } from '../ui/Segmented'
 import { Answer, Settings } from '../codebase/AssistantPanel'
+import { clearBoard } from './boardStore'
 
 // Excalidraw is a large download, so the board only loads when its tab opens.
 const SoloBoard = lazy(() => import('./SoloBoard'))
@@ -128,7 +129,10 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   const [recorded, setRecorded] = useState<{ ticked: number; total: number } | null>(null)
   const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+  /** Bumped by a reset, so an open board remounts from the cleared entry. */
+  const [boardEpoch, setBoardEpoch] = useState(0)
   const started = useRef(Date.now())
+  const panel = useRef<HTMLElement | null>(null)
 
   const [settings, setSettings] = useState<AiSettings>(loadAiSettings)
   const [editingSettings, setEditingSettings] = useState(false)
@@ -207,6 +211,8 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
       return
     }
     setDraft(EMPTY)
+    clearBoard(problem.slug)
+    setBoardEpoch((value) => value + 1)
     setRecorded(null)
     setFeedback('')
     setConfirmReset(false)
@@ -278,7 +284,16 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
         </div>
       </nav>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => setView('check')} className="btn-amber press h-9 px-4" title="Tick off the rubric against your answer">
+        <button
+          type="button"
+          onClick={() => {
+            setView('check')
+            // On a phone the panel sits below the whole prompt, so bring it up.
+            if (window.matchMedia('(max-width: 1023px)').matches) panel.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+          }}
+          className="btn-amber press h-9 px-4"
+          title="Tick off the rubric against your answer"
+        >
           Check against rubric
         </button>
       </div>
@@ -289,7 +304,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
           onBlur={() => setConfirmReset(false)}
           className={`press hidden h-8 rounded-lg px-2.5 text-[12px] font-semibold md:block ${confirmReset ? 'bg-hard/10 text-hard' : 'text-muted hover:bg-surface-alt hover:text-ink'}`}
         >
-          {confirmReset ? 'Clear every answer?' : 'Reset'}
+          {confirmReset ? 'Clear answers and diagram?' : 'Reset'}
         </button>
         <ProblemClock slug={problem.slug} budgetMinutes={problem.budgetMinutes} solved={solved} />
       </div>
@@ -504,7 +519,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
           </div>
         </main>
 
-        <aside className={`${CARD} flex shrink-0 flex-col lg:shrink lg:overflow-hidden`}>
+        <aside ref={panel} className={`${CARD} flex shrink-0 scroll-mt-2 flex-col lg:shrink lg:overflow-hidden`}>
           <div className="flex shrink-0 overflow-x-auto border-b border-line px-3 py-2">
             <Segmented<View>
               label="Answer views"
@@ -521,7 +536,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
           {view === 'board' ? (
             <div className="h-[70vh] min-h-[420px] lg:h-auto lg:min-h-0 lg:flex-1" data-testid="design-board">
               <Suspense fallback={<p className="p-4 text-[13px] text-muted">Loading the whiteboard...</p>}>
-                <SoloBoard slug={problem.slug} />
+                <SoloBoard key={boardEpoch} slug={problem.slug} />
               </Suspense>
             </div>
           ) : (

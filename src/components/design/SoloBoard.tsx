@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
 import Board from '../room/Board'
+import { boardGeneration, boardKey } from './boardStore'
 
 /**
  * The interview room's whiteboard, for one person.
@@ -14,7 +15,6 @@ import Board from '../room/Board'
  * Stored apart from the synced drafts on purpose: a drawing is far bigger than
  * the written answers and has no business riding every progress sync.
  */
-const KEY_PREFIX = 'oop-arena.v1.design-board:'
 /** Past this a save is skipped rather than risk filling the origin's quota. */
 const MAX_CHARS = 2_000_000
 const SAVE_MS = 800
@@ -37,20 +37,12 @@ function fromBase64(text: string): Uint8Array {
 function loadDoc(slug: string): Y.Doc {
   const doc = new Y.Doc()
   try {
-    const stored = localStorage.getItem(KEY_PREFIX + slug)
+    const stored = localStorage.getItem(boardKey(slug))
     if (stored) Y.applyUpdate(doc, fromBase64(stored))
   } catch {
     // A corrupt or blocked entry starts a blank board rather than a broken one.
   }
   return doc
-}
-
-export function clearSoloBoard(slug: string): void {
-  try {
-    localStorage.removeItem(KEY_PREFIX + slug)
-  } catch {
-    /* Blocked storage has nothing to clear. */
-  }
 }
 
 export default function SoloBoard({ slug }: { slug: string }) {
@@ -62,12 +54,15 @@ export default function SoloBoard({ slug }: { slug: string }) {
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
+    const generation = boardGeneration(slug)
     let timer: ReturnType<typeof setTimeout> | null = null
     const save = () => {
       timer = null
+      // Cleared since this board loaded: its scene is the one being thrown away.
+      if (boardGeneration(slug) !== generation) return
       try {
         const text = toBase64(Y.encodeStateAsUpdate(doc))
-        if (text.length <= MAX_CHARS) localStorage.setItem(KEY_PREFIX + slug, text)
+        if (text.length <= MAX_CHARS) localStorage.setItem(boardKey(slug), text)
       } catch {
         /* Quota or blocked storage. The board still works for this visit. */
       }

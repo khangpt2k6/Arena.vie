@@ -16,7 +16,7 @@ import { DESIGN_STAGE_IDS } from '../src/problems/types'
 const MIN_FOLLOW_UPS = 3
 const MIN_RUBRIC = 3
 /** Typographic dashes are banned from authored text in this repository. */
-const DASHES = /[–—]/
+const DASHES = new RegExp('[' + String.fromCharCode(0x2013, 0x2014) + ']')
 
 const failures: string[] = []
 let checked = 0
