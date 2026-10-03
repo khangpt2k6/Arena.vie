@@ -34,6 +34,8 @@ import { bankingSystem } from './icf/banking-system'
 import { buildScheduler } from './icf/build-scheduler'
 import { documentEditor } from './icf/document-editor'
 import { fileHostingService } from './icf/file-hosting-service'
+import { geminiCurrencyConverter } from './icf/gemini-currency-converter'
+import { geminiExpandString } from './icf/gemini-expand-string'
 import { geminiWalletLedger } from './icf/gemini-wallet-ledger'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
@@ -124,9 +126,11 @@ export const problems: Problem[] = [
   rateLimiter,
   eventBus,
   // Multi-level simulation
+  geminiExpandString,
   trafficLightIntersection,
   fileHostingService,
   inMemoryDatabase,
+  geminiCurrencyConverter,
   geminiWalletLedger,
   bankingSystem,
   documentEditor,
