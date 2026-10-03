@@ -37,6 +37,9 @@ import {
 } from '../supabase/functions/_shared/leetcode.ts'
 import { sliceAt, spinTo } from '../src/lib/wheel.ts'
 import { advance, initialPipeline, type PipelineAction } from '../src/components/leetcode/pipeline.ts'
+import { buildRunner, caseParams, examplesFor, sameAnswer, withExamples } from '../src/problems/leetcode.ts'
+import type { LeetCodeFunctionLevel, LeetCodeSpec } from '../src/problems/types.ts'
+import { runJavaScript } from '../src/lib/runtime/jsHarness.ts'
 
 const failures: string[] = []
 
@@ -497,6 +500,136 @@ async function networkChecks(): Promise<void> {
       /bad shape/,
     ),
   )
+}
+
+// ------------------------------------------------------------ practice track format
+// The generated runners of src/problems/leetcode.ts, run through the real
+// browser harnesses (harness.py under CPython, jsHarness under Node). The
+// promise is that both languages print the same bytes for the same answer.
+
+function runHarnessPy(user: string, runner: string, input: string): { ok: boolean; stdout: string; stderr: string } {
+  const driver = [
+    'import json, sys',
+    "sys.path.insert(0, 'src/lib/runtime/py')",
+    'import harness',
+    'payload = json.loads(sys.stdin.read())',
+    "sys.stdout.write(harness.oop_arena_run(payload['user'], payload['runner'], payload['input']))",
+  ].join('\n')
+  const python = process.platform === 'win32' ? 'py' : 'python3'
+  const raw = execFileSync(python, ['-c', driver], {
+    input: JSON.stringify({ user, runner, input }),
+    encoding: 'utf8',
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+  })
+  return JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string }
+}
+
+{
+  const fn = (name: string, params: string[], extra: Partial<LeetCodeFunctionLevel> = {}): LeetCodeSpec => ({
+    levels: [
+      { kind: 'function', name, params: params.map((param) => ({ name: param, type: 'string' })), returns: 'string', ...extra },
+    ],
+  })
+  const pairs: { name: string; spec: LeetCodeSpec; py: string; js: string; input: string; expected: string }[] = [
+    {
+      name: 'floats round to 5 places, ties to even, integral floats print as ints',
+      spec: fn('f', ['x']),
+      py: 'class Solution:\n    def f(self, x: List[int]) -> List[float]:\n        return [1 / 3, 2.0, -0.0, 0.015625, 1e-7, 12345678901.5, 7]',
+      js: 'var f = function(x) { return [1 / 3, 2.0, -0.0, 0.015625, 1e-7, 12345678901.5, 7] }',
+      input: '[1]',
+      expected: '[0.33333,2,0,0.01562,0,12345678901.5,7]',
+    },
+    {
+      name: 'strings, escapes, unicode, booleans and null',
+      spec: fn('f', ['s']),
+      py: 'class Solution:\n    def f(self, s):\n        return [s, \'a"b\', "c\\\\d", "e\\nf", True, False, None]',
+      js: 'var f = function(s) { return [s, \'a"b\', "c\\\\d", "e\\nf", true, false, null] }',
+      input: '"héllo ✓ 😀"',
+      expected: '["héllo ✓ 😀","a\\"b","c\\\\d","e\\nf",true,false,null]',
+    },
+    {
+      name: 'unordered deep sorts every level the same way',
+      spec: fn('f', ['n'], { unordered: 'deep' }),
+      py: 'class Solution:\n    def f(self, n):\n        return [[2, 1], [0], ["b", "a"]]',
+      js: 'var f = function(n) { return [[2, 1], [0], ["b", "a"]] }',
+      input: '3',
+      expected: '[["a","b"],[0],[1,2]]',
+    },
+    {
+      name: 'void judges the edited first argument',
+      spec: fn('f', ['s'], { returns: 'void' }),
+      py: 'class Solution:\n    def f(self, s: List[str]) -> None:\n        s.reverse()',
+      js: 'var f = function(s) { s.reverse() }',
+      input: '["h","i"]',
+      expected: '["i","h"]',
+    },
+    {
+      name: 'several parameters, one line each, and the prelude names deque',
+      spec: fn('f', ['a', 'b']),
+      py: 'class Solution:\n    def f(self, a: str, b: int) -> str:\n        return "".join(deque([a] * b))',
+      js: 'var f = function(a, b) { return a.repeat(b) }',
+      input: '"ab"\n3',
+      expected: '"ababab"',
+    },
+    {
+      name: 'a large answer prints as the same digest',
+      spec: fn('f', ['s']),
+      py: 'class Solution:\n    def f(self, s):\n        return s * 3000',
+      js: 'var f = function(s) { return s.repeat(3000) }',
+      input: '"éb"',
+      expected: '',
+    },
+    {
+      name: 'design replays the operations on one object',
+      spec: {
+        levels: [
+          {
+            kind: 'design',
+            className: 'Counter2',
+            constructorParams: [{ name: 'start', type: 'integer' }],
+            methods: [
+              { name: 'bump', params: [], returns: 'void' },
+              { name: 'get', params: [], returns: 'integer' },
+            ],
+          },
+        ],
+      },
+      py: 'class Counter2:\n    def __init__(self, start: int):\n        self.n = start\n    def bump(self) -> None:\n        self.n += 1\n    def get(self) -> int:\n        return self.n',
+      js: 'var Counter2 = function(start) { this.n = start }\nCounter2.prototype.bump = function() { this.n += 1 }\nCounter2.prototype.get = function() { return this.n }',
+      input: '["Counter2","bump","get","bump","get"]\n[[5],[],[],[],[]]',
+      expected: '[null,null,6,null,7]',
+    },
+  ]
+  for (const pair of pairs) {
+    const pyRun = runHarnessPy(pair.py, buildRunner(pair.spec, 'python', 1)!, pair.input)
+    const jsRun = await runJavaScript({ userCode: pair.js, runnerCode: buildRunner(pair.spec, 'javascript', 1)!, input: pair.input })
+    const py = pyRun.stdout.trim()
+    const js = jsRun.stdout.trim()
+    check(`format: ${pair.name} (python and javascript agree)`, pyRun.ok && jsRun.ok && py === js, `${py} vs ${js} ${pyRun.stderr}${jsRun.stderr}`)
+    if (pair.expected) check(`format: ${pair.name} (value)`, py === pair.expected, py)
+    else check(`format: ${pair.name} (digest)`, /^"ébéb.* \.\.\. .*\(9002 bytes of JSON, sha256 [0-9a-f]{16}\)$/.test(py), py)
+  }
+
+  const missing = runHarnessPy('x = 1', buildRunner(fn('f', ['s']), 'python', 1)!, '"a"')
+  check('format: no Solution says so', !missing.ok && /class Solution is not defined/.test(missing.stderr), missing.stderr)
+  const lines = runHarnessPy('class Solution:\n    def f(self, s):\n        return s', buildRunner(fn('f', ['s']), 'python', 1)!, '"a"\n"b"')
+  check('format: a wrong line count says how many', !lines.ok && /expected 1 input line/.test(lines.stderr), lines.stderr)
+
+  const tolerant: LeetCodeSpec = { ...fn('f', ['x']), tolerance: 1e-3 }
+  check('format: exact compare by default', !sameAnswer(fn('f', ['x']), '[1.0001]', '[1]') && sameAnswer(fn('f', ['x']), '[1]\n', '[1]'))
+  check('format: tolerance compares numbers', sameAnswer(tolerant, '[1.0001,"a"]', '[1,"a"]') && !sameAnswer(tolerant, '[1.01]', '[1]'))
+  const shown = caseParams(fn('f', ['text', 'k']), 1, '"inengineering"\n2')
+  check('format: params print as name = value', shown.map((p) => `${p.name} = ${p.value}`).join(', ') === 'text = "inengineering", k = 2')
+  const example = examplesFor(fn('f', ['s']), [
+    { id: 'a', level: 1, name: 'a', input: '"a<b"', expected: '"x"', sample: true, explanation: 'Because.' },
+    { id: 'b', level: 1, name: 'b', input: '"c"', expected: '"y"', sample: false },
+  ], 1)
+  check(
+    'format: examples come from samples, escaped',
+    example.includes('Example 1:') && example.includes('s = &quot;a&lt;b&quot;') && example.includes('Because.') && !example.includes('Example 2'),
+    example,
+  )
+  check('format: examples land at the mark', withExamples('<p>a</p><!-- examples --><p>b</p>', 'X') === '<p>a</p>X<p>b</p>')
 }
 
 // ---- summary

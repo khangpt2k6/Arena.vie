@@ -69,17 +69,25 @@ RULES = {
         },
         "required": {2: "blocked", 3: "retry ", 4: "policy "},
     },
+    # LeetCode format: each level calls its own method, so the levels are kept
+    # apart by input shape. Only decode's input has brackets.
     "gemini-expand-string": {
-        "forbidden": {1: ["compress ", "decode "], 2: ["decode "]},
-        "required": {2: "compress ", 3: "decode "},
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {2: ["["]},
+        "input_required": {3: "["},
     },
     "gemini-currency-converter": {
         "forbidden": {1: ["convert ", "best ", " via "], 2: ["best ", " via "]},
         "required": {2: "convert ", 3: "best "},
     },
+    # LeetCode format: level 3 is the design level, the only one whose input
+    # is an operations line, and the only one that ever appends a chunk.
     "hubspot-frequent-substring": {
-        "forbidden": {1: ["top ", "add ", "perf "], 2: ["add ", "perf "]},
-        "required": {2: "top ", 3: "add "},
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {2: ['"SubstringStream"', '"add"']},
+        "input_required": {3: '"add"'},
     },
     "js-add-commas": {
         "forbidden": {1: ["sep ", "enum ", "desc ", "fmt "], 2: ["fmt "]},
@@ -164,10 +172,15 @@ PY_DEF = re.compile(r"\s*def\s+([A-Za-z_]\w*)")
 JS_FUNCTION = re.compile(r"\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(")
 JS_METHOD = re.compile(r"\s+(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{")
 JS_KEYWORDS = {"if", "for", "while", "switch", "catch", "function", "return", "constructor"}
+# LeetCode's JavaScript function stub, `var name = function(`. Its design stub's
+# `Name.prototype.method = function(` lines are left out on purpose: prototype
+# methods elsewhere are named log or warn, words any statement uses, and a
+# design level's methods are already held to this through the Python starter.
+JS_ASSIGNED = re.compile(r"\s*(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function\b")
 
 
 def declared_name(line):
-    for pattern in (PY_DEF, JS_FUNCTION):
+    for pattern in (PY_DEF, JS_FUNCTION, JS_ASSIGNED):
         found = pattern.match(line)
         if found:
             return found.group(1)

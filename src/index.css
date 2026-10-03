@@ -575,6 +575,11 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .prose-problem code { @apply rounded-md bg-surface-alt px-[0.35em] py-[0.1em] font-mono text-[0.84em] font-medium text-ink ring-1 ring-inset ring-line; }
 .prose-problem pre { @apply my-4 overflow-x-auto rounded-xl border border-line bg-surface-alt/70 px-4 py-3 font-mono text-[12.5px] leading-6 text-ink; }
 .prose-problem pre code { @apply bg-transparent p-0 text-[length:inherit] font-normal ring-0; }
+/* A LeetCode format example, drawn from a sample case by src/problems/leetcode.ts. */
+.prose-problem .lc-example > p { @apply mt-5 mb-1.5; }
+.prose-problem .lc-example strong.example { @apply text-[14px] font-bold text-ink; }
+.prose-problem .lc-example-body { @apply mt-0 whitespace-pre-wrap break-words border-l-2 border-l-line-strong; }
+.prose-problem .lc-example-body strong { @apply font-semibold text-ink; }
 
 /* Python token colours, so read only code in the panels matches what the editor
    shows for the same source. Global rather than scoped to .prose-problem

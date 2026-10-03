@@ -25,14 +25,18 @@ const JS_KEYWORDS = new Set(['if', 'for', 'while', 'switch', 'catch', 'function'
  * The name a starter line declares, or nothing.
  *
  * Python: `def name(`. JavaScript: `function name(` at any depth, or a method
- * header `name(args) {` inside a class body. Filtering out private helpers
- * and dunders is left to the caller.
+ * header `name(args) {` inside a class body. LeetCode's JavaScript stubs
+ * count too: `var name = function(` and `Name.prototype.method = function(`.
+ * Filtering out private helpers and dunders is left to the caller.
  */
 export function declaredName(line: string): string | undefined {
   const python = /^\s*def\s+([A-Za-z_]\w*)/.exec(line)
   if (python) return python[1]
   const fn = /^\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/.exec(line)
   if (fn) return fn[1]
+  const assigned =
+    /^\s*(?:(?:var|let|const)\s+|[A-Za-z_$][\w$]*\.prototype\.)([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function\b/.exec(line)
+  if (assigned) return assigned[1]
   const method = /^\s+(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/.exec(line)
   if (method && !JS_KEYWORDS.has(method[1])) return method[1]
   return undefined

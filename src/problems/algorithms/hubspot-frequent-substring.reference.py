@@ -1,5 +1,6 @@
-# Levels 1 and 2 are plain functions over a text you already have. Level 3
-# has to remember what it read between calls, so it is the one small class.
+# Levels 1 and 2 are methods on Solution over a text you already have. Level
+# 3 has to remember what it read between calls, so it is a design class.
+from typing import List
 
 
 def _window_counts(text, k):
@@ -15,20 +16,20 @@ def _window_counts(text, k):
     return counts
 
 
-# ---- level 1 ----------------------------------------------------------
-def most_frequent(text: str, k: int) -> str:
-    counts = _window_counts(text, k)
-    # max() returns the first of several equal maxima, which is the earliest
-    # first occurrence because of the dict's order.
-    return max(counts, key=counts.get) if counts else ''
+class Solution:
+    # ---- level 1 ----------------------------------------------------------
+    def mostFrequent(self, text: str, k: int) -> str:
+        counts = _window_counts(text, k)
+        # max() returns the first of several equal maxima, which is the
+        # earliest first occurrence because of the dict's order.
+        return max(counts, key=counts.get) if counts else ''
 
-
-# ---- level 2 ----------------------------------------------------------
-def top_frequent(text: str, k: int, n: int) -> list[str]:
-    counts = _window_counts(text, k)
-    # sorted() is stable, so sorting on the count alone keeps equal counts in
-    # first occurrence order.
-    return sorted(counts, key=lambda window: -counts[window])[:n]
+    # ---- level 2 ----------------------------------------------------------
+    def topFrequent(self, text: str, k: int, n: int) -> List[str]:
+        counts = _window_counts(text, k)
+        # sorted() is stable, so sorting on the count alone keeps equal counts
+        # in first occurrence order.
+        return sorted(counts, key=lambda window: -counts[window])[:n]
 
 
 # ---- level 3 ----------------------------------------------------------
@@ -82,18 +83,18 @@ class _WindowIndex:
 class SubstringStream:
     """The same questions over a text that keeps growing."""
 
-    def __init__(self, text=''):
+    def __init__(self, text: str):
         self._chars = list(text)
         self._indexes = {}
 
-    def add(self, chunk):
+    def add(self, chunk: str) -> int:
         self._chars.extend(chunk)
         return len(self._chars)
 
-    def leader(self, k):
+    def leader(self, k: int) -> str:
         return self._index(k).leader()
 
-    def ranking(self, k, n):
+    def ranking(self, k: int, n: int) -> List[str]:
         return self._index(k).top(n)
 
     def _index(self, k):

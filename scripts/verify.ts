@@ -15,6 +15,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { problems } from '../src/problems'
+import { runnerFor, sameAnswer } from '../src/problems/leetcode'
 import { declaredName, methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
 import type { Problem, TestCase } from '../src/problems/types'
 import { ADVANCED } from '../src/problems/tiers'
@@ -45,10 +46,15 @@ for case in payload["cases"]:
     error = ""
     started = time.perf_counter()
     try:
+        runner = case.get("runner") or payload["runner"]
+        # The setup line a generated LeetCode runner asks for, run first the
+        # way src/lib/runtime/py/harness.py runs it.
+        if runner.startswith("# @@prelude: "):
+            exec(runner.split(chr(10), 1)[0][len("# @@prelude: "):], namespace)
         exec(compile(payload["user"], "<solution>", "exec"), namespace)
         namespace["TEST_INPUT"] = case["input"]
         namespace["emit"] = emit_into(judged)
-        exec(compile(payload["runner"], "<runner>", "exec"), namespace)
+        exec(compile(runner, "<runner>", "exec"), namespace)
     except BaseException:
         ok = False
         error = traceback.format_exc()
@@ -94,7 +100,7 @@ interface CaseRun {
  * Every case for one problem goes through a single interpreter. At a thousand
  * cases the process spawn was costing more than the cases themselves.
  */
-function runProblem(user: string, runner: string, cases: { id: string; input: string }[]) {
+function runProblem(user: string, runner: string, cases: { id: string; input: string; runner?: string }[]) {
   const payloadPath = join(workDir, 'payload.json')
   writeFileSync(payloadPath, JSON.stringify({ user, runner, cases }), 'utf-8')
   const raw = execFileSync(pythonCommand, [driverPath, payloadPath], {
@@ -155,7 +161,10 @@ function judge(problem: Problem, tests: TestCase[], runs: CaseRun[], language: s
       failures.push({ problem: problem.slug, test: tag(test.id), detail: result.stderr.trim() })
       continue
     }
-    if (normalize(result.stdout) !== normalize(test.expected)) {
+    const same = problem.leetcode
+      ? sameAnswer(problem.leetcode, result.stdout, test.expected)
+      : normalize(result.stdout) === normalize(test.expected)
+    if (!same) {
       failures.push({
         problem: problem.slug,
         test: tag(test.id),
@@ -228,6 +237,12 @@ for (const problem of selected) {
   const levels = new Set(tests.map((test) => test.level))
   const samples = tests.filter((test) => test.sample).length
   const cases = tests.map((test) => ({ id: test.id, input: test.input }))
+  // A LeetCode format problem generates a runner per level, so each case
+  // carries the one its level needs.
+  const casesIn = (language: Judgeable) =>
+    problem.leetcode
+      ? tests.map((test) => ({ id: test.id, input: test.input, runner: runnerFor(problem, language, test.level) }))
+      : cases
 
   const ids = new Set<string>()
   for (const test of tests) {
@@ -240,10 +255,10 @@ for (const problem of selected) {
 
   const results: Partial<Record<Judgeable, Judged>> = {}
   if (python) {
-    results.python = judge(problem, tests, runProblem(python.reference, python.runner, cases), 'python')
+    results.python = judge(problem, tests, runProblem(python.reference, python.runner, casesIn('python')), 'python')
   }
   if (javascript) {
-    const runs = await runJsCases(javascript.reference, javascript.runner, cases)
+    const runs = await runJsCases(javascript.reference, javascript.runner, casesIn('javascript'))
     results.javascript = judge(problem, tests, runs, 'javascript')
 
     // The JavaScript starter is the solver's first file, so it must not be the
@@ -252,7 +267,7 @@ for (const problem of selected) {
     const starter = problem.starter.javascript
     if (starter && problem.category !== 'debug' && problem.category !== 'tutorial') {
       const expected = new Map(tests.map((test) => [test.id, test.expected]))
-      const green = (await runJsCases(starter, javascript.runner, cases)).filter(
+      const green = (await runJsCases(starter, javascript.runner, casesIn('javascript'))).filter(
         (run) => run.ok && normalize(run.stdout) === normalize(expected.get(run.id) ?? ''),
       ).length
       if (green === tests.length) {
@@ -264,6 +279,42 @@ for (const problem of selected) {
       }
     }
   }
+  // A LeetCode format starter is the stub the solver opens: it has to load
+  // and answer every case without crashing (an empty body returns null), so
+  // a stub that names a type it never imports fails here, not in the
+  // browser. And it must not already be the answer.
+  if (problem.leetcode) {
+    for (const language of shipped) {
+      const starter = problem.starter[language]
+      const runner = problem.runner[language]
+      if (!starter || !runner) continue
+      const runs =
+        language === 'python'
+          ? runProblem(starter, runner, casesIn('python'))
+          : await runJsCases(starter, runner, casesIn('javascript'))
+      const crashed = runs.find((run) => !run.ok)
+      if (crashed) {
+        failures.push({
+          problem: problem.slug,
+          test: `${crashed.id} (${language} starter)`,
+          detail: `the starter crashes instead of returning a wrong answer:
+${crashed.stderr.trim()}`,
+        })
+      }
+      const expected = new Map(tests.map((test) => [test.id, test.expected]))
+      const green = runs.filter(
+        (run) => run.ok && sameAnswer(problem.leetcode!, run.stdout, expected.get(run.id) ?? ''),
+      ).length
+      if (green === tests.length) {
+        failures.push({
+          problem: problem.slug,
+          test: '-',
+          detail: `the ${language} starter passes every case, so it ships the solution`,
+        })
+      }
+    }
+  }
+
   // A case passes only when it passes in every language the problem ships.
   const judged = Object.values(results)
   const passed = Math.min(...judged.map((entry) => entry.passed))

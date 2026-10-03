@@ -1,6 +1,7 @@
 import { getRuntime } from './runtime'
 import type { LanguageId } from './runtime/types'
 import type { Problem, TestCase } from '../problems/types'
+import { runnerFor, sameAnswer } from '../problems/leetcode'
 
 export type CaseStatus = 'passed' | 'failed' | 'error' | 'timeout'
 
@@ -111,7 +112,8 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     const budget = test.timeoutMs ?? timeoutMs
     const result = await runtime.run({
       userCode,
-      runnerCode,
+      // A LeetCode format problem generates a runner per level.
+      runnerCode: runnerFor(problem, language, test.level) ?? runnerCode,
       input: test.input,
       timeoutMs: budget,
     })
@@ -120,7 +122,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     let status: CaseStatus
     if (result.timedOut) status = 'timeout'
     else if (!result.ok) status = 'error'
-    else status = normalize(result.stdout) === normalize(test.expected) ? 'passed' : 'failed'
+    else status = matches(problem, result.stdout, test.expected) ? 'passed' : 'failed'
 
     const entry: CaseResult = {
       test,
@@ -153,6 +155,12 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     levelsCleared: countClearedLevels(tests, cases),
     firstFailure,
   }
+}
+
+/** Canonical JSON for a LeetCode format problem, trimmed text for every other one. */
+function matches(problem: Problem, actual: string, expected: string): boolean {
+  if (problem.leetcode) return sameAnswer(problem.leetcode, actual, expected)
+  return normalize(actual) === normalize(expected)
 }
 
 function toSubmissionStatus(cases: CaseResult[], total: number): SubmissionStatus {

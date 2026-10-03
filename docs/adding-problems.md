@@ -369,7 +369,7 @@ The Python sources are imported with `?raw`, so the file on disk is the single s
 generator and the app read the same bytes.
 
 Set `functional: true` when the interview asks for plain functions rather than a class, as
-`gemini-expand-string` does. The design analyzer then stops asking for a class and holds each
+the Algorithms track does. The design analyzer then stops asking for a class and holds each
 function to the method rules instead, and `scripts/check_design.py` scores the reference the same way.
 
 ## JavaScript
@@ -415,6 +415,104 @@ Python, so for a problem that ships both it also proves the two references agree
 Python-only analyses (the design analyzer, the debug diff, worked examples drawn from the trace) skip
 a problem that ships only JavaScript. The general checks (levels, samples, budgets, difficulty order)
 still apply.
+
+## Algorithms (LeetCode format)
+
+The Algorithms track uses LeetCode's own format, so a solution written here pastes into LeetCode and
+back. Such a problem has no runner files. It ships `<slug>.leetcode.json`, and
+`src/problems/leetcode.ts` generates the Python and JavaScript runner for each level from it.
+`src/problems/algorithms/` holds the two that exist, `gemini-expand-string` (three function levels)
+and `hubspot-frequent-substring` (two function levels, then a design level).
+
+### The spec
+
+```json
+{
+  "levels": [
+    { "kind": "function", "name": "expand", "params": [{ "name": "s", "type": "string" }], "returns": "string" },
+    {
+      "kind": "design",
+      "className": "SubstringStream",
+      "constructorParams": [{ "name": "text", "type": "string" }],
+      "methods": [{ "name": "add", "params": [{ "name": "chunk", "type": "string" }], "returns": "integer" }]
+    }
+  ],
+  "tolerance": 1e-5
+}
+```
+
+- One entry per level, level 1 first. A level can switch to a different method, which is how a
+  tiered problem keeps its levels. A level past the end reuses the last entry.
+- Types use LeetCode's spelling (`string`, `integer`, `double`, `boolean`, `integer[]`,
+  `list<string>`). Use the same camelCase names in both languages, as LeetCode does.
+- `returns: "void"` judges the first argument after the call, for problems that edit in place.
+- A function level may set `"unordered": "outer"` (the list may come back in any order) or `"deep"`
+  (every nested list too). Both sides are sorted before they are compared.
+- `tolerance` lets numbers differ by that much. Answers are already rounded to 5 decimal places, so
+  most problems leave it out.
+
+Import it in the metadata file and let it fill the runners:
+
+```ts
+import { leetcodeRunners } from '../leetcode'
+import spec from './my-problem.leetcode.json'
+
+const leetcode = spec as LeetCodeSpec
+
+  leetcode,
+  runner: leetcodeRunners(leetcode, ['python', 'javascript']),
+```
+
+### Stubs
+
+- Python: `class Solution:` with typed methods, `def expand(self, s: str) -> str:` and a `pass`
+  body. `List`, `Optional`, `deque`, `Counter`, `heapq` and the rest of what LeetCode has in scope
+  are there without an import: the runner's first line, `# @@prelude: ...`, asks the harness to run
+  those imports before the solver's file.
+- JavaScript: a JSDoc block (`@param {string} s`, `@return {string}`) over
+  `var expand = function(s) {\n\n};`.
+- Design: a Python class with typed methods; in JavaScript a constructor function with methods on
+  its prototype (`SubstringStream.prototype.add = function(chunk) {`). A solver may write a `class`
+  instead, the judge only calls `new` and the methods.
+- Band levels with `# ---- level N ----` / `// ---- level N ----` as usual. In Python the function
+  levels sit inside `class Solution`, so their markers are indented with the methods.
+
+An empty stub returns `None` or `undefined`, which prints `null` and fails as a wrong answer.
+`npm run verify` runs both starters over every case and fails if one crashes (a stub naming a type
+nobody defined, say) or if one already passes everything.
+
+### Cases
+
+`input` is LeetCode's raw testcase, one JSON value per line:
+
+- a function case has one line per parameter, `"inengineering"` then `2`
+- a design case has two lines, the operations then their arguments:
+  `["SubstringStream","add","leader"]` and `[["inengin"],["eering"],[2]]`
+
+`expected` is the canonical JSON of the answer (`"in"`, `["in","ne","ng"]`, `[null,13,"in"]` with
+`null` for the constructor and for a method that returns nothing). `npm run gen` fills it from the
+Python reference through the generated runner, and `npm run verify` holds the JavaScript reference to
+the same bytes. Both runners print compact JSON with floats rounded to 5 places, so the two languages
+agree exactly. An answer longer than 4,096 bytes of JSON prints as a digest, its two ends, its size
+and a SHA-256 prefix, so a 200,000 character answer does not end up in `tests.json`. A generated
+performance input is embedded as JSON, so keep each `tests.json` under about 300 KB.
+
+A case may carry `explanation`, plain text shown under its Output line.
+
+### Statement
+
+The level's `statement` follows LeetCode's layout: the description, then the
+`<!-- examples -->` mark, then `<p><strong>Constraints:</strong></p>` with a list, then an optional
+`<p><strong>Follow-up:</strong> ...</p>`. The examples are not written by hand: the page draws them
+from the level's sample cases (`Example 1:`, `Input: s = "a3b1"`, `Output: "aaab"`,
+`Explanation: ...`), so the statement cannot disagree with the judge. Mark three or so cases per
+level as samples. Run judges the samples of the unlocked levels, Submit judges every case, and the
+console shows a failing case's parameters as `name = value` with the expected and actual JSON.
+
+The checks know this format. `check_samples.py` asks a design level's samples to call every method,
+`check_examples.py` asks every level for a sample and a statement for its examples mark, and
+`check_levels.py` holds level rules on the input (`input_forbidden`, `input_required`) since the
+outputs are bare values.
 
 ## 7. Register and generate
 

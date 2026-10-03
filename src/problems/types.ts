@@ -93,6 +93,79 @@ export interface TestCase {
   timeoutMs?: number
   /** Scored on how long it takes, not just on what it prints. */
   perf?: boolean
+  /**
+   * LeetCode format only. Shown under the case's Output line when the
+   * statement renders it as an example. Plain text, may span lines.
+   */
+  explanation?: string
+}
+
+/**
+ * One parameter of a LeetCode style method, named the way the statement and
+ * the console print it (`s = "a3b1"`). `type` uses LeetCode's own spelling:
+ * `string`, `integer`, `double`, `boolean`, `character`, `integer[]`,
+ * `list<string>` and so on.
+ */
+export interface LeetCodeParam {
+  name: string
+  type: string
+}
+
+/** A method the judge calls: on `Solution` for a function level, on the object for a design one. */
+export interface LeetCodeMethod {
+  name: string
+  params: LeetCodeParam[]
+  /** A LeetCode type string, or `void`. */
+  returns: string
+}
+
+/**
+ * How much of a list answer may come back in any order. `outer` sorts the
+ * list itself (subsets), `deep` every nested list too (group anagrams).
+ */
+export type LeetCodeUnordered = false | 'outer' | 'deep'
+
+/**
+ * A function level: `Solution().name(*args)` in Python, the global function
+ * `name(...args)` in JavaScript. A case's input is one JSON value per line,
+ * one line per parameter.
+ */
+export interface LeetCodeFunctionLevel extends LeetCodeMethod {
+  kind: 'function'
+  unordered?: LeetCodeUnordered
+}
+
+/**
+ * A design level (LeetCode 146 style). A case's input is two JSON lines, the
+ * operations (`["LRUCache","put","get"]`) and their arguments
+ * (`[[2],[1,1],[1]]`). The first operation builds the object, every later one
+ * calls a method on it, and the answer is the array of what each returned,
+ * `null` for the constructor and for a method that returns nothing.
+ */
+export interface LeetCodeDesignLevel {
+  kind: 'design'
+  className: string
+  constructorParams: LeetCodeParam[]
+  methods: LeetCodeMethod[]
+}
+
+export type LeetCodeLevel = LeetCodeFunctionLevel | LeetCodeDesignLevel
+
+/**
+ * A problem in LeetCode's own format. It needs no hand written runner: the
+ * runner for each level is generated from this (src/problems/leetcode.ts),
+ * and `tests.json` holds the JSON lines as `input` and the canonical JSON of
+ * the answer as `expected`. Lives in `<slug>.leetcode.json` so the Python
+ * scripts read the same spec the app does.
+ */
+export interface LeetCodeSpec {
+  /** Level 1 first. A level past the end of the list reuses the last entry. */
+  levels: LeetCodeLevel[]
+  /**
+   * Numbers within this distance of the expected ones count as equal. Off by
+   * default: every answer is already rounded to 5 decimal places.
+   */
+  tolerance?: number
 }
 
 export interface LevelSpec {
@@ -388,6 +461,8 @@ export interface Problem {
   workspace?: CodebaseWorkspace
   /** Present only on a `review` problem, which has nothing to run. */
   review?: ReviewSpec
+  /** Present on a problem in LeetCode's format, whose runners are generated from it. */
+  leetcode?: LeetCodeSpec
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {

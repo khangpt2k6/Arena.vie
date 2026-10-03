@@ -12,6 +12,11 @@ problem that ships only JavaScript is generated from <slug>.reference.js and
 Those cases get no step table, because the call tracer reads Python. The
 console shows the raw input and expected output for them instead.
 
+A problem in the LeetCode format (<slug>.leetcode.json next to it) has no
+runner files: its runners are generated per level by src/problems/leetcode.ts
+and fetched through scripts/leetcode_runner.ts. Its expected outputs are
+canonical JSON and it gets no step table either.
+
     py scripts/fill_expected.py [slug]
 """
 
@@ -30,6 +35,9 @@ import record_calls  # noqa: E402
 from problem_files import ships_python  # noqa: E402
 
 REPO = os.path.join(HERE, "..")
+
+# The first line of a generated LeetCode runner, see src/problems/leetcode.ts.
+PRELUDE_MARK = "# @@prelude: "
 ROOT = os.path.join(REPO, "src", "problems")
 
 
@@ -59,6 +67,10 @@ def execute(reference, runner, test_input):
     saved = sys.stdout
     sys.stdout = debug
     try:
+        # A generated LeetCode runner names its own setup line. The browser
+        # harness runs it first too, see src/lib/runtime/py/harness.py.
+        if runner.startswith(PRELUDE_MARK):
+            exec(runner.split(chr(10), 1)[0][len(PRELUDE_MARK):], namespace)
         exec(compile(reference, "<solution>", "exec"), namespace)
         namespace["TEST_INPUT"] = test_input
         namespace["emit"] = emit
@@ -71,16 +83,48 @@ def execute(reference, runner, test_input):
     return judged.getvalue().rstrip("\n")
 
 
+def leetcode_runners(spec_path, levels):
+    """The runners the app generates for a LeetCode format problem, per level.
+
+    Asked of src/problems/leetcode.ts through scripts/leetcode_runner.ts, so
+    there is one generator and these bytes are the ones the browser runs.
+    """
+    done = subprocess.run(
+        ["node", "--import", "tsx", os.path.join("scripts", "leetcode_runner.ts"), spec_path]
+        + [str(level) for level in levels],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if done.returncode != 0:
+        raise SystemExit("node failed:" + chr(10) + done.stderr)
+    runners = json.loads(done.stdout)
+    return {
+        language: {int(level): text for level, text in by_level.items()}
+        for language, by_level in runners.items()
+    }
+
+
 def execute_js(reference, runner, tests):
     """Judged output per case id, from the JavaScript reference under Node.
 
     scripts/js_cases.ts runs every case through src/lib/runtime/jsHarness.ts,
     the module the browser worker runs, so the bytes match what the app judges.
     """
+    # `runner` is one runner for every case, or a level to runner map for a
+    # LeetCode format problem, which generates one per level.
+    per_level = runner if isinstance(runner, dict) else None
     payload = {
         "user": reference,
-        "runner": runner,
-        "cases": [{"id": test["id"], "input": test["input"]} for test in tests],
+        "runner": "" if per_level else runner,
+        "cases": [
+            dict(
+                {"id": test["id"], "input": test["input"]},
+                **({"runner": per_level[test["level"]]} if per_level else {}),
+            )
+            for test in tests
+        ],
     }
     handle, path = tempfile.mkstemp(suffix=".json")
     try:
@@ -181,12 +225,39 @@ def fill_javascript(folder, slug, tests):
         test.pop("steps", None)
 
 
+def fill_leetcode(folder, slug, tests, python):
+    """A LeetCode format problem: generated runners, canonical JSON, no trace.
+
+    The answer is one JSON value, so there is no command script to trace. The
+    console shows the parameters and the expected JSON instead.
+    """
+    spec_path = os.path.join(folder, slug + ".leetcode.json")
+    runners = leetcode_runners(spec_path, sorted({test["level"] for test in tests}))
+    if python:
+        reference = read(os.path.join(folder, slug + ".reference.py"))
+        outputs = {
+            test["id"]: execute(reference, runners["python"][test["level"]], test["input"])
+            for test in tests
+        }
+    else:
+        reference = read(os.path.join(folder, slug + ".reference.js"))
+        outputs = execute_js(reference, runners["javascript"], tests)
+    for test in tests:
+        output = outputs[test["id"]]
+        if not output.strip():
+            raise SystemExit("Case {} of {} printed nothing".format(test["id"], slug))
+        test["expected"] = output
+        test.pop("steps", None)
+
+
 def process(folder, slug):
     tests_path = os.path.join(folder, slug + ".tests.json")
     tests = json.loads(read(tests_path))
 
     python = ships_python(folder, slug)
-    if python:
+    if os.path.exists(os.path.join(folder, slug + ".leetcode.json")):
+        fill_leetcode(folder, slug, tests, python)
+    elif python:
         fill_python(folder, slug, tests)
     else:
         fill_javascript(folder, slug, tests)

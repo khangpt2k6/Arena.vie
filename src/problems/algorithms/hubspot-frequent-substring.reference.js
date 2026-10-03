@@ -1,5 +1,5 @@
 // Levels 1 and 2 are plain functions over a text you already have. Level 3
-// has to remember what it read between calls, so it is the one small class.
+// has to remember what it read between calls, so it is a design class.
 
 /**
  * Every length-k window of text, counted, in first occurrence order.
@@ -17,7 +17,12 @@ function windowCounts(text, k) {
 }
 
 // ---- level 1 ----------------------------------------------------------
-function mostFrequent(text, k) {
+/**
+ * @param {string} text
+ * @param {number} k
+ * @return {string}
+ */
+var mostFrequent = function(text, k) {
   let best = ''
   let bestCount = 0
   // Only a strictly higher count takes over, so the earliest first
@@ -32,7 +37,13 @@ function mostFrequent(text, k) {
 }
 
 // ---- level 2 ----------------------------------------------------------
-function topFrequent(text, k, n) {
+/**
+ * @param {string} text
+ * @param {number} k
+ * @param {number} n
+ * @return {string[]}
+ */
+var topFrequent = function(text, k, n) {
   const counts = windowCounts(text, k)
   // Array sort is stable, so sorting on the count alone keeps equal counts
   // in first occurrence order.
@@ -100,7 +111,7 @@ class SubstringStream {
   #chars
   #indexes = new Map()
 
-  constructor(text = '') {
+  constructor(text) {
     this.#chars = [...text]
   }
 

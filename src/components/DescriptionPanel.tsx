@@ -3,6 +3,7 @@ import type { LanguageId } from '../lib/runtime/types'
 import { CompanyTagChip } from './companies/CompanyTagMark'
 import { codeBlock, escapeHtml, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem, TestCase } from '../problems/types'
+import { examplesFor, withExamples } from '../problems/leetcode'
 import { hasVisual } from '../visuals'
 import { CategoryBadge, DifficultyBadge } from './badges'
 import { ClassMapDiagram } from './ClassMapDiagram'
@@ -87,7 +88,12 @@ export function DescriptionPanel({
   const ids = useId()
 
   // Authored HTML is static per problem, so colour it once rather than per render.
-  const description = useMemo(() => highlightCodeBlocks(problem.description), [problem])
+  const description = useMemo(() => {
+    const html = highlightCodeBlocks(problem.description)
+    // A single stage LeetCode format problem keeps its examples in the description.
+    const spec = problem.leetcode
+    return spec && problem.levels.length <= 1 ? withExamples(html, examplesFor(spec, tests, 1)) : html
+  }, [problem, tests])
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
   const reference = useMemo(() => {
     // The reference in the editor's language, else whichever one the problem
@@ -104,9 +110,15 @@ export function DescriptionPanel({
   const statements = useMemo(
     () =>
       new Map(
-        problem.levels.map((level) => [level.level, highlightCodeBlocks(level.statement)]),
+        problem.levels.map((level) => {
+          const html = highlightCodeBlocks(level.statement)
+          // LeetCode format: the examples are the level's visible cases, laid
+          // out the way LeetCode prints them, at the statement's own mark.
+          const spec = problem.leetcode
+          return [level.level, spec ? withExamples(html, examplesFor(spec, tests, level.level)) : html]
+        }),
       ),
-    [problem],
+    [problem, tests],
   )
 
   // The Python starter whenever there is one: the traced calls in a sample
@@ -217,7 +229,7 @@ export function DescriptionPanel({
             {/* A single-stage problem has one example, and it belongs with the
                 one statement. A tiered one gets one per level instead, so the
                 example never demonstrates a method the reader cannot see. */}
-            {!tiered && flatExample && (
+            {!tiered && flatExample && !problem.leetcode && (
               <ExampleBlock sample={flatExample} starter={starter} level={1} />
             )}
 
@@ -255,7 +267,7 @@ export function DescriptionPanel({
                         className="prose-problem"
                         dangerouslySetInnerHTML={{ __html: statements.get(level.level) ?? '' }}
                       />
-                      {exampleFor(tests, level.level) && (
+                      {!problem.leetcode && exampleFor(tests, level.level) && (
                         <ExampleBlock
                           sample={exampleFor(tests, level.level)!}
                           starter={starter}

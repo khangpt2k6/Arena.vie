@@ -21,6 +21,13 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from problem_files import design_ops, leetcode_spec, level_spec  # noqa: E402
+
+# Where a LeetCode format statement wants its examples, see src/problems/leetcode.ts.
+EXAMPLES_MARK = "<!-- examples -->"
+
 # Methods nothing outside the object ever calls, so no example can show one
 # being called. Every entry is a hook: your code calls it, the caller does not,
 # and the trace only records the calls that come in from outside.
@@ -104,7 +111,46 @@ def example_for(tests, level):
     return None
 
 
+def check_leetcode(folder, slug, spec):
+    """A LeetCode format problem's examples are its sample cases, printed as
+    Input and Output under the statement (src/problems/leetcode.ts). So every
+    level needs one, every level's statement needs the mark that places them,
+    and a design level's first example has to call every method it asks for.
+    """
+    tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+    meta = read(os.path.join(folder, slug + ".ts"))
+    levels = sorted({test["level"] for test in tests})
+    problems = []
+    marks = meta.count(EXAMPLES_MARK)
+    if marks < len(levels):
+        problems.append(
+            "{}: {} level(s) but only {} '{}' mark(s) to place their examples".format(
+                slug, len(levels), marks, EXAMPLES_MARK
+            )
+        )
+    for level in levels:
+        sample = example_for(tests, level)
+        if sample is None:
+            problems.append("{}: level {} has no sample case to draw an example from".format(slug, level))
+            continue
+        entry = level_spec(spec, level)
+        if entry["kind"] == "design":
+            seen = set(design_ops(sample["input"]))
+            missing = sorted(m["name"] for m in entry["methods"] if m["name"] not in seen)
+            if missing:
+                problems.append(
+                    "{}: the level {} example '{}' never calls {}".format(
+                        slug, level, sample["name"], ", ".join(missing)
+                    )
+                )
+    return problems
+
+
 def check(folder, slug):
+    spec = leetcode_spec(folder, slug)
+    if spec is not None:
+        return check_leetcode(folder, slug, spec)
+
     # The example is drawn from the call trace, and only a Python reference
     # can be traced. A problem that ships only JavaScript shows raw input and
     # expected output instead, so there is nothing here to hold it to.

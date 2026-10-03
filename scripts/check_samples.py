@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from problem_files import source  # noqa: E402
+from problem_files import design_ops, leetcode_spec, level_spec, source  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
@@ -51,7 +51,36 @@ def first_tokens(text):
     return seen
 
 
+def check_leetcode(slug, spec, tests):
+    """A LeetCode format problem has no commands, it has levels and methods.
+
+    A function level calls one method, so a sample at the level shows it. A
+    design level's samples have to call every method of its class between
+    them, which is the same promise the command check makes.
+    """
+    problems = []
+    for level in sorted({test["level"] for test in tests}):
+        samples = [test for test in tests if test["sample"] and test["level"] == level]
+        if not samples:
+            problems.append("{}: level {} has no sample case".format(slug, level))
+            continue
+        entry = level_spec(spec, level)
+        if entry["kind"] != "design":
+            continue
+        called = set()
+        for test in samples:
+            called |= set(design_ops(test["input"]))
+        missing = sorted(m["name"] for m in entry["methods"] if m["name"] not in called)
+        if missing:
+            problems.append("{}: no level {} sample calls {}".format(slug, level, ", ".join(missing)))
+    return problems
+
+
 def check(folder, slug):
+    spec = leetcode_spec(folder, slug)
+    if spec is not None:
+        return check_leetcode(slug, spec, json.loads(read(os.path.join(folder, slug + ".tests.json"))))
+
     # The Python runner when there is one, else the JavaScript one. A problem
     # that ships both drives the same commands from each.
     _language, runner = source(folder, slug, "runner")

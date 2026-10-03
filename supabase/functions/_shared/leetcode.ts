@@ -205,7 +205,7 @@ export function htmlToText(html: string): string {
 }
 
 /** Rounds like the harness does, so both sides of a comparison agree on floats. */
-function normalizeNumbers(value: unknown): unknown {
+export function normalizeNumbers(value: unknown): unknown {
   if (typeof value === 'number') {
     const rounded = Math.round(value * 1e5) / 1e5
     return Object.is(rounded, -0) ? 0 : rounded
@@ -317,6 +317,43 @@ export const MAX_GENERATED = 20
 export const MAX_INPUT_CHARS = 20000
 
 /**
+ * What LeetCode's own Python has in scope, as one line, with the builtins
+ * last so `pow` is not math's two argument one. The practice track's
+ * LeetCode format (src/problems/leetcode.ts) runs the same line before the
+ * solver's file, so both judges accept the same code.
+ */
+export const PY_IMPORTS =
+  'from typing import *; from collections import *; from heapq import *; from bisect import *; ' +
+  'from itertools import *; from functools import *; from math import *; ' +
+  'import collections, heapq, bisect, itertools, functools, math, string, re; from builtins import *'
+
+/**
+ * How a Python answer becomes canonical JSON: floats rounded to 5 places and
+ * printed as ints when integral, tuples as lists, compact separators, and an
+ * optional sort for answers that may come back in any order. Shared by the
+ * import harness below and the practice track's generated runners, and
+ * matched value for value by the JavaScript runner there.
+ */
+export const PY_JSON_HELPERS = [
+  'def _oa_norm(value):',
+  '    if isinstance(value, float):',
+  '        value = round(value, 5)',
+  '        return int(value) if value.is_integer() else value',
+  '    if isinstance(value, (list, tuple)):',
+  '        return [_oa_norm(item) for item in value]',
+  '    return value',
+  '',
+  'def _oa_key(value):',
+  "    return _oa_json.dumps(value, separators=(',', ':'), ensure_ascii=False)",
+  '',
+  'def _oa_sort(value, deep):',
+  '    if isinstance(value, list):',
+  '        items = [_oa_sort(item, True) for item in value] if deep else value',
+  '        return sorted(items, key=_oa_key)',
+  '    return value',
+]
+
+/**
  * One line, so tracebacks shift by one. It takes stdin and the judged stdout
  * before the candidate's file runs, points stdout at stderr (run_io's debug
  * channel) and renames the module, so a top level print, a `__main__` test
@@ -327,11 +364,9 @@ export const MAX_INPUT_CHARS = 20000
 const PRELUDE =
   'import sys as _oa_sys; _oa_stdin = _oa_sys.stdin.read(); _oa_judged = _oa_sys.stdout; ' +
   '_oa_sys.stdout = _oa_sys.stderr; __name__ = "_oa_solution"; ' +
-  'from typing import *; from collections import *; from heapq import *; from bisect import *; ' +
-  'from itertools import *; from functools import *; from math import *; ' +
-  'import collections, heapq, bisect, itertools, functools, math, string, re; from builtins import *'
+  PY_IMPORTS
 
-function toUnordered(value: unknown): Unordered {
+export function toUnordered(value: unknown): Unordered {
   if (value === 'deep') return 'deep'
   return value === 'outer' || value === true ? 'outer' : false
 }
@@ -350,22 +385,7 @@ export function buildHarness(signature: Signature, unordered: Unordered | boolea
     '',
     'import json as _oa_json',
     '',
-    'def _oa_norm(value):',
-    '    if isinstance(value, float):',
-    '        value = round(value, 5)',
-    '        return int(value) if value.is_integer() else value',
-    '    if isinstance(value, (list, tuple)):',
-    '        return [_oa_norm(item) for item in value]',
-    '    return value',
-    '',
-    'def _oa_key(value):',
-    "    return _oa_json.dumps(value, separators=(',', ':'), ensure_ascii=False)",
-    '',
-    'def _oa_sort(value, deep):',
-    '    if isinstance(value, list):',
-    '        items = [_oa_sort(item, True) for item in value] if deep else value',
-    '        return sorted(items, key=_oa_key)',
-    '    return value',
+    ...PY_JSON_HELPERS,
     '',
     'def _oa_main():',
     '    lines = [line for line in _oa_stdin.splitlines() if line.strip()]',
@@ -381,7 +401,7 @@ export function buildHarness(signature: Signature, unordered: Unordered | boolea
   ].join('\n')
 }
 
-function sortValue(value: unknown, deep: boolean): unknown {
+export function sortValue(value: unknown, deep: boolean): unknown {
   if (!Array.isArray(value)) return value
   const items = deep ? value.map((item) => sortValue(item, true)) : value
   return [...items].sort((a, b) => {

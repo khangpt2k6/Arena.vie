@@ -8,8 +8,10 @@
  *
  *   node --import tsx scripts/js_cases.ts <payload.json>
  *
- * The payload is `{ user, runner, cases: [{ id, input }] }`. The command
- * prints one JSON array of results on stdout.
+ * The payload is `{ user, runner, cases: [{ id, input, runner? }] }`. A case
+ * that carries its own runner (a LeetCode format problem generates one per
+ * level) runs under that one. The command prints one JSON array of results on
+ * stdout.
  */
 import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
@@ -27,12 +29,12 @@ export interface JsCaseRun {
 export async function runJsCases(
   user: string,
   runner: string,
-  cases: { id: string; input: string }[],
+  cases: { id: string; input: string; runner?: string }[],
 ): Promise<JsCaseRun[]> {
   const results: JsCaseRun[] = []
   for (const test of cases) {
     const started = performance.now()
-    const run = await runJavaScript({ userCode: user, runnerCode: runner, input: test.input })
+    const run = await runJavaScript({ userCode: user, runnerCode: test.runner ?? runner, input: test.input })
     results.push({
       id: test.id,
       ok: run.ok,
@@ -55,7 +57,7 @@ if (invokedDirectly) {
   const payload = JSON.parse(readFileSync(path, 'utf-8')) as {
     user: string
     runner: string
-    cases: { id: string; input: string }[]
+    cases: { id: string; input: string; runner?: string }[]
   }
   const results = await runJsCases(payload.user, payload.runner, payload.cases)
   process.stdout.write(JSON.stringify(results))

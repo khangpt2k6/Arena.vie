@@ -54,6 +54,21 @@ def _format_error(exc):
     return text
 
 
+PRELUDE_MARK = "# @@prelude: "
+
+
+def _prelude_of(runner_code):
+    """The setup line a generated LeetCode runner asks for, or "".
+
+    It runs in the solver's namespace before the solver's file, so a file
+    written the LeetCode way can use List or deque without importing them,
+    and its line numbers stay its own. See src/problems/leetcode.ts.
+    """
+    if runner_code.startswith(PRELUDE_MARK):
+        return runner_code.split(chr(10), 1)[0][len(PRELUDE_MARK):]
+    return ""
+
+
 def _clip(text):
     if len(text) <= DEBUG_LIMIT:
         return text
@@ -75,6 +90,9 @@ def oop_arena_run(user_code, runner_code, test_input):
     ok = True
     error = ""
     try:
+        prelude = _prelude_of(runner_code)
+        if prelude:
+            exec(compile(prelude, "<prelude>", "exec"), namespace)
         exec(compile(user_code, SOLUTION_FILE, "exec"), namespace)
         namespace["TEST_INPUT"] = test_input
         namespace["emit"] = emit

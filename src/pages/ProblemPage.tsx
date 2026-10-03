@@ -765,6 +765,7 @@ export function ProblemPage() {
         onAnalyze={analyze}
         history={progress?.history ?? []}
         onRestore={setCode}
+        leetcode={problem.leetcode}
       />
     </div>
   )

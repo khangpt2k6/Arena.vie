@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { ComponentType } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getProblem } from '../problems'
+import { runnerFor } from '../problems/leetcode'
 import type { Problem } from '../problems/types'
 import { getRuntime, prewarm } from '../lib/runtime'
 import { useAuth } from '../lib/auth'
@@ -193,8 +194,10 @@ export function InterviewRoomPage() {
   // so both of those fall back to running the file exactly as written.
   const tests = useTests(problem)
   const samples = useMemo(() => tests.filter((test) => test.sample), [tests])
-  const runnerCode = problem?.runner.python ?? ''
   const activeCase = samples[Math.min(caseIndex, Math.max(samples.length - 1, 0))]
+  // A LeetCode format problem generates its runner per level.
+  const runnerCode =
+    (problem && activeCase ? runnerFor(problem, 'python', activeCase.level) : problem?.runner.python) ?? ''
   const casesReady = Boolean(runnerCode) && Boolean(activeCase)
 
   // An authored problem has no runner, so its cases are what an online judge

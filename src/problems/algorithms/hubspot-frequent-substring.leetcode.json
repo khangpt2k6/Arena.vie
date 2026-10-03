@@ -1,0 +1,34 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "mostFrequent",
+      "params": [{ "name": "text", "type": "string" }, { "name": "k", "type": "integer" }],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "topFrequent",
+      "params": [
+        { "name": "text", "type": "string" },
+        { "name": "k", "type": "integer" },
+        { "name": "n", "type": "integer" }
+      ],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "design",
+      "className": "SubstringStream",
+      "constructorParams": [{ "name": "text", "type": "string" }],
+      "methods": [
+        { "name": "add", "params": [{ "name": "chunk", "type": "string" }], "returns": "integer" },
+        { "name": "leader", "params": [{ "name": "k", "type": "integer" }], "returns": "string" },
+        {
+          "name": "ranking",
+          "params": [{ "name": "k", "type": "integer" }, { "name": "n", "type": "integer" }],
+          "returns": "list<string>"
+        }
+      ]
+    }
+  ]
+}

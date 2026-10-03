@@ -11,7 +11,7 @@ Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh we
 
 | Track | Format | Languages |
 | --- | --- | --- |
-| Algorithms | A plain function (or the one small class the round hands over), examples, constraints, hidden and perf tests | Python, JavaScript |
+| Algorithms | LeetCode's format: `class Solution` stubs, one JSON argument per line, design problems as operations and arguments, examples, constraints, hidden and perf tests | Python, JavaScript |
 | JavaScript | Frontend round drills: prototypes, closures, `this`/`bind`, wrappers, promises. Built-ins you are meant to rebuild are blocked while your code runs | JavaScript |
 | Multi-level simulation | One scenario that grows across levels; the next level unlocks when the current one passes, the way CodeSignal's industry framework does it | Python |
 | Classic OOP and pattern drills | Class design sized for one sitting; pattern drills hand your code classes the judge wrote | Python |

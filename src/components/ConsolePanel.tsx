@@ -2,7 +2,8 @@ import { useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
-import type { TestCase } from '../problems/types'
+import type { LeetCodeSpec, TestCase } from '../problems/types'
+import { LeetCodeInput } from './LeetCodeInput'
 import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
@@ -114,6 +115,8 @@ interface Props {
   onAnalyze: () => void
   history: SubmissionRecord[]
   onRestore: (code: string) => void
+  /** Set on a LeetCode format problem, so inputs show as `name = value`. */
+  leetcode?: LeetCodeSpec
 }
 
 export function ConsolePanel({
@@ -130,6 +133,7 @@ export function ConsolePanel({
   onAnalyze,
   history,
   onRestore,
+  leetcode,
 }: Props) {
   const [tab, setTab] = useState<Tab>('cases')
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -246,7 +250,11 @@ export function ConsolePanel({
                   <StepTable rows={buildRows(sample.steps)} showActual={false} />
                 ) : (
                   <>
-                    <Block label="Input" body={sample.input} />
+                    {leetcode ? (
+                      <LeetCodeInput test={sample} spec={leetcode} />
+                    ) : (
+                      <Block label="Input" body={sample.input} />
+                    )}
                     <Block label="Expected output" body={sample.expected} />
                   </>
                 )}
@@ -463,7 +471,11 @@ export function ConsolePanel({
                       </>
                     ) : (
                       <>
-                        <Block label="Input" body={selected.test.input} />
+                        {leetcode ? (
+                          <LeetCodeInput test={selected.test} spec={leetcode} />
+                        ) : (
+                          <Block label="Input" body={selected.test.input} />
+                        )}
                         <Block label="Expected output" body={selected.test.expected} />
                         <Block label="Your output" body={selected.actual} />
                       </>

@@ -1,12 +1,15 @@
 // Run-length strings in both directions, then the nested bracket format.
-// Three plain functions, the way the screen asks for them: none of them keeps
-// anything between calls.
+// Three plain functions, the way LeetCode's JavaScript asks for them: none of
+// them keeps anything between calls.
 
 const isDigit = (ch) => ch >= '0' && ch <= '9'
 
 // ---- level 1 ----------------------------------------------------------
-/** @param {string} s @returns {string} */
-function expand(s) {
+/**
+ * @param {string} s
+ * @return {string}
+ */
+var expand = function(s) {
   const out = []
   let i = 0
   while (i < s.length) {
@@ -22,8 +25,11 @@ function expand(s) {
 }
 
 // ---- level 2 ----------------------------------------------------------
-/** @param {string} s @returns {string} */
-function compress(s) {
+/**
+ * @param {string} s
+ * @return {string}
+ */
+var compress = function(s) {
   const out = []
   let i = 0
   while (i < s.length) {
@@ -36,8 +42,11 @@ function compress(s) {
 }
 
 // ---- level 3 ----------------------------------------------------------
-/** @param {string} s @returns {string} */
-function decode(s) {
+/**
+ * @param {string} s
+ * @return {string}
+ */
+var decode = function(s) {
   // One frame per open bracket: the text built before it, and how many
   // times the bracketed part repeats.
   const stack = []
