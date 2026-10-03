@@ -38,6 +38,7 @@ import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
 import { circuitBreaker } from './integration/circuit-breaker'
+import { hubspotFindSpammer } from './integration/hubspot-find-spammer'
 import { paginatedDirectory } from './integration/paginated-directory'
 import { rateLimitedUploader } from './integration/rate-limited-uploader'
 import { structuredExtraction } from './integration/structured-extraction'
@@ -45,6 +46,7 @@ import { tokenSession } from './integration/token-session'
 import { toolCallingAgent } from './integration/tool-calling-agent'
 import { webhookLedger } from './integration/webhook-ledger'
 import { acceptLanguage } from './parsing/accept-language'
+import { hubspotFrequentSubstring } from './parsing/hubspot-frequent-substring'
 import { logAggregator } from './parsing/log-aggregator'
 import { transactionFeed } from './parsing/transaction-feed'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
@@ -133,6 +135,7 @@ export const problems: Problem[] = [
   // Integrating what you do not control
   tokenSession,
   structuredExtraction,
+  hubspotFindSpammer,
   webhookLedger,
   paginatedDirectory,
   circuitBreaker,
@@ -148,6 +151,7 @@ export const problems: Problem[] = [
   aiWarehouseReservations,
   // Parsing & data wrangling
   logAggregator,
+  hubspotFrequentSubstring,
   acceptLanguage,
   transactionFeed,
   // Reviewing a pull request

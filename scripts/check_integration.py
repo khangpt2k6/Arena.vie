@@ -62,11 +62,18 @@ for path in sorted(glob.glob(os.path.join(FOLDER, "*.tests.json"))):
 
     # The whole point of the track is that the solver does not write the thing
     # they are integrating with. If the starter defines the client, they do.
-    if "class ApiClient" not in runner and "Client" not in runner:
+    # The collaborator is usually an ApiClient or ModelClient, but any class the
+    # runner defines and hands in counts (a MessageLog is a client too).
+    judge_classes = set(re.findall(r"^class (\w+)", runner, re.M))
+    if not judge_classes:
         failures.append("{}: the runner defines no client to inject".format(slug))
     if re.search(r"^class \w*Client\b", starter, re.M):
         failures.append(
             "{}: the starter defines the client. It has to come from the runner.".format(slug)
+        )
+    for name in sorted(judge_classes & set(re.findall(r"^class (\w+)", starter, re.M))):
+        failures.append(
+            "{}: the starter defines {}, which the runner provides.".format(slug, name)
         )
 
 

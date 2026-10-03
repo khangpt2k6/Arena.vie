@@ -62,6 +62,10 @@ RULES = {
         },
         "required": {2: "blocked", 3: "retry ", 4: "policy "},
     },
+    "hubspot-frequent-substring": {
+        "forbidden": {1: ["top ", "add ", "perf "], 2: ["add ", "perf "]},
+        "required": {2: "top ", 3: "add "},
+    },
     "attendance-register": {
         "forbidden": {
             1: ["count ", "roll ", "absent "],
