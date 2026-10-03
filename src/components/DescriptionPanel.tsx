@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
+import type { LanguageId } from '../lib/runtime/types'
 import { CompanyTagChip } from './companies/CompanyTagMark'
-import { codeBlock, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
+import { codeBlock, escapeHtml, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem, TestCase } from '../problems/types'
 import { hasVisual } from '../visuals'
 import { CategoryBadge, DifficultyBadge } from './badges'
@@ -70,8 +71,11 @@ export function DescriptionPanel({
   tests,
   levelsCleared,
   activeLevel,
+  language = 'python',
 }: {
   problem: Problem
+  /** The editor's language, which decides which reference the Solution tab shows. */
+  language?: LanguageId
   /** Empty until the suite lands, so every example renders conditionally. */
   tests: TestCase[]
   levelsCleared: number
@@ -85,10 +89,12 @@ export function DescriptionPanel({
   // Authored HTML is static per problem, so colour it once rather than per render.
   const description = useMemo(() => highlightCodeBlocks(problem.description), [problem])
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
-  const reference = useMemo(
-    () => (problem.reference.python ? codeBlock(highlightPython(problem.reference.python)) : ''),
-    [problem],
-  )
+  const reference = useMemo(() => {
+    const source = problem.reference[language] ?? problem.reference.python ?? ''
+    if (!source) return ''
+    const python = problem.reference[language] === undefined || language === 'python'
+    return codeBlock(python ? highlightPython(source) : escapeHtml(source))
+  }, [language, problem])
   const statements = useMemo(
     () =>
       new Map(
@@ -99,7 +105,7 @@ export function DescriptionPanel({
 
   // Only ever the Python starter: it is the one language every problem ships,
   // and all this is read for is which method names a level band introduces.
-  const starter = problem.starter.python ?? ''
+  const starter = problem.starter.python ?? problem.starter[language] ?? ''
   const tiered = problem.levels.length > 1
   const flatExample = useMemo(() => tests.find((test) => test.sample && !test.perf), [tests])
   const unlocked = problem.levels.filter((level) => level.level <= activeLevel)

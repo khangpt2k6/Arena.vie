@@ -122,7 +122,11 @@ export function ProblemPage() {
   const problem = getProblem(slug)
   const progress = useProblemProgress(slug)
 
-  const [language, setLanguage] = useState<LanguageId>(() => getPreferredLanguage())
+  const [chosen, setLanguage] = useState<LanguageId>(() => getPreferredLanguage())
+  // A problem that does not ship the preferred language (a JavaScript round
+  // opened by somebody who works in Python) opens in one it does ship.
+  const language: LanguageId =
+    problem && !problem.runner[chosen] ? (LANGUAGES.find((id) => problem.runner[id]) ?? chosen) : chosen
   const [code, setCode] = useState('')
   const [running, setRunning] = useState(false)
   const [progressLabel, setProgressLabel] = useState('')
@@ -1009,6 +1013,7 @@ export function ProblemPage() {
                   tests={tests}
                   levelsCleared={levelsCleared}
                   activeLevel={activeLevel}
+                  language={language}
                 />
               </div>
             }

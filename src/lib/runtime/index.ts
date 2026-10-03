@@ -1,14 +1,16 @@
 import { javaRuntime, cppRuntime } from './pendingRuntime'
 import { pythonRuntime } from './pythonRuntime'
+import { javascriptRuntime } from './javascriptRuntime'
 import type { LanguageId, LanguageRuntime } from './types'
 
 const registry: Record<LanguageId, LanguageRuntime> = {
   python: pythonRuntime,
+  javascript: javascriptRuntime,
   java: javaRuntime,
   cpp: cppRuntime,
 }
 
-export const LANGUAGES: LanguageId[] = ['python', 'java', 'cpp']
+export const LANGUAGES: LanguageId[] = ['python', 'javascript', 'java', 'cpp']
 
 export const DEFAULT_LANGUAGE: LanguageId = 'python'
 

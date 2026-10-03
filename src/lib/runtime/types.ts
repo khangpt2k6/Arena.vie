@@ -1,4 +1,4 @@
-export type LanguageId = 'python' | 'java' | 'cpp'
+export type LanguageId = 'python' | 'javascript' | 'java' | 'cpp'
 
 export type RuntimeStatus = 'stable' | 'beta' | 'unavailable'
 

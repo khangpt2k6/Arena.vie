@@ -473,7 +473,7 @@ export function ConsolePanel({
 
                 {result.status === 'not-supported' && (
                   <p className="text-[13px] text-ink-soft">
-                    No judge for this language. Use Python.
+                    No judge for this language on this problem. Pick another one from the language menu.
                   </p>
                 )}
               </div>
