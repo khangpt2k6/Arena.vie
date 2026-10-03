@@ -37,6 +37,8 @@ import { fileHostingService } from './icf/file-hosting-service'
 import { geminiCurrencyConverter } from './icf/gemini-currency-converter'
 import { geminiExpandString } from './icf/gemini-expand-string'
 import { geminiWalletLedger } from './icf/gemini-wallet-ledger'
+import { geminiMatchingEngine } from './icf/gemini-matching-engine'
+import { geminiPortfolioPnl } from './icf/gemini-portfolio-pnl'
 import { inMemoryDatabase } from './icf/in-memory-database'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
@@ -135,9 +137,11 @@ export const problems: Problem[] = [
   fileHostingService,
   inMemoryDatabase,
   geminiCurrencyConverter,
+  geminiPortfolioPnl,
   geminiWalletLedger,
   bankingSystem,
   documentEditor,
+  geminiMatchingEngine,
   overheatController,
   buildScheduler,
   // Integrating what you do not control

@@ -1,0 +1,3606 @@
+[
+  {
+    "id": "l1-original",
+    "level": 1,
+    "name": "The original take-home example",
+    "sample": true,
+    "input": "12345 BUY BTCUSD 5 10000\nzod42 SELL BTCUSD 2 10001\n13471 BUY BTCUSD 6 9971\n11431 BUY ETHUSD 9 175\nabe14 SELL BTCUSD 7 9800\nplu401 SELL ETHUSD 5 170\n45691 BUY ETHUSD 3 180\nBOOK",
+    "expected": "TRADE BTCUSD abe14 12345 5 10000\nTRADE BTCUSD abe14 13471 2 9971\nTRADE ETHUSD plu401 11431 5 175\nBOOK\nzod42 SELL BTCUSD 2 10001\n13471 BUY BTCUSD 4 9971\n11431 BUY ETHUSD 4 175\n45691 BUY ETHUSD 3 180",
+    "steps": [
+      {
+        "cmd": "12345 BUY BTCUSD 5 10000",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'12345 BUY BTCUSD 5 10000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "zod42 SELL BTCUSD 2 10001",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'zod42 SELL BTCUSD 2 10001'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "13471 BUY BTCUSD 6 9971",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'13471 BUY BTCUSD 6 9971'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "11431 BUY ETHUSD 9 175",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'11431 BUY ETHUSD 9 175'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "abe14 SELL BTCUSD 7 9800",
+        "out": [
+          "TRADE BTCUSD abe14 12345 5 10000",
+          "TRADE BTCUSD abe14 13471 2 9971"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'abe14 SELL BTCUSD 7 9800'"
+            ],
+            "returns": "['TRADE BTCUSD abe14 12345 5 10000', 'TRADE BTCUSD abe14 13471 2 9971']"
+          }
+        ]
+      },
+      {
+        "cmd": "plu401 SELL ETHUSD 5 170",
+        "out": [
+          "TRADE ETHUSD plu401 11431 5 175"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'plu401 SELL ETHUSD 5 170'"
+            ],
+            "returns": "['TRADE ETHUSD plu401 11431 5 175']"
+          }
+        ]
+      },
+      {
+        "cmd": "45691 BUY ETHUSD 3 180",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'45691 BUY ETHUSD 3 180'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "zod42 SELL BTCUSD 2 10001",
+          "13471 BUY BTCUSD 4 9971",
+          "11431 BUY ETHUSD 4 175",
+          "45691 BUY ETHUSD 3 180"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['zod42 SELL BTCUSD 2 10001', '13471 BUY BTCUSD 4 9971', '11431 BUY ETHUSD 4 175', '45691 BUY ETHUSD 3 180']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-partial-fill",
+    "level": 1,
+    "name": "One buy sweeps two price levels",
+    "sample": true,
+    "input": "s1 SELL ABCUSD 10 101\ns2 SELL ABCUSD 5 100\nb1 BUY ABCUSD 12 101\nb2 BUY ABCUSD 4 99\nBOOK",
+    "expected": "TRADE ABCUSD b1 s2 5 100\nTRADE ABCUSD b1 s1 7 101\nBOOK\ns1 SELL ABCUSD 3 101\nb2 BUY ABCUSD 4 99",
+    "steps": [
+      {
+        "cmd": "s1 SELL ABCUSD 10 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL ABCUSD 10 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL ABCUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL ABCUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY ABCUSD 12 101",
+        "out": [
+          "TRADE ABCUSD b1 s2 5 100",
+          "TRADE ABCUSD b1 s1 7 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY ABCUSD 12 101'"
+            ],
+            "returns": "['TRADE ABCUSD b1 s2 5 100', 'TRADE ABCUSD b1 s1 7 101']"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY ABCUSD 4 99",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY ABCUSD 4 99'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "s1 SELL ABCUSD 3 101",
+          "b2 BUY ABCUSD 4 99"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['s1 SELL ABCUSD 3 101', 'b2 BUY ABCUSD 4 99']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-sweep-levels",
+    "level": 1,
+    "name": "Sweeping several levels on both sides",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 3 105\ns2 SELL BTCUSD 2 101\ns3 SELL BTCUSD 4 103\ns4 SELL BTCUSD 1 101\ns5 SELL BTCUSD 5 110\nb1 BUY BTCUSD 9 105\nb2 BUY BTCUSD 20 109\ns6 SELL BTCUSD 25 100\nc1 BUY ETHUSD 2 50\nc2 BUY ETHUSD 2 52\nc3 BUY ETHUSD 2 51\nc4 SELL ETHUSD 5 50\nBOOK",
+    "expected": "TRADE BTCUSD b1 s2 2 101\nTRADE BTCUSD b1 s4 1 101\nTRADE BTCUSD b1 s3 4 103\nTRADE BTCUSD b1 s1 2 105\nTRADE BTCUSD b2 s1 1 105\nTRADE BTCUSD s6 b2 19 109\nTRADE ETHUSD c4 c2 2 52\nTRADE ETHUSD c4 c3 2 51\nTRADE ETHUSD c4 c1 1 50\nBOOK\ns5 SELL BTCUSD 5 110\ns6 SELL BTCUSD 6 100\nc1 BUY ETHUSD 1 50",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 3 105",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 3 105'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 2 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 2 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s3 SELL BTCUSD 4 103",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s3 SELL BTCUSD 4 103'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s4 SELL BTCUSD 1 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s4 SELL BTCUSD 1 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s5 SELL BTCUSD 5 110",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s5 SELL BTCUSD 5 110'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 9 105",
+        "out": [
+          "TRADE BTCUSD b1 s2 2 101",
+          "TRADE BTCUSD b1 s4 1 101",
+          "TRADE BTCUSD b1 s3 4 103",
+          "TRADE BTCUSD b1 s1 2 105"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 9 105'"
+            ],
+            "returns": "['TRADE BTCUSD b1 s2 2 101', 'TRADE BTCUSD b1 s4 1 101', 'TRADE BTCUSD b1 s3 4 103', 'TRADE BTCUSD b1 s1 2 105']"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 20 109",
+        "out": [
+          "TRADE BTCUSD b2 s1 1 105"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 20 109'"
+            ],
+            "returns": "['TRADE BTCUSD b2 s1 1 105']"
+          }
+        ]
+      },
+      {
+        "cmd": "s6 SELL BTCUSD 25 100",
+        "out": [
+          "TRADE BTCUSD s6 b2 19 109"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s6 SELL BTCUSD 25 100'"
+            ],
+            "returns": "['TRADE BTCUSD s6 b2 19 109']"
+          }
+        ]
+      },
+      {
+        "cmd": "c1 BUY ETHUSD 2 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'c1 BUY ETHUSD 2 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "c2 BUY ETHUSD 2 52",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'c2 BUY ETHUSD 2 52'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "c3 BUY ETHUSD 2 51",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'c3 BUY ETHUSD 2 51'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "c4 SELL ETHUSD 5 50",
+        "out": [
+          "TRADE ETHUSD c4 c2 2 52",
+          "TRADE ETHUSD c4 c3 2 51",
+          "TRADE ETHUSD c4 c1 1 50"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'c4 SELL ETHUSD 5 50'"
+            ],
+            "returns": "['TRADE ETHUSD c4 c2 2 52', 'TRADE ETHUSD c4 c3 2 51', 'TRADE ETHUSD c4 c1 1 50']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "s5 SELL BTCUSD 5 110",
+          "s6 SELL BTCUSD 6 100",
+          "c1 BUY ETHUSD 1 50"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['s5 SELL BTCUSD 5 110', 's6 SELL BTCUSD 6 100', 'c1 BUY ETHUSD 1 50']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-time-priority",
+    "level": 1,
+    "name": "Equal prices fill oldest first",
+    "sample": false,
+    "input": "a SELL X 5 100\nb SELL X 5 100\nd BUY X 3 100\ne BUY X 4 100\nf SELL X 1 100\ng BUY X 4 100\nh BUY X 2 100\np BUY Y 2 10\nq BUY Y 2 10\nr BUY Y 2 11\ns SELL Y 3 10\nt SELL Y 2 10\nBOOK",
+    "expected": "TRADE X d a 3 100\nTRADE X e a 2 100\nTRADE X e b 2 100\nTRADE X g b 3 100\nTRADE X g f 1 100\nTRADE Y s r 2 11\nTRADE Y s p 1 10\nTRADE Y t p 1 10\nTRADE Y t q 1 10\nBOOK\nh BUY X 2 100\nq BUY Y 1 10",
+    "steps": [
+      {
+        "cmd": "a SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "d BUY X 3 100",
+        "out": [
+          "TRADE X d a 3 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'d BUY X 3 100'"
+            ],
+            "returns": "['TRADE X d a 3 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "e BUY X 4 100",
+        "out": [
+          "TRADE X e a 2 100",
+          "TRADE X e b 2 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'e BUY X 4 100'"
+            ],
+            "returns": "['TRADE X e a 2 100', 'TRADE X e b 2 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "f SELL X 1 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f SELL X 1 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "g BUY X 4 100",
+        "out": [
+          "TRADE X g b 3 100",
+          "TRADE X g f 1 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'g BUY X 4 100'"
+            ],
+            "returns": "['TRADE X g b 3 100', 'TRADE X g f 1 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "h BUY X 2 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'h BUY X 2 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "p BUY Y 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'p BUY Y 2 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "q BUY Y 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'q BUY Y 2 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "r BUY Y 2 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'r BUY Y 2 11'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s SELL Y 3 10",
+        "out": [
+          "TRADE Y s r 2 11",
+          "TRADE Y s p 1 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s SELL Y 3 10'"
+            ],
+            "returns": "['TRADE Y s r 2 11', 'TRADE Y s p 1 10']"
+          }
+        ]
+      },
+      {
+        "cmd": "t SELL Y 2 10",
+        "out": [
+          "TRADE Y t p 1 10",
+          "TRADE Y t q 1 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'t SELL Y 2 10'"
+            ],
+            "returns": "['TRADE Y t p 1 10', 'TRADE Y t q 1 10']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "h BUY X 2 100",
+          "q BUY Y 1 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['h BUY X 2 100', 'q BUY Y 1 10']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-no-cross",
+    "level": 1,
+    "name": "Nothing crosses, everything rests",
+    "sample": false,
+    "input": "b1 BUY BTCUSD 5 100\ns1 SELL BTCUSD 5 101\nb2 BUY BTCUSD 1 99\ns2 SELL BTCUSD 1 102\nb3 BUY BTCUSD 7 100\ns3 SELL BTCUSD 7 101\ns4 SELL BTCUSD 2 150\nb4 BUY BTCUSD 2 1\nBOOK",
+    "expected": "BOOK\ns1 SELL BTCUSD 5 101\ns2 SELL BTCUSD 1 102\ns3 SELL BTCUSD 7 101\ns4 SELL BTCUSD 2 150\nb1 BUY BTCUSD 5 100\nb2 BUY BTCUSD 1 99\nb3 BUY BTCUSD 7 100\nb4 BUY BTCUSD 2 1",
+    "steps": [
+      {
+        "cmd": "b1 BUY BTCUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s1 SELL BTCUSD 5 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 5 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 1 99",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 1 99'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 1 102",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 1 102'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b3 BUY BTCUSD 7 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b3 BUY BTCUSD 7 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s3 SELL BTCUSD 7 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s3 SELL BTCUSD 7 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s4 SELL BTCUSD 2 150",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s4 SELL BTCUSD 2 150'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b4 BUY BTCUSD 2 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b4 BUY BTCUSD 2 1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "s1 SELL BTCUSD 5 101",
+          "s2 SELL BTCUSD 1 102",
+          "s3 SELL BTCUSD 7 101",
+          "s4 SELL BTCUSD 2 150",
+          "b1 BUY BTCUSD 5 100",
+          "b2 BUY BTCUSD 1 99",
+          "b3 BUY BTCUSD 7 100",
+          "b4 BUY BTCUSD 2 1"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['s1 SELL BTCUSD 5 101', 's2 SELL BTCUSD 1 102', 's3 SELL BTCUSD 7 101', 's4 SELL BTCUSD 2 150', 'b1 BUY BTCUSD 5 100..."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-instruments",
+    "level": 1,
+    "name": "Instruments never match each other",
+    "sample": false,
+    "input": "e1 SELL ETHUSD 5 100\nb1 BUY BTCUSD 5 100\nx1 SELL ETHBTC 2 100\ne2 BUY ETHUSD 3 100\nb2 SELL BTCUSD 2 100\nx2 BUY BTCUSD 1 200\nx3 BUY ETHBTC 3 100\ne3 BUY ETHUSD 1 99\nz1 SELL SOLUSD 4 99\nBOOK",
+    "expected": "TRADE ETHUSD e2 e1 3 100\nTRADE BTCUSD b2 b1 2 100\nTRADE ETHBTC x3 x1 2 100\nBOOK\ne1 SELL ETHUSD 2 100\ne3 BUY ETHUSD 1 99\nb1 BUY BTCUSD 3 100\nx2 BUY BTCUSD 1 200\nx3 BUY ETHBTC 1 100\nz1 SELL SOLUSD 4 99",
+    "steps": [
+      {
+        "cmd": "e1 SELL ETHUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'e1 SELL ETHUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "x1 SELL ETHBTC 2 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'x1 SELL ETHBTC 2 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "e2 BUY ETHUSD 3 100",
+        "out": [
+          "TRADE ETHUSD e2 e1 3 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'e2 BUY ETHUSD 3 100'"
+            ],
+            "returns": "['TRADE ETHUSD e2 e1 3 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 SELL BTCUSD 2 100",
+        "out": [
+          "TRADE BTCUSD b2 b1 2 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 SELL BTCUSD 2 100'"
+            ],
+            "returns": "['TRADE BTCUSD b2 b1 2 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "x2 BUY BTCUSD 1 200",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'x2 BUY BTCUSD 1 200'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "x3 BUY ETHBTC 3 100",
+        "out": [
+          "TRADE ETHBTC x3 x1 2 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'x3 BUY ETHBTC 3 100'"
+            ],
+            "returns": "['TRADE ETHBTC x3 x1 2 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "e3 BUY ETHUSD 1 99",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'e3 BUY ETHUSD 1 99'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "z1 SELL SOLUSD 4 99",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'z1 SELL SOLUSD 4 99'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "e1 SELL ETHUSD 2 100",
+          "e3 BUY ETHUSD 1 99",
+          "b1 BUY BTCUSD 3 100",
+          "x2 BUY BTCUSD 1 200",
+          "x3 BUY ETHBTC 1 100",
+          "z1 SELL SOLUSD 4 99"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['e1 SELL ETHUSD 2 100', 'e3 BUY ETHUSD 1 99', 'b1 BUY BTCUSD 3 100', 'x2 BUY BTCUSD 1 200', 'x3 BUY ETHBTC 1 100', '..."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-output-order",
+    "level": 1,
+    "name": "Book order is first appearance, then sells, then arrival",
+    "sample": false,
+    "input": "x1 BUY AAA 5 10\ny1 SELL BBB 3 20\nx2 SELL AAA 5 10\nb1 BUY CCC 4 7\nb2 BUY CCC 2 9\ns1 SELL CCC 1 12\ns2 SELL CCC 6 11\nx3 BUY AAA 2 9\ny2 BUY BBB 1 19\ny3 SELL BBB 2 25\nBOOK",
+    "expected": "TRADE AAA x2 x1 5 10\nBOOK\nx3 BUY AAA 2 9\ny1 SELL BBB 3 20\ny3 SELL BBB 2 25\ny2 BUY BBB 1 19\ns1 SELL CCC 1 12\ns2 SELL CCC 6 11\nb1 BUY CCC 4 7\nb2 BUY CCC 2 9",
+    "steps": [
+      {
+        "cmd": "x1 BUY AAA 5 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'x1 BUY AAA 5 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "y1 SELL BBB 3 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'y1 SELL BBB 3 20'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "x2 SELL AAA 5 10",
+        "out": [
+          "TRADE AAA x2 x1 5 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'x2 SELL AAA 5 10'"
+            ],
+            "returns": "['TRADE AAA x2 x1 5 10']"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY CCC 4 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY CCC 4 7'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY CCC 2 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY CCC 2 9'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s1 SELL CCC 1 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL CCC 1 12'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL CCC 6 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL CCC 6 11'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "x3 BUY AAA 2 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'x3 BUY AAA 2 9'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "y2 BUY BBB 1 19",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'y2 BUY BBB 1 19'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "y3 SELL BBB 2 25",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'y3 SELL BBB 2 25'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "x3 BUY AAA 2 9",
+          "y1 SELL BBB 3 20",
+          "y3 SELL BBB 2 25",
+          "y2 BUY BBB 1 19",
+          "s1 SELL CCC 1 12",
+          "s2 SELL CCC 6 11",
+          "b1 BUY CCC 4 7",
+          "b2 BUY CCC 2 9"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['x3 BUY AAA 2 9', 'y1 SELL BBB 3 20', 'y3 SELL BBB 2 25', 'y2 BUY BBB 1 19', 's1 SELL CCC 1 12', 's2 SELL CCC 6 11',..."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-big-quantities",
+    "level": 1,
+    "name": "Quantities and prices up to 10^9",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 1000000000 1000000000\ns2 SELL BTCUSD 1000000000 999999999\ns3 SELL BTCUSD 999999999 999999999\nb1 BUY BTCUSD 1000000000 1000000000\nb2 BUY BTCUSD 1000000000 1000000000\nb3 BUY BTCUSD 999999998 999999999\ns4 SELL BTCUSD 1000000000 1\nk1 SELL ETHUSD 1000000000 700000000\nk2 SELL ETHUSD 1000000000 700000000\nk3 SELL ETHUSD 1000000000 700000000\nk4 BUY ETHUSD 1000000000 700000000\nk5 BUY ETHUSD 1000000000 800000000\nBOOK",
+    "expected": "TRADE BTCUSD b1 s2 1000000000 999999999\nTRADE BTCUSD b2 s3 999999999 999999999\nTRADE BTCUSD b2 s1 1 1000000000\nTRADE BTCUSD s4 b3 999999998 999999999\nTRADE ETHUSD k4 k1 1000000000 700000000\nTRADE ETHUSD k5 k2 1000000000 700000000\nBOOK\ns1 SELL BTCUSD 999999999 1000000000\ns4 SELL BTCUSD 2 1\nk3 SELL ETHUSD 1000000000 700000000",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 1000000000 1000000000",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 1000000000 1000000000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 1000000000 999999999",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 1000000000 999999999'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s3 SELL BTCUSD 999999999 999999999",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s3 SELL BTCUSD 999999999 999999999'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 1000000000 1000000000",
+        "out": [
+          "TRADE BTCUSD b1 s2 1000000000 999999999"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 1000000000 1000000000'"
+            ],
+            "returns": "['TRADE BTCUSD b1 s2 1000000000 999999999']"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 1000000000 1000000000",
+        "out": [
+          "TRADE BTCUSD b2 s3 999999999 999999999",
+          "TRADE BTCUSD b2 s1 1 1000000000"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 1000000000 1000000000'"
+            ],
+            "returns": "['TRADE BTCUSD b2 s3 999999999 999999999', 'TRADE BTCUSD b2 s1 1 1000000000']"
+          }
+        ]
+      },
+      {
+        "cmd": "b3 BUY BTCUSD 999999998 999999999",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b3 BUY BTCUSD 999999998 999999999'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s4 SELL BTCUSD 1000000000 1",
+        "out": [
+          "TRADE BTCUSD s4 b3 999999998 999999999"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s4 SELL BTCUSD 1000000000 1'"
+            ],
+            "returns": "['TRADE BTCUSD s4 b3 999999998 999999999']"
+          }
+        ]
+      },
+      {
+        "cmd": "k1 SELL ETHUSD 1000000000 700000000",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'k1 SELL ETHUSD 1000000000 700000000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "k2 SELL ETHUSD 1000000000 700000000",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'k2 SELL ETHUSD 1000000000 700000000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "k3 SELL ETHUSD 1000000000 700000000",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'k3 SELL ETHUSD 1000000000 700000000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "k4 BUY ETHUSD 1000000000 700000000",
+        "out": [
+          "TRADE ETHUSD k4 k1 1000000000 700000000"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'k4 BUY ETHUSD 1000000000 700000000'"
+            ],
+            "returns": "['TRADE ETHUSD k4 k1 1000000000 700000000']"
+          }
+        ]
+      },
+      {
+        "cmd": "k5 BUY ETHUSD 1000000000 800000000",
+        "out": [
+          "TRADE ETHUSD k5 k2 1000000000 700000000"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'k5 BUY ETHUSD 1000000000 800000000'"
+            ],
+            "returns": "['TRADE ETHUSD k5 k2 1000000000 700000000']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "s1 SELL BTCUSD 999999999 1000000000",
+          "s4 SELL BTCUSD 2 1",
+          "k3 SELL ETHUSD 1000000000 700000000"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['s1 SELL BTCUSD 999999999 1000000000', 's4 SELL BTCUSD 2 1', 'k3 SELL ETHUSD 1000000000 700000000']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-whitespace",
+    "level": 1,
+    "name": "Runs of spaces and tabs between fields",
+    "sample": false,
+    "input": "12345\tBUY\tBTCUSD\t5\t10000\nzod42  SELL   BTCUSD 2\t10001\n\n13471 \tBUY\t BTCUSD  6     9971\n11431\t\tBUY ETHUSD 9 175\n   \nabe14 SELL\t\t\tBTCUSD 7 9800\nplu401     SELL ETHUSD     5 170\n45691\t BUY \tETHUSD\t 3\t 180\nBOOK",
+    "expected": "TRADE BTCUSD abe14 12345 5 10000\nTRADE BTCUSD abe14 13471 2 9971\nTRADE ETHUSD plu401 11431 5 175\nBOOK\nzod42 SELL BTCUSD 2 10001\n13471 BUY BTCUSD 4 9971\n11431 BUY ETHUSD 4 175\n45691 BUY ETHUSD 3 180",
+    "steps": [
+      {
+        "cmd": "12345\tBUY\tBTCUSD\t5\t10000",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'12345\\tBUY\\tBTCUSD\\t5\\t10000'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "zod42  SELL   BTCUSD 2\t10001",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'zod42  SELL   BTCUSD 2\\t10001'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "13471 \tBUY\t BTCUSD  6     9971",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'13471 \\tBUY\\t BTCUSD  6     9971'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "11431\t\tBUY ETHUSD 9 175",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'11431\\t\\tBUY ETHUSD 9 175'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "abe14 SELL\t\t\tBTCUSD 7 9800",
+        "out": [
+          "TRADE BTCUSD abe14 12345 5 10000",
+          "TRADE BTCUSD abe14 13471 2 9971"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'abe14 SELL\\t\\t\\tBTCUSD 7 9800'"
+            ],
+            "returns": "['TRADE BTCUSD abe14 12345 5 10000', 'TRADE BTCUSD abe14 13471 2 9971']"
+          }
+        ]
+      },
+      {
+        "cmd": "plu401     SELL ETHUSD     5 170",
+        "out": [
+          "TRADE ETHUSD plu401 11431 5 175"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'plu401     SELL ETHUSD     5 170'"
+            ],
+            "returns": "['TRADE ETHUSD plu401 11431 5 175']"
+          }
+        ]
+      },
+      {
+        "cmd": "45691\t BUY \tETHUSD\t 3\t 180",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'45691\\t BUY \\tETHUSD\\t 3\\t 180'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "zod42 SELL BTCUSD 2 10001",
+          "13471 BUY BTCUSD 4 9971",
+          "11431 BUY ETHUSD 4 175",
+          "45691 BUY ETHUSD 3 180"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['zod42 SELL BTCUSD 2 10001', '13471 BUY BTCUSD 4 9971', '11431 BUY ETHUSD 4 175', '45691 BUY ETHUSD 3 180']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-empty-book",
+    "level": 1,
+    "name": "Everything fills, the book ends empty",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 5 100\nb1 BUY BTCUSD 3 101\ns2 SELL ETHUSD 4 50\nb2 BUY BTCUSD 2 100\nb3 BUY ETHUSD 4 55\nBOOK",
+    "expected": "TRADE BTCUSD b1 s1 3 100\nTRADE BTCUSD b2 s1 2 100\nTRADE ETHUSD b3 s2 4 50\nBOOK",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 3 101",
+        "out": [
+          "TRADE BTCUSD b1 s1 3 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 3 101'"
+            ],
+            "returns": "['TRADE BTCUSD b1 s1 3 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL ETHUSD 4 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL ETHUSD 4 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 2 100",
+        "out": [
+          "TRADE BTCUSD b2 s1 2 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 2 100'"
+            ],
+            "returns": "['TRADE BTCUSD b2 s1 2 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "b3 BUY ETHUSD 4 55",
+        "out": [
+          "TRADE ETHUSD b3 s2 4 50"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b3 BUY ETHUSD 4 55'"
+            ],
+            "returns": "['TRADE ETHUSD b3 s2 4 50']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-snapshots",
+    "level": 1,
+    "name": "The book printed twice mid stream",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 4 100\nb1 BUY BTCUSD 6 99\nBOOK\ns2 SELL BTCUSD 3 98\nb2 BUY BTCUSD 5 101\nBOOK\nb3 BUY BTCUSD 2 101\nBOOK",
+    "expected": "BOOK\ns1 SELL BTCUSD 4 100\nb1 BUY BTCUSD 6 99\nTRADE BTCUSD s2 b1 3 99\nTRADE BTCUSD b2 s1 4 100\nBOOK\nb1 BUY BTCUSD 3 99\nb2 BUY BTCUSD 1 101\nBOOK\nb1 BUY BTCUSD 3 99\nb2 BUY BTCUSD 1 101\nb3 BUY BTCUSD 2 101",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 4 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 4 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 6 99",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 6 99'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "s1 SELL BTCUSD 4 100",
+          "b1 BUY BTCUSD 6 99"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['s1 SELL BTCUSD 4 100', 'b1 BUY BTCUSD 6 99']"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 3 98",
+        "out": [
+          "TRADE BTCUSD s2 b1 3 99"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 3 98'"
+            ],
+            "returns": "['TRADE BTCUSD s2 b1 3 99']"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 5 101",
+        "out": [
+          "TRADE BTCUSD b2 s1 4 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 5 101'"
+            ],
+            "returns": "['TRADE BTCUSD b2 s1 4 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "b1 BUY BTCUSD 3 99",
+          "b2 BUY BTCUSD 1 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['b1 BUY BTCUSD 3 99', 'b2 BUY BTCUSD 1 101']"
+          }
+        ]
+      },
+      {
+        "cmd": "b3 BUY BTCUSD 2 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b3 BUY BTCUSD 2 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "b1 BUY BTCUSD 3 99",
+          "b2 BUY BTCUSD 1 101",
+          "b3 BUY BTCUSD 2 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['b1 BUY BTCUSD 3 99', 'b2 BUY BTCUSD 1 101', 'b3 BUY BTCUSD 2 101']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-random",
+    "level": 1,
+    "name": "400 random orders on three books",
+    "sample": false,
+    "input": "eQF0   SELL ETHUSD 2   1478\nNXi1 SELL ETHUSD\t23 1485\ncl2 SELL BTCUSD \t14 3839\nfR3   SELL ETHUSD  3  1479\n10004\t\tSELL\tETHBTC  26   1114\nZO5 SELL   BTCUSD  20\t3833\nq6 SELL ETHUSD\t9\t\t1481\nDy7 \tSELL ETHUSD   13  1480\nY8 BUY  BTCUSD\t\t13  3832\n10009  BUY ETHBTC\t\t11  1111\nss10\tSELL \tETHBTC 3\t1111\nsS11\tSELL ETHUSD   2\t\t1481\nxM12 \tBUY \tETHUSD  3 1485\nko13\tSELL ETHBTC \t7 \t1116\nvFa14\t\tSELL ETHUSD\t\t13   1491\n10015 BUY  ETHBTC \t23  1106\n10016\tBUY\tBTCUSD \t17 3841\nya17 SELL ETHUSD 16  1488\nvX18\tSELL BTCUSD\t\t13 3842\nZ19   BUY\tBTCUSD  10 3841\nQK20 BUY\tETHUSD  12  1484\n10021   BUY  ETHUSD 4 1481\nkgq22 \tBUY\t\tBTCUSD \t24 3831\ner23 BUY\tETHBTC \t15 \t1113\nmcH24 BUY ETHBTC\t\t5\t1108\n10025 \tSELL   BTCUSD 22 \t3838\nIkB26 BUY  BTCUSD \t12\t\t3840\nXJz27\t\tBUY ETHBTC\t20 1112\n10028 BUY ETHUSD 19 1480\nC29\tSELL\t\tBTCUSD  22 3840\nol30 \tSELL ETHBTC   12 1105\nyUh31  SELL   BTCUSD   15\t\t3839\n10032 BUY ETHUSD   4   1480\nVJ33 \tBUY\tETHUSD 9  1486\nIq34  BUY  ETHBTC 12\t1113\nmt35\t\tBUY  ETHBTC 18 1107\nq36   BUY ETHUSD\t\t25 1481\nk37 BUY ETHUSD 30  1482\nt38\tSELL  BTCUSD\t\t1 3837\n10039\t\tSELL\tBTCUSD\t29 3834\nfw40 BUY   BTCUSD 21 3829\n10041 BUY ETHBTC \t2 1108\nO42  BUY \tETHBTC\t19 \t1113\nLM43\tSELL ETHUSD 24 1480\n10044 \tSELL ETHBTC\t18 1106\nMgF45\t\tSELL\tETHUSD\t24\t1482\n10046 SELL  ETHUSD   30 \t1488\nNh47 BUY   BTCUSD 21 \t3832\no48 \tBUY ETHBTC\t9 1102\nU49\t\tBUY\tBTCUSD\t\t23 3830\ns50   SELL BTCUSD 26 3831\nj51\t\tBUY BTCUSD \t27 3839\n10052 BUY ETHUSD \t30 1482\nr53\t\tSELL ETHUSD   16 1485\ndIS54   SELL \tBTCUSD 1 3836\n10055 \tSELL   ETHUSD \t29\t1484\nwu56 SELL \tBTCUSD  28 3833\nEcT57   SELL\t\tETHUSD 20 1484\nWKa58   BUY \tBTCUSD 22 3835\nsLm59   BUY\t\tETHUSD 14 \t1483\nlj60   BUY ETHUSD  3   1486\nySg61 \tBUY\tETHUSD 11 1483\n10062   SELL\tETHBTC\t\t17 1109\n10063   BUY \tETHBTC 27  1100\n10064\t\tSELL   ETHBTC\t\t9\t\t1101\nx65  SELL  ETHBTC \t26\t\t1100\n10066\tBUY  ETHBTC \t5  1107\nH67 SELL\tETHBTC 2 1106\neV68\tBUY ETHUSD 17 1490\npnb69 \tSELL\tBTCUSD \t6\t\t3834\nH70 SELL \tBTCUSD 24\t3834\nMaz71\t\tBUY \tETHUSD\t8\t\t1487\nxw72  BUY\tETHBTC 3 1103\nzE73\t\tBUY  ETHBTC  30 \t1108\nKPw74 \tBUY \tETHUSD 19\t\t1487\nyUz75 BUY  ETHUSD\t15  1481\ngW76  SELL   ETHBTC 9 1107\nz77 \tBUY ETHUSD 24 1489\nAT78  SELL ETHBTC 19 1109\nsLF79 SELL BTCUSD 4   3836\nG80 BUY  ETHUSD 24 1480\n10081  SELL\tBTCUSD   18\t\t3833\n10082 SELL   BTCUSD   16\t3831\n10083\t\tSELL  BTCUSD  27  3835\nI84 BUY  ETHBTC 3  1099\n10085 \tBUY ETHBTC\t4   1106\n10086 BUY\t\tETHUSD\t10  1476\nhS87\t\tSELL \tETHUSD 14 1483\n10088 SELL ETHUSD  14 1477\ng89  SELL\t\tETHUSD \t20   1476\ny90   SELL  ETHUSD 11 1477\n10091\t\tBUY\t\tBTCUSD 11 \t3833\n10092 SELL ETHBTC\t\t11  1106\nPg93  SELL   BTCUSD\t\t4 3836\n10094 SELL\tETHBTC\t16 1102\nf95   BUY\tETHUSD 23 1482\n10096 SELL BTCUSD  12 \t3833\n10097 \tSELL  ETHBTC  25 \t1107\nmC98  BUY ETHUSD\t8 \t1486\nbyO99 SELL\tBTCUSD 26 \t3832\nems100  SELL ETHUSD 24 \t1486\nPY101 \tSELL BTCUSD \t28 3832\niQ102  BUY   ETHBTC 30 1101\n10103 BUY ETHBTC  21 1106\nPCi104 BUY BTCUSD  24 3829\ntHQ105 SELL\tBTCUSD   2\t3838\n10106 SELL \tETHBTC\t27 1097\nV107\tBUY  ETHBTC\t\t27 1097\n10108   SELL ETHUSD 24  1484\n10109 SELL\t\tBTCUSD   24\t\t3837\nW110 SELL\t\tETHBTC\t9 1104\n10111 \tBUY   ETHBTC \t13   1100\nc112\tSELL   BTCUSD  30   3837\nWVv113 SELL ETHBTC\t\t1\t\t1099\n10114\t\tSELL ETHBTC 19 1104\nuRm115\t\tSELL ETHBTC 22  1094\n10116 BUY BTCUSD 25   3828\ncg117  BUY \tETHUSD 29 1488\nEs118\tBUY  ETHUSD   22   1487\nj119 \tSELL   ETHUSD\t27 1485\ndt120   BUY \tETHUSD   14 1477\nDD121   BUY ETHUSD  16 1488\nXX122   BUY\tETHBTC  10\t1095\n10123 BUY ETHBTC\t\t26\t1107\n10124 BUY BTCUSD  15 \t3827\nT125 BUY\t\tETHUSD  23\t\t1485\nR126\tSELL  ETHBTC 19 \t1097\n10127 SELL ETHBTC   24\t\t1102\nQ128   SELL BTCUSD   10 3827\nf129\tSELL  ETHBTC \t21 1103\nY130 SELL ETHUSD 14 1484\n10131 SELL\tBTCUSD 28 \t3833\n10132 \tBUY BTCUSD\t14 3829\nxH133 BUY   ETHUSD \t27\t1487\n10134 BUY ETHUSD \t18\t\t1479\nQ135 SELL   BTCUSD 26 3827\n10136 \tSELL \tETHBTC   1\t1095\nN137  SELL  ETHUSD\t\t7\t\t1481\njo138   BUY\t\tETHBTC\t12 \t1105\nXiI139\t\tSELL ETHBTC\t4   1100\n10140 SELL   ETHBTC 8 1095\niM141 SELL   ETHBTC  7\t1102\nEY142 \tSELL ETHBTC  27  1102\nRYg143  SELL BTCUSD 22  3826\nd144 BUY ETHUSD   26 1482\nEY145 BUY\t\tETHUSD\t\t23 \t1488\nTsP146\t\tBUY  BTCUSD\t\t2 \t3837\nD147 BUY \tETHBTC  29\t\t1102\nIcC148 BUY ETHBTC  14 1099\ny149   BUY\tBTCUSD 10 3833\nUyF150   BUY  ETHBTC  5\t\t1101\n10151   BUY   BTCUSD  4 3829\npg152\t\tSELL ETHBTC\t28  1108\nCLQ153 SELL\t\tETHBTC 24 \t1102\nVhx154 SELL   ETHUSD \t13  1486\nv155 SELL ETHUSD 27\t\t1480\nj156   SELL  ETHBTC 26 \t1098\nLc157 SELL\tBTCUSD 21\t3827\nc158 SELL\t\tBTCUSD 6  3830\nqLk159 SELL ETHUSD  7 \t1480\nt160 SELL   BTCUSD 5\t\t3837\nF161 BUY \tETHBTC  8 1101\nn162\t\tBUY\t\tBTCUSD 27 \t3834\nQv163\tBUY ETHUSD \t15\t\t1481\n10164 SELL ETHBTC 22  1104\n10165 \tBUY  ETHUSD \t20   1483\nx166  BUY ETHUSD 15\t1489\nC167  BUY\t\tETHUSD 28 1479\nJ168 BUY \tETHUSD 21 1490\n10169 SELL ETHBTC 1 1096\nkA170  SELL\t\tBTCUSD 7\t\t3838\nyg171 BUY BTCUSD \t11 3834\ndVO172  SELL \tBTCUSD 4\t3839\nIlE173  BUY ETHUSD 21 1489\nT174 BUY \tETHBTC 15   1095\n10175\t\tBUY\tETHBTC  12 1105\n10176   BUY  ETHBTC 20 1099\nW177 BUY BTCUSD 16\t3840\nh178 SELL \tETHUSD\t26 1485\nAP179 \tSELL   BTCUSD  4 3834\ntlF180  SELL   ETHUSD   26   1487\nv181\tSELL\tETHUSD\t\t19\t1487\nUuV182 \tBUY BTCUSD\t13 3840\n10183 BUY ETHBTC 20\t1104\n10184 SELL ETHBTC 14  1099\nOX185 BUY   BTCUSD   9\t3829\n10186 \tBUY   ETHBTC \t3 1106\noy187  SELL\t\tETHUSD   27 1487\nAQ188  BUY   BTCUSD  22\t3831\n10189 \tSELL ETHBTC 26   1097\n10190\tBUY ETHBTC 26 1096\nsP191\tSELL BTCUSD \t21   3834\nJLZ192\tSELL\tBTCUSD\t\t28 \t3828\ngCM193 SELL   ETHUSD  10 1479\nNM194 BUY   BTCUSD  16\t3835\n10195  SELL BTCUSD  25\t3833\nNPa196   SELL  ETHBTC \t15  1097\n10197  BUY   ETHUSD   27 1487\nSNb198 SELL   ETHBTC\t\t4 1100\n10199\tSELL \tETHUSD 22 \t1480\nu200 BUY  BTCUSD\t9  3838\nxH201   SELL \tETHBTC 7\t1098\nO202 SELL ETHUSD   14   1480\nS203 SELL\tETHBTC\t\t2 1105\nu204 BUY   ETHBTC  6 1102\nqS205 SELL  ETHBTC\t7 \t1106\nwCf206\t\tBUY\tBTCUSD 18\t\t3828\n10207 SELL BTCUSD \t15\t\t3833\nC208\tBUY BTCUSD\t17  3826\nG209 BUY  BTCUSD 10 \t3833\nr210   BUY\tETHUSD \t26 1484\ns211  BUY ETHBTC  30  1097\nVEh212 BUY ETHUSD 30\t1489\nt213   SELL\tETHUSD   24 1485\nmhU214 \tSELL ETHBTC\t30   1099\nvBL215 SELL   ETHBTC \t20 1098\naXb216   SELL  ETHBTC   11 \t1097\nQg217 SELL\t\tETHBTC  18\t1097\nq218 BUY BTCUSD 23 3834\nFi219 \tSELL   ETHBTC  27 1105\nT220 \tBUY ETHBTC\t\t8 1101\nf221 BUY   BTCUSD\t23\t3830\nJgv222 BUY  BTCUSD 15 3824\nzpC223 \tBUY   ETHBTC  22 1094\nSu224   BUY ETHUSD\t19\t\t1484\ne225   BUY BTCUSD\t13 3829\n10226 BUY ETHBTC\t\t27 \t1104\nP227 SELL   BTCUSD  26  3826\nVz228  BUY ETHBTC 3  1099\nQo229   SELL BTCUSD   24 3831\n10230\tSELL   ETHBTC 30\t1106\nYVX231\tBUY \tBTCUSD  11  3832\nz232 \tBUY  ETHUSD 24  1487\nQCc233  SELL  BTCUSD  20 3832\nGH234\tBUY ETHUSD   28 \t1476\nu235\t\tBUY   BTCUSD 14 3829\n10236 SELL \tBTCUSD\t\t3   3839\nY237 BUY BTCUSD  25\t\t3838\noK238 SELL  ETHUSD\t\t23 1481\n10239\t\tSELL  BTCUSD 22 \t3827\nY240   SELL ETHBTC 11\t\t1108\njVD241 \tBUY   ETHUSD\t\t27 \t1480\n10242\t\tBUY ETHBTC\t\t2   1100\nb243\tSELL\t\tETHBTC\t\t19 \t1105\nr244  SELL \tBTCUSD 10  3829\nh245  BUY BTCUSD\t\t25 3833\nM246\t\tSELL BTCUSD\t\t6\t3827\nKj247  BUY BTCUSD 1\t\t3827\nu248\tSELL ETHUSD 23\t1483\n10249  SELL \tETHBTC\t15 1104\n10250 BUY \tBTCUSD  22 3832\n10251\tSELL   BTCUSD   10 3839\nc252 \tBUY BTCUSD \t19   3837\nOFr253   BUY \tETHBTC 6 \t1100\nV254 \tSELL\t\tBTCUSD\t\t6 \t3829\nL255 \tBUY  ETHUSD 29\t1479\n10256 BUY ETHBTC 19 \t1108\n10257\t\tBUY \tETHBTC  3 1106\n10258 BUY   ETHBTC\t\t1 1099\njRb259   BUY   ETHUSD\t\t28 1483\nJi260 SELL\t\tETHUSD  30 1483\nvdl261   BUY  BTCUSD  6  3829\nZwr262   SELL BTCUSD  9 3833\nPK263\tBUY   ETHBTC   11 1102\nSn264\t\tBUY BTCUSD   11\t\t3833\nBm265\t\tSELL   ETHBTC \t6  1099\nO266   SELL  ETHBTC 30   1107\nheQ267\tBUY\tBTCUSD  18 3828\nD268 SELL BTCUSD \t30 3838\nEVN269 BUY ETHUSD \t14  1480\n10270 \tBUY  ETHBTC\t\t17 1108\nOv271 BUY\tETHUSD  1 1483\nuk272\tSELL  BTCUSD 27   3837\nA273 BUY\tETHUSD  19 1479\nNH274 \tSELL ETHBTC   6 \t1101\n10275\t\tBUY\t\tBTCUSD   6 3831\naWy276 SELL ETHBTC\t\t7 \t1105\nXO277 BUY  BTCUSD 13 3840\n10278   SELL\t\tETHBTC   16  1111\nsI279\t\tBUY   ETHBTC\t\t12 1104\nI280 SELL\t\tETHUSD 13 1480\nrHD281  SELL  ETHBTC 11   1108\n10282  BUY ETHBTC 16 1104\nee283 BUY\tETHUSD 23 \t1477\nR284\tBUY   BTCUSD  30\t\t3832\nX285 SELL   ETHUSD 12 1483\n10286 BUY ETHUSD 15\t\t1476\nvyg287 BUY BTCUSD 14 3831\nlau288 BUY\t\tETHBTC 18 1099\nt289 SELL ETHUSD \t26\t1474\nD290 \tSELL BTCUSD 23\t\t3837\nv291 SELL BTCUSD  9   3831\nZ292 BUY  BTCUSD   12 3841\nU293\t\tSELL \tETHUSD\t13\t\t1475\n10294 BUY  ETHBTC 4 \t1107\n10295   BUY \tETHUSD 25 \t1483\nX296 \tBUY ETHBTC  17  1104\ner297  SELL \tETHUSD  20   1472\nCZV298 SELL\tBTCUSD 8  3838\n10299 BUY ETHBTC  22   1104\naD300 SELL\tETHUSD 30 1477\n10301   SELL \tETHUSD 30 1481\n10302   SELL BTCUSD 26   3831\nYez303  BUY \tBTCUSD 21  3830\n10304 BUY\tETHUSD \t3 \t1478\nqDo305   SELL BTCUSD 13 \t3835\neFt306 \tSELL \tETHUSD 9\t1478\ndnH307\tBUY ETHUSD   26 1474\n10308\tSELL   ETHBTC\t\t20 \t1095\n10309  BUY BTCUSD 6  3839\nXrM310  SELL ETHUSD 11 \t1478\nDZu311\tBUY  ETHBTC 18\t\t1105\nYl312 BUY BTCUSD 9\t3841\nT313 SELL ETHUSD\t\t14 1474\nsnb314 BUY   ETHBTC 20 1099\n10315 SELL\tBTCUSD  17  3838\nr316\t\tBUY \tETHUSD 23  1468\nBn317\tSELL ETHUSD\t16 1476\nOX318 SELL ETHUSD 25  1468\nX319 BUY\tETHUSD  3 1478\ngcg320  SELL\t\tETHUSD\t29  1470\nYy321 SELL ETHUSD 14\t1475\nf322   BUY BTCUSD \t13   3837\nKcs323 BUY ETHBTC\t\t22   1105\n10324 BUY ETHBTC 12\t1106\nxeM325 \tSELL ETHBTC 11 1108\nfT326 BUY BTCUSD 23\t\t3834\n10327 BUY ETHBTC 26 \t1106\nYA328\t\tSELL   ETHUSD 1 \t1469\n10329 BUY\tETHBTC 24 \t1108\njbb330  SELL ETHBTC 29 1098\n10331 SELL  ETHBTC 7 \t1102\nSYZ332 BUY  ETHUSD 17   1469\n10333 \tSELL ETHBTC\t6  1101\nN334 SELL BTCUSD   22 3839\nMC335 BUY ETHUSD   23 1474\nKJ336   BUY ETHUSD   15 1474\ncd337 \tSELL \tBTCUSD 21 3841\nc338\t\tSELL ETHBTC\t\t10\t1110\nO339\t\tBUY ETHBTC \t29 1104\nQj340  BUY \tBTCUSD 2 3844\nU341   BUY BTCUSD 19 \t3843\n10342 BUY\tETHUSD\t16 \t1475\nA343\t\tSELL BTCUSD 29   3833\nIdq344 SELL\t\tETHUSD  19 \t1467\n10345\tBUY\t\tETHUSD \t23   1467\nAQG346\tBUY\tETHUSD 14 1468\n10347 BUY \tBTCUSD\t24   3836\n10348 BUY  ETHBTC   15   1110\ni349 BUY \tETHBTC\t\t19 1107\n10350\t\tBUY BTCUSD  3 3836\nWm351 SELL\tETHUSD 11 1470\nYAw352\tSELL ETHBTC\t17 \t1104\nz353 \tBUY\t\tETHUSD\t\t28\t\t1475\n10354   BUY  BTCUSD 15\t3840\nP355 BUY BTCUSD   24\t3839\nhhC356\t\tBUY\t\tETHUSD 21 \t1475\nI357  BUY ETHBTC  28 1106\nMv358   SELL BTCUSD 15   3841\n10359\tSELL   BTCUSD 17 3841\nc360\t\tBUY ETHBTC 14\t1114\nDN361 BUY ETHBTC \t4 1104\nF362 \tSELL ETHBTC   16 1114\nbCk363 \tBUY\tETHBTC 2 1110\nz364 \tSELL\t\tETHBTC \t2  1103\nON365\tBUY BTCUSD   8 3833\nfEp366 BUY   ETHUSD\t\t16 1469\nt367\t\tBUY\tETHUSD\t\t1 1465\nIm368 SELL ETHUSD \t3\t\t1464\nq369\tSELL \tBTCUSD 9 \t3840\n10370\tSELL\t\tETHUSD \t17 1474\n10371 \tSELL \tETHBTC\t\t9 1110\nlx372 BUY ETHBTC 9   1104\n10373\t\tBUY\t\tETHUSD 24\t\t1471\nkwj374\tSELL \tETHUSD 20\t1474\nf375\t\tSELL ETHUSD 2 1469\nJ376   BUY\tETHUSD 14\t1471\nir377 SELL\tBTCUSD 26 3845\nvqI378\t\tBUY\t\tETHBTC\t\t9\t\t1105\nUES379 SELL BTCUSD 19 3843\n10380 \tSELL ETHUSD\t\t7 1467\ntqS381 BUY  ETHBTC 19 \t1101\nbvE382  SELL\tETHBTC 9 1109\nE383 BUY   BTCUSD \t28   3842\nHg384\t\tSELL ETHBTC  18 1101\nY385\t\tSELL \tETHUSD 18  1473\nzb386\t\tSELL\t\tBTCUSD\t8 3843\nBTL387 \tBUY ETHBTC   16 1100\nt388 BUY \tETHUSD 11  1471\n10389 BUY ETHUSD   30   1467\n10390  SELL ETHBTC   17 \t1110\nmey391 SELL\t\tETHBTC \t14   1101\nh392\t\tBUY   ETHBTC 11\t\t1101\n10393  BUY BTCUSD 19 3834\ntUS394 BUY\tETHBTC 21\t\t1105\nVf395 BUY ETHUSD \t17\t\t1479\nv396   SELL  BTCUSD   23 3843\nx397  BUY\t\tETHUSD 5  1473\n10398 SELL ETHUSD  19\t1472\n10399 SELL \tETHUSD 1 1471\nBOOK",
+    "expected": "TRADE ETHBTC ss10 10009 3 1111\nTRADE ETHUSD xM12 eQF0 2 1478\nTRADE ETHUSD xM12 fR3 1 1479\nTRADE BTCUSD 10016 ZO5 17 3833\nTRADE BTCUSD Z19 ZO5 3 3833\nTRADE BTCUSD Z19 cl2 7 3839\nTRADE ETHUSD QK20 fR3 2 1479\nTRADE ETHUSD QK20 Dy7 10 1480\nTRADE ETHUSD 10021 Dy7 3 1480\nTRADE ETHUSD 10021 q6 1 1481\nTRADE BTCUSD IkB26 10025 12 3838\nTRADE ETHBTC ol30 er23 12 1113\nTRADE ETHUSD VJ33 q6 8 1481\nTRADE ETHUSD VJ33 sS11 1 1481\nTRADE ETHUSD q36 sS11 1 1481\nTRADE ETHUSD LM43 k37 24 1482\nTRADE ETHBTC 10044 er23 3 1113\nTRADE ETHBTC 10044 Iq34 12 1113\nTRADE ETHBTC 10044 O42 3 1113\nTRADE ETHUSD MgF45 k37 6 1482\nTRADE BTCUSD s50 Y8 13 3832\nTRADE BTCUSD s50 Nh47 13 3832\nTRADE BTCUSD j51 10039 27 3834\nTRADE ETHUSD 10052 MgF45 18 1482\nTRADE BTCUSD WKa58 wu56 22 3833\nTRADE ETHUSD lj60 10055 3 1484\nTRADE ETHBTC 10062 O42 16 1113\nTRADE ETHBTC 10062 XJz27 1 1112\nTRADE ETHBTC 10064 XJz27 9 1112\nTRADE ETHBTC x65 XJz27 10 1112\nTRADE ETHBTC x65 10009 8 1111\nTRADE ETHBTC x65 mcH24 5 1108\nTRADE ETHBTC x65 10041 2 1108\nTRADE ETHBTC x65 mt35 1 1107\nTRADE ETHBTC H67 mt35 2 1107\nTRADE ETHUSD eV68 10055 17 1484\nTRADE ETHUSD Maz71 10055 8 1484\nTRADE ETHUSD KPw74 10055 1 1484\nTRADE ETHUSD KPw74 EcT57 18 1484\nTRADE ETHBTC gW76 zE73 9 1108\nTRADE ETHUSD z77 EcT57 2 1484\nTRADE ETHUSD z77 NXi1 22 1485\nTRADE BTCUSD 10082 Nh47 8 3832\nTRADE BTCUSD 10082 kgq22 8 3831\nTRADE ETHUSD hS87 sLm59 14 1483\nTRADE ETHUSD 10088 ySg61 11 1483\nTRADE ETHUSD 10088 10052 3 1482\nTRADE ETHUSD g89 10052 9 1482\nTRADE ETHUSD g89 q36 11 1481\nTRADE ETHUSD y90 q36 11 1481\nTRADE BTCUSD 10091 wu56 6 3833\nTRADE BTCUSD 10091 10081 5 3833\nTRADE ETHBTC 10092 zE73 11 1108\nTRADE ETHBTC 10094 zE73 10 1108\nTRADE ETHBTC 10094 mt35 6 1107\nTRADE ETHBTC 10097 mt35 9 1107\nTRADE ETHBTC 10097 10066 5 1107\nTRADE ETHUSD mC98 NXi1 1 1485\nTRADE ETHUSD mC98 r53 7 1485\nTRADE ETHBTC 10106 10015 23 1106\nTRADE ETHBTC 10106 10085 4 1106\nTRADE ETHBTC W110 10103 9 1106\nTRADE ETHBTC WVv113 10103 1 1106\nTRADE ETHBTC 10114 10103 11 1106\nTRADE ETHBTC uRm115 xw72 3 1103\nTRADE ETHBTC uRm115 o48 9 1102\nTRADE ETHBTC uRm115 iQ102 10 1101\nTRADE ETHUSD cg117 10108 24 1484\nTRADE ETHUSD cg117 r53 5 1485\nTRADE ETHUSD Es118 r53 4 1485\nTRADE ETHUSD Es118 ems100 18 1486\nTRADE ETHUSD DD121 j119 16 1485\nTRADE ETHBTC 10123 10114 8 1104\nTRADE ETHBTC 10123 10097 11 1107\nTRADE ETHUSD T125 j119 11 1485\nTRADE ETHBTC R126 10123 7 1107\nTRADE ETHBTC R126 iQ102 12 1101\nTRADE BTCUSD Q128 kgq22 10 3831\nTRADE ETHUSD Y130 T125 12 1485\nTRADE ETHUSD xH133 Y130 2 1484\nTRADE ETHUSD xH133 ems100 6 1486\nTRADE BTCUSD Q135 kgq22 6 3831\nTRADE BTCUSD Q135 U49 20 3830\nTRADE ETHBTC 10136 iQ102 1 1101\nTRADE ETHUSD N137 xH133 7 1487\nTRADE ETHBTC jo138 10127 12 1102\nTRADE ETHBTC XiI139 iQ102 4 1101\nTRADE ETHBTC 10140 iQ102 3 1101\nTRADE ETHBTC 10140 10063 5 1100\nTRADE BTCUSD RYg143 U49 3 3830\nTRADE BTCUSD RYg143 fw40 19 3829\nTRADE ETHUSD EY145 ya17 16 1488\nTRADE ETHUSD EY145 10046 7 1488\nTRADE BTCUSD TsP146 byO99 2 3832\nTRADE ETHBTC D147 10127 12 1102\nTRADE ETHBTC D147 iM141 7 1102\nTRADE ETHBTC D147 EY142 10 1102\nTRADE BTCUSD y149 byO99 10 3832\nTRADE ETHUSD Vhx154 xH133 12 1487\nTRADE ETHUSD v155 f95 23 1482\nTRADE ETHUSD v155 d144 4 1482\nTRADE ETHBTC j156 UyF150 5 1101\nTRADE ETHBTC j156 10063 21 1100\nTRADE BTCUSD Lc157 fw40 2 3829\nTRADE BTCUSD Lc157 PCi104 19 3829\nTRADE ETHUSD qLk159 d144 7 1482\nTRADE BTCUSD n162 c158 6 3830\nTRADE BTCUSD n162 byO99 14 3832\nTRADE BTCUSD n162 PY101 7 3832\nTRADE ETHUSD x166 Vhx154 1 1486\nTRADE ETHUSD x166 10046 14 1488\nTRADE ETHUSD J168 10046 9 1488\nTRADE ETHBTC 10169 F161 1 1101\nTRADE BTCUSD yg171 PY101 11 3832\nTRADE ETHBTC 10175 EY142 12 1102\nTRADE BTCUSD W177 PY101 10 3832\nTRADE BTCUSD W177 10081 6 3833\nTRADE ETHUSD h178 J168 12 1490\nTRADE ETHUSD h178 IlE173 14 1489\nTRADE ETHUSD tlF180 IlE173 7 1489\nTRADE BTCUSD UuV182 10081 7 3833\nTRADE BTCUSD UuV182 10096 6 3833\nTRADE ETHBTC 10183 EY142 5 1102\nTRADE ETHBTC 10183 CLQ153 15 1102\nTRADE ETHBTC 10184 F161 7 1101\nTRADE ETHBTC 10184 10063 1 1100\nTRADE ETHBTC 10184 10111 6 1100\nTRADE ETHBTC 10186 CLQ153 3 1102\nTRADE ETHBTC 10189 10111 7 1100\nTRADE ETHBTC 10189 I84 3 1099\nTRADE ETHBTC 10189 IcC148 14 1099\nTRADE ETHBTC 10189 10176 2 1099\nTRADE BTCUSD JLZ192 AQ188 22 3831\nTRADE BTCUSD JLZ192 PCi104 5 3829\nTRADE BTCUSD JLZ192 10132 1 3829\nTRADE ETHUSD gCM193 10165 10 1483\nTRADE BTCUSD NM194 10096 6 3833\nTRADE BTCUSD NM194 10131 10 3833\nTRADE ETHBTC NPa196 10176 15 1099\nTRADE ETHUSD 10197 tlF180 19 1487\nTRADE ETHUSD 10197 v181 8 1487\nTRADE ETHUSD 10199 10165 10 1483\nTRADE ETHUSD 10199 d144 12 1482\nTRADE BTCUSD u200 10131 9 3833\nTRADE ETHBTC xH201 10176 3 1099\nTRADE ETHUSD O202 d144 3 1482\nTRADE ETHUSD O202 q36 2 1481\nTRADE ETHUSD O202 yUz75 9 1481\nTRADE ETHBTC u204 xH201 4 1098\nTRADE ETHBTC u204 SNb198 2 1100\nTRADE BTCUSD G209 10131 9 3833\nTRADE BTCUSD G209 10195 1 3833\nTRADE ETHUSD VEh212 v181 11 1487\nTRADE ETHUSD VEh212 oy187 19 1487\nTRADE ETHBTC aXb216 V107 11 1097\nTRADE ETHBTC Qg217 V107 16 1097\nTRADE ETHBTC Qg217 s211 2 1097\nTRADE BTCUSD q218 10195 23 3833\nTRADE ETHBTC T220 vBL215 8 1098\nTRADE ETHBTC 10226 vBL215 12 1098\nTRADE ETHBTC 10226 mhU214 15 1099\nTRADE BTCUSD P227 f221 23 3830\nTRADE BTCUSD P227 10132 3 3829\nTRADE ETHBTC Vz228 mhU214 3 1099\nTRADE BTCUSD YVX231 Qo229 11 3831\nTRADE ETHUSD z232 t213 24 1485\nTRADE BTCUSD Y237 Qo229 13 3831\nTRADE BTCUSD Y237 QCc233 12 3832\nTRADE ETHUSD oK238 r210 23 1484\nTRADE BTCUSD 10239 10132 10 3829\nTRADE BTCUSD 10239 10151 4 3829\nTRADE BTCUSD 10239 OX185 8 3829\nTRADE ETHBTC 10242 mhU214 2 1099\nTRADE BTCUSD r244 OX185 1 3829\nTRADE BTCUSD r244 e225 9 3829\nTRADE BTCUSD h245 QCc233 8 3832\nTRADE BTCUSD h245 10195 1 3833\nTRADE BTCUSD h245 10207 15 3833\nTRADE BTCUSD M246 h245 1 3833\nTRADE BTCUSD M246 e225 4 3829\nTRADE BTCUSD M246 u235 1 3829\nTRADE ETHUSD u248 r210 3 1484\nTRADE ETHUSD u248 Su224 19 1484\nTRADE BTCUSD c252 10039 2 3834\nTRADE BTCUSD c252 pnb69 6 3834\nTRADE BTCUSD c252 H70 11 3834\nTRADE ETHBTC OFr253 mhU214 6 1099\nTRADE BTCUSD V254 10250 6 3832\nTRADE ETHBTC 10256 mhU214 4 1099\nTRADE ETHBTC 10256 SNb198 2 1100\nTRADE ETHBTC 10256 CLQ153 6 1102\nTRADE ETHBTC 10256 f129 7 1103\nTRADE ETHBTC 10257 f129 3 1103\nTRADE ETHUSD jRb259 u248 1 1483\nTRADE ETHUSD Ji260 jRb259 27 1483\nTRADE BTCUSD Sn264 Zwr262 9 3833\nTRADE ETHBTC Bm265 PK263 6 1102\nTRADE ETHBTC 10270 f129 11 1103\nTRADE ETHBTC 10270 10164 6 1104\nTRADE ETHUSD Ov271 Ji260 1 1483\nTRADE ETHBTC NH274 PK263 5 1102\nTRADE BTCUSD XO277 H70 13 3834\nTRADE ETHBTC sI279 NH274 1 1101\nTRADE ETHBTC sI279 10164 11 1104\nTRADE ETHUSD I280 yUz75 6 1481\nTRADE ETHUSD I280 Qv163 7 1481\nTRADE ETHBTC 10282 10164 5 1104\nTRADE ETHBTC 10282 10249 11 1104\nTRADE ETHUSD t289 Qv163 8 1481\nTRADE ETHUSD t289 10028 18 1480\nTRADE BTCUSD v291 Sn264 2 3833\nTRADE BTCUSD v291 10250 7 3832\nTRADE BTCUSD Z292 AP179 4 3834\nTRADE BTCUSD Z292 sP191 8 3834\nTRADE ETHUSD U293 10028 1 1480\nTRADE ETHUSD U293 10032 4 1480\nTRADE ETHUSD U293 G80 8 1480\nTRADE ETHBTC 10294 10249 4 1104\nTRADE ETHUSD 10295 Ji260 2 1483\nTRADE ETHUSD 10295 X285 12 1483\nTRADE ETHUSD er297 10295 11 1483\nTRADE ETHUSD er297 G80 9 1480\nTRADE ETHUSD aD300 G80 7 1480\nTRADE ETHUSD aD300 jVD241 23 1480\nTRADE BTCUSD 10302 10250 9 3832\nTRADE BTCUSD 10302 R284 17 3832\nTRADE ETHUSD eFt306 jVD241 4 1480\nTRADE ETHUSD eFt306 EVN269 5 1480\nTRADE ETHBTC 10308 X296 17 1104\nTRADE ETHBTC 10308 10299 3 1104\nTRADE BTCUSD 10309 sP191 6 3834\nTRADE ETHUSD XrM310 EVN269 9 1480\nTRADE ETHUSD XrM310 10134 2 1479\nTRADE ETHBTC DZu311 S203 2 1105\nTRADE ETHBTC DZu311 Fi219 16 1105\nTRADE BTCUSD Yl312 sP191 7 3834\nTRADE BTCUSD Yl312 10083 2 3835\nTRADE ETHUSD T313 10134 14 1479\nTRADE ETHUSD Bn317 10134 2 1479\nTRADE ETHUSD Bn317 C167 14 1479\nTRADE ETHUSD OX318 C167 14 1479\nTRADE ETHUSD OX318 L255 11 1479\nTRADE ETHUSD gcg320 L255 18 1479\nTRADE ETHUSD gcg320 A273 11 1479\nTRADE ETHUSD Yy321 A273 8 1479\nTRADE ETHUSD Yy321 10304 3 1478\nTRADE ETHUSD Yy321 X319 3 1478\nTRADE BTCUSD f322 10083 13 3835\nTRADE ETHBTC Kcs323 Fi219 11 1105\nTRADE ETHBTC Kcs323 b243 11 1105\nTRADE ETHBTC 10324 b243 8 1105\nTRADE ETHBTC 10324 aWy276 4 1105\nTRADE ETHBTC 10327 aWy276 3 1105\nTRADE ETHBTC 10327 qS205 7 1106\nTRADE ETHBTC 10327 10230 16 1106\nTRADE ETHUSD YA328 dt120 1 1477\nTRADE ETHBTC 10329 10230 14 1106\nTRADE ETHBTC 10329 O266 10 1107\nTRADE ETHBTC jbb330 10299 19 1104\nTRADE ETHBTC jbb330 10258 1 1099\nTRADE ETHBTC jbb330 lau288 9 1099\nTRADE ETHBTC O339 10333 6 1101\nTRADE ETHBTC O339 10331 7 1102\nTRADE BTCUSD Qj340 10083 2 3835\nTRADE BTCUSD U341 10083 10 3835\nTRADE BTCUSD U341 qDo305 9 3835\nTRADE BTCUSD A343 fT326 23 3834\nTRADE ETHUSD Idq344 dt120 13 1477\nTRADE ETHUSD Idq344 ee283 6 1477\nTRADE BTCUSD 10347 A343 6 3833\nTRADE BTCUSD 10347 qDo305 4 3835\nTRADE BTCUSD 10347 dIS54 1 3836\nTRADE BTCUSD 10347 sLF79 4 3836\nTRADE BTCUSD 10347 Pg93 4 3836\nTRADE ETHBTC 10348 O266 15 1107\nTRADE ETHBTC i349 O266 5 1107\nTRADE ETHUSD Wm351 ee283 11 1477\nTRADE ETHBTC YAw352 i349 14 1107\nTRADE ETHBTC YAw352 O339 3 1104\nTRADE BTCUSD 10354 t38 1 3837\nTRADE BTCUSD 10354 10109 14 3837\nTRADE BTCUSD P355 10109 10 3837\nTRADE BTCUSD P355 c112 14 3837\nTRADE ETHBTC c360 pg152 14 1108\nTRADE ETHBTC bCk363 pg152 2 1108\nTRADE ETHBTC z364 I357 2 1106\nTRADE ETHUSD Im368 ee283 3 1477\nTRADE ETHUSD 10370 ee283 3 1477\nTRADE ETHUSD 10370 10086 10 1476\nTRADE ETHUSD 10370 GH234 4 1476\nTRADE ETHUSD kwj374 GH234 20 1476\nTRADE ETHUSD f375 GH234 2 1476\nTRADE ETHUSD 10380 GH234 2 1476\nTRADE ETHUSD 10380 10286 5 1476\nTRADE BTCUSD E383 c112 16 3837\nTRADE BTCUSD E383 t160 5 3837\nTRADE BTCUSD E383 uk272 7 3837\nTRADE ETHBTC Hg384 I357 18 1106\nTRADE ETHUSD Y385 10286 10 1476\nTRADE ETHUSD Y385 10342 8 1475\nTRADE ETHBTC mey391 I357 8 1106\nTRADE ETHBTC mey391 vqI378 6 1105\nTRADE ETHUSD 10398 Vf395 17 1479\nTRADE ETHUSD 10398 10342 2 1475\nTRADE ETHUSD 10399 10342 1 1475\nBOOK\nvFa14 SELL ETHUSD 13 1491\noy187 SELL ETHUSD 8 1487\n10301 SELL ETHUSD 30 1481\ndnH307 BUY ETHUSD 26 1474\nr316 BUY ETHUSD 23 1468\nSYZ332 BUY ETHUSD 17 1469\nMC335 BUY ETHUSD 23 1474\nKJ336 BUY ETHUSD 15 1474\n10342 BUY ETHUSD 5 1475\n10345 BUY ETHUSD 23 1467\nAQG346 BUY ETHUSD 14 1468\nz353 BUY ETHUSD 28 1475\nhhC356 BUY ETHUSD 21 1475\nfEp366 BUY ETHUSD 16 1469\nt367 BUY ETHUSD 1 1465\n10373 BUY ETHUSD 24 1471\nJ376 BUY ETHUSD 14 1471\nt388 BUY ETHUSD 11 1471\n10389 BUY ETHUSD 30 1467\nx397 BUY ETHUSD 5 1473\ncl2 SELL BTCUSD 7 3839\nvX18 SELL BTCUSD 13 3842\n10025 SELL BTCUSD 10 3838\nC29 SELL BTCUSD 22 3840\nyUh31 SELL BTCUSD 15 3839\ntHQ105 SELL BTCUSD 2 3838\nkA170 SELL BTCUSD 7 3838\ndVO172 SELL BTCUSD 4 3839\n10236 SELL BTCUSD 3 3839\n10251 SELL BTCUSD 10 3839\nD268 SELL BTCUSD 30 3838\nuk272 SELL BTCUSD 20 3837\nD290 SELL BTCUSD 23 3837\nCZV298 SELL BTCUSD 8 3838\n10315 SELL BTCUSD 17 3838\nN334 SELL BTCUSD 22 3839\ncd337 SELL BTCUSD 21 3841\nMv358 SELL BTCUSD 15 3841\n10359 SELL BTCUSD 17 3841\nq369 SELL BTCUSD 9 3840\nir377 SELL BTCUSD 26 3845\nUES379 SELL BTCUSD 19 3843\nzb386 SELL BTCUSD 8 3843\nv396 SELL BTCUSD 23 3843\n10116 BUY BTCUSD 25 3828\n10124 BUY BTCUSD 15 3827\nwCf206 BUY BTCUSD 18 3828\nC208 BUY BTCUSD 17 3826\nJgv222 BUY BTCUSD 15 3824\nu235 BUY BTCUSD 13 3829\nKj247 BUY BTCUSD 1 3827\nvdl261 BUY BTCUSD 6 3829\nheQ267 BUY BTCUSD 18 3828\n10275 BUY BTCUSD 6 3831\nR284 BUY BTCUSD 13 3832\nvyg287 BUY BTCUSD 14 3831\nYez303 BUY BTCUSD 21 3830\n10347 BUY BTCUSD 5 3836\n10350 BUY BTCUSD 3 3836\nON365 BUY BTCUSD 8 3833\n10393 BUY BTCUSD 19 3834\n10004 SELL ETHBTC 26 1114\nko13 SELL ETHBTC 7 1116\nAT78 SELL ETHBTC 19 1109\npg152 SELL ETHBTC 12 1108\nY240 SELL ETHBTC 11 1108\n10278 SELL ETHBTC 16 1111\nrHD281 SELL ETHBTC 11 1108\nxeM325 SELL ETHBTC 11 1108\nc338 SELL ETHBTC 10 1110\nF362 SELL ETHBTC 16 1114\n10371 SELL ETHBTC 9 1110\nbvE382 SELL ETHBTC 9 1109\n10390 SELL ETHBTC 17 1110\nXX122 BUY ETHBTC 10 1095\nT174 BUY ETHBTC 15 1095\n10190 BUY ETHBTC 26 1096\ns211 BUY ETHBTC 28 1097\nzpC223 BUY ETHBTC 22 1094\nlau288 BUY ETHBTC 9 1099\nsnb314 BUY ETHBTC 20 1099\nO339 BUY ETHBTC 13 1104\nDN361 BUY ETHBTC 4 1104\nlx372 BUY ETHBTC 9 1104\nvqI378 BUY ETHBTC 3 1105\ntqS381 BUY ETHBTC 19 1101\nBTL387 BUY ETHBTC 16 1100\nh392 BUY ETHBTC 11 1101\ntUS394 BUY ETHBTC 21 1105"
+  },
+  {
+    "id": "l1-perf",
+    "level": 1,
+    "name": "20,000 orders on a deep book",
+    "sample": false,
+    "input": "Perf 20000 7 0",
+    "perf": true,
+    "timeoutMs": 6000,
+    "expected": "perf trades=5204 volume=3250172 resting=14793 digest=9ec75e1feb3f242d"
+  },
+  {
+    "id": "l2-options",
+    "level": 2,
+    "name": "FOK, IOC and MOC side by side",
+    "sample": true,
+    "input": "a1 SELL BTCUSD 5 100\na2 SELL BTCUSD 5 101\nf1 BUY BTCUSD 11 101 FOK\nf2 BUY BTCUSD 6 101 FOK\ni1 BUY BTCUSD 10 101 IOC\nb1 BUY BTCUSD 2 98\nm1 SELL BTCUSD 3 98 MOC\nm2 SELL BTCUSD 3 99 MOC\nBOOK",
+    "expected": "TRADE BTCUSD f2 a1 5 100\nTRADE BTCUSD f2 a2 1 101\nTRADE BTCUSD i1 a2 4 101\nBOOK\nm2 SELL BTCUSD 3 99\nb1 BUY BTCUSD 2 98",
+    "steps": [
+      {
+        "cmd": "a1 SELL BTCUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a1 SELL BTCUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a2 SELL BTCUSD 5 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a2 SELL BTCUSD 5 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f1 BUY BTCUSD 11 101 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f1 BUY BTCUSD 11 101 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f2 BUY BTCUSD 6 101 FOK",
+        "out": [
+          "TRADE BTCUSD f2 a1 5 100",
+          "TRADE BTCUSD f2 a2 1 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f2 BUY BTCUSD 6 101 FOK'"
+            ],
+            "returns": "['TRADE BTCUSD f2 a1 5 100', 'TRADE BTCUSD f2 a2 1 101']"
+          }
+        ]
+      },
+      {
+        "cmd": "i1 BUY BTCUSD 10 101 IOC",
+        "out": [
+          "TRADE BTCUSD i1 a2 4 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i1 BUY BTCUSD 10 101 IOC'"
+            ],
+            "returns": "['TRADE BTCUSD i1 a2 4 101']"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 2 98",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 2 98'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m1 SELL BTCUSD 3 98 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m1 SELL BTCUSD 3 98 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m2 SELL BTCUSD 3 99 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m2 SELL BTCUSD 3 99 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "m2 SELL BTCUSD 3 99",
+          "b1 BUY BTCUSD 2 98"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['m2 SELL BTCUSD 3 99', 'b1 BUY BTCUSD 2 98']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-cancel",
+    "level": 2,
+    "name": "Cancels, including an unknown id",
+    "sample": true,
+    "input": "s1 SELL ETHUSD 4 200\ns2 SELL ETHUSD 4 200\nCANCEL s1\nb1 BUY ETHUSD 3 200\nCANCEL zzz\nCANCEL s2\nb2 BUY ETHUSD 1 200\nBOOK",
+    "expected": "TRADE ETHUSD b1 s2 3 200\nBOOK\nb2 BUY ETHUSD 1 200",
+    "steps": [
+      {
+        "cmd": "s1 SELL ETHUSD 4 200",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL ETHUSD 4 200'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL ETHUSD 4 200",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL ETHUSD 4 200'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL s1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL s1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY ETHUSD 3 200",
+        "out": [
+          "TRADE ETHUSD b1 s2 3 200"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY ETHUSD 3 200'"
+            ],
+            "returns": "['TRADE ETHUSD b1 s2 3 200']"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL zzz",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL zzz'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL s2",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL s2'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY ETHUSD 1 200",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY ETHUSD 1 200'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "b2 BUY ETHUSD 1 200"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['b2 BUY ETHUSD 1 200']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-fok",
+    "level": 2,
+    "name": "Fill or kill at the edge of what is offered",
+    "sample": false,
+    "input": "a1 SELL BTCUSD 3 100\na2 SELL BTCUSD 4 101\na3 SELL BTCUSD 5 102\na4 SELL BTCUSD 50 110\nf1 BUY BTCUSD 13 102 FOK\nf2 BUY BTCUSD 12 102 FOK\na5 SELL BTCUSD 6 105\na6 SELL BTCUSD 6 105\nf3 BUY BTCUSD 13 105 FOK\nf4 BUY BTCUSD 12 105 FOK\nf5 BUY BTCUSD 1 109 FOK\nf6 SELL BTCUSD 1 1 FOK\nb1 BUY BTCUSD 5 90\nb2 BUY BTCUSD 5 95\nf7 SELL BTCUSD 8 92 FOK\nf8 SELL BTCUSD 8 90 FOK\ng1 SELL ETHUSD 1000000000 500\ng2 SELL ETHUSD 1000000000 500\ng3 SELL ETHUSD 1000000000 500\nf9 BUY ETHUSD 1000000000 499 FOK\nf10 BUY ETHUSD 1000000000 500 FOK\nBOOK",
+    "expected": "TRADE BTCUSD f2 a1 3 100\nTRADE BTCUSD f2 a2 4 101\nTRADE BTCUSD f2 a3 5 102\nTRADE BTCUSD f4 a5 6 105\nTRADE BTCUSD f4 a6 6 105\nTRADE BTCUSD f8 b2 5 95\nTRADE BTCUSD f8 b1 3 90\nTRADE ETHUSD f10 g1 1000000000 500\nBOOK\na4 SELL BTCUSD 50 110\nb1 BUY BTCUSD 2 90\ng2 SELL ETHUSD 1000000000 500\ng3 SELL ETHUSD 1000000000 500",
+    "steps": [
+      {
+        "cmd": "a1 SELL BTCUSD 3 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a1 SELL BTCUSD 3 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a2 SELL BTCUSD 4 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a2 SELL BTCUSD 4 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a3 SELL BTCUSD 5 102",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a3 SELL BTCUSD 5 102'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a4 SELL BTCUSD 50 110",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a4 SELL BTCUSD 50 110'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f1 BUY BTCUSD 13 102 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f1 BUY BTCUSD 13 102 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f2 BUY BTCUSD 12 102 FOK",
+        "out": [
+          "TRADE BTCUSD f2 a1 3 100",
+          "TRADE BTCUSD f2 a2 4 101",
+          "TRADE BTCUSD f2 a3 5 102"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f2 BUY BTCUSD 12 102 FOK'"
+            ],
+            "returns": "['TRADE BTCUSD f2 a1 3 100', 'TRADE BTCUSD f2 a2 4 101', 'TRADE BTCUSD f2 a3 5 102']"
+          }
+        ]
+      },
+      {
+        "cmd": "a5 SELL BTCUSD 6 105",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a5 SELL BTCUSD 6 105'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a6 SELL BTCUSD 6 105",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a6 SELL BTCUSD 6 105'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f3 BUY BTCUSD 13 105 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f3 BUY BTCUSD 13 105 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f4 BUY BTCUSD 12 105 FOK",
+        "out": [
+          "TRADE BTCUSD f4 a5 6 105",
+          "TRADE BTCUSD f4 a6 6 105"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f4 BUY BTCUSD 12 105 FOK'"
+            ],
+            "returns": "['TRADE BTCUSD f4 a5 6 105', 'TRADE BTCUSD f4 a6 6 105']"
+          }
+        ]
+      },
+      {
+        "cmd": "f5 BUY BTCUSD 1 109 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f5 BUY BTCUSD 1 109 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f6 SELL BTCUSD 1 1 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f6 SELL BTCUSD 1 1 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 5 90",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 5 90'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 5 95",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 5 95'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f7 SELL BTCUSD 8 92 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f7 SELL BTCUSD 8 92 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f8 SELL BTCUSD 8 90 FOK",
+        "out": [
+          "TRADE BTCUSD f8 b2 5 95",
+          "TRADE BTCUSD f8 b1 3 90"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f8 SELL BTCUSD 8 90 FOK'"
+            ],
+            "returns": "['TRADE BTCUSD f8 b2 5 95', 'TRADE BTCUSD f8 b1 3 90']"
+          }
+        ]
+      },
+      {
+        "cmd": "g1 SELL ETHUSD 1000000000 500",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'g1 SELL ETHUSD 1000000000 500'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "g2 SELL ETHUSD 1000000000 500",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'g2 SELL ETHUSD 1000000000 500'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "g3 SELL ETHUSD 1000000000 500",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'g3 SELL ETHUSD 1000000000 500'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f9 BUY ETHUSD 1000000000 499 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f9 BUY ETHUSD 1000000000 499 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f10 BUY ETHUSD 1000000000 500 FOK",
+        "out": [
+          "TRADE ETHUSD f10 g1 1000000000 500"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f10 BUY ETHUSD 1000000000 500 FOK'"
+            ],
+            "returns": "['TRADE ETHUSD f10 g1 1000000000 500']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "a4 SELL BTCUSD 50 110",
+          "b1 BUY BTCUSD 2 90",
+          "g2 SELL ETHUSD 1000000000 500",
+          "g3 SELL ETHUSD 1000000000 500"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['a4 SELL BTCUSD 50 110', 'b1 BUY BTCUSD 2 90', 'g2 SELL ETHUSD 1000000000 500', 'g3 SELL ETHUSD 1000000000 500']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-ioc",
+    "level": 2,
+    "name": "Immediate or cancel never rests",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 4 100\ns2 SELL BTCUSD 4 102\ni1 BUY BTCUSD 6 101 IOC\ni2 BUY BTCUSD 3 99 IOC\ni3 SELL BTCUSD 2 100 IOC\nb1 BUY BTCUSD 2 101\ni4 BUY BTCUSD 10 200 IOC\ni5 SELL BTCUSD 5 1 IOC\ni6 BUY ETHUSD 1 10 IOC\ne1 SELL ETHUSD 3 10\ni7 BUY ETHUSD 3 10 IOC\nr1 BUY BTCUSD 1 50\nBOOK",
+    "expected": "TRADE BTCUSD i1 s1 4 100\nTRADE BTCUSD i4 s2 4 102\nTRADE BTCUSD i5 b1 2 101\nTRADE ETHUSD i7 e1 3 10\nBOOK\nr1 BUY BTCUSD 1 50",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 4 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 4 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 4 102",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 4 102'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "i1 BUY BTCUSD 6 101 IOC",
+        "out": [
+          "TRADE BTCUSD i1 s1 4 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i1 BUY BTCUSD 6 101 IOC'"
+            ],
+            "returns": "['TRADE BTCUSD i1 s1 4 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "i2 BUY BTCUSD 3 99 IOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i2 BUY BTCUSD 3 99 IOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "i3 SELL BTCUSD 2 100 IOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i3 SELL BTCUSD 2 100 IOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 2 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 2 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "i4 BUY BTCUSD 10 200 IOC",
+        "out": [
+          "TRADE BTCUSD i4 s2 4 102"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i4 BUY BTCUSD 10 200 IOC'"
+            ],
+            "returns": "['TRADE BTCUSD i4 s2 4 102']"
+          }
+        ]
+      },
+      {
+        "cmd": "i5 SELL BTCUSD 5 1 IOC",
+        "out": [
+          "TRADE BTCUSD i5 b1 2 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i5 SELL BTCUSD 5 1 IOC'"
+            ],
+            "returns": "['TRADE BTCUSD i5 b1 2 101']"
+          }
+        ]
+      },
+      {
+        "cmd": "i6 BUY ETHUSD 1 10 IOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i6 BUY ETHUSD 1 10 IOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "e1 SELL ETHUSD 3 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'e1 SELL ETHUSD 3 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "i7 BUY ETHUSD 3 10 IOC",
+        "out": [
+          "TRADE ETHUSD i7 e1 3 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i7 BUY ETHUSD 3 10 IOC'"
+            ],
+            "returns": "['TRADE ETHUSD i7 e1 3 10']"
+          }
+        ]
+      },
+      {
+        "cmd": "r1 BUY BTCUSD 1 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'r1 BUY BTCUSD 1 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "r1 BUY BTCUSD 1 50"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['r1 BUY BTCUSD 1 50']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-moc",
+    "level": 2,
+    "name": "Maker or cancel only rests when it would not trade",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 5 100\nm1 BUY BTCUSD 2 100 MOC\nm2 BUY BTCUSD 2 99 MOC\nm3 SELL BTCUSD 3 99 MOC\nm4 SELL BTCUSD 3 101 MOC\nb1 BUY BTCUSD 3 100\ns2 SELL BTCUSD 3 99\nm5 BUY BTCUSD 1 98 MOC\nm6 SELL ETHUSD 4 10 MOC\nm7 BUY ETHUSD 4 10 MOC\nBOOK",
+    "expected": "TRADE BTCUSD b1 s1 3 100\nTRADE BTCUSD s2 m2 2 99\nBOOK\ns1 SELL BTCUSD 2 100\nm4 SELL BTCUSD 3 101\ns2 SELL BTCUSD 1 99\nm5 BUY BTCUSD 1 98\nm6 SELL ETHUSD 4 10",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m1 BUY BTCUSD 2 100 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m1 BUY BTCUSD 2 100 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m2 BUY BTCUSD 2 99 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m2 BUY BTCUSD 2 99 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m3 SELL BTCUSD 3 99 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m3 SELL BTCUSD 3 99 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m4 SELL BTCUSD 3 101 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m4 SELL BTCUSD 3 101 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 3 100",
+        "out": [
+          "TRADE BTCUSD b1 s1 3 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 3 100'"
+            ],
+            "returns": "['TRADE BTCUSD b1 s1 3 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 3 99",
+        "out": [
+          "TRADE BTCUSD s2 m2 2 99"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 3 99'"
+            ],
+            "returns": "['TRADE BTCUSD s2 m2 2 99']"
+          }
+        ]
+      },
+      {
+        "cmd": "m5 BUY BTCUSD 1 98 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m5 BUY BTCUSD 1 98 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m6 SELL ETHUSD 4 10 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m6 SELL ETHUSD 4 10 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m7 BUY ETHUSD 4 10 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m7 BUY ETHUSD 4 10 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "s1 SELL BTCUSD 2 100",
+          "m4 SELL BTCUSD 3 101",
+          "s2 SELL BTCUSD 1 99",
+          "m5 BUY BTCUSD 1 98",
+          "m6 SELL ETHUSD 4 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['s1 SELL BTCUSD 2 100', 'm4 SELL BTCUSD 3 101', 's2 SELL BTCUSD 1 99', 'm5 BUY BTCUSD 1 98', 'm6 SELL ETHUSD 4 10']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-cancel-edge",
+    "level": 2,
+    "name": "Cancelling filled, dropped and cancelled orders",
+    "sample": false,
+    "input": "s1 SELL BTCUSD 10 100\nb1 BUY BTCUSD 4 100\nCANCEL s1\nb2 BUY BTCUSD 3 100\nCANCEL nope\nCANCEL b1\ns2 SELL BTCUSD 3 100\nCANCEL b2\nCANCEL s2\ns3 SELL BTCUSD 2 101\nCANCEL s3\nCANCEL s3\ni1 BUY BTCUSD 1 101 IOC\nt1 SELL ETHUSD 5 50\nt2 SELL ETHUSD 5 50\nCANCEL t1\nf1 BUY ETHUSD 6 50 FOK\nf2 BUY ETHUSD 5 50 FOK\nk1 BUY ETHUSD 2 40 IOC\nCANCEL k1\nm1 SELL ETHUSD 1 30 MOC\nr1 BUY ETHUSD 7 45\nCANCEL m1\nBOOK",
+    "expected": "TRADE BTCUSD b1 s1 4 100\nTRADE BTCUSD s2 b2 3 100\nTRADE ETHUSD f2 t2 5 50\nTRADE ETHUSD r1 m1 1 30\nBOOK\nr1 BUY ETHUSD 6 45",
+    "steps": [
+      {
+        "cmd": "s1 SELL BTCUSD 10 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s1 SELL BTCUSD 10 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY BTCUSD 4 100",
+        "out": [
+          "TRADE BTCUSD b1 s1 4 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY BTCUSD 4 100'"
+            ],
+            "returns": "['TRADE BTCUSD b1 s1 4 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL s1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL s1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY BTCUSD 3 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY BTCUSD 3 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL nope",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL nope'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL b1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL b1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s2 SELL BTCUSD 3 100",
+        "out": [
+          "TRADE BTCUSD s2 b2 3 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s2 SELL BTCUSD 3 100'"
+            ],
+            "returns": "['TRADE BTCUSD s2 b2 3 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL b2",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL b2'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL s2",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL s2'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "s3 SELL BTCUSD 2 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'s3 SELL BTCUSD 2 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL s3",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL s3'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL s3",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL s3'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "i1 BUY BTCUSD 1 101 IOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'i1 BUY BTCUSD 1 101 IOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "t1 SELL ETHUSD 5 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'t1 SELL ETHUSD 5 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "t2 SELL ETHUSD 5 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'t2 SELL ETHUSD 5 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL t1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL t1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f1 BUY ETHUSD 6 50 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f1 BUY ETHUSD 6 50 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f2 BUY ETHUSD 5 50 FOK",
+        "out": [
+          "TRADE ETHUSD f2 t2 5 50"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f2 BUY ETHUSD 5 50 FOK'"
+            ],
+            "returns": "['TRADE ETHUSD f2 t2 5 50']"
+          }
+        ]
+      },
+      {
+        "cmd": "k1 BUY ETHUSD 2 40 IOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'k1 BUY ETHUSD 2 40 IOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL k1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL k1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "m1 SELL ETHUSD 1 30 MOC",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'m1 SELL ETHUSD 1 30 MOC'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "r1 BUY ETHUSD 7 45",
+        "out": [
+          "TRADE ETHUSD r1 m1 1 30"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'r1 BUY ETHUSD 7 45'"
+            ],
+            "returns": "['TRADE ETHUSD r1 m1 1 30']"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL m1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL m1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "r1 BUY ETHUSD 6 45"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['r1 BUY ETHUSD 6 45']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-cancel-priority",
+    "level": 2,
+    "name": "A cancel frees a place in the queue",
+    "sample": false,
+    "input": "a SELL X 5 100\nb SELL X 5 100\nc SELL X 5 100\nCANCEL a\na2 SELL X 5 100\nd BUY X 7 100\nCANCEL c\ne BUY X 6 100\np BUY Y 3 10\nq BUY Y 3 10\nCANCEL p\np2 BUY Y 3 10\nCANCEL q\nq2 BUY Y 3 11\nr SELL Y 5 10\nBOOK",
+    "expected": "TRADE X d b 5 100\nTRADE X d c 2 100\nTRADE X e a2 5 100\nTRADE Y r q2 3 11\nTRADE Y r p2 2 10\nBOOK\ne BUY X 1 100\np2 BUY Y 1 10",
+    "steps": [
+      {
+        "cmd": "a SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "c SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'c SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL a",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL a'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a2 SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a2 SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "d BUY X 7 100",
+        "out": [
+          "TRADE X d b 5 100",
+          "TRADE X d c 2 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'d BUY X 7 100'"
+            ],
+            "returns": "['TRADE X d b 5 100', 'TRADE X d c 2 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL c",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL c'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "e BUY X 6 100",
+        "out": [
+          "TRADE X e a2 5 100"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'e BUY X 6 100'"
+            ],
+            "returns": "['TRADE X e a2 5 100']"
+          }
+        ]
+      },
+      {
+        "cmd": "p BUY Y 3 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'p BUY Y 3 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "q BUY Y 3 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'q BUY Y 3 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL p",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL p'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "p2 BUY Y 3 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'p2 BUY Y 3 10'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL q",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL q'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "q2 BUY Y 3 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'q2 BUY Y 3 11'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "r SELL Y 5 10",
+        "out": [
+          "TRADE Y r q2 3 11",
+          "TRADE Y r p2 2 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'r SELL Y 5 10'"
+            ],
+            "returns": "['TRADE Y r q2 3 11', 'TRADE Y r p2 2 10']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK",
+          "e BUY X 1 100",
+          "p2 BUY Y 1 10"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "['e BUY X 1 100', 'p2 BUY Y 1 10']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-fok-cancelled",
+    "level": 2,
+    "name": "Fill or kill must not count cancelled quantity",
+    "sample": false,
+    "input": "a1 SELL X 5 100\na2 SELL X 5 100\na3 SELL X 5 101\nCANCEL a2\nf1 BUY X 11 101 FOK\nf2 BUY X 10 101 FOK\nBOOK\nb1 BUY Y 4 50\nCANCEL b1\nb2 BUY Y 4 50\nf3 SELL Y 5 50 FOK\nf4 SELL Y 4 50 FOK\nBOOK",
+    "expected": "TRADE X f2 a1 5 100\nTRADE X f2 a3 5 101\nBOOK\nTRADE Y f4 b2 4 50\nBOOK",
+    "steps": [
+      {
+        "cmd": "a1 SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          },
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a1 SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a2 SELL X 5 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a2 SELL X 5 100'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "a3 SELL X 5 101",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'a3 SELL X 5 101'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL a2",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL a2'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f1 BUY X 11 101 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f1 BUY X 11 101 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f2 BUY X 10 101 FOK",
+        "out": [
+          "TRADE X f2 a1 5 100",
+          "TRADE X f2 a3 5 101"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f2 BUY X 10 101 FOK'"
+            ],
+            "returns": "['TRADE X f2 a1 5 100', 'TRADE X f2 a3 5 101']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b1 BUY Y 4 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b1 BUY Y 4 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "CANCEL b1",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'CANCEL b1'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "b2 BUY Y 4 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'b2 BUY Y 4 50'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f3 SELL Y 5 50 FOK",
+        "out": [],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f3 SELL Y 5 50 FOK'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "f4 SELL Y 4 50 FOK",
+        "out": [
+          "TRADE Y f4 b2 4 50"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "process",
+            "args": [
+              "'f4 SELL Y 4 50 FOK'"
+            ],
+            "returns": "['TRADE Y f4 b2 4 50']"
+          }
+        ]
+      },
+      {
+        "cmd": "BOOK",
+        "out": [
+          "BOOK"
+        ],
+        "calls": [
+          {
+            "target": "MatchingEngine",
+            "method": "remaining",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-random",
+    "level": 2,
+    "name": "500 random lines with options and cancels",
+    "sample": false,
+    "input": "XG0   BUY\tETHUSD\t\t3 \t1583\nw1   BUY \tBTCUSD 18   3817\nk2 SELL\t\tETHUSD\t13   1591   MOC\nCANCEL   ghost3\nP4  SELL\tETHUSD 15\t\t1589 FOK\noK5   SELL\tBTCUSD\t17 3812\tIOC\n10006 SELL ETHUSD \t14 1581\nCANCEL   w1\n10008 SELL ETHUSD\t\t19 \t1591   IOC\nS9  SELL  BTCUSD   15 3811\nCANCEL  10006\nI11 \tSELL ETHUSD   7\t1590\nzS12 \tBUY ETHUSD 18\t1582\nlQL13  BUY BTCUSD\t\t15 3818\nlpM14   BUY ETHUSD 4 1587\nCANCEL\t\tI11\npj16 SELL BTCUSD 2   3816\nCANCEL \tlpM14\ngY18  BUY BTCUSD 7\t\t3814\nPeW19 BUY BTCUSD \t14  3820\nf20\tBUY ETHUSD\t16   1588  FOK\nf21   BUY\t\tBTCUSD   2\t3821 FOK\nCANCEL pj16\nm23 SELL  BTCUSD\t4\t\t3822\nCANCEL P4\n10025 SELL ETHUSD\t9   1585\nQmw26 \tSELL BTCUSD\t\t15 3818\tIOC\n10027  SELL BTCUSD  19   3814\ng28   BUY\t\tBTCUSD 11 3822\t\tFOK\nupf29 SELL  ETHUSD 4 1586\nxsl30 SELL ETHUSD 20  1580 FOK\ns31 BUY BTCUSD  10\t3812\nM32\tSELL ETHUSD\t12 1584 FOK\nh33\t\tBUY BTCUSD \t12  3816\nx34\tSELL BTCUSD 9\t\t3814\n10035 BUY\t\tBTCUSD\t18 \t3814\nP36   SELL \tBTCUSD \t13 3822\tFOK\nj37 SELL   ETHUSD  10 1587   MOC\nNZF38  SELL   ETHUSD\t1 \t1583\ny39 \tSELL ETHUSD \t13 1588\npl40 SELL \tBTCUSD 1 \t3818\nXi41 BUY\tETHUSD   18 1580\nufD42   BUY\t\tBTCUSD\t\t4 3817\nHL43\tBUY   ETHUSD 17 1580\tIOC\nCANCEL M32\nCANCEL   10027\nYf46 \tSELL   ETHUSD   4\t\t1586 IOC\nKl47 \tSELL \tETHUSD 8\t1587\n10048 BUY   ETHUSD 2   1580\nYLC49  SELL \tETHUSD 1\t1589 IOC\nK50\tBUY   BTCUSD\t\t15 \t3815\n10051\tSELL ETHUSD 16 1588\np52 SELL  BTCUSD\t\t6 3823\nWZs53\t\tBUY\tBTCUSD \t16 3821\t\tFOK\nCANCEL Kl47\nWN55\t\tBUY ETHUSD 13\t\t1579  IOC\nqMA56  SELL \tBTCUSD \t15 3825\nSC57 BUY\t\tBTCUSD 15  3822\nKi58 BUY  ETHUSD 3 1585 FOK\nz59   SELL ETHUSD 6   1581\nCANCEL\tqMA56\nZHA61   BUY\tBTCUSD\t5 3818\nB62\t\tBUY BTCUSD\t15\t\t3824\ns63  SELL ETHUSD\t2 1584\nRRz64\t\tBUY  BTCUSD 8   3819\nFZ65 BUY ETHUSD 9 1582 MOC\nCANCEL \t10035\nNmT67   BUY \tETHUSD 20  1583\tMOC\nG68  BUY\t\tETHUSD  16 1579\n10069 SELL  ETHUSD 12   1578\nmw70  SELL BTCUSD 6   3819\n10071 \tBUY ETHUSD 17 \t1588\nfTy72\t\tSELL ETHUSD\t\t9 1583 MOC\nLSp73  SELL\tBTCUSD   14 3824\ny74   BUY   ETHUSD 2 1584\nIE75\tBUY ETHUSD 13   1587\nbIs76   SELL\t\tETHUSD 16 1582\t\tIOC\nhqW77   SELL BTCUSD 4 3817 \tIOC\ne78   SELL ETHUSD\t13\t\t1578\nm79  SELL\t\tBTCUSD\t18 3826\ns80 SELL BTCUSD  16 3822\tIOC\nnx81  SELL\t\tBTCUSD 20 3821\n10082 \tBUY \tBTCUSD 10   3820\nb83 SELL   ETHUSD 19 1579\nNQ84\tBUY \tETHUSD   12 1581\nlr85 \tBUY \tETHUSD 6\t1578\nzW86\tSELL ETHUSD 9  1576\no87 \tBUY\t\tBTCUSD   3  3825\ni88 BUY   ETHUSD \t16 \t1587\neP89 SELL BTCUSD\t\t11 3825\nCANCEL \tRRz64\nCANCEL  G68\nDV92 BUY  ETHUSD 16\t1583\nL93 \tBUY  ETHUSD 5 \t1589\nWqK94 BUY BTCUSD\t\t5 3818\nxBm95 SELL\tETHUSD 13\t1579\nt96   BUY ETHUSD  17  1586\nEvJ97  SELL BTCUSD  6  3820\nSz98\t\tSELL \tETHUSD \t14\t\t1583\nf99  SELL ETHUSD   15  1583 IOC\n10100\tSELL BTCUSD  6 3825\tMOC\nYG101\t\tSELL  ETHUSD 5  1584\nvA102\tBUY\t\tETHUSD\t\t12   1581\nyOE103   SELL ETHUSD 18 1583\nZYk104\tSELL\tBTCUSD 1\t\t3819\n10105 SELL\t\tETHUSD 17 \t1584\nCANCEL yOE103\nUlJ107  BUY\tETHUSD   4 1583\nw108 BUY ETHUSD\t\t9   1577\npZW109 SELL BTCUSD 17 3823\nB110  SELL BTCUSD   15  3823\nTl111 BUY ETHUSD 5  1584\nkFg112 BUY\tETHUSD \t16 1579\nsQI113 SELL\t\tBTCUSD\t3   3819\nVxG114 BUY\tBTCUSD\t\t7   3820\n10115 SELL\t\tETHUSD \t15\t\t1577\n10116 SELL ETHUSD 6   1578\nd117  BUY  BTCUSD 14   3821\n10118 BUY BTCUSD 10   3828 \tMOC\n10119 \tBUY  ETHUSD\t9 \t1582 FOK\nDsc120 BUY BTCUSD \t16 3826\npHb121\t\tBUY \tBTCUSD\t\t9\t\t3820   MOC\n10122 \tBUY ETHUSD\t\t17\t1578 FOK\nu123\tBUY \tETHUSD 20\t\t1580\n10124 SELL ETHUSD \t18 1580\nS125 SELL   ETHUSD 15\t1583\nUvQ126  SELL\t\tETHUSD   1 1577\nT127\t\tBUY   ETHUSD 16\t\t1581 IOC\nCANCEL\t10105\nPH129\t\tSELL\t\tETHUSD\t\t14 1581 FOK\npX130\t\tSELL ETHUSD  4   1585   IOC\n10131 SELL BTCUSD 1\t\t3828\nC132  BUY BTCUSD  15 \t3823  FOK\nCANCEL  vA102\nbp134  SELL BTCUSD \t8 3827\n10135 BUY ETHUSD 9 1578\nfN136  SELL \tETHUSD\t\t5\t1581\nD137   BUY BTCUSD  11  3820\nogQ138 BUY \tBTCUSD  4  3823\n10139\tBUY   ETHUSD 18 1577\nCANCEL  w108\nn141  SELL BTCUSD\t16   3819\nPR142 \tBUY ETHUSD 13 1579  FOK\nCANCEL\tT127\nCANCEL \tpX130\n10145\t\tBUY\tBTCUSD 20\t\t3822\nrX146 BUY BTCUSD\t\t6 3822\n10147\t\tSELL ETHUSD\t\t10   1582\nqF148 BUY \tETHUSD\t9\t\t1586\nE149 BUY   BTCUSD   20 3817 \tIOC\nOX150 BUY \tETHUSD \t6 1586\nCANCEL  ghost151\nS152 \tSELL  ETHUSD   4 1578 FOK\nqmG153 \tBUY \tBTCUSD 17 3820\nCHo154 \tSELL   ETHUSD 1 \t1582\tIOC\nXH155   SELL\tBTCUSD 8 3824 MOC\nM156   BUY   ETHUSD 18 1581   FOK\nCANCEL  T127\nCANCEL E149\nCANCEL\t\tUvQ126\nPur160 SELL\tBTCUSD 2 3824\nHT161 \tBUY ETHUSD  5  1586  IOC\nGEi162\t\tSELL   BTCUSD  19  3820\nk163 \tSELL \tBTCUSD   11 \t3821\nd164 BUY ETHUSD\t19\t\t1583\n10165\tSELL ETHUSD 16\t\t1581\n10166 BUY BTCUSD\t\t14\t\t3825\nA167\tSELL ETHUSD 9 \t1585\nGAW168\t\tSELL  ETHUSD\t10   1578\ntM169 BUY BTCUSD\t\t20 \t3822\nCANCEL   ghost170\nb171\tSELL\tETHUSD 12 1579\nCANCEL 10166\nAZJ173  SELL \tBTCUSD \t4   3827\nS174 SELL \tETHUSD\t17  1584\ncz175  BUY ETHUSD \t1 1578\nCANCEL   rX146\n10177\t\tSELL ETHUSD 6 1582\nic178 BUY BTCUSD   16\t\t3825\nCANCEL   cz175\ntUE180 BUY\tBTCUSD  3\t\t3816\n10181 \tBUY ETHUSD   8\t1586\nCANCEL OX150\nQZP183 BUY\tETHUSD 6\t1578\n10184  BUY   ETHUSD \t8 1587\n10185 \tBUY\tBTCUSD\t6\t3819 MOC\naQi186 BUY BTCUSD \t20\t\t3823 FOK\nYBr187  SELL BTCUSD  6\t\t3822\nCANCEL\tM156\nCANCEL QZP183\nCANCEL\t\tCHo154\n10191   BUY ETHUSD\t\t3   1584 FOK\nCbR192 BUY  BTCUSD   8\t3824 IOC\n10193 \tBUY\t\tBTCUSD\t15 3823  IOC\n10194   BUY\t\tETHUSD   9 \t1580\nCANCEL A167\nGR196\t\tBUY   ETHUSD 2 1586 \tMOC\nZ197 SELL   BTCUSD   4\t\t3825\nLj198\t\tBUY\tETHUSD   12   1589\t\tIOC\nIS199 BUY ETHUSD 11 1582\nCANCEL   IS199\nyN201 SELL ETHUSD   9 \t1587\nI202 \tSELL ETHUSD   9 1578 \tMOC\nVH203   SELL BTCUSD 4\t\t3824\nFmV204 \tSELL ETHUSD  18   1588\tFOK\nKVP205 \tSELL\tETHUSD  16 \t1583\ng206\t\tSELL ETHUSD 5\t1582\nO207 SELL ETHUSD 10\t1586\nAYk208   BUY  ETHUSD \t17\t\t1589\ntVt209   SELL\t\tETHUSD 8 1583\nCANCEL 10177\n10211\tBUY   BTCUSD 12 \t3818\nXR212   SELL ETHUSD   6  1585\t\tFOK\nIHo213  BUY BTCUSD  8\t\t3825\ntd214 SELL  BTCUSD \t19 3820\ny215\tSELL   ETHUSD 9\t\t1589\tMOC\nE216 \tBUY\tETHUSD  5   1590\tIOC\n10217\tBUY BTCUSD 9   3828  MOC\nLGS218   SELL   ETHUSD  8  1590\nrW219\t\tSELL\tBTCUSD  11 3827\nSfh220 BUY \tETHUSD\t\t13 1587\nCANCEL\t\t10194\n10222 \tSELL ETHUSD\t\t5 \t1589\nUf223  SELL  ETHUSD\t19 1589\nof224\tSELL ETHUSD \t19 1585 FOK\nwoq225\t\tBUY BTCUSD  13 3819\tIOC\nBy226\tBUY ETHUSD 9 1587\nvi227\tSELL \tBTCUSD 18\t\t3824\nY228 SELL\t\tBTCUSD   6   3819\n10229 \tBUY\t\tBTCUSD  3 \t3819 IOC\nn230\t\tBUY\t\tBTCUSD \t10  3822\nLp231 SELL ETHUSD \t9   1580\nDyC232  SELL   ETHUSD \t1 \t1583\nf233\tBUY ETHUSD 18 1582 IOC\nQOP234 \tBUY BTCUSD   10   3821\n10235 SELL BTCUSD 6\t3824\n10236 SELL  ETHUSD \t3\t\t1590 MOC\nCANCEL Y228\nqZh238\t\tBUY   BTCUSD 6 \t3819\nrhf239 BUY\t\tETHUSD 15   1587\n10240\tBUY   ETHUSD   14\t1587\nGF241 BUY ETHUSD \t4   1585 IOC\nCANCEL\twoq225\nh243 \tBUY\tBTCUSD 11 3819\nJEb244 SELL\tBTCUSD\t\t5 3822 \tIOC\np245 BUY\tETHUSD  6 1590\nq246 BUY ETHUSD \t18   1586  IOC\nw247\t\tSELL ETHUSD  2\t1593 IOC\nilR248 SELL\tETHUSD 9 1587\nCANCEL\t\tBy226\nya250\tSELL \tBTCUSD   9 3821\n10251 \tBUY BTCUSD   14 3827\t\tFOK\nmi252 \tBUY ETHUSD 16 1588\nZ253 \tBUY\tETHUSD 19 1595\n10254 \tSELL\tETHUSD \t16 1594\nCANCEL  ghost255\nHT256   SELL ETHUSD\t14 1597\niE257  SELL \tETHUSD 3 \t1595\n10258\t\tBUY BTCUSD   13 3821 \tFOK\na259  SELL  BTCUSD\t20  3827\t\tIOC\nh260  SELL   ETHUSD  20 1595\n10261\t\tSELL \tETHUSD \t13   1589\nUjx262 \tSELL   BTCUSD 8\t\t3821\nCANCEL 10236\n10264 SELL   ETHUSD 13 1593\nZ265 BUY   ETHUSD  17 1594\nQYX266 SELL \tBTCUSD  19\t3822\nUPW267 BUY  BTCUSD 15 3823\n10268   BUY ETHUSD   14 1596\nhfh269\tBUY BTCUSD  1  3825\nVxB270 \tSELL ETHUSD   15 1599\nL271\tBUY BTCUSD\t16 3818\n10272 SELL BTCUSD\t10   3827\n10273\t\tBUY \tBTCUSD 6\t3825\t\tMOC\nXMt274 \tBUY  ETHUSD\t\t5 1593 MOC\nm275\t\tBUY ETHUSD 1\t\t1600\nF276 SELL   ETHUSD 10  1599\nOpJ277 BUY\t\tETHUSD  9 \t1601\nry278 SELL ETHUSD\t\t14 1600 IOC\nMrN279 BUY  ETHUSD 14   1592\nX280\tBUY   ETHUSD\t\t15  1594\nxVZ281 SELL BTCUSD 14  3826\nP282   BUY   ETHUSD\t\t18 1595\nc283 SELL  BTCUSD 13   3821\nQwD284 BUY ETHUSD 2\t\t1593\nCANCEL  iE257\ne286 \tBUY   ETHUSD 1 \t1596\n10287\t\tSELL BTCUSD\t4   3825 IOC\nCANCEL \tm275\ndX289 \tSELL  ETHUSD 5 1590\tIOC\nn290\tBUY \tETHUSD\t15   1593\n10291  SELL ETHUSD  12 1591 FOK\nb292\t\tSELL \tBTCUSD \t15\t\t3825\n10293   SELL ETHUSD  15  1594\nPl294 SELL\tETHUSD  17 1595\n10295\t\tSELL\t\tBTCUSD  7 3819\n10296\tBUY  ETHUSD\t7 \t1595\no297 SELL ETHUSD   2\t1600\n10298 BUY ETHUSD\t9 1595\t\tFOK\nQg299  SELL ETHUSD   4 1597   FOK\nJrp300 BUY ETHUSD \t13 1599\n10301\tBUY \tETHUSD 16 1590\tIOC\nM302   BUY BTCUSD \t6\t3821\nKHr303   BUY\t\tBTCUSD\t20\t\t3825\t\tMOC\n10304  SELL   BTCUSD 15   3828\n10305\tSELL   BTCUSD 6 3820\naD306 \tSELL   BTCUSD\t\t3 \t3820   IOC\nCi307\tBUY\tBTCUSD\t14\t3828 \tFOK\ncLx308   BUY\tBTCUSD 10   3822 IOC\nCANCEL Pl294\n10310  BUY BTCUSD \t10 3821\n10311  SELL   ETHUSD   18\t\t1589\tIOC\n10312\t\tBUY   ETHUSD\t\t19 1590 \tFOK\nHL313\t\tSELL  BTCUSD 19 3823\niqr314  SELL   BTCUSD 8 3827\n10315   SELL ETHUSD\t8 1598 IOC\nl316  SELL ETHUSD  10\t\t1600\njoT317  SELL ETHUSD 18  1594 FOK\nCANCEL M302\nsN319  SELL BTCUSD\t\t4 \t3827 IOC\nQZj320 SELL   BTCUSD   3 3827\nMU321 SELL\t\tBTCUSD 16 3818\nWta322 \tBUY \tETHUSD  13 1598 FOK\nko323\t\tSELL  BTCUSD 9 \t3821\nCANCEL   o297\nZTS325 BUY\t\tETHUSD 8\t1594\nCANCEL\tMU321\n10327  SELL BTCUSD \t13   3826 FOK\nqY328 SELL   ETHUSD \t12   1598\t\tMOC\nGfo329 BUY\t\tBTCUSD 15 3826 FOK\nMqL330   BUY  ETHUSD  16 1600\n10331 BUY\t\tBTCUSD 18 3819\nfD332 SELL ETHUSD \t11  1597\n10333 SELL BTCUSD 5 3822\nYYh334\t\tSELL  BTCUSD \t17 \t3819 IOC\noq335  SELL \tBTCUSD  12 3824\nrjW336  BUY\t\tBTCUSD   9 3824\nUk337 \tBUY BTCUSD   2 3821\nbV338 SELL  ETHUSD\t\t10\t\t1599\n10339 BUY  BTCUSD\t\t11 3819\nCANCEL  10311\nGp341 BUY   ETHUSD\t\t11  1597 MOC\nHKo342\tSELL\t\tETHUSD  11  1594\nCANCEL Uk337\nqza344 SELL ETHUSD  1  1593 FOK\nUk345 SELL BTCUSD 9 3821 IOC\nCANCEL 10339\nIXY347 SELL BTCUSD  9  3818 FOK\nn348   SELL\tETHUSD 9 1601\nzdd349\tSELL BTCUSD\t\t13 3828\nCANCEL \tghost350\ntwQ351   BUY   ETHUSD\t\t6 1598\n10352   SELL BTCUSD  14 3824\n10353 SELL BTCUSD  15\t\t3817\nGmt354 \tSELL BTCUSD 18\t3820\tIOC\nA355 SELL ETHUSD \t8 1591 IOC\nU356 \tSELL BTCUSD   10\t\t3821\nlM357 \tSELL   BTCUSD\t\t6 3817\tFOK\nPP358 BUY\t\tBTCUSD\t12 3823\n10359   SELL  BTCUSD   8 \t3819\n10360 BUY   BTCUSD \t14   3819\t\tMOC\no361  SELL BTCUSD 3 3826\nCANCEL rjW336\nR363\t\tSELL \tBTCUSD \t11 \t3827\t\tIOC\nJ364  BUY\tETHUSD \t4\t1598\np365   SELL BTCUSD\t4 3827\ndfo366 BUY \tBTCUSD 20   3829 IOC\nz367   BUY ETHUSD\t9 1592\ngVF368 BUY ETHUSD\t\t9 1593\nX369  SELL BTCUSD   17 3826\nny370 SELL BTCUSD \t2\t\t3821\n10371\t\tBUY \tBTCUSD \t12\t\t3828\t\tFOK\nCANCEL o361\nALu373 SELL\tBTCUSD\t\t7   3819\nCANCEL   10371\nRb375 BUY   ETHUSD \t16\t1597\tFOK\nPK376 BUY ETHUSD\t\t8   1592\nCANCEL\t\tp365\nl378 \tBUY\t\tBTCUSD   12 \t3827\nCANCEL  ghost379\ndzs380 BUY\t\tBTCUSD 17 3827\tIOC\nbM381\tBUY \tBTCUSD\t3  3825\nFxC382 BUY  BTCUSD\t\t9 3825\neTl383  SELL BTCUSD 17 3825\naeK384   BUY\tETHUSD\t\t4 \t1596\n10385  BUY\t\tETHUSD  7 \t1601\n10386\tBUY ETHUSD\t\t5 \t1599 IOC\n10387 BUY\tBTCUSD 14 3826\t\tFOK\njW388 BUY BTCUSD 7   3828   IOC\nVU389\tSELL\tETHUSD\t\t14 1598\nWeQ390 \tSELL\t\tETHUSD   20\t1599\nCANCEL\to361\n10392 SELL   BTCUSD\t\t1 3819\ncnr393  SELL  ETHUSD  15\t\t1594\tMOC\n10394 BUY \tETHUSD   12\t1598\nabO395 BUY   BTCUSD 17 3826\nrce396 \tSELL ETHUSD   9   1597\nCANCEL \trce396\nffS398 BUY BTCUSD   18 3826\nV399\tSELL  ETHUSD\t\t15\t1593\nCANCEL FxC382\ndE401 BUY\tBTCUSD\t15 3819\nTak402 SELL\t\tETHUSD\t11  1595\nvwf403\t\tBUY\tETHUSD 20 1591\nCANCEL \t10385\nPOy405 \tSELL ETHUSD   18 \t1597\t\tMOC\nCVi406 BUY   BTCUSD 9 3828\n10407 SELL \tETHUSD\t17   1600\nmqQ408\t\tBUY\tBTCUSD 18 3826\n10409  BUY BTCUSD 12   3825\nNS410 SELL   ETHUSD 13 \t1594 FOK\nFa411\t\tBUY\tETHUSD 11 1592\n10412\tBUY BTCUSD 19 \t3817\ng413\tBUY  BTCUSD   18 3817 MOC\ngR414 SELL ETHUSD\t17   1592\nPhn415\tSELL ETHUSD\t8\t\t1599 IOC\nWh416\t\tBUY ETHUSD   12   1598\nXRe417  SELL  BTCUSD 1 \t3816\nyG418 BUY BTCUSD\t6\t3824\nQ419 SELL ETHUSD   8\t1597\nDQJ420  BUY \tBTCUSD 9 \t3824   MOC\nCANCEL \t10394\nCANCEL ffS398\nmTY423 BUY ETHUSD \t19 1599\nCANCEL   cnr393\nmuz425   BUY\t\tBTCUSD 18 3819\n10426 BUY ETHUSD   13   1599\nHH427   BUY  ETHUSD 3 \t1596\nQst428 \tBUY BTCUSD  11\t3822\nCANCEL\tdE401\nhWO430 SELL BTCUSD\t3   3817\nwW431 \tSELL\t\tBTCUSD\t\t10 3818  MOC\nxTA432 BUY\t\tBTCUSD  7  3822\nCANCEL   yG418\n10434 BUY BTCUSD 2  3818\nQT435 SELL\tETHUSD 6 \t1595\nEOM436  SELL   ETHUSD 15\t\t1596 IOC\n10437 SELL   ETHUSD 7  1595\n10438 \tBUY BTCUSD 1   3821\n10439   SELL  ETHUSD   8   1600\nJf440\tBUY   BTCUSD\t\t9\t\t3821\nCANCEL XRe417\n10442 SELL ETHUSD 1\t\t1593\nbXm443 SELL BTCUSD 19 3825\nCANCEL yG418\nfdy445   BUY \tETHUSD  6 1591\ng446 SELL\t\tBTCUSD\t\t18  3818\nQ447\tBUY \tETHUSD\t\t18 1592 IOC\nk448\t\tSELL ETHUSD 4 1596\t\tIOC\nS449\t\tSELL \tBTCUSD \t19  3820\nCi450 SELL BTCUSD\t16 \t3820\nR451   BUY\t\tBTCUSD   11 3814\ng452\tBUY   ETHUSD 17\t\t1596\nf453\tSELL\tBTCUSD 11  3823\t\tIOC\n10454 BUY \tBTCUSD\t15 3817\nv455 \tBUY\t\tETHUSD \t19 1596\nCANCEL\t\tQT435\n10457 SELL\tBTCUSD 11 3822\n10458\tBUY BTCUSD 10\t\t3818\nfUK459 \tSELL ETHUSD  7 \t1601 MOC\nO460 SELL ETHUSD   6\t\t1602\nu461   BUY\tBTCUSD 15\t\t3825\nVF462   SELL BTCUSD \t14 \t3823\nEod463\tSELL   BTCUSD   20\t\t3820\nCANCEL   Q447\nX465\t\tSELL ETHUSD 18 1601  IOC\nCANCEL   fdy445\n10467 SELL BTCUSD  11 3818\nr468 BUY ETHUSD 1 1598\n10469 BUY ETHUSD 12\t1592\tIOC\npdW470\t\tBUY   BTCUSD 4  3822   IOC\nVci471\t\tSELL   BTCUSD\t\t8 \t3823\nhjy472 SELL BTCUSD  14 \t3823 IOC\neg473\tBUY ETHUSD\t6\t1595 IOC\nlsi474   SELL BTCUSD\t\t2 3827\neaN475 BUY  ETHUSD \t19 1596\nIn476  SELL ETHUSD  12   1592\nzcN477\t\tSELL  ETHUSD\t16 \t1590 \tIOC\nl478 SELL\t\tBTCUSD  9  3817\nCANCEL   Ci450\nCANCEL l478\nJYc481\tBUY \tBTCUSD 5   3820\ncFl482 \tBUY\tETHUSD\t\t14 1594\nU483 SELL \tETHUSD 1\t\t1590\nrM484   SELL BTCUSD 19 3820\nfZd485 \tSELL  BTCUSD 9 3817\nCANCEL lsi474\n10487 BUY\t\tBTCUSD\t3 3820\t\tIOC\nCANCEL hjy472\nCANCEL   ghost489\nLKD490 \tBUY \tBTCUSD   11\t\t3827\tIOC\nIpc491 \tSELL ETHUSD 1\t1587  IOC\np492 \tSELL   ETHUSD 7   1589 FOK\ndk493   SELL BTCUSD 2 3825\nCANCEL\t\tfUK459\n10495 \tBUY ETHUSD\t\t6\t\t1595 \tMOC\n10496  BUY   ETHUSD 17\t\t1594\n10497 SELL   BTCUSD   11 3825\nrq498 SELL\t\tBTCUSD\t7   3818 IOC\nCANCEL ghost499\nBOOK",
+    "expected": "TRADE BTCUSD oK5 w1 17 3817\nTRADE ETHUSD 10006 XG0 3 1583\nTRADE BTCUSD lQL13 S9 15 3811\nTRADE BTCUSD PeW19 pj16 2 3816\nTRADE BTCUSD Qmw26 PeW19 12 3820\nTRADE BTCUSD 10027 gY18 7 3814\nTRADE BTCUSD g28 10027 11 3814\nTRADE BTCUSD h33 10027 1 3814\nTRADE BTCUSD x34 h33 9 3816\nTRADE BTCUSD SC57 pl40 1 3818\nTRADE BTCUSD SC57 m23 4 3822\nTRADE ETHUSD Ki58 NZF38 1 1583\nTRADE ETHUSD Ki58 10025 2 1585\nTRADE ETHUSD z59 zS12 6 1582\nTRADE BTCUSD B62 p52 6 3823\nTRADE ETHUSD 10069 NmT67 12 1583\nTRADE BTCUSD mw70 B62 6 3824\nTRADE ETHUSD 10071 s63 2 1584\nTRADE ETHUSD 10071 10025 7 1585\nTRADE ETHUSD 10071 upf29 4 1586\nTRADE ETHUSD 10071 j37 4 1587\nTRADE BTCUSD LSp73 B62 3 3824\nTRADE ETHUSD IE75 j37 6 1587\nTRADE ETHUSD bIs76 IE75 7 1587\nTRADE ETHUSD bIs76 y74 2 1584\nTRADE ETHUSD bIs76 NmT67 7 1583\nTRADE BTCUSD hqW77 SC57 4 3822\nTRADE ETHUSD e78 NmT67 1 1583\nTRADE ETHUSD e78 zS12 12 1582\nTRADE BTCUSD s80 SC57 6 3822\nTRADE ETHUSD b83 FZ65 9 1582\nTRADE ETHUSD b83 Xi41 10 1580\nTRADE ETHUSD zW86 NQ84 9 1581\nTRADE BTCUSD o87 nx81 3 3821\nTRADE ETHUSD L93 y39 5 1588\nTRADE ETHUSD xBm95 i88 13 1587\nTRADE BTCUSD EvJ97 10082 6 3820\nTRADE ETHUSD Sz98 i88 3 1587\nTRADE ETHUSD Sz98 t96 11 1586\nTRADE ETHUSD f99 t96 6 1586\nTRADE ETHUSD f99 DV92 9 1583\nTRADE ETHUSD yOE103 DV92 7 1583\nTRADE BTCUSD ZYk104 10082 1 3820\nTRADE ETHUSD Tl111 YG101 5 1584\nTRADE BTCUSD sQI113 10082 3 3820\nTRADE ETHUSD 10115 UlJ107 4 1583\nTRADE ETHUSD 10115 NQ84 3 1581\nTRADE ETHUSD 10115 vA102 8 1581\nTRADE ETHUSD 10116 vA102 4 1581\nTRADE ETHUSD 10116 Xi41 2 1580\nTRADE BTCUSD d117 nx81 14 3821\nTRADE BTCUSD Dsc120 nx81 3 3821\nTRADE BTCUSD Dsc120 pZW109 13 3823\nTRADE ETHUSD 10124 Xi41 6 1580\nTRADE ETHUSD 10124 10048 2 1580\nTRADE ETHUSD 10124 u123 10 1580\nTRADE ETHUSD UvQ126 u123 1 1580\nTRADE BTCUSD C132 pZW109 4 3823\nTRADE BTCUSD C132 B110 11 3823\nTRADE BTCUSD ogQ138 B110 4 3823\nTRADE BTCUSD n141 VxG114 7 3820\nTRADE BTCUSD n141 pHb121 9 3820\nTRADE ETHUSD qF148 fN136 5 1581\nTRADE ETHUSD qF148 10147 4 1582\nTRADE ETHUSD OX150 10147 6 1582\nTRADE ETHUSD S152 u123 4 1580\nTRADE ETHUSD HT161 S125 5 1583\nTRADE BTCUSD GEi162 10145 19 3822\nTRADE BTCUSD k163 10145 1 3822\nTRADE BTCUSD k163 rX146 6 3822\nTRADE ETHUSD d164 S125 10 1583\nTRADE ETHUSD 10165 d164 9 1583\nTRADE BTCUSD 10166 k163 4 3821\nTRADE BTCUSD 10166 LSp73 10 3824\nTRADE ETHUSD GAW168 u123 5 1580\nTRADE ETHUSD GAW168 kFg112 5 1579\nTRADE ETHUSD b171 kFg112 11 1579\nTRADE BTCUSD ic178 LSp73 1 3824\nTRADE BTCUSD ic178 XH155 8 3824\nTRADE BTCUSD ic178 Pur160 2 3824\nTRADE BTCUSD ic178 eP89 5 3825\nTRADE ETHUSD 10181 b171 1 1579\nTRADE ETHUSD 10181 10165 7 1581\nTRADE ETHUSD 10184 10177 6 1582\nTRADE ETHUSD 10184 S174 2 1584\nTRADE BTCUSD YBr187 tM169 6 3822\nTRADE ETHUSD 10191 S174 3 1584\nTRADE ETHUSD Lj198 S174 12 1584\nTRADE ETHUSD AYk208 g206 5 1582\nTRADE ETHUSD AYk208 KVP205 12 1583\nTRADE BTCUSD IHo213 VH203 4 3824\nTRADE BTCUSD IHo213 eP89 4 3825\nTRADE BTCUSD td214 tM169 14 3822\nTRADE BTCUSD td214 D137 5 3820\nTRADE ETHUSD E216 KVP205 4 1583\nTRADE ETHUSD E216 tVt209 1 1583\nTRADE ETHUSD Sfh220 tVt209 7 1583\nTRADE ETHUSD Sfh220 O207 6 1586\nTRADE ETHUSD By226 O207 4 1586\nTRADE ETHUSD By226 yN201 5 1587\nTRADE BTCUSD Y228 D137 6 3820\nTRADE ETHUSD f233 Lp231 9 1580\nTRADE ETHUSD rhf239 DyC232 1 1583\nTRADE ETHUSD rhf239 yN201 4 1587\nTRADE BTCUSD JEb244 n230 5 3822\nTRADE ETHUSD p245 y39 6 1588\nTRADE ETHUSD ilR248 rhf239 9 1587\nTRADE BTCUSD ya250 n230 5 3822\nTRADE BTCUSD ya250 QOP234 4 3821\nTRADE BTCUSD 10251 vi227 14 3824\nTRADE ETHUSD mi252 y39 2 1588\nTRADE ETHUSD mi252 10051 14 1588\nTRADE ETHUSD Z253 10051 2 1588\nTRADE ETHUSD Z253 y215 9 1589\nTRADE ETHUSD Z253 10222 5 1589\nTRADE ETHUSD Z253 Uf223 3 1589\nTRADE BTCUSD Ujx262 QOP234 6 3821\nTRADE ETHUSD Z265 Uf223 16 1589\nTRADE ETHUSD Z265 10261 1 1589\nTRADE BTCUSD UPW267 Ujx262 2 3821\nTRADE BTCUSD UPW267 QYX266 13 3822\nTRADE ETHUSD 10268 10261 12 1589\nTRADE ETHUSD 10268 LGS218 2 1590\nTRADE BTCUSD hfh269 QYX266 1 3822\nTRADE ETHUSD m275 LGS218 1 1590\nTRADE ETHUSD OpJ277 LGS218 5 1590\nTRADE ETHUSD OpJ277 k2 4 1591\nTRADE ETHUSD MrN279 k2 9 1591\nTRADE ETHUSD X280 10264 13 1593\nTRADE ETHUSD X280 10254 2 1594\nTRADE ETHUSD P282 10254 14 1594\nTRADE ETHUSD P282 iE257 3 1595\nTRADE ETHUSD P282 h260 1 1595\nTRADE ETHUSD e286 h260 1 1595\nTRADE ETHUSD dX289 QwD284 2 1593\nTRADE ETHUSD dX289 MrN279 3 1592\nTRADE ETHUSD 10291 n290 12 1593\nTRADE BTCUSD 10295 qmG153 7 3820\nTRADE ETHUSD 10296 10293 7 1594\nTRADE ETHUSD 10298 10293 8 1594\nTRADE ETHUSD 10298 h260 1 1595\nTRADE ETHUSD Jrp300 h260 13 1595\nTRADE BTCUSD M302 c283 6 3821\nTRADE BTCUSD 10305 qmG153 6 3820\nTRADE BTCUSD aD306 qmG153 3 3820\nTRADE BTCUSD Ci307 c283 7 3821\nTRADE BTCUSD Ci307 QYX266 5 3822\nTRADE BTCUSD Ci307 vi227 2 3824\nTRADE ETHUSD 10311 n290 3 1593\nTRADE ETHUSD 10311 MrN279 2 1592\nTRADE BTCUSD MU321 10310 10 3821\nTRADE BTCUSD MU321 qmG153 1 3820\nTRADE BTCUSD MU321 10185 5 3819\nTRADE ETHUSD Wta322 h260 4 1595\nTRADE ETHUSD Wta322 HT256 9 1597\nTRADE BTCUSD Gfo329 ko323 9 3821\nTRADE BTCUSD Gfo329 HL313 6 3823\nTRADE ETHUSD MqL330 HT256 5 1597\nTRADE ETHUSD MqL330 qY328 11 1598\nTRADE BTCUSD YYh334 10185 1 3819\nTRADE BTCUSD YYh334 qZh238 6 3819\nTRADE BTCUSD YYh334 h243 10 3819\nTRADE BTCUSD rjW336 10333 5 3822\nTRADE BTCUSD rjW336 HL313 4 3823\nTRADE ETHUSD HKo342 ZTS325 8 1594\nTRADE BTCUSD IXY347 h243 1 3819\nTRADE BTCUSD IXY347 10331 8 3819\nTRADE ETHUSD twQ351 HKo342 3 1594\nTRADE ETHUSD twQ351 fD332 3 1597\nTRADE BTCUSD 10353 10331 10 3819\nTRADE BTCUSD 10353 ZHA61 5 3818\nTRADE BTCUSD lM357 WqK94 5 3818\nTRADE BTCUSD lM357 10211 1 3818\nTRADE BTCUSD PP358 U356 10 3821\nTRADE BTCUSD PP358 HL313 2 3823\nTRADE ETHUSD J364 fD332 4 1597\nTRADE BTCUSD dfo366 10359 8 3819\nTRADE BTCUSD dfo366 HL313 7 3823\nTRADE BTCUSD dfo366 vi227 2 3824\nTRADE BTCUSD dfo366 10235 3 3824\nTRADE BTCUSD 10371 ny370 2 3821\nTRADE BTCUSD 10371 10235 3 3824\nTRADE BTCUSD 10371 oq335 7 3824\nTRADE BTCUSD l378 ALu373 7 3819\nTRADE BTCUSD l378 oq335 5 3824\nTRADE BTCUSD dzs380 10352 14 3824\nTRADE BTCUSD dzs380 eP89 2 3825\nTRADE BTCUSD dzs380 10100 1 3825\nTRADE BTCUSD bM381 10100 3 3825\nTRADE BTCUSD FxC382 10100 2 3825\nTRADE BTCUSD FxC382 Z197 4 3825\nTRADE BTCUSD FxC382 b292 3 3825\nTRADE ETHUSD 10385 fD332 4 1597\nTRADE ETHUSD 10385 qY328 1 1598\nTRADE ETHUSD 10385 VxB270 2 1599\nTRADE ETHUSD 10386 VxB270 5 1599\nTRADE BTCUSD 10387 b292 12 3825\nTRADE BTCUSD 10387 eTl383 2 3825\nTRADE BTCUSD jW388 eTl383 7 3825\nTRADE ETHUSD 10394 VU389 12 1598\nTRADE BTCUSD abO395 10392 1 3819\nTRADE BTCUSD abO395 eTl383 8 3825\nTRADE BTCUSD abO395 m79 8 3826\nTRADE BTCUSD ffS398 m79 10 3826\nTRADE BTCUSD ffS398 xVZ281 8 3826\nTRADE ETHUSD V399 aeK384 4 1596\nTRADE ETHUSD V399 gVF368 9 1593\nTRADE BTCUSD CVi406 xVZ281 6 3826\nTRADE BTCUSD CVi406 X369 3 3826\nTRADE BTCUSD mqQ408 X369 14 3826\nTRADE ETHUSD gR414 z367 9 1592\nTRADE ETHUSD gR414 PK376 8 1592\nTRADE ETHUSD Wh416 V399 2 1593\nTRADE ETHUSD Wh416 Tak402 10 1595\nTRADE BTCUSD XRe417 mqQ408 1 3826\nTRADE ETHUSD mTY423 Tak402 1 1595\nTRADE ETHUSD mTY423 POy405 18 1597\nTRADE ETHUSD 10426 Q419 8 1597\nTRADE ETHUSD 10426 VU389 2 1598\nTRADE ETHUSD 10426 VxB270 3 1599\nTRADE BTCUSD hWO430 mqQ408 3 3826\nTRADE ETHUSD QT435 HH427 3 1596\nTRADE BTCUSD bXm443 10409 12 3825\nTRADE BTCUSD g446 DQJ420 9 3824\nTRADE BTCUSD g446 Qst428 9 3822\nTRADE BTCUSD S449 Qst428 2 3822\nTRADE BTCUSD S449 xTA432 7 3822\nTRADE BTCUSD S449 10438 1 3821\nTRADE BTCUSD S449 Jf440 9 3821\nTRADE ETHUSD g452 10442 1 1593\nTRADE ETHUSD g452 QT435 3 1595\nTRADE ETHUSD g452 10437 7 1595\nTRADE BTCUSD u461 Ci450 15 3820\nTRADE BTCUSD 10467 muz425 11 3819\nTRADE BTCUSD pdW470 Ci450 1 3820\nTRADE BTCUSD pdW470 Eod463 3 3820\nTRADE ETHUSD In476 r468 1 1598\nTRADE ETHUSD In476 g452 6 1596\nTRADE ETHUSD In476 v455 5 1596\nTRADE ETHUSD zcN477 v455 14 1596\nTRADE ETHUSD zcN477 eaN475 2 1596\nTRADE BTCUSD l478 muz425 7 3819\nTRADE BTCUSD l478 10211 2 3818\nTRADE BTCUSD JYc481 Eod463 5 3820\nTRADE ETHUSD U483 eaN475 1 1596\nTRADE BTCUSD fZd485 10211 9 3818\nTRADE BTCUSD 10487 Eod463 3 3820\nTRADE BTCUSD LKD490 Eod463 9 3820\nTRADE BTCUSD LKD490 rM484 2 3820\nTRADE ETHUSD Ipc491 eaN475 1 1596\nTRADE ETHUSD p492 eaN475 7 1596\nTRADE BTCUSD rq498 L271 7 3818\nBOOK\nVxB270 SELL ETHUSD 5 1599\nF276 SELL ETHUSD 10 1599\nl316 SELL ETHUSD 10 1600\nbV338 SELL ETHUSD 10 1599\nn348 SELL ETHUSD 9 1601\nWeQ390 SELL ETHUSD 20 1599\n10407 SELL ETHUSD 17 1600\n10439 SELL ETHUSD 8 1600\nO460 SELL ETHUSD 6 1602\nlr85 BUY ETHUSD 6 1578\n10135 BUY ETHUSD 9 1578\n10139 BUY ETHUSD 18 1577\nrhf239 BUY ETHUSD 1 1587\n10240 BUY ETHUSD 14 1587\nvwf403 BUY ETHUSD 20 1591\nFa411 BUY ETHUSD 11 1592\neaN475 BUY ETHUSD 8 1596\ncFl482 BUY ETHUSD 14 1594\n10495 BUY ETHUSD 6 1595\n10496 BUY ETHUSD 17 1594\n10131 SELL BTCUSD 1 3828\nbp134 SELL BTCUSD 8 3827\nAZJ173 SELL BTCUSD 4 3827\nrW219 SELL BTCUSD 11 3827\n10272 SELL BTCUSD 10 3827\n10304 SELL BTCUSD 15 3828\niqr314 SELL BTCUSD 8 3827\nQZj320 SELL BTCUSD 3 3827\nzdd349 SELL BTCUSD 13 3828\nbXm443 SELL BTCUSD 7 3825\n10457 SELL BTCUSD 11 3822\nVF462 SELL BTCUSD 14 3823\nVci471 SELL BTCUSD 8 3823\nrM484 SELL BTCUSD 17 3820\ndk493 SELL BTCUSD 2 3825\n10497 SELL BTCUSD 11 3825\ns31 BUY BTCUSD 10 3812\nh33 BUY BTCUSD 2 3816\nufD42 BUY BTCUSD 4 3817\nK50 BUY BTCUSD 15 3815\ntUE180 BUY BTCUSD 3 3816\nL271 BUY BTCUSD 9 3818\n10412 BUY BTCUSD 19 3817\ng413 BUY BTCUSD 18 3817\n10434 BUY BTCUSD 2 3818\nR451 BUY BTCUSD 11 3814\n10454 BUY BTCUSD 15 3817\n10458 BUY BTCUSD 10 3818"
+  },
+  {
+    "id": "l2-perf",
+    "level": 2,
+    "name": "20,000 lines with options and cancels",
+    "sample": false,
+    "input": "Perf 20000 9 1",
+    "perf": true,
+    "timeoutMs": 6000,
+    "expected": "perf trades=3399 volume=2120553 resting=8279 digest=d108177dc4f558d8"
+  }
+]
