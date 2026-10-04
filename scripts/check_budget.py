@@ -12,6 +12,25 @@ the judgement stays with whoever writes the problem, narrow enough that a
 number in the wrong band is a failure rather than a nuance. Multiples of five
 because the page shows "35 min" and 37 would be false precision about a guess.
 
+A budget counts the core work only. A tiered problem can mark its last levels
+`stretch: true`: parts a real round reveals but usually only talks through
+before the clock runs out. Those levels stay judged and unlockable, but they
+sit outside the budget, so the bands below are about core work as well.
+
+Levels carry `minutes` too, and this script holds them to three rules:
+
+- Every tiered problem outside the tutorials gives `minutes` on every level,
+  each a positive multiple of five.
+- The core levels add up to `budgetMinutes`, within five minutes.
+- Stretch levels come after every core level, and level 1 is never stretch.
+
+And one rule about size. A tiered problem whose reference runs past
+MAX_CORE_LINES lines of code (blank lines, comments and docstrings left out)
+must mark at least one stretch level. A candidate writes roughly 50 to 80
+working lines in an hour once clarifying, talking and testing are paid for, so
+a problem that size cannot be all core. The references are not split by level,
+so the whole file is measured.
+
     py scripts/check_budget.py
 """
 
@@ -47,9 +66,139 @@ DESIGN = re.compile(r"= defineSystemDesign\(")
 
 STEP = 5
 
+# A tiered reference longer than this has to mark a stretch level.
+MAX_CORE_LINES = 90
+# How far the core levels' minutes may sit from the budget.
+LEVEL_SLACK = 5
+
 SLUG = re.compile(r"^  slug: '([^']+)',$", re.M)
 DIFFICULTY = re.compile(r"^  difficulty: '([^']+)',$", re.M)
 BUDGET = re.compile(r"^  budgetMinutes: (-?\d+),$", re.M)
+
+
+TIERED_CATEGORY_EXEMPT = re.compile(r"^  category: 'tutorial',$", re.M)
+LEVELS_START = re.compile(r"^  levels: \[$", re.M)
+TOP_KEY = re.compile(r"^  [A-Za-z]+:", re.M)
+LEVEL = re.compile(r"^( +)level: (\d+),$", re.M)
+
+
+def levels_of(text):
+    """[(level, minutes or None, stretch)] parsed from the `levels` array."""
+    start = LEVELS_START.search(text)
+    if not start:
+        return []
+    end = TOP_KEY.search(text, start.end())
+    region = text[start.end(): end.start() if end else len(text)]
+    marks = list(LEVEL.finditer(region))
+    found = []
+    for index, mark in enumerate(marks):
+        indent = mark.group(1)
+        chunk = region[mark.end(): marks[index + 1].start() if index + 1 < len(marks) else len(region)]
+        minutes = re.search(r"^%sminutes: (\d+),$" % indent, chunk, re.M)
+        stretch = re.search(r"^%sstretch: true,$" % indent, chunk, re.M)
+        found.append((int(mark.group(2)), int(minutes.group(1)) if minutes else None, bool(stretch)))
+    return found
+
+
+def code_lines(text, python):
+    """Lines of code: no blank lines, no comment lines, no docstrings."""
+    count = 0
+    open_doc = None
+    in_block = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if python:
+            if open_doc:
+                if open_doc in line:
+                    open_doc = None
+                continue
+            quote = re.match(r"^[rbuf]*(\"\"\"|''')", line)
+            if quote:
+                if quote.group(1) not in line[quote.end():]:
+                    open_doc = quote.group(1)
+                continue
+            if line.startswith("#"):
+                continue
+        else:
+            if in_block:
+                if "*/" in line:
+                    in_block = False
+                continue
+            if line.startswith("/*"):
+                in_block = "*/" not in line
+                continue
+            if line.startswith("//"):
+                continue
+        count += 1
+    return count
+
+
+def reference_lines(path):
+    """Code lines in the problem's reference, Python first. None when it has none."""
+    base = os.path.splitext(path)[0]
+    for ext, python in ((".py", True), (".js", False)):
+        candidate = base + ".reference" + ext
+        if os.path.exists(candidate):
+            return code_lines(read(candidate), python)
+    return None
+
+
+def check_levels(slug, text, path, budget, failures, notes):
+    levels = levels_of(text)
+    if len(levels) < 2 or TIERED_CATEGORY_EXEMPT.search(text):
+        return
+    given = [minutes for _, minutes, _ in levels if minutes is not None]
+    if len(given) != len(levels):
+        missing = [str(level) for level, minutes, _ in levels if minutes is None]
+        failures.append(
+            "%s: level(s) %s have no minutes. A tiered problem gives the "
+            "suggested minutes on every level." % (slug, ", ".join(missing))
+        )
+    for level, minutes, _ in levels:
+        if minutes is not None and (minutes <= 0 or minutes % STEP):
+            failures.append("%s: level %d has %d minutes, not a positive multiple of %d." % (slug, level, minutes, STEP))
+
+    seen_stretch = False
+    for level, _, stretch in levels:
+        if stretch and level == 1:
+            failures.append("%s: level 1 is marked stretch. The first level is always core." % slug)
+        if seen_stretch and not stretch:
+            failures.append(
+                "%s: level %d is core but comes after a stretch level. Levels unlock "
+                "in order, so every stretch level goes last." % (slug, level)
+            )
+        seen_stretch = seen_stretch or stretch
+
+    if len(given) == len(levels):
+        core = sum(minutes for _, minutes, stretch in levels if not stretch)
+        if abs(core - budget) > LEVEL_SLACK:
+            failures.append(
+                "%s: the core levels add up to %d minutes but budgetMinutes is %d. "
+                "The budget counts core levels only, so the two must agree within %d."
+                % (slug, core, budget, LEVEL_SLACK)
+            )
+
+    size = reference_lines(path)
+    stretched = [level for level, _, stretch in levels if stretch]
+    if size is not None and size > MAX_CORE_LINES and not stretched:
+        failures.append(
+            "%s: the reference is %d lines of code, over %d, and no level is "
+            "marked stretch. That is more than an hour's typing; mark the later "
+            "levels stretch: true or cut the problem down." % (slug, size, MAX_CORE_LINES)
+        )
+    notes.append(
+        "%-32s ref %s lines, levels %s"
+        % (
+            slug,
+            size if size is not None else "-",
+            " ".join(
+                "%d:%s%s" % (level, minutes if minutes is not None else "?", "s" if stretch else "")
+                for level, minutes, stretch in levels
+            ),
+        )
+    )
 
 
 def read(path):
@@ -77,6 +226,7 @@ def main():
 
     failures = []
     rows = []
+    notes = []
 
     for slug, path, text in problems:
         difficulty = DIFFICULTY.search(text)
@@ -112,11 +262,15 @@ def main():
                 "number of minutes." % (slug, minutes, STEP)
             )
 
+        check_levels(slug, text, path, minutes, failures, notes)
         rows.append((rating, minutes, slug))
 
     rows.sort(key=lambda row: ({"Easy": 0, "Medium": 1, "Hard": 2}[row[0]], -row[1], row[2]))
     for rating, minutes, slug in rows:
         print("%-6s %3d min  %s" % (rating, minutes, slug))
+    print("\nTiered problems (minutes per level, s = stretch):")
+    for line in notes:
+        print("  " + line)
 
     if failures:
         print("", file=sys.stderr)
