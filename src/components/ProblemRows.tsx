@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { problems } from '../problems'
 import type { Difficulty, Problem } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
+import { isJudgedSolved, setMarkedDone } from '../lib/storage'
 import type { ProblemProgress, ProblemStatus } from '../lib/storage'
 import { toggleFavorite, useFavorites } from '../lib/favorites'
 import { Sparkle } from './brand/Sparkle'
@@ -72,6 +73,48 @@ function StatusMark({ value }: { value: ProblemStatus }) {
     )
   }
   return <span className="block h-4 w-4" aria-hidden />
+}
+
+/**
+ * The status cell, as a button. Ticks a problem done by hand, for one solved
+ * somewhere else, and unticks a hand mark. A judged solve is a result, so it
+ * stays put and the cell is not a button at all.
+ */
+function StatusToggle({ slug, entry }: { slug: string; entry: ProblemProgress | undefined }) {
+  const status = entry?.status ?? 'todo'
+  if (isJudgedSolved(entry)) return <StatusMark value="solved" />
+  const done = status === 'solved'
+  const label = done ? 'Marked done. Click to unmark' : 'Mark as done'
+  const click = (event: MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    setMarkedDone(slug, !done)
+  }
+  return (
+    <button
+      type="button"
+      onClick={click}
+      aria-pressed={done}
+      aria-label={label}
+      title={label}
+      className="press group/tick relative z-10 -m-1.5 grid h-7 w-7 place-items-center rounded-full outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      {done ? (
+        <StatusMark value="solved" />
+      ) : (
+        <>
+          <span className="group-hover/tick:hidden group-focus-visible/tick:hidden">
+            <StatusMark value={status} />
+          </span>
+          <span className="hidden text-muted group-hover/tick:block group-focus-visible/tick:block" aria-hidden>
+            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none">
+              <path d="m3.2 8.4 3.1 3.1 6.5-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </>
+      )}
+    </button>
+  )
 }
 
 function DailyMark() {
@@ -168,9 +211,9 @@ function Row({
         daily ? 'bg-brand-soft/70' : striped ? 'bg-surface-alt/80' : ''
       }`}
     >
-      {daily ? <DailyMark /> : <StatusMark value={entry?.status ?? 'todo'} />}
+      {daily ? <DailyMark /> : <StatusToggle slug={problem.slug} entry={entry} />}
       {/* The link's overlay covers the row, so the whole row opens the problem
-          and the star button sits above it. */}
+          and the status and star buttons sit above it. */}
       <span className="flex min-w-0 items-center gap-2">
         <Link
           to={`/problem/${problem.slug}`}

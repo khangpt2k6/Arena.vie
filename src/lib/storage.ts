@@ -181,6 +181,48 @@ export function recordSubmission(slug: string, record: SubmissionRecord): void {
   commit(store)
 }
 
+/**
+ * Whether the judge itself saw this problem solved: an accepted submission
+ * that cleared every level. Anything else marked solved was ticked by hand.
+ *
+ * Derived from history rather than stored as a flag, so it survives the sync
+ * without a new column. History is capped, so a judged solve whose accepted
+ * record has aged out reads as a hand mark, which only means it can be
+ * unticked.
+ */
+export function isJudgedSolved(entry: ProblemProgress | undefined): boolean {
+  return (
+    entry?.status === 'solved' &&
+    entry.history.some((record) => record.status === 'accepted' && record.levelsCleared >= record.totalLevels)
+  )
+}
+
+/**
+ * Tick a problem done by hand, or take the tick back.
+ *
+ * For problems solved elsewhere, or ones there is no judge for. Unticking
+ * leaves a judged solve alone: that one is a result, not a note.
+ */
+export function setMarkedDone(slug: string, done: boolean): void {
+  const store = read()
+  const current: ProblemProgress = store.progress[slug] ?? {
+    status: 'todo',
+    levelsCleared: 0,
+    attempts: 0,
+    revealed: [],
+    history: [],
+  }
+  if (done) {
+    if (current.status === 'solved') return
+    store.progress[slug] = { ...current, status: 'solved', solvedAt: current.solvedAt ?? Date.now() }
+  } else {
+    if (current.status !== 'solved' || isJudgedSolved(current)) return
+    const touched = current.attempts > 0 || (current.spentMs ?? 0) > 0 || current.history.length > 0
+    store.progress[slug] = { ...current, status: touched ? 'attempted' : 'todo', solvedAt: undefined }
+  }
+  commit(store)
+}
+
 export function recordDesignScore(slug: string, score: number): void {
   const store = read()
   const current = store.progress[slug]
