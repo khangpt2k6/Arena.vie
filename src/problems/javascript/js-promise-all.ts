@@ -9,16 +9,6 @@ const description = `
 learned to run async work with a concurrency limit. The requirements come in
 three levels, and each level adds functions.</p>
 
-<h3>How HubSpot asks this</h3>
-<p>HubSpot's own prep page says the JavaScript session tests the depths of
-the language with core functions, not frameworks. Frontend candidates in 2025
-listed "a little async" among the topics, inside a session of about twenty
-short prompts that each got "edge cases?" and "efficiency?" follow-ups.</p>
-<p>The exact prompts here are practice, not a reported question. Writing
-<code>Promise.all</code> by hand is the standard way to check that someone
-understands promises rather than only <code>await</code>, and the concurrency
-limiter in level 3 is the usual "efficiency?" follow-up.</p>
-
 <h3>What the judge hands you</h3>
 <ul>
   <li>The promises you receive are created by the judge and settle only when the test script says so: <code>resolve a 1</code> or <code>reject b boom</code>. No real time passes, so nothing depends on timers.</li>
@@ -34,6 +24,17 @@ limiter in level 3 is the usual "efficiency?" follow-up.</p>
   <li>While levels 1 and 2 run, <code>Promise.all</code>, <code>Promise.allSettled</code>, <code>Promise.any</code> and <code>Promise.race</code> are replaced with versions that throw. Your own functions may call each other.</li>
   <li>Always return a promise. Bad input, such as a value that is not iterable, makes the returned promise reject. It never throws out of your function.</li>
 </ul>
+`
+
+const source = `
+<p>HubSpot's own prep page says the JavaScript session tests the depths of
+the language with core functions, not frameworks. Frontend candidates in 2025
+listed "a little async" among the topics, inside a session of about twenty
+short prompts that each got "edge cases?" and "efficiency?" follow-ups.</p>
+<p>The exact prompts here are practice, not a reported question. Writing
+<code>Promise.all</code> by hand is the standard way to check that someone
+understands promises rather than only <code>await</code>, and the concurrency
+limiter in level 3 is the usual "efficiency?" follow-up.</p>
 `
 
 export const jsPromiseAll: Problem = {
@@ -54,6 +55,7 @@ export const jsPromiseAll: Problem = {
   summary:
     'Rebuild Promise.all, then allSettled and any with AggregateError, then a mapLimit that never has more than limit tasks in flight. Promises settle only when the test script says so.',
   description,
+  source,
   functional: true,
   levels: [
     {

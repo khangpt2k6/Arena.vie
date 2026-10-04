@@ -29,12 +29,15 @@ REVERSED = re.compile(
 
 
 def sections(source):
-    """The description and, separately, the rest of the metadata file."""
-    if "const description = `" not in source:
-        return []
-    body = source.split("const description = `", 1)[1]
-    description = body.split("\n`\n", 1)[0]
-    return [("description", description)]
+    """The description and the source, each a field a solver reads."""
+    found = []
+    for label in ("description", "source"):
+        head = "const {} = `".format(label)
+        if head not in source:
+            continue
+        body = source.split(head, 1)[1]
+        found.append((label, body.split("\n`\n", 1)[0]))
+    return found
 
 
 def check_file(path, label, text):

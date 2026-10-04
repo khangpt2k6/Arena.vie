@@ -17,9 +17,7 @@ trade. The requirements come in two levels.</p>
     def process(self, line: str) -&gt; list[str]
     def remaining(self) -&gt; list[str]</code></pre>
 
-<p>This was the take-home Gemini's Engine team sent from about 2020 to 2023.
-Level 1 is the original prompt. How you split the work into classes is up to
-you.</p>
+<p>How you split the work into classes is up to you.</p>
 
 <p class="note">Level 1 is the core, about 45 minutes of a live round once
 you clarify and test. Level 2 is stretch: interviewers usually only talk it
@@ -50,6 +48,11 @@ through. Code it afterwards for extra practice.</p>
 </ul>
 `
 
+const source = `
+<p>This was the take-home Gemini's Engine team sent from about 2020 to 2023.
+Level 1 is the original prompt.</p>
+`
+
 export const geminiMatchingEngine: Problem = {
   slug: 'gemini-matching-engine',
   title: 'Order Matching Engine',
@@ -67,6 +70,7 @@ export const geminiMatchingEngine: Problem = {
   summary:
     "Gemini's engine take-home: a price-time priority order book for many instruments, then the exchange's IOC, FOK and maker-or-cancel options plus cancels.",
   description,
+  source,
   levels: [
     {
       level: 1,

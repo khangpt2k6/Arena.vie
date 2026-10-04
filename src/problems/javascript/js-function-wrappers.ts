@@ -10,18 +10,6 @@ function that behaves like it, with something added. No frameworks and no
 libraries. The requirements come in three levels, and each level adds
 functions.</p>
 
-<h3>How HubSpot asks this</h3>
-<p>HubSpot's own prep page says the JavaScript session is about the depths of
-the language: core JavaScript functions rather than third party frameworks or
-tools. Frontend candidates in 2025 reported about twenty small prompts in one
-session, each pushed further with "edge cases?" and "efficiency?" follow-ups.
-Function definitions and function wrappers were on the reported topic list.</p>
-<p>The exact functions here are practice, not a reported question. Level 1 is
-the classic warm up for "write a function that returns a function". Levels 2
-and 3 go where the follow-ups go: what happens to <code>this</code>, to
-errors, to the function's name and length, and to calls spread out over
-time.</p>
-
 <h3>What the judge hands you</h3>
 <ul>
   <li>The function your code receives is written by the judge. It prints a <code>ran</code> line every time it really runs, with its <code>this</code> and its arguments, so a call your wrapper skipped shows up as a missing line.</li>
@@ -35,6 +23,19 @@ time.</p>
   <li>Forward <code>this</code> and every argument exactly as the caller passed them, including arguments the wrapped function does not declare.</li>
   <li>When the wrapped function throws, let the same error object reach the caller. Do not catch it and throw a new one.</li>
 </ul>
+`
+
+const source = `
+<p>HubSpot's own prep page says the JavaScript session is about the depths of
+the language: core JavaScript functions rather than third party frameworks or
+tools. Frontend candidates in 2025 reported about twenty small prompts in one
+session, each pushed further with "edge cases?" and "efficiency?" follow-ups.
+Function definitions and function wrappers were on the reported topic list.</p>
+<p>The exact functions here are practice, not a reported question. Level 1 is
+the classic warm up for "write a function that returns a function". Levels 2
+and 3 go where the follow-ups go: what happens to <code>this</code>, to
+errors, to the function's name and length, and to calls spread out over
+time.</p>
 `
 
 export const jsFunctionWrappers: Problem = {
@@ -55,6 +56,7 @@ export const jsFunctionWrappers: Problem = {
   summary:
     'Write higher-order functions the HubSpot JavaScript round leans on: once, a before/after wrapper that keeps name and length, a timing wrapper, then debounce and throttle on a fake clock.',
   description,
+  source,
   functional: true,
   levels: [
     {

@@ -120,6 +120,15 @@ function PacingNote({ problem }: { problem: Problem }) {
   )
 }
 
+/**
+ * Whether a single stage problem keeps its task in its one level's statement.
+ * The level cards only render for a tiered problem, so without this check
+ * that statement would never be shown.
+ */
+function singleStatement(problem: Problem): boolean {
+  return problem.levels.length === 1 && problem.levels[0].statement.trim() !== ''
+}
+
 export function DescriptionPanel({
   problem,
   tests,
@@ -143,9 +152,12 @@ export function DescriptionPanel({
   // Authored HTML is static per problem, so colour it once rather than per render.
   const description = useMemo(() => {
     const html = highlightCodeBlocks(problem.description)
-    // A single stage LeetCode format problem keeps its examples in the description.
+    // A single stage LeetCode format problem keeps its examples in the
+    // description, unless its one level has a statement: they go at its mark.
     const spec = problem.leetcode
-    return spec && problem.levels.length <= 1 ? withExamples(html, examplesFor(spec, tests, 1)) : html
+    return spec && problem.levels.length <= 1 && !singleStatement(problem)
+      ? withExamples(html, examplesFor(spec, tests, 1))
+      : html
   }, [problem, tests])
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
   const reference = useMemo(() => {
@@ -262,10 +274,21 @@ export function DescriptionPanel({
 
             {showsPacing(problem) && <PacingNote problem={problem} />}
 
-            <div
-              className="prose-problem mt-5"
-              dangerouslySetInnerHTML={{ __html: description }}
-            />
+            {description.trim() && (
+              <div
+                className="prose-problem mt-5"
+                dangerouslySetInnerHTML={{ __html: description }}
+              />
+            )}
+
+            {/* A single stage problem whose one level has a statement shows
+                it here, with no level card around it: it is the task. */}
+            {singleStatement(problem) && (
+              <div
+                className="prose-problem mt-5"
+                dangerouslySetInnerHTML={{ __html: statements.get(problem.levels[0].level) ?? '' }}
+              />
+            )}
 
             {/* A single-stage problem has one example, and it belongs with the
                 one statement. A tiered one gets one per level instead, so the

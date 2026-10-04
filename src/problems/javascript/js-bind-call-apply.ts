@@ -10,18 +10,6 @@ controlling <code>this</code>, without using any of them. You add your
 versions to <code>Function.prototype</code>, so every function in the program
 gets them. The requirements come in three levels.</p>
 
-<h3>How HubSpot asks this</h3>
-<p>HubSpot's own prep page says the JavaScript session is about the depths of
-the language: core JavaScript rather than frameworks or tools. A 2022 report
-on Blind listed the topics as prototypes, closures, <code>call</code>,
-<code>apply</code>, <code>bind</code>, and spread and rest. Frontend
-candidates in 2025 described about twenty small prompts, each pushed further
-with "edge cases?", and Glassdoor reports include "what does this
-<code>console.log</code> print?" questions.</p>
-<p>Writing these by hand is practice, not a reported prompt. It is the
-fastest way to be sure you can answer every "what is <code>this</code>
-here?" question, because you have to make each rule happen yourself.</p>
-
 <h3>How this works without call</h3>
 <p>A function called as a method, <code>obj.m()</code>, runs with
 <code>this</code> set to <code>obj</code>. So to run <code>fn</code> with a
@@ -38,6 +26,19 @@ it.</p>
   <li>Your methods may call each other.</li>
   <li>Strings are printed in double quotes. The global object prints as <code>globalThis</code>. An error the engine raised prints by name only, since browsers word the message differently.</li>
 </ul>
+`
+
+const source = `
+<p>HubSpot's own prep page says the JavaScript session is about the depths of
+the language: core JavaScript rather than frameworks or tools. A 2022 report
+on Blind listed the topics as prototypes, closures, <code>call</code>,
+<code>apply</code>, <code>bind</code>, and spread and rest. Frontend
+candidates in 2025 described about twenty small prompts, each pushed further
+with "edge cases?", and Glassdoor reports include "what does this
+<code>console.log</code> print?" questions.</p>
+<p>Writing these by hand is practice, not a reported prompt. It is the
+fastest way to be sure you can answer every "what is <code>this</code>
+here?" question, because you have to make each rule happen yourself.</p>
 `
 
 export const jsBindCallApply: Problem = {
@@ -58,6 +59,7 @@ export const jsBindCallApply: Problem = {
   summary:
     'Implement Function.prototype.myCall, myApply and myBind without call, apply or bind: globalThis for null, boxed primitives, partial application, and new on a bound function.',
   description,
+  source,
   functional: true,
   levels: [
     {

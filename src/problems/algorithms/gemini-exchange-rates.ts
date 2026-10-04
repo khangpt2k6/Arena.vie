@@ -8,11 +8,16 @@ import starterPython from './gemini-exchange-rates.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Convert between currencies when
 you only know some of the rates, in LeetCode's format. It is LeetCode 399,
 Evaluate Division, told in an exchange's terms: currencies are the nodes, a
 quoted rate is an edge, and a conversion is a product along a path.</p>
+<p>Reported: an April 2024 Gemini onsite, posted on LeetCode Discuss, had a
+pair programming round that converted amounts through given exchange rates.
+The multi-level version of that round, with exact decimal output, is Currency
+Converter on this site. This problem is its graph core in the shape of
+LeetCode 399, with crypto pairs.</p>
 `
 
 export const geminiExchangeRates: Problem = {
@@ -31,7 +36,8 @@ export const geminiExchangeRates: Problem = {
   ],
   summary:
     'Given quoted rates between currency pairs, convert between any two currencies through chains of pairs, or return -1.0 when no chain exists.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -71,12 +77,6 @@ expected value are accepted.</p>
 and asks 3,000 questions across the whole chain. A search per query walks the
 chain every time, and a recursive search goes 3,000 calls deep. Can you answer
 each query in close to constant time after one pass over the pairs?</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: an April 2024 Gemini onsite, posted on LeetCode Discuss, had a
-pair programming round that converted amounts through given exchange rates.
-The multi-level version of that round, with exact decimal output, is Currency
-Converter on this site. This problem is its graph core in the shape of
-LeetCode 399, with crypto pairs.</p>
 `,
     },
   ],

@@ -8,12 +8,17 @@ import starterPython from './gemini-string-compression.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Run-length compression of a
 character array, written over the array itself, in LeetCode's format
 (LeetCode 443). It is the inverse of the <code>a3b1</code> expansion Gemini
 asked in a 2024 screen, with two twists: a block of one keeps no count, and
 there is no second array to write into.</p>
+<p>Reported: a 2024 Gemini hiring manager screen asked to expand a run-length
+string such as <code>"a3b1"</code> (Expand a Compressed String on this site).
+Prep-site lists for Gemini (TechPrep, Dataford) carry Decode String, LeetCode
+394, but that problem is already level 3 of Expand a Compressed String, so this
+set takes the other direction instead: LeetCode 443, compression in place.</p>
 `
 
 export const geminiStringCompression: Problem = {
@@ -32,7 +37,8 @@ export const geminiStringCompression: Problem = {
   ],
   summary:
     'Run-length compress a character array in place: a block of one stays a single character, longer blocks add their length digit by digit, and you return the new length.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -67,12 +73,6 @@ second array, no building a string and copying it back.</p>
 <p><strong>Follow-up:</strong> can you show, before you code, that the write
 index never overtakes the read index? That is the whole reason this works in
 place.</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: a 2024 Gemini hiring manager screen asked to expand a run-length
-string such as <code>"a3b1"</code> (Expand a Compressed String on this site).
-Prep-site lists for Gemini (TechPrep, Dataford) carry Decode String, LeetCode
-394, but that problem is already level 3 of Expand a Compressed String, so this
-set takes the other direction instead: LeetCode 443, compression in place.</p>
 `,
     },
   ],

@@ -9,14 +9,22 @@ import starterPython from './gemini-expand-string.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A Gemini screen question in LeetCode's format, in three levels. Each level
-adds one method to <code>class Solution</code> in Python, or one function in
-JavaScript, and each method takes a string and returns a string.</p>
+<p>Work with run-length encoded strings, in LeetCode's format, in three
+levels. Each level adds one method to <code>class Solution</code> in Python, or
+one function in JavaScript, and each method takes a string and returns a
+string.</p>
 
-<p>A 2024 Gemini full-time loop, reported on LeetCode Discuss (post 5040574),
-asked level 1 in the hiring manager screen, and the code had to pass on the
-first run. Treat Submit the same way: say the edge cases out loud, trace one
-example by hand, then submit once.</p>
+<p>Level 1 had to pass on the first run in the real screen. Treat Submit the
+same way: say the edge cases out loud, trace one example by hand, then submit
+once.</p>
+`
+
+const source = `
+<p>A Gemini screen question. A 2024 Gemini full-time loop, reported on LeetCode
+Discuss (post 5040574), asked level 1 in the hiring manager screen, and the
+code had to pass on the first run.</p>
+<p>Level 3 is LeetCode 394, Decode String, which prep guides list for Gemini's
+online assessment.</p>
 `
 
 export const geminiExpandString: Problem = {
@@ -36,6 +44,7 @@ export const geminiExpandString: Problem = {
   summary:
     'A Gemini screen question in three levels, in LeetCode format: expand a run-length string, write the inverse, then expand nested repeat brackets.',
   description,
+  source,
   functional: true,
   leetcode,
   levels: [
@@ -103,9 +112,7 @@ the length of the block, written in decimal.</p>
       goal: 'Turn 3[a2[c]] into accaccacc',
       description: 'LeetCode 394, which prep guides list for Gemini.',
       statement: `
-<p>Given an encoded string <code>s</code>, return its decoded string. This is
-LeetCode 394, Decode String, which prep guides list for Gemini's online
-assessment.</p>
+<p>Given an encoded string <code>s</code>, return its decoded string.</p>
 <p>The rule is <code>k[encoded]</code>: the part inside the brackets is
 repeated exactly <code>k</code> times. Letters outside any bracket appear
 once. Brackets can nest to any depth, and groups and plain letters can sit

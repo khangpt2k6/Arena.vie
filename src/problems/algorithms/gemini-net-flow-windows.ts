@@ -8,12 +8,15 @@ import starterPython from './gemini-net-flow-windows.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Count the stretches of a
 ledger whose net flow is exactly a target, in LeetCode's format. It is
 LeetCode 560, Subarray Sum Equals K, over balance changes that can be
 negative, which is what rules out the sliding window most people try
 first.</p>
+<p>From prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment. No round report quotes this exact prompt, so treat
+it as likely practice rather than a known question.</p>
 `
 
 export const geminiNetFlowWindows: Problem = {
@@ -32,7 +35,8 @@ export const geminiNetFlowWindows: Problem = {
   ],
   summary:
     'Given a ledger of signed balance changes, count the contiguous windows whose deltas add up to exactly k.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -61,10 +65,6 @@ even if their entries look the same.</p>
 <p><strong>Follow-up:</strong> checking every window is
 O(n<sup>2</sup>), about 1.8 billion windows on the largest hidden ledger. Can
 you count them in one pass?</p>
-<p><strong>Where this comes from</strong></p>
-<p>From prep-site lists (TechPrep, Dataford) that collect questions for
-Gemini's online assessment. No round report quotes this exact prompt, so treat
-it as likely practice rather than a known question.</p>
 `,
     },
   ],

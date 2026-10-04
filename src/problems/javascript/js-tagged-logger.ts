@@ -11,17 +11,6 @@ a constructor with shared methods, and finally what happens to <code>this</code>
 when a method is handed to someone else. This is a JavaScript round, so it ships
 in JavaScript only.</p>
 
-<h3>How HubSpot asks this</h3>
-<p>HubSpot's prep page says the JavaScript session is about the depths of the
-language, core functions rather than a framework. Candidates report the same
-chain of prompts across several years: "create a logger function that logs only
-if the app is not in production", then "a function that returns a logger that
-logs a specific tag in front of every message", then "implement it using
-prototypes". Others were asked for a Log4J style logger, or for closure and
-prototype questions in general. Each step is small, and after each one the
-interviewer asks "edge cases?" and "efficiency?" before pushing one level
-deeper.</p>
-
 <h3>How your output is judged</h3>
 <ul>
   <li>Your loggers write with <code>console.log</code>, <code>console.info</code>, <code>console.warn</code> and <code>console.error</code>. While the judge calls into your code it captures those four, and prints each captured call the way a console would: <code>console.&lt;method&gt;:</code> followed by the arguments separated by spaces.</li>
@@ -36,6 +25,18 @@ deeper.</p>
   <li><code>env</code> is a string such as <code>'development'</code>, <code>'staging'</code> or <code>'production'</code>, or missing.</li>
   <li>Only the exact string <code>'production'</code> counts as production. <code>'PRODUCTION'</code> and <code>'prod'</code> do not.</li>
 </ul>
+`
+
+const source = `
+<p>HubSpot's prep page says the JavaScript session is about the depths of the
+language, core functions rather than a framework. Candidates report the same
+chain of prompts across several years: "create a logger function that logs only
+if the app is not in production", then "a function that returns a logger that
+logs a specific tag in front of every message", then "implement it using
+prototypes". Others were asked for a Log4J style logger, or for closure and
+prototype questions in general. Each step is small, and after each one the
+interviewer asks "edge cases?" and "efficiency?" before pushing one level
+deeper.</p>
 `
 
 export const jsTaggedLogger: Problem = {
@@ -56,6 +57,7 @@ export const jsTaggedLogger: Problem = {
   summary:
     'A logger that is silent in production, then tagged, then rebuilt on a prototype with child tags, then made safe to pass around detached with bind.',
   description,
+  source,
   functional: true,
   levels: [
     {

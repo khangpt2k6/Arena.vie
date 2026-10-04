@@ -8,11 +8,14 @@ import starterPython from './gemini-group-anagrams.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Group wallet tags that are
 anagrams of each other, in LeetCode's format. It is LeetCode 49, Group
 Anagrams, and the whole question is choosing a key that every member of a
 group shares.</p>
+<p>From prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment. No round report quotes this exact prompt, so treat
+it as likely practice rather than a known question.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -31,7 +34,8 @@ export const geminiGroupAnagrams: Problem = {
   ],
   summary:
     'Given a list of lowercase wallet tags, group together the tags that use exactly the same letters the same number of times.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -65,10 +69,6 @@ comparing.</p>
 <p><strong>Follow-up:</strong> comparing each tag with one member of every
 group so far is O(n<sup>2</sup>) comparisons when most groups are small. Can
 you place each tag with one hash map lookup?</p>
-<p><strong>Where this comes from</strong></p>
-<p>From prep-site lists (TechPrep, Dataford) that collect questions for
-Gemini's online assessment. No round report quotes this exact prompt, so treat
-it as likely practice rather than a known question.</p>
 `,
     },
   ],

@@ -8,11 +8,16 @@ import starterPython from './gemini-order-backlog.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Run limit orders through a one
 pair order book and report what is left resting, in LeetCode's format. It is
 LeetCode 1801, Number of Orders in the Backlog: two heaps, one per side of the
 book, and the care is in partial fills.</p>
+<p>Reported: Gemini's Engine team sent a matching engine take-home from about
+2020 to 2023 (Matching Engine on this site). This is the algorithmic core of
+it in LeetCode 1801's shape: the same two heaps and partial fills, without
+order ids or trade reports. No report quotes this exact prompt in an online
+assessment, so treat it as practice for that round.</p>
 `
 
 export const geminiOrderBacklog: Problem = {
@@ -31,7 +36,8 @@ export const geminiOrderBacklog: Problem = {
   ],
   summary:
     'Match incoming buy and sell limit orders against a resting order book, with partial fills, and return the total amount left resting modulo 10^9 + 7.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -71,12 +77,6 @@ of all orders resting in the book after the last order, modulo
 and trade amounts of 10<sup>9</sup>. Scanning the whole book for the best
 price, or filling one unit at a time, is too slow. Can each step take O(log n)
 time?</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: Gemini's Engine team sent a matching engine take-home from about
-2020 to 2023 (Matching Engine on this site). This is the algorithmic core of
-it in LeetCode 1801's shape: the same two heaps and partial fills, without
-order ids or trade reports. No report quotes this exact prompt in an online
-assessment, so treat it as practice for that round.</p>
 `,
     },
   ],

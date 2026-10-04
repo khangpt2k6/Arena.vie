@@ -8,11 +8,15 @@ import starterPython from './gemini-batch-settlements.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Spread a queue of settlements
 over a fixed number of days so the busiest day is as light as possible, in
 LeetCode's format. It is LeetCode 410, Split Array Largest Sum, and the prompt
 reported from an April 2024 Gemini CoderPad round.</p>
+<p>Reported: an April 2024 Gemini CoderPad round gave
+<code>arr = {8, 9, 10}</code> and <code>d = 2</code>, with the answer 17.
+That is Example 1. The same problem also sits on prep-site lists (TechPrep,
+Dataford) as LeetCode 410.</p>
 `
 
 export const geminiBatchSettlements: Problem = {
@@ -31,7 +35,8 @@ export const geminiBatchSettlements: Problem = {
   ],
   summary:
     'Split a queue of settlement amounts into d contiguous daily batches and minimise the largest daily total.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -61,11 +66,6 @@ return that load.</p>
 used) is O(n<sup>2</sup> x days), far too slow for 10,000 items over 5,000
 days. Checking whether a given daily cap is enough takes one pass. Can you
 search for the smallest cap that is?</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: an April 2024 Gemini CoderPad round gave
-<code>arr = {8, 9, 10}</code> and <code>d = 2</code>, with the answer 17.
-That is Example 1. The same problem also sits on prep-site lists (TechPrep,
-Dataford) as LeetCode 410.</p>
 `,
     },
   ],

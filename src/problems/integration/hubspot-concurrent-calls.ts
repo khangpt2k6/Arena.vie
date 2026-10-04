@@ -7,21 +7,13 @@ import starterJavaScript from './hubspot-concurrent-calls.starter.js?raw'
 import starterPython from './hubspot-concurrent-calls.starter.py?raw'
 
 const description = `
-<p>This is a faithful practice version of the HubSpot API assessment that
-candidates were sent from about April 2024 to mid 2025. The prompt text and the
-data shapes follow a copy a candidate saved
-(github.com/tumuhairwe/max-concurrent-calls) and several LeetCode Discuss
-reports. In the real assessment you sent the GET and the POST over HTTP. Here
-the test harness hands you a client that plays both endpoints. Solve it in
-Python or in JavaScript; the client and the class have the same shape in
-both.</p>
-
 <h3>Objective</h3>
 <p>Many companies use HubSpot to make phone calls to prospects. HubSpot wants
 to bill each customer on their peak calling load: the maximum number of calls
 that customer had running at the same moment, for each day.</p>
 <p>Fetch the call records, compute the peak for every customer and every UTC
-date, and post the result.</p>
+date, and post the result. Solve it in Python or in JavaScript; the client and
+the class have the same shape in both.</p>
 
 <h3>The client</h3>
 <p>You are given an API client by the test harness. You must use this client
@@ -142,6 +134,15 @@ right answer and still fail on the GET count.</p>
 </ul>
 `
 
+const source = `
+<p>This is a faithful practice version of the HubSpot API assessment that
+candidates were sent from about April 2024 to mid 2025. The prompt text and the
+data shapes follow a copy a candidate saved
+(github.com/tumuhairwe/max-concurrent-calls) and several LeetCode Discuss
+reports. In the real assessment you sent the GET and the POST over HTTP. Here
+the test harness hands you a client that plays both endpoints.</p>
+`
+
 export const hubspotConcurrentCalls: Problem = {
   slug: 'hubspot-concurrent-calls',
   title: 'Max Concurrent Calls per Day',
@@ -159,6 +160,7 @@ export const hubspotConcurrentCalls: Problem = {
   summary:
     "HubSpot's API assessment: fetch call records, find each customer's peak concurrent calls per UTC day, and post the answer.",
   description,
+  source,
   levels: [],
   hints: [
     'Get the plumbing right first: one GET, an empty results list, one POST. Then fill in the computation.',

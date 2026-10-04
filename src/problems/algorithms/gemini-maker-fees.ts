@@ -8,11 +8,15 @@ import starterPython from './gemini-maker-fees.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Find the most a trader can make
 from a price series when every round trip pays a fee, in LeetCode's format. It
 is LeetCode 714, Best Time to Buy and Sell Stock with Transaction Fee: a two
 state dynamic program that fits in two variables.</p>
+<p>The Best Time to Buy and Sell Stock family shows up on prep-site lists
+(TechPrep, Dataford) for Gemini, and the fee variant fits an exchange. No
+round report quotes this exact prompt, so treat it as likely practice rather
+than a known question.</p>
 `
 
 export const geminiMakerFees: Problem = {
@@ -31,7 +35,8 @@ export const geminiMakerFees: Problem = {
   ],
   summary:
     'Given daily prices and a fee per round trip, return the most profit from any number of buy then sell trips, holding at most one unit at a time.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -62,11 +67,6 @@ earns <code>0</code>, so the answer is never negative.</p>
 <p><strong>Follow-up:</strong> trying every buy day against every later sell
 day is O(n<sup>2</sup>) before you even combine trips, and hidden cases have
 30,000 days. Can you do it in one pass with O(1) extra space?</p>
-<p><strong>Where this comes from</strong></p>
-<p>The Best Time to Buy and Sell Stock family shows up on prep-site lists
-(TechPrep, Dataford) for Gemini, and the fee variant fits an exchange. No
-round report quotes this exact prompt, so treat it as likely practice rather
-than a known question.</p>
 `,
     },
   ],

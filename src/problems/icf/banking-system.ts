@@ -15,9 +15,7 @@ come in four levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">This follows the four level format of the 90 minute
-CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
-typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
 usually only talk it through. Code it afterwards for extra practice.</p>
 
 <h3>Accounts</h3>
@@ -44,6 +42,11 @@ results. Return exactly the one the method's section names.</p>
 </ul>
 `
 
+const source = `
+<p>This follows the four level format of the 90 minute CodeSignal assessment,
+where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+`
+
 export const bankingSystem: Problem = {
   slug: 'banking-system',
   title: 'Banking System',
@@ -61,6 +64,7 @@ export const bankingSystem: Problem = {
   summary:
     'A four level banking backend: accounts and transfers, a spending leaderboard, payments with delayed cashback, then account merges and balance history.',
   description,
+  source,
   levels: [
     {
       level: 1,

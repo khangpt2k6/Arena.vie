@@ -8,11 +8,14 @@ import starterPython from './gemini-trading-desks.starter.py?raw'
 
 const leetcode = spec as LeetCodeSpec
 
-const description = `
+const source = `
 <p>Part of the Gemini online assessment set. Count connected groups of
 trading desks on a floor plan, in LeetCode's format. It is LeetCode 200,
 Number of Islands, with hidden cases large enough that a recursive flood fill
 runs out of stack.</p>
+<p>From prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment. No round report quotes this exact prompt, so treat
+it as likely practice rather than a known question.</p>
 `
 
 export const geminiTradingDesks: Problem = {
@@ -31,7 +34,8 @@ export const geminiTradingDesks: Problem = {
   ],
   summary:
     'Count the pods on a trading floor: groups of desks that touch up, down, left or right. Grids are big enough that the flood fill has to be iterative.',
-  description,
+  source,
+  description: '',
   functional: true,
   leetcode,
   levels: [
@@ -59,10 +63,6 @@ you work; the judge only reads the number you return.</p>
 through more than 11,000 desks. A recursive flood fill goes that many calls
 deep, past Python's limit of about 1,000 and close to a browser's stack. Can
 you flood fill with a stack or queue you manage yourself?</p>
-<p><strong>Where this comes from</strong></p>
-<p>From prep-site lists (TechPrep, Dataford) that collect questions for
-Gemini's online assessment. No round report quotes this exact prompt, so treat
-it as likely practice rather than a known question.</p>
 `,
     },
   ],

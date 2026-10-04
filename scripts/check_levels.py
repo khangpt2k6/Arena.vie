@@ -236,11 +236,22 @@ def without_previews(meta):
     return "\n".join(kept)
 
 
+def source_text(meta):
+    """The problem's `source`, wherever the file defines it.
+
+    It is shown folded under the statement before any level is cleared, so a
+    method it names counts as introduced at level 1, even when the field sits
+    after the levels in the file.
+    """
+    found = re.search(r"(?:^const source = |^  source:\s*)`(.*?)`", meta, re.S | re.M)
+    return found.group(1) if found else ""
+
+
 def visible_through(meta, level):
     """The metadata a solver working on `level` has been shown."""
     marker = "      level: {},".format(level + 1)
     shown = meta.split(marker)[0] if marker in meta else meta
-    return without_previews(shown)
+    return without_previews(shown) + "\n" + source_text(meta)
 
 
 def names(text, method):

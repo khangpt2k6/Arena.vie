@@ -132,8 +132,8 @@ levels are beyond what the interview expects you to code.
 - A tiered problem whose reference is over 90 lines of code (blank lines, comments and docstrings
   left out) must mark at least one stretch level. If the core alone is still too long, cut the
   problem down rather than shrinking the minutes.
-- For a four level CodeSignal style simulation, say in the description that clearing levels 1 and 2
-  plus part of level 3 is a typical pass in the real 90 minute assessment.
+- For a four level CodeSignal style simulation, say in `source` that clearing levels 1 and 2 plus
+  part of level 3 is a typical pass in the real 90 minute assessment.
 - A single stage problem with parts, like the HubSpot HTTP GET round, marks its stretch parts in the
   statement instead: a "Core and stretch" section with the time per part, and "(stretch)" on each
   stretch part's heading. Its budget counts the core parts.
@@ -391,6 +391,10 @@ export const elevatorController: Problem = {
 }
 ```
 
+The description starts with the task. Provenance (where it was asked, which LeetCode problem it
+mirrors, the assessment format it follows) goes in the optional `source` field as HTML, which the
+page shows folded under the statement.
+
 `levels` is `[]` for a single stage problem. For a tiered one it needs exactly one entry per distinct
 `level` value in the test file. `npm run verify` fails if they disagree. A tiered level also carries
 `minutes`, and `stretch: true` when it is beyond the interview's core; put both right after `level`
@@ -543,6 +547,9 @@ from the level's sample cases (`Example 1:`, `Input: s = "a3b1"`, `Output: "aaab
 `Explanation: ...`), so the statement cannot disagree with the judge. Mark three or so cases per
 level as samples. Run judges the samples of the unlocked levels, Submit judges every case, and the
 console shows a failing case's parameters as `name = value` with the expected and actual JSON.
+
+A single stage problem in this format keeps its task in its one level's `statement` and leaves
+`description` empty. The page shows that statement right under the title, with no level card.
 
 The checks know this format. `check_samples.py` asks a design level's samples to call every method,
 `check_examples.py` asks every level for a sample and a statement for its examples mark, and
