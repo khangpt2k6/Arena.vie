@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
@@ -161,6 +161,13 @@ export function ConsolePanel({
   const [resultIndex, setResultIndex] = useState(0)
   const [runSeq, setRunSeq] = useState(0)
   const ids = useId()
+  const scroller = useRef<HTMLDivElement>(null)
+
+  // A fresh verdict or another case starts at the top, not wherever the last
+  // traceback left the scroll.
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 })
+  }, [result, resultIndex, sampleIndex])
 
   useEffect(() => {
     if (!result) return
@@ -257,6 +264,7 @@ export function ConsolePanel({
 
       <div
         key={tab}
+        ref={scroller}
         id={panelId(ids, tab)}
         role="tabpanel"
         aria-labelledby={tabId(ids, tab)}
@@ -264,7 +272,7 @@ export function ConsolePanel({
       >
         {tab === 'cases' && (
           <div className="space-y-3 px-4 py-3.5">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="sticky top-0 z-10 -mx-4 -mt-3.5 flex flex-wrap gap-1.5 border-b border-line bg-surface px-4 pb-2.5 pt-3.5">
               {samples.map((entry, index) => (
                 <CasePill key={entry.id} on={index === sampleIndex} onClick={() => setSampleIndex(index)}>
                   Case {index + 1}
@@ -395,8 +403,12 @@ export function ConsolePanel({
               </div>
             ) : (
               <div className="space-y-3.5">
+                {/* The verdict and the case pills stay pinned while a long
+                    traceback scrolls under them, so switching cases never
+                    means scrolling back up first. */}
+                <div className="sticky top-0 z-10 -mx-4 -mt-3.5 space-y-3 border-b border-line bg-surface px-4 pb-3 pt-3.5">
                 <div
-                  className={`animate-fade-up flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-3 py-2.5 ring-1 ring-inset ${STATUS_CARD[result.status]}`}
+                  className={`animate-fade-up flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-3 py-2 ring-1 ring-inset ${STATUS_CARD[result.status]}`}
                 >
                   <DuckMascot
                     key={runSeq}
@@ -467,6 +479,7 @@ export function ConsolePanel({
                     ))}
                   </div>
                 )}
+                </div>
 
                 {selected && (
                   <div key={selected.test.id} className="animate-fade-up space-y-2.5 border-t border-line pt-3">
