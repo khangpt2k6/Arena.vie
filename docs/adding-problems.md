@@ -115,6 +115,35 @@ ever needs active cooling, which means a partial and a complete solution agree.
 phrase that must not appear in the output at or below a level, and a phrase that must appear at the
 level that introduces it.
 
+### Minutes, core and stretch
+
+Real rounds reveal parts one at a time and stop at the clock. The last parts usually get talked
+through, not coded. A candidate writes roughly 50 to 80 working lines in an hour once clarifying,
+talking and testing are paid for. So a tiered problem says how long each level takes and which
+levels are beyond what the interview expects you to code.
+
+- Give every level `minutes`: the suggested time to read, code and test it, a multiple of 5.
+- Mark a level `stretch: true` when the interview usually only discusses it. It still unlocks and
+  is judged like any other level. The page shows a Stretch badge on it, with the line
+  "Interviewers usually only talk this through. Code it for extra practice."
+- `budgetMinutes` counts core levels only. The core levels' minutes must add up to it, within 5
+  minutes, and it must still sit in the difficulty's band.
+- Stretch levels go last. Level 1 is always core.
+- A tiered problem whose reference is over 90 lines of code (blank lines, comments and docstrings
+  left out) must mark at least one stretch level. If the core alone is still too long, cut the
+  problem down rather than shrinking the minutes.
+- For a four level CodeSignal style simulation, say in the description that clearing levels 1 and 2
+  plus part of level 3 is a typical pass in the real 90 minute assessment.
+- A single stage problem with parts, like the HubSpot HTTP GET round, marks its stretch parts in the
+  statement instead: a "Core and stretch" section with the time per part, and "(stretch)" on each
+  stretch part's heading. Its budget counts the core parts.
+
+`scripts/check_budget.py` holds every rule above except the last two. Tutorials are exempt: their
+steps are teaching, not an interview.
+
+When all core levels pass and only stretch is left, the celebration says "Core done", and the list
+row draws stretch levels as thinner segments. "Solved" still means every level passes.
+
 ## The debug track
 
 A debugging round is a sandbox, built exactly like a codebase problem (see
@@ -363,7 +392,9 @@ export const elevatorController: Problem = {
 ```
 
 `levels` is `[]` for a single stage problem. For a tiered one it needs exactly one entry per distinct
-`level` value in the test file. `npm run verify` fails if they disagree.
+`level` value in the test file. `npm run verify` fails if they disagree. A tiered level also carries
+`minutes`, and `stretch: true` when it is beyond the interview's core; put both right after `level`
+(see "Minutes, core and stretch" above).
 
 The Python sources are imported with `?raw`, so the file on disk is the single source of truth. The
 generator and the app read the same bytes.
@@ -669,6 +700,8 @@ one problem, or no argument at all to do every problem.
 - `levels` is `[]` unless this really is a multi-level simulation
 - For a tiered problem, no level statement leaks a later level's rules
 - For a tiered problem, the starter stops at level 1 and later levels state their own signatures
+- For a tiered problem, every level has `minutes`, the core levels add up to `budgetMinutes`, and a
+  reference over 90 lines of code marks its later levels `stretch: true`
 - A JavaScript version, if there is one, ships starter, runner and reference, and its stubs throw
   `new Error('Not implemented')`
 - `npm run verify` is green
