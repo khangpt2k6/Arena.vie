@@ -9,10 +9,7 @@ import starterPython from './hubspot-frequent-substring.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Report which substrings of a text occur most often. HubSpot interviewers
-asked the first level of this in coding rounds from 2022 to 2024, intern loops
-included, as a function over a string. It is written here in LeetCode's
-format, in three levels.</p>
+<p>Report which substrings of a text occur most often, in three levels.</p>
 
 <p>Levels 1 and 2 are methods of <code>class Solution</code> in Python, or
 functions in JavaScript. Level 3 lets the text grow between questions, so it is
@@ -23,6 +20,12 @@ consecutive characters of the text, and occurrences may overlap: in
 <code>"aaaa"</code> the substring <code>"aa"</code> occurs 3 times, starting at
 positions 0, 1 and 2. The first occurrence of a substring is the one with the
 smallest start position.</p>
+`
+
+const source = `
+<p>HubSpot interviewers asked the first level of this in coding rounds from
+2022 to 2024, intern loops included, as a function over a string. It is
+written here in LeetCode's format, with two follow-up levels.</p>
 `
 
 export const hubspotFrequentSubstring: Problem = {
@@ -41,6 +44,7 @@ export const hubspotFrequentSubstring: Problem = {
   ],
   summary:
     'Find the most frequent substring of length k with overlaps and a first-occurrence tie-break, then the top n, then keep answering while the text arrives in chunks.',
+  source,
   description,
   functional: true,
   leetcode,

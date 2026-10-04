@@ -9,10 +9,44 @@ import starterPython from './gemini-order-backlog.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Run limit orders through a one
-pair order book and report what is left resting, in LeetCode's format. It is
-LeetCode 1801, Number of Orders in the Backlog: two heaps, one per side of the
-book, and the care is in partial fills.</p>
+<p>Gemini runs an order book for one trading pair. You are given a 2D array
+<code>orders</code>, where <code>orders[i] = [price, amount, side]</code> is a
+limit order for <code>amount</code> units at <code>price</code>.
+<code>side</code> is <code>0</code> for a buy and <code>1</code> for a sell.
+Orders arrive in the order given, and the book starts empty.</p>
+<p>When an order arrives:</p>
+<ul>
+  <li>A <strong>buy</strong> looks at the resting sell with the lowest price. If that price is at or below the buy's price, they trade: the smaller of the two remaining amounts is filled and removed from both orders. The buy keeps trading against the next lowest sell while it has amount left and the price still crosses.</li>
+  <li>A <strong>sell</strong> works the same way against the resting buy with the highest price, trading while that price is at or above the sell's price.</li>
+  <li>A resting order whose amount reaches 0 leaves the book. Whatever is left of the incoming order rests in the book at its own price.</li>
+</ul>
+<p>Return the total amount of all orders resting in the book after every order
+has been processed. Since this can be large, return it modulo
+<code>10<sup>9</sup> + 7</code>. The price a trade happens at does not
+matter.</p>
+<p>Write <code>backlogAfter(orders)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= orders.length &lt;= 10<sup>5</sup></code></li>
+  <li><code>orders[i].length == 3</code></li>
+  <li><code>1 &lt;= price, amount &lt;= 10<sup>9</sup></code></li>
+  <li><code>side</code> is <code>0</code> or <code>1</code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> hidden cases rest 15,000 orders in the book and
+trade amounts of 10<sup>9</sup>. Scanning the whole book for the best price,
+or filling one unit at a time, is too slow. Can each step take O(log n)
+time?</p>
+`
+
+const source = `
+<p>LeetCode 1801, Number of Orders in the Backlog, as a Gemini order
+book.</p>
+<p>Gemini's Engine team sent a matching engine take-home from about 2020 to
+2023 (Matching Engine on this site). This is its algorithmic core: the same
+two heaps and partial fills, without order ids or trade reports. No report
+quotes this exact prompt in an online assessment, so treat it as practice for
+that round.</p>
 `
 
 export const geminiOrderBacklog: Problem = {
@@ -31,55 +65,11 @@ export const geminiOrderBacklog: Problem = {
   ],
   summary:
     'Match incoming buy and sell limit orders against a resting order book, with partial fills, and return the total amount left resting modulo 10^9 + 7.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Match the orders',
-      goal: 'Match each order against the best price on the other side, then rest what is left',
-      description: 'Run limit orders through an order book and total what is left resting.',
-      statement: `
-<p>An exchange runs an order book for one trading pair. Orders arrive in the
-order given. <code>orders[i] = [price, amount, side]</code> is a limit order
-for <code>amount</code> units at <code>price</code>, where
-<code>side</code> is <code>0</code> for a buy and <code>1</code> for a sell.
-The book starts empty.</p>
-<p>When a buy arrives, it looks at the resting sell with the lowest price. If
-that price is at or below the buy's price, the two trade: the smaller of the
-two remaining amounts is filled, and that much is removed from both orders. A
-resting order whose amount reaches 0 leaves the book. The buy keeps trading
-against the next lowest sell for as long as it has amount left and that sell's
-price is still at or below its own. Whatever is left of the buy then rests in
-the book at its own price.</p>
-<p>A sell works the same way against the resting buy with the highest price,
-trading while that price is at or above the sell's price.</p>
-<p>The price a trade happens at does not matter here. Return the total amount
-of all orders resting in the book after the last order, modulo
-<code>10<sup>9</sup> + 7</code>.</p>
-<p>Write <code>backlogAfter(orders)</code>.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= orders.length &lt;= 10<sup>5</sup></code></li>
-  <li><code>orders[i].length == 3</code></li>
-  <li><code>1 &lt;= price, amount &lt;= 10<sup>9</sup></code></li>
-  <li><code>side</code> is <code>0</code> or <code>1</code>.</li>
-</ul>
-<p><strong>Follow-up:</strong> hidden cases rest 15,000 orders in the book
-and trade amounts of 10<sup>9</sup>. Scanning the whole book for the best
-price, or filling one unit at a time, is too slow. Can each step take O(log n)
-time?</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: Gemini's Engine team sent a matching engine take-home from about
-2020 to 2023 (Matching Engine on this site). This is the algorithmic core of
-it in LeetCode 1801's shape: the same two heaps and partial fills, without
-order ids or trade reports. No report quotes this exact prompt in an online
-assessment, so treat it as practice for that round.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'You always need the cheapest resting sell and the most expensive resting buy. A min heap of sells and a max heap of buys give you each in O(1) and update in O(log n).',
     'Python has only a min heap. Store buys as (-price, amount), and remember to negate again when you compare prices.',

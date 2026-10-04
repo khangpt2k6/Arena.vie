@@ -9,16 +9,48 @@ import starterPython from './gemini-string-compression.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Run-length compression of a
-character array, written over the array itself, in LeetCode's format
-(LeetCode 443). It is the inverse of the <code>a3b1</code> expansion Gemini
-asked in a 2024 screen, with two twists: a block of one keeps no count, and
-there is no second array to write into.</p>
+<p>Gemini's market data feed ships each trade tape as an array of characters,
+<code>chars</code>, one character per tick. Before a tape goes out it is
+compressed with run-length encoding, written over the same array.</p>
+<p>Start with an empty output. For each group of consecutive repeating
+characters in <code>chars</code>:</p>
+<ul>
+  <li>If the group's length is 1, append the character.</li>
+  <li>Otherwise, append the character followed by the group's length.</li>
+</ul>
+<p>The output is not returned separately. Store it in <code>chars</code>
+itself, starting at index 0. A group length of 10 or longer is split into one
+entry per digit: twelve <code>"a"</code> become <code>"a"</code>,
+<code>"1"</code>, <code>"2"</code>.</p>
+<p>After you are done modifying the array, return its new length
+<code>k</code>. Only the first <code>k</code> entries are judged. Anything past
+them is ignored.</p>
+<p>You must use only constant extra space.</p>
+<p>Write <code>compress(chars)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= chars.length &lt;= 2 * 10<sup>4</sup></code></li>
+  <li><code>chars[i]</code> is a lowercase or uppercase English letter, a digit, or a symbol. A digit in the input is a character like any other.</li>
+  <li>Case matters. <code>"a"</code> and <code>"A"</code> are different characters.</li>
+</ul>
+<p><strong>Follow-up:</strong> before you code, can you show that the write
+index never overtakes the read index? That is why this can be done in
+place.</p>
+`
+
+const source = `
+<p>LeetCode 443, String Compression, with a trade tape as the framing.</p>
+<p>A 2024 Gemini hiring manager screen asked to expand a run-length string
+such as <code>"a3b1"</code> (Expand a Compressed String on this site). Prep-site
+lists for Gemini (TechPrep, Dataford) carry Decode String, LeetCode 394, which
+is already level 3 of Expand a Compressed String. This problem takes the other
+direction: compression, in place.</p>
 `
 
 export const geminiStringCompression: Problem = {
   slug: 'gemini-string-compression',
-  title: 'Compress a Tape In Place',
+  title: 'Compress the Trade Tape',
   difficulty: 'Medium',
   budgetMinutes: 30,
   companies: ['gemini'],
@@ -32,50 +64,11 @@ export const geminiStringCompression: Problem = {
   ],
   summary:
     'Run-length compress a character array in place: a block of one stays a single character, longer blocks add their length digit by digit, and you return the new length.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Compress in place',
-      goal: 'Turn a a b c c c into a 2 b c 3 without a second array',
-      description: 'Run-length compress a character array over itself and return the new length.',
-      statement: `
-<p>You get <code>chars</code>, an array where every entry is one character.
-Compress it with run-length encoding and write the result over the front of
-the same array.</p>
-<p>Read the array as blocks of equal adjacent characters, left to right. Each
-block becomes:</p>
-<ul>
-  <li>the character on its own, when the block has length 1</li>
-  <li>the character followed by the block's length in decimal, when the block is longer, with each digit in its own entry. Twelve <code>"a"</code> become <code>"a"</code>, <code>"1"</code>, <code>"2"</code>.</li>
-</ul>
-<p>Return <code>k</code>, the length of the compressed form. The judge reads
-the first <code>k</code> entries of <code>chars</code> after your call and
-ignores everything past them, so you do not need to clear or shrink the
-rest.</p>
-<p>Write <code>compress(chars)</code>. Use only constant extra space: no
-second array, no building a string and copying it back.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= chars.length &lt;= 2 * 10<sup>4</sup></code></li>
-  <li>Each <code>chars[i]</code> is one printable ASCII character: a letter, a digit or a symbol. Digits in the input are characters like any other.</li>
-  <li>Case matters. <code>"a"</code> and <code>"A"</code> are different characters.</li>
-</ul>
-<p><strong>Follow-up:</strong> can you show, before you code, that the write
-index never overtakes the read index? That is the whole reason this works in
-place.</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: a 2024 Gemini hiring manager screen asked to expand a run-length
-string such as <code>"a3b1"</code> (Expand a Compressed String on this site).
-Prep-site lists for Gemini (TechPrep, Dataford) carry Decode String, LeetCode
-394, but that problem is already level 3 of Expand a Compressed String, so this
-set takes the other direction instead: LeetCode 443, compression in place.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'Use two indexes. read walks over the input to find each block, write marks where the next output entry goes.',
     'For a block from start to read (exclusive), write the character, then, only if read - start > 1, write the digits of read - start.',

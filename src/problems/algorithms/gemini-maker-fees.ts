@@ -9,10 +9,36 @@ import starterPython from './gemini-maker-fees.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Find the most a trader can make
-from a price series when every round trip pays a fee, in LeetCode's format. It
-is LeetCode 714, Best Time to Buy and Sell Stock with Transaction Fee: a two
-state dynamic program that fits in two variables.</p>
+<p>You are given an array <code>prices</code>, where <code>prices[i]</code> is
+the price of one unit of an asset on Gemini on day <code>i</code>, and an
+integer <code>fee</code>, the fee Gemini charges per round trip.</p>
+<p>Find the maximum profit you can make. You may complete as many round trips
+as you like, but you pay the fee once for each one. A round trip is one buy
+followed by one sell, so a trip bought at <code>a</code> and sold at
+<code>b</code> earns <code>b - a - fee</code>.</p>
+<p><strong>Note:</strong> you may hold at most one unit at a time, so you must
+sell before you buy again. Making no trips earns <code>0</code>, so the answer
+is never negative.</p>
+<p>Write <code>maxProfit(prices, fee)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= prices.length &lt;= 5 * 10<sup>4</sup></code></li>
+  <li><code>1 &lt;= prices[i] &lt; 5 * 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= fee &lt; 5 * 10<sup>4</sup></code></li>
+</ul>
+<p><strong>Follow-up:</strong> trying every buy day against every later sell
+day is O(n<sup>2</sup>) before you even combine trips, and hidden cases have
+30,000 days. Can you do it in one pass with O(1) extra space?</p>
+`
+
+const source = `
+<p>LeetCode 714, Best Time to Buy and Sell Stock with Transaction Fee, with
+an exchange fee as the framing.</p>
+<p>The Best Time to Buy and Sell Stock family shows up on prep-site lists
+(TechPrep, Dataford) for Gemini, and the fee variant fits an exchange. No
+round report quotes this exact prompt, so treat it as likely practice rather
+than a known question.</p>
 `
 
 export const geminiMakerFees: Problem = {
@@ -31,45 +57,11 @@ export const geminiMakerFees: Problem = {
   ],
   summary:
     'Given daily prices and a fee per round trip, return the most profit from any number of buy then sell trips, holding at most one unit at a time.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Most profit after fees',
-      goal: 'Choose round trips so profit after one fee per trip is as large as possible',
-      description: 'Maximise trading profit when each round trip pays a fee.',
-      statement: `
-<p>You trade one asset whose price on day <code>i</code> is
-<code>prices[i]</code>. You start with no position and can hold at most one
-unit at a time, so you must sell before you buy again. Each day you may buy
-one unit, sell the unit you hold, or do nothing.</p>
-<p>Every round trip, one buy followed by one sell, pays the exchange a fee of
-<code>fee</code>. The profit of a trip bought at <code>a</code> and sold at
-<code>b</code> is <code>b - a - fee</code>, and you may make as many trips as
-you like.</p>
-<p>Return the largest total profit you can end with. Doing nothing at all
-earns <code>0</code>, so the answer is never negative.</p>
-<p>Write <code>maxProfit(prices, fee)</code>.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= prices.length &lt;= 5 * 10<sup>4</sup></code></li>
-  <li><code>1 &lt;= prices[i] &lt; 5 * 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= fee &lt; 5 * 10<sup>4</sup></code></li>
-</ul>
-<p><strong>Follow-up:</strong> trying every buy day against every later sell
-day is O(n<sup>2</sup>) before you even combine trips, and hidden cases have
-30,000 days. Can you do it in one pass with O(1) extra space?</p>
-<p><strong>Where this comes from</strong></p>
-<p>The Best Time to Buy and Sell Stock family shows up on prep-site lists
-(TechPrep, Dataford) for Gemini, and the fee variant fits an exchange. No
-round report quotes this exact prompt, so treat it as likely practice rather
-than a known question.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'At the end of each day you are in one of two states: flat (holding nothing) or holding one unit. Track the best cash you can have in each.',
     'flat today is the better of staying flat, or selling the unit you held: holding + price - fee.',

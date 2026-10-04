@@ -9,11 +9,34 @@ import starterPython from './gemini-net-flow-windows.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Count the stretches of a
-ledger whose net flow is exactly a target, in LeetCode's format. It is
-LeetCode 560, Subarray Sum Equals K, over balance changes that can be
-negative, which is what rules out the sliding window most people try
-first.</p>
+<p>A Gemini wallet's ledger is an array of balance changes in time order.
+<code>deltas[i]</code> is positive for a deposit, negative for a withdrawal,
+and <code>0</code> for an entry that did not move the balance.</p>
+<p>Given <code>deltas</code> and an integer <code>k</code>, return the total
+number of windows whose net flow equals <code>k</code>.</p>
+<p>A window is a contiguous non-empty sequence of entries
+<code>deltas[i..j]</code>, and its net flow is the sum of those entries.
+Windows over different index ranges count separately, even if their entries
+look the same.</p>
+<p>Write <code>countWindows(deltas, k)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= deltas.length &lt;= 6 * 10<sup>4</sup></code></li>
+  <li><code>-1000 &lt;= deltas[i] &lt;= 1000</code></li>
+  <li><code>-10<sup>7</sup> &lt;= k &lt;= 10<sup>7</sup></code></li>
+</ul>
+<p><strong>Follow-up:</strong> checking every window is O(n<sup>2</sup>),
+about 1.8 billion windows on the largest hidden ledger. Can you count them in
+one pass?</p>
+`
+
+const source = `
+<p>LeetCode 560, Subarray Sum Equals K, over a wallet ledger. The deltas can
+be negative, which is what rules out a sliding window.</p>
+<p>From prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment. No round report quotes this exact prompt, so treat
+it as likely practice rather than a known question.</p>
 `
 
 export const geminiNetFlowWindows: Problem = {
@@ -32,42 +55,11 @@ export const geminiNetFlowWindows: Problem = {
   ],
   summary:
     'Given a ledger of signed balance changes, count the contiguous windows whose deltas add up to exactly k.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Count the windows',
-      goal: 'Count contiguous runs of deltas that sum to k, with negatives',
-      description: 'Count contiguous windows of a ledger whose net flow equals k.',
-      statement: `
-<p>A wallet's ledger is a list of balance changes in time order.
-<code>deltas[i]</code> is positive for a deposit, negative for a withdrawal
-and <code>0</code> for an entry that did not move the balance.</p>
-<p>A window is a contiguous, non-empty run of entries
-<code>deltas[i..j]</code>. Its net flow is the sum of its entries. Given an
-integer <code>k</code>, return how many windows have a net flow of exactly
-<code>k</code>. Windows that cover different index ranges count separately,
-even if their entries look the same.</p>
-<p>Write <code>countWindows(deltas, k)</code>.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= deltas.length &lt;= 6 * 10<sup>4</sup></code></li>
-  <li><code>-1000 &lt;= deltas[i] &lt;= 1000</code></li>
-  <li><code>-10<sup>7</sup> &lt;= k &lt;= 10<sup>7</sup></code></li>
-</ul>
-<p><strong>Follow-up:</strong> checking every window is
-O(n<sup>2</sup>), about 1.8 billion windows on the largest hidden ledger. Can
-you count them in one pass?</p>
-<p><strong>Where this comes from</strong></p>
-<p>From prep-site lists (TechPrep, Dataford) that collect questions for
-Gemini's online assessment. No round report quotes this exact prompt, so treat
-it as likely practice rather than a known question.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'The sum of deltas[i..j] is prefix[j + 1] - prefix[i], where prefix[t] is the sum of the first t entries.',
     'So a window ending at j sums to k exactly when some earlier prefix equals prefix[j + 1] - k.',

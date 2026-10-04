@@ -9,10 +9,32 @@ import starterPython from './gemini-batch-settlements.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Spread a queue of settlements
-over a fixed number of days so the busiest day is as light as possible, in
-LeetCode's format. It is LeetCode 410, Split Array Largest Sum, and the prompt
-reported from an April 2024 Gemini CoderPad round.</p>
+<p>Gemini has a queue of pending settlements to clear over the next
+<code>days</code> days. <code>amounts[i]</code> is the size of the
+<code>i</code>-th settlement in the queue.</p>
+<p>The queue clears in order. Split it into exactly <code>days</code>
+non-empty contiguous batches, one batch per day. The load of a day is the sum
+of the amounts in its batch.</p>
+<p>Return the smallest possible value of the largest daily load.</p>
+<p>Write <code>minPeakDay(amounts, days)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= amounts.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= amounts[i] &lt;= 10<sup>6</sup></code></li>
+  <li><code>1 &lt;= days &lt;= amounts.length</code></li>
+</ul>
+<p><strong>Follow-up:</strong> a dynamic program over (items settled, days
+used) is O(n<sup>2</sup> x days), too slow for 10,000 items over 5,000 days.
+Checking whether a given daily cap is enough takes one pass. Can you search
+for the smallest cap that is?</p>
+`
+
+const source = `
+<p>LeetCode 410, Split Array Largest Sum, framed as settlement batches.</p>
+<p>An April 2024 Gemini CoderPad round gave <code>arr = {8, 9, 10}</code> and
+<code>d = 2</code>, with the answer 17. That is Example 1. The same problem
+also sits on prep-site lists for Gemini (TechPrep, Dataford).</p>
 `
 
 export const geminiBatchSettlements: Problem = {
@@ -31,44 +53,11 @@ export const geminiBatchSettlements: Problem = {
   ],
   summary:
     'Split a queue of settlement amounts into d contiguous daily batches and minimise the largest daily total.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Minimise the busiest day',
-      goal: 'Split the queue into d contiguous batches with the smallest possible maximum',
-      description: 'Spread a queue of settlements over d days, minimising the largest daily total.',
-      statement: `
-<p>A queue of pending settlements has to clear over the next
-<code>days</code> days. <code>amounts[i]</code> is the size of the
-<code>i</code>-th settlement, and the queue has to clear in order: each day
-settles the next contiguous block of the queue, and every day settles at least
-one item.</p>
-<p>The load of a day is the sum of the amounts it settles. Choose where each
-day's block ends so that the largest daily load is as small as possible, and
-return that load.</p>
-<p>Write <code>minPeakDay(amounts, days)</code>.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= amounts.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= amounts[i] &lt;= 10<sup>6</sup></code></li>
-  <li><code>1 &lt;= days &lt;= amounts.length</code></li>
-</ul>
-<p><strong>Follow-up:</strong> the dynamic program over (items settled, days
-used) is O(n<sup>2</sup> x days), far too slow for 10,000 items over 5,000
-days. Checking whether a given daily cap is enough takes one pass. Can you
-search for the smallest cap that is?</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: an April 2024 Gemini CoderPad round gave
-<code>arr = {8, 9, 10}</code> and <code>d = 2</code>, with the answer 17.
-That is Example 1. The same problem also sits on prep-site lists (TechPrep,
-Dataford) as LeetCode 410.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'Turn the question around: given a cap on each day\'s load, can the queue clear in at most days days? That check is a single greedy pass.',
     'Greedy check: keep adding items to today while they fit under the cap, and start a new day when the next item would not fit. Count the days.',

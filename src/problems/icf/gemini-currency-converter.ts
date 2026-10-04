@@ -21,17 +21,6 @@ levels. Each level adds methods and rules to the same class.</p>
 stretch: interviewers usually only talk it through. Code it afterwards for
 extra practice.</p>
 
-<h3>Where this comes from</h3>
-<p>An April 2024 Gemini onsite, reported on LeetCode Discuss, had a pair
-programming round on skeleton code: given exchange rates, express an amount in
-USD. The interviewer checked the answers by hand, and the candidate failed on
-output format, not on logic. One answer was the integer <code>10000</code> and
-the code printed <code>10000.0</code>. Another was <code>12.45</code> and the
-code printed <code>12.4521000</code>. A third was <code>52.67656</code>.</p>
-<p>Gemini's own API sends every price and amount as a string and tells clients
-never to parse them as floats. In the real round you have to ask how many
-decimals to print and how to round. This statement answers both.</p>
-
 <h3>Currencies</h3>
 <table>
   <tr><th>code</th><th>USD</th><th>EUR</th><th>GBP</th><th>JPY</th><th>BTC</th><th>ETH</th><th>SOL</th><th>USDC</th></tr>
@@ -74,6 +63,18 @@ section.</p>
 </ul>
 `
 
+const source = `
+<p>An April 2024 Gemini onsite, reported on LeetCode Discuss, had a pair
+programming round on skeleton code: given exchange rates, express an amount in
+USD. The interviewer checked the answers by hand, and the candidate failed on
+output format, not on logic. One answer was the integer <code>10000</code> and
+the code printed <code>10000.0</code>. Another was <code>12.45</code> and the
+code printed <code>12.4521000</code>. A third was <code>52.67656</code>.</p>
+<p>Gemini's own API sends every price and amount as a string and tells clients
+never to parse them as floats. In the real round you have to ask how many
+decimals to print and how to round. This statement answers both.</p>
+`
+
 export const geminiCurrencyConverter: Problem = {
   slug: 'gemini-currency-converter',
   title: 'Currency Converter to USD',
@@ -90,6 +91,7 @@ export const geminiCurrencyConverter: Problem = {
   ],
   summary:
     'A Gemini onsite pair programming question in three levels: direct rates to USD with strict decimal formatting, then inverse rates and chains, then the most profitable path through a rate graph with cycles.',
+  source,
   description,
   levels: [
     {

@@ -9,10 +9,50 @@ import starterPython from './gemini-exchange-rates.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Convert between currencies when
-you only know some of the rates, in LeetCode's format. It is LeetCode 399,
-Evaluate Division, told in an exchange's terms: currencies are the nodes, a
-quoted rate is an edge, and a conversion is a product along a path.</p>
+<p>Gemini quotes some of its currency pairs. You are given
+<code>pairs</code> and <code>rates</code>, where
+<code>pairs[i] = [base, quote]</code> and <code>rates[i]</code> mean that one
+unit of <code>base</code> buys <code>rates[i]</code> units of
+<code>quote</code>. For example, <code>["BTC","USD"]</code> with rate
+<code>65000.5</code> means 1 BTC = 65000.5 USD, so 1 USD = 1 / 65000.5
+BTC.</p>
+<p>You are also given <code>queries</code>, where
+<code>queries[j] = [from, to]</code> asks how many units of <code>to</code>
+one unit of <code>from</code> buys. You may convert through any chain of
+quoted pairs, using each pair in either direction.</p>
+<p>Return the answers to all queries, in order. For each query:</p>
+<ul>
+  <li>If a chain of pairs joins the two currencies, answer the rate.</li>
+  <li>If <code>from</code> and <code>to</code> are the same currency and it appears in some pair, answer <code>1.0</code>.</li>
+  <li>If either currency never appears in any pair, or no chain joins them, answer <code>-1.0</code>.</li>
+</ul>
+<p>Answers within <code>10<sup>-5</sup></code> of the expected value are
+accepted.</p>
+<p>Write <code>convert(pairs, rates, queries)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= pairs.length == rates.length &lt;= 3000</code></li>
+  <li><code>1 &lt;= queries.length &lt;= 3000</code></li>
+  <li><code>0 &lt; rates[i] &lt;= 10<sup>6</sup></code></li>
+  <li>Currency codes are 1 to 5 uppercase letters or digits. No pair quotes a currency against itself.</li>
+  <li>The quotes never contradict each other: every chain between two currencies gives the same rate, up to floating point rounding.</li>
+  <li>Every answer that is not <code>-1.0</code> lies between <code>10<sup>-6</sup></code> and <code>10<sup>6</sup></code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> a hidden case chains 3,000 currencies end to
+end and asks 3,000 queries across the whole chain. A search per query walks
+the chain every time, and a recursive search goes 3,000 calls deep. Can you
+answer each query in close to constant time after one pass over the
+pairs?</p>
+`
+
+const source = `
+<p>LeetCode 399, Evaluate Division, with currency pairs in place of
+variables.</p>
+<p>An April 2024 Gemini onsite, posted on LeetCode Discuss, had a pair
+programming round that converted amounts through given exchange rates. The
+multi-level version of that round, with exact decimal output, is Currency
+Converter on this site. This problem is its graph core.</p>
 `
 
 export const geminiExchangeRates: Problem = {
@@ -31,55 +71,11 @@ export const geminiExchangeRates: Problem = {
   ],
   summary:
     'Given quoted rates between currency pairs, convert between any two currencies through chains of pairs, or return -1.0 when no chain exists.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Convert through known pairs',
-      goal: 'Multiply rates along a chain of pairs, in either direction',
-      description: 'Answer conversion queries from a list of quoted pairs.',
-      statement: `
-<p>An exchange quotes some of its pairs. <code>pairs[i] = [base, quote]</code>
-and <code>rates[i]</code> together say that one unit of <code>base</code> buys
-<code>rates[i]</code> units of <code>quote</code>. For example
-<code>["BTC","USD"]</code> with rate <code>65000.5</code> means
-1 BTC = 65000.5 USD, and therefore 1 USD = 1 / 65000.5 BTC.</p>
-<p>Each <code>queries[j] = [from, to]</code> asks how many units of
-<code>to</code> one unit of <code>from</code> buys. You may convert through
-any chain of quoted pairs, using each pair in either direction. Answer:</p>
-<ul>
-  <li>the rate, when a chain of pairs joins the two currencies</li>
-  <li><code>1.0</code>, when <code>from</code> and <code>to</code> are the same currency and it appears in some pair</li>
-  <li><code>-1.0</code>, when either currency never appears in any pair, or no chain joins them</li>
-</ul>
-<p>Write <code>convert(pairs, rates, queries)</code> and return one answer per
-query, in query order. Answers within <code>10<sup>-5</sup></code> of the
-expected value are accepted.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= pairs.length == rates.length &lt;= 3000</code></li>
-  <li><code>1 &lt;= queries.length &lt;= 3000</code></li>
-  <li><code>0 &lt; rates[i] &lt;= 10<sup>6</sup></code></li>
-  <li>Currency codes are 1 to 5 uppercase letters or digits, and no pair quotes a currency against itself.</li>
-  <li>The quotes never contradict each other: every chain between two currencies gives the same rate, up to floating point rounding.</li>
-  <li>Every answer that is not <code>-1.0</code> lies between <code>10<sup>-6</sup></code> and <code>10<sup>6</sup></code>.</li>
-</ul>
-<p><strong>Follow-up:</strong> a hidden case chains 3,000 currencies end to end
-and asks 3,000 questions across the whole chain. A search per query walks the
-chain every time, and a recursive search goes 3,000 calls deep. Can you answer
-each query in close to constant time after one pass over the pairs?</p>
-<p><strong>Where this comes from</strong></p>
-<p>Reported: an April 2024 Gemini onsite, posted on LeetCode Discuss, had a
-pair programming round that converted amounts through given exchange rates.
-The multi-level version of that round, with exact decimal output, is Currency
-Converter on this site. This problem is its graph core in the shape of
-LeetCode 399, with crypto pairs.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'Build a graph: an edge base to quote with weight rate, and an edge quote to base with weight 1 / rate.',
     'A conversion is the product of the weights along any path. BFS from the source, carrying the product so far, answers one query.',

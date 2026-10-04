@@ -9,10 +9,33 @@ import starterPython from './gemini-trading-desks.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Count connected groups of
-trading desks on a floor plan, in LeetCode's format. It is LeetCode 200,
-Number of Islands, with hidden cases large enough that a recursive flood fill
-runs out of stack.</p>
+<p>Given an <code>m x n</code> grid that maps a Gemini trading floor, where
+<code>"1"</code> is a desk and <code>"0"</code> is empty floor, return the
+number of pods.</p>
+<p>A pod is a group of desks connected horizontally or vertically. Diagonal
+neighbours do not connect. You may assume the floor outside the grid is
+empty.</p>
+<p>You may modify <code>grid</code>. Only the number you return is
+judged.</p>
+<p>Write <code>countPods(grid)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>m == grid.length</code>, <code>n == grid[i].length</code></li>
+  <li><code>1 &lt;= m, n &lt;= 150</code></li>
+  <li><code>grid[i][j]</code> is <code>"0"</code> or <code>"1"</code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> one hidden floor is a single pod that snakes
+through more than 11,000 desks. A recursive flood fill goes that many calls
+deep, past Python's limit of about 1,000. Can you flood fill with a stack or
+queue you manage yourself?</p>
+`
+
+const source = `
+<p>LeetCode 200, Number of Islands, framed as a trading floor.</p>
+<p>From prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment. No round report quotes this exact prompt, so treat
+it as likely practice rather than a known question.</p>
 `
 
 export const geminiTradingDesks: Problem = {
@@ -31,41 +54,11 @@ export const geminiTradingDesks: Problem = {
   ],
   summary:
     'Count the pods on a trading floor: groups of desks that touch up, down, left or right. Grids are big enough that the flood fill has to be iterative.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Count the pods',
-      goal: 'Count groups of edge-connected desks on a grid',
-      description: 'Count connected groups of desks on a floor plan.',
-      statement: `
-<p>A trading floor is drawn as a grid. <code>grid[r][c]</code> is
-<code>"1"</code> when there is a desk in that cell and <code>"0"</code> when
-the cell is empty.</p>
-<p>Two desks are in the same pod when you can walk from one to the other
-through desks, moving one cell up, down, left or right at a time. Diagonal
-neighbours do not connect. Return the number of pods on the floor.</p>
-<p>Write <code>countPods(grid)</code>. You may change <code>grid</code> while
-you work; the judge only reads the number you return.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= grid.length, grid[r].length &lt;= 150</code>, and every row has the same length.</li>
-  <li>Each <code>grid[r][c]</code> is <code>"0"</code> or <code>"1"</code>, a one character string.</li>
-</ul>
-<p><strong>Follow-up:</strong> one hidden floor is a single pod that snakes
-through more than 11,000 desks. A recursive flood fill goes that many calls
-deep, past Python's limit of about 1,000 and close to a browser's stack. Can
-you flood fill with a stack or queue you manage yourself?</p>
-<p><strong>Where this comes from</strong></p>
-<p>From prep-site lists (TechPrep, Dataford) that collect questions for
-Gemini's online assessment. No round report quotes this exact prompt, so treat
-it as likely practice rather than a known question.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'Scan every cell. A desk you have not visited yet starts a new pod, so add one to the count.',
     'Then visit every desk in that pod so the scan never counts it again. Push the start cell on a stack and loop: pop a cell, push each unvisited desk neighbour.',

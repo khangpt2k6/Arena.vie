@@ -9,10 +9,36 @@ import starterPython from './gemini-group-anagrams.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Part of the Gemini online assessment set. Group wallet tags that are
-anagrams of each other, in LeetCode's format. It is LeetCode 49, Group
-Anagrams, and the whole question is choosing a key that every member of a
-group shares.</p>
+<p>Gemini users label their wallets with short lowercase tags. A fraud review
+wants tags that are rearrangements of each other listed together.</p>
+<p>Given an array of strings <code>tags</code>, group the anagrams together.
+An anagram is a string formed by rearranging the letters of another, using
+every original letter exactly once.</p>
+<ul>
+  <li>Every tag belongs to exactly one group. A tag with no anagram partner forms a group of one.</li>
+  <li>A tag that appears more than once in the input appears that many times in its group.</li>
+  <li>The empty tag <code>""</code> is an anagram only of itself.</li>
+</ul>
+<p>You may return the groups in any order, and the tags inside each group in
+any order.</p>
+<p>Write <code>groupAnagrams(tags)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= tags.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= tags[i].length &lt;= 100</code></li>
+  <li><code>tags[i]</code> consists of lowercase English letters.</li>
+</ul>
+<p><strong>Follow-up:</strong> comparing each tag with one member of every
+group so far is O(n<sup>2</sup>) comparisons when most groups are small. Can
+you place each tag with one hash map lookup?</p>
+`
+
+const source = `
+<p>LeetCode 49, Group Anagrams, framed as wallet tags.</p>
+<p>From prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment. No round report quotes this exact prompt, so treat
+it as likely practice rather than a known question.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -31,47 +57,11 @@ export const geminiGroupAnagrams: Problem = {
   ],
   summary:
     'Given a list of lowercase wallet tags, group together the tags that use exactly the same letters the same number of times.',
+  source,
   description,
   functional: true,
   leetcode,
-  levels: [
-    {
-      level: 1,
-      title: 'Group the tags',
-      goal: 'Put every tag in the group of tags with the same letter counts',
-      description: 'Group wallet tags that are anagrams of each other.',
-      statement: `
-<p>Users label their wallets with short lowercase tags, and a fraud review
-wants to see tags that are rearrangements of one another together.</p>
-<p>Two tags are anagrams when one can be turned into the other by reordering
-its letters: the same letters, each used the same number of times. Given
-<code>tags</code>, return the tags grouped so that two tags are in the same
-group exactly when they are anagrams.</p>
-<ul>
-  <li>Every tag appears in exactly one group, including tags with no anagram partner, which form a group of one.</li>
-  <li>A tag that appears more than once in the input appears that many times in its group.</li>
-  <li>The empty tag <code>""</code> is an anagram only of itself.</li>
-</ul>
-<p>Write <code>groupAnagrams(tags)</code>. You may return the groups in any
-order, and the tags inside a group in any order. The judge sorts both before
-comparing.</p>
-<!-- examples -->
-<p><strong>Constraints:</strong></p>
-<ul>
-  <li><code>1 &lt;= tags.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= tags[i].length &lt;= 100</code></li>
-  <li>Tags hold only lowercase letters <code>a</code> to <code>z</code>.</li>
-</ul>
-<p><strong>Follow-up:</strong> comparing each tag with one member of every
-group so far is O(n<sup>2</sup>) comparisons when most groups are small. Can
-you place each tag with one hash map lookup?</p>
-<p><strong>Where this comes from</strong></p>
-<p>From prep-site lists (TechPrep, Dataford) that collect questions for
-Gemini's online assessment. No round report quotes this exact prompt, so treat
-it as likely practice rather than a known question.</p>
-`,
-    },
-  ],
+  levels: [],
   hints: [
     'Two tags are anagrams exactly when they look the same after sorting their letters. That sorted string can be a dictionary key.',
     'A dictionary from key to list of tags builds the groups in one pass. Return its values.',
