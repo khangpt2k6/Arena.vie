@@ -2079,3 +2079,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   transform-origin: center;
   animation: wm-twinkle var(--wm-tw-dur, 3s) ease-in-out var(--wm-tw-delay, 0s) infinite;
 }
+
+/* A coding problem is a workspace: its own bar replaces the site navbar
+   (ProblemPage sets the flag), the way LeetCode's problem page does. */
+:root[data-workspace] .site-navbar {
+  display: none;
+}
+:root[data-workspace] {
+  --nav-h: 0px;
+}

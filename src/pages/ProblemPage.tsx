@@ -1,5 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { AccountMenu } from '../components/AccountMenu'
+import { ThemeToggle } from '../components/ThemeToggle'
+import { Wordmark } from '../components/brand/Wordmark'
 import { problems, getProblem } from '../problems'
 import {
   fingerprint,
@@ -171,6 +174,16 @@ export function ProblemPage() {
   const stubbedAt = useRef('')
 
   const runtime = getRuntime(language)
+
+  // The coding page is a workspace, LeetCode style: the site navbar steps
+  // aside and this page's own bar carries the logo, the list, Run and Submit,
+  // the clock and the account, so the editor gets the height back.
+  useEffect(() => {
+    document.documentElement.dataset.workspace = 'true'
+    return () => {
+      delete document.documentElement.dataset.workspace
+    }
+  }, [])
 
   // Opening a problem is the signal that a run is coming. Booting now means
   // the first Run costs four milliseconds instead of two and a half seconds.
@@ -858,14 +871,21 @@ export function ProblemPage() {
   const actionBar = (
     <div className="flex shrink-0 items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
       <nav aria-label="Problem navigation" className="flex min-w-0 items-center gap-1.5">
-        <Link to="/" className="btn-icon press px-2.5 lg:px-3" title="All problems" aria-label="All problems">
+        <Link
+          to="/"
+          className="wordmark-link press mr-1 hidden shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand md:flex"
+          aria-label="Arena.vie home"
+        >
+          <Wordmark size="sm" />
+        </Link>
+        <Link to="/" className="btn-icon press px-2.5 lg:px-3" title="All problems" aria-label="Problem list">
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
             <path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <circle cx="2.6" cy="4" r="0.9" fill="currentColor" />
             <circle cx="2.6" cy="8" r="0.9" fill="currentColor" />
             <circle cx="2.6" cy="12" r="0.9" fill="currentColor" />
           </svg>
-          <span className="hidden lg:inline">Problems</span>
+          <span className="hidden lg:inline">Problem List</span>
         </Link>
         <div className="hidden items-center sm:flex">
           {previousProblem ? (
@@ -965,13 +985,17 @@ export function ProblemPage() {
         )}
       </div>
 
-      <div className="flex min-w-0 justify-end">
+      <div className="flex min-w-0 items-center justify-end gap-2">
         <ProblemClock
           slug={problem.slug}
           budgetMinutes={problem.budgetMinutes}
           solved={progress?.status === 'solved'}
           onTimeUp={() => setTimeUp(true)}
         />
+        <span className="hidden sm:inline-flex">
+          <ThemeToggle />
+        </span>
+        <AccountMenu />
       </div>
     </div>
   )

@@ -84,7 +84,7 @@ export function Navbar() {
   }, [pathname, strip])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/80 backdrop-blur-md backdrop-saturate-150">
+    <header className="site-navbar sticky top-0 z-30 border-b border-line bg-surface/80 backdrop-blur-md backdrop-saturate-150">
       {/*
         Five links and four controls do not fit a phone on one row. Rather than
         hide a section, the links drop to a second row there and scroll inside
