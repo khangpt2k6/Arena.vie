@@ -185,6 +185,20 @@ export interface LevelSpec {
   /** Full requirements, as HTML. Hidden until the level is unlocked. */
   statement: string
   /**
+   * Suggested minutes for this level: reading, coding and testing it. A
+   * multiple of 5. When a problem gives minutes, it gives them on every level,
+   * and the core levels add up to `budgetMinutes` (`scripts/check_budget.py`).
+   */
+  minutes?: number
+  /**
+   * Beyond what the interview expects you to code. Real rounds reveal parts
+   * one at a time and stop at the clock, so the last parts are usually talked
+   * through rather than written. A stretch level still unlocks and is judged
+   * like any other, but it does not count toward `budgetMinutes`, and every
+   * stretch level comes after every core level.
+   */
+  stretch?: boolean
+  /**
    * Why this step exists, as HTML, read before it asks for any code.
    *
    * Tutorials only, and required on every level of one. `statement` is the
@@ -494,6 +508,10 @@ export interface Problem {
    * it on the problem page, and that override is what is counted against from
    * then on. `scripts/check_budget.py` keeps the authored numbers inside their
    * difficulty's band so they cannot drift apart from the ratings.
+   *
+   * It counts the core work only. A level marked `stretch` is extra practice
+   * on top, so a problem with stretch levels can take longer than this to
+   * finish completely.
    */
   budgetMinutes: number
   category: Category

@@ -5,6 +5,7 @@ import { codeBlock, escapeHtml, handleCodeCopy, highlightCodeBlocks, highlightPy
 import type { Problem, TestCase } from '../problems/types'
 import { examplesFor, withExamples } from '../problems/leetcode'
 import { hasVisual } from '../visuals'
+import { STRETCH_NOTE, pacingFor, showsPacing, stretchLevels } from '../lib/pacing'
 import { CategoryBadge, DifficultyBadge } from './badges'
 import { ClassMapDiagram } from './ClassMapDiagram'
 import { ExampleBlock, exampleFor } from './ExampleBlock'
@@ -64,6 +65,58 @@ export function LevelNode({ n, state, size = 'md' }: { n: number; state: NodeSta
     <span className={`grid shrink-0 place-items-center rounded-full border border-line bg-surface-alt text-muted ${box}`}>
       <LockIcon className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
     </span>
+  )
+}
+
+/** Marks a level the interview usually only discusses. */
+export function StretchBadge() {
+  return (
+    <span
+      title={STRETCH_NOTE}
+      className="inline-flex shrink-0 items-center rounded-full bg-accent-2/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-accent-2 ring-1 ring-inset ring-accent-2/30"
+    >
+      Stretch
+    </span>
+  )
+}
+
+/** The suggested time for one level. */
+function MinutesTag({ minutes }: { minutes: number }) {
+  return (
+    <span
+      className="shrink-0 text-[11px] font-semibold normal-case tracking-normal tabular-nums text-muted"
+      title="Suggested time for this level"
+    >
+      ~{minutes} min
+    </span>
+  )
+}
+
+/** How to split the budget, so the last minutes are not spent typing. */
+function PacingNote({ problem }: { problem: Problem }) {
+  const steps = pacingFor(problem.budgetMinutes)
+  const stretch = stretchLevels(problem)
+  return (
+    <section className="mt-5 rounded-xl px-4 py-3 ring-1 ring-inset ring-line">
+      <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+        Pacing for a {problem.budgetMinutes} minute round
+      </h2>
+      <ol className="mt-2 flex flex-wrap gap-1.5">
+        {steps.map((step) => (
+          <li key={step.label} className="chip py-0.5 text-[11px]">
+            {step.label} <span className="font-bold text-ink">{step.minutes}</span>
+          </li>
+        ))}
+      </ol>
+      {stretch.length > 0 && (
+        <p className="mt-2 text-[12px] leading-5 text-muted">
+          {stretch.length === 1 ? 'Level' : 'Levels'} {stretch.map((level) => level.level).join(' and ')}{' '}
+          {stretch.length === 1 ? 'is' : 'are'} stretch and not in this budget. Talk{' '}
+          {stretch.length === 1 ? 'it' : 'them'} through in the follow-ups, or code{' '}
+          {stretch.length === 1 ? 'it' : 'them'} afterwards for extra practice.
+        </p>
+      )}
+    </section>
   )
 }
 
@@ -221,6 +274,8 @@ export function DescriptionPanel({
               </ul>
             </section>
 
+            {showsPacing(problem) && <PacingNote problem={problem} />}
+
             <div
               className="prose-problem mt-5"
               dangerouslySetInnerHTML={{ __html: description }}
@@ -249,8 +304,10 @@ export function DescriptionPanel({
                     <header className="flex items-center gap-3 px-4 pt-3.5 pb-1">
                       <LevelNode n={level.level} state={state} size="sm" />
                       <div className="min-w-0">
-                        <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
                           Level {level.level}
+                          {level.minutes !== undefined && <MinutesTag minutes={level.minutes} />}
+                          {level.stretch && <StretchBadge />}
                         </div>
                         <h3 className="truncate text-[15px] font-bold leading-5 text-ink">{level.title}</h3>
                       </div>
@@ -263,6 +320,9 @@ export function DescriptionPanel({
                       </span>
                     </header>
                     <div className="px-4 pb-4">
+                      {level.stretch && (
+                        <p className="mt-1 mb-2 text-[12px] leading-5 text-muted">{STRETCH_NOTE}</p>
+                      )}
                       <div
                         className="prose-problem"
                         dangerouslySetInnerHTML={{ __html: statements.get(level.level) ?? '' }}
@@ -288,6 +348,8 @@ export function DescriptionPanel({
                   >
                     <LevelNode n={level.level} state="locked" size="sm" />
                     <span className="text-[13px] font-semibold text-muted">Level {level.level}</span>
+                    {level.stretch && <StretchBadge />}
+                    {level.minutes !== undefined && <MinutesTag minutes={level.minutes} />}
                     <span className="ml-auto text-[11px] font-medium text-muted">
                       Clear level {activeLevel}
                     </span>
@@ -299,6 +361,12 @@ export function DescriptionPanel({
         )}
 
         {tab === 'levels' && (
+          <>
+          {showsPacing(problem) && (
+            <div className="mb-5 [&>section]:mt-0">
+              <PacingNote problem={problem} />
+            </div>
+          )}
           <ol className="stagger">
             {problem.levels.map((level, index) => {
               const state = stateOf(level.level)
@@ -323,18 +391,25 @@ export function DescriptionPanel({
                           : 'ring-1 ring-inset ring-line'
                     }`}
                   >
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
                         Level {level.level}
                       </span>
                       {state === 'current' && (
                         <span className="text-[11px] font-bold text-brand-dark">Now</span>
                       )}
+                      {level.stretch && <StretchBadge />}
+                      {level.minutes !== undefined && (
+                        <span className="ml-auto">
+                          <MinutesTag minutes={level.minutes} />
+                        </span>
+                      )}
                     </div>
                     <div className={`mt-0.5 text-[15px] font-bold ${state === 'locked' ? 'text-ink-soft' : 'text-ink'}`}>
                       {level.title}
                     </div>
                     <p className="mt-0.5 text-[12px] font-medium text-muted">{level.goal}</p>
+                    {level.stretch && <p className="mt-1.5 text-[12px] leading-5 text-muted">{STRETCH_NOTE}</p>}
                     {state !== 'locked' && (
                       <p className="mt-2 text-[13px] leading-6 text-ink-soft">{level.description}</p>
                     )}
@@ -343,6 +418,7 @@ export function DescriptionPanel({
               )
             })}
           </ol>
+          </>
         )}
 
         {tab === 'visual' && <VisualizePanel problem={problem} />}

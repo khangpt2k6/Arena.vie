@@ -58,6 +58,12 @@ export interface CelebrationDetails {
    * flag rather than a second component.
    */
   tutorial?: boolean
+  /**
+   * Set when the level just cleared was the last core one and only stretch
+   * levels remain. The interview's part is done, so the dialog says so instead
+   * of reading like one more checkpoint.
+   */
+  coreDone?: boolean
 }
 
 export function Celebration({
@@ -166,7 +172,9 @@ export function Celebration({
         </div>
 
         <h2 className="relative mt-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink">
-          {details.unlockedLevel
+          {details.coreDone
+            ? 'Core done'
+            : details.unlockedLevel
             ? `${details.tutorial ? 'Step' : 'Level'} ${details.levelsCleared} cleared`
             : details.firstSolve
               ? 'First solve!'
@@ -175,6 +183,11 @@ export function Celebration({
                 : 'All levels passed'}
         </h2>
         <p className="relative mt-1 text-[14px] font-medium text-ink-soft">{details.title}</p>
+        {details.coreDone && (
+          <p className="relative mt-2 text-[13px] leading-5 text-muted">
+            The rest is stretch. Interviewers usually only talk it through, so code it for extra practice.
+          </p>
+        )}
 
         <div
           className={`relative mt-6 grid gap-2.5 ${
@@ -206,7 +219,7 @@ export function Celebration({
           </button>
           {details.unlockedLevel ? (
             <button type="button" onClick={onClose} className="btn-brand press h-10">
-              Start {details.tutorial ? 'step' : 'level'} {details.unlockedLevel}
+              Start {details.coreDone ? 'stretch level' : details.tutorial ? 'step' : 'level'} {details.unlockedLevel}
             </button>
           ) : (
             onNext && (

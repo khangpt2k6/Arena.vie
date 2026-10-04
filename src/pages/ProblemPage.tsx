@@ -44,6 +44,7 @@ import { StepResults } from '../components/StepResults'
 import { TutorialPanel } from '../components/TutorialPanel'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Sparkle } from '../components/brand/Sparkle'
+import { coreLevelCount } from '../lib/pacing'
 
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
 const CodeEditor = lazy(() => import('../components/CodeEditor'))
@@ -506,6 +507,9 @@ export function ProblemPage() {
                 totalLevels,
                 firstSolve: !wasSolved,
                 tutorial: isTutorial,
+                coreDone:
+                  outcome.levelsCleared < totalLevels &&
+                  outcome.levelsCleared === coreLevelCount(problem),
                 unlockedLevel:
                   outcome.levelsCleared < totalLevels ? outcome.levelsCleared + 1 : undefined,
               })

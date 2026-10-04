@@ -9,6 +9,7 @@ import { Sparkle } from './brand/Sparkle'
 import { EmptyState } from './ui/EmptyState'
 import { CompanyTagMark } from './companies/CompanyTagMark'
 import { companiesOf } from '../data/companyTags'
+import { coreLevelCount } from '../lib/pacing'
 
 /**
  * The problem list, shared by the list page and the roadmap.
@@ -83,20 +84,32 @@ function DailyMark() {
 }
 
 /** Fixed total width, so the segment count changes and the footprint does not. */
-function LevelMeter({ cleared, total }: { cleared: number; total: number }) {
+/**
+ * One segment per level. Stretch levels are drawn lighter, so a row whose core
+ * is done reads as done even with the stretch still open.
+ */
+function LevelMeter({ cleared, total, core }: { cleared: number; total: number; core: number }) {
   const count = Math.max(1, total)
+  // A single stage problem has no levels listed, and its one segment is core.
+  const coreCount = total > 0 ? core : count
+  const coreDone = coreCount < count && cleared >= coreCount
+  const label = coreDone && cleared < count ? `Levels ${cleared}/${count}, core done` : `Levels ${cleared}/${count}`
   return (
-    <span className="flex w-11 items-center gap-[2px] overflow-hidden" title={`Levels ${cleared}/${count}`}>
-      {Array.from({ length: count }, (_, index) => (
-        <span
-          key={index}
-          className={`h-[5px] min-w-0 flex-1 rounded-[1.5px] transition-colors duration-500 ${
-            index < cleared ? 'bg-brand' : 'bg-line-strong'
-          }`}
-        />
-      ))}
+    <span className="flex w-11 items-center gap-[2px] overflow-hidden" title={label}>
+      {Array.from({ length: count }, (_, index) => {
+        const stretch = index >= coreCount
+        const done = index < cleared
+        return (
+          <span
+            key={index}
+            className={`min-w-0 flex-1 rounded-[1.5px] transition-colors duration-500 ${
+              stretch ? 'h-[3px]' : 'h-[5px]'
+            } ${done ? (stretch ? 'bg-brand/60' : 'bg-brand') : stretch ? 'bg-line' : 'bg-line-strong'}`}
+          />
+        )
+      })}
       <span className="sr-only">
-        {cleared} of {count} levels
+        {cleared} of {count} levels{coreDone ? ', core done' : ''}
       </span>
     </span>
   )
@@ -192,7 +205,11 @@ function Row({
         {DIFFICULTY_SHORT[problem.difficulty]}
       </span>
       <span className="hidden min-w-0 overflow-hidden sm:block">
-        <LevelMeter cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
+        <LevelMeter
+          cleared={entry?.levelsCleared ?? 0}
+          total={problem.levels.length}
+          core={coreLevelCount(problem)}
+        />
       </span>
       <StarButton slug={problem.slug} on={starred} />
     </li>
