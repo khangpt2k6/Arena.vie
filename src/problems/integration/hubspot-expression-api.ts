@@ -85,7 +85,13 @@ yours to invent.</p>
 <p>Ids starting with <code>b</code> can also use variables.
 <code>part2()</code> returns the same kind of dict for every <code>b</code> id.</p>
 
-<h3>Part 3</h3>
+<h3>Core and stretch</h3>
+<p class="note">Parts 1 and 2 are the core of the 60 minute round: about 30
+minutes for the fetch, the node classes and part 1, then about 15 for part 2.
+Parts 3 and 4 are stretch. Interviewers usually only talk them through, so code
+them afterwards for extra practice, about 20 and 10 minutes more.</p>
+
+<h3>Part 3 (stretch)</h3>
 <p>Ids starting with <code>c</code> can also use <code>max</code>,
 <code>min</code>, <code>sum</code> and refs. A ref can point to an expression in
 any group. Refs can form cycles, including an expression that refers to itself.
@@ -93,7 +99,7 @@ Every expression on a cycle is <code>None</code>, and so is anything that
 depends on one. <code>part3()</code> returns the dict for every <code>c</code>
 id.</p>
 
-<h3>Part 4</h3>
+<h3>Part 4 (stretch)</h3>
 <p>The depth of an expression is the number of nodes on the longest path from
 its root to a leaf. A number, a variable and a ref are leaves of depth 1. Do not
 follow refs. <code>part4()</code> returns the ids of the 3 deepest expressions
@@ -145,7 +151,7 @@ export const hubspotExpressionApi: Problem = {
   title: 'HTTP GET Round: Expression Trees',
   difficulty: 'Hard',
   companies: ['hubspot'],
-  budgetMinutes: 60,
+  budgetMinutes: 45,
   category: 'integration',
   group: 'integration',
   topics: ['HTTP API', 'Expression tree', 'Recursion', 'Cycle detection', 'Memoization'],

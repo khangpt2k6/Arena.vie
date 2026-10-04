@@ -18,6 +18,11 @@ tick.</p>
 
 <p>Level 1 lists its methods. No later level adds a method.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+usually only talk it through. Code it afterwards for extra practice.</p>
+
 <h3>Constructor</h3>
 <ul>
   <li><code>passive_capacity</code> is the passive cooling budget in watts. All cores share it.</li>
@@ -46,7 +51,7 @@ export const overheatController: Problem = {
   slug: 'overheat-prevention-controller',
   title: 'Overheat Prevention Controller',
   difficulty: 'Hard',
-  budgetMinutes: 70,
+  budgetMinutes: 55,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'State machine', 'Resource allocation'],
@@ -61,6 +66,7 @@ export const overheatController: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: "Passive cooling",
       goal: "Demand, allocation and the temperature floor",
       description: "Model cores and split one shared cooling budget between them.",
@@ -150,6 +156,7 @@ held at the floor.</p>
     },
     {
       level: 2,
+      minutes: 25,
       title: "Active cooling and vibration",
       goal: "The iterative engagement loop",
       description: "Some cores switch on their own cooling, which degrades the shared budget.",
@@ -221,6 +228,7 @@ is <code>0.205</code>.</p>
     },
     {
       level: 3,
+      minutes: 15,
       title: "Thermal shutdown",
       goal: "Trip cores that reach 80 degrees",
       description: "Overheated cores drop out, and they still consume part of the budget.",
@@ -273,6 +281,8 @@ cooling.</p>
     },
     {
       level: 4,
+      minutes: 15,
+      stretch: true,
       title: "Restart",
       goal: "Bring a shut down core back to work",
       description: "A cooled down core can pick up work again.",

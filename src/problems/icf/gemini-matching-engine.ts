@@ -21,6 +21,10 @@ trade. The requirements come in two levels.</p>
 Level 1 is the original prompt. How you split the work into classes is up to
 you.</p>
 
+<p class="note">Level 1 is the core, about 45 minutes of a live round once
+you clarify and test. Level 2 is stretch: interviewers usually only talk it
+through. Code it afterwards for extra practice.</p>
+
 <h3>Order lines</h3>
 <p>An order line has five fields:</p>
 <pre><code>OrderID Side Instrument Quantity Price</code></pre>
@@ -51,7 +55,7 @@ export const geminiMatchingEngine: Problem = {
   title: 'Order Matching Engine',
   difficulty: 'Hard',
   companies: ['gemini'],
-  budgetMinutes: 60,
+  budgetMinutes: 45,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Order book', 'Priority queue', 'Finance'],
@@ -66,6 +70,7 @@ export const geminiMatchingEngine: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 45,
       title: 'Limit orders',
       goal: 'Match with price-time priority',
       description: 'The original take-home: match, trade at the resting price, print the book.',
@@ -125,6 +130,8 @@ there, then 2 at the next bid, 9971.</p>
     },
     {
       level: 2,
+      minutes: 30,
+      stretch: true,
       title: 'Execution options and cancels',
       goal: 'IOC, FOK, maker-or-cancel and CANCEL',
       description: "The order options Gemini's own API supports, plus cancelling a resting order.",

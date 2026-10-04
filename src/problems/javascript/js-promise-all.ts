@@ -58,6 +58,7 @@ export const jsPromiseAll: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 10,
       title: 'promiseAll',
       goal: 'Rebuild Promise.all',
       description: 'The classic: order, plain values, empty input and the first rejection.',
@@ -100,6 +101,7 @@ promiseAll([p4, p5])        // p5 rejects with Error: boom: rejects at once</cod
     },
     {
       level: 2,
+      minutes: 15,
       title: 'allSettled and any',
       goal: 'Rebuild Promise.allSettled and Promise.any',
       description: 'Two more combinators, and AggregateError.',
@@ -148,6 +150,7 @@ promiseAny([p3, p4])
     },
     {
       level: 3,
+      minutes: 20,
       title: 'mapLimit',
       goal: 'Run async work with at most limit tasks in flight',
       description: 'The efficiency follow-up: a concurrency limiter that keeps the pipe full.',

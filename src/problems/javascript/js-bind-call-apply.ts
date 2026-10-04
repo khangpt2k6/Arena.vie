@@ -62,6 +62,7 @@ export const jsBindCallApply: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: 'myCall and myApply',
       goal: 'Run a function with a chosen this',
       description: 'Attach, call, detach, and the edge cases interviewers ask about.',
@@ -117,6 +118,7 @@ typeof getThis.myCall(5)                   // "object"</code></pre>
     },
     {
       level: 2,
+      minutes: 15,
       title: 'myBind',
       goal: 'Fix this and some arguments for later',
       description: 'Partial application, and a this that cannot be changed afterwards.',
@@ -161,6 +163,7 @@ other.hi()                           // "Hi, Ada", not "Hi, Other"</code></pre>
     },
     {
       level: 3,
+      minutes: 20,
       title: 'new on a bound function',
       goal: 'Make the bound function work as a constructor',
       description: 'The bound this is ignored, the prototype chain is kept and instanceof works.',

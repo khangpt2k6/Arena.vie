@@ -59,6 +59,7 @@ export const jsFunctionWrappers: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 5,
       title: 'once',
       goal: 'Run a function on its first call only',
       description: 'The warm up: a closure that remembers one result.',
@@ -104,6 +105,7 @@ flaky()     // runs fn again, and throws again</code></pre>
     },
     {
       level: 2,
+      minutes: 15,
       title: 'before, after and timing',
       goal: 'Wrap a function without changing what it looks like',
       description: 'Hooks around a call, and a wrapper that measures it, keeping name and length.',
@@ -179,6 +181,7 @@ measured(1, 1)                   // logs { name: "add", ms: 0, ok: true }, retur
     },
     {
       level: 3,
+      minutes: 20,
       title: 'debounce and throttle',
       goal: 'Control when calls spread over time actually run',
       description: 'The two timing wrappers every frontend round reaches for, on a clock the judge controls.',

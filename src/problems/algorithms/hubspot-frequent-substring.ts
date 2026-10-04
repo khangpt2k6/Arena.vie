@@ -47,6 +47,7 @@ export const hubspotFrequentSubstring: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 10,
       title: 'The most frequent one',
       goal: 'Count overlapping windows and break ties by first occurrence',
       description: 'Return the most frequent substring of length k.',
@@ -71,6 +72,7 @@ substring of length <code>k</code> that occurs most often in
     },
     {
       level: 2,
+      minutes: 10,
       title: 'The top n',
       goal: 'Rank every substring with the same rule',
       description: 'Return up to n substrings of length k, most frequent first.',
@@ -96,6 +98,7 @@ frequent first.</p>
     },
     {
       level: 3,
+      minutes: 15,
       title: 'The stream',
       goal: 'Keep answering while the text grows, without reading it again',
       description: 'Let text arrive in chunks and keep every answer current.',

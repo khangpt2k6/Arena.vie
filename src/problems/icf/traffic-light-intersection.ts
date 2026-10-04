@@ -17,6 +17,11 @@ rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+usually only talk it through. Code it afterwards for extra practice.</p>
+
 <h3>Approaches</h3>
 <ul>
   <li><code>directions</code> lists the approaches, for example <code>["north", "east"]</code>. The list order is the order in which the approaches take the green.</li>
@@ -48,7 +53,7 @@ export const trafficLightIntersection: Problem = {
   slug: 'traffic-light-intersection',
   title: 'Traffic Light Intersection',
   difficulty: 'Medium',
-  budgetMinutes: 50,
+  budgetMinutes: 45,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'State machine', 'Scheduling', 'Invariants'],
@@ -63,6 +68,7 @@ export const trafficLightIntersection: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: 'The fixed cycle',
       goal: 'One approach at a time, on a timer',
       description: 'Hand the green round in a fixed order and report the junction.',
@@ -140,6 +146,7 @@ junction.elapsed()         # 2</code></pre>
     },
     {
       level: 2,
+      minutes: 15,
       title: 'The ambulance',
       goal: 'An event that the clock cannot predict',
       description: 'Let an emergency book the next green and cut the current one short.',
@@ -200,6 +207,7 @@ and south is green from tick 2.</p>
     },
     {
       level: 3,
+      minutes: 15,
       title: 'The sensor',
       goal: 'Give the green to an approach that has somebody on it',
       description: 'Count what is waiting and pass over an approach with nobody on it.',
@@ -260,6 +268,8 @@ junction.waiting("south")    # 0</code></pre>
     },
     {
       level: 4,
+      minutes: 15,
+      stretch: true,
       title: 'The crossing',
       goal: 'A slot that belongs to no approach at all',
       description: 'Insert an all red phase for pedestrians, then resume.',

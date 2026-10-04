@@ -15,6 +15,11 @@ come in four levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+usually only talk it through. Code it afterwards for extra practice.</p>
+
 <h3>Accounts</h3>
 <p>An account has a string id and an integer balance. A new account has a
 balance of <code>0</code>.</p>
@@ -44,7 +49,7 @@ export const bankingSystem: Problem = {
   title: 'Banking System',
   difficulty: 'Hard',
   companies: ['hubspot'],
-  budgetMinutes: 75,
+  budgetMinutes: 55,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Scheduling', 'Ranking'],
@@ -59,6 +64,7 @@ export const bankingSystem: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: 'Accounts and transfers',
       goal: 'Create, deposit, move money',
       description: 'The ledger every later level is built on.',
@@ -120,6 +126,7 @@ bank.transfer(5, "alice", "bob", 200)    # 500</code></pre>
     },
     {
       level: 2,
+      minutes: 15,
       title: 'Top spenders',
       goal: 'Rank accounts by money sent out',
       description: 'A derived total that has to stay correct forever.',
@@ -177,6 +184,7 @@ bank.top_spenders(6, 3)            # ["c(500)", "a(300)", "b(100)"]</code></pre>
     },
     {
       level: 3,
+      minutes: 25,
       title: 'Payments and cashback',
       goal: 'Money that arrives later',
       description: 'A scheduled refund that must land at the right second.',
@@ -242,6 +250,8 @@ bank.get_payment_status(5, "a", "payment1")    # "IN_PROGRESS"</code></pre>
     },
     {
       level: 4,
+      minutes: 30,
+      stretch: true,
       title: 'Merges and history',
       goal: 'Fold one account into another and read the past',
       description: 'Everything the earlier levels track has to move together.',

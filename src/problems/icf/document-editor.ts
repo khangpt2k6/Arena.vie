@@ -15,6 +15,11 @@ come in four levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+usually only talk it through. Code it afterwards for extra practice.</p>
+
 <h3>Text and cursor</h3>
 <ul>
   <li>The editor works on a document. A document holds one string, its text. A new document has the text <code>""</code>.</li>
@@ -32,7 +37,7 @@ export const documentEditor: Problem = {
   slug: 'document-editor',
   title: 'Document Editor',
   difficulty: 'Hard',
-  budgetMinutes: 60,
+  budgetMinutes: 45,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Cursor editing', 'Edit history'],
@@ -47,6 +52,7 @@ export const documentEditor: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 10,
       title: 'Cursor editing',
       goal: 'Append, move, delete',
       description: 'One document, one cursor, and the three calls every later level builds on.',
@@ -119,6 +125,7 @@ text, so <code>delete(5)</code> removes <code>"world"</code>.</p>
     },
     {
       level: 2,
+      minutes: 15,
       title: 'Selection and clipboard',
       goal: 'Select, copy, cut, paste',
       description: 'A selected range that the level 1 calls now replace.',
@@ -221,6 +228,7 @@ editor.append("dog")                # "quick brown dog"</code></pre>
     },
     {
       level: 3,
+      minutes: 20,
       title: 'Undo and redo',
       goal: 'Reverse and reapply changes',
       description: 'A history of every change, with the cursor restored.',
@@ -294,6 +302,8 @@ redo history, so the first <code>redo</code> changes nothing.</p>
     },
     {
       level: 4,
+      minutes: 15,
+      stretch: true,
       title: 'Several documents',
       goal: 'Create and switch documents',
       description: 'State per document, and one clipboard shared by all of them.',

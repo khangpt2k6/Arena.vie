@@ -17,6 +17,11 @@ same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. The whole solution is short, so all four levels count as core
+here.</p>
+
 <h3>Records</h3>
 <ul>
   <li>A key holds any number of fields. A field name is unique within its key.</li>
@@ -61,6 +66,7 @@ export const inMemoryDatabase: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 10,
       title: 'Fields on a key',
       goal: 'Set, get, delete',
       description: 'The storage layer every later level builds on.',
@@ -120,6 +126,7 @@ db.delete(4, "k", "b")      # True</code></pre>
     },
     {
       level: 2,
+      minutes: 10,
       title: 'Ordered scans',
       goal: 'Read a whole key back',
       description: 'Two read methods with one ordering rule.',
@@ -174,6 +181,7 @@ db.scan_by_prefix(2, "k", "al")    # ["alpha(1)"]</code></pre>
     },
     {
       level: 3,
+      minutes: 10,
       title: 'Expiring fields',
       goal: 'Data that removes itself',
       description: 'A lifespan per field, and every read has to respect it.',
@@ -226,6 +234,7 @@ db.get(20, "k", "a")                     # None</code></pre>
     },
     {
       level: 4,
+      minutes: 15,
       title: 'Backup and restore',
       goal: 'Snapshots that survive time travel',
       description: 'Save the whole store and replay it later.',

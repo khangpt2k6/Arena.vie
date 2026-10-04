@@ -41,6 +41,7 @@ export const geminiExpandString: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 5,
       title: 'Expand',
       goal: 'Turn a3b1 into aaab',
       description: 'The hiring manager screen question, which had to pass on the first run.',
@@ -70,6 +71,7 @@ characters. Can you build the answer in time linear in its length?</p>
     },
     {
       level: 2,
+      minutes: 5,
       title: 'Compress',
       goal: 'Turn aaab into a3b1',
       description: 'The inverse, the follow-up an interviewer adds when you finish early.',
@@ -96,6 +98,7 @@ the length of the block, written in decimal.</p>
     },
     {
       level: 3,
+      minutes: 15,
       title: 'Nested repeats',
       goal: 'Turn 3[a2[c]] into accaccacc',
       description: 'LeetCode 394, which prep guides list for Gemini.',

@@ -52,6 +52,7 @@ export const jsMemoize: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 10,
       title: 'Numbers in, cached results out',
       goal: 'Keep a cache in a closure and key it on the arguments',
       description: 'Memoize a pure function whose arguments are numbers.',
@@ -95,6 +96,7 @@ add(2, 1)   // 3, runs is 2: different arguments</code></pre>
     },
     {
       level: 2,
+      minutes: 10,
       title: 'Any argument, and this',
       goal: 'Make the cache key exact for every kind of value',
       description: 'Key on any primitive, on objects by identity, and on this.',
@@ -154,6 +156,7 @@ b.m(1)         // 21, not 11</code></pre>
     },
     {
       level: 3,
+      minutes: 15,
       title: 'A bounded cache',
       goal: 'Add clear() and least recently used eviction',
       description: 'Add clear() and an optional maxSize with LRU eviction.',

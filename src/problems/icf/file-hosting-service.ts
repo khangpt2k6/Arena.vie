@@ -18,6 +18,11 @@ level adds methods and rules to the same class.</p>
 <code>File</code> class that holds a file's name and size. Using it is
 optional.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+usually only talk it through. Code it afterwards for extra practice.</p>
+
 <h3>Files</h3>
 <ul>
   <li>A file has a name and an integer size.</li>
@@ -41,7 +46,7 @@ export const fileHostingService: Problem = {
   title: 'File Hosting Service',
   difficulty: 'Medium',
   companies: ['hubspot'],
-  budgetMinutes: 50,
+  budgetMinutes: 40,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Quotas', 'Sorting'],
@@ -56,6 +61,7 @@ export const fileHostingService: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 10,
       title: "File operations",
       goal: "Add, size, delete",
       description: "The storage layer every later level builds on.",
@@ -115,6 +121,7 @@ service.get_file_size("/a/c.txt")      # None</code></pre>
     },
     {
       level: 2,
+      minutes: 10,
       title: "Ordered search",
       goal: "Filter by prefix and suffix",
       description: "Query the store with a two key ordering and a result cap.",
@@ -161,6 +168,7 @@ service.find_files("/nope", ".txt")     # []</code></pre>
     },
     {
       level: 3,
+      minutes: 20,
       title: "Users and quotas",
       goal: "Capacity accounting and account merges",
       description: "Files gain owners, and owners have a budget.",
@@ -243,6 +251,8 @@ service.add_file_by("alice", "a3", 601)     # None</code></pre>
     },
     {
       level: 4,
+      minutes: 20,
+      stretch: true,
       title: "Backup and restore",
       goal: "Snapshot state and rebuild it",
       description: "Capture a user's files and put them back later.",

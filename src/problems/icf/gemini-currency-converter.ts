@@ -17,6 +17,10 @@ levels. Each level adds methods and rules to the same class.</p>
 <p>Each level lists the methods it adds. The starter defines
 <code>PRECISION</code>, the decimal places of every valid currency.</p>
 
+<p class="note">Levels 1 and 2 are the core of a live round. Level 3 is
+stretch: interviewers usually only talk it through. Code it afterwards for
+extra practice.</p>
+
 <h3>Where this comes from</h3>
 <p>An April 2024 Gemini onsite, reported on LeetCode Discuss, had a pair
 programming round on skeleton code: given exchange rates, express an amount in
@@ -74,7 +78,7 @@ export const geminiCurrencyConverter: Problem = {
   slug: 'gemini-currency-converter',
   title: 'Currency Converter to USD',
   difficulty: 'Medium',
-  budgetMinutes: 50,
+  budgetMinutes: 40,
   companies: ['gemini'],
   category: 'icf',
   group: 'simulation',
@@ -90,6 +94,7 @@ export const geminiCurrencyConverter: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: 'Direct rates to USD',
       goal: 'Store rates and price an amount in USD',
       description: 'The onsite question itself, where the formatting is the whole test.',
@@ -156,6 +161,7 @@ c.to_usd("5", "DOGE")                # "ERROR unknown currency DOGE"</code></pre
     },
     {
       level: 2,
+      minutes: 25,
       title: 'Inverse rates and chains',
       goal: 'Go between any two currencies through the rates you have',
       description: 'The rates become a graph, and a rounding rule decides the last digit.',
@@ -225,6 +231,8 @@ SOL shows 6 places, so <code>6.6666666...</code> becomes
     },
     {
       level: 3,
+      minutes: 20,
+      stretch: true,
       title: 'Best rate',
       goal: 'Find the path that pays the most',
       description: 'Cycles appear, and the direct rate is not always the one to take.',

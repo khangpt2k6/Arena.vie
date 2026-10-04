@@ -16,6 +16,10 @@ levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds. Every method returns a string.</p>
 
+<p class="note">Levels 1 and 2 are the core of a live round. Level 3 is
+stretch: interviewers usually only talk it through. Code it afterwards for
+extra practice.</p>
+
 <p>Two reported Gemini questions sit behind this. In October 2024 a candidate
 got a Java skeleton with a <code>Transaction</code> class and had to write
 <code>getAverageBuyPrice(userId, currency, transactions)</code>. A 2022 phone
@@ -60,7 +64,7 @@ export const geminiPortfolioPnl: Problem = {
   title: 'Crypto Portfolio: Average Cost and P&L',
   difficulty: 'Medium',
   companies: ['gemini'],
-  budgetMinutes: 50,
+  budgetMinutes: 40,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Decimal arithmetic', 'FIFO', 'Finance'],
@@ -75,6 +79,7 @@ export const geminiPortfolioPnl: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: 'Average buy price',
       goal: 'Record trades, average the buys',
       description: "The October 2024 getAverageBuyPrice question.",
@@ -135,6 +140,7 @@ AVGBUY bob ETH                 3000.11</code></pre>
     },
     {
       level: 2,
+      minutes: 25,
       title: 'FIFO lots and realized P&L',
       goal: 'Sell oldest first, track profit',
       description: 'The 2022 phone screen: cumulative profit or loss.',
@@ -201,6 +207,8 @@ POSITION trader ETH            8</code></pre>
     },
     {
       level: 3,
+      minutes: 20,
+      stretch: true,
       title: 'Average cost and fees',
       goal: 'Cost basis of what is still open',
       description: 'Average cost accounting and a taker fee on every trade.',

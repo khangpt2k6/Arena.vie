@@ -60,6 +60,7 @@ export const jsTaggedLogger: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 5,
       title: 'Not in production',
       goal: 'Return a function that remembers its environment',
       description: 'A logger function that logs only outside production.',
@@ -96,6 +97,7 @@ quiet('server started', 8080)     // silent</code></pre>
     },
     {
       level: 2,
+      minutes: 10,
       title: 'Tags and levels',
       goal: 'Return several closures that share one tag',
       description: 'A factory for a logger that puts a tag in front of every message.',
@@ -143,6 +145,7 @@ pay.error('declined')         // console.error: [payments] declined</code></pre>
     },
     {
       level: 3,
+      minutes: 10,
       title: 'Prototypes',
       goal: 'Share one copy of each method across every logger',
       description: 'Rebuild the logger as a constructor with methods on its prototype.',
@@ -200,6 +203,7 @@ Object.hasOwn(app, 'info')     // false</code></pre>
     },
     {
       level: 4,
+      minutes: 15,
       title: 'Losing this, and getting it back',
       goal: 'Make methods safe to pass around without copying them onto instances',
       description: 'Handle detached method calls and hand out stable bound copies.',

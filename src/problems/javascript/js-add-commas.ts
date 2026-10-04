@@ -54,6 +54,7 @@ export const jsAddCommas: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 5,
       title: 'addCommas',
       goal: 'Add a method to every string and split by code point',
       description: "Make 'hello'.addCommas() return 'h,e,l,l,o'.",
@@ -90,6 +91,7 @@ String.prototype.addCommas = function () { ... }   // returns a string</code></p
     },
     {
       level: 2,
+      minutes: 5,
       title: 'A separator, and a polite prototype',
       goal: 'Take an optional argument and define the method like a built-in',
       description: 'Accept a separator, and keep the method out of for..in.',
@@ -136,6 +138,7 @@ keys                      // ['0', '1'], no 'addCommas'</code></pre>
     },
     {
       level: 3,
+      minutes: 10,
       title: 'Thousands separators by hand',
       goal: 'Group digits without the locale formatters',
       description: 'Format a number with commas between groups of three digits.',

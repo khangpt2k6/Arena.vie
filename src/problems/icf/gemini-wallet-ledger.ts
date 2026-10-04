@@ -15,6 +15,10 @@ come in three levels. Each level adds methods or rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
+<p class="note">Levels 1 and 2 are the core of a live round. Level 3 is
+stretch: interviewers usually only talk it through. Code it afterwards for
+extra practice.</p>
+
 <h3>Background</h3>
 <p>From 2017 to 2023 Gemini's backend take-home was the Jobcoin mixer, built on
 a tiny ledger API. Addresses were arbitrary strings, amounts were sent as
@@ -50,7 +54,7 @@ export const geminiWalletLedger: Problem = {
   title: 'Wallet Ledger: Idempotency and Holds',
   difficulty: 'Medium',
   companies: ['gemini'],
-  budgetMinutes: 50,
+  budgetMinutes: 35,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Idempotency', 'Decimal arithmetic'],
@@ -65,6 +69,7 @@ export const geminiWalletLedger: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 20,
       title: 'Mint, transfer, balance',
       goal: 'Move coins between addresses',
       description: 'Exact decimals and a history per address.',
@@ -134,6 +139,7 @@ ledger.history("carol")                           # []</code></pre>
     },
     {
       level: 2,
+      minutes: 15,
       title: 'Idempotent requests',
       goal: 'Make a retry safe',
       description: 'The same txid twice must never move money twice.',
@@ -192,6 +198,8 @@ ledger.history("bob")                             # ["p2 +25"]</code></pre>
     },
     {
       level: 3,
+      minutes: 20,
+      stretch: true,
       title: 'Holds',
       goal: 'Reserve funds before they leave',
       description: 'A pending withdrawal that completes or is cancelled later.',

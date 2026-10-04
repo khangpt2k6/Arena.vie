@@ -27,6 +27,11 @@ clock.</p>
 
 <p>Each level lists the methods it adds.</p>
 
+<p class="note">This follows the four level format of the 90 minute
+CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
+typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+usually only talk it through. Code it afterwards for extra practice.</p>
+
 <h3>Steps</h3>
 <ul>
   <li>A step has a name, a duration and a priority.</li>
@@ -50,7 +55,7 @@ export const buildScheduler: Problem = {
   slug: 'build-scheduler',
   title: 'Build Scheduler',
   difficulty: 'Hard',
-  budgetMinutes: 80,
+  budgetMinutes: 60,
   category: 'icf',
   group: 'simulation',
   topics: ['Simulation', 'Scheduling', 'Dependency graph', 'Retry', 'Dependency injection'],
@@ -65,6 +70,7 @@ export const buildScheduler: Problem = {
   levels: [
     {
       level: 1,
+      minutes: 15,
       title: 'The queue',
       goal: 'One step at a time, most urgent first',
       description: 'Run queued steps in priority order and move the clock as they finish.',
@@ -140,6 +146,7 @@ clock.now()                         # 6</code></pre>
     },
     {
       level: 2,
+      minutes: 20,
       title: 'The graph',
       goal: 'A step that cannot run until another one has',
       description: 'Let a step wait on other steps, and refuse a loop.',
@@ -208,6 +215,7 @@ scheduler.step()                       # "run deploy 4"</code></pre>
     },
     {
       level: 3,
+      minutes: 25,
       title: 'The bad run',
       goal: 'A step that comes back broken, and a clock that has to skip ahead',
       description: 'Give a broken step another go after a wait, and give up on it eventually.',
@@ -298,6 +306,8 @@ clock to 3, and runs <code>build</code> until 5.</p>
     },
     {
       level: 4,
+      minutes: 20,
+      stretch: true,
       title: 'A rule from outside',
       goal: 'The waiting rule arrives from outside, as an object',
       description: 'Take the backoff rule from the caller instead of deciding it yourself.',
