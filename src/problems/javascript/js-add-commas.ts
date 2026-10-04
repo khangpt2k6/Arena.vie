@@ -9,16 +9,6 @@ const description = `
 behave like one the language shipped with. This is a JavaScript round, so it
 ships in JavaScript only.</p>
 
-<h3>How HubSpot asks this</h3>
-<p>HubSpot's prep page says the JavaScript session is about the depths of the
-language, core functions rather than a framework. Candidates describe a run of
-small prompts that each get one step deeper, and after every answer the same
-two questions: "edge cases?" and "efficiency?". One reported prompt was this
-one, word for word: add commas between each character of a string, so that
-<code>'hello'.addCommas()</code> works. The follow-ups are about what extending
-a built-in actually does to the rest of the program, and about strings that are
-not plain ASCII.</p>
-
 <h3>Strings in JavaScript</h3>
 <ul>
   <li>A string is a sequence of UTF-16 code units. <code>'😀'.length</code> is 2, because that emoji is one code point stored as a surrogate pair.</li>
@@ -31,6 +21,17 @@ not plain ASCII.</p>
   <li>Strings are at most 1,000 code points long and never contain a lone surrogate.</li>
   <li>Use only the language itself. No libraries.</li>
 </ul>
+`
+
+const source = `
+<p>HubSpot's prep page says the JavaScript session is about the depths of the
+language, core functions rather than a framework. Candidates describe a run of
+small prompts that each get one step deeper, and after every answer the same
+two questions: "edge cases?" and "efficiency?". One reported prompt was this
+one, word for word: add commas between each character of a string, so that
+<code>'hello'.addCommas()</code> works. The follow-ups are about what extending
+a built-in actually does to the rest of the program, and about strings that are
+not plain ASCII.</p>
 `
 
 export const jsAddCommas: Problem = {
@@ -50,6 +51,7 @@ export const jsAddCommas: Problem = {
   summary:
     "Make 'hello'.addCommas() return 'h,e,l,l,o' without breaking emoji, add a separator and hide the method from for..in, then group a number's digits in threes by hand.",
   description,
+  source,
   functional: true,
   levels: [
     {

@@ -7,17 +7,11 @@ import starterJavaScript from './hubspot-expression-api.starter.js?raw'
 import starterPython from './hubspot-expression-api.starter.py?raw'
 
 const description = `
-<p>This is a practice version of the "HTTP GET" coding interview in HubSpot's
-final round, which candidates have reported since August 2025: GET JSON from an
-endpoint, parse it into objects, and compute results in three or four parts
-that build on each other. An October 2025 candidate described the data as an
-expression evaluator over a tree (r/leetcode), and Hack2Hire lists "evaluate a
-JSON expression tree" for HubSpot. The four parts below are built from those
-reports. They are not the actual question.</p>
-<p>In the interview you write the HTTP code yourself. Here the test harness hands
-you a client, and the four parts are methods the judge calls. Frontend
-candidates often take this round in JavaScript, so it runs in Python and in
-JavaScript with the same shape.</p>
+<h3>Objective</h3>
+<p>Fetch a set of expression trees as JSON from an endpoint, parse them into
+node objects of your own design, and evaluate them in four parts that build on
+each other. Each part is a method the judge calls. Solve it in Python or in
+JavaScript; the client and the class have the same shape in both.</p>
 
 <h3>The client</h3>
 <p>You are given an API client by the test harness. You must use this client
@@ -146,6 +140,20 @@ api.part4()   # ["c5", "a1", "a3"]</code></pre>
 <code>a3</code> on id.</p>
 `
 
+const source = `
+<p>This is a practice version of the "HTTP GET" coding interview in HubSpot's
+final round, which candidates have reported since August 2025: GET JSON from an
+endpoint, parse it into objects, and compute results in three or four parts
+that build on each other. An October 2025 candidate described the data as an
+expression evaluator over a tree (r/leetcode), and Hack2Hire lists "evaluate a
+JSON expression tree" for HubSpot. The four parts here are built from those
+reports. They are not the actual question.</p>
+<p>In the interview you write the HTTP code yourself. Here the test harness hands
+you a client, and the four parts are methods the judge calls. Frontend
+candidates often take this round in JavaScript, so it runs in Python and in
+JavaScript with the same shape.</p>
+`
+
 export const hubspotExpressionApi: Problem = {
   slug: 'hubspot-expression-api',
   title: 'HTTP GET Round: Expression Trees',
@@ -163,6 +171,7 @@ export const hubspotExpressionApi: Problem = {
   summary:
     "HubSpot's HTTP GET round: fetch a JSON expression forest and evaluate it in four parts, from arithmetic to refs with cycles.",
   description,
+  source,
   levels: [],
   hints: [
     'Start with one GET in a private method that caches the parsed result. Every part goes through it.',

@@ -17,9 +17,7 @@ rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">This follows the four level format of the 90 minute
-CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
-typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
 usually only talk it through. Code it afterwards for extra practice.</p>
 
 <h3>Approaches</h3>
@@ -49,6 +47,11 @@ first approach in <code>directions</code> is green.</p>
 </ul>
 `
 
+const source = `
+<p>This follows the four level format of the 90 minute CodeSignal assessment,
+where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+`
+
 export const trafficLightIntersection: Problem = {
   slug: 'traffic-light-intersection',
   title: 'Traffic Light Intersection',
@@ -65,6 +68,7 @@ export const trafficLightIntersection: Problem = {
   summary:
     'A junction that hands the green round in turn, then learns to yield to an ambulance, skip an empty approach and stop for a pedestrian.',
   description,
+  source,
   levels: [
     {
       level: 1,

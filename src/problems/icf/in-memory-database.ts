@@ -17,10 +17,8 @@ same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">This follows the four level format of the 90 minute
-CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
-typical pass. The whole solution is short, so all four levels count as core
-here.</p>
+<p class="note">The whole solution is short, so all four levels count as
+core.</p>
 
 <h3>Records</h3>
 <ul>
@@ -46,6 +44,11 @@ returns the failure value named in its own section.</p>
 </ul>
 `
 
+const source = `
+<p>This follows the four level format of the 90 minute CodeSignal assessment,
+where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+`
+
 export const inMemoryDatabase: Problem = {
   slug: 'in-memory-database',
   title: 'In Memory Database',
@@ -63,6 +66,7 @@ export const inMemoryDatabase: Problem = {
   summary:
     'A four level key-value store: fields on a key, ordered scans, per field expiry, then backup and restore with lifespans that survive the trip.',
   description,
+  source,
   levels: [
     {
       level: 1,

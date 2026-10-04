@@ -19,14 +19,6 @@ come in three levels. Each level adds methods or rules to the same class.</p>
 stretch: interviewers usually only talk it through. Code it afterwards for
 extra practice.</p>
 
-<h3>Background</h3>
-<p>From 2017 to 2023 Gemini's backend take-home was the Jobcoin mixer, built on
-a tiny ledger API. Addresses were arbitrary strings, amounts were sent as
-strings to preserve precision, and a transfer without enough coins came back as
-<code>422 Insufficient Funds</code>. One 2021 candidate was turned down because
-the "tests were not enough". Gemini's Money team owns the ledger behind every
-balance on the exchange. This problem is the live coding sized version of that
-ledger.</p>
 <p>Test your class yourself before you submit: an exact balance, one unit
 short, an address nobody has used.</p>
 
@@ -49,6 +41,16 @@ error string that starts with <code>ERROR</code>, and the exact strings are
 listed with each method.</p>
 `
 
+const source = `
+<p>From 2017 to 2023 Gemini's backend take-home was the Jobcoin mixer, built on
+a tiny ledger API. Addresses were arbitrary strings, amounts were sent as
+strings to preserve precision, and a transfer without enough coins came back as
+<code>422 Insufficient Funds</code>. One 2021 candidate was turned down because
+the "tests were not enough". Gemini's Money team owns the ledger behind every
+balance on the exchange. This problem is the live coding sized version of that
+ledger.</p>
+`
+
 export const geminiWalletLedger: Problem = {
   slug: 'gemini-wallet-ledger',
   title: 'Wallet Ledger: Idempotency and Holds',
@@ -66,6 +68,7 @@ export const geminiWalletLedger: Problem = {
   summary:
     'A three level coin ledger from the Gemini interview loop: mint and transfer with exact decimals, idempotent retries keyed by txid, then holds that reserve funds before they settle.',
   description,
+  source,
   levels: [
     {
       level: 1,

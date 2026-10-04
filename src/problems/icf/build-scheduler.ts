@@ -27,9 +27,7 @@ clock.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">This follows the four level format of the 90 minute
-CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
-typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
 usually only talk it through. Code it afterwards for extra practice.</p>
 
 <h3>Steps</h3>
@@ -51,6 +49,11 @@ usually only talk it through. Code it afterwards for extra practice.</p>
 </ul>
 `
 
+const source = `
+<p>This follows the four level format of the 90 minute CodeSignal assessment,
+where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+`
+
 export const buildScheduler: Problem = {
   slug: 'build-scheduler',
   title: 'Build Scheduler',
@@ -67,6 +70,7 @@ export const buildScheduler: Problem = {
   summary:
     'A build queue that runs one step at a time on a clock it was handed, then learns to wait on other steps, to retry the ones that break, and to take its retry rule from the caller.',
   description,
+  source,
   levels: [
     {
       level: 1,

@@ -18,9 +18,7 @@ level adds methods and rules to the same class.</p>
 <code>File</code> class that holds a file's name and size. Using it is
 optional.</p>
 
-<p class="note">This follows the four level format of the 90 minute
-CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
-typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
 usually only talk it through. Code it afterwards for extra practice.</p>
 
 <h3>Files</h3>
@@ -41,6 +39,11 @@ returns the failure value named in its own section.</p>
 </ul>
 `
 
+const source = `
+<p>This follows the four level format of the 90 minute CodeSignal assessment,
+where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+`
+
 export const fileHostingService: Problem = {
   slug: 'file-hosting-service',
   title: 'File Hosting Service',
@@ -58,6 +61,7 @@ export const fileHostingService: Problem = {
   summary:
     'A file hosting service that grows across four levels, from basic file operations to user quotas, account merges and snapshots.',
   description,
+  source,
   levels: [
     {
       level: 1,

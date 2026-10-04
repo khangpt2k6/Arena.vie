@@ -20,12 +20,6 @@ levels. Each level adds methods and rules to the same class.</p>
 stretch: interviewers usually only talk it through. Code it afterwards for
 extra practice.</p>
 
-<p>Two reported Gemini questions sit behind this. In October 2024 a candidate
-got a Java skeleton with a <code>Transaction</code> class and had to write
-<code>getAverageBuyPrice(userId, currency, transactions)</code>. A 2022 phone
-screen asked for the cumulative profit or loss after a list of buy and sell
-trades.</p>
-
 <h3>Commands</h3>
 <p>The runner creates one <code>Portfolio</code>, reads one command per line,
 calls the matching method and prints the string it returns. Each level's
@@ -59,6 +53,14 @@ table names its commands.</p>
 </ul>
 `
 
+const source = `
+<p>Two reported Gemini questions sit behind this. In October 2024 a candidate
+got a Java skeleton with a <code>Transaction</code> class and had to write
+<code>getAverageBuyPrice(userId, currency, transactions)</code>. A 2022 phone
+screen asked for the cumulative profit or loss after a list of buy and sell
+trades.</p>
+`
+
 export const geminiPortfolioPnl: Problem = {
   slug: 'gemini-portfolio-pnl',
   title: 'Crypto Portfolio: Average Cost and P&L',
@@ -76,6 +78,7 @@ export const geminiPortfolioPnl: Problem = {
   summary:
     'Two Gemini questions in one class: average buy price, then FIFO lots with realized P&L and oversell rejection, then average cost of open lots with a taker fee.',
   description,
+  source,
   levels: [
     {
       level: 1,

@@ -9,9 +9,7 @@ import starterPython from './hubspot-find-spammer.starter.py?raw'
 const description = `
 <h3>Objective</h3>
 <p>Find the spammer among <code>n</code> users of a messaging product, asking
-the message log as few questions as possible. HubSpot interviewers asked this
-in a 2025 onsite as a variant of Find the Celebrity, with the follow-up
-"now do it with the fewest <code>hasMessaged</code> calls".</p>
+the message log as few questions as possible.</p>
 
 <p>You are given a message log by the test harness. You must use it as-is:</p>
 
@@ -74,6 +72,12 @@ find_spammer(log, 4)   # 2, using at most 9 calls
 find_spammer(log, 3)   # -1</code></pre>
 `
 
+const source = `
+<p>HubSpot interviewers asked this in a 2025 onsite as a variant of Find the
+Celebrity, with the follow-up "now do it with the fewest
+<code>hasMessaged</code> calls".</p>
+`
+
 export const hubspotFindSpammer: Problem = {
   slug: 'hubspot-find-spammer',
   title: 'Find the Spammer',
@@ -92,6 +96,7 @@ export const hubspotFindSpammer: Problem = {
   summary:
     'Among n users, find the one who messaged everyone and heard from no one, using a judge-written log and at most 3(n - 1) calls to has_messaged.',
   description,
+  source,
   functional: true,
   levels: [],
   hints: [

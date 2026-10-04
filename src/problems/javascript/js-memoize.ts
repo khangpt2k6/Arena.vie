@@ -11,7 +11,16 @@ result without running <code>fn</code> again. Then make it correct for every
 kind of argument, and then make its memory bounded. This is a JavaScript round,
 so it ships in JavaScript only.</p>
 
-<h3>How HubSpot asks this</h3>
+<h3>How the judge counts</h3>
+<ul>
+  <li>The judge memoizes functions of its own. Each one counts how many times it really ran.</li>
+  <li>Every call line prints the result and then <code>calls=N</code>: how many times the wrapped function has run since the <code>Memo</code> line that wrapped it. A call that came from the cache leaves <code>N</code> where it was.</li>
+  <li>Results print with <code>JSON.stringify</code> for strings and objects, and as <code>String(value)</code> otherwise, so <code>undefined</code> shows as <code>undefined</code>.</li>
+  <li>Every function the judge wraps is pure: the same arguments always give the same result.</li>
+</ul>
+`
+
+const source = `
 <p>HubSpot's prep page says the JavaScript session is about the depths of the
 language, core functions rather than a framework. Frontend candidates in 2025
 listed memoization next to closures and the prototype as the topics of a round
@@ -20,14 +29,6 @@ words, to "create a memoisation method for caching". The first answer takes a
 minute. The interviewer then asks "edge cases?" and "efficiency?" until the
 cache key and the cache size are both right. LeetCode 2623, Memoize, is the
 first level of this problem.</p>
-
-<h3>How the judge counts</h3>
-<ul>
-  <li>The judge memoizes functions of its own. Each one counts how many times it really ran.</li>
-  <li>Every call line prints the result and then <code>calls=N</code>: how many times the wrapped function has run since the <code>Memo</code> line that wrapped it. A call that came from the cache leaves <code>N</code> where it was.</li>
-  <li>Results print with <code>JSON.stringify</code> for strings and objects, and as <code>String(value)</code> otherwise, so <code>undefined</code> shows as <code>undefined</code>.</li>
-  <li>Every function the judge wraps is pure: the same arguments always give the same result.</li>
-</ul>
 `
 
 export const jsMemoize: Problem = {
@@ -48,6 +49,7 @@ export const jsMemoize: Problem = {
   summary:
     'Memoize a function of numbers, then key correctly on any argument and on this, then add clear() and a maxSize with least recently used eviction.',
   description,
+  source,
   functional: true,
   levels: [
     {

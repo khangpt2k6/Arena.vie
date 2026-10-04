@@ -18,9 +18,7 @@ tick.</p>
 
 <p>Level 1 lists its methods. No later level adds a method.</p>
 
-<p class="note">This follows the four level format of the 90 minute
-CodeSignal assessment, where clearing levels 1 and 2 plus part of level 3 is a
-typical pass. Levels 1 to 3 are the core here. Level 4 is stretch: interviewers
+<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
 usually only talk it through. Code it afterwards for extra practice.</p>
 
 <h3>Constructor</h3>
@@ -47,6 +45,11 @@ usually only talk it through. Code it afterwards for extra practice.</p>
 </ul>
 `
 
+const source = `
+<p>This follows the four level format of the 90 minute CodeSignal assessment,
+where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+`
+
 export const overheatController: Problem = {
   slug: 'overheat-prevention-controller',
   title: 'Overheat Prevention Controller',
@@ -63,6 +66,7 @@ export const overheatController: Problem = {
   summary:
     'A multi-core thermal simulation with shared passive cooling, active cooling that carries a vibration penalty, thermal shutdown and restart.',
   description,
+  source,
   levels: [
     {
       level: 1,
