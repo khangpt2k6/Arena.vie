@@ -520,6 +520,11 @@ export interface Problem {
   topics: string[]
   /** The specific OOP skill this problem is meant to build. */
   oopFocus: string[]
+  /**
+   * Where the problem came from (which report, round or year), as HTML.
+   * Rendered folded under the statement so the statement reads first.
+   */
+  source?: string
   summary: string
   description: string
   levels: LevelSpec[]

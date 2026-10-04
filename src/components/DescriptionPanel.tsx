@@ -259,20 +259,6 @@ export function DescriptionPanel({
               ))}
             </div>
 
-            <section className="relative mt-5 overflow-hidden rounded-xl bg-surface-alt/70 px-4 py-3 ring-1 ring-inset ring-line">
-              <h2 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                <Sparkle size={11} still className="text-brand" />
-                Focus
-              </h2>
-              <ul className="mt-2 space-y-1.5 text-[13px] leading-5 text-ink-soft">
-                {problem.oopFocus.map((focus) => (
-                  <li key={focus} className="flex gap-2.5">
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 rounded-[1px] bg-brand" />
-                    {focus}
-                  </li>
-                ))}
-              </ul>
-            </section>
 
             {showsPacing(problem) && <PacingNote problem={problem} />}
 
@@ -357,6 +343,36 @@ export function DescriptionPanel({
                 ))}
               </div>
             )}
+
+            {/* The statement is what a reader came for, so the extras sit
+                under it, folded: what the problem trains and where it came
+                from. */}
+            <div className="mt-8 space-y-2">
+              {problem.source && (
+                <details className="group rounded-xl bg-surface-alt/60 px-4 py-2.5 ring-1 ring-inset ring-line">
+                  <summary className="cursor-pointer text-[12.5px] font-semibold text-ink-soft hover:text-ink">
+                    Where this comes from
+                  </summary>
+                  <div className="prose-problem mt-2 text-[13px]" dangerouslySetInnerHTML={{ __html: problem.source }} />
+                </details>
+              )}
+              {problem.oopFocus.length > 0 && (
+                <details className="group rounded-xl bg-surface-alt/60 px-4 py-2.5 ring-1 ring-inset ring-line">
+                  <summary className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
+                    <Sparkle size={11} still className="text-brand" />
+                    What this trains
+                  </summary>
+                  <ul className="mt-2 space-y-1.5 text-[13px] leading-5 text-ink-soft">
+                    {problem.oopFocus.map((focus) => (
+                      <li key={focus} className="flex gap-2.5">
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 rounded-[1px] bg-brand" />
+                        {focus}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
           </>
         )}
 
