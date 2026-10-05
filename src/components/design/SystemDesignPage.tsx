@@ -14,6 +14,7 @@ import { DifficultyBadge } from '../badges'
 import { CompanyTagChip } from '../companies/CompanyTagMark'
 import { SpoilerGate } from '../SpoilerGate'
 import { Segmented } from '../ui/Segmented'
+import { SplitPane } from '../SplitPane'
 import { Answer, Settings } from '../codebase/AssistantPanel'
 import { clearBoard } from './boardStore'
 
@@ -26,6 +27,17 @@ const CARD = 'min-h-0 min-w-0 rounded-xl border border-line bg-surface'
 export const DESIGN_PASS = 0.8
 
 type View = 'answer' | 'board' | 'check' | 'feedback'
+
+const DESK = '(min-width: 1024px)'
+const STATEMENT_KEY = 'oop-arena.design.statement-open.v1'
+
+function readStatementOpen(): boolean {
+  try {
+    return localStorage.getItem(STATEMENT_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
 
 interface Draft {
   answers: Partial<Record<DesignStageId, string>>
@@ -124,7 +136,10 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   const progress = useProblemProgress(problem.slug)
   const { session } = useAuth()
   const [draft, setDraft] = useState<Draft>(() => decodeDraft(getDraft(problem.slug, 'python')))
-  const [view, setView] = useState<View>('answer')
+  // The round is mostly drawing, so the board is what opens first.
+  const [view, setView] = useState<View>('board')
+  const [desk, setDesk] = useState(() => typeof window === 'undefined' || window.matchMedia(DESK).matches)
+  const [statementOpen, setStatementOpen] = useState(readStatementOpen)
   const [showReference, setShowReference] = useState(false)
   const [recorded, setRecorded] = useState<{ ticked: number; total: number } | null>(null)
   const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
@@ -146,6 +161,21 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   }, [draft, problem.slug])
 
   useEffect(() => () => abort.current?.abort(), [])
+
+  useEffect(() => {
+    const query = window.matchMedia(DESK)
+    const sync = () => setDesk(query.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STATEMENT_KEY, statementOpen ? '1' : '0')
+    } catch {
+      // Blocked storage: the statement just opens every visit.
+    }
+  }, [statementOpen])
 
   const index = problems.findIndex((entry) => entry.slug === problem.slug)
   const previousProblem = index > 0 ? problems[index - 1] : undefined
@@ -476,78 +506,138 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
     </div>
   )
 
+  const statement = (
+    <main className={`${CARD} shrink-0 lg:h-full lg:overflow-y-auto`}>
+      <div className="px-4 py-4 sm:px-5">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h1 className="text-[19px] font-bold text-ink">{problem.title}</h1>
+          <DifficultyBadge value={problem.difficulty} />
+          <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] font-bold tracking-[0.05em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70">
+            System design
+          </span>
+          {solved && <span className="text-[12px] font-semibold text-easy">Solved</span>}
+          {desk && (
+            <button
+              type="button"
+              onClick={() => setStatementOpen(false)}
+              className="btn-icon press ml-auto"
+              title="Hide the statement and give the board the room"
+              aria-label="Hide the statement"
+              data-testid="design-statement-hide"
+            >
+              <Chevron />
+            </button>
+          )}
+        </div>
+        {(problem.companies?.length ?? 0) > 0 && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {problem.companies!.map((id) => (
+              <CompanyTagChip key={id} id={id} />
+            ))}
+          </div>
+        )}
+        <p className="text-[12.5px] leading-[1.5] text-muted">
+          {problem.budgetMinutes} minutes. The interviewer pastes the requirements below and expects you to drive: clarify, sketch the API and data, draw it, then go deep where they push.
+        </p>
+        <div className="prose-problem mt-1" data-testid="design-prompt" dangerouslySetInnerHTML={{ __html: spec.prompt }} />
+        {followUps}
+        <details className="mt-4 rounded-lg border border-line px-3 py-2">
+          <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Where this comes from</summary>
+          <div className="prose-problem prose-compact mt-1 text-[13px]" dangerouslySetInnerHTML={{ __html: spec.source }} />
+        </details>
+        {problem.hints.length > 0 && (
+          <details className="mt-2 rounded-lg border border-line px-3 py-2">
+            <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Hints</summary>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12.5px] text-ink-soft">
+              {problem.hints.map((hint) => (
+                <li key={hint}>{hint}</li>
+              ))}
+            </ol>
+          </details>
+        )}
+      </div>
+    </main>
+  )
+
+  // Folded, the statement leaves a thin strip behind so it is one click away
+  // and the open follow-up count stays in sight.
+  const rail = (
+    <button
+      type="button"
+      onClick={() => setStatementOpen(true)}
+      className={`${CARD} press flex w-10 shrink-0 flex-col items-center gap-3 py-2.5 text-muted hover:text-ink`}
+      title="Show the statement"
+      aria-label="Show the statement"
+      data-testid="design-statement-show"
+    >
+      <Chevron flip />
+      <span className="text-[12px] font-semibold tracking-[0.04em] [writing-mode:vertical-rl]">Statement</span>
+      {draft.followUps > 0 && (
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-[10.5px] font-bold text-brand-dark ring-1 ring-inset ring-brand-ring/70" title={`${draft.followUps} follow-ups asked`}>
+          {draft.followUps}
+        </span>
+      )}
+    </button>
+  )
+
+  const workPanel = (
+    <aside ref={panel} className={`${CARD} flex shrink-0 scroll-mt-2 flex-col lg:h-full lg:overflow-hidden`}>
+      <div className="flex shrink-0 overflow-x-auto border-b border-line px-3 py-2">
+        <Segmented<View>
+          label="Answer views"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'board', label: 'Diagram' },
+            { value: 'answer', label: 'Answer' },
+            { value: 'check', label: 'Rubric' },
+            { value: 'feedback', label: 'AI feedback' },
+          ]}
+        />
+      </div>
+      {view === 'board' ? (
+        <div className="h-[70vh] min-h-[420px] lg:h-auto lg:min-h-0 lg:flex-1" data-testid="design-board">
+          <Suspense fallback={<p className="p-4 text-[13px] text-muted">Loading the whiteboard...</p>}>
+            <SoloBoard key={boardEpoch} slug={problem.slug} />
+          </Suspense>
+        </div>
+      ) : (
+        <div className="min-h-0 lg:flex-1 lg:overflow-y-auto">
+          {view === 'answer' && answerView}
+          {view === 'check' && checkView}
+          {view === 'feedback' && feedbackView}
+        </div>
+      )}
+    </aside>
+  )
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-2 p-2">
       {actionBar}
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:overflow-hidden">
-        <main className={`${CARD} shrink-0 lg:shrink lg:overflow-y-auto`}>
-          <div className="px-4 py-4 sm:px-5">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h1 className="text-[19px] font-bold text-ink">{problem.title}</h1>
-              <DifficultyBadge value={problem.difficulty} />
-              <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] font-bold tracking-[0.05em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70">
-                System design
-              </span>
-              {solved && <span className="text-[12px] font-semibold text-easy">Solved</span>}
-            </div>
-            {(problem.companies?.length ?? 0) > 0 && (
-              <div className="mb-3 flex flex-wrap gap-2">
-                {problem.companies!.map((id) => (
-                  <CompanyTagChip key={id} id={id} />
-                ))}
-              </div>
-            )}
-            <p className="text-[12.5px] leading-[1.5] text-muted">
-              {problem.budgetMinutes} minutes. The interviewer pastes the requirements below and expects you to drive: clarify, sketch the API and data, draw it, then go deep where they push.
-            </p>
-            <div className="prose-problem mt-1" data-testid="design-prompt" dangerouslySetInnerHTML={{ __html: spec.prompt }} />
-            {followUps}
-            <details className="mt-4 rounded-lg border border-line px-3 py-2">
-              <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Where this comes from</summary>
-              <div className="prose-problem prose-compact mt-1 text-[13px]" dangerouslySetInnerHTML={{ __html: spec.source }} />
-            </details>
-            {problem.hints.length > 0 && (
-              <details className="mt-2 rounded-lg border border-line px-3 py-2">
-                <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Hints</summary>
-                <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12.5px] text-ink-soft">
-                  {problem.hints.map((hint) => (
-                    <li key={hint}>{hint}</li>
-                  ))}
-                </ol>
-              </details>
-            )}
-          </div>
-        </main>
-
-        <aside ref={panel} className={`${CARD} flex shrink-0 scroll-mt-2 flex-col lg:shrink lg:overflow-hidden`}>
-          <div className="flex shrink-0 overflow-x-auto border-b border-line px-3 py-2">
-            <Segmented<View>
-              label="Answer views"
-              value={view}
-              onChange={setView}
-              options={[
-                { value: 'answer', label: 'Answer' },
-                { value: 'board', label: 'Diagram' },
-                { value: 'check', label: 'Rubric' },
-                { value: 'feedback', label: 'AI feedback' },
-              ]}
+      {desk ? (
+        <div className="flex min-h-0 flex-1 gap-2">
+          {!statementOpen && rail}
+          <div className="min-h-0 min-w-0 flex-1">
+            <SplitPane
+              direction="horizontal"
+              initial={30}
+              min={18}
+              max={55}
+              storageKey="design.statement"
+              label="Resize the statement and the board"
+              collapse={statementOpen ? 'none' : 'first'}
+              gutter
+              first={statement}
+              second={workPanel}
             />
           </div>
-          {view === 'board' ? (
-            <div className="h-[70vh] min-h-[420px] lg:h-auto lg:min-h-0 lg:flex-1" data-testid="design-board">
-              <Suspense fallback={<p className="p-4 text-[13px] text-muted">Loading the whiteboard...</p>}>
-                <SoloBoard key={boardEpoch} slug={problem.slug} />
-              </Suspense>
-            </div>
-          ) : (
-            <div className="min-h-0 lg:flex-1 lg:overflow-y-auto">
-              {view === 'answer' && answerView}
-              {view === 'check' && checkView}
-              {view === 'feedback' && feedbackView}
-            </div>
-          )}
-        </aside>
-      </div>
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+          {statement}
+          {workPanel}
+        </div>
+      )}
 
       <Celebration
         details={celebration}
