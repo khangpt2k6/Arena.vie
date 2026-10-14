@@ -26,6 +26,12 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/hubspot.svg',
     rounds: 'CodeSignal 4 level OA, HTTP GET coding round, API take-home, live coding',
   },
+  rippling: {
+    id: 'rippling',
+    name: 'Rippling',
+    logo: '/logos/company/rippling.svg',
+    rounds: 'HackerRank OA, 60 minute CodePair rounds (LeetCode medium/hard with follow-ups, code must run), practical OOP classics from SDE-1 up',
+  },
 }
 
 export const ALL_COMPANY_TAGS: CompanyTag[] = Object.keys(COMPANY_TAGS) as CompanyTag[]
