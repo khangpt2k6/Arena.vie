@@ -54,7 +54,9 @@ import { geminiWalletLedger } from './icf/gemini-wallet-ledger'
 import { geminiMatchingEngine } from './icf/gemini-matching-engine'
 import { geminiPortfolioPnl } from './icf/gemini-portfolio-pnl'
 import { inMemoryDatabase } from './icf/in-memory-database'
+import { ripplingDeliveryCost } from './icf/rippling-delivery-cost'
 import { ripplingKvTransactions } from './icf/rippling-kv-transactions'
+import { ripplingMusicAnalytics } from './icf/rippling-music-analytics'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
 import { circuitBreaker } from './integration/circuit-breaker'
@@ -199,7 +201,9 @@ export const problems: Problem[] = [
   geminiCurrencyConverter,
   geminiPortfolioPnl,
   geminiWalletLedger,
+  ripplingMusicAnalytics,
   ripplingKvTransactions,
+  ripplingDeliveryCost,
   bankingSystem,
   documentEditor,
   geminiMatchingEngine,

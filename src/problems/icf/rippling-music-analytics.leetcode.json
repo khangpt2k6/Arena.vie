@@ -1,0 +1,71 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "MusicPlayer",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addSong", "params": [{ "name": "name", "type": "string" }], "returns": "integer" },
+        {
+          "name": "playSong",
+          "params": [{ "name": "songId", "type": "integer" }, { "name": "userId", "type": "integer" }],
+          "returns": "string"
+        },
+        { "name": "getAnalytics", "params": [], "returns": "list<string>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "MusicPlayer",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addSong", "params": [{ "name": "name", "type": "string" }], "returns": "integer" },
+        {
+          "name": "playSong",
+          "params": [{ "name": "songId", "type": "integer" }, { "name": "userId", "type": "integer" }],
+          "returns": "string"
+        },
+        { "name": "getAnalytics", "params": [], "returns": "list<string>" },
+        {
+          "name": "recentSongs",
+          "params": [{ "name": "userId", "type": "integer" }, { "name": "k", "type": "integer" }],
+          "returns": "list<string>"
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "MusicPlayer",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addSong", "params": [{ "name": "name", "type": "string" }], "returns": "integer" },
+        {
+          "name": "playSong",
+          "params": [{ "name": "songId", "type": "integer" }, { "name": "userId", "type": "integer" }],
+          "returns": "string"
+        },
+        { "name": "getAnalytics", "params": [], "returns": "list<string>" },
+        {
+          "name": "recentSongs",
+          "params": [{ "name": "userId", "type": "integer" }, { "name": "k", "type": "integer" }],
+          "returns": "list<string>"
+        },
+        {
+          "name": "starSong",
+          "params": [{ "name": "userId", "type": "integer" }, { "name": "songId", "type": "integer" }],
+          "returns": "boolean"
+        },
+        {
+          "name": "unstarSong",
+          "params": [{ "name": "userId", "type": "integer" }, { "name": "songId", "type": "integer" }],
+          "returns": "boolean"
+        },
+        {
+          "name": "lastStarred",
+          "params": [{ "name": "userId", "type": "integer" }, { "name": "n", "type": "integer" }],
+          "returns": "list<string>"
+        }
+      ]
+    }
+  ]
+}
