@@ -1,0 +1,19 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "medianSalary",
+      "params": [
+        { "name": "sales", "type": "list<string>" },
+        { "name": "marketing", "type": "list<string>" }
+      ],
+      "returns": "double"
+    },
+    {
+      "kind": "function",
+      "name": "medianSalaryAcrossTeams",
+      "params": [{ "name": "teams", "type": "list<list<string>>" }],
+      "returns": "double"
+    }
+  ]
+}

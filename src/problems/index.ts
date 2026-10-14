@@ -11,6 +11,7 @@ import { hubspotFrequentSubstring } from './algorithms/hubspot-frequent-substrin
 import { ripplingDocumentWords } from './algorithms/rippling-document-words'
 import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-depth'
 import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smallest-string'
+import { ripplingMedianSalary } from './algorithms/rippling-median-salary'
 import { ripplingMedianSortedArrays } from './algorithms/rippling-median-sorted-arrays'
 import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
@@ -151,6 +152,7 @@ export const problems: Problem[] = [
   ripplingOrgChartHeight,
   geminiBatchSettlements,
   ripplingMedianSortedArrays,
+  ripplingMedianSalary,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

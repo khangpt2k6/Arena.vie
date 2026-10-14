@@ -31,6 +31,9 @@ problem usually goes wrong. The idea fits in two lines and the index edges
 (an empty side, a cut at either end, an odd total) are where the time goes.
 Rippling's live rounds expect code that runs, so the cases here lean on those
 edges.</p>
+<p>Rippling also asks it in disguise: payroll exports of salary, name and
+designation strings, sorted highest first, for two teams and then n teams.
+That version is Median Salary Across Teams on this site. Do this one first.</p>
 `
 
 export const ripplingMedianSortedArrays: Problem = {

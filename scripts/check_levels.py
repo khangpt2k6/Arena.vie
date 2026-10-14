@@ -159,6 +159,13 @@ RULES = {
     },
     # Rippling, LeetCode format. Function levels are kept apart by input
     # shape, design levels by which methods the operations line calls.
+    # Level 2 is the only one whose input is a list of lists.
+    "rippling-median-salary": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ["[["]},
+        "input_required": {2: "[["},
+    },
     "rippling-parentheses-depth": {
         "forbidden": {},
         "required": {},
