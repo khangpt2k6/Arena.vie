@@ -1,0 +1,212 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "ArticleVotes",
+      "constructorParams": [],
+      "methods": [
+        {
+          "name": "addArticle",
+          "params": [
+            {
+              "name": "title",
+              "type": "string"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "upvote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "downvote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "getScore",
+          "params": [
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "ArticleVotes",
+      "constructorParams": [],
+      "methods": [
+        {
+          "name": "addArticle",
+          "params": [
+            {
+              "name": "title",
+              "type": "string"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "upvote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "downvote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "getScore",
+          "params": [
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "getLastFlips",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "k",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer[]"
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "ArticleVotes",
+      "constructorParams": [],
+      "methods": [
+        {
+          "name": "addArticle",
+          "params": [
+            {
+              "name": "title",
+              "type": "string"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "upvote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "downvote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "getScore",
+          "params": [
+            {
+              "name": "articleId",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "getLastFlips",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            },
+            {
+              "name": "k",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer[]"
+        },
+        {
+          "name": "getArticlesByScore",
+          "params": [],
+          "returns": "integer[]"
+        },
+        {
+          "name": "getUserLastVote",
+          "params": [
+            {
+              "name": "userId",
+              "type": "integer"
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    }
+  ]
+}

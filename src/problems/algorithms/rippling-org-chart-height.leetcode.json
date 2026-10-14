@@ -1,0 +1,25 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "orgHeight",
+      "params": [
+        { "name": "n", "type": "integer" },
+        { "name": "managers", "type": "integer[]" },
+        { "name": "reportees", "type": "integer[]" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "minPromotions",
+      "params": [
+        { "name": "n", "type": "integer" },
+        { "name": "managers", "type": "integer[]" },
+        { "name": "reportees", "type": "integer[]" },
+        { "name": "h", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

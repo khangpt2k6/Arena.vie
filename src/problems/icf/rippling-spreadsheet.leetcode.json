@@ -1,0 +1,19 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "Spreadsheet",
+      "constructorParams": [],
+      "methods": [
+        {
+          "name": "setCell",
+          "params": [{ "name": "cell", "type": "string" }, { "name": "value", "type": "string" }],
+          "returns": "boolean"
+        },
+        { "name": "getCell", "params": [{ "name": "cell", "type": "string" }], "returns": "integer" },
+        { "name": "resetCell", "params": [{ "name": "cell", "type": "string" }], "returns": "void" },
+        { "name": "getRaw", "params": [{ "name": "cell", "type": "string" }], "returns": "string" }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import { ripplingDocumentWords } from './algorithms/rippling-document-words'
 import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-depth'
 import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smallest-string'
 import { ripplingMedianSortedArrays } from './algorithms/rippling-median-sorted-arrays'
+import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -57,6 +58,8 @@ import { inMemoryDatabase } from './icf/in-memory-database'
 import { ripplingDeliveryCost } from './icf/rippling-delivery-cost'
 import { ripplingKvTransactions } from './icf/rippling-kv-transactions'
 import { ripplingMusicAnalytics } from './icf/rippling-music-analytics'
+import { ripplingSpreadsheet } from './icf/rippling-spreadsheet'
+import { ripplingArticleVotes } from './icf/rippling-article-votes'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
 import { circuitBreaker } from './integration/circuit-breaker'
@@ -145,6 +148,7 @@ export const problems: Problem[] = [
   ripplingDocumentWords,
   ripplingParenthesesDepth,
   ripplingRobotSmallestString,
+  ripplingOrgChartHeight,
   geminiBatchSettlements,
   ripplingMedianSortedArrays,
   // Encapsulation & modelling
@@ -203,6 +207,8 @@ export const problems: Problem[] = [
   geminiWalletLedger,
   ripplingMusicAnalytics,
   ripplingKvTransactions,
+  ripplingArticleVotes,
+  ripplingSpreadsheet,
   ripplingDeliveryCost,
   bankingSystem,
   documentEditor,
