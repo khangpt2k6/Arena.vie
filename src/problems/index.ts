@@ -8,6 +8,9 @@ import { geminiOrderBacklog } from './algorithms/gemini-order-backlog'
 import { geminiStringCompression } from './algorithms/gemini-string-compression'
 import { geminiTradingDesks } from './algorithms/gemini-trading-desks'
 import { hubspotFrequentSubstring } from './algorithms/hubspot-frequent-substring'
+import { ripplingDocumentWords } from './algorithms/rippling-document-words'
+import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-depth'
+import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smallest-string'
 import { ripplingMedianSortedArrays } from './algorithms/rippling-median-sorted-arrays'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
@@ -135,6 +138,9 @@ export const problems: Problem[] = [
   hubspotFrequentSubstring,
   geminiExchangeRates,
   geminiOrderBacklog,
+  ripplingDocumentWords,
+  ripplingParenthesesDepth,
+  ripplingRobotSmallestString,
   geminiBatchSettlements,
   ripplingMedianSortedArrays,
   // Encapsulation & modelling

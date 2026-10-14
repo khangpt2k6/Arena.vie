@@ -1,0 +1,5 @@
+{
+  "levels": [
+    { "kind": "function", "name": "robotWithString", "params": [{ "name": "s", "type": "string" }], "returns": "string" }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "countWords",
+      "params": [
+        { "name": "document", "type": "string" },
+        { "name": "delimiters", "type": "string" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "mostFrequentWord",
+      "params": [
+        { "name": "document", "type": "string" },
+        { "name": "delimiters", "type": "string" }
+      ],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "topKFrequentWords",
+      "params": [
+        { "name": "document", "type": "string" },
+        { "name": "delimiters", "type": "string" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}
