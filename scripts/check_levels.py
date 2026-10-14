@@ -157,6 +157,58 @@ RULES = {
         },
         "required": {3: "count ", 5: "roll ", 7: "absent "},
     },
+    # Rippling, LeetCode format. Function levels are kept apart by input
+    # shape, design levels by which methods the operations line calls.
+    "rippling-parentheses-depth": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ["[", "{"]},
+        "input_required": {2: "["},
+    },
+    "rippling-expense-rules": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ["max_trip"]},
+        "input_required": {2: "max_trip"},
+    },
+    "rippling-kv-transactions": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ['"begin"', '"commit"', '"rollback"']},
+        "input_required": {2: '"begin"'},
+    },
+    "rippling-delivery-cost": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {
+            1: ['"payUpTo"', '"getTotalCostUnpaid"', '"maxActiveDrivers"'],
+            2: ['"maxActiveDrivers"'],
+        },
+        "input_required": {2: '"payUpTo"', 3: '"maxActiveDrivers"'},
+    },
+    "rippling-music-analytics": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {
+            1: ['"recentSongs"', '"starSong"', '"unstarSong"', '"lastStarred"'],
+            2: ['"starSong"', '"unstarSong"', '"lastStarred"'],
+        },
+        "input_required": {2: '"recentSongs"', 3: '"starSong"'},
+    },
+    # A cycle is the only way setCell answers false.
+    "rippling-spreadsheet": {
+        "forbidden": {2: ["false"]},
+        "required": {3: "false"},
+    },
+    "rippling-article-votes": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {
+            1: ['"getLastFlips"', '"getArticlesByScore"', '"getUserLastVote"'],
+            2: ['"getArticlesByScore"', '"getUserLastVote"'],
+        },
+        "input_required": {2: '"getLastFlips"', 3: '"getUserLastVote"'},
+    },
 }
 
 MIN_CASES_PER_LEVEL = 5
