@@ -32,6 +32,7 @@ import { libraryLateFees } from './codebase/library-late-fees/meta'
 import { dateRange } from './classic/date-range'
 import { elevatorSystem } from './classic/elevator-system'
 import { expenseSplitter } from './classic/expense-splitter'
+import { ripplingExpenseRules } from './classic/rippling-expense-rules'
 import { lruCache } from './classic/lru-cache'
 import { meetingScheduler } from './classic/meeting-scheduler'
 import { moneyValueObject } from './classic/money-value-object'
@@ -53,6 +54,7 @@ import { geminiWalletLedger } from './icf/gemini-wallet-ledger'
 import { geminiMatchingEngine } from './icf/gemini-matching-engine'
 import { geminiPortfolioPnl } from './icf/gemini-portfolio-pnl'
 import { inMemoryDatabase } from './icf/in-memory-database'
+import { ripplingKvTransactions } from './icf/rippling-kv-transactions'
 import { trafficLightIntersection } from './icf/traffic-light-intersection'
 import { overheatController } from './icf/overheat-controller'
 import { circuitBreaker } from './integration/circuit-breaker'
@@ -186,6 +188,7 @@ export const problems: Problem[] = [
   elevatorSystem,
   // Pluggable systems
   middlewarePipeline,
+  ripplingExpenseRules,
   expenseSplitter,
   rateLimiter,
   eventBus,
@@ -196,6 +199,7 @@ export const problems: Problem[] = [
   geminiCurrencyConverter,
   geminiPortfolioPnl,
   geminiWalletLedger,
+  ripplingKvTransactions,
   bankingSystem,
   documentEditor,
   geminiMatchingEngine,

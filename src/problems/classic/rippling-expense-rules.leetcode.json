@@ -1,0 +1,13 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "evaluateRules",
+      "params": [
+        { "name": "rules", "type": "list<list<string>>" },
+        { "name": "expenses", "type": "list<list<string>>" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}

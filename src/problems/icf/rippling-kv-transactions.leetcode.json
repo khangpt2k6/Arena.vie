@@ -1,0 +1,40 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "KeyValueStore",
+      "constructorParams": [],
+      "methods": [
+        { "name": "set", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "string" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "string" },
+        { "name": "delete", "params": [{ "name": "key", "type": "string" }], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "KeyValueStore",
+      "constructorParams": [],
+      "methods": [
+        { "name": "set", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "string" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "string" },
+        { "name": "delete", "params": [{ "name": "key", "type": "string" }], "returns": "boolean" },
+        { "name": "begin", "params": [], "returns": "void" },
+        { "name": "commit", "params": [], "returns": "boolean" },
+        { "name": "rollback", "params": [], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "KeyValueStore",
+      "constructorParams": [],
+      "methods": [
+        { "name": "set", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "string" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "string" },
+        { "name": "delete", "params": [{ "name": "key", "type": "string" }], "returns": "boolean" },
+        { "name": "begin", "params": [], "returns": "void" },
+        { "name": "commit", "params": [], "returns": "boolean" },
+        { "name": "rollback", "params": [], "returns": "boolean" }
+      ]
+    }
+  ]
+}
