@@ -40,8 +40,12 @@ string parsing question to find median of the merge of two sorted lists",
 and a 1point3acres full stack intern report lists "parsing lists and
 computing median with complexity analysis" in the first video round. A
 Rippling intern candidate in October 2026 got the median question and was
-cut over the string handling. The plain version, with integer arrays, is
-Median of Two Sorted Arrays on this site.</p>
+cut over the string handling.</p>
+<p>Underneath it is LeetCode 4, Median of Two Sorted Arrays, which Rippling
+also asks plain: an SDE intern loop in July 2025 asked "the median of two
+sorted arrays and the median of n sorted arrays", the same two parts as here,
+and SDE-1 loops in 2025 and 2026 asked it too. The editorial covers the
+LeetCode 4 binary search in full.</p>
 `
 
 export const ripplingMedianSalary: Problem = {
@@ -125,7 +129,7 @@ return the median salary of everyone on every team.</p>
   ],
   hints: [
     'Write salary(entry) first and test it alone: split on the first comma, trim the field, drop a leading $, convert to an integer. Everything else calls it.',
-    'Parsing every salary into a list, reversing it and running Median of Two Sorted Arrays is a correct first answer. Say it, then improve it.',
+    'Parsing every salary into a list, reversing it and running LeetCode 4 (Median of Two Sorted Arrays) is a correct first answer. Say it, then improve it.',
     'A list sorted highest first is a list sorted lowest first read from the back. at(team, i) = salary(team[len(team) - 1 - i]) gives the i-th lowest salary without reversing anything.',
     'With at(), the LeetCode 4 binary search works unchanged: cut the shorter team after i of its lowest salaries, cut the other after half - i, and use infinities for an empty side.',
     'For n teams, binary search the salary x from 0 to 10^7. Count the salaries at most x on each team with a binary search on its export. The k-th lowest salary is the least x whose count reaches k.',
@@ -156,7 +160,7 @@ before anything else. The ones that cost people the round:</p>
 
 <h3>Level 1: the median without reversing</h3>
 <p>The simple answer parses every salary, reverses both lists and runs
-Median of Two Sorted Arrays, or merges them to the middle. It is
+LeetCode 4, or merges them to the middle. It is
 <code>O(m + n)</code>, correct, and worth saying first. The interviewer then
 asks for the complexity, and the parse alone is already linear.</p>
 <p>The better answer never builds the lists. An index that counts from the
@@ -215,6 +219,9 @@ k-way merge from merge sort.</p>
   <li>Running the ascending LeetCode 4 code on the exports as given. It returns a wrong number without an error on most inputs.</li>
   <li>Integer division for the even case, which drops the half dollar.</li>
   <li>Searching the longer team in level 1, which pushes <code>j</code> out of range.</li>
+  <li><code>hi = m - 1</code>. The cut can sit after the last salary, so <code>i</code> runs over <code>0..m</code> inclusive, and with <code>m - 1</code> the case where the whole shorter team belongs low is never tried.</li>
+  <li>Reading index <code>i - 1</code> when <code>i</code> is 0. In Python that is index <code>-1</code>, the other end of the list, and the search goes quietly wrong instead of crashing. Use the infinities.</li>
+  <li>Mixing the two ways to round <code>half</code>. With <code>(m + n + 1) // 2</code> the odd median is <code>max</code> of the low side; with <code>(m + n) // 2</code> it is <code>min</code> of the high side. Pick one.</li>
   <li>Not running it. Rippling's interviewers run their own cases, and a version that passes on the examples but not on an empty team is a fail.</li>
 </ul>
 

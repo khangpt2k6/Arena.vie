@@ -12,7 +12,6 @@ import { ripplingDocumentWords } from './algorithms/rippling-document-words'
 import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-depth'
 import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smallest-string'
 import { ripplingMedianSalary } from './algorithms/rippling-median-salary'
-import { ripplingMedianSortedArrays } from './algorithms/rippling-median-sorted-arrays'
 import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
@@ -151,7 +150,6 @@ export const problems: Problem[] = [
   ripplingRobotSmallestString,
   ripplingOrgChartHeight,
   geminiBatchSettlements,
-  ripplingMedianSortedArrays,
   ripplingMedianSalary,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
