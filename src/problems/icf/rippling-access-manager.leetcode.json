@@ -1,0 +1,25 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "AccessManager",
+      "constructorParams": [],
+      "methods": [
+        { "name": "grantAccess", "params": [{ "name": "employeeId", "type": "string" }, { "name": "resourceId", "type": "string" }, { "name": "accessType", "type": "string" }], "returns": "boolean" },
+        { "name": "retrieveAccess", "params": [{ "name": "employeeId", "type": "string" }, { "name": "resourceId", "type": "string" }], "returns": "list<string>" },
+        { "name": "retrieveResources", "params": [{ "name": "employeeId", "type": "string" }], "returns": "list<string>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "AccessManager",
+      "constructorParams": [],
+      "methods": [
+        { "name": "grantAccess", "params": [{ "name": "employeeId", "type": "string" }, { "name": "resourceId", "type": "string" }, { "name": "accessType", "type": "string" }], "returns": "boolean" },
+        { "name": "retrieveAccess", "params": [{ "name": "employeeId", "type": "string" }, { "name": "resourceId", "type": "string" }], "returns": "list<string>" },
+        { "name": "retrieveResources", "params": [{ "name": "employeeId", "type": "string" }], "returns": "list<string>" },
+        { "name": "revokeAccess", "params": [{ "name": "employeeId", "type": "string" }, { "name": "resourceId", "type": "string" }, { "name": "accessType", "type": "string" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

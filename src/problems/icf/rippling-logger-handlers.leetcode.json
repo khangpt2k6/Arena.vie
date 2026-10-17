@@ -1,0 +1,37 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "Logger",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addHandler", "params": [{ "name": "kind", "type": "string" }, { "name": "arg", "type": "string" }], "returns": "void" },
+        { "name": "log", "params": [{ "name": "message", "type": "string" }], "returns": "list<string>" },
+        { "name": "getStored", "params": [], "returns": "list<string>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "Logger",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addHandler", "params": [{ "name": "kind", "type": "string" }, { "name": "arg", "type": "string" }], "returns": "void" },
+        { "name": "log", "params": [{ "name": "message", "type": "string" }], "returns": "list<string>" },
+        { "name": "getStored", "params": [], "returns": "list<string>" },
+        { "name": "search", "params": [{ "name": "keywords", "type": "list<string>" }], "returns": "list<integer>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "Logger",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addHandler", "params": [{ "name": "kind", "type": "string" }, { "name": "arg", "type": "string" }], "returns": "void" },
+        { "name": "log", "params": [{ "name": "message", "type": "string" }], "returns": "list<string>" },
+        { "name": "getStored", "params": [], "returns": "list<string>" },
+        { "name": "search", "params": [{ "name": "keywords", "type": "list<string>" }], "returns": "list<integer>" },
+        { "name": "addChain", "params": [{ "name": "kinds", "type": "list<string>" }, { "name": "args", "type": "list<string>" }], "returns": "void" }
+      ]
+    }
+  ]
+}
