@@ -13,6 +13,7 @@ import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-dept
 import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smallest-string'
 import { ripplingMedianSalary } from './algorithms/rippling-median-salary'
 import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
+import { ripplingCommonAncestors } from './algorithms/rippling-common-ancestors'
 import { ripplingHandRanking } from './algorithms/rippling-hand-ranking'
 import { ripplingTreeDiameter } from './algorithms/rippling-tree-diameter'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
@@ -101,6 +102,7 @@ import {
 import { acceptLanguage } from './parsing/accept-language'
 import { logAggregator } from './parsing/log-aggregator'
 import { transactionFeed } from './parsing/transaction-feed'
+import { ripplingTaskList } from './parsing/rippling-task-list'
 import { adapterPaymentGateways } from './patterns/adapter-payment-gateways'
 import { builderHttpRequest } from './patterns/builder-http-request'
 import { chainExpenseApproval } from './patterns/chain-expense-approval'
@@ -152,6 +154,7 @@ export const problems: Problem[] = [
   ripplingRobotSmallestString,
   ripplingTreeDiameter,
   ripplingOrgChartHeight,
+  ripplingCommonAncestors,
   ripplingHandRanking,
   geminiBatchSettlements,
   ripplingMedianSalary,
@@ -242,6 +245,7 @@ export const problems: Problem[] = [
   logAggregator,
   acceptLanguage,
   transactionFeed,
+  ripplingTaskList,
   // Reviewing a pull request
   reviewPromoCodes,
   reviewWalletTransfer,

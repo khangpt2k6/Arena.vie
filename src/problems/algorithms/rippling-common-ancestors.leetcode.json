@@ -1,0 +1,29 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "findZeroAndOneParent",
+      "params": [{ "name": "pairs", "type": "integer[][]" }],
+      "returns": "integer[][]"
+    },
+    {
+      "kind": "function",
+      "name": "hasCommonAncestor",
+      "params": [
+        { "name": "pairs", "type": "integer[][]" },
+        { "name": "a", "type": "integer" },
+        { "name": "b", "type": "integer" }
+      ],
+      "returns": "boolean"
+    },
+    {
+      "kind": "function",
+      "name": "earliestAncestor",
+      "params": [
+        { "name": "pairs", "type": "integer[][]" },
+        { "name": "x", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

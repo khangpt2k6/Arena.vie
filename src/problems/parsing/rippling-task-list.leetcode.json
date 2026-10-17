@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "printTasks",
+      "params": [{ "name": "tasks", "type": "list<list<string>>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "printTaskTree",
+      "params": [{ "name": "tasks", "type": "list<list<string>>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "printUnassigned",
+      "params": [{ "name": "tasks", "type": "list<list<string>>" }],
+      "returns": "list<string>"
+    }
+  ]
+}
