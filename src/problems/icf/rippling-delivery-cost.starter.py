@@ -23,3 +23,7 @@ class DeliveryCostTracker:
     # ---- level 3 ----------------------------------------------------------
     def maxActiveDrivers(self, currentTime: int) -> int:
         pass
+
+    # ---- level 4 ----------------------------------------------------------
+    def updateDriverRate(self, driverId: int, hourlyRateCents: int, effectiveTime: int) -> bool:
+        pass

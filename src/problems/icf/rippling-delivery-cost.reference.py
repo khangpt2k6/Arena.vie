@@ -5,7 +5,10 @@
 #
 # Level 2 pays by end time, so unpaid deliveries sit in a min-heap keyed on
 # their end and each one is popped exactly once. Level 3 is a sweep line over
-# the deliveries that touch the 24 hour window.
+# the deliveries that touch the 24 hour window. Level 4 gives each driver a
+# rate history, and a delivery is priced once, when it is recorded, at the
+# rate in effect when it started.
+import bisect
 import heapq
 
 RATE_SECONDS_PER_CENT = 3600  # cents per hour times seconds, per cent
@@ -19,14 +22,24 @@ def _dollars(rate_seconds: int) -> str:
 
 
 class Driver:
-    """A driver and the rate every one of their deliveries is charged at."""
+    """A driver's rates over time. Each rate applies from its effective time on."""
 
     def __init__(self, rate_cents: int):
-        self._rate_cents = rate_cents
+        self._times = [0]  # effective times, ascending
+        self._rates = [rate_cents]
+
+    def set_rate(self, rate_cents: int, effective: int) -> None:
+        at = bisect.bisect_left(self._times, effective)
+        if at < len(self._times) and self._times[at] == effective:
+            self._rates[at] = rate_cents  # the later update for a time wins
+        else:
+            self._times.insert(at, effective)
+            self._rates.insert(at, rate_cents)
 
     def cost(self, start: int, end: int) -> int:
-        """The exact cost of one delivery, in rate-seconds."""
-        return self._rate_cents * (end - start)
+        """The exact cost of one delivery at the rate when it started, in rate-seconds."""
+        rate = self._rates[bisect.bisect_right(self._times, start) - 1]
+        return rate * (end - start)
 
 
 class PayQueue:
@@ -123,3 +136,11 @@ class DeliveryCostTracker:
     # ---- level 3 ----------------------------------------------------------
     def maxActiveDrivers(self, currentTime: int) -> int:
         return self._log.peak(currentTime - WINDOW_SECONDS, currentTime)
+
+    # ---- level 4 ----------------------------------------------------------
+    def updateDriverRate(self, driverId: int, hourlyRateCents: int, effectiveTime: int) -> bool:
+        driver = self._drivers.get(driverId)
+        if driver is None:
+            return False
+        driver.set_rate(hourlyRateCents, effectiveTime)
+        return True

@@ -6,7 +6,9 @@
 //
 // Level 2 pays by end time, so unpaid deliveries sit in a min-heap keyed on
 // their end and each one is popped exactly once. Level 3 is a sweep line over
-// the deliveries that touch the 24 hour window.
+// the deliveries that touch the 24 hour window. Level 4 gives each driver a
+// rate history, and a delivery is priced once, when it is recorded, at the
+// rate in effect when it started.
 
 const RATE_SECONDS_PER_CENT = 3600 // cents per hour times seconds, per cent
 const WINDOW_SECONDS = 24 * 60 * 60
@@ -20,17 +22,40 @@ function dollars(rateSeconds) {
   return `${whole}.${String(cents % 100).padStart(2, '0')}`
 }
 
-/** A driver and the rate every one of their deliveries is charged at. */
+/** A driver's rates over time. Each rate applies from its effective time on. */
 class Driver {
-  #rateCents
+  #times = [0] // effective times, ascending
+  #rates
 
   constructor(rateCents) {
-    this.#rateCents = rateCents
+    this.#rates = [rateCents]
   }
 
-  /** The exact cost of one delivery, in rate-seconds. */
+  /** The first index whose effective time is above t, by binary search. */
+  #after(t) {
+    let lo = 0
+    let hi = this.#times.length
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if (this.#times[mid] <= t) lo = mid + 1
+      else hi = mid
+    }
+    return lo
+  }
+
+  setRate(rateCents, effective) {
+    const at = this.#after(effective)
+    if (at > 0 && this.#times[at - 1] === effective) {
+      this.#rates[at - 1] = rateCents // the later update for a time wins
+    } else {
+      this.#times.splice(at, 0, effective)
+      this.#rates.splice(at, 0, rateCents)
+    }
+  }
+
+  /** The exact cost of one delivery at the rate when it started, in rate-seconds. */
   cost(start, end) {
-    return this.#rateCents * (end - start)
+    return this.#rates[this.#after(start) - 1] * (end - start)
   }
 }
 
@@ -179,5 +204,13 @@ class DeliveryCostTracker {
   // ---- level 3 ----------------------------------------------------------
   maxActiveDrivers(currentTime) {
     return this.#log.peak(currentTime - WINDOW_SECONDS, currentTime)
+  }
+
+  // ---- level 4 ----------------------------------------------------------
+  updateDriverRate(driverId, hourlyRateCents, effectiveTime) {
+    const driver = this.#drivers.get(driverId)
+    if (driver === undefined) return false
+    driver.setRate(hourlyRateCents, effectiveTime)
+    return true
   }
 }

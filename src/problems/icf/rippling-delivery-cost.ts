@@ -10,8 +10,8 @@ const leetcode = spec as LeetCodeSpec
 
 const description = `
 <p>A food delivery company pays its drivers by the hour. Build the class that
-tracks what their deliveries cost, in three levels. Each level adds methods to
-the same class, <code>DeliveryCostTracker</code>.</p>
+tracks what their deliveries cost, in four levels. Each level adds methods to
+the same class, <code>DeliveryCostTracker</code>. Level 4 is stretch.</p>
 
 <p>Throughout:</p>
 <ul>
@@ -41,6 +41,12 @@ Interviewers wanted money kept out of a double, and follow-up methods that do
 better than a scan of every delivery on each call. In the London screen the
 interviewer pointed at a 0.005 rounding case and asked how real financial
 systems round.</p>
+<p>Level 4 comes from the newest versions, PracHub reports from September and
+October 2026 (technical screen, Software Engineer): a driver's rate changes
+from an effective time on, a delivery is billed at the rate in effect when it
+started even if it is recorded after a later change, and money stays exact
+until the total is printed. Those versions also ignore duplicate delivery ids
+and deliveries over three hours, which this problem leaves out.</p>
 <p>These reports are for SDE-1, SDE-2 / SWE II and senior loops. None confirms
 it for US interns. SWE II candidates say Rippling reuses the same questions
 across levels, and that interviewers expect code that runs, not pseudocode.</p>
@@ -61,7 +67,7 @@ export const ripplingDeliveryCost: Problem = {
     'Pick the data structure per question, so no call rescans the whole history',
   ],
   summary:
-    "Rippling's most reported 2025-2026 question: price driver deliveries exactly in cents, pay everything that ended by a time with a heap, then find the most drivers out at once in a 24 hour window.",
+    "Rippling's most reported 2025-2026 question: price driver deliveries exactly in cents, pay everything that ended by a time with a heap, find the most drivers out at once in a 24 hour window, then let rates change over time.",
   source,
   description,
   leetcode,
@@ -160,6 +166,41 @@ that refreshes every minute. What would you keep up to date on each
 window?</p>
 `,
     },
+    {
+      level: 4,
+      minutes: 15,
+      stretch: true,
+      title: 'Rates that change',
+      goal: 'Keep a rate history per driver and price each delivery at its start',
+      description: 'Drivers get new rates from an effective time on, without re-pricing the past.',
+      statement: `
+<p>Drivers get raises, and payroll records them ahead of time. Add one
+method:</p>
+<ul>
+  <li><code>boolean updateDriverRate(int driverId, int hourlyRateCents, int effectiveTime)</code> gives the driver a new hourly rate from <code>effectiveTime</code> on and returns <code>true</code>. It returns <code>false</code> and changes nothing when the driver does not exist.</li>
+</ul>
+<p>From now on a delivery is priced at the rate in effect at its
+<code>startTime</code>:</p>
+<ul>
+  <li>That is the rate of the update with the latest <code>effectiveTime</code> that is at most <code>startTime</code>. The rate the driver was added with counts as effective from time 0.</li>
+  <li>The whole delivery is billed at that one rate, even if a change takes effect while it is in progress.</li>
+  <li>A delivery is priced when it is recorded and keeps that cost. An update never re-prices a delivery already recorded, even when its <code>effectiveTime</code> is earlier.</li>
+  <li>Updates may arrive in any order of <code>effectiveTime</code>. Two updates with the same <code>effectiveTime</code>: the later call wins.</li>
+</ul>
+<p>Everything else is unchanged: the totals, <code>payUpTo</code> and
+<code>maxActiveDrivers</code> use each delivery's recorded cost and times.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>The earlier constraints hold.</li>
+  <li><code>1 &lt;= hourlyRateCents &lt;= 10<sup>5</sup></code> and <code>0 &lt;= effectiveTime &lt;= 10<sup>9</sup></code></li>
+</ul>
+<p><strong>Follow-up:</strong> the reports ask you to name, unprompted, where
+this differs from a production payroll system. Retroactive corrections are
+one: what would you store so a rate fixed after the fact can re-price the
+deliveries it covers?</p>
+`,
+    },
   ],
   hints: [
     'Never use a float for money. A delivery costs hourlyRateCents * seconds / 3600 cents, so keep the integer hourlyRateCents * seconds and divide by 3600 only when you format.',
@@ -168,6 +209,7 @@ window?</p>
     'For payUpTo, keep the unpaid deliveries in a min-heap keyed on endTime. Pop while the top ended by upToTime. Each delivery is pushed once and popped once, so the work is paid for over its whole life.',
     'Keep the unpaid total as a running integer: add on record, subtract what each payUpTo pops. Then getTotalCostUnpaid is O(1).',
     'For maxActiveDrivers, turn every delivery that touches the window into a +1 at max(start, window start) and a -1 at its end. Sort, with an end before a start at the same time, and track the running maximum.',
+    'For updateDriverRate, give each driver two parallel lists, effective times ascending and their rates, starting with (0, the first rate). The rate for a start time is at bisect_right(times, start) - 1.',
   ],
   editorial: `
 <p>This is Rippling's most reported coding question for 2025 and 2026, and the
@@ -242,6 +284,19 @@ peak from outside the window gets counted. Clipping the start is then only
 for clarity: deliveries that were all out together before the window and are
 all still out after it opens were also all out at its first instant.</p>
 
+<h3>Level 4</h3>
+<p>A driver's rate is no longer one number, it is a history. Keep each
+driver's effective times sorted with their rates beside them, seeded with
+<code>(0, first rate)</code>. An update inserts with
+<code>bisect_left</code>, or overwrites when that time is already there, which
+is what makes the later call win. Pricing a delivery is one
+<code>bisect_right(times, start) - 1</code>. Because the cost is fixed at
+record time, the heap, the running totals and the sweep never learn that
+rates exist.</p>
+<p>The trap is pricing with "the current rate", meaning the last update
+called. A delivery recorded late, after a raise that takes effect later than
+it started, must still get the old rate.</p>
+
 <h3>Common traps</h3>
 <ul>
   <li>A float anywhere in the money path, even only for the final division.</li>
@@ -253,7 +308,8 @@ all still out after it opens were also all out at its first instant.</p>
 
 <h3>Follow-ups interviewers push</h3>
 <ul>
-  <li><strong>Rate changes.</strong> A new rate applies to deliveries recorded after the change. Price each delivery when it is recorded, as here, and nothing else moves.</li>
+  <li><strong>Retroactive corrections.</strong> If an update should re-price deliveries already recorded, keep each driver's deliveries sorted by start and recompute the ones the changed interval covers, adjusting the totals and the unpaid heap by the difference.</li>
+  <li><strong>Duplicate ids and long deliveries.</strong> The newest versions pass a delivery id and ignore a repeat, and ignore deliveries over three hours (exactly three is valid). One set of seen ids and one check in <code>recordDelivery</code>.</li>
   <li><strong>A faster level 3.</strong> No delivery is longer than a day, so only deliveries that start after <code>now - 2 * 86400</code> can touch the window. Keep deliveries sorted by start and bisect to them. For a live dashboard, keep a difference map of +1 and -1 per time and sweep only the window.</li>
   <li><strong>Concurrency.</strong> <code>recordDelivery</code> and <code>payUpTo</code> from different threads: a lock around the heap and the running totals, or a single writer queue.</li>
   <li><strong>Currencies.</strong> Store the minor unit per currency (yen has none) and never mix currencies in one sum.</li>

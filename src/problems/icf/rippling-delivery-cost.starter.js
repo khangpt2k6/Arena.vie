@@ -53,3 +53,14 @@ DeliveryCostTracker.prototype.getTotalCostUnpaid = function() {
 DeliveryCostTracker.prototype.maxActiveDrivers = function(currentTime) {
 
 };
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {number} driverId
+ * @param {number} hourlyRateCents
+ * @param {number} effectiveTime
+ * @return {boolean}
+ */
+DeliveryCostTracker.prototype.updateDriverRate = function(driverId, hourlyRateCents, effectiveTime) {
+
+};

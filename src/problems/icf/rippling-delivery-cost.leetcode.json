@@ -7,19 +7,41 @@
       "methods": [
         {
           "name": "addDriver",
-          "params": [{ "name": "driverId", "type": "integer" }, { "name": "hourlyRateCents", "type": "integer" }],
+          "params": [
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "hourlyRateCents",
+              "type": "integer"
+            }
+          ],
           "returns": "boolean"
         },
         {
           "name": "recordDelivery",
           "params": [
-            { "name": "driverId", "type": "integer" },
-            { "name": "startTime", "type": "integer" },
-            { "name": "endTime", "type": "integer" }
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "startTime",
+              "type": "integer"
+            },
+            {
+              "name": "endTime",
+              "type": "integer"
+            }
           ],
           "returns": "boolean"
         },
-        { "name": "getTotalCost", "params": [], "returns": "string" }
+        {
+          "name": "getTotalCost",
+          "params": [],
+          "returns": "string"
+        }
       ]
     },
     {
@@ -29,21 +51,56 @@
       "methods": [
         {
           "name": "addDriver",
-          "params": [{ "name": "driverId", "type": "integer" }, { "name": "hourlyRateCents", "type": "integer" }],
+          "params": [
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "hourlyRateCents",
+              "type": "integer"
+            }
+          ],
           "returns": "boolean"
         },
         {
           "name": "recordDelivery",
           "params": [
-            { "name": "driverId", "type": "integer" },
-            { "name": "startTime", "type": "integer" },
-            { "name": "endTime", "type": "integer" }
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "startTime",
+              "type": "integer"
+            },
+            {
+              "name": "endTime",
+              "type": "integer"
+            }
           ],
           "returns": "boolean"
         },
-        { "name": "getTotalCost", "params": [], "returns": "string" },
-        { "name": "payUpTo", "params": [{ "name": "upToTime", "type": "integer" }], "returns": "string" },
-        { "name": "getTotalCostUnpaid", "params": [], "returns": "string" }
+        {
+          "name": "getTotalCost",
+          "params": [],
+          "returns": "string"
+        },
+        {
+          "name": "payUpTo",
+          "params": [
+            {
+              "name": "upToTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "string"
+        },
+        {
+          "name": "getTotalCostUnpaid",
+          "params": [],
+          "returns": "string"
+        }
       ]
     },
     {
@@ -53,22 +110,153 @@
       "methods": [
         {
           "name": "addDriver",
-          "params": [{ "name": "driverId", "type": "integer" }, { "name": "hourlyRateCents", "type": "integer" }],
+          "params": [
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "hourlyRateCents",
+              "type": "integer"
+            }
+          ],
           "returns": "boolean"
         },
         {
           "name": "recordDelivery",
           "params": [
-            { "name": "driverId", "type": "integer" },
-            { "name": "startTime", "type": "integer" },
-            { "name": "endTime", "type": "integer" }
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "startTime",
+              "type": "integer"
+            },
+            {
+              "name": "endTime",
+              "type": "integer"
+            }
           ],
           "returns": "boolean"
         },
-        { "name": "getTotalCost", "params": [], "returns": "string" },
-        { "name": "payUpTo", "params": [{ "name": "upToTime", "type": "integer" }], "returns": "string" },
-        { "name": "getTotalCostUnpaid", "params": [], "returns": "string" },
-        { "name": "maxActiveDrivers", "params": [{ "name": "currentTime", "type": "integer" }], "returns": "integer" }
+        {
+          "name": "getTotalCost",
+          "params": [],
+          "returns": "string"
+        },
+        {
+          "name": "payUpTo",
+          "params": [
+            {
+              "name": "upToTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "string"
+        },
+        {
+          "name": "getTotalCostUnpaid",
+          "params": [],
+          "returns": "string"
+        },
+        {
+          "name": "maxActiveDrivers",
+          "params": [
+            {
+              "name": "currentTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "DeliveryCostTracker",
+      "constructorParams": [],
+      "methods": [
+        {
+          "name": "addDriver",
+          "params": [
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "hourlyRateCents",
+              "type": "integer"
+            }
+          ],
+          "returns": "boolean"
+        },
+        {
+          "name": "recordDelivery",
+          "params": [
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "startTime",
+              "type": "integer"
+            },
+            {
+              "name": "endTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "boolean"
+        },
+        {
+          "name": "getTotalCost",
+          "params": [],
+          "returns": "string"
+        },
+        {
+          "name": "payUpTo",
+          "params": [
+            {
+              "name": "upToTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "string"
+        },
+        {
+          "name": "getTotalCostUnpaid",
+          "params": [],
+          "returns": "string"
+        },
+        {
+          "name": "maxActiveDrivers",
+          "params": [
+            {
+              "name": "currentTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "integer"
+        },
+        {
+          "name": "updateDriverRate",
+          "params": [
+            {
+              "name": "driverId",
+              "type": "integer"
+            },
+            {
+              "name": "hourlyRateCents",
+              "type": "integer"
+            },
+            {
+              "name": "effectiveTime",
+              "type": "integer"
+            }
+          ],
+          "returns": "boolean"
+        }
       ]
     }
   ]

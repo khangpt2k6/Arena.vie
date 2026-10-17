@@ -166,6 +166,34 @@ RULES = {
         "input_forbidden": {1: ["[["]},
         "input_required": {2: "[["},
     },
+    # Only level 2 answers a list, and only level 3 can answer UNKNOWN.
+    "rippling-hand-ranking": {
+        "forbidden": {1: ["["], 2: ["UNKNOWN"]},
+        "required": {2: "[", 3: "UNKNOWN"},
+    },
+    # Assignees always start with @, and a row ends in a digit before "]
+    # only when it names a parent.
+    "rippling-task-list": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ['"@'] + ['%d"]' % d for d in range(10)], 2: ['"@']},
+        "input_required": {2: '1"]', 3: '"@'},
+    },
+    "rippling-logger-handlers": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {
+            1: ['"search"', '"addChain"', '"PREFIX"', '"SUFFIX"'],
+            2: ['"addChain"', '"PREFIX"', '"SUFFIX"'],
+        },
+        "input_required": {2: '"search"', 3: '"addChain"'},
+    },
+    "rippling-access-manager": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ['"revokeAccess"', "null"]},
+        "input_required": {2: '"revokeAccess"'},
+    },
     "rippling-parentheses-depth": {
         "forbidden": {},
         "required": {},
@@ -188,10 +216,11 @@ RULES = {
         "forbidden": {},
         "required": {},
         "input_forbidden": {
-            1: ['"payUpTo"', '"getTotalCostUnpaid"', '"maxActiveDrivers"'],
-            2: ['"maxActiveDrivers"'],
+            1: ['"payUpTo"', '"getTotalCostUnpaid"', '"maxActiveDrivers"', '"updateDriverRate"'],
+            2: ['"maxActiveDrivers"', '"updateDriverRate"'],
+            3: ['"updateDriverRate"'],
         },
-        "input_required": {2: '"payUpTo"', 3: '"maxActiveDrivers"'},
+        "input_required": {2: '"payUpTo"', 3: '"maxActiveDrivers"', 4: '"updateDriverRate"'},
     },
     "rippling-music-analytics": {
         "forbidden": {},
