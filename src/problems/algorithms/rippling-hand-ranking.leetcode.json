@@ -1,0 +1,28 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "compareHands",
+      "params": [
+        { "name": "hand1", "type": "string" },
+        { "name": "hand2", "type": "string" }
+      ],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "bestAndWorst",
+      "params": [{ "name": "partial", "type": "string" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "comparePartial",
+      "params": [
+        { "name": "hand1", "type": "string" },
+        { "name": "hand2", "type": "string" }
+      ],
+      "returns": "string"
+    }
+  ]
+}

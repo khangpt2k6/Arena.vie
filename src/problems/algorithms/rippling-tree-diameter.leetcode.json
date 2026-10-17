@@ -1,0 +1,14 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "longestPath",
+      "params": [
+        { "name": "gNodes", "type": "integer" },
+        { "name": "gFrom", "type": "integer[]" },
+        { "name": "gTo", "type": "integer[]" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

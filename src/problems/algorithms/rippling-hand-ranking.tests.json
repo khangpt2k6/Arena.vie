@@ -1,0 +1,691 @@
+[
+  {
+    "id": "l1-full-house-vs-three",
+    "level": 1,
+    "name": "Full house beats three of a kind",
+    "input": "\"33322\"\n\"99987\"",
+    "sample": true,
+    "explanation": "33322 is a full house and 99987 is three of a kind. The type decides before any card is compared.",
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-two-pair-vs-three",
+    "level": 1,
+    "name": "Two pair beats three of a kind in this game",
+    "input": "\"22334\"\n\"99987\"",
+    "sample": true,
+    "explanation": "22334 is two pair and 99987 is three of a kind. In this game two pair ranks above three of a kind, unlike poker.",
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-right-to-left",
+    "level": 1,
+    "name": "Same type, read from the right",
+    "input": "\"98762\"\n\"12346\"",
+    "sample": true,
+    "explanation": "Both are high card. Compare from the last card: 2 against 6, so hand 2 wins even though its first card is the lowest.",
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-identical",
+    "level": 1,
+    "name": "Identical hands tie",
+    "input": "\"12345\"\n\"12345\"",
+    "sample": false,
+    "expected": "\"TIE\""
+  },
+  {
+    "id": "l1-five-vs-four",
+    "level": 1,
+    "name": "Five of a kind beats four of a kind",
+    "input": "\"11111\"\n\"99998\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-four-vs-full",
+    "level": 1,
+    "name": "Four of a kind beats a full house",
+    "input": "\"29999\"\n\"99988\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-full-vs-two-pair",
+    "level": 1,
+    "name": "Full house beats two pair",
+    "input": "\"11122\"\n\"99887\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-three-vs-pair",
+    "level": 1,
+    "name": "Three of a kind beats one pair",
+    "input": "\"21311\"\n\"99876\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-pair-vs-high",
+    "level": 1,
+    "name": "One pair beats high card",
+    "input": "\"11234\"\n\"98765\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-hand2-stronger-type",
+    "level": 1,
+    "name": "Hand 2 has the stronger type",
+    "input": "\"98765\"\n\"54345\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-four-unsorted",
+    "level": 1,
+    "name": "Four of a kind, not sorted",
+    "input": "\"29999\"\n\"33332\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-full-house-anagram",
+    "level": 1,
+    "name": "Same cards, different order",
+    "input": "\"33322\"\n\"23332\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-first-card-decides",
+    "level": 1,
+    "name": "The first card makes a pair",
+    "input": "\"21345\"\n\"11345\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-two-pair-tiebreak",
+    "level": 1,
+    "name": "Two pair against two pair",
+    "input": "\"99881\"\n\"11882\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-five-vs-five",
+    "level": 1,
+    "name": "Five of a kind against five of a kind",
+    "input": "\"44444\"\n\"55555\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-pair-tie",
+    "level": 1,
+    "name": "One pair, identical",
+    "input": "\"77123\"\n\"77123\"",
+    "sample": false,
+    "expected": "\"TIE\""
+  },
+  {
+    "id": "l1-three-vs-two-pair-reversed",
+    "level": 1,
+    "name": "Three of a kind loses to two pair as hand 1",
+    "input": "\"99923\"\n\"11223\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-high-card-middle",
+    "level": 1,
+    "name": "High card decided in the middle",
+    "input": "\"13579\"\n\"24379\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-random-1",
+    "level": 1,
+    "name": "Random hands 1",
+    "input": "\"51832\"\n\"15283\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-2",
+    "level": 1,
+    "name": "Random hands 2",
+    "input": "\"89792\"\n\"54555\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-3",
+    "level": 1,
+    "name": "Random hands 3",
+    "input": "\"33568\"\n\"31631\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-4",
+    "level": 1,
+    "name": "Random hands 4",
+    "input": "\"92667\"\n\"96267\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-random-5",
+    "level": 1,
+    "name": "Random hands 5",
+    "input": "\"34566\"\n\"41144\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-6",
+    "level": 1,
+    "name": "Random hands 6",
+    "input": "\"67562\"\n\"33677\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-7",
+    "level": 1,
+    "name": "Random hands 7",
+    "input": "\"15553\"\n\"15355\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-8",
+    "level": 1,
+    "name": "Random hands 8",
+    "input": "\"23715\"\n\"41144\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-9",
+    "level": 1,
+    "name": "Random hands 9",
+    "input": "\"86322\"\n\"73628\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-random-10",
+    "level": 1,
+    "name": "Random hands 10",
+    "input": "\"31483\"\n\"14383\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l1-random-11",
+    "level": 1,
+    "name": "Random hands 11",
+    "input": "\"38792\"\n\"55555\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-12",
+    "level": 1,
+    "name": "Random hands 12",
+    "input": "\"45991\"\n\"12421\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-13",
+    "level": 1,
+    "name": "Random hands 13",
+    "input": "\"29885\"\n\"28589\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l1-random-14",
+    "level": 1,
+    "name": "Random hands 14",
+    "input": "\"71886\"\n\"41144\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l2-reported-99",
+    "level": 2,
+    "name": "The reported example, 99",
+    "input": "\"99\"",
+    "sample": true,
+    "explanation": "The best filling is 99999, five of a kind. The weakest type is one pair, and with the last card read first the weakest one pair puts 1 last, then 2, then 3: 99321.",
+    "expected": "[\"99999\",\"99321\"]"
+  },
+  {
+    "id": "l2-twelve",
+    "level": 2,
+    "name": "Best is not all nines",
+    "input": "\"12\"",
+    "sample": true,
+    "explanation": "12999 is only three of a kind, while 12222 is four of a kind. 12111 is four of a kind too, but its last card is lower. The weakest is high card with the lowest unused cards from the right: 12543.",
+    "expected": "[\"12222\",\"12543\"]"
+  },
+  {
+    "id": "l2-two-pair-ranks-high",
+    "level": 2,
+    "name": "Two pair is the best reachable type",
+    "input": "\"123\"",
+    "sample": true,
+    "explanation": "With three different cards and two to add, full house is out of reach. Two pair ranks above three of a kind, so the best is 12323. The worst adds the lowest unused cards, last card first: 12354.",
+    "expected": "[\"12323\",\"12354\"]"
+  },
+  {
+    "id": "l2-empty",
+    "level": 2,
+    "name": "No cards known",
+    "input": "\"\"",
+    "sample": false,
+    "expected": "[\"99999\",\"54321\"]"
+  },
+  {
+    "id": "l2-complete",
+    "level": 2,
+    "name": "A complete hand comes back unchanged",
+    "input": "\"98765\"",
+    "sample": false,
+    "expected": "[\"98765\",\"98765\"]"
+  },
+  {
+    "id": "l2-complete-pair",
+    "level": 2,
+    "name": "A complete pair comes back unchanged",
+    "input": "\"11234\"",
+    "sample": false,
+    "expected": "[\"11234\",\"11234\"]"
+  },
+  {
+    "id": "l2-one-missing-high",
+    "level": 2,
+    "name": "One card missing from four different",
+    "input": "\"9876\"",
+    "sample": false,
+    "expected": "[\"98769\",\"98761\"]"
+  },
+  {
+    "id": "l2-one-missing-ones",
+    "level": 2,
+    "name": "One card missing from four ones",
+    "input": "\"1111\"",
+    "sample": false,
+    "expected": "[\"11111\",\"11112\"]"
+  },
+  {
+    "id": "l2-one-nine",
+    "level": 2,
+    "name": "Only a 9 is known",
+    "input": "\"9\"",
+    "sample": false,
+    "expected": "[\"99999\",\"94321\"]"
+  },
+  {
+    "id": "l2-one-one",
+    "level": 2,
+    "name": "Only a 1 is known",
+    "input": "\"1\"",
+    "sample": false,
+    "expected": "[\"11111\",\"15432\"]"
+  },
+  {
+    "id": "l2-three-same",
+    "level": 2,
+    "name": "Three of one card known",
+    "input": "\"555\"",
+    "sample": false,
+    "expected": "[\"55555\",\"55521\"]"
+  },
+  {
+    "id": "l2-two-pairs-known",
+    "level": 2,
+    "name": "Two pairs known",
+    "input": "\"1212\"",
+    "sample": false,
+    "expected": "[\"12122\",\"12123\"]"
+  },
+  {
+    "id": "l2-pair-and-one",
+    "level": 2,
+    "name": "A pair and one more",
+    "input": "\"883\"",
+    "sample": false,
+    "expected": "[\"88388\",\"88321\"]"
+  },
+  {
+    "id": "l2-full-house-reach",
+    "level": 2,
+    "name": "Three and one, one missing",
+    "input": "\"7772\"",
+    "sample": false,
+    "expected": "[\"77727\",\"77721\"]"
+  },
+  {
+    "id": "l2-four-distinct-low",
+    "level": 2,
+    "name": "Four low cards known",
+    "input": "\"1234\"",
+    "sample": false,
+    "expected": "[\"12344\",\"12345\"]"
+  },
+  {
+    "id": "l2-high-cards",
+    "level": 2,
+    "name": "Two high cards known",
+    "input": "\"98\"",
+    "sample": false,
+    "expected": "[\"98999\",\"98321\"]"
+  },
+  {
+    "id": "l2-random-1",
+    "level": 2,
+    "name": "Random partial hand 1",
+    "input": "\"521\"",
+    "sample": false,
+    "expected": "[\"52125\",\"52143\"]"
+  },
+  {
+    "id": "l2-random-2",
+    "level": 2,
+    "name": "Random partial hand 2",
+    "input": "\"843\"",
+    "sample": false,
+    "expected": "[\"84348\",\"84321\"]"
+  },
+  {
+    "id": "l2-random-3",
+    "level": 2,
+    "name": "Random partial hand 3",
+    "input": "\"94\"",
+    "sample": false,
+    "expected": "[\"94999\",\"94321\"]"
+  },
+  {
+    "id": "l2-random-4",
+    "level": 2,
+    "name": "Random partial hand 4",
+    "input": "\"511\"",
+    "sample": false,
+    "expected": "[\"51111\",\"51132\"]"
+  },
+  {
+    "id": "l2-random-6",
+    "level": 2,
+    "name": "Random partial hand 6",
+    "input": "\"8158\"",
+    "sample": false,
+    "expected": "[\"81585\",\"81582\"]"
+  },
+  {
+    "id": "l2-random-7",
+    "level": 2,
+    "name": "Random partial hand 7",
+    "input": "\"131\"",
+    "sample": false,
+    "expected": "[\"13111\",\"13142\"]"
+  },
+  {
+    "id": "l2-random-8",
+    "level": 2,
+    "name": "Random partial hand 8",
+    "input": "\"968\"",
+    "sample": false,
+    "expected": "[\"96889\",\"96821\"]"
+  },
+  {
+    "id": "l2-random-9",
+    "level": 2,
+    "name": "Random partial hand 9",
+    "input": "\"4489\"",
+    "sample": false,
+    "expected": "[\"44899\",\"44891\"]"
+  },
+  {
+    "id": "l2-random-10",
+    "level": 2,
+    "name": "Random partial hand 10",
+    "input": "\"6\"",
+    "sample": false,
+    "expected": "[\"66666\",\"64321\"]"
+  },
+  {
+    "id": "l3-sure-win",
+    "level": 3,
+    "name": "Five of a kind against a hand that cannot catch up",
+    "input": "\"11111\"\n\"234\"",
+    "sample": true,
+    "explanation": "Hand 2 starts with three different cards, so the best it can reach is two pair (23423). Five of a kind beats every filling.",
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-unknown",
+    "level": 3,
+    "name": "One missing card decides",
+    "input": "\"98765\"\n\"1234\"",
+    "sample": true,
+    "explanation": "If the missing card is 1 to 4, hand 2 has a pair and wins. If it is 6 to 9 hand 2 wins on its last card, and if it is 5, hand 1 wins on the fourth card. Both outcomes are possible.",
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-complete-tie",
+    "level": 3,
+    "name": "Two complete, identical hands",
+    "input": "\"12345\"\n\"12345\"",
+    "sample": true,
+    "explanation": "Nothing is missing and the hands are the same, so the result is a tie for every filling.",
+    "expected": "\"TIE\""
+  },
+  {
+    "id": "l3-sure-loss",
+    "level": 3,
+    "name": "Hand 2 is already four of a kind",
+    "input": "\"12345\"\n\"6666\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l3-both-complete-win",
+    "level": 3,
+    "name": "Both complete, hand 1 wins",
+    "input": "\"33322\"\n\"99987\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-both-complete-loss",
+    "level": 3,
+    "name": "Both complete, hand 2 wins",
+    "input": "\"98762\"\n\"12346\"",
+    "sample": false,
+    "expected": "\"HAND_2\""
+  },
+  {
+    "id": "l3-tie-or-win",
+    "level": 3,
+    "name": "Tie for one filling, win for the rest",
+    "input": "\"99999\"\n\"9999\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-both-empty",
+    "level": 3,
+    "name": "Nothing known on either side",
+    "input": "\"\"\n\"\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-one-card-each",
+    "level": 3,
+    "name": "One card each",
+    "input": "\"9\"\n\"1\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-empty-vs-five",
+    "level": 3,
+    "name": "Empty against five of a kind",
+    "input": "\"\"\n\"99999\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-five-nines-vs-empty",
+    "level": 3,
+    "name": "Five nines against an empty hand",
+    "input": "\"99999\"\n\"\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-same-partial",
+    "level": 3,
+    "name": "The same partial hand twice",
+    "input": "\"1234\"\n\"1234\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-four-vs-pair-cap",
+    "level": 3,
+    "name": "Four of a kind against a capped hand",
+    "input": "\"22228\"\n\"1234\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-weak-floor",
+    "level": 3,
+    "name": "Hand 1's worst still beats hand 2's best",
+    "input": "\"7777\"\n\"123\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-close-floor",
+    "level": 3,
+    "name": "Hand 1 can at best tie",
+    "input": "\"9999\"\n\"99999\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-high-card-sure",
+    "level": 3,
+    "name": "Sure win on the tie-break",
+    "input": "\"12349\"\n\"12345\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-pair-floor",
+    "level": 3,
+    "name": "A known pair against four different cards",
+    "input": "\"88\"\n\"13579\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-full-house-vs-two-pair",
+    "level": 3,
+    "name": "Full house known against two pair known",
+    "input": "\"55566\"\n\"2233\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-1",
+    "level": 3,
+    "name": "Random partial hands 1",
+    "input": "\"77779\"\n\"88839\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-2",
+    "level": 3,
+    "name": "Random partial hands 2",
+    "input": "\"89521\"\n\"98\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-random-3",
+    "level": 3,
+    "name": "Random partial hands 3",
+    "input": "\"33322\"\n\"7786\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-4",
+    "level": 3,
+    "name": "Random partial hands 4",
+    "input": "\"45\"\n\"922\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-random-5",
+    "level": 3,
+    "name": "Random partial hands 5",
+    "input": "\"6666\"\n\"89987\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-6",
+    "level": 3,
+    "name": "Random partial hands 6",
+    "input": "\"57374\"\n\"26498\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-7",
+    "level": 3,
+    "name": "Random partial hands 7",
+    "input": "\"5555\"\n\"777\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  },
+  {
+    "id": "l3-random-8",
+    "level": 3,
+    "name": "Random partial hands 8",
+    "input": "\"696\"\n\"76285\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-9",
+    "level": 3,
+    "name": "Random partial hands 9",
+    "input": "\"6666\"\n\"18171\"",
+    "sample": false,
+    "expected": "\"HAND_1\""
+  },
+  {
+    "id": "l3-random-10",
+    "level": 3,
+    "name": "Random partial hands 10",
+    "input": "\"94149\"\n\"7727\"",
+    "sample": false,
+    "expected": "\"UNKNOWN\""
+  }
+]

@@ -13,6 +13,8 @@ import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-dept
 import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smallest-string'
 import { ripplingMedianSalary } from './algorithms/rippling-median-salary'
 import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
+import { ripplingHandRanking } from './algorithms/rippling-hand-ranking'
+import { ripplingTreeDiameter } from './algorithms/rippling-tree-diameter'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -148,7 +150,9 @@ export const problems: Problem[] = [
   ripplingDocumentWords,
   ripplingParenthesesDepth,
   ripplingRobotSmallestString,
+  ripplingTreeDiameter,
   ripplingOrgChartHeight,
+  ripplingHandRanking,
   geminiBatchSettlements,
   ripplingMedianSalary,
   // Encapsulation & modelling
