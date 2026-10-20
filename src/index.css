@@ -310,6 +310,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* JetBrains Mono draws != as a single not-equal glyph (and >=, ->, ...) by
+   default. Code here is meant to be typed back in an interview, so it shows
+   the characters that are actually in the source. */
+code, pre, kbd, samp, .font-mono, .grade-diff-body { font-variant-ligatures: none; }
+
 /* A faint dot grid on the paper, gone by the bottom of the first screen so it
    frames the top of a page and never sits behind a long list. */
 body::before {

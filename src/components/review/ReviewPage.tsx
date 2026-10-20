@@ -304,7 +304,7 @@ function FileDiff({
           <span className="text-easy">+{stat.added}</span> <span className="text-hard">-{stat.removed}</span>
         </span>
       </header>
-      {!collapsed && <div className="overflow-x-auto py-1 font-mono text-[12.5px] leading-[1.6] [font-variant-ligatures:none]">{shown.map(renderRow)}</div>}
+      {!collapsed && <div className="overflow-x-auto py-1 font-mono text-[12.5px] leading-[1.6]">{shown.map(renderRow)}</div>}
     </section>
   )
 }

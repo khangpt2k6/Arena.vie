@@ -231,7 +231,7 @@ export function QuizPage({ problem }: { problem: Problem }) {
               {solved && <span className="text-[12px] font-semibold text-easy">Solved</span>}
             </div>
             <div className="prose-problem" onClick={(event) => handleCodeCopy(event.target)} dangerouslySetInnerHTML={{ __html: description }} />
-            <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-surface-alt/70 py-3 font-mono text-[12.5px] leading-6 [font-variant-ligatures:none]" data-testid="quiz-snippet">
+            <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-surface-alt/70 py-3 font-mono text-[12.5px] leading-6" data-testid="quiz-snippet">
               {codeLines.map((html, line) => (
                 <div key={line} className="grid grid-cols-[34px_minmax(0,1fr)] gap-3 pr-4">
                   <span className="select-none text-right text-muted/70">{line + 1}</span>
