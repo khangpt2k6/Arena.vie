@@ -123,6 +123,10 @@ interface Props {
   custom?: CustomCase[]
   onCustom?: (next: CustomCase[]) => void
   activeLevel?: number
+  /** Folded down to the tab bar. Picking a tab opens it again. */
+  collapsed?: boolean
+  /** Shows the fold button. Without it the console is always open. */
+  onCollapsedChange?: (next: boolean) => void
 }
 
 const NEWLINE = String.fromCharCode(10)
@@ -155,6 +159,8 @@ export function ConsolePanel({
   custom = [],
   onCustom,
   activeLevel = 1,
+  collapsed = false,
+  onCollapsedChange,
 }: Props) {
   const [tab, setTab] = useState<Tab>('cases')
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -237,7 +243,10 @@ export function ConsolePanel({
       <PanelTabs
         tabs={tabs}
         value={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          setTab(next)
+          if (collapsed) onCollapsedChange?.(false)
+        }}
         label="Console"
         idBase={ids}
         trailing={
@@ -256,6 +265,20 @@ export function ConsolePanel({
                 className="btn-outline press h-8 px-3 text-xs"
               >
                 {analysisRunning ? 'Analyzing' : 'Analyze again'}
+              </button>
+            )}
+            {onCollapsedChange && (
+              <button
+                type="button"
+                onClick={() => onCollapsedChange(!collapsed)}
+                aria-expanded={!collapsed}
+                title={collapsed ? 'Show console' : 'Hide console'}
+                aria-label={collapsed ? 'Show console' : 'Hide console'}
+                className="btn-ghost press h-8 w-8 rounded-lg p-0"
+              >
+                <svg viewBox="0 0 16 16" className={`h-4 w-4 transition-transform ${collapsed ? 'rotate-180' : ''}`} fill="none" aria-hidden>
+                  <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             )}
           </>

@@ -121,6 +121,10 @@ const CARD = 'h-full min-h-0 min-w-0 overflow-hidden rounded-xl border border-li
 /** SplitPane's gutter is 6px; the workspace wants 8. */
 const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y]]:h-2'
 
+const CONSOLE_COLLAPSED_KEY = 'oop-arena.console.collapsed.v1'
+/** A folded console: the 44px tab bar, the card's two border pixels, and the 8px gap above it. */
+const CONSOLE_FOLDED_PX = 54
+
 export function ProblemPage() {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
@@ -169,6 +173,14 @@ export function ProblemPage() {
   const [phone, setPhone] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 640,
   )
+  /** The console folded down to its tab bar, so the editor gets the height. Kept across problems. */
+  const [consoleCollapsed, setConsoleCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(CONSOLE_COLLAPSED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
   const saveTimer = useRef<number | undefined>(undefined)
   /** Slug, language and step the tutorial stubs were last handed over for. */
   const stubbedAt = useRef('')
@@ -206,6 +218,19 @@ export function ProblemPage() {
     query.addEventListener('change', sync)
     return () => query.removeEventListener('change', sync)
   }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CONSOLE_COLLAPSED_KEY, consoleCollapsed ? '1' : '0')
+    } catch {
+      // Blocked storage only means the console opens unfolded next time.
+    }
+  }, [consoleCollapsed])
+
+  // A run is asking for its verdict, so a folded console opens to show it.
+  useEffect(() => {
+    if (running || analysisRunning) setConsoleCollapsed(false)
+  }, [running, analysisRunning])
 
   const { session } = useAuth()
   // A build with no Supabase credentials has no way to sign anyone in, so it
@@ -759,7 +784,10 @@ export function ProblemPage() {
         </div>
       )}
 
-      <div className="relative grid min-h-0 min-w-0 flex-1 place-items-stretch overflow-hidden">
+      {/* The tracks are minmax(0, 1fr), not auto. An auto row is as tall as
+          Monaco already is, so when the console grew the editor kept its old
+          height and its last lines sat under the console, out of scroll reach. */}
+      <div className="relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-stretch overflow-hidden">
         <Suspense
           fallback={
             <div className="space-y-2.5 px-5 py-4" aria-label="Loading editor">
@@ -819,6 +847,10 @@ export function ProblemPage() {
         custom={customCases}
         onCustom={updateCustomCases}
         activeLevel={activeLevel}
+        // The tutorial stacks its step results inside the console pane, so
+        // folding it there would clip them. Only the plain layout folds.
+        collapsed={!isTutorial && consoleCollapsed}
+        onCollapsedChange={isTutorial ? undefined : setConsoleCollapsed}
       />
     </div>
   )
@@ -1091,8 +1123,11 @@ export function ProblemPage() {
                 storageKey="problem.editorConsole"
                 label="Resize the editor and the console"
                 gutter
+                collapse={consoleCollapsed ? 'second' : 'none'}
+                collapsedSize={CONSOLE_FOLDED_PX}
                 first={editorPane}
-                second={consolePane}
+                // Folded, the divider is hidden, so the gap it drew comes from here.
+                second={<div className={`h-full ${consoleCollapsed ? 'pt-2' : ''}`}>{consolePane}</div>}
               />
             }
           />

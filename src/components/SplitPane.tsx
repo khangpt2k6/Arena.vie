@@ -30,6 +30,16 @@ interface Props {
    */
   collapse?: 'none' | 'first' | 'second'
   /**
+   * With `collapse`, leave this many pixels of the folded pane on screen
+   * instead of hiding it.
+   *
+   * For a pane whose header is also the way back in, like the console's tab
+   * bar: folded down to the header it still says what it holds, and a click
+   * on a tab opens it again. The divider stays hidden, so a folded pane is
+   * not dragged open by accident.
+   */
+  collapsedSize?: number
+  /**
    * Draw the divider as a gap instead of a line.
    *
    * Off by default, which is the thin rule the practice page uses. On, the
@@ -77,12 +87,16 @@ export function SplitPane({
   storageKey,
   label,
   collapse = 'none',
+  collapsedSize,
   gutter = false,
 }: Props) {
   const [percent, setPercent] = useState(() => readStored(storageKey, initial))
   const [dragging, setDragging] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const isRow = direction === 'horizontal'
+  const size = isRow ? 'width' : 'height'
+  // The folded pane, held at its sliver. Inline, so it beats the second pane's flex-1.
+  const folded = collapsedSize ? { [size]: `${collapsedSize}px`, flex: 'none' } : undefined
 
   const clamp = useCallback(
     (value: number) => Math.min(max, Math.max(min, value)),
@@ -154,14 +168,14 @@ export function SplitPane({
       className={`flex h-full min-h-0 w-full min-w-0 ${isRow ? 'flex-row' : 'flex-col'}`}
     >
       <div
-        hidden={collapse === 'first'}
+        hidden={collapse === 'first' && !folded}
         className="min-h-0 min-w-0 overflow-hidden"
         style={
           collapse === 'none'
-            ? { [isRow ? 'width' : 'height']: `${percent}%` }
+            ? { [size]: `${percent}%` }
             : collapse === 'second'
               ? { flex: '1 1 0%' }
-              : undefined
+              : folded
         }
       >
         {first}
@@ -230,8 +244,9 @@ export function SplitPane({
       </div>
 
       <div
-        hidden={collapse === 'second'}
+        hidden={collapse === 'second' && !folded}
         className="min-h-0 min-w-0 flex-1 overflow-hidden"
+        style={collapse === 'second' ? folded : undefined}
       >
         {second}
       </div>
