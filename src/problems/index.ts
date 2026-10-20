@@ -14,6 +14,7 @@ import { ripplingRobotSmallestString } from './algorithms/rippling-robot-smalles
 import { ripplingMedianSalary } from './algorithms/rippling-median-salary'
 import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
 import { ripplingCommonAncestors } from './algorithms/rippling-common-ancestors'
+import { ripplingNetworkInfection } from './algorithms/rippling-network-infection'
 import { ripplingHandRanking } from './algorithms/rippling-hand-ranking'
 import { ripplingTreeDiameter } from './algorithms/rippling-tree-diameter'
 import { ripplingCurrencyExchange } from './algorithms/rippling-currency-exchange'
@@ -160,6 +161,7 @@ export const problems: Problem[] = [
   ripplingCurrencyExchange,
   ripplingOrgChartHeight,
   ripplingCommonAncestors,
+  ripplingNetworkInfection,
   ripplingHandRanking,
   geminiBatchSettlements,
   ripplingMedianSalary,

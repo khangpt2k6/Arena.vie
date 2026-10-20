@@ -1,0 +1,34 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "infectionTime",
+      "params": [
+        { "name": "n", "type": "integer" },
+        { "name": "connections", "type": "integer[][]" },
+        { "name": "infected", "type": "integer[]" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "bestToClean",
+      "params": [
+        { "name": "n", "type": "integer" },
+        { "name": "connections", "type": "integer[][]" },
+        { "name": "infected", "type": "integer[]" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "bestToIsolate",
+      "params": [
+        { "name": "n", "type": "integer" },
+        { "name": "connections", "type": "integer[][]" },
+        { "name": "infected", "type": "integer[]" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}
