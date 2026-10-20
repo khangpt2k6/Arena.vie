@@ -194,6 +194,12 @@ RULES = {
         "input_forbidden": {1: ['"revokeAccess"', "null"]},
         "input_required": {2: '"revokeAccess"'},
     },
+    "rippling-snapshot-map": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ['"remove"']},
+        "input_required": {2: '"remove"'},
+    },
     "rippling-parentheses-depth": {
         "forbidden": {},
         "required": {},

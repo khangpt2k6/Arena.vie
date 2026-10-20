@@ -1,0 +1,27 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "SnapshotMap",
+      "constructorParams": [],
+      "methods": [
+        { "name": "put", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "integer" },
+        { "name": "snap", "params": [], "returns": "integer" },
+        { "name": "getAt", "params": [{ "name": "key", "type": "string" }, { "name": "snapId", "type": "integer" }], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "SnapshotMap",
+      "constructorParams": [],
+      "methods": [
+        { "name": "put", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "integer" },
+        { "name": "snap", "params": [], "returns": "integer" },
+        { "name": "getAt", "params": [{ "name": "key", "type": "string" }, { "name": "snapId", "type": "integer" }], "returns": "integer" },
+        { "name": "remove", "params": [{ "name": "key", "type": "string" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}
