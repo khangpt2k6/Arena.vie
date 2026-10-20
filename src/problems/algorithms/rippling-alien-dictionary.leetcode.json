@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "alienOrder",
+      "params": [{ "name": "words", "type": "string[]" }],
+      "returns": "string"
+    }
+  ]
+}

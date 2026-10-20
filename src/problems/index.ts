@@ -16,6 +16,7 @@ import { ripplingOrgChartHeight } from './algorithms/rippling-org-chart-height'
 import { ripplingCommonAncestors } from './algorithms/rippling-common-ancestors'
 import { ripplingHandRanking } from './algorithms/rippling-hand-ranking'
 import { ripplingTreeDiameter } from './algorithms/rippling-tree-diameter'
+import { ripplingAlienDictionary } from './algorithms/rippling-alien-dictionary'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -160,6 +161,7 @@ export const problems: Problem[] = [
   ripplingHandRanking,
   geminiBatchSettlements,
   ripplingMedianSalary,
+  ripplingAlienDictionary,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,
