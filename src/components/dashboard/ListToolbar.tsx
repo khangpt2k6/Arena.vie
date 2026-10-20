@@ -8,7 +8,7 @@ import { Picker } from '../ui/Picker'
 import { advancedCount, setShowAdvanced, useShowAdvanced } from '../../lib/scope'
 
 export type StatusFilter = 'all' | ProblemStatus
-export type SortKey = 'default' | 'difficulty' | 'time' | 'title'
+export type SortKey = 'default' | 'intern' | 'difficulty' | 'time' | 'title'
 export interface SortState {
   key: SortKey
   dir: 'asc' | 'desc'
@@ -21,6 +21,7 @@ export interface Filters {
 
 const SORT_LABEL: Record<SortKey, string> = {
   default: 'Default',
+  intern: 'Intern odds',
   difficulty: 'Difficulty',
   time: 'Time',
   title: 'Title',
@@ -85,7 +86,16 @@ function Popover({ children, className = '' }: { children: ReactNode; className?
   )
 }
 
-function SortMenu({ sort, onSort }: { sort: SortState; onSort: (next: SortState) => void }) {
+function SortMenu({
+  sort,
+  onSort,
+  internRanked,
+}: {
+  sort: SortState
+  onSort: (next: SortState) => void
+  /** Only a company with an intern ranking can sort by it. */
+  internRanked: boolean
+}) {
   const box = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   useDismiss(box, open, () => setOpen(false))
@@ -117,6 +127,8 @@ function SortMenu({ sort, onSort }: { sort: SortState; onSort: (next: SortState)
                 type="button"
                 role="menuitemradio"
                 aria-checked={sort.key === key}
+                disabled={key === 'intern' && !internRanked}
+                title={key === 'intern' && !internRanked ? 'Pick a company with an intern ranking (Rippling)' : undefined}
                 onClick={() => onSort({ key, dir: sort.dir })}
                 className={item}
               >
@@ -314,11 +326,13 @@ export function ListToolbar({
   onShuffle,
   favoritesOnly,
   onFavorites,
+  internRanked = false,
 }: {
   query: string
   onQuery: (value: string) => void
   sort: SortState
   onSort: (next: SortState) => void
+  internRanked?: boolean
   filters: Filters
   onFilters: (patch: Partial<Filters>) => void
   onClearFilters: () => void
@@ -345,7 +359,7 @@ export function ListToolbar({
         />
       </label>
 
-      <SortMenu sort={sort} onSort={onSort} />
+      <SortMenu sort={sort} onSort={onSort} internRanked={internRanked} />
       <FilterMenu filters={filters} onFilters={onFilters} onClear={onClearFilters} />
 
       {/* The sidebar holds this on a wide screen. */}

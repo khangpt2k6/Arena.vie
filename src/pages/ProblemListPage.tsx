@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { problems } from '../problems'
 import { DIFFICULTY_ORDER } from '../problems/types'
 import type { Category, CompanyTag, Difficulty, Problem, TopicGroupId } from '../problems/types'
-import { COMPANY_TAGS, companiesOf } from '../data/companyTags'
+import { COMPANY_TAGS, INTERN_RANKING, companiesOf, internPick } from '../data/companyTags'
+import type { InternTier } from '../data/companyTags'
 import { CompanyBar } from '../components/dashboard/CompanyBar'
 import { ProblemRows } from '../components/ProblemRows'
 import type { ProblemStatus } from '../lib/storage'
@@ -25,6 +26,30 @@ const NO_FILTERS: Filters = { difficulty: 'all', status: 'all', group: 'all' }
 
 const catalogIndex = new Map(problems.map((problem, index) => [problem.slug, index]))
 
+const TIER_STYLE: Record<InternTier, string> = {
+  likely: 'bg-easy/10 text-easy ring-easy/40',
+  possible: 'bg-medium/10 text-medium ring-medium/40',
+  unlikely: 'bg-surface-alt text-muted ring-line',
+}
+
+function InternMark({ company, problem }: { company: CompanyTag; problem: Problem }) {
+  const pick = internPick(company, problem.slug)
+  if (!pick) return null
+  return (
+    <span
+      title={`Intern odds: ${pick.tier}. ${pick.why}`}
+      className={`shrink-0 rounded-full px-1.5 py-px text-[10px] font-bold tracking-[0.04em] uppercase ring-1 ring-inset ${TIER_STYLE[pick.tier]}`}
+    >
+      {pick.tier}
+    </span>
+  )
+}
+
+/** A company with an intern ranking opens sorted by it, since that is what its filter is for. */
+function sortFor(company: CompanyTag | null): SortState {
+  return { key: company && INTERN_RANKING[company] ? 'intern' : 'default', dir: 'asc' }
+}
+
 export function ProblemListPage() {
   const progress = useProgress()
   const favorites = useFavorites()
@@ -35,13 +60,22 @@ export function ProblemListPage() {
   const [topic, setTopic] = useState<string | null>(null)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
-  const [sort, setSort] = useState<SortState>({ key: 'default', dir: 'asc' })
   // In the URL, so /?company=hubspot is a link worth sharing.
   const [params, setParams] = useSearchParams()
   const companyParam = params.get('company')
   const company: CompanyTag | null =
     companyParam && companyParam in COMPANY_TAGS ? (companyParam as CompanyTag) : null
-  const setCompany = (next: CompanyTag | null) =>
+  const [sort, setSort] = useState<SortState>(() => sortFor(company))
+  const internRanked = Boolean(company && INTERN_RANKING[company])
+  // An intern sort left over from a company that no longer filters the list means nothing.
+  const sortKey = sort.key === 'intern' && !internRanked ? 'default' : sort.key
+  // Arriving at a ranked company, by the bar or by a link, switches to its
+  // ranking, and leaving it drops back. A sort the person picked stays.
+  useEffect(() => {
+    const wanted = sortFor(company)
+    setSort((was) => (was.key === 'default' || was.key === 'intern') && was.key !== wanted.key ? wanted : was)
+  }, [company])
+  const setCompany = (next: CompanyTag | null) => {
     setParams(
       (was) => {
         const out = new URLSearchParams(was)
@@ -51,6 +85,7 @@ export function ProblemListPage() {
       },
       { replace: true },
     )
+  }
 
   const daily = useMemo(() => dailyProblem(), [])
   const visible = useVisibleProblems()
@@ -79,20 +114,24 @@ export function ProblemListPage() {
       return haystack.includes(needle)
     })
 
-    if (sort.key === 'default') return shown
+    if (sortKey === 'default') return shown
     const sign = sort.dir === 'asc' ? 1 : -1
     const budget = (problem: Problem) => progress[problem.slug]?.targetMinutes ?? problem.budgetMinutes
+    // Unranked problems go after every ranked one, in catalog order.
+    const internRank = (problem: Problem) =>
+      (company && internPick(company, problem.slug)?.rank) ?? Number.MAX_SAFE_INTEGER
     const compare: Record<Exclude<SortState['key'], 'default'>, (a: Problem, b: Problem) => number> = {
+      intern: (a, b) => internRank(a) - internRank(b),
       difficulty: (a, b) => DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty],
       time: (a, b) => budget(a) - budget(b),
       title: (a, b) => a.title.localeCompare(b.title),
     }
     return [...shown].sort(
       (a, b) =>
-        sign * compare[sort.key as keyof typeof compare](a, b) ||
+        sign * compare[sortKey](a, b) ||
         (catalogIndex.get(a.slug) ?? 0) - (catalogIndex.get(b.slug) ?? 0),
     )
-  }, [category, company, favorites, favoritesOnly, filters, progress, query, sort, topic, visible])
+  }, [category, company, favorites, favoritesOnly, filters, progress, query, sort.dir, sortKey, topic, visible])
 
   const counts = useMemo(() => {
     const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
@@ -168,8 +207,9 @@ export function ProblemListPage() {
               <ListToolbar
                 query={query}
                 onQuery={setQuery}
-                sort={sort}
+                sort={{ key: sortKey, dir: sort.dir }}
                 onSort={setSort}
+                internRanked={internRanked}
                 filters={filters}
                 onFilters={(patch) => setFilters((was) => ({ ...was, ...patch }))}
                 onClearFilters={() => setFilters(NO_FILTERS)}
@@ -185,6 +225,11 @@ export function ProblemListPage() {
               bare
               items={rows}
               pinned={favoritesOnly || company ? undefined : daily}
+              note={
+                company && sortKey === 'intern'
+                  ? (problem) => <InternMark company={company} problem={problem} />
+                  : undefined
+              }
               empty={favoritesOnly && favoritesCount === 0 ? 'No favorites yet' : 'No matches'}
             />
           </section>

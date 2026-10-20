@@ -36,6 +36,61 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
 
 export const ALL_COMPANY_TAGS: CompanyTag[] = Object.keys(COMPANY_TAGS) as CompanyTag[]
 
+/** How likely a tagged problem is to come up in that company's SWE intern loop. */
+export type InternTier = 'likely' | 'possible' | 'unlikely'
+
+export interface InternPick {
+  slug: string
+  tier: InternTier
+  /** The evidence, for the tier's tooltip. */
+  why: string
+}
+
+/**
+ * A company's tagged problems, most likely in an intern loop first.
+ *
+ * A ranking and three tiers rather than percentages: the evidence is a few
+ * dozen self reported interviews, mostly for full time roles, and a number
+ * like 34% would claim a precision nobody has. Likely means an intern report
+ * names the question. Possible means a LeetCode style round the intern loop
+ * also runs, reported at another level or with no level. Unlikely means an
+ * object oriented classic, reported from SDE-1 up, since no US intern report
+ * mentions LLD. Inside a tier, more and more recent reports rank higher.
+ * The research behind it is in the Rippling question bank, October 2026.
+ */
+export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
+  rippling: [
+    { slug: 'rippling-median-salary', tier: 'likely', why: 'Intern reports Jul 2025 and Oct 2026, plus intern Glassdoor and 1point3acres posts: the median of two sorted lists, often as salary strings' },
+    { slug: 'rippling-parentheses-depth', tier: 'likely', why: 'SF intern Oct 2025, also an SDE-1 campus round Dec 2024' },
+    { slug: 'rippling-document-words', tier: 'likely', why: 'Intern campus report Aug 2026: count words, then the most frequent and top k' },
+    { slug: 'rippling-common-ancestors', tier: 'likely', why: 'Intern phone screen Dec 2025 (a thin PracHub report)' },
+    { slug: 'rippling-org-chart-height', tier: 'likely', why: 'A 2026 intern report of tree height by DFS in parts, probably this one; also an SDE-1 onsite Aug 2025' },
+    { slug: 'rippling-network-infection', tier: 'possible', why: 'A graph round with DFS and union find, the shape of a 2023 SF intern report; one InterviewDB phone screen Oct 2026, statement reconstructed' },
+    { slug: 'rippling-task-list', tier: 'possible', why: 'The most reported question of 2026 (about 6 reports), full time phone screens, but plain sorting and nesting' },
+    { slug: 'rippling-robot-smallest-string', tier: 'possible', why: 'A HackerRank OA question Jan 2025, role not stated' },
+    { slug: 'rippling-tree-diameter', tier: 'possible', why: 'SDE-1 OA Dec 2024 and Jan 2025; interns take a HackerRank OA as well' },
+    { slug: 'rippling-alien-dictionary', tier: 'possible', why: 'On InterviewDB as an onsite coding question (3 reports, undated, no level)' },
+    { slug: 'rippling-hand-ranking', tier: 'possible', why: 'About 9 reports Oct 2025 to Oct 2026, all full time phone screens and onsites' },
+    { slug: 'rippling-snapshot-map', tier: 'possible', why: 'InterviewDB, 2 reports, last Sep 2026, no level; statement reconstructed' },
+    { slug: 'rippling-currency-exchange', tier: 'possible', why: 'A senior loop Jun 2024 and InterviewDB Jun 2026, no intern report' },
+    { slug: 'rippling-logger-handlers', tier: 'unlikely', why: '5 reports Apr to Aug 2026, full time phone screens' },
+    { slug: 'rippling-kv-transactions', tier: 'unlikely', why: 'SWE II phone screens 2024 to 2025' },
+    { slug: 'rippling-delivery-cost', tier: 'unlikely', why: 'The most reported Rippling question overall, but SDE-2 and senior' },
+    { slug: 'rippling-music-analytics', tier: 'unlikely', why: 'SDE-2 and L6, 2024 to 2025' },
+    { slug: 'rippling-expense-rules', tier: 'unlikely', why: 'SDE-2 and L7, 2025' },
+    { slug: 'rippling-article-votes', tier: 'unlikely', why: 'SDE-2 and senior, 2025 to 2026' },
+    { slug: 'rippling-spreadsheet', tier: 'unlikely', why: 'SDE-2 and L6, 2024 to 2025' },
+    { slug: 'rippling-access-manager', tier: 'unlikely', why: 'SDE-1 LLD rounds Aug 2025 to Feb 2026' },
+  ],
+}
+
+/** Where a problem sits in a company's intern ranking, or undefined if it is not ranked. */
+export function internPick(company: CompanyTag, slug: string): (InternPick & { rank: number }) | undefined {
+  const ranking = INTERN_RANKING[company]
+  const rank = ranking?.findIndex((pick) => pick.slug === slug) ?? -1
+  return ranking && rank >= 0 ? { ...ranking[rank], rank } : undefined
+}
+
 export function companiesOf(problem: Problem): CompanyTag[] {
   return problem.companies ?? []
 }

@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { problems } from '../problems'
 import type { Difficulty, Problem } from '../problems/types'
@@ -196,12 +196,14 @@ function Row({
   striped,
   starred,
   daily = false,
+  note,
 }: {
   problem: Problem
   entry: ProblemProgress | undefined
   striped: boolean
   starred: boolean
   daily?: boolean
+  note?: ReactNode
 }) {
   const number = problems.indexOf(problem) + 1
 
@@ -240,6 +242,7 @@ function Row({
         {companiesOf(problem).map((id) => (
           <CompanyTagMark key={id} id={id} />
         ))}
+        {note}
       </span>
       <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
         {timeLabel(problem, entry)}
@@ -264,6 +267,7 @@ export function ProblemRows({
   empty = 'No matches',
   pinned,
   bare = false,
+  note,
 }: {
   items: Problem[]
   empty?: string
@@ -271,6 +275,8 @@ export function ProblemRows({
   pinned?: Problem
   /** No frame, for a caller that already sits the list on a card. */
   bare?: boolean
+  /** A small mark after a row's company tags, such as its intern odds. */
+  note?: (problem: Problem) => ReactNode
 }) {
   const progress = useProgress()
   const favorites = useFavorites()
@@ -297,6 +303,7 @@ export function ProblemRows({
             entry={progress[problem.slug]}
             striped={(index + offset) % 2 === 0}
             starred={favorites.has(problem.slug)}
+            note={note?.(problem)}
           />
         ))}
       </ul>
