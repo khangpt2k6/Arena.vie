@@ -1,0 +1,38 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "convert",
+      "params": [
+        { "name": "pairs", "type": "list<list<string>>" },
+        { "name": "values", "type": "double[]" },
+        { "name": "source", "type": "string" },
+        { "name": "target", "type": "string" }
+      ],
+      "returns": "double"
+    },
+    {
+      "kind": "function",
+      "name": "bestRate",
+      "params": [
+        { "name": "pairs", "type": "list<list<string>>" },
+        { "name": "values", "type": "double[]" },
+        { "name": "source", "type": "string" },
+        { "name": "target", "type": "string" }
+      ],
+      "returns": "double"
+    },
+    {
+      "kind": "function",
+      "name": "bestRoute",
+      "params": [
+        { "name": "pairs", "type": "list<list<string>>" },
+        { "name": "values", "type": "double[]" },
+        { "name": "source", "type": "string" },
+        { "name": "target", "type": "string" }
+      ],
+      "returns": "list<string>"
+    }
+  ],
+  "tolerance": 1e-5
+}
