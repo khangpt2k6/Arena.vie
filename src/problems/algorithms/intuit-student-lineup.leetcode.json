@@ -1,0 +1,5 @@
+{
+  "levels": [
+    { "kind": "function", "name": "studentLineup", "params": [{ "name": "parent", "type": "integer[]" }], "returns": "integer[]" }
+  ]
+}

@@ -53,6 +53,15 @@ the answer is pinned to the valid order that comes first in English
 alphabetical order. And the listing's note that a prefix always appears
 before the longer word is not assumed: a list that breaks it has no valid
 order, the way LeetCode 269 itself treats it.</p>
+<p>Intuit asks it too. Two LeetCode posts on an Intuit SWE intern OA at an
+Indian campus, from
+<a href="https://leetcode.com/discuss/post/8428105/intuit-oa-questions-on-campus-by-ishowco-m7cr/" target="_blank" rel="noreferrer">July 2026</a>
+and
+<a href="https://leetcode.com/discuss/post/8502025/intuit-swe-intern-2026-oncampus-intervie-keaj/" target="_blank" rel="noreferrer">September 2026</a>,
+list Alien Dictionary among four questions on Glider. That version returns
+"INVALID" instead of an empty string when there is a cycle. The July post
+also returns it when the order cannot be worked out, which may mean an
+ambiguous order; ask.</p>
 `
 
 export const ripplingAlienDictionary: Problem = {
@@ -60,7 +69,7 @@ export const ripplingAlienDictionary: Problem = {
   title: 'Alien Dictionary',
   difficulty: 'Hard',
   budgetMinutes: 45,
-  companies: ['rippling'],
+  companies: ['rippling', 'intuit'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graph', 'Topological sort', 'Strings', 'Heap'],

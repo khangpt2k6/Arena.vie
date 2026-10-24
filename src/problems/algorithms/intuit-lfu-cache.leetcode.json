@@ -1,0 +1,13 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "LFUCache",
+      "constructorParams": [{ "name": "capacity", "type": "integer" }],
+      "methods": [
+        { "name": "get", "params": [{ "name": "key", "type": "integer" }], "returns": "integer" },
+        { "name": "put", "params": [{ "name": "key", "type": "integer" }, { "name": "value", "type": "integer" }], "returns": "void" }
+      ]
+    }
+  ]
+}

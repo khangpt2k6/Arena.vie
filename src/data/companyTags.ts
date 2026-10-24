@@ -97,7 +97,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/intuit.svg',
     mark: 'I',
     tone: 2,
-    rounds: 'TODO',
+    rounds: 'Intern: OA (Glider, HackerRank or Karat; DSA, often BFS/DFS graphs), at most one 45-60 minute live round (LeetCode easy/medium or a Karat OOP debug-and-extend), behavioral on Intuit values; no craft demo for interns. New grad OA adds SQL and Bash, then a take-home build and a project review',
   },
   linkedin: {
     id: 'linkedin',
@@ -280,6 +280,18 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'rippling-currency-exchange', tier: 'likely', why: 'SWE intern phone screen Oct 2025 (1point3acres summary): best exchange rate over a graph of rates' },
     { slug: 'microsoft-course-schedule', tier: 'possible', why: 'An Oct 2025 intern round pointed to LeetCode 2050 (order with durations); bank lists course schedule variants, 5 reports, no level' },
     { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Intern phone screen Oct 2024 (1point3acres summary): interval scheduling with blocked intervals, older and thin' },
+  ],
+  intuit: [
+    { slug: 'intuit-dungeon-game', tier: 'likely', why: 'India campus intern OA on Glider, Jul and Sep 2026 (two LeetCode posts)' },
+    { slug: 'rippling-alien-dictionary', tier: 'likely', why: 'Same 2026 intern OA; Intuit returns "INVALID" instead of an empty string' },
+    { slug: 'microsoft-stream-stats', tier: 'likely', why: 'Same 2026 intern OA: median of a data stream (level 2)' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'likely', why: 'India campus intern round 2, Sep 2026: LRU cache from scratch (level 1)' },
+    { slug: 'intuit-safest-path', tier: 'possible', why: 'US new grad OA, Mar 2026 (1point3acres summary); the US intern OA in Oct 2026 had two unnamed BFS/DFS questions' },
+    { slug: 'intuit-palindrome-cost', tier: 'possible', why: 'SWE 1 OA, LeetCode Feb 2026 and PracHub Oct 2025' },
+    { slug: 'intuit-student-lineup', tier: 'possible', why: 'New grad OA Jan and Feb 2026 (PracHub, 1point3acres), statement reconstructed' },
+    { slug: 'linkedin-connection-distance', tier: 'possible', why: 'Business degrees of separation, PracHub SWE technical screen 2026 and InterviewDB Sep 2026, no level' },
+    { slug: 'microsoft-valid-parentheses', tier: 'possible', why: 'PracHub SWE technical screen 2026 and InterviewDB Mar 2026, no level' },
+    { slug: 'intuit-lfu-cache', tier: 'possible', why: 'LRU then LFU in full time phone screens, Jul and Sep 2025' },
   ],
 }
 

@@ -20,6 +20,11 @@ import { ripplingSnapshotMap } from './algorithms/rippling-snapshot-map'
 import { ripplingTreeDiameter } from './algorithms/rippling-tree-diameter'
 import { ripplingCurrencyExchange } from './algorithms/rippling-currency-exchange'
 import { ripplingAlienDictionary } from './algorithms/rippling-alien-dictionary'
+import { intuitPalindromeCost } from './algorithms/intuit-palindrome-cost'
+import { intuitDungeonGame } from './algorithms/intuit-dungeon-game'
+import { intuitLfuCache } from './algorithms/intuit-lfu-cache'
+import { intuitSafestPath } from './algorithms/intuit-safest-path'
+import { intuitStudentLineup } from './algorithms/intuit-student-lineup'
 import { microsoftBlockAllocator } from './algorithms/microsoft-block-allocator'
 import { microsoftStockTrading } from './algorithms/microsoft-stock-trading'
 import { microsoftEventCooldown } from './algorithms/microsoft-event-cooldown'
@@ -234,10 +239,15 @@ export const problems: Problem[] = [
   personaGoLinks,
   personaFileDownloader,
   personaBillingCycle,
+  intuitStudentLineup,
+  intuitSafestPath,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,
   doordashIncreasingPath,
+  intuitPalindromeCost,
+  intuitDungeonGame,
+  intuitLfuCache,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

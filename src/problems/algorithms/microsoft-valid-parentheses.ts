@@ -36,6 +36,13 @@ other characters as well. That is level 2. Asking where the string breaks,
 rather than only whether it does, is this version's choice for that level.
 Level 3 is LeetCode 1249, the follow-up that turns a check into a repair.
 Neither follow-up is quoted from a report.</p>
+<p>Intuit lists it as well. PracHub has
+<a href="https://prachub.com/interview-questions/validate-bracket-sequence-2" target="_blank" rel="noreferrer">"Validate bracket sequence"</a>
+as an Intuit Software Engineer technical screen question (published April
+2026), and the
+<a href="https://interviewdb.io/question/intuit" target="_blank" rel="noreferrer">InterviewDB Intuit page</a>
+has a Valid Brackets entry last reported in March 2026. Neither gives a
+level.</p>
 `
 
 export const microsoftValidParentheses: Problem = {
@@ -43,7 +50,7 @@ export const microsoftValidParentheses: Problem = {
   title: 'Valid Parentheses, Then Where It Breaks',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'intuit'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Stack'],

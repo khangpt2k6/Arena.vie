@@ -41,6 +41,12 @@ in April 2025: a fixed capacity cache from dasher id to their last delivery
 id, where only a write makes an entry the most recent and a read does not.
 Level 1 here is the standard version; the DoorDash twist is to leave the
 order alone on a get.</p>
+<p>Intuit asks level 1 too. A 2026 India campus SWE intern
+<a href="https://leetcode.com/discuss/post/8502025/intuit-swe-intern-2026-oncampus-intervie-keaj/" target="_blank" rel="noreferrer">wrote on LeetCode</a>
+in September 2026 that their second technical interview was an LRU cache
+built from scratch on Glider, main function included, then questions on
+locking it under heavy traffic. Intuit full time phone screens extend it to
+LFU, which is on Arena as LFU Cache.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -48,7 +54,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash'],
+  companies: ['microsoft', 'doordash', 'intuit'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

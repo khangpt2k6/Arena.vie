@@ -1,0 +1,5 @@
+{
+  "levels": [
+    { "kind": "function", "name": "calculateMinimumHP", "params": [{ "name": "dungeon", "type": "integer[][]" }], "returns": "integer" }
+  ]
+}
