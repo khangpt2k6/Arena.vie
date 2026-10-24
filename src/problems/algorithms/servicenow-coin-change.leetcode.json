@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "coinChange",
+      "params": [{ "name": "coins", "type": "integer[]" }, { "name": "amount", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "countWays",
+      "params": [{ "name": "coins", "type": "integer[]" }, { "name": "amount", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "fewestPacks",
+      "params": [{ "name": "coins", "type": "integer[]" }, { "name": "amount", "type": "integer" }],
+      "returns": "integer[]"
+    }
+  ]
+}

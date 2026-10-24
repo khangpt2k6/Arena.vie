@@ -46,6 +46,14 @@ rounds. It is a senior loop, not an intern one.</p>
 <a href="https://www.jointaro.com/interviews/companies/adobe/experiences/swe-intern-united-states-october-1-2025-accepted-offer-positive-a7ad23db/" target="_blank" rel="noreferrer">Taro</a>
 (1 October 2025) got a LeetCode medium substring problem in the technical
 round but did not name it.</p>
+<p>ServiceNow asks it too. A Hyderabad Software Engineer candidate listed
+Longest Substring Without Repeating Characters next to Coin Change on
+<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW94165790.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+(interviewed November 2024, offer). A San Diego intern candidate the same
+month got one sliding window medium in a 30 minute round, as they wrote on
+<a href="https://leetcode.com/discuss/post/8554414/" target="_blank" rel="noreferrer">LeetCode Discuss</a>,
+without naming it. LeetCode 3 tops the
+<a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>.</p>
 `
 
 export const microsoftLongestSubstring: Problem = {
@@ -53,7 +61,7 @@ export const microsoftLongestSubstring: Problem = {
   title: 'Longest Substring, Then the Window Follow-ups',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'tesla', 'adobe'],
+  companies: ['microsoft', 'doordash', 'tesla', 'adobe', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Sliding window', 'Hash map'],

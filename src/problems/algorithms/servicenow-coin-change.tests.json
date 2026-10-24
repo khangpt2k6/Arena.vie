@@ -1,0 +1,431 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "Packs of 2, 5 and 10 seats, amount = 27",
+    "input": "[2,5,10]\n27",
+    "sample": true,
+    "explanation": "10 + 10 + 5 + 2 = 27 with four packs. No three packs of these sizes add up to 27.",
+    "expected": "4"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "No exact purchase, coins = [4,6], amount = 9",
+    "input": "[4,6]\n9",
+    "sample": true,
+    "explanation": "Packs of 4 and 6 only make even totals, so 9 is impossible: -1.",
+    "expected": "-1"
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "Greedy fails, coins = [1,3,4], amount = 6",
+    "input": "[1,3,4]\n6",
+    "sample": true,
+    "explanation": "Biggest first takes 4 + 1 + 1, three packs. 3 + 3 does it in two.",
+    "expected": "2"
+  },
+  {
+    "id": "l1-zero",
+    "level": 1,
+    "name": "Zero seats needed",
+    "input": "[1]\n0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-one-exact",
+    "level": 1,
+    "name": "One pack exactly",
+    "input": "[7,3]\n7",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l1-unreachable-odd",
+    "level": 1,
+    "name": "Only even packs, odd amount",
+    "input": "[2,4,6]\n9999",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-huge-pack",
+    "level": 1,
+    "name": "A pack bigger than the amount",
+    "input": "[2147483647,5]\n25",
+    "sample": false,
+    "expected": "5"
+  },
+  {
+    "id": "l1-pack-too-big",
+    "level": 1,
+    "name": "Every pack bigger than the amount",
+    "input": "[50,60]\n49",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-coprime",
+    "level": 1,
+    "name": "Two coprime sizes",
+    "input": "[3,7]\n25",
+    "sample": false,
+    "expected": "7"
+  },
+  {
+    "id": "l1-greedy-trap-2",
+    "level": 1,
+    "name": "Another greedy trap",
+    "input": "[1,15,25]\n30",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l1-unsorted",
+    "level": 1,
+    "name": "Pack sizes in any order",
+    "input": "[25,1,10,5]\n63",
+    "sample": false,
+    "expected": "6"
+  },
+  {
+    "id": "l1-random-1",
+    "level": 1,
+    "name": "Random packs [15], amount 68",
+    "input": "[15]\n68",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-random-2",
+    "level": 1,
+    "name": "Random packs [26, 35, 6, 1], amount 205",
+    "input": "[26,35,6,1]\n205",
+    "sample": false,
+    "expected": "9"
+  },
+  {
+    "id": "l1-random-3",
+    "level": 1,
+    "name": "Random packs [23, 22, 13, 39, 18], amount 255",
+    "input": "[23,22,13,39,18]\n255",
+    "sample": false,
+    "expected": "9"
+  },
+  {
+    "id": "l1-random-4",
+    "level": 1,
+    "name": "Random packs [24, 4, 14], amount 191",
+    "input": "[24,4,14]\n191",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-random-5",
+    "level": 1,
+    "name": "Random packs [40, 14, 32, 9], amount 198",
+    "input": "[40,14,32,9]\n198",
+    "sample": false,
+    "expected": "6"
+  },
+  {
+    "id": "l1-random-6",
+    "level": 1,
+    "name": "Random packs [20, 14, 34, 26], amount 221",
+    "input": "[20,14,34,26]\n221",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-perf-deep",
+    "level": 1,
+    "name": "Amount 10,000 with a pack of 1",
+    "input": "[1,7,13,29,41,97]\n10000",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "106"
+  },
+  {
+    "id": "l1-unreachable-big",
+    "level": 1,
+    "name": "Amount 9,999 with only even packs",
+    "input": "[2,4,8,16,32,64,128,256,512,1024,2048,4096]\n9999",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-perf-twelve",
+    "level": 1,
+    "name": "Twelve odd sizes, amount 10,000",
+    "input": "[3,7,11,19,23,37,53,71,89,113,131,157]\n10000",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "66"
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "Three purchases, coins = [2,3,5], amount = 8",
+    "input": "[2,3,5]\n8",
+    "sample": true,
+    "explanation": "2 + 2 + 2 + 2, 2 + 3 + 3 and 3 + 5. The order inside a purchase does not matter, so 3 + 5 and 5 + 3 are one purchase.",
+    "expected": "3"
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "Nothing works, coins = [4], amount = 6",
+    "input": "[4]\n6",
+    "sample": true,
+    "explanation": "Packs of 4 never add up to 6, so there are 0 purchases.",
+    "expected": "0"
+  },
+  {
+    "id": "l2-sample-3",
+    "level": 2,
+    "name": "Buy nothing, coins = [7], amount = 0",
+    "input": "[7]\n0",
+    "sample": true,
+    "explanation": "An amount of 0 has exactly one purchase: the empty one.",
+    "expected": "1"
+  },
+  {
+    "id": "l2-order-trap",
+    "level": 2,
+    "name": "Order does not matter",
+    "input": "[1,2]\n3",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l2-single-size",
+    "level": 2,
+    "name": "One size that divides the amount",
+    "input": "[10]\n100",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l2-unsorted",
+    "level": 2,
+    "name": "Sizes in any order",
+    "input": "[5,1,2]\n12",
+    "sample": false,
+    "expected": "13"
+  },
+  {
+    "id": "l2-big-pack",
+    "level": 2,
+    "name": "A pack bigger than the amount",
+    "input": "[5000,3,5]\n10",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l2-us-coins",
+    "level": 2,
+    "name": "Coins of 1, 5, 10, 25 and 50",
+    "input": "[1,5,10,25,50]\n100",
+    "sample": false,
+    "expected": "292"
+  },
+  {
+    "id": "l2-random-1",
+    "level": 2,
+    "name": "Random sizes, amount 191",
+    "input": "[19,5,22,51,56,49]\n191",
+    "sample": false,
+    "expected": "56"
+  },
+  {
+    "id": "l2-random-2",
+    "level": 2,
+    "name": "Random sizes, amount 299",
+    "input": "[28,21,20]\n299",
+    "sample": false,
+    "expected": "4"
+  },
+  {
+    "id": "l2-random-3",
+    "level": 2,
+    "name": "Random sizes, amount 288",
+    "input": "[24,30,22,13,4,10,36,14]\n288",
+    "sample": false,
+    "expected": "43779"
+  },
+  {
+    "id": "l2-random-4",
+    "level": 2,
+    "name": "Random sizes, amount 122",
+    "input": "[15,31,45]\n122",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l2-random-5",
+    "level": 2,
+    "name": "Random sizes, amount 217",
+    "input": "[55]\n217",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-perf-300",
+    "level": 2,
+    "name": "300 sizes from 1,000 to 5,000, amount 5,000",
+    "input": "[3820,2610,1459,2616,2268,3574,3190,1043,3745,3073,4441,4418,1915,1282,2853,3756,1522,2601,1673,1227,2143,4882,3946,2122,4376,3477,3646,1413,2456,3975,1390,4970,3430,3908,2034,2205,3932,3940,2890,3648,4411,1332,2694,1327,2213,1042,2234,3153,2287,1331,3331,2093,3355,4607,4252,4598,3329,1198,1048,3056,4408,1235,1451,4596,4903,4747,2442,4985,4137,3657,4488,1756,2833,2443,3019,1144,1885,1340,2819,2171,3260,2293,4250,3618,3009,4328,2784,4837,1708,2486,3824,2237,2567,2847,4635,2759,4972,2741,4923,3119,2849,4098,1321,4663,1544,2302,2364,4916,1318,3791,1151,2959,4136,4355,4942,2519,3917,4419,2467,1788,4410,2254,4048,3282,2073,3113,4106,2220,1650,2453,3889,2407,3886,3846,2604,4843,3156,2684,2884,1799,4657,3116,2498,2730,3571,3737,2316,4489,4008,1597,3747,3328,4602,2231,2873,4967,1347,1874,4953,4646,4197,2573,3419,2411,3200,4268,2712,1578,4472,4862,4397,4691,2869,2038,4931,4531,3547,2842,2490,1795,3709,3828,3640,3387,3373,2690,1896,1796,1647,2137,3658,4686,3702,3802,4094,3897,2463,3769,1539,4072,4918,4053,2390,2667,3550,2971,3959,3165,4660,3311,4278,4688,4641,2670,4519,4448,1400,3423,3187,4299,3803,4511,1375,3209,3149,4218,3403,3956,2224,1457,2922,3872,4091,3230,4364,1550,1722,3473,3774,1079,3753,4786,1465,1229,1601,4638,2918,4976,4767,1913,2385,3949,4717,4732,1007,4179,1867,2365,2180,1572,1064,3766,3287,1238,4325,4221,3325,3426,3732,4184,2021,3339,4457,1889,1178,1268,2356,4152,3307,3451,4338,3843,3396,3863,1630,4413,1301,4429,4762,1314,2748,4981,2428,2980,3947,2562,1292,4097,2362,3023]\n5000",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "227"
+  },
+  {
+    "id": "l2-perf-60",
+    "level": 2,
+    "name": "60 sizes, amount 4872",
+    "input": "[480,464,2241,943,1775,3701,3009,2575,785,3055,2156,4409,952,475,3759,2337,550,1428,4534,4372,1647,1432,4480,382,4274,603,1817,1147,1883,2058,3255,2729,4189,1831,292,2465,2329,2250,4216,711,2633,539,3974,1002,1783,3210,3329,3542,2497,1134,211,4001,626,2023,2204,4866,552,4558,1394,3548]\n4872",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "5836"
+  },
+  {
+    "id": "l3-sample-1",
+    "level": 3,
+    "name": "Which packs, coins = [2,5,10], amount = 27",
+    "input": "[2,5,10]\n27",
+    "sample": true,
+    "explanation": "Four packs is the fewest, and [10, 10, 5, 2] is the only four-pack purchase.",
+    "expected": "[10,10,5,2]"
+  },
+  {
+    "id": "l3-sample-2",
+    "level": 3,
+    "name": "A tie, coins = [1,3,4,5], amount = 8",
+    "input": "[1,3,4,5]\n8",
+    "sample": true,
+    "explanation": "[5, 3] and [4, 4] both use two packs. They first differ at 5 against 4, so [5, 3].",
+    "expected": "[5,3]"
+  },
+  {
+    "id": "l3-sample-3",
+    "level": 3,
+    "name": "Impossible, coins = [5,10], amount = 12",
+    "input": "[5,10]\n12",
+    "sample": true,
+    "explanation": "Packs of 5 and 10 only make multiples of 5, so no purchase works: an empty list.",
+    "expected": "[]"
+  },
+  {
+    "id": "l3-greedy-trap",
+    "level": 3,
+    "name": "Greedy picks the wrong first pack",
+    "input": "[1,3,4]\n6",
+    "sample": false,
+    "expected": "[3,3]"
+  },
+  {
+    "id": "l3-one-pack",
+    "level": 3,
+    "name": "One pack exactly",
+    "input": "[2,9,4]\n9",
+    "sample": false,
+    "expected": "[9]"
+  },
+  {
+    "id": "l3-ones",
+    "level": 3,
+    "name": "Only packs of 1",
+    "input": "[1]\n6",
+    "sample": false,
+    "expected": "[1,1,1,1,1,1]"
+  },
+  {
+    "id": "l3-tie-deep",
+    "level": 3,
+    "name": "Ties further in",
+    "input": "[1,6,7,8,10]\n21",
+    "sample": false,
+    "expected": "[10,10,1]"
+  },
+  {
+    "id": "l3-tie-many",
+    "level": 3,
+    "name": "Many fewest-pack purchases",
+    "input": "[2,3,5,7,11,13]\n40",
+    "sample": false,
+    "expected": "[13,13,11,3]"
+  },
+  {
+    "id": "l3-random-1",
+    "level": 3,
+    "name": "Random packs [19], amount 65",
+    "input": "[19]\n65",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-random-2",
+    "level": 3,
+    "name": "Random packs [4], amount 42",
+    "input": "[4]\n42",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-random-3",
+    "level": 3,
+    "name": "Random packs [2, 12, 4, 29], amount 34",
+    "input": "[2,12,4,29]\n34",
+    "sample": false,
+    "expected": "[12,12,4,4,2]"
+  },
+  {
+    "id": "l3-random-4",
+    "level": 3,
+    "name": "Random packs [7, 1, 28, 21, 6], amount 7",
+    "input": "[7,1,28,21,6]\n7",
+    "sample": false,
+    "expected": "[7]"
+  },
+  {
+    "id": "l3-random-5",
+    "level": 3,
+    "name": "Random packs [2, 15], amount 89",
+    "input": "[2,15]\n89",
+    "sample": false,
+    "expected": "[15,15,15,15,15,2,2,2,2,2,2,2]"
+  },
+  {
+    "id": "l3-random-6",
+    "level": 3,
+    "name": "Random packs [20, 2, 13, 10], amount 105",
+    "input": "[20,2,13,10]\n105",
+    "sample": false,
+    "expected": "[20,20,20,20,13,10,2]"
+  },
+  {
+    "id": "l3-perf-deep",
+    "level": 3,
+    "name": "Amount 10,000, small packs",
+    "input": "[1,2,3,6,11,17]\n9997",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "[17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,1]"
+  },
+  {
+    "id": "l3-perf-twelve",
+    "level": 3,
+    "name": "Twelve sizes, amount 10,000",
+    "input": "[3,7,11,19,23,37,53,71,89,113,131,157]\n10000",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "[157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,157,71,19,19]"
+  }
+]

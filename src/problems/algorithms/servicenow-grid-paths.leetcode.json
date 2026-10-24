@@ -1,0 +1,12 @@
+{
+  "levels": [
+    { "kind": "function", "name": "minPathSum", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    {
+      "kind": "function",
+      "name": "uniquePathsWithObstacles",
+      "params": [{ "name": "obstacleGrid", "type": "integer[][]" }],
+      "returns": "integer"
+    },
+    { "kind": "function", "name": "cheapestRoute", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "string" }
+  ]
+}

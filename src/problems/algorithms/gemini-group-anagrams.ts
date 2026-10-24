@@ -49,6 +49,14 @@ the
 (updated 20 October 2026), and the
 <a href="https://www.1point3acres.com/interview/problems/company/adobe" target="_blank" rel="noreferrer">1point3acres Adobe page</a>
 lists it as well. No level is given in either.</p>
+<p>ServiceNow rounds use anagrams as well. An Associate Software Engineer
+online assessment in Hyderabad (November 2024) had an anagram question next
+to merge intervals and a palindrome check, per
+<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW99208339.htm" target="_blank" rel="noreferrer">Glassdoor</a>,
+and an IC2 candidate got an anagram check in their first round in March 2025
+(<a href="https://leetcode.com/discuss/post/6508672/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
+A US intern round in November 2024 was a medium on strings and hash maps,
+not named.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -56,7 +64,7 @@ export const geminiGroupAnagrams: Problem = {
   title: 'Group Anagram Wallet Tags',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'mongodb', 'adobe'],
+  companies: ['gemini', 'mongodb', 'adobe', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sorting'],

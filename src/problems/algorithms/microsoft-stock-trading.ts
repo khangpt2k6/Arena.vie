@@ -41,6 +41,10 @@ coding question.</p>
 in the
 <a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>,
 updated 20 October 2026, with no level given.</p>
+<p>ServiceNow: an IC2 candidate got a variation of the stock trading
+question in their first round in August 2025
+(<a href="https://leetcode.com/discuss/post/7126602/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
+LeetCode 121 and 122 are both on the ServiceNow LeetCode list.</p>
 `
 
 export const microsoftStockTrading: Problem = {
@@ -48,7 +52,7 @@ export const microsoftStockTrading: Problem = {
   title: 'Best Time to Trade a Stock, Three Ways',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'tesla', 'adobe'],
+  companies: ['microsoft', 'tesla', 'adobe', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Arrays', 'Greedy', 'Dynamic programming'],

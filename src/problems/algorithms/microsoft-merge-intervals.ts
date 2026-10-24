@@ -63,6 +63,10 @@ updated in August 2026). No dated MongoDB report gives a level.</p>
 <p>Merge Intervals is sixth on the all time Adobe list in the
 <a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
 (updated 20 October 2026), with no level given.</p>
+<p>ServiceNow: an Associate Software Engineer candidate in Hyderabad listed
+merge intervals among three online assessment questions, interviewed
+November 2024
+(<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW99208339.htm" target="_blank" rel="noreferrer">Glassdoor</a>).</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -70,7 +74,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb', 'adobe'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb', 'adobe', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

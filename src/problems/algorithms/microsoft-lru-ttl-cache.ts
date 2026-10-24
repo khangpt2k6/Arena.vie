@@ -69,6 +69,13 @@ company list.</p>
 <p>LRU Cache (LeetCode 146) is on Adobe's 6 month and all time lists in the
 <a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>,
 updated 20 October 2026, with no level given.</p>
+<p>ServiceNow asks for an LRU cache too. A Santa Clara Software Engineer
+candidate (July 2025) was asked to build one with a doubly linked list in
+the hiring manager round, per
+<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW99636479.htm" target="_blank" rel="noreferrer">Glassdoor</a>,
+and an IC2 candidate had LRU cache design in round 1 in October 2026
+(<a href="https://leetcode.com/discuss/post/8559935/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
+LeetCode 146 is at the top of the ServiceNow LeetCode list.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -76,7 +83,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb', 'adobe'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb', 'adobe', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

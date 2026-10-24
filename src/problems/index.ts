@@ -78,6 +78,11 @@ import { linkedinNestedWeightSum } from './algorithms/linkedin-nested-weight-sum
 import { linkedinWordDistance } from './algorithms/linkedin-word-distance'
 import { linkedinMaxStack } from './algorithms/linkedin-max-stack'
 import { linkedinConnectionDistance } from './algorithms/linkedin-connection-distance'
+import { servicenowNextGreater } from './algorithms/servicenow-next-greater'
+import { servicenowReverseWords } from './algorithms/servicenow-reverse-words'
+import { servicenowCoinChange } from './algorithms/servicenow-coin-change'
+import { servicenowGridPaths } from './algorithms/servicenow-grid-paths'
+import { servicenowPacificAtlantic } from './algorithms/servicenow-pacific-atlantic'
 import { mongodbArrayIntersection } from './algorithms/mongodb-array-intersection'
 import { mongodbUnionIterator } from './algorithms/mongodb-union-iterator'
 import { mongodbAvoidFlood } from './algorithms/mongodb-avoid-flood'
@@ -285,6 +290,11 @@ export const problems: Problem[] = [
   linkedinNestedWeightSum,
   linkedinWordDistance,
   linkedinConnectionDistance,
+  servicenowNextGreater,
+  servicenowReverseWords,
+  servicenowCoinChange,
+  servicenowGridPaths,
+  servicenowPacificAtlantic,
   stripeShippingCost,
   personaGoLinks,
   personaFileDownloader,

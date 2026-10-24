@@ -66,6 +66,9 @@ and
 <a href="https://leetcode.com/discuss/post/8577504/" target="_blank" rel="noreferrer">the same month</a>,
 got a grid of houses and empty lots and had to count the delivery partners
 needed, one per connected group of houses: level 1 under another name.</p>
+<p>ServiceNow: LeetCode 200 is at 87.5% on the
+<a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>
+(August 2026 snapshot). No ServiceNow report found names it.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -73,7 +76,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon'],
+  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

@@ -45,6 +45,13 @@ in January 2024, listed on
 <a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW92255726.htm" target="_blank" rel="noreferrer">Glassdoor</a>
 three short coding questions in a 45 minute final: level order traversal,
 zigzag traversal and reversing a linked list.</p>
+<p>ServiceNow: an Associate Software Engineer candidate in Hyderabad was
+asked to implement a linked list in February 2026
+(<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW102904389.htm" target="_blank" rel="noreferrer">Glassdoor</a>),
+and India intern rounds asked to reverse segments of one, in August 2025
+(<a href="https://leetcode.com/discuss/post/7043950/" target="_blank" rel="noreferrer">LeetCode Discuss</a>)
+and in 2026
+(<a href="https://devbrainiac.com/blogs/144/servicenow-software-engineer-intern-interview-experience-2-rounds/" target="_blank" rel="noreferrer">DevBrainiac</a>).</p>
 `
 
 export const microsoftLinkedList: Problem = {
@@ -52,7 +59,7 @@ export const microsoftLinkedList: Problem = {
   title: 'Linked List From Scratch',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'amazon'],
+  companies: ['microsoft', 'amazon', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Linked list', 'Design', 'Two pointers'],

@@ -48,6 +48,11 @@ interviewed in February 2024, wrote on
 <a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW92713883.htm" target="_blank" rel="noreferrer">Glassdoor</a>
 that the coding part was this question, followed by how to build the stack
 they used out of two queues, discussed without code. They got an offer.</p>
+<p>ServiceNow: an IC2 candidate in Hyderabad got Valid Parentheses in their
+fifth round and an offer in May 2025
+(<a href="https://leetcode.com/discuss/post/6749919/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
+LeetCode 20 is at 75% on the
+<a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>.</p>
 `
 
 export const microsoftValidParentheses: Problem = {
@@ -55,7 +60,7 @@ export const microsoftValidParentheses: Problem = {
   title: 'Valid Parentheses, Then Where It Breaks',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['microsoft', 'intuit', 'amazon'],
+  companies: ['microsoft', 'intuit', 'amazon', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Stack'],

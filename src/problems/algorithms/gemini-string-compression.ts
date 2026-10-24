@@ -46,6 +46,13 @@ direction: compression, in place.</p>
 <p>LeetCode 443 is also on MongoDB's all-time LeetCode company list (the
 <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
 updated in August 2026), with no dated report or level.</p>
+<p>ServiceNow: an entry level candidate in Santa Clara (March 2025) wrote on
+<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW97336608.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that their 45 minute HackerRank round was one question that edits a
+character array in place, without naming it. LeetCode 443 is at 87.5% on the
+<a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>,
+and an IC2 candidate got a String Compression III variant in July 2025
+(<a href="https://leetcode.com/discuss/post/6956018/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).</p>
 `
 
 export const geminiStringCompression: Problem = {
@@ -53,7 +60,7 @@ export const geminiStringCompression: Problem = {
   title: 'Compress the Trade Tape',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'mongodb'],
+  companies: ['gemini', 'mongodb', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Two pointers', 'In place'],

@@ -1,0 +1,259 @@
+import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import { leetcodeRunners } from '../leetcode'
+import spec from './servicenow-coin-change.leetcode.json'
+import referenceJavaScript from './servicenow-coin-change.reference.js?raw'
+import referencePython from './servicenow-coin-change.reference.py?raw'
+import starterJavaScript from './servicenow-coin-change.starter.js?raw'
+import starterPython from './servicenow-coin-change.starter.py?raw'
+
+const leetcode = spec as LeetCodeSpec
+
+const description = `
+<p>A procurement workflow buys software licenses for a team. The vendor only
+sells them in packs of fixed sizes, and the team needs an exact number of
+seats. Each level adds one method to <code>class Solution</code> in Python,
+or one function in JavaScript.</p>
+<p>Level 1 is LeetCode 322, Coin Change, the question in the report, with
+packs for coins. Level 2 is LeetCode 518, Coin Change II. Level 3 asks which
+packs to buy, the follow-up interviewers reach for once the count is
+right.</p>
+`
+
+const source = `
+<p>A ServiceNow Software Engineer candidate in Hyderabad, interviewed in
+November 2024, wrote on
+<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW94165790.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that the loop was a HackerRank test, one technical interview that was all
+data structures and algorithms, and a hiring manager round. The questions
+they list are two LeetCode problems, Coin Change and Longest Substring
+Without Repeating Characters. They accepted the offer. The
+<a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode company list</a>
+(snapshot updated August 2026) tags LeetCode 322 too.</p>
+<p>That is a full time report. For interns, a Santa Clara candidate who got
+an offer in November 2024
+<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW92754608.htm" target="_blank" rel="noreferrer">wrote</a>
+that three 30 minute interviews covered algorithms, testing and dynamic
+programming, without naming a problem. Coin Change is
+the dynamic programming question most often used at that length.</p>
+<p>Level 1 is LeetCode 322 as reported. Levels 2 and 3 are not from a
+report: level 2 is LeetCode 518, and level 3 rebuilds the purchase from the
+level 1 table, with a tie rule added so there is one right answer.</p>
+<p>Persona's Summer 2022 intern loop asked coin change as well: in the
+HackerRank online assessment, two mediums in two hours
+(<a href="https://www.1point3acres.com/interview/thread/792197" target="_blank" rel="noreferrer">1point3acres, August 2021</a>),
+as an unbounded knapsack variant in
+<a href="https://www.1point3acres.com/interview/thread/793662" target="_blank" rel="noreferrer">another OA report</a>
+(September 2021), and in the
+<a href="https://www.1point3acres.com/interview/thread/792548" target="_blank" rel="noreferrer">technical phone screen</a>
+(August 2021). No Persona report since 2021 names it, and only the post
+titles and summaries are public.</p>
+`
+
+export const servicenowCoinChange: Problem = {
+  slug: 'servicenow-coin-change',
+  title: 'License Packs: Coin Change, Then Count the Ways',
+  difficulty: 'Medium',
+  budgetMinutes: 40,
+  companies: ['servicenow', 'persona'],
+  category: 'algorithm',
+  group: 'algorithms',
+  topics: ['Dynamic programming', 'Arrays'],
+  oopFocus: [
+    'Fill a table from 0 up to the amount instead of recursing down from it',
+    'Put the coin loop outside the amount loop to count combinations, not orderings',
+    'Rebuild the answer from the finished table instead of storing a list at every amount',
+  ],
+  summary:
+    'Fewest license packs that add up to an exact seat count, then how many combinations do, then which packs to buy.',
+  source,
+  description,
+  functional: true,
+  leetcode,
+  levels: [
+    {
+      level: 1,
+      minutes: 15,
+      title: 'Fewest packs',
+      goal: 'Bottom-up table of fewest packs per amount',
+      description: 'LeetCode 322: the fewest packs that make the amount exactly.',
+      statement: `
+<p><code>coins</code> lists the pack sizes the vendor sells, and you can buy
+as many packs of each size as you like. Work out the smallest number of
+packs that together hold exactly <code>amount</code> seats and return it.
+When no mix of packs lands exactly on <code>amount</code>, return
+<code>-1</code>.</p>
+<ul>
+  <li>Buying more seats than needed is not allowed: the total must be exact.</li>
+  <li>An <code>amount</code> of 0 needs 0 packs.</li>
+</ul>
+<p>Write <code>coinChange(coins, amount)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>There are 1 to 12 pack sizes, all different, each from 1 to 2<sup>31</sup> - 1 seats.</li>
+  <li><code>amount</code> is from 0 to 10<sup>4</sup>.</li>
+</ul>
+<p><strong>Follow-up:</strong> always taking the biggest pack that fits is
+wrong for some pack sizes. Find one. Hidden cases also go up to
+<code>amount = 10<sup>4</sup></code> with a pack of size 1, so a recursive
+solution would go 10,000 calls deep. Fill a table instead.</p>
+`,
+    },
+    {
+      level: 2,
+      minutes: 10,
+      title: 'Count the combinations',
+      goal: 'Coins outside, amounts inside',
+      description: 'LeetCode 518: how many combinations of packs make the amount.',
+      statement: `
+<p>Same packs, but now finance wants to know how many different purchases
+give exactly <code>amount</code> seats. Two purchases are the same if they
+buy the same number of packs of every size, in any order: 5 + 10 and 10 + 5
+are one purchase.</p>
+<ul>
+  <li>An <code>amount</code> of 0 has exactly one purchase: buy nothing.</li>
+  <li>If nothing works, the answer is 0.</li>
+  <li>LeetCode calls this <code>change(amount, coins)</code>. Here it takes the arguments in the same order as level 1.</li>
+</ul>
+<p>Write <code>countWays(coins, amount)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>There are 1 to 300 pack sizes, all different, each from 1 to 5000 seats.</li>
+  <li><code>amount</code> is from 0 to 5000.</li>
+  <li>The answer fits in a signed 32-bit integer.</li>
+</ul>
+<p><strong>Follow-up:</strong> swap the two loops of your solution and run
+the first example again. Why does the count change?</p>
+`,
+    },
+    {
+      level: 3,
+      minutes: 15,
+      title: 'Which packs to buy',
+      goal: 'Walk back through the level 1 table',
+      description: 'Return one fewest-pack purchase, largest packs first.',
+      statement: `
+<p>Now return the purchase itself: the sizes of the packs in a fewest-pack
+purchase for <code>amount</code>, sorted from largest to smallest. If no
+purchase makes exactly <code>amount</code>, return an empty list.</p>
+<ul>
+  <li>Several purchases can tie on the fewest packs. Return the one that is larger at the first position where the two largest-first lists differ.</li>
+  <li>With packs <code>[1, 3, 4, 5]</code> and <code>amount = 8</code>, both <code>[5, 3]</code> and <code>[4, 4]</code> use two packs. They first differ at 5 against 4, so the answer is <code>[5, 3]</code>.</li>
+</ul>
+<p>Write <code>fewestPacks(coins, amount)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>Pack sizes as in level 1: 1 to 12 of them, all different, each from 1 to 2<sup>31</sup> - 1.</li>
+  <li><code>amount</code> is from 1 to 10<sup>4</sup>, so an empty list only ever means "impossible".</li>
+</ul>
+<p><strong>Follow-up:</strong> storing a whole list at every amount works
+and costs O(amount &times; packs) memory. Can you rebuild the purchase from
+the level 1 table alone?</p>
+`,
+    },
+  ],
+  hints: [
+    'Level 1: let best[a] be the fewest packs that make exactly a. best[0] is 0, and best[a] is 1 + the smallest best[a - c] over every pack size c that fits.',
+    'Fill best from a = 1 upward, so every best[a - c] you read is already final. Use amount + 1 as "impossible": no answer can need more than amount packs.',
+    'Greedy fails: with packs [1, 3, 4] and amount 6, biggest first gives 4 + 1 + 1, three packs, but 3 + 3 is two.',
+    'Level 2: ways[0] = 1. For each pack size c, for each a from c up to amount, add ways[a - c] to ways[a]. Packs in the outer loop means each purchase is counted once.',
+    'With the loops the other way round, 1 + 2 and 2 + 1 are counted separately. That is LeetCode 377, a different question.',
+    'Level 3: fill the level 1 table, then start at amount. Take the largest pack c with best[amount - c] == best[amount] - 1, subtract it, and repeat.',
+  ],
+  editorial: `
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Unlimited packs of each size?</strong> Yes. If the interviewer says each size can be used once, it becomes 0/1 knapsack and the inner loop runs downward.</li>
+  <li><strong>Exact amount, or at least the amount?</strong> Exact.</li>
+  <li><strong>What does impossible return?</strong> <code>-1</code> at level 1, <code>0</code> ways at level 2, an empty list at level 3.</li>
+  <li><strong>Does order matter at level 2?</strong> No. 5 + 10 and 10 + 5 are one purchase.</li>
+</ul>
+
+<h3>Level 1: fewest packs</h3>
+<pre><code>def coinChange(self, coins, amount):
+    best = [0] + [amount + 1] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c &lt;= a and best[a - c] + 1 &lt; best[a]:
+                best[a] = best[a - c] + 1
+    return best[amount] if best[amount] &lt;= amount else -1</code></pre>
+<p>The last pack in any optimal purchase has some size <code>c</code>, and
+what comes before it must be an optimal purchase of <code>a - c</code>. So
+<code>best[a] = 1 + min(best[a - c])</code>. Filling from 0 upward means each
+value is final before anything reads it. O(amount &times; packs) time,
+O(amount) space.</p>
+<p>Say the greedy first and break it: packs <code>[1, 3, 4]</code>, amount
+6. Biggest first gives 4 + 1 + 1, but 3 + 3 uses two packs. Then say why the
+plain recursion is exponential, and why memoizing it can still crash in
+Python at 10,000 levels deep.</p>
+
+<h3>Level 2: count combinations</h3>
+<pre><code>def countWays(self, coins, amount):
+    ways = [1] + [0] * amount
+    for c in coins:
+        for a in range(c, amount + 1):
+            ways[a] += ways[a - c]
+    return ways[amount]</code></pre>
+<p>After the outer loop has handled the first k sizes,
+<code>ways[a]</code> counts the purchases that use only those sizes. Adding
+size <code>c</code> means: the purchases without it, plus those with at least
+one <code>c</code>, which are purchases of <code>a - c</code> that may use
+<code>c</code> again. Because sizes are added one at a time, every purchase
+is built in exactly one order and counted once. O(amount &times; packs) time,
+O(amount) space.</p>
+
+<h3>Level 3: walk back through the table</h3>
+<pre><code>def fewestPacks(self, coins, amount):
+    best = fewest_table(coins, amount)        # the level 1 table
+    if best[amount] &gt; amount:
+        return []
+    packs, left = [], amount
+    while left &gt; 0:
+        for c in sorted(coins, reverse=True):
+            if c &lt;= left and best[left - c] == best[left] - 1:
+                packs.append(c)
+                left -= c
+                break
+    return packs</code></pre>
+<p>A pack <code>c</code> can start an optimal purchase of <code>left</code>
+exactly when <code>best[left - c] == best[left] - 1</code>. Trying sizes from
+largest to smallest picks the largest pack any optimal purchase contains,
+which is the right first entry for the tie rule. Every pack an optimal
+purchase of <code>left - c</code> uses is then at most <code>c</code>
+(otherwise <code>c</code> was not the largest), so the list comes out
+already sorted and the same argument repeats. O(amount &times; packs) for the
+table, O(best[amount] &times; packs) for the walk.</p>
+
+<h3>Complexity</h3>
+<ul>
+  <li>Level 1: O(amount &times; packs) time, O(amount) space.</li>
+  <li>Level 2: O(amount &times; packs) time, O(amount) space.</li>
+  <li>Level 3: the level 1 table, plus a short walk back.</li>
+</ul>
+
+<h3>Common traps</h3>
+<ul>
+  <li>Greedy by largest pack. Right for US coins, wrong in general.</li>
+  <li>Using infinity as a float and returning it, or returning <code>amount + 1</code> instead of <code>-1</code>.</li>
+  <li>Recursion without memo: exponential. Recursion with memo in Python: fine for small amounts, a <code>RecursionError</code> near 10,000.</li>
+  <li>Level 2 with the loops swapped, which counts orderings (LeetCode 377) and gives 3 instead of 2 for amount 3 with packs [1, 2].</li>
+  <li>Level 2 starting with <code>ways[0] = 0</code>, which makes every answer 0.</li>
+  <li>Level 3: storing the best list at every amount and copying it, O(amount &times; answer length) memory for nothing.</li>
+</ul>
+
+<h3>Follow-ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Each pack size at most once</strong>: run the amount loop downward so a size is not reused.</li>
+  <li><strong>Limited stock of each size</strong>: bounded knapsack, or split each stock into powers of two.</li>
+  <li><strong>Order matters</strong> (LeetCode 377): amounts in the outer loop.</li>
+  <li><strong>Minimum cost instead of minimum count</strong>: the same table with a price per pack instead of 1.</li>
+</ul>
+`,
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: leetcodeRunners(leetcode, ['python', 'javascript']),
+  reference: { python: referencePython, javascript: referenceJavaScript },
+  loadTests: () =>
+    import('./servicenow-coin-change.tests.json').then((module) => module.default as TestCase[]),
+}

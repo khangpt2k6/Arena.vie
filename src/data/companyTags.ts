@@ -145,7 +145,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: null,
     mark: 'S',
     tone: 2,
-    rounds: 'TODO',
+    rounds: 'Recruiter screen, then one to three 30 to 45 minute rounds, each one LeetCode easy/medium plus a resume deep dive; some interns get schema design or LLD instead; India loops add a HackerRank OA with DSA, SQL and prompt engineering',
   },
   stripe: {
     id: 'stripe',
@@ -380,6 +380,24 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-longest-substring', tier: 'possible', why: 'Adobe all time LeetCode list #3; an Oct 2025 US intern had a substring medium' },
     { slug: 'gemini-group-anagrams', tier: 'possible', why: 'Adobe all time LeetCode list #4 and on 1point3acres; a substring plus sorting medium fits the Oct 2025 intern report' },
     { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Adobe all time LeetCode list #6, no level' },
+  ],
+  servicenow: [
+    { slug: 'servicenow-grid-paths', tier: 'likely', why: 'Intern round in India, Aug 2025: a grid minimum path sum DP with two follow-ups; unique paths I and II in an IC3 round, Jul 2025' },
+    { slug: 'microsoft-longest-substring', tier: 'possible', why: 'A US intern round Nov 2024 was one sliding window medium (unnamed); LC 3 named in a Hyderabad SWE loop Nov 2024 and #1 on the ServiceNow LeetCode list' },
+    { slug: 'meta-kth-largest', tier: 'possible', why: 'Santa Clara intern Nov 2024 (offer): a min heap and sorting question, problem not named' },
+    { slug: 'gemini-group-anagrams', tier: 'possible', why: 'A US intern medium on strings and hash maps Nov 2024 (unnamed); anagrams in an ASE OA Nov 2024 and an IC2 round Mar 2025' },
+    { slug: 'servicenow-coin-change', tier: 'possible', why: 'Hyderabad SWE loop Nov 2024 (offer); two intern reports mention dynamic programming without naming a problem' },
+    { slug: 'servicenow-next-greater', tier: 'possible', why: 'Two IC2 first rounds, Mar and Jun 2025; LC 503 and 739 on the ServiceNow LeetCode list' },
+    { slug: 'servicenow-reverse-words', tier: 'possible', why: 'Entry level SWE, Santa Clara, Mar 2025: edit a character array in place in a 45 minute HackerRank round; statement reconstructed' },
+    { slug: 'gemini-string-compression', tier: 'possible', why: 'The other in-place character array question for that Mar 2025 report; 87.5% on the ServiceNow list; a String Compression III variant in an IC2 round Jul 2025' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'Santa Clara SWE Jul 2025 (LRU with a doubly linked list) and an IC2 round Oct 2026; LC 146 is 100% on the list' },
+    { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'ASE online assessment, Hyderabad, Nov 2024' },
+    { slug: 'servicenow-pacific-atlantic', tier: 'possible', why: 'ASE new grad round 3, Hyderabad, Apr 2024 (offer); 75% on the ServiceNow list' },
+    { slug: 'microsoft-valid-parentheses', tier: 'possible', why: 'IC2 loop, Hyderabad, May 2025 (offer); 75% on the list' },
+    { slug: 'microsoft-stock-trading', tier: 'possible', why: 'A stock trading variation in an IC2 first round, Aug 2025' },
+    { slug: 'meta-valid-palindrome', tier: 'possible', why: 'Palindrome check in an ASE online assessment, Hyderabad, Nov 2024' },
+    { slug: 'microsoft-linked-list', tier: 'possible', why: 'ASE Hyderabad Feb 2026: implement a linked list; linked list questions in IC2 rounds 2025 and India intern rounds 2025 to 2026' },
+    { slug: 'microsoft-number-of-islands', tier: 'possible', why: '87.5% on the ServiceNow LeetCode list; no report names it' },
   ],
 }
 
