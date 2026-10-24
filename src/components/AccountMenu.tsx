@@ -68,7 +68,11 @@ export function AccountMenu() {
       </button>
 
       {open && (
-        <div className="animate-pop-in absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] origin-top-right rounded-2xl border border-line bg-surface p-4 shadow-float">
+        <div
+          className={`animate-pop-in absolute right-0 z-40 mt-2 origin-top-right rounded-2xl border border-line bg-surface shadow-float ${
+            session ? 'w-[min(20rem,calc(100vw-2rem))] p-4' : 'w-[min(22.5rem,calc(100vw-2rem))] p-5'
+          }`}
+        >
           {session && profile && editing ? (
             <ProfileEditor profile={profile} onDone={() => setEditing(false)} />
           ) : session && profile ? (
@@ -122,9 +126,14 @@ export function AccountMenu() {
             </>
           ) : (
             <>
-              <div className="mb-3 flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em] text-ink">
-                <Owl mood="laptop" size={44} motion="pop" eager className="-my-2" />
-                Sign in to run code
+              <div className="mb-4 flex items-center gap-3">
+                <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-soft shadow-[inset_0_0_0_1px_var(--color-brand-ring)]">
+                  <Owl mood="laptop" size={50} motion="pop" eager className="mt-2 max-w-none" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[16px] font-bold tracking-[-0.01em] text-ink">Welcome to Arena.vie</div>
+                  <p className="mt-0.5 text-[12.5px] leading-[1.35] text-muted">Sign in to run code and sync your progress.</p>
+                </div>
               </div>
               <SignInPanel compact />
             </>
