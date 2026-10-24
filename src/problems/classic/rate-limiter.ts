@@ -160,13 +160,17 @@ no parts.</p>
 <a href="https://www.glassdoor.com/Interview/MongoDB-Interview-E433703-RVW104083636.htm" target="_blank" rel="noreferrer">Glassdoor</a>
 that a March 2026 round with a staff engineer was designing and coding a
 rate limiter, and that working code without help was expected.</p>
+<p>Decagon: InterviewDB's
+<a href="https://interviewdb.io/question/decagon" target="_blank" rel="noreferrer">Decagon list</a>
+has one locked coding question titled Rate Limiter (phone screen and onsite,
+September 2026). Nothing else about it is public.</p>
 `
 
 export const rateLimiter: Problem = {
   slug: 'rate-limiter',
   title: 'Rate Limiter',
   difficulty: 'Hard',
-  companies: ['stripe', 'mongodb'],
+  companies: ['stripe', 'mongodb', 'decagon'],
   budgetMinutes: 60,
   category: 'classic',
   group: 'pluggable',

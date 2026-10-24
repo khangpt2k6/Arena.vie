@@ -1,6 +1,10 @@
 import { geminiBatchSettlements } from './algorithms/gemini-batch-settlements'
 import { geminiExchangeRates } from './algorithms/gemini-exchange-rates'
 import { geminiExpandString } from './algorithms/gemini-expand-string'
+import { decagonCsatTracker } from './algorithms/decagon-csat-tracker'
+import { decagonRecipeCart } from './algorithms/decagon-recipe-cart'
+import { decagonFunctionExclusiveTime } from './algorithms/decagon-function-exclusive-time'
+import { decagonTicTacToeGames } from './algorithms/decagon-tic-tac-toe-games'
 import { geminiGroupAnagrams } from './algorithms/gemini-group-anagrams'
 import { geminiMakerFees } from './algorithms/gemini-maker-fees'
 import { geminiNetFlowWindows } from './algorithms/gemini-net-flow-windows'
@@ -227,6 +231,7 @@ export const problems: Problem[] = [
   ziprecruiterMaxFishCaught,
   ziprecruiterRestaurantVotes,
   adobeUniqueLogs,
+  decagonCsatTracker,
   mongodbArrayIntersection,
   stripeInvoiceReconciliation,
   amazonServerPower,
@@ -275,6 +280,9 @@ export const problems: Problem[] = [
   adobeProcessingTime,
   adobeRestDayPay,
   adobeAuthManager,
+  decagonRecipeCart,
+  decagonFunctionExclusiveTime,
+  decagonTicTacToeGames,
   googleLeafCut,
   googleUnitKnapsack,
   googleMeetingRooms,

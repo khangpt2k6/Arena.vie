@@ -1,0 +1,12 @@
+{
+  "levels": [
+    { "kind": "function", "name": "countGames", "params": [{ "name": "board", "type": "string[]" }], "returns": "long" },
+    { "kind": "function", "name": "countOutcomes", "params": [{ "name": "board", "type": "string[]" }], "returns": "long[]" },
+    {
+      "kind": "function",
+      "name": "countOutcomesK",
+      "params": [{ "name": "board", "type": "string[]" }, { "name": "k", "type": "integer" }],
+      "returns": "long[]"
+    }
+  ]
+}

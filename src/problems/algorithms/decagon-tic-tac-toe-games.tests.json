@@ -1,0 +1,431 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "The empty board",
+    "input": "[\"...\",\"...\",\"...\"]",
+    "sample": true,
+    "explanation": "Every legal game from the empty board, with different move orders counted as different games.\nFilling all 9 cells in every order would give 9! = 362880. Games that stop early at a win cut that to 255168.",
+    "timeoutMs": 15000,
+    "expected": "255168"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "One cell left",
+    "input": "[\"XOX\",\"XOO\",\"OX.\"]",
+    "sample": true,
+    "explanation": "X and O have 4 marks each, so X moves. The only free cell is the bottom right, and it wins no line: one game, a draw.",
+    "expected": "1"
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "O to move, some moves end the game",
+    "input": "[\"XX.\",\"O..\",\"...\"]",
+    "sample": true,
+    "explanation": "X has 2 marks and O has 1, so O moves next. Every game from here is counted, however it ends.",
+    "expected": "473"
+  },
+  {
+    "id": "l1-already-won",
+    "level": 1,
+    "name": "A board where X has already won",
+    "input": "[\"XXX\",\"OO.\",\"...\"]",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l1-full-draw",
+    "level": 1,
+    "name": "A full board with no winner",
+    "input": "[\"XOX\",\"XOO\",\"OXX\"]",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l1-two-left",
+    "level": 1,
+    "name": "Two cells left",
+    "input": "[\"XOX\",\"OOX\",\"X..\"]",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l1-o-wins-possible",
+    "level": 1,
+    "name": "O can win on the next move",
+    "input": "[\"XX.\",\"OO.\",\"X..\"]",
+    "sample": false,
+    "expected": "17"
+  },
+  {
+    "id": "l1-random-1",
+    "level": 1,
+    "name": "A random position after 1 move",
+    "input": "[\"...\",\".X.\",\"...\"]",
+    "sample": false,
+    "expected": "25872"
+  },
+  {
+    "id": "l1-random-2",
+    "level": 1,
+    "name": "A random position after 2 moves",
+    "input": "[\"...\",\"X.O\",\"...\"]",
+    "sample": false,
+    "expected": "4066"
+  },
+  {
+    "id": "l1-random-3",
+    "level": 1,
+    "name": "A random position after 3 moves",
+    "input": "[\"...\",\"OX.\",\"X..\"]",
+    "sample": false,
+    "expected": "473"
+  },
+  {
+    "id": "l1-random-4",
+    "level": 1,
+    "name": "A random position after 4 moves",
+    "input": "[\"X..\",\".OO\",\"..X\"]",
+    "sample": false,
+    "expected": "86"
+  },
+  {
+    "id": "l1-random-5",
+    "level": 1,
+    "name": "A random position after 5 moves",
+    "input": "[\"O..\",\".XX\",\".OX\"]",
+    "sample": false,
+    "expected": "18"
+  },
+  {
+    "id": "l1-random-6",
+    "level": 1,
+    "name": "A random position after 6 moves",
+    "input": "[\"X.O\",\"O..\",\"XXO\"]",
+    "sample": false,
+    "expected": "6"
+  },
+  {
+    "id": "l1-one-x",
+    "level": 1,
+    "name": "X on an edge",
+    "input": "[\".X.\",\"...\",\"...\"]",
+    "sample": false,
+    "timeoutMs": 15000,
+    "expected": "29592"
+  },
+  {
+    "id": "l1-one-x-corner",
+    "level": 1,
+    "name": "X in a corner, O to move",
+    "input": "[\"X..\",\"...\",\"...\"]",
+    "sample": false,
+    "timeoutMs": 15000,
+    "expected": "27732"
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "The empty board, by outcome",
+    "input": "[\"...\",\"...\",\"...\"]",
+    "sample": true,
+    "explanation": "Of the 255168 games, X wins 131184, O wins 77904, and 46080 end in a draw.",
+    "timeoutMs": 15000,
+    "expected": "[131184,77904,46080]"
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "X to move with a win available",
+    "input": "[\"XO.\",\"XO.\",\"...\"]",
+    "sample": true,
+    "explanation": "X moves. Playing the bottom left wins at once, which is one game. The other 4 moves let the game go on.",
+    "expected": "[22,27,24]"
+  },
+  {
+    "id": "l2-already-o",
+    "level": 2,
+    "name": "O has already won",
+    "input": "[\"OOO\",\"XX.\",\"X..\"]",
+    "sample": false,
+    "expected": "[0,1,0]"
+  },
+  {
+    "id": "l2-full",
+    "level": 2,
+    "name": "A full board",
+    "input": "[\"XOX\",\"XOO\",\"OXX\"]",
+    "sample": false,
+    "expected": "[0,0,1]"
+  },
+  {
+    "id": "l2-last-move-wins",
+    "level": 2,
+    "name": "The last free cell wins",
+    "input": "[\"XOX\",\"OXO\",\"OX.\"]",
+    "sample": false,
+    "expected": "[1,0,0]"
+  },
+  {
+    "id": "l2-centre",
+    "level": 2,
+    "name": "X in the centre",
+    "input": "[\"...\",\".X.\",\"...\"]",
+    "sample": false,
+    "timeoutMs": 15000,
+    "expected": "[15648,5616,4608]"
+  },
+  {
+    "id": "l2-edge",
+    "level": 2,
+    "name": "X on an edge",
+    "input": "[\".X.\",\"...\",\"...\"]",
+    "sample": false,
+    "timeoutMs": 15000,
+    "expected": "[14232,10176,5184]"
+  },
+  {
+    "id": "l2-random-1",
+    "level": 2,
+    "name": "A random position after 2 moves",
+    "input": "[\"O..\",\"X..\",\"...\"]",
+    "sample": false,
+    "expected": "[1798,1276,864]"
+  },
+  {
+    "id": "l2-random-2",
+    "level": 2,
+    "name": "A random position after 3 moves",
+    "input": "[\"..X\",\".O.\",\"X..\"]",
+    "sample": false,
+    "expected": "[200,248,72]"
+  },
+  {
+    "id": "l2-random-3",
+    "level": 2,
+    "name": "A random position after 4 moves",
+    "input": "[\"...\",\"XOO\",\"..X\"]",
+    "sample": false,
+    "expected": "[52,20,36]"
+  },
+  {
+    "id": "l2-random-4",
+    "level": 2,
+    "name": "A random position after 5 moves",
+    "input": "[\"XO.\",\"X.X\",\".O.\"]",
+    "sample": false,
+    "expected": "[7,7,0]"
+  },
+  {
+    "id": "l2-random-5",
+    "level": 2,
+    "name": "A random position after 6 moves",
+    "input": "[\"XXO\",\"...\",\"XOO\"]",
+    "sample": false,
+    "expected": "[2,1,2]"
+  },
+  {
+    "id": "l2-random-6",
+    "level": 2,
+    "name": "A random position after 7 moves",
+    "input": "[\".OX\",\"XXO\",\".XO\"]",
+    "sample": false,
+    "expected": "[1,0,1]"
+  },
+  {
+    "id": "l2-over-random",
+    "level": 2,
+    "name": "A random finished game",
+    "input": "[\"OXO\",\".X.\",\"XXO\"]",
+    "sample": false,
+    "expected": "[1,0,0]"
+  },
+  {
+    "id": "l3-sample-1",
+    "level": 3,
+    "name": "Three in a row on a 1 by 5 strip",
+    "input": "[\".....\"]\n3",
+    "sample": true,
+    "explanation": "One row of 5 cells, three in a row wins. X can only win with three X marks in a row, and O never gets three marks before the board fills.\nThe counts are [X wins, O wins, draws].",
+    "expected": "[36,0,84]"
+  },
+  {
+    "id": "l3-sample-2",
+    "level": 3,
+    "name": "The usual game is k = 3 on 3 by 3",
+    "input": "[\"...\",\"...\",\"...\"]\n3",
+    "sample": true,
+    "explanation": "The same as level 2.",
+    "timeoutMs": 15000,
+    "expected": "[131184,77904,46080]"
+  },
+  {
+    "id": "l3-sample-3",
+    "level": 3,
+    "name": "Two in a row on a 2 by 2 board",
+    "input": "[\"..\",\"..\"]\n2",
+    "sample": true,
+    "explanation": "X plays anywhere and O plays any of the 3 cells left. Any two cells of a 2 by 2 board share a row, column or diagonal, so X's second mark always wins.\n4 times 3 times 2 = 24 games, all won by X.",
+    "expected": "[24,0,0]"
+  },
+  {
+    "id": "l3-k-too-long",
+    "level": 3,
+    "name": "No line of k fits, so every game is a draw",
+    "input": "[\"....\",\"....\"]\n5",
+    "sample": false,
+    "expected": "[0,0,40320]"
+  },
+  {
+    "id": "l3-k-one",
+    "level": 3,
+    "name": "k = 1: the first mark wins",
+    "input": "[\"...\",\"...\"]\n1",
+    "sample": false,
+    "expected": "[6,0,0]"
+  },
+  {
+    "id": "l3-column-only",
+    "level": 3,
+    "name": "A tall board where only columns and diagonals fit",
+    "input": "[\"..\",\"..\",\"..\",\"..\"]\n3",
+    "sample": false,
+    "expected": "[6816,4608,25344]"
+  },
+  {
+    "id": "l3-2x5",
+    "level": 3,
+    "name": "2 by 5, three in a row",
+    "input": "[\".....\",\".....\"]\n3",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "[704808,603360,1440000]"
+  },
+  {
+    "id": "l3-3x4-two-marks",
+    "level": 3,
+    "name": "3 by 4 after two moves",
+    "input": "[\"XO..\",\"....\",\"....\"]\n3",
+    "sample": false,
+    "timeoutMs": 8000,
+    "expected": "[628352,481360,158400]"
+  },
+  {
+    "id": "l3-4x4-k4",
+    "level": 3,
+    "name": "4 by 4 with 6 marks, four in a row",
+    "input": "[\"XO..\",\"..X.\",\"O...\",\"X..O\"]\n4",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "[665560,484200,1627200]"
+  },
+  {
+    "id": "l3-4x4-k3",
+    "level": 3,
+    "name": "4 by 4 with 6 marks, three in a row",
+    "input": "[\"XO..\",\"..X.\",\"O...\",\"X..O\"]\n3",
+    "sample": false,
+    "expected": "[166693,115956,0]"
+  },
+  {
+    "id": "l3-4x3",
+    "level": 3,
+    "name": "4 by 3 after two moves",
+    "input": "[\"X..\",\"...\",\"...\",\"..O\"]\n3",
+    "sample": false,
+    "timeoutMs": 8000,
+    "expected": "[632220,433916,72000]"
+  },
+  {
+    "id": "l3-already-won",
+    "level": 3,
+    "name": "Already won on a 4 by 4",
+    "input": "[\"XXX.\",\"OO..\",\"O.X.\",\"....\"]\n3",
+    "sample": false,
+    "expected": "[1,0,0]"
+  },
+  {
+    "id": "l3-o-to-move",
+    "level": 3,
+    "name": "O to move on a 2 by 4",
+    "input": "[\"X...\",\"....\"]\n3",
+    "sample": false,
+    "expected": "[640,840,3168]"
+  },
+  {
+    "id": "l3-full-no-win",
+    "level": 3,
+    "name": "A full board with no k in a row",
+    "input": "[\"XOX\",\"OXO\"]\n3",
+    "sample": false,
+    "expected": "[0,0,1]"
+  },
+  {
+    "id": "l3-random-1",
+    "level": 3,
+    "name": "A random 3 by 3 position, k = 2",
+    "input": "[\"X.O\",\"..X\",\"...\"]\n2",
+    "sample": false,
+    "expected": "[23,12,0]"
+  },
+  {
+    "id": "l3-random-2",
+    "level": 3,
+    "name": "A random 2 by 4 position, k = 3",
+    "input": "[\"..X.\",\"....\"]\n3",
+    "sample": false,
+    "expected": "[1064,312,3168]"
+  },
+  {
+    "id": "l3-random-3",
+    "level": 3,
+    "name": "A random 3 by 4 position, k = 3",
+    "input": "[\".O.X\",\".O.X\",\"X...\"]\n3",
+    "sample": false,
+    "expected": "[489,684,0]"
+  },
+  {
+    "id": "l3-random-4",
+    "level": 3,
+    "name": "A random 4 by 4 position, k = 3",
+    "input": "[\".X..\",\".O.X\",\"OXX.\",\"...O\"]\n3",
+    "sample": false,
+    "expected": "[16194,6017,0]"
+  },
+  {
+    "id": "l3-random-5",
+    "level": 3,
+    "name": "A random 4 by 4 position, k = 4",
+    "input": "[\"OX.O\",\"XX..\",\".O..\",\"X..O\"]\n4",
+    "sample": false,
+    "expected": "[4884,6648,21888]"
+  },
+  {
+    "id": "l3-random-6",
+    "level": 3,
+    "name": "A random 3 by 5 position, k = 3",
+    "input": "[\"..OXX\",\"..XOX\",\".O...\"]\n3",
+    "sample": false,
+    "expected": "[1559,3913,0]"
+  },
+  {
+    "id": "l3-random-7",
+    "level": 3,
+    "name": "A random 5 by 3 position, k = 4",
+    "input": "[\"..X\",\"O.X\",\".X.\",\"...\",\"OO.\"]\n4",
+    "sample": false,
+    "expected": "[63478,21008,204480]"
+  },
+  {
+    "id": "l3-random-8",
+    "level": 3,
+    "name": "A random 2 by 6 position, k = 3",
+    "input": "[\"....OO\",\"X...X.\"]\n3",
+    "sample": false,
+    "expected": "[7734,4255,8640]"
+  }
+]

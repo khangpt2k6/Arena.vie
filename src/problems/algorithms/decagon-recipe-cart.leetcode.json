@@ -1,0 +1,43 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "RecipeCart",
+      "constructorParams": [{ "name": "tiers", "type": "integer[][]" }],
+      "methods": [
+        { "name": "addRecipe", "params": [{ "name": "name", "type": "string" }, { "name": "ingredients", "type": "list<string>" }], "returns": "boolean" },
+        { "name": "removeRecipe", "params": [{ "name": "name", "type": "string" }], "returns": "boolean" },
+        { "name": "count", "params": [{ "name": "ingredient", "type": "string" }], "returns": "integer" },
+        { "name": "totalDiscount", "params": [], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "RecipeCart",
+      "constructorParams": [{ "name": "tiers", "type": "integer[][]" }],
+      "methods": [
+        { "name": "addRecipe", "params": [{ "name": "name", "type": "string" }, { "name": "ingredients", "type": "list<string>" }], "returns": "boolean" },
+        { "name": "removeRecipe", "params": [{ "name": "name", "type": "string" }], "returns": "boolean" },
+        { "name": "count", "params": [{ "name": "ingredient", "type": "string" }], "returns": "integer" },
+        { "name": "totalDiscount", "params": [], "returns": "integer" },
+        { "name": "undo", "params": [], "returns": "boolean" },
+        { "name": "redo", "params": [], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "RecipeCart",
+      "constructorParams": [{ "name": "tiers", "type": "integer[][]" }],
+      "methods": [
+        { "name": "addRecipe", "params": [{ "name": "name", "type": "string" }, { "name": "ingredients", "type": "list<string>" }], "returns": "boolean" },
+        { "name": "removeRecipe", "params": [{ "name": "name", "type": "string" }], "returns": "boolean" },
+        { "name": "count", "params": [{ "name": "ingredient", "type": "string" }], "returns": "integer" },
+        { "name": "totalDiscount", "params": [], "returns": "integer" },
+        { "name": "undo", "params": [], "returns": "boolean" },
+        { "name": "redo", "params": [], "returns": "boolean" },
+        { "name": "version", "params": [], "returns": "integer" },
+        { "name": "checkout", "params": [{ "name": "version", "type": "integer" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

@@ -107,10 +107,19 @@ game.over()       # False
 game.reset()      # 1</code></pre>
 `
 
+const source = `
+<p>Decagon: PracHub lists a locked
+<a href="https://prachub.com/coding-questions/design-a-tic-tac-toe-engine" target="_blank" rel="noreferrer">Design a Tic-Tac-Toe Engine</a>
+(Software Engineer, February 2026). Only the title and a one line overview
+are public: board state, time and space trade-offs. Decagon's more common
+tic-tac-toe question counts every game instead; see Count Tic-Tac-Toe Games.</p>
+`
+
 export const ticTacToe: Problem = {
   slug: 'tic-tac-toe',
   title: 'Tic Tac Toe',
   difficulty: 'Easy',
+  companies: ['decagon'],
   budgetMinutes: 25,
   category: 'classic',
   group: 'modelling',
@@ -122,6 +131,7 @@ export const ticTacToe: Problem = {
   ],
   summary:
     'Model a square board that owns the turn order, knows when it is finished, and settles each move without rescanning the grid.',
+  source,
   description,
   levels: [],
   hints: [

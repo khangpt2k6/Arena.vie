@@ -1,0 +1,47 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "CSATTracker",
+      "constructorParams": [{ "name": "windowSize", "type": "integer" }],
+      "methods": [
+        {
+          "name": "record",
+          "params": [{ "name": "conversationId", "type": "string" }, { "name": "score", "type": "integer" }, { "name": "timestamp", "type": "integer" }],
+          "returns": "void"
+        },
+        { "name": "getAverage", "params": [{ "name": "currentTime", "type": "integer" }], "returns": "double" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "CSATTracker",
+      "constructorParams": [{ "name": "windowSize", "type": "integer" }],
+      "methods": [
+        {
+          "name": "record",
+          "params": [{ "name": "conversationId", "type": "string" }, { "name": "score", "type": "integer" }, { "name": "timestamp", "type": "integer" }],
+          "returns": "void"
+        },
+        { "name": "getAverage", "params": [{ "name": "currentTime", "type": "integer" }], "returns": "double" },
+        { "name": "update", "params": [{ "name": "conversationId", "type": "string" }, { "name": "score", "type": "integer" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "CSATTracker",
+      "constructorParams": [{ "name": "windowSize", "type": "integer" }],
+      "methods": [
+        {
+          "name": "record",
+          "params": [{ "name": "conversationId", "type": "string" }, { "name": "score", "type": "integer" }, { "name": "timestamp", "type": "integer" }],
+          "returns": "void"
+        },
+        { "name": "getAverage", "params": [{ "name": "currentTime", "type": "integer" }], "returns": "double" },
+        { "name": "update", "params": [{ "name": "conversationId", "type": "string" }, { "name": "score", "type": "integer" }], "returns": "void" },
+        { "name": "getPercentile", "params": [{ "name": "currentTime", "type": "integer" }, { "name": "p", "type": "integer" }], "returns": "integer" }
+      ]
+    }
+  ],
+  "tolerance": 1e-5
+}

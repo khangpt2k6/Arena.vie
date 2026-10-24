@@ -73,7 +73,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: null,
     mark: 'D',
     tone: 4,
-    rounds: 'TODO',
+    rounds: 'Recruiter call, 45 minute practical phone screen (one stateful class or counting problem with follow-ups, Python or TypeScript), system design screen, onsite with AI coding, system design, project deep dive and culture',
   },
   doordash: {
     id: 'doordash',
@@ -398,6 +398,14 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'meta-valid-palindrome', tier: 'possible', why: 'Palindrome check in an ASE online assessment, Hyderabad, Nov 2024' },
     { slug: 'microsoft-linked-list', tier: 'possible', why: 'ASE Hyderabad Feb 2026: implement a linked list; linked list questions in IC2 rounds 2025 and India intern rounds 2025 to 2026' },
     { slug: 'microsoft-number-of-islands', tier: 'possible', why: '87.5% on the ServiceNow LeetCode list; no report names it' },
+  ],
+  decagon: [
+    { slug: 'decagon-csat-tracker', tier: 'possible', why: 'The most reported phone screen class: PracHub SWE Apr 2026, 1point3acres full time threads Mar to Oct 2026, InterviewDB 12 reports; no intern report yet' },
+    { slug: 'decagon-recipe-cart', tier: 'possible', why: 'Cooking app cart with discounts, undo/redo and versions: PracHub SWE Jul and Sep 2026, five 1point3acres phone screens May to Jul 2026, InterviewDB 8 reports' },
+    { slug: 'decagon-function-exclusive-time', tier: 'possible', why: 'InterviewDB "Function Time", 20 phone screen reports through Jun 2026; PracHub tech screen Mar 2026 (LeetCode 636)' },
+    { slug: 'decagon-tic-tac-toe-games', tier: 'possible', why: 'Count tic-tac-toe games: AI Engineer and SWE screens Jul 2026, Glassdoor Jun 2026, InterviewDB 6 reports' },
+    { slug: 'tic-tac-toe', tier: 'unlikely', why: 'PracHub lists a locked "Design a Tic-Tac-Toe Engine" (Feb 2026), title and overview only' },
+    { slug: 'rate-limiter', tier: 'unlikely', why: 'One locked InterviewDB "Rate Limiter" report (Sep 2026), title only' },
   ],
 }
 

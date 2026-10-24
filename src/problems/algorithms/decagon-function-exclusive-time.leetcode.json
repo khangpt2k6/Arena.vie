@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "exclusiveTime",
+      "params": [{ "name": "n", "type": "integer" }, { "name": "logs", "type": "list<string>" }],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "inclusiveTime",
+      "params": [{ "name": "n", "type": "integer" }, { "name": "logs", "type": "list<string>" }],
+      "returns": "integer[]"
+    }
+  ]
+}
