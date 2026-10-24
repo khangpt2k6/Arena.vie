@@ -169,7 +169,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: null,
     mark: 'Z',
     tone: 3,
-    rounds: 'TODO',
+    rounds: 'CodeSignal OA (4 level ICF: banking system or key-field-value store since late 2025, 4 question GCA before), recruiter call with sponsorship check, 50 minute CodeSignal phone screen in progressive parts (restaurant voting)',
   },
 }
 
@@ -240,6 +240,15 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-block-allocator', tier: 'possible', why: '1point3acres memory allocator May 2026 and the free-block bitmap probe in the 2026 Azure Storage loop' },
     { slug: 'rippling-snapshot-map', tier: 'possible', why: '1point3acres kv-store-with-snapshot Mar 2026, no level' },
     { slug: 'microsoft-blob-store', tier: 'unlikely', why: 'Not a reported question: Azure Blob semantics (blocks, ETags, leases) to talk storage with an Azure Storage team' },
+  ],
+  ziprecruiter: [
+    { slug: 'in-memory-database', tier: 'likely', why: 'SWE intern OA Jan 2026 (1point3acres): a four stage key-field-value store with scans and TTL; its fourth stage was historical reads, not backup' },
+    { slug: 'ziprecruiter-restaurant-votes', tier: 'likely', why: 'Phone screen Oct 2025 (LeetCode Discuss), SWE phone screen Nov 2025, onsite Feb 2026 (PracHub); an intern screen Mar 2025 was a progressive CodeSignal task of this kind' },
+    { slug: 'banking-system', tier: 'likely', why: 'The ICF OA from Oct 2025 to Oct 2026 (1point3acres, Glassdoor), full time reports, same OA platform interns get' },
+    { slug: 'ziprecruiter-max-fish-caught', tier: 'possible', why: 'The one question on the 1point3acres ZipRecruiter list marked intern; undated, statement reconstructed from a summary' },
+    { slug: 'ziprecruiter-highest-average-grade', tier: 'possible', why: 'Four question OA, Glassdoor Oct 2023 and the 1point3acres list; the older OA format' },
+    { slug: 'ziprecruiter-common-path-suffix', tier: 'unlikely', why: 'OA screenshot Jan 2023, role not given; the OA format has since changed' },
+    { slug: 'ziprecruiter-lamps-control-points', tier: 'unlikely', why: '1point3acres list, undated, no level; reconstructed from the sample; older GCA format' },
   ],
 }
 

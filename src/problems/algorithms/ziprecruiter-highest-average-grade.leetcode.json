@@ -1,0 +1,5 @@
+{
+  "levels": [
+    { "kind": "function", "name": "bestStudent", "params": [{ "name": "records", "type": "list<string>" }], "returns": "string" }
+  ]
+}

@@ -37,6 +37,11 @@ import { microsoftTopKFrequent } from './algorithms/microsoft-top-k-frequent'
 import { microsoftLinkedList } from './algorithms/microsoft-linked-list'
 import { microsoftStreamStats } from './algorithms/microsoft-stream-stats'
 import { microsoftLongestSubstring } from './algorithms/microsoft-longest-substring'
+import { ziprecruiterRestaurantVotes } from './algorithms/ziprecruiter-restaurant-votes'
+import { ziprecruiterMaxFishCaught } from './algorithms/ziprecruiter-max-fish-caught'
+import { ziprecruiterHighestAverageGrade } from './algorithms/ziprecruiter-highest-average-grade'
+import { ziprecruiterCommonPathSuffix } from './algorithms/ziprecruiter-common-path-suffix'
+import { ziprecruiterLampsControlPoints } from './algorithms/ziprecruiter-lamps-control-points'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -164,6 +169,9 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 export const problems: Problem[] = [
   // Algorithms & data structures
   geminiExpandString,
+  ziprecruiterHighestAverageGrade,
+  ziprecruiterMaxFishCaught,
+  ziprecruiterRestaurantVotes,
   geminiGroupAnagrams,
   geminiStringCompression,
   geminiTradingDesks,
@@ -199,6 +207,8 @@ export const problems: Problem[] = [
   microsoftLinkedList,
   microsoftStreamStats,
   microsoftLongestSubstring,
+  ziprecruiterCommonPathSuffix,
+  ziprecruiterLampsControlPoints,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,

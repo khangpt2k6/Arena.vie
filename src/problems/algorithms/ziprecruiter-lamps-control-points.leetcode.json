@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "litLamps",
+      "params": [{ "name": "lamps", "type": "integer[][]" }, { "name": "points", "type": "integer[]" }],
+      "returns": "integer[]"
+    }
+  ]
+}

@@ -45,13 +45,23 @@ results. Return exactly the one the method's section names.</p>
 const source = `
 <p>This follows the four level format of the 90 minute CodeSignal assessment,
 where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+<p>ZipRecruiter uses a banking system as its CodeSignal OA too. 1point3acres
+reports a
+<a href="https://www.1point3acres.com/interview/thread/1152217" target="_blank" rel="noreferrer">four part banking system OA</a>
+(Software Engineer, October 2025) and a
+<a href="https://www.1point3acres.com/interview/thread/1192417" target="_blank" rel="noreferrer">C++ OA</a>
+(October 2026) with account creation, deposits, transfers and merging. A
+<a href="https://www.glassdoor.com/Interview/ZipRecruiter-Interview-E531004-RVW101305378.htm" target="_blank" rel="noreferrer">Glassdoor review</a>
+from November 2025 names a banking or a restaurant system, with levels 3
+and 4 medium to hard. These are full time reports; ZipRecruiter interns take
+the same CodeSignal OA format.</p>
 `
 
 export const bankingSystem: Problem = {
   slug: 'banking-system',
   title: 'Banking System',
   difficulty: 'Hard',
-  companies: ['hubspot'],
+  companies: ['hubspot', 'ziprecruiter'],
   budgetMinutes: 55,
   category: 'icf',
   group: 'simulation',

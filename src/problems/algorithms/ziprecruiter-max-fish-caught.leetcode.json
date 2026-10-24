@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxFishCaught",
+      "params": [{ "name": "fish", "type": "integer[]" }, { "name": "baits", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}

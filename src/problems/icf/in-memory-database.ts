@@ -47,13 +47,22 @@ returns the failure value named in its own section.</p>
 const source = `
 <p>This follows the four level format of the 90 minute CodeSignal assessment,
 where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+<p>ZipRecruiter gives a close version as its intern OA. A
+<a href="https://www.1point3acres.com/interview/thread/1162959" target="_blank" rel="noreferrer">1point3acres report</a>
+from 28 January 2026 describes the Software Engineer Intern online
+assessment as a four stage key-value database, and PracHub lists
+<a href="https://prachub.com/interview-questions/implement-an-in-memory-storage-with-ttl-and-scans" target="_blank" rel="noreferrer">an in-memory storage with TTL and scans</a>
+as a ZipRecruiter OA question from February 2026: a key to field to value
+store with TTL, lexicographic and prefix scans, and reads at a past
+timestamp. The first three levels here match; ZipRecruiter's fourth level
+asks for historical reads rather than backup and restore.</p>
 `
 
 export const inMemoryDatabase: Problem = {
   slug: 'in-memory-database',
   title: 'In Memory Database',
   difficulty: 'Medium',
-  companies: ['hubspot'],
+  companies: ['hubspot', 'ziprecruiter'],
   budgetMinutes: 45,
   category: 'icf',
   group: 'simulation',

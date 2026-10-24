@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "mostVoted", "params": [{ "name": "votes", "type": "list<list<string>>" }], "returns": "list<string>" },
+    { "kind": "function", "name": "mostPoints", "params": [{ "name": "votes", "type": "list<list<string>>" }], "returns": "list<string>" },
+    { "kind": "function", "name": "rankRestaurants", "params": [{ "name": "votes", "type": "list<list<string>>" }], "returns": "list<string>" }
+  ]
+}
