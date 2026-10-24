@@ -1,0 +1,12 @@
+{
+  "levels": [
+    { "kind": "function", "name": "numIslands", "params": [{ "name": "grid", "type": "character[][]" }], "returns": "integer" },
+    { "kind": "function", "name": "maxAreaOfIsland", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    {
+      "kind": "function",
+      "name": "numIslands2",
+      "params": [{ "name": "m", "type": "integer" }, { "name": "n", "type": "integer" }, { "name": "positions", "type": "integer[][]" }],
+      "returns": "integer[]"
+    }
+  ]
+}

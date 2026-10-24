@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "mergeKSorted", "params": [{ "name": "lists", "type": "integer[][]" }], "returns": "integer[]" },
+    { "kind": "function", "name": "mergeCost", "params": [{ "name": "runSizes", "type": "integer[]" }, { "name": "fanIn", "type": "integer" }], "returns": "long" },
+    { "kind": "function", "name": "replacementSelection", "params": [{ "name": "data", "type": "integer[]" }, { "name": "memory", "type": "integer" }], "returns": "integer[][]" }
+  ]
+}

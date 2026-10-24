@@ -25,7 +25,7 @@ reports. Glassdoor intern reviews from 2024 and 2025 list it next to queue
 from two stacks and reverse a linked list, and the
 <a href="https://www.1point3acres.com/interview/company/microsoft" target="_blank" rel="noreferrer">1point3acres Microsoft bank</a>
 has it tagged with concurrency, last reported on 16 August 2026.</p>
-<p>The TTL and stats levels come from a
+<p>The TTL and hit counter levels come from a
 <a href="https://leetcode.com/discuss/post/8300781/" target="_blank" rel="noreferrer">LeetCode Discuss report</a>
 of 29 May 2026 for the Azure Storage org. The first round asked for an LRU
 cache with TTL and then how to make it concurrent. The hiring manager round
@@ -145,7 +145,7 @@ numbers. Add two methods:</p>
 <ul>
   <li>The level 2 constraints hold, and <code>1 &lt;= capacity &lt;= 3000</code> in <code>resize</code> too.</li>
 </ul>
-<p><strong>Follow-up:</strong> the stats show more misses than hits. What
+<p><strong>Follow-up:</strong> the counters show more misses than hits. What
 would you measure next to decide between a bigger cache and a different
 policy?</p>
 `,

@@ -30,7 +30,7 @@ Every report names <code>set</code>, <code>get</code> and <code>setAll</code>
 in O(1). No US report names it, so treat it as a strong pattern rather than a
 Redmond favorite: it is the shortest version of the "store a version, compare
 on read" trick that storage teams lean on.</p>
-<p>The second level, <code>addAll</code> and <code>remove</code>, is this
+<p>The second level, a bulk add and deleting keys, is this
 version's choice of follow-up. A Redmond intern in September 2025
 (<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW100255157.htm" target="_blank" rel="noreferrer">report</a>)
 was asked to build a hash map from scratch on top of the same kind of round,
@@ -52,7 +52,7 @@ export const microsoftSetAll: Problem = {
     'Store a value relative to a running total so later adds apply for free',
   ],
   summary:
-    'A map with set, get and setAll all in O(1), then addAll and remove, solved with versions instead of loops.',
+    'A map with set, get and setAll all in O(1), then a bulk add and deletes, solved with versions instead of loops.',
   source,
   description,
   functional: true,

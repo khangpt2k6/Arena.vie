@@ -1,0 +1,249 @@
+import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import { leetcodeRunners } from '../leetcode'
+import spec from './microsoft-number-of-islands.leetcode.json'
+import referenceJavaScript from './microsoft-number-of-islands.reference.js?raw'
+import referencePython from './microsoft-number-of-islands.reference.py?raw'
+import starterJavaScript from './microsoft-number-of-islands.starter.js?raw'
+import starterPython from './microsoft-number-of-islands.starter.py?raw'
+
+const leetcode = spec as LeetCodeSpec
+
+const description = `
+<p>Three questions about islands on a grid. A cell is land or water, and an
+island is a group of land cells joined up, down, left or right. Cells that
+only touch at a corner are not joined. Each level adds one method to
+<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>Level 1 is the question as reported. Level 2 is the "change the
+constraints" follow-up, and level 3 is the one that ends a strong round:
+the grid changes, and the count has to keep up.</p>
+`
+
+const source = `
+<p>Number of Islands, LeetCode 200, is one of the most reported questions in
+Microsoft's US intern final rounds. Three Redmond intern reviews on Glassdoor
+name it:
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW100581743.htm" target="_blank" rel="noreferrer">October 2025</a>,
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW86840295.htm" target="_blank" rel="noreferrer">April 2024</a> and
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW83916424.htm" target="_blank" rel="noreferrer">January 2024</a>.
+The final is two 45 minute rounds, each with some behavioral questions and
+one coding question.</p>
+<p>A Summer 2026 intern candidate wrote on
+<a href="https://leetcode.com/discuss/post/7312991/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(October 2025) that round 1 was a graph DFS problem, then the same problem
+with changed constraints, then a BFS follow-up. Level 2 (LeetCode 695, Max
+Area of Island) and the all-land hidden case at level 1 are this version's
+take on those follow-ups. Level 3 is LeetCode 305, Number of Islands II, the
+usual last step when the first two go quickly. It is not named in a
+report.</p>
+`
+
+export const microsoftNumberOfIslands: Problem = {
+  slug: 'microsoft-number-of-islands',
+  title: 'Number of Islands, Then Islands as Land Arrives',
+  difficulty: 'Medium',
+  budgetMinutes: 40,
+  companies: ['microsoft'],
+  category: 'algorithm',
+  group: 'algorithms',
+  topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],
+  oopFocus: [
+    'Mark a cell as seen when it joins the queue, not when it leaves it',
+    'Use an explicit queue or stack when the recursion could be as deep as the grid',
+    'Keep a running count with union find instead of recounting after every change',
+  ],
+  summary:
+    'Count the islands in a grid, then find the largest one, then keep the island count as land cells are added one by one.',
+  source,
+  description,
+  functional: true,
+  leetcode,
+  levels: [
+    {
+      level: 1,
+      minutes: 10,
+      title: 'Count the islands',
+      goal: 'One flood fill per island',
+      description: 'LeetCode 200, the question as reported.',
+      statement: `
+<p>Given an <code>m x n</code> grid of characters where <code>'1'</code> is
+land and <code>'0'</code> is water, return the number of islands.</p>
+<p>An island is surrounded by water and is formed by connecting adjacent land
+cells horizontally or vertically. You may assume all four edges of the grid
+are surrounded by water.</p>
+<p>Write <code>numIslands(grid)</code>. You may change <code>grid</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= m, n &lt;= 300</code></li>
+  <li><code>grid[i][j]</code> is <code>'0'</code> or <code>'1'</code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> a hidden case is a 150 by 150 grid that is
+all land. A recursive DFS goes 22,500 calls deep on it, which is past
+Python's default recursion limit and close to what a JavaScript stack holds.
+Can you flood fill without recursion?</p>
+`,
+    },
+    {
+      level: 2,
+      minutes: 10,
+      title: 'The largest island',
+      goal: 'The same flood fill, returning a size',
+      description: 'LeetCode 695, the changed constraint.',
+      statement: `
+<p>Now the grid holds integers: <code>1</code> is land and <code>0</code> is
+water. The area of an island is the number of cells in it.</p>
+<p>Return the maximum area of an island in <code>grid</code>. If there is no
+island, return <code>0</code>.</p>
+<p>Write <code>maxAreaOfIsland(grid)</code>. You may change
+<code>grid</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= m, n &lt;= 50</code></li>
+  <li><code>grid[i][j]</code> is <code>0</code> or <code>1</code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> say you could not change the grid, because
+another thread reads it. What would you use to mark cells as seen, and what
+does it cost?</p>
+`,
+    },
+    {
+      level: 3,
+      minutes: 20,
+      title: 'Islands as land arrives',
+      goal: 'Union find, one merge at a time',
+      description: 'LeetCode 305: keep the count while cells turn into land.',
+      statement: `
+<p>An <code>m x n</code> grid starts as all water. You are given
+<code>positions</code>, where <code>positions[i] = [r, c]</code> turns the
+cell at row <code>r</code> and column <code>c</code> into land.</p>
+<p>Return an array <code>answer</code> where <code>answer[i]</code> is the
+number of islands after the <code>i</code>-th cell turns into land. A
+position may repeat. Adding land where there is already land changes
+nothing, and the count stays the same.</p>
+<p>Write <code>numIslands2(m, n, positions)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= m, n</code> and <code>m * n &lt;= 10<sup>4</sup></code></li>
+  <li><code>1 &lt;= positions.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= r &lt; m</code> and <code>0 &lt;= c &lt; n</code></li>
+</ul>
+<p><strong>Follow-up:</strong> counting the islands from scratch after every
+addition is O(k * m * n). Two hidden cases add 10,000 cells to a grid of
+10,000 cells with a 500 ms limit, so that is around 10<sup>8</sup> steps and
+runs out of time. Can you make each addition close to O(1)?</p>
+`,
+    },
+  ],
+  hints: [
+    'Level 1: scan every cell. When you find land, that is a new island: add one, then flood fill the whole island to water so the scan never counts it again.',
+    'Flood fill with a queue (BFS) or an explicit stack. Set a cell to water when you push it, not when you pop it, or the same cell can be pushed by several neighbours.',
+    'Level 2 is the same scan. Make the flood fill return how many cells it turned to water, and keep the largest.',
+    'Level 3: recounting is too slow. Keep a count instead. A new land cell adds one island, and each time it touches a different island the two merge, so subtract one.',
+    '"Is this neighbour on a different island?" is what union find answers. Give each land cell a parent, and find(cell) follows parents to the island\'s root. Two cells are on the same island when their roots match.',
+    'Index the cell at (r, c) as r * n + c, and keep -1 as the parent of water. Skip a position that is already land, or it adds an island that does not exist.',
+  ],
+  editorial: `
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Do diagonal cells connect?</strong> No, only up, down, left and right. Ask, because "8 directions" is a common variant.</li>
+  <li><strong>May I change the grid?</strong> Here yes, which lets the grid itself be the visited set. If not, keep a separate boolean grid or a set.</li>
+  <li><strong>How big can it get?</strong> 300 by 300 is 90,000 cells. That is the number that rules out recursion in Python.</li>
+  <li><strong>Level 3: can a position repeat?</strong> Yes. It must not add an island.</li>
+</ul>
+
+<h3>Level 1: one flood fill per island</h3>
+<pre><code>from collections import deque
+
+def numIslands(self, grid):
+    rows, cols = len(grid), len(grid[0])
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] != "1":
+                continue
+            count += 1
+            grid[r][c] = "0"
+            queue = deque([(r, c)])
+            while queue:
+                x, y = queue.popleft()
+                for nx, ny in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+                    if 0 &lt;= nx &lt; rows and 0 &lt;= ny &lt; cols and grid[nx][ny] == "1":
+                        grid[nx][ny] = "0"
+                        queue.append((nx, ny))
+    return count</code></pre>
+<p>Every cell is turned to water once and looked at from at most four
+neighbours, so it is O(m * n) time. The queue holds at most O(min(m, n))
+cells for BFS on a grid, and up to O(m * n) for a DFS stack.</p>
+<p>The recursive DFS is shorter and is fine to write first. Say out loud that
+it can go m * n calls deep, then switch. That is the "BFS follow-up" the
+report mentions, and saying it before you are asked is worth more than the
+code.</p>
+
+<h3>Level 2: the flood fill returns a size</h3>
+<p>Count the cells the flood fill pops (or pushes) and return the count. The
+scan keeps the largest. Nothing else changes, which is the point of the
+follow-up: the interviewer wants to see the fill as a function you can
+reuse, not a block you copy.</p>
+
+<h3>Level 3: union find</h3>
+<pre><code>def numIslands2(self, m, n, positions):
+    parent = [-1] * (m * n)
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    islands, answer = 0, []
+    for r, c in positions:
+        cell = r * n + c
+        if parent[cell] == -1:
+            parent[cell] = cell
+            islands += 1
+            for nr, nc in ((r+1, c), (r-1, c), (r, c+1), (r, c-1)):
+                if 0 &lt;= nr &lt; m and 0 &lt;= nc &lt; n and parent[nr * n + nc] != -1:
+                    a, b = find(cell), find(nr * n + nc)
+                    if a != b:
+                        parent[a] = b
+                        islands -= 1
+        answer.append(islands)
+    return answer</code></pre>
+<ul>
+  <li>A new cell is one more island. Each neighbour on a different island is one merge, and one fewer island.</li>
+  <li>Find again after every union. A cell whose two neighbours are already on the same island, like the last cell of a ring, must subtract one only once.</li>
+  <li>Path halving (<code>parent[i] = parent[parent[i]]</code>) keeps the trees flat. Add union by rank or size for the textbook bound: O(k * &alpha;(mn)), close to O(1) per addition.</li>
+</ul>
+
+<h3>Complexity</h3>
+<ul>
+  <li>Levels 1 and 2: O(m * n) time, O(m * n) extra space in the worst case for the queue or stack.</li>
+  <li>Level 3: O(m * n + k * &alpha;(mn)) time with both union find tricks, O(m * n) space.</li>
+</ul>
+
+<h3>Common traps</h3>
+<ul>
+  <li>Marking a cell as seen when it is popped instead of when it is pushed. The answer is still right, but a cell can sit in the queue up to four times, and on a big grid that is slow.</li>
+  <li>Recursive DFS in Python on a large all-land grid: <code>RecursionError</code>. Raising the limit with <code>sys.setrecursionlimit</code> trades it for a crashed interpreter.</li>
+  <li>Comparing against the number <code>1</code> on the character grid of level 1, or against <code>"1"</code> on the integer grid of level 2.</li>
+  <li><code>queue.shift()</code> in JavaScript, which is O(n). Walk a head index instead.</li>
+  <li>Level 3: indexing a cell as <code>r * m + c</code> instead of <code>r * n + c</code>. It only breaks on grids that are not square.</li>
+  <li>Level 3: counting a repeated position as a new island.</li>
+</ul>
+
+<h3>Follow-ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>The grid does not fit in memory.</strong> Read it a row at a time and union the current row with the one above, keeping only two rows of labels. That is how connected components are labelled in images, and the kind of "data bigger than one machine" turn an Azure Storage interviewer likes.</li>
+  <li><strong>The grid is split across machines.</strong> Count islands per tile, then merge the islands that touch along the tile borders with a union find over border labels.</li>
+  <li><strong>Distinct island shapes.</strong> LeetCode 694: record each island's cells relative to its first cell, and put that signature in a set.</li>
+  <li><strong>Land can also turn back into water.</strong> Union find cannot split a set. Recount the one island the cell was on, or process the operations in reverse so removals become additions.</li>
+</ul>
+`,
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: leetcodeRunners(leetcode, ['python', 'javascript']),
+  reference: { python: referencePython, javascript: referenceJavaScript },
+  loadTests: () =>
+    import('./microsoft-number-of-islands.tests.json').then((module) => module.default as TestCase[]),
+}
