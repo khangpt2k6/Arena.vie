@@ -486,7 +486,7 @@ export interface SystemDesignSpec {
  * company's own assessment format. `src/data/companyTags.ts` holds the names
  * and logos.
  */
-export type CompanyTag = 'gemini' | 'hubspot' | 'rippling'
+export type CompanyTag = 'gemini' | 'hubspot' | 'rippling' | 'microsoft'
 
 export interface Problem {
   slug: string

@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "maxProfit", "params": [{ "name": "prices", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "maxProfitMany", "params": [{ "name": "prices", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "maxProfitK", "params": [{ "name": "k", "type": "integer" }, { "name": "prices", "type": "integer[]" }], "returns": "integer" }
+  ]
+}

@@ -32,6 +32,12 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/rippling.svg',
     rounds: 'HackerRank OA, 60 minute CodePair rounds (LeetCode medium/hard with follow-ups, code must run), practical OOP classics from SDE-1 up',
   },
+  microsoft: {
+    id: 'microsoft',
+    name: 'Microsoft',
+    logo: '/logos/company/microsoft.svg',
+    rounds: 'Intern final: two 45 minute rounds, behavioral plus one LeetCode medium each, scale or concurrency follow-ups, light storage design on Azure teams',
+  },
 }
 
 export const ALL_COMPANY_TAGS: CompanyTag[] = Object.keys(COMPANY_TAGS) as CompanyTag[]

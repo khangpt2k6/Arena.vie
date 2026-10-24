@@ -20,6 +20,8 @@ import { ripplingSnapshotMap } from './algorithms/rippling-snapshot-map'
 import { ripplingTreeDiameter } from './algorithms/rippling-tree-diameter'
 import { ripplingCurrencyExchange } from './algorithms/rippling-currency-exchange'
 import { ripplingAlienDictionary } from './algorithms/rippling-alien-dictionary'
+import { microsoftBlockAllocator } from './algorithms/microsoft-block-allocator'
+import { microsoftStockTrading } from './algorithms/microsoft-stock-trading'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -168,6 +170,8 @@ export const problems: Problem[] = [
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,
+  microsoftBlockAllocator,
+  microsoftStockTrading,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

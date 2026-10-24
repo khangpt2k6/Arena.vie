@@ -1,0 +1,36 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "BlockAllocator",
+      "constructorParams": [{ "name": "n", "type": "integer" }],
+      "methods": [
+        { "name": "allocate", "params": [{ "name": "size", "type": "integer" }, { "name": "fileId", "type": "integer" }], "returns": "integer" },
+        { "name": "free", "params": [{ "name": "fileId", "type": "integer" }], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "BlockAllocator",
+      "constructorParams": [{ "name": "n", "type": "integer" }],
+      "methods": [
+        { "name": "allocate", "params": [{ "name": "size", "type": "integer" }, { "name": "fileId", "type": "integer" }], "returns": "integer" },
+        { "name": "free", "params": [{ "name": "fileId", "type": "integer" }], "returns": "integer" },
+        { "name": "freeBlocks", "params": [], "returns": "integer" },
+        { "name": "largestFreeRun", "params": [], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "BlockAllocator",
+      "constructorParams": [{ "name": "n", "type": "integer" }],
+      "methods": [
+        { "name": "allocate", "params": [{ "name": "size", "type": "integer" }, { "name": "fileId", "type": "integer" }], "returns": "integer" },
+        { "name": "free", "params": [{ "name": "fileId", "type": "integer" }], "returns": "integer" },
+        { "name": "freeBlocks", "params": [], "returns": "integer" },
+        { "name": "largestFreeRun", "params": [], "returns": "integer" },
+        { "name": "allocateExtents", "params": [{ "name": "size", "type": "integer" }, { "name": "fileId", "type": "integer" }], "returns": "integer[][]" }
+      ]
+    }
+  ]
+}

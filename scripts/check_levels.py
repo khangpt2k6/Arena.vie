@@ -194,6 +194,12 @@ RULES = {
         "input_forbidden": {1: ['"revokeAccess"', "null"]},
         "input_required": {2: '"revokeAccess"'},
     },
+    "microsoft-block-allocator": {
+        "forbidden": {},
+        "required": {},
+        "input_forbidden": {1: ['"freeBlocks"', '"largestFreeRun"', '"allocateExtents"'], 2: ['"allocateExtents"']},
+        "input_required": {2: '"freeBlocks"', 3: '"allocateExtents"'},
+    },
     "rippling-snapshot-map": {
         "forbidden": {},
         "required": {},
