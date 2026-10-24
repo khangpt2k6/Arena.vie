@@ -66,7 +66,13 @@ async function adopt(session: Session | null): Promise<void> {
 
 if (supabase) {
   void supabase.auth.getSession().then(({ data }) => adopt(data.session))
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
+    // A profile save hands back a new session for the same account. Take it
+    // for the new metadata, but there is nothing to pull: progress did not move.
+    if (event === 'USER_UPDATED' && session && session.user.id === snapshot.session?.user.id) {
+      set({ session })
+      return
+    }
     void adopt(session)
   })
 }

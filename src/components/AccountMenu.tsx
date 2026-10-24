@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth, signOut } from '../lib/auth'
 import { isSupabaseConfigured } from '../lib/supabase'
+import { profileOf } from '../lib/profile'
 import { SignInPanel } from './SignInPanel'
 import { Owl } from './Owl'
+import { ProfileAvatar } from './ProfileAvatar'
+import { ProfileEditor } from './ProfileEditor'
 
 const STATE_LABEL: Record<string, string> = {
   syncing: 'Syncing',
@@ -13,12 +16,17 @@ const STATE_LABEL: Record<string, string> = {
 export function AccountMenu() {
   const { session, state, detail } = useAuth()
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
+  const profile = session ? profileOf(session.user) : null
 
   useEffect(() => {
     if (!open) return
     const close = (event: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(event.target as Node)) setOpen(false)
+      if (boxRef.current && !boxRef.current.contains(event.target as Node)) {
+        setOpen(false)
+        setEditing(false)
+      }
     }
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
@@ -34,18 +42,19 @@ export function AccountMenu() {
     <div ref={boxRef} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setOpen((value) => !value)
+          setEditing(false)
+        }}
         aria-expanded={open}
-        aria-label={session ? `Account: ${session.user.email ?? 'signed in'}` : undefined}
+        aria-label={session && profile ? `Account: ${profile.name}` : undefined}
         title={session?.user.email ?? undefined}
         className={`btn-icon press relative ${session ? '' : 'px-3.5'}`}
       >
-        {session ? (
+        {session && profile ? (
           <>
-            {/* An initial rather than the address: the menu says the rest. */}
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-[13px] font-bold uppercase text-brand-dark">
-              {(session.user.email ?? '?').charAt(0)}
-            </span>
+            {/* The avatar rather than the address: the menu says the rest. */}
+            <ProfileAvatar profile={profile} size={28} />
             <span
               aria-hidden="true"
               className={`absolute -right-px -bottom-px h-2.5 w-2.5 rounded-full ring-2 ring-surface ${
@@ -60,14 +69,23 @@ export function AccountMenu() {
 
       {open && (
         <div className="animate-pop-in absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] origin-top-right rounded-2xl border border-line bg-surface p-4 shadow-float">
-          {session ? (
+          {session && profile && editing ? (
+            <ProfileEditor profile={profile} onDone={() => setEditing(false)} />
+          ) : session && profile ? (
             <>
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-[15px] font-bold uppercase text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]">
-                  {(session.user.email ?? '?').charAt(0)}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="press shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  aria-label="Edit profile"
+                  title="Edit profile"
+                >
+                  <ProfileAvatar profile={profile} size={44} />
+                </button>
                 <div className="min-w-0">
-                  <div className="truncate text-[14px] font-semibold text-ink">{session.user.email}</div>
+                  <div className="truncate text-[14px] font-bold text-ink">{profile.name}</div>
+                  <div className="truncate text-[12px] text-muted">{session.user.email}</div>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[12px] font-medium text-muted">
                     <span
                       aria-hidden="true"
@@ -82,16 +100,25 @@ export function AccountMenu() {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  void signOut()
-                  setOpen(false)
-                }}
-                className="btn-outline press mt-4 h-9 w-full text-[13px]"
-              >
-                Sign out
-              </button>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="btn-outline press h-9 flex-1 text-[13px]"
+                >
+                  Edit profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void signOut()
+                    setOpen(false)
+                  }}
+                  className="btn-outline press h-9 flex-1 text-[13px]"
+                >
+                  Sign out
+                </button>
+              </div>
             </>
           ) : (
             <>
