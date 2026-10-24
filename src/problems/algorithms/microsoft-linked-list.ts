@@ -48,7 +48,7 @@ zigzag traversal and reversing a linked list.</p>
 <p>ServiceNow: an Associate Software Engineer candidate in Hyderabad was
 asked to implement a linked list in February 2026
 (<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW102904389.htm" target="_blank" rel="noreferrer">Glassdoor</a>),
-and India intern rounds asked to reverse segments of one, in August 2025
+and India intern rounds asked for a segment reversal on one (level 2 here), in August 2025
 (<a href="https://leetcode.com/discuss/post/7043950/" target="_blank" rel="noreferrer">LeetCode Discuss</a>)
 and in 2026
 (<a href="https://devbrainiac.com/blogs/144/servicenow-software-engineer-intern-interview-experience-2-rounds/" target="_blank" rel="noreferrer">DevBrainiac</a>).</p>

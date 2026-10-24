@@ -34,11 +34,11 @@ own section.</p>
 const source = `
 <p>This follows the four level format of the 90 minute CodeSignal assessment,
 where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
-<p>Notion asks the undo and redo part of this as a phone screen question.
+<p>Notion asks the history part of this (level 3) as a phone screen question.
 <a href="https://prachub.com/coding-questions/design-a-text-editor-with-undo-redo" target="_blank" rel="noreferrer">PracHub</a>
 lists it for a Notion Software Engineer technical screen (13 August 2025): text is
 appended at the end, deletes remove up to k characters from the end, and
-undo and redo use two stacks, with edits that change nothing left off the
+the history uses two stacks, with edits that change nothing left off the
 history, as in level 3 here.
 <a href="https://www.interviewdb.io/question/notion/text-document" target="_blank" rel="noreferrer">InterviewDB</a>
 lists "Text Document" with 18 reports, the last in September 2026, and the

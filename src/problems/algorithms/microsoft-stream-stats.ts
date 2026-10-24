@@ -46,10 +46,10 @@ of the 3 month and 6 month Adobe lists in the
 <a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>,
 updated 20 October 2026. Those lists cover every level, so it is not an
 intern specific report.</p>
-<p>Notion asked a sliding window median in a full time phone screen from
-October to December 2025, next to undo and redo, according to the summary of a
+<p>Notion asked a sliding window version of level 2 in a full time phone
+screen from October to December 2025, next to an undo stack, according to the summary of a
 <a href="https://www.1point3acres.com/interview/thread/1150323" target="_blank" rel="noreferrer">1point3acres thread</a>
-(the post is behind a login). The two heap median here is the core of
+(the post is behind a login). The two heaps of level 2 are the core of
 it.</p>
 `
 
