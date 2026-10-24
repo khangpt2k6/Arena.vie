@@ -70,7 +70,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   decagon: {
     id: 'decagon',
     name: 'Decagon',
-    logo: null,
+    logo: '/logos/company/decagon.png',
     mark: 'D',
     tone: 4,
     rounds: 'Recruiter call, 45 minute practical phone screen (one stateful class or counting problem with follow-ups, Python or TypeScript), system design screen, onsite with AI coding, system design, project deep dive and culture',
@@ -134,7 +134,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   persona: {
     id: 'persona',
     name: 'Persona',
-    logo: null,
+    logo: '/logos/company/persona.png',
     mark: 'P',
     tone: 4,
     rounds: 'Intern OA: HackerRank LeetCode mediums (intervals, coin change) through 2022, a practical file downloader in 2023; full time: CodeSignal multi-level OA, 60 minute AI-enabled practical screen (go-link shortener), onsite with code review, data modeling and refactoring',
@@ -142,7 +142,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   servicenow: {
     id: 'servicenow',
     name: 'ServiceNow',
-    logo: null,
+    logo: '/logos/company/servicenow.png',
     mark: 'S',
     tone: 2,
     rounds: 'Recruiter screen, then one to three 30 to 45 minute rounds, each one LeetCode easy/medium plus a resume deep dive; some interns get schema design or LLD instead; India loops add a HackerRank OA with DSA, SQL and prompt engineering',
@@ -166,7 +166,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   ziprecruiter: {
     id: 'ziprecruiter',
     name: 'ZipRecruiter',
-    logo: null,
+    logo: '/logos/company/ziprecruiter.png',
     mark: 'Z',
     tone: 3,
     rounds: 'CodeSignal OA (4 level ICF: banking system or key-field-value store since late 2025, 4 question GCA before), recruiter call with sponsorship check, 50 minute CodeSignal phone screen in progressive parts (restaurant voting)',

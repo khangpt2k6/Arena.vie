@@ -1,17 +1,16 @@
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS } from '../../data/companyTags'
+import { CompanyTagMark } from '../companies/CompanyTagMark'
 import { useLandingStats } from './stats'
 import { NOT_AFFILIATED } from './copy'
 import { reveal } from './motion'
 
 /**
- * The company tags, as plain text and nothing more.
- *
- * No logos on the landing page: the names are facts about which public
- * reports a problem follows, and a logo would read as an endorsement the
- * companies never gave. The disclaimer sits right under the names for the
- * same reason, and again in the footer.
+ * The company tags, each with its logo tile, the same one the problem list
+ * shows. The names are facts about which public reports a problem follows,
+ * not an endorsement, so the disclaimer sits right under them and again in
+ * the footer.
  */
 export function CompanyPatterns() {
   // Counted over the list a new visitor sees (see stats.ts), so the number on
@@ -44,8 +43,9 @@ export function CompanyPatterns() {
                   <Link
                     to={`/problems?company=${company.id}`}
                     onClick={() => track('landing_cta', { cta: 'company', company: company.id })}
-                    className="press inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-[14px] font-bold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    className="press inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface py-1.5 pl-1.5 pr-4 text-[14px] font-bold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
+                    <CompanyTagMark id={company.id} size={26} />
                     {company.name}
                     <span className="font-mono text-[12px] font-semibold text-muted">{company.count}</span>
                   </Link>
