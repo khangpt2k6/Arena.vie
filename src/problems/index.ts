@@ -25,6 +25,7 @@ import { microsoftStockTrading } from './algorithms/microsoft-stock-trading'
 import { microsoftEventCooldown } from './algorithms/microsoft-event-cooldown'
 import { microsoftSetAll } from './algorithms/microsoft-set-all'
 import { microsoftMergeIntervals } from './algorithms/microsoft-merge-intervals'
+import { microsoftFileSystem } from './algorithms/microsoft-file-system'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -178,6 +179,7 @@ export const problems: Problem[] = [
   microsoftEventCooldown,
   microsoftSetAll,
   microsoftMergeIntervals,
+  microsoftFileSystem,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,
