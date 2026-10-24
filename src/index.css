@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Hidden test cases are data, never markup, and some run to megabytes.
+   Scanning them for class names stalls the dev server for nothing. */
+@source not "./problems/**/*.tests.json";
+
 /* The light palette, and the default. Every colour in this file resolves
    through one of these, so a theme is a redefinition of this block rather than
    a second copy of the stylesheet. The two blocks under it are the only places
