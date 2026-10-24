@@ -35,7 +35,7 @@ import {
   retryRequest,
   type ImportedProblem,
 } from '../supabase/functions/_shared/leetcode.ts'
-import { sliceAt, spinTo } from '../src/lib/wheel.ts'
+import { shuffleRun } from '../src/lib/shuffle.ts'
 import { advance, initialPipeline, type PipelineAction } from '../src/components/leetcode/pipeline.ts'
 import { buildRunner, caseParams, examplesFor, sameAnswer, withExamples } from '../src/problems/leetcode.ts'
 import type { LeetCodeFunctionLevel, LeetCodeSpec } from '../src/problems/types.ts'
@@ -268,28 +268,25 @@ const bytes = new Uint8Array(hex.slice(2).match(/../g)!.map((pair) => parseInt(p
 Y.applyUpdate(doc, bytes)
 check('seed: round trips into the code text', doc.getText('code').toString() === 'class Solution:\n    pass\n')
 
-// ------------------------------------------------------------ wheel
+// ------------------------------------------------------------ shuffle
 
-let wheelOk = true
-let wheelDetail = ''
+let shuffleOk = true
+let shuffleDetail = ''
 for (const count of [3, 12, 38]) {
-  for (let index = 0; index < count; index += 1) {
-    for (const from of [0, 17.5, -400, 1234.25]) {
-      for (const jitter of [-0.9, 0, 0.9]) {
-        const target = spinTo(from, index, count, 5, jitter)
-        const lands = sliceAt(target, count)
-        const floor = from + 5 * 360
-        if (lands !== index || target < floor || target >= floor + 360) {
-          wheelOk = false
-          wheelDetail = `count ${count} index ${index} from ${from} jitter ${jitter}: target ${target} lands ${lands}`
-        }
+  for (let pick = 0; pick < count; pick += 1) {
+    for (const avoid of [-1, 0, count - 1]) {
+      const run = shuffleRun(count, pick, 22, avoid)
+      const repeats = run.some((entry, at) => at > 0 && entry === run[at - 1])
+      const inRange = run.every((entry) => Number.isInteger(entry) && entry >= 0 && entry < count)
+      if (run.length !== 24 || run[22] !== pick || repeats || !inRange || run[0] === avoid) {
+        shuffleOk = false
+        shuffleDetail = `count ${count} pick ${pick} avoid ${avoid}: ${run.join(',')}`
       }
     }
   }
 }
-check('wheel: every spin lands on its pick, 5 to 6 turns on', wheelOk, wheelDetail)
-check('wheel: zero rotation points at slice 0', sliceAt(0, 12) === 0)
-check('wheel: a quarter turn clockwise points at the last quarter', sliceAt(90, 4) === 3)
+check('shuffle: every run stops on its pick, no title twice in a row', shuffleOk, shuffleDetail)
+check('shuffle: a pool of one is that entry throughout', shuffleRun(1, 0, 5).every((entry) => entry === 0))
 
 // ------------------------------------------------------------ pipeline
 

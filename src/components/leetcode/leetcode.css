@@ -24,12 +24,26 @@
 }
 .lc-node-active { animation: lc-node-pulse 1.2s ease-out infinite; }
 
-@keyframes lc-tick {
-  0% { transform: rotate(0deg); }
-  40% { transform: rotate(-16deg); }
-  100% { transform: rotate(0deg); }
+/* The lucky draw reel. Each step remounts the strip one row low, where the
+   incoming title already sat as the row under the window, and slides it up. */
+@keyframes lc-reel-step {
+  from { transform: translateY(var(--reel-row)); }
+  to { transform: none; }
 }
-.lc-tick { transform-origin: 50% 0; animation: lc-tick 110ms ease-out; }
+.lc-reel-step { animation: lc-reel-step var(--reel-ms) ease-out; }
+/* The fastest steps blur a touch, the way a real reel smears. */
+.lc-reel-blur { filter: blur(0.6px); }
+.lc-reel-mask {
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+}
+/* Scale only: the window is centred with Tailwind's translate property, which
+   a transform here composes with rather than replaces. */
+@keyframes lc-reel-land {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.lc-reel-land { animation: lc-reel-land 260ms ease-out; }
 
 @keyframes lc-row-in {
   from { opacity: 0; transform: translateY(4px); }
@@ -49,5 +63,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lc-packet { display: none; }
-  .lc-node-active, .lc-tick, .lc-row-in, .lc-caret { animation: none; }
+  .lc-node-active, .lc-reel-step, .lc-reel-land, .lc-row-in, .lc-caret { animation: none; }
+  .lc-reel-blur { filter: none; }
 }
