@@ -55,11 +55,11 @@ assessment as a four stage key-value database, and PracHub lists
 as a ZipRecruiter OA question from February 2026: a key to field to value
 store with TTL, lexicographic and prefix scans, and reads at a past
 timestamp. The first three levels here match; ZipRecruiter's fourth level
-asks for historical reads rather than backup and restore.</p>
+asks for historical reads instead of the level 4 here.</p>
 <p>PracHub lists a Persona Software Engineer
 <a href="https://prachub.com/coding-questions/implement-a-versioned-key-value-file-store" target="_blank" rel="noreferrer">online assessment question</a>
 from April 2026 in this shape: an in-memory store built up in levels, with
-set, get and delete, a full scan and a prefix scan, reads at a timestamp, and
+set, get and delete, full and prefix scans, reads at a timestamp, and
 keys set with a TTL that must not come back once they expire. No level is
 given.</p>
 `

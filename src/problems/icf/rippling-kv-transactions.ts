@@ -36,7 +36,7 @@ US intern loops. The reports agree on what is graded: code that runs, and a
 level 1 built so the later parts fit without a rewrite.</p>
 <p>Tesla asks the same shape: the
 <a href="https://www.1point3acres.com/interview/problems/company/tesla" target="_blank" rel="noreferrer">1point3acres Tesla bank</a>
-lists a key-value store with rollback and nested transactions from two
+lists a key-value store with nested transactions that can be undone, from two
 phone screens, June 2025 and April 2026, for SWE and MLE roles.</p>
 `
 

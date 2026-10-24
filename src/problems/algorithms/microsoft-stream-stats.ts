@@ -35,7 +35,7 @@ stretch: a 45 minute Microsoft round with behavioral questions up front
 rarely gets that far, but talking it through is a strong finish. Ask in the
 real round what the mode should be on a tie, and what to return before any
 number has arrived.</p>
-<p>Intuit asks the median part too. Two LeetCode posts on a 2026 Intuit SWE
+<p>Intuit asks level 2 too. Two LeetCode posts on a 2026 Intuit SWE
 intern OA at an Indian campus
 (<a href="https://leetcode.com/discuss/post/8428105/intuit-oa-questions-on-campus-by-ishowco-m7cr/" target="_blank" rel="noreferrer">July</a>,
 <a href="https://leetcode.com/discuss/post/8502025/intuit-swe-intern-2026-oncampus-intervie-keaj/" target="_blank" rel="noreferrer">September</a>)
