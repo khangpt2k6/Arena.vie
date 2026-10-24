@@ -3,10 +3,10 @@
     "id": "l1-example",
     "level": 1,
     "name": "Two most frequent",
-    "input": "[1,1,1,2,2,3]\n2",
+    "input": "[5,3,5,9,3,5,7]\n2",
     "sample": true,
-    "explanation": "1 occurs 3 times, 2 occurs twice and 3 once. The two most frequent are 1, then 2.",
-    "expected": "[1,2]"
+    "explanation": "5 occurs 3 times, 3 twice, and 9 and 7 once each. The two most frequent are 5, then 3.",
+    "expected": "[5,3]"
   },
   {
     "id": "l1-ties",

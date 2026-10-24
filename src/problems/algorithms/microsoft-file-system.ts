@@ -63,22 +63,27 @@ export const microsoftFileSystem: Problem = {
       goal: 'A tree of nodes, one path walk per call',
       description: 'List a directory, make directories, append to a file and read it back.',
       statement: `
-<p>Implement the <code>FileSystem</code> class:</p>
+<p>Implement the <code>FileSystem</code> class. The constructor,
+<code>FileSystem()</code>, starts with nothing but the root directory,
+<code>"/"</code>.</p>
+<p>Two methods write:</p>
 <ul>
-  <li><code>FileSystem()</code> starts with an empty root directory, <code>"/"</code>.</li>
-  <li><code>List&lt;string&gt; ls(string path)</code>: if <code>path</code> is a file, returns a list holding only that file's name. If it is a directory, returns the names of the files and directories directly inside it, sorted in lexicographic order.</li>
-  <li><code>void mkdir(string path)</code> makes the directory <code>path</code>, and every directory on the way to it that does not exist yet. If it already exists, nothing changes.</li>
-  <li><code>void addContentToFile(string filePath, string content)</code>: if the file does not exist, creates it holding <code>content</code>, making any missing directories on the way. If it exists, appends <code>content</code> to the end of what it holds.</li>
-  <li><code>string readContentFromFile(string filePath)</code> returns everything the file holds.</li>
+  <li><code>void mkdir(string path)</code> creates the directory <code>path</code>, along with any directory above it that is missing. On a directory that is already there it does nothing.</li>
+  <li><code>void addContentToFile(string filePath, string content)</code> writes <code>content</code> at the end of the file. A file that is not there yet counts as empty, so the first call creates it holding exactly <code>content</code>, plus any directory above it that is missing.</li>
+</ul>
+<p>Two methods read:</p>
+<ul>
+  <li><code>string readContentFromFile(string filePath)</code> returns the whole content of the file.</li>
+  <li><code>List&lt;string&gt; ls(string path)</code> lists what is at <code>path</code>. For a directory, that is the name of everything directly inside it, files and directories together, sorted as plain strings. For a file, it is a list with one entry: the file's own name.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li>Every path is absolute: it starts with <code>"/"</code> and does not end with one, except the root itself, <code>"/"</code>.</li>
+  <li>Paths are absolute: <code>"/"</code> followed by names joined with <code>"/"</code>, with no <code>"/"</code> at the end. The root is just <code>"/"</code>.</li>
   <li>A name is 1 to 10 lowercase letters and digits. Sorting compares names as plain strings, so <code>"a10"</code> comes before <code>"a2"</code>.</li>
-  <li><code>ls</code> is only called on a path that exists, and <code>readContentFromFile</code> only on a file that exists.</li>
+  <li>Every path given to <code>ls</code> exists, and every path given to <code>readContentFromFile</code> is an existing file.</li>
   <li>No call ever asks for a directory and a file at the same path, or puts anything under a file.</li>
-  <li><code>0 &lt;= content.length &lt;= 50</code>, letters, digits, spaces and punctuation.</li>
+  <li><code>content</code> is up to 50 characters, possibly none: letters, digits, spaces and punctuation.</li>
   <li>At most <code>1.2 * 10<sup>4</sup></code> calls per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case writes 6,000 files under

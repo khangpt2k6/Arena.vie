@@ -2,20 +2,20 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "LeetCode example, two writes overlap",
-    "input": "[[1,3],[2,6],[8,10],[15,18]]",
+    "name": "Two overlapping pairs and a loner",
+    "input": "[[0,4],[3,8],[10,12],[11,11],[20,25]]",
     "sample": true,
-    "explanation": "[1,3] and [2,6] share bytes 2 and 3, so they become [1,6]. The other two touch nothing.",
-    "expected": "[[1,6],[8,10],[15,18]]"
+    "explanation": "[0,4] and [3,8] share bytes 3 and 4, so they become [0,8]. [11,11] sits inside [10,12]. [20,25] touches nothing.",
+    "expected": "[[0,8],[10,12],[20,25]]"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
     "name": "Ranges that touch at one byte",
-    "input": "[[1,4],[4,5]]",
+    "input": "[[3,7],[7,9]]",
     "sample": true,
-    "explanation": "Both ranges hold byte 4, so they overlap and merge into [1,5].",
-    "expected": "[[1,5]]"
+    "explanation": "Both ranges hold byte 7, so they overlap and merge into [3,9].",
+    "expected": "[[3,9]]"
   },
   {
     "id": "l1-sample-3",
@@ -147,29 +147,29 @@
   {
     "id": "l2-sample-1",
     "level": 2,
-    "name": "LeetCode example, one overlap",
-    "input": "[[1,3],[6,9]]\n[2,5]",
+    "name": "The new write stretches one range",
+    "input": "[[0,2],[5,8],[12,14]]\n[6,10]",
     "sample": true,
-    "explanation": "[2,5] overlaps [1,3], so they become [1,5]. [6,9] starts after 5 and is copied as is.",
-    "expected": "[[1,5],[6,9]]"
+    "explanation": "[6,10] overlaps [5,8], so they become [5,10]. [0,2] ends before 6 and [12,14] starts after 10, so both are copied as they are.",
+    "expected": "[[0,2],[5,10],[12,14]]"
   },
   {
     "id": "l2-sample-2",
     "level": 2,
-    "name": "LeetCode example, swallows three",
-    "input": "[[1,2],[3,5],[6,7],[8,10],[12,16]]\n[4,8]",
+    "name": "One write swallows three ranges",
+    "input": "[[1,1],[3,4],[6,9],[11,12],[20,30]]\n[2,11]",
     "sample": true,
-    "explanation": "[4,8] overlaps [3,5], [6,7] and [8,10], so all four become [3,10].",
-    "expected": "[[1,2],[3,10],[12,16]]"
+    "explanation": "[2,11] overlaps [3,4] and [6,9], and shares byte 11 with [11,12], so all four become [2,12]. [1,1] ends before byte 2 and stays apart.",
+    "expected": "[[1,1],[2,12],[20,30]]"
   },
   {
     "id": "l2-sample-3",
     "level": 2,
     "name": "Into an empty list",
-    "input": "[]\n[5,7]",
+    "input": "[]\n[3,8]",
     "sample": true,
     "explanation": "Nothing to merge with, so the answer is the new range alone.",
-    "expected": "[[5,7]]"
+    "expected": "[[3,8]]"
   },
   {
     "id": "l2-before-all",

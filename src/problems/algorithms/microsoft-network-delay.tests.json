@@ -2,28 +2,28 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "LeetCode example: node 2 sends to everyone",
-    "input": "[[2,1,1],[2,3,1],[3,4,1]]\n4\n2",
+    "name": "A relay beats the direct link",
+    "input": "[[1,2,4],[1,3,1],[3,2,2],[2,4,1]]\n4\n1",
     "sample": true,
-    "explanation": "Node 2 reaches nodes 1 and 3 at time 1, and node 4 through node 3 at time 2. The last copy lands at time 2.",
-    "expected": "2"
+    "explanation": "Node 3 has its copy at time 1. Node 2 gets one through node 3 at time 3, before the direct link would bring it at 4. Node 4 is last, at 3 + 1 = 4.",
+    "expected": "4"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
-    "name": "One link, the source at its start",
-    "input": "[[1,2,1]]\n2\n1",
+    "name": "One node, no links",
+    "input": "[]\n1\n1",
     "sample": true,
-    "explanation": "The copy crosses the only link and reaches node 2 at time 1.",
-    "expected": "1"
+    "explanation": "The write lands on the only node, so every node has it at time 0.",
+    "expected": "0"
   },
   {
     "id": "l1-sample-3",
     "level": 1,
-    "name": "Links only go one way",
-    "input": "[[1,2,1]]\n2\n2",
+    "name": "A node no link reaches",
+    "input": "[[1,2,3],[3,2,1]]\n3\n1",
     "sample": true,
-    "explanation": "The link runs from 1 to 2, so a write on node 2 never reaches node 1.",
+    "explanation": "Node 2 has its copy at time 3. The link between nodes 2 and 3 runs from 3 to 2, so nothing ever carries the copy to node 3.",
     "expected": "-1"
   },
   {
@@ -298,29 +298,29 @@
   {
     "id": "l3-sample-1",
     "level": 3,
-    "name": "LeetCode example: one stop allowed",
-    "input": "[[1,2,100],[2,3,100],[3,1,100],[2,4,600],[3,4,200]]\n4\n1\n4\n1",
+    "name": "One stop allowed",
+    "input": "[[1,2,10],[2,3,10],[3,4,10],[1,3,50],[2,4,60]]\n4\n1\n4\n1",
     "sample": true,
-    "explanation": "1 -> 2 -> 4 costs 700 with one stop. 1 -> 2 -> 3 -> 4 costs 400 but needs two stops.",
-    "expected": "700"
+    "explanation": "1 -> 2 -> 3 -> 4 costs 30 but passes through two nodes. With one stop, 1 -> 3 -> 4 for 60 beats 1 -> 2 -> 4 for 70.",
+    "expected": "60"
   },
   {
     "id": "l3-sample-2",
     "level": 3,
-    "name": "One stop allowed",
-    "input": "[[1,2,100],[2,3,100],[1,3,500]]\n3\n1\n3\n1",
+    "name": "Two stops allowed",
+    "input": "[[1,2,10],[2,3,10],[3,4,10],[1,3,50],[2,4,60]]\n4\n1\n4\n2",
     "sample": true,
-    "explanation": "Through node 2 it costs 200, with one stop.",
-    "expected": "200"
+    "explanation": "Two stops allow 1 -> 2 -> 3 -> 4, which costs 10 + 10 + 10 = 30.",
+    "expected": "30"
   },
   {
     "id": "l3-sample-3",
     "level": 3,
-    "name": "No stops allowed",
-    "input": "[[1,2,100],[2,3,100],[1,3,500]]\n3\n1\n3\n0",
+    "name": "No stops and no direct link",
+    "input": "[[1,2,10],[2,3,10],[3,4,10],[1,3,50],[2,4,60]]\n4\n1\n4\n0",
     "sample": true,
-    "explanation": "With no stops only the direct link counts, and it costs 500.",
-    "expected": "500"
+    "explanation": "With no stops the copy needs a direct link from 1 to 4, and there is none.",
+    "expected": "-1"
   },
   {
     "id": "l3-chain-trap",

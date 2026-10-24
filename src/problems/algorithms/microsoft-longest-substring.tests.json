@@ -2,29 +2,29 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "LeetCode example, s = \"abcabcbb\"",
-    "input": "\"abcabcbb\"",
+    "name": "A word with two repeats",
+    "input": "\"blobstore\"",
     "sample": true,
-    "explanation": "The answer is \"abc\", with length 3. \"abca\" would repeat the a.",
-    "expected": "3"
+    "explanation": "The second b moves the window to start at \"lob\". It grows to \"lobst\", then the second o moves it past the first o, and it grows to \"bstore\", with length 6.",
+    "expected": "6"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
-    "name": "LeetCode example, s = \"bbbbb\"",
-    "input": "\"bbbbb\"",
+    "name": "One character, over and over",
+    "input": "\"zzzz\"",
     "sample": true,
-    "explanation": "Every substring longer than one character repeats the b, so the answer is \"b\".",
+    "explanation": "Any two characters in a row are both z, so the best is a single \"z\".",
     "expected": "1"
   },
   {
     "id": "l1-sample-3",
     "level": 1,
-    "name": "LeetCode example, s = \"pwwkew\"",
-    "input": "\"pwwkew\"",
+    "name": "Substring, not subsequence",
+    "input": "\"abcbde\"",
     "sample": true,
-    "explanation": "The answer is \"wke\", with length 3. \"pwke\" is a subsequence, not a substring.",
-    "expected": "3"
+    "explanation": "The answer is \"cbde\", with length 4. \"abcde\" has no repeat either, but it skips the second b, so it is a subsequence, not a substring.",
+    "expected": "4"
   },
   {
     "id": "l1-empty",
@@ -187,20 +187,20 @@
   {
     "id": "l2-sample-1",
     "level": 2,
-    "name": "LeetCode example, s = \"eceba\", k = 2",
-    "input": "\"eceba\"\n2",
+    "name": "k = 2",
+    "input": "\"aabcbbd\"\n2",
     "sample": true,
-    "explanation": "The answer is \"ece\", with length 3.",
-    "expected": "3"
+    "explanation": "The answer is \"bcbb\": two different letters, length 4. Adding the d after it would make three.",
+    "expected": "4"
   },
   {
     "id": "l2-sample-2",
     "level": 2,
-    "name": "LeetCode example, s = \"aa\", k = 1",
-    "input": "\"aa\"\n1",
+    "name": "Two letters can cover most of a word",
+    "input": "\"mississippi\"\n2",
     "sample": true,
-    "explanation": "The answer is \"aa\", with length 2.",
-    "expected": "2"
+    "explanation": "The answer is \"ississi\", which holds only i and s, with length 7.",
+    "expected": "7"
   },
   {
     "id": "l2-sample-3",
@@ -330,28 +330,28 @@
   {
     "id": "l3-sample-1",
     "level": 3,
-    "name": "LeetCode example, s = \"ADOBECODEBANC\", t = \"ABC\"",
-    "input": "\"ADOBECODEBANC\"\n\"ABC\"",
+    "name": "Two windows of the same length",
+    "input": "\"BXAYCBZA\"\n\"ABC\"",
     "sample": true,
-    "explanation": "The shortest window holding an A, a B and a C is \"BANC\".",
-    "expected": "\"BANC\""
+    "explanation": "\"AYCB\" and \"CBZA\" both hold an A, a B and a C in 4 letters, and nothing shorter does. \"AYCB\" starts first.",
+    "expected": "\"AYCB\""
   },
   {
     "id": "l3-sample-2",
     "level": 3,
-    "name": "LeetCode example, s = \"a\", t = \"a\"",
-    "input": "\"a\"\n\"a\"",
+    "name": "t with a repeated letter",
+    "input": "\"hello\"\n\"ll\"",
     "sample": true,
-    "explanation": "The whole string is the window.",
-    "expected": "\"a\""
+    "explanation": "t needs two l, so the window is \"ll\". One l would not be enough.",
+    "expected": "\"ll\""
   },
   {
     "id": "l3-sample-3",
     "level": 3,
-    "name": "LeetCode example, s = \"a\", t = \"aa\"",
-    "input": "\"a\"\n\"aa\"",
+    "name": "Not enough copies in s",
+    "input": "\"abab\"\n\"bbb\"",
     "sample": true,
-    "explanation": "t needs two a, and s has one, so there is no window: return \"\".",
+    "explanation": "t needs three b, and s has only two, so there is no window: return \"\".",
     "expected": "\"\""
   },
   {

@@ -65,19 +65,17 @@ export const microsoftExternalSort: Problem = {
       goal: 'One heap entry per run, one pass over the output',
       description: 'LeetCode 23 with arrays: the merge phase of an external sort.',
       statement: `
-<p>You are given an array of <code>k</code> runs, <code>lists</code>. Each
-run is an array of integers sorted in ascending order. Merge all of them into
-one array sorted in ascending order and return it.</p>
+<p><code>lists</code> holds <code>k</code> runs. Each run is an array of
+integers, smallest first. Return a single array with every number from every
+run, also smallest first.</p>
 <p>Think of each run as a file on disk that you can only read from the front.
 Write <code>mergeKSorted(lists)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>0 &lt;= k &lt;= 10<sup>3</sup></code></li>
-  <li><code>0 &lt;= lists[i].length &lt;= 500</code></li>
-  <li><code>-10<sup>5</sup> &lt;= lists[i][j] &lt;= 10<sup>5</sup></code></li>
-  <li>Each <code>lists[i]</code> is sorted in ascending order.</li>
-  <li>The total number of values is at most <code>10<sup>5</sup></code>.</li>
+  <li>There are up to 10<sup>3</sup> runs, possibly none, and each run holds up to 500 numbers, possibly none.</li>
+  <li>Every number is from -10<sup>5</sup> to 10<sup>5</sup>, and every run is already smallest first.</li>
+  <li>All the runs together hold at most 10<sup>5</sup> numbers.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 800 runs of 40 numbers and
 a 300 ms limit. Merging the runs into an accumulator one at a time rewrites

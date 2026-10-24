@@ -2,20 +2,20 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "LeetCode example 1, one big island",
-    "input": "[[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]",
+    "name": "One island that winds around",
+    "input": "[[\"1\",\"1\",\"1\",\"0\",\"1\"],[\"0\",\"0\",\"1\",\"0\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\",\"0\",\"1\"]]",
     "sample": true,
-    "explanation": "Every 1 touches another 1 up, down, left or right, so they form one island.",
+    "explanation": "The run of three at the top left drops down the middle column into row 2, which is all land. Row 2 joins the right column and the cell under its left end. Every 1 can reach every other 1 by steps up, down, left or right, so it is one island.",
     "expected": "1"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
-    "name": "LeetCode example 2, three islands",
-    "input": "[[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]",
+    "name": "Four islands",
+    "input": "[[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"0\",\"0\",\"1\",\"1\"],[\"0\",\"1\",\"1\",\"0\",\"0\"],[\"0\",\"1\",\"0\",\"1\",\"1\"]]",
     "sample": true,
-    "explanation": "The 2 by 2 block, the single cell in the middle and the pair at the bottom right are three islands.",
-    "expected": "3"
+    "explanation": "The three cells at the top left, the three at the top right, the three in the middle and the pair at the bottom right are four islands. Some of them touch at a corner, which does not join them.",
+    "expected": "4"
   },
   {
     "id": "l1-sample-3",
@@ -165,17 +165,17 @@
   {
     "id": "l2-sample-1",
     "level": 2,
-    "name": "LeetCode example 1",
-    "input": "[[0,0,1,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,1,1,0,1,0,0,0,0,0,0,0,0],[0,1,0,0,1,1,0,0,1,0,1,0,0],[0,1,0,0,1,1,0,0,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,1,1,0,0,0,0]]",
+    "name": "Three islands of different sizes",
+    "input": "[[0,1,1,0,1,1],[1,1,0,0,1,0],[1,1,0,1,1,0],[0,0,1,0,1,1],[1,1,1,0,0,1]]",
     "sample": true,
-    "explanation": "The largest island has 6 cells, in rows 3 to 5 on the right (rows count from 0). Cells only connect up, down, left and right, so the 1s that touch at a corner do not join it.",
-    "expected": "6"
+    "explanation": "The island on the right has 8 cells, the one at the top left 6 and the one at the bottom left 4. The bottom one touches the top left one only at a corner, so they stay apart.",
+    "expected": "8"
   },
   {
     "id": "l2-sample-2",
     "level": 2,
     "name": "No land at all",
-    "input": "[[0,0,0,0,0,0,0,0]]",
+    "input": "[[0,0],[0,0],[0,0]]",
     "sample": true,
     "explanation": "There is no island, so the answer is 0.",
     "expected": "0"
@@ -183,10 +183,10 @@
   {
     "id": "l2-sample-3",
     "level": 2,
-    "name": "The bigger island comes second",
-    "input": "[[1,1,0,0,0],[1,1,0,0,0],[0,0,0,1,1],[0,0,1,1,1],[0,0,0,1,1]]",
+    "name": "The larger island is on the right",
+    "input": "[[1,0,1,1],[1,0,1,1],[1,1,0,1],[0,0,1,1]]",
     "sample": true,
-    "explanation": "The top left island has 4 cells and the bottom right one has 7.",
+    "explanation": "The island on the left has 4 cells and the one on the right has 7.",
     "expected": "7"
   },
   {
@@ -272,20 +272,20 @@
   {
     "id": "l3-sample-1",
     "level": 3,
-    "name": "LeetCode example 1",
-    "input": "3\n3\n[[0,0],[0,1],[1,2],[2,1]]",
+    "name": "One cell joins two islands",
+    "input": "2\n3\n[[0,0],[1,2],[0,1],[0,2],[1,0]]",
     "sample": true,
-    "explanation": "(0,0) makes one island and (0,1) joins it. (1,2) and (2,1) touch nothing, so each adds an island: 1, 1, 2, 3.",
-    "expected": "[1,1,2,3]"
+    "explanation": "(0,0) and (1,2) start two islands, and (0,1) grows the first. (0,2) touches both, so they merge into one. (1,0) joins it: 1, 2, 2, 1, 1.",
+    "expected": "[1,2,2,1,1]"
   },
   {
     "id": "l3-sample-2",
     "level": 3,
-    "name": "One cell",
-    "input": "1\n1\n[[0,0]]",
+    "name": "The same cell twice",
+    "input": "1\n4\n[[0,3],[0,0],[0,3]]",
     "sample": true,
-    "explanation": "The only cell becomes land: one island.",
-    "expected": "[1]"
+    "explanation": "(0,3) and (0,0) are two islands. Adding (0,3) again changes nothing, so the count stays 2.",
+    "expected": "[1,2,2]"
   },
   {
     "id": "l3-sample-3",

@@ -64,8 +64,9 @@ export const microsoftTopKFrequent: Problem = {
       goal: 'Count once and rank in linear time',
       description: 'Return the k most frequent numbers, most frequent first.',
       statement: `
-<p>Given an integer array <code>nums</code> and an integer <code>k</code>,
-return the <code>k</code> most frequent values in <code>nums</code>.</p>
+<p>Count how often each value shows up in the integer array
+<code>nums</code>, and return the <code>k</code> values that show up the
+most.</p>
 <ul>
   <li>Order the answer by how often each value occurs, most often first.</li>
   <li>Values that occur equally often go smallest value first. That rule also decides which of several tied values make the cut at position <code>k</code>.</li>
@@ -75,9 +76,8 @@ return the <code>k</code> most frequent values in <code>nums</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= nums.length &lt;= 5 * 10<sup>4</sup></code></li>
-  <li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>
-  <li><code>1 &lt;= k &lt;=</code> the number of distinct values in <code>nums</code>.</li>
+  <li><code>nums</code> holds 1 to 5 * 10<sup>4</sup> numbers, each from -10<sup>4</sup> to 10<sup>4</sup>.</li>
+  <li><code>k</code> is at least 1 and never more than the count of different values in <code>nums</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case holds 50,000 numbers over 10,000
 distinct values, with a 500 ms limit. Counting each distinct value with a

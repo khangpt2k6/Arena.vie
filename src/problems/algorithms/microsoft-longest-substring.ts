@@ -59,8 +59,8 @@ export const microsoftLongestSubstring: Problem = {
       goal: 'One pass, with the last index of each character',
       description: 'LeetCode 3, the question in the reports.',
       statement: `
-<p>Given a string <code>s</code>, return the length of the longest substring
-of <code>s</code> in which no character appears twice.</p>
+<p>Find the longest run of consecutive characters in <code>s</code> where
+every character is different, and return how many characters it has.</p>
 <p>A substring is a contiguous part of <code>s</code>. Characters are compared
 exactly: <code>'a'</code> and <code>'A'</code> are different, and a space is a
 character like any other.</p>
@@ -68,7 +68,7 @@ character like any other.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>0 &lt;= s.length &lt;= 5 * 10<sup>4</sup></code></li>
+  <li><code>s</code> is empty or up to 5 * 10<sup>4</sup> characters long.</li>
   <li><code>s</code> holds characters from the Basic Multilingual Plane: English letters, digits, symbols, spaces, and in one hidden case CJK characters.</li>
 </ul>
 <p><strong>Follow-up:</strong> with only printable ASCII, no answer is longer
@@ -84,18 +84,15 @@ Can you do it in O(n)?</p>
       goal: 'A window that shrinks until a character leaves completely',
       description: 'LeetCode 340, the same window with a count rule.',
       statement: `
-<p>Given a string <code>s</code> and an integer <code>k</code>, return the
-length of the longest substring of <code>s</code> that contains at most
-<code>k</code> distinct characters.</p>
-<p>Characters may repeat inside the substring. Only the number of different
-ones is limited.</p>
+<p>Now a character may show up any number of times in the substring, but
+the substring may hold no more than <code>k</code> different characters.
+Return the length of the longest such substring of <code>s</code>.</p>
 <p>Write <code>lengthOfLongestSubstringKDistinct(s, k)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>0 &lt;= s.length &lt;= 5 * 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= k &lt;= 50</code></li>
-  <li><code>s</code> holds English letters, case sensitive.</li>
+  <li><code>s</code> is empty or up to 5 * 10<sup>4</sup> English letters long, case sensitive.</li>
+  <li><code>k</code> is between 0 and 50.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 50,000 letters and
 <code>k = 26</code>, so the answer is the whole string. Growing a set from
@@ -109,9 +106,9 @@ every start is then O(n<sup>2</sup>) and runs for minutes.</p>
       goal: 'Grow until the window covers t, then shrink while it still does',
       description: 'LeetCode 76, the hard end of the same idea.',
       statement: `
-<p>Given two strings <code>s</code> and <code>t</code>, return the shortest
-substring of <code>s</code> that contains every character of <code>t</code>,
-counting repeats: if <code>t</code> holds two <code>'a'</code>, the window
+<p>A second string, <code>t</code>, lists characters the window has to
+hold. Return the shortest substring of <code>s</code> that holds all of them,
+repeats included: if <code>t</code> has two <code>'a'</code>, the window
 needs at least two.</p>
 <ul>
   <li>If no substring of <code>s</code> covers <code>t</code>, return the empty string <code>""</code>.</li>
@@ -121,8 +118,7 @@ needs at least two.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= s.length, t.length &lt;= 5 * 10<sup>4</sup></code></li>
-  <li><code>s</code> and <code>t</code> hold English letters, case sensitive.</li>
+  <li><code>s</code> and <code>t</code> are each 1 to 5 * 10<sup>4</sup> English letters long, case sensitive.</li>
 </ul>
 <p><strong>Follow-up:</strong> can you do it in O(m + n), where m and n are
 the lengths of <code>s</code> and <code>t</code>?</p>
@@ -139,7 +135,7 @@ the lengths of <code>s</code> and <code>t</code>?</p>
   editorial: `
 <h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>Substring or subsequence?</strong> Substring, contiguous. On <code>"pwwkew"</code> a subsequence answer would be 4.</li>
+  <li><strong>Substring or subsequence?</strong> Substring, contiguous. On <code>"abcbde"</code> a subsequence answer would be 5.</li>
   <li><strong>What is the character set?</strong> It decides whether a 26 or 128 slot array works, or a hash map is needed. Here the hidden cases go past ASCII, so a map.</li>
   <li><strong>Case sensitive? Spaces?</strong> Yes, and spaces count. Ask anyway: it is a cheap question and shows you thought about the input.</li>
   <li><strong>Empty input, k = 0, t longer than s?</strong> 0, 0 and <code>""</code>. Settle these before you start so the loop does not need special cases.</li>

@@ -3,10 +3,10 @@
     "id": "l1-example",
     "level": 1,
     "name": "Three sorted runs",
-    "input": "[[1,4,5],[1,3,4],[2,6]]",
+    "input": "[[2,7,9],[0,5],[3,3,8]]",
     "sample": true,
-    "explanation": "The heap starts with 1, 1 and 2, the head of each run. Each pop writes one\nnumber and pushes the next number from the same run.",
-    "expected": "[1,1,2,3,4,4,5,6]"
+    "explanation": "The heap starts with 2, 0 and 3, the head of each run. Popping 0 writes it and pushes 5, the next number in its run.\nThat repeats until every run is used up, and the two 3s come out one after the other.",
+    "expected": "[0,2,3,3,5,7,8,9]"
   },
   {
     "id": "l1-empty-runs",

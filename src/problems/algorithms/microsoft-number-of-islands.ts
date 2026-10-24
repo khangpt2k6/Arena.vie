@@ -65,17 +65,18 @@ export const microsoftNumberOfIslands: Problem = {
       goal: 'One flood fill per island',
       description: 'LeetCode 200, the question as reported.',
       statement: `
-<p>Given an <code>m x n</code> grid of characters where <code>'1'</code> is
-land and <code>'0'</code> is water, return the number of islands.</p>
-<p>An island is surrounded by water and is formed by connecting adjacent land
-cells horizontally or vertically. You may assume all four edges of the grid
-are surrounded by water.</p>
+<p><code>grid</code> is a map with <code>m</code> rows and <code>n</code>
+columns. Each cell holds the character <code>'1'</code> for land or
+<code>'0'</code> for water. Count the islands on it.</p>
+<p>Two land cells are on the same island when you can walk from one to the
+other in steps up, down, left or right without leaving land. Everything
+outside the grid counts as water.</p>
 <p>Write <code>numIslands(grid)</code>. You may change <code>grid</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= m, n &lt;= 300</code></li>
-  <li><code>grid[i][j]</code> is <code>'0'</code> or <code>'1'</code>.</li>
+  <li>The grid has 1 to 300 rows and 1 to 300 columns.</li>
+  <li>Every cell is the character <code>'0'</code> or <code>'1'</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is a 150 by 150 grid that is
 all land. A recursive DFS goes 22,500 calls deep on it, which is past
@@ -90,17 +91,18 @@ Can you flood fill without recursion?</p>
       goal: 'The same flood fill, returning a size',
       description: 'LeetCode 695, the changed constraint.',
       statement: `
-<p>Now the grid holds integers: <code>1</code> is land and <code>0</code> is
-water. The area of an island is the number of cells in it.</p>
-<p>Return the maximum area of an island in <code>grid</code>. If there is no
-island, return <code>0</code>.</p>
+<p>This time the cells are numbers, <code>1</code> for land and
+<code>0</code> for water, and the question is size rather than count. An
+island's area is how many land cells it has.</p>
+<p>Return the area of the biggest island, or <code>0</code> when the grid has
+no land at all.</p>
 <p>Write <code>maxAreaOfIsland(grid)</code>. You may change
 <code>grid</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= m, n &lt;= 50</code></li>
-  <li><code>grid[i][j]</code> is <code>0</code> or <code>1</code>.</li>
+  <li>The grid has 1 to 50 rows and 1 to 50 columns.</li>
+  <li>Every cell is the number <code>0</code> or <code>1</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> say you could not change the grid, because
 another thread reads it. What would you use to mark cells as seen, and what
@@ -114,20 +116,19 @@ does it cost?</p>
       goal: 'Union find, one merge at a time',
       description: 'LeetCode 305: keep the count while cells turn into land.',
       statement: `
-<p>An <code>m x n</code> grid starts as all water. You are given
-<code>positions</code>, where <code>positions[i] = [r, c]</code> turns the
-cell at row <code>r</code> and column <code>c</code> into land.</p>
-<p>Return an array <code>answer</code> where <code>answer[i]</code> is the
-number of islands after the <code>i</code>-th cell turns into land. A
-position may repeat. Adding land where there is already land changes
-nothing, and the count stays the same.</p>
+<p>Now the grid has <code>m</code> rows and <code>n</code> columns of water
+and nothing else. Land arrives one cell at a time:
+<code>positions[i] = [r, c]</code> turns the cell in row <code>r</code>,
+column <code>c</code> into land. After each one, note how many islands the
+grid has. Return those counts in order, one per position.</p>
+<p>A position may repeat. Land added on land changes nothing, and the count
+stays the same.</p>
 <p>Write <code>numIslands2(m, n, positions)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= m, n</code> and <code>m * n &lt;= 10<sup>4</sup></code></li>
-  <li><code>1 &lt;= positions.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= r &lt; m</code> and <code>0 &lt;= c &lt; n</code></li>
+  <li><code>m</code> and <code>n</code> are at least 1, and the grid has at most 10<sup>4</sup> cells.</li>
+  <li>There are 1 to 10<sup>4</sup> positions, and each one is inside the grid.</li>
 </ul>
 <p><strong>Follow-up:</strong> counting the islands from scratch after every
 addition is O(k * m * n). Two hidden cases add 10,000 cells to a grid of

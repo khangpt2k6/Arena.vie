@@ -2,28 +2,28 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "One pair",
-    "input": "\"()\"",
+    "name": "Nested and side by side",
+    "input": "\"[{}](())\"",
     "sample": true,
-    "explanation": "The ( is closed by the ) right after it.",
+    "explanation": "The {} closes inside the [ ], and the inner () closes inside the outer one. Each closer matches the bracket opened last.",
     "expected": "true"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
-    "name": "Three kinds side by side",
-    "input": "\"()[]{}\"",
+    "name": "Closed out of order",
+    "input": "\"{(})\"",
     "sample": true,
-    "explanation": "Each pair opens and closes before the next one starts.",
-    "expected": "true"
+    "explanation": "The } arrives while ( is the innermost open bracket. The kinds differ, so the string is broken even though every kind is balanced.",
+    "expected": "false"
   },
   {
     "id": "l1-sample-3",
     "level": 1,
-    "name": "Wrong kind",
-    "input": "\"(]\"",
+    "name": "One left open",
+    "input": "\"[[]\"",
     "sample": true,
-    "explanation": "The ] arrives while ( is the innermost open bracket, so they do not match.",
+    "explanation": "The ] closes the second [. The first [ is still open when the string ends.",
     "expected": "false"
   },
   {
@@ -43,9 +43,9 @@
     "expected": "false"
   },
   {
-    "id": "l1-leetcode-4",
+    "id": "l1-nested-pair",
     "level": 1,
-    "name": "LeetCode example 4",
+    "name": "A pair inside a pair of another kind",
     "input": "\"([])\"",
     "sample": false,
     "expected": "true"
@@ -376,34 +376,34 @@
   {
     "id": "l3-sample-1",
     "level": 3,
-    "name": "LeetCode example 1",
-    "input": "\"lee(t(c)o)de)\"",
+    "name": "A stray closer and a stray opener",
+    "input": "\"ab)c(d\"",
     "sample": true,
-    "explanation": "The last ) finds no unpaired ( before it, so it goes. Everything else pairs up.",
-    "expected": "\"lee(t(c)o)de\""
+    "explanation": "The ) at index 2 has nothing open before it, and the ( at index 4 is never closed. Both go and the letters stay.",
+    "expected": "\"abcd\""
   },
   {
     "id": "l3-sample-2",
     "level": 3,
-    "name": "A closer before any opener",
-    "input": "\"a)b(c)d\"",
+    "name": "The nearest ( gets the )",
+    "input": "\"x(y(z)\"",
     "sample": true,
-    "explanation": "The ) at index 1 has nothing to pair with. The ( at index 3 pairs with the ) at index 5.",
-    "expected": "\"ab(c)d\""
+    "explanation": "The ) pairs with the ( at index 3, the closest one still open. The ( at index 1 is left over, so it goes.",
+    "expected": "\"xy(z)\""
   },
   {
     "id": "l3-sample-3",
     "level": 3,
-    "name": "Nothing pairs",
-    "input": "\"))((\"",
+    "name": "Strays at both ends",
+    "input": "\")(()))(\"",
     "sample": true,
-    "explanation": "Both ) come before any (, and both ( are never closed, so all four go.",
-    "expected": "\"\""
+    "explanation": "The ) at index 0 and the ) at index 5 find nothing open, and the ( at index 6 is never closed. The (()) in the middle stays.",
+    "expected": "\"(())\""
   },
   {
-    "id": "l3-leetcode-4",
+    "id": "l3-extra-open-front",
     "level": 3,
-    "name": "LeetCode example 4",
+    "name": "One ( too many at the front",
     "input": "\"(a(b(c)d)\"",
     "sample": false,
     "expected": "\"a(b(c)d)\""

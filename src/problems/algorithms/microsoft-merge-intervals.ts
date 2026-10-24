@@ -62,13 +62,13 @@ export const microsoftMergeIntervals: Problem = {
       goal: 'Sort by start, then extend or append',
       description: 'LeetCode 56 on byte ranges.',
       statement: `
-<p>Given an array of byte ranges <code>intervals</code> where
-<code>intervals[i] = [start<sub>i</sub>, end<sub>i</sub>]</code>, merge all
-overlapping ranges, and return an array of the ranges that do not overlap
-and cover exactly the bytes the input covers.</p>
+<p>Each entry of <code>intervals</code> is a byte range
+<code>[start<sub>i</sub>, end<sub>i</sub>]</code> that some upload wrote.
+Combine the ranges that overlap and return the smallest list of separate
+ranges that covers the same bytes as the input, no more and no fewer.</p>
 <ul>
   <li>A range holds both of its ends: <code>[2, 4]</code> is bytes 2, 3 and 4.</li>
-  <li>Two ranges overlap when they share at least one byte. <code>[1, 4]</code> and <code>[4, 5]</code> share byte 4 and merge into <code>[1, 5]</code>.</li>
+  <li>Two ranges overlap when they share at least one byte. <code>[3, 7]</code> and <code>[7, 9]</code> share byte 7 and merge into <code>[3, 9]</code>.</li>
   <li><code>[1, 2]</code> and <code>[3, 4]</code> share no byte, so they stay apart, as LeetCode 56 has it.</li>
   <li>Return the ranges sorted by start.</li>
 </ul>
@@ -76,9 +76,8 @@ and cover exactly the bytes the input covers.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= intervals.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= start<sub>i</sub> &lt;= end<sub>i</sub> &lt;= 10<sup>9</sup></code></li>
-  <li>The input is in any order and may hold the same range more than once.</li>
+  <li>There are 1 to 10<sup>4</sup> ranges, in any order, and the same range may appear more than once.</li>
+  <li>Every range has <code>0 &lt;= start &lt;= end &lt;= 10<sup>9</sup></code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> merging pairs until nothing changes is
 O(n<sup>2</sup>) or worse. Hidden cases have 4,000 ranges with a time limit.
@@ -94,9 +93,9 @@ Can you do it in O(n log n)?</p>
       statement: `
 <p>You are given <code>intervals</code>, ranges that do not overlap, sorted by
 start: the output of level 1. A new upload writes
-<code>newInterval = [start, end]</code>. Insert it so the list is still
-sorted by start and still has no overlapping ranges, merging where needed,
-and return the new list.</p>
+<code>newInterval = [start, end]</code>. Add it to the list, folding in every
+range it overlaps, and return the result: still sorted by start, and still
+with no two ranges sharing a byte.</p>
 <ul>
   <li>Overlap means the same as at level 1: at least one shared byte.</li>
   <li><code>intervals</code> may be empty.</li>
@@ -106,9 +105,8 @@ and return the new list.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>0 &lt;= intervals.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>intervals</code> is sorted by start and no two of its ranges overlap.</li>
-  <li><code>0 &lt;= start &lt;= end &lt;= 10<sup>9</sup></code> for every range, and for <code>newInterval</code>.</li>
+  <li><code>intervals</code> holds up to 10<sup>4</sup> ranges, possibly none, sorted by start with no two overlapping.</li>
+  <li>Every range, <code>newInterval</code> included, has <code>0 &lt;= start &lt;= end &lt;= 10<sup>9</sup></code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> appending the new range and calling level 1
 again works, and costs O(n log n). The list is already sorted, so it can be
@@ -233,7 +231,7 @@ hold a byte. Say that out loud; it shows you read the question.</p>
 <ul>
   <li>Comparing with the first merged range instead of the last, or with the previous input range instead of the merged one.</li>
   <li><code>merged[-1][1] = end</code> without the <code>max</code>, which shrinks <code>[1, 10]</code> to <code>[1, 3]</code> when <code>[2, 3]</code> follows.</li>
-  <li><code>start &lt; last_end</code> instead of <code>&lt;=</code>, which keeps <code>[1, 4]</code> and <code>[4, 5]</code> apart although they share byte 4.</li>
+  <li><code>start &lt; last_end</code> instead of <code>&lt;=</code>, which keeps <code>[3, 7]</code> and <code>[7, 9]</code> apart although they share byte 7.</li>
   <li>The default JavaScript sort, which sorts numbers as strings.</li>
   <li>Level 2: forgetting the new range when the list is empty or when it goes after every range, so it never gets appended.</li>
   <li>Level 3: a boolean array of <code>size</code> entries. Fine for a 20 byte example, fatal for a 1 GB blob.</li>

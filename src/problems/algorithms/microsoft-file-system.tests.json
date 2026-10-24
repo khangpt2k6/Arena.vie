@@ -2,11 +2,11 @@
   {
     "id": "l1-example",
     "level": 1,
-    "name": "The LeetCode 588 example",
-    "input": "[\"FileSystem\",\"ls\",\"mkdir\",\"addContentToFile\",\"ls\",\"readContentFromFile\"]\n[[],[\"/\"],[\"/a/b/c\"],[\"/a/b/c/d\",\"hello\"],[\"/\"],[\"/a/b/c/d\"]]",
+    "name": "Make a directory, write two files, read them back",
+    "input": "[\"FileSystem\",\"mkdir\",\"addContentToFile\",\"addContentToFile\",\"ls\",\"readContentFromFile\",\"ls\"]\n[[],[\"/logs/2026\"],[\"/logs/2026/jan\",\"boot ok\"],[\"/logs/readme\",\"see 2026\"],[\"/logs\"],[\"/logs/2026/jan\"],[\"/\"]]",
     "sample": true,
-    "explanation": "FileSystem fs = new FileSystem();\nfs.ls(\"/\");                          // returns [], nothing yet\nfs.mkdir(\"/a/b/c\");                  // makes a, a/b and a/b/c\nfs.addContentToFile(\"/a/b/c/d\", \"hello\");\nfs.ls(\"/\");                          // returns [\"a\"]\nfs.readContentFromFile(\"/a/b/c/d\");  // returns \"hello\"",
-    "expected": "[null,[],null,null,[\"a\"],\"hello\"]"
+    "explanation": "FileSystem fs = new FileSystem();\nfs.mkdir(\"/logs/2026\");                            // makes /logs, then /logs/2026\nfs.addContentToFile(\"/logs/2026/jan\", \"boot ok\");  // a new file\nfs.addContentToFile(\"/logs/readme\", \"see 2026\");\nfs.ls(\"/logs\");                                    // returns [\"2026\", \"readme\"], digits sort first\nfs.readContentFromFile(\"/logs/2026/jan\");          // returns \"boot ok\"\nfs.ls(\"/\");                                        // returns [\"logs\"]",
+    "expected": "[null,null,null,null,[\"2026\",\"readme\"],\"boot ok\",[\"logs\"]]"
   },
   {
     "id": "l1-append-and-ls-file",

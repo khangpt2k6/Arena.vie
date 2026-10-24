@@ -66,10 +66,11 @@ export const microsoftValidParentheses: Problem = {
       goal: 'Every closer matches the innermost open bracket',
       description: 'LeetCode 20, the warm up.',
       statement: `
-<p>Given a string <code>s</code> containing just the characters
-<code>'('</code>, <code>')'</code>, <code>'['</code>, <code>']'</code>,
-<code>'{'</code> and <code>'}'</code>, determine if it is valid.</p>
-<p><code>s</code> is valid when:</p>
+<p><code>s</code> is made of brackets and nothing else: round
+<code>()</code>, square <code>[]</code> and curly <code>{}</code>. Return
+<code>true</code> if the brackets are properly matched, and
+<code>false</code> if they are not.</p>
+<p>Read <code>s</code> from left to right. It is matched when:</p>
 <ul>
   <li>Every closing bracket closes the most recent opening bracket that is still open.</li>
   <li>That opening bracket is of the same kind.</li>
@@ -79,8 +80,8 @@ export const microsoftValidParentheses: Problem = {
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= s.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>s</code> consists of parentheses only: <code>'()[]{}'</code>.</li>
+  <li><code>s</code> has 1 to 10<sup>4</sup> characters.</li>
+  <li>Each of them is one of the six brackets above.</li>
 </ul>
 `,
     },
@@ -120,9 +121,9 @@ that the string is broken. What does it need to hold to tell you where?</p>
       goal: 'Turn the check into a repair',
       description: 'LeetCode 1249: delete the fewest parentheses so the string is valid.',
       statement: `
-<p>Given a string <code>s</code> of <code>'('</code>, <code>')'</code> and
-lowercase English letters, remove the minimum number of parentheses so that
-the resulting string is valid, and return it. Letters are never removed.</p>
+<p>Now <code>s</code> mixes lowercase letters with round brackets only.
+Delete as few <code>(</code> and <code>)</code> as you can so that what is
+left is balanced, and return what is left. Letters always stay.</p>
 <p>A string is valid when every <code>(</code> is matched by a later
 <code>)</code> and every <code>)</code> matches an earlier <code>(</code>.
 The empty string and a string of letters only are valid.</p>
@@ -134,8 +135,8 @@ still unpaired at the end. That always removes the minimum number.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= s.length &lt;= 10<sup>5</sup></code></li>
-  <li><code>s[i]</code> is <code>'('</code>, <code>')'</code> or a lowercase English letter.</li>
+  <li><code>s</code> has 1 to 10<sup>5</sup> characters.</li>
+  <li>Each of them is a lowercase letter, <code>(</code> or <code>)</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> hidden cases have 100,000 characters and half
 of them to delete. Keeping the indexes to delete in a list and checking
@@ -145,7 +146,7 @@ of time. Can you mark and build the answer in O(n)?</p>
     },
   ],
   hints: [
-    'Level 1: counting each kind is not enough, "([)]" balances every kind and is still invalid. Keep a stack of the open brackets and check each closer against the top.',
+    'Level 1: counting each kind is not enough, "{(})" balances every kind and is still invalid. Keep a stack of the open brackets and check each closer against the top.',
     'Remember the two ways level 1 fails late: a closer that finds the stack empty, and a stack that is not empty when the string ends.',
     'Level 2: push indexes instead of characters. s[stack[-1]] still tells you the kind, and the index is the answer you may need to return.',
     'At the end of level 2, the leftover indexes are the brackets never closed. The oldest one is at the bottom of the stack: stack[0].',
@@ -173,8 +174,8 @@ def isValid(self, s):
         else:
             stack.append(ch)
     return not stack</code></pre>
-<p>A counter per kind fails on <code>"([)]"</code>: every kind balances, but
-the <code>)</code> arrives while <code>[</code> is the innermost open
+<p>A counter per kind fails on <code>"{(})"</code>: every kind balances, but
+the <code>}</code> arrives while <code>(</code> is the innermost open
 bracket. Only the order of the open brackets catches that, and a stack is
 that order. Map each closer to its opener so the check is one lookup. Odd
 length means invalid, which is a cheap early return worth saying out
@@ -232,7 +233,7 @@ give <code>"(ab)"</code>. That is why the statement fixes one.</p>
 
 <h3>Common traps</h3>
 <ul>
-  <li>Counters instead of a stack, which accepts <code>"([)]"</code>.</li>
+  <li>Counters instead of a stack, which accepts <code>"{(})"</code>.</li>
   <li>Popping an empty stack on a leading closer. Python raises; JavaScript returns <code>undefined</code>, which the comparison has to catch.</li>
   <li>Forgetting the final check, so <code>"((("</code> passes.</li>
   <li>Level 2 with the level 1 <code>else</code> still there, which pushes letters and spaces.</li>

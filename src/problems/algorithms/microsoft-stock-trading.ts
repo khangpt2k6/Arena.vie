@@ -62,16 +62,16 @@ export const microsoftStockTrading: Problem = {
       goal: 'The cheapest day so far is the only buy worth remembering',
       description: 'LeetCode 121, the warm up.',
       statement: `
-<p>You are given an array <code>prices</code> where <code>prices[i]</code> is
-the price of a stock on day <code>i</code>. Choose one day to buy one share
-and a later day to sell it. Return the largest profit you can make, or
-<code>0</code> if no trade makes money.</p>
+<p>On day <code>i</code>, one share costs <code>prices[i]</code>. Pick a day
+to buy a single share and a later day to sell it. Return the most that one
+trade can earn, or <code>0</code> when every trade would lose money or break
+even.</p>
 <p>Write <code>maxProfit(prices)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= prices.length &lt;= 10<sup>5</sup></code></li>
-  <li><code>0 &lt;= prices[i] &lt;= 10<sup>4</sup></code></li>
+  <li>There are 1 to 10<sup>5</sup> days.</li>
+  <li>Every price is a whole number from 0 to 10<sup>4</sup>.</li>
 </ul>
 <p><strong>Follow-up:</strong> trying every buy and sell pair is
 O(n<sup>2</sup>). Hidden cases have 50,000 days and a 500 ms limit. Can you do
@@ -92,8 +92,7 @@ day. Return the largest total profit.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= prices.length &lt;= 3 * 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= prices[i] &lt;= 10<sup>4</sup></code></li>
+  <li>There are 1 to 3 * 10<sup>4</sup> days, and every price is from 0 to 10<sup>4</sup>.</li>
 </ul>
 <p><strong>Follow-up:</strong> explain in one sentence why taking every
 increase from one day to the next can never lose to a smarter plan.</p>
@@ -106,16 +105,15 @@ increase from one day to the next can never lose to a smarter plan.</p>
       goal: 'A DP over trades used and whether you hold a share',
       description: 'LeetCode 188, the question that ends the round.',
       statement: `
-<p>Now you may complete at most <code>k</code> trades. A trade is one buy and
-the sale that follows it. You still hold at most one share at a time. Return
+<p>Now the number of trades is capped at <code>k</code>. A trade is one buy
+together with the sale that closes it. You still hold at most one share at a time. Return
 the largest total profit.</p>
 <p>Write <code>maxProfitK(k, prices)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= k &lt;= 100</code></li>
-  <li><code>1 &lt;= prices.length &lt;= 1000</code></li>
-  <li><code>0 &lt;= prices[i] &lt;= 1000</code></li>
+  <li><code>k</code> is from 1 to 100.</li>
+  <li>There are 1 to 1000 days, and every price is from 0 to 1000.</li>
 </ul>
 <p><strong>Follow-up:</strong> a DP that, for each trade, tries every buy day
 against every sell day is O(k n<sup>2</sup>), about 10<sup>8</sup> steps on
@@ -182,8 +180,10 @@ buying before every up day and selling after it does exactly that.</p>
   <li>Updating both in place on the same day lets you buy and sell on the same day, which adds zero profit and so never changes the answer. That is why one pass with two small arrays is enough.</li>
   <li>The shortcut for large <code>k</code> matters in the real LeetCode version, where <code>k</code> can be far larger than the number of rises. n days hold at most n / 2 useful trades.</li>
 </ul>
-<p>Check it on <code>k = 2, [3, 2, 6, 5, 0, 3]</code>: the first trade
-collects 2 to 6, the second 0 to 3, and <code>sell[2] = 7</code>.</p>
+<p>Check it on <code>k = 2, [5, 1, 4, 2, 7, 3, 6]</code>: the first trade
+holds from 1 to 7, the second buys at 3 and sells at 6, and
+<code>sell[2] = 9</code>. Taking the two biggest single rises would give only
+8.</p>
 
 <h3>The O(k n<sup>2</sup>) trap</h3>
 <p>The textbook table is <code>dp[j][i]</code>, the best profit with j trades
