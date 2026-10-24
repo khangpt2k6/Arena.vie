@@ -33,6 +33,7 @@ import { microsoftValidParentheses } from './algorithms/microsoft-valid-parenthe
 import { microsoftCourseSchedule } from './algorithms/microsoft-course-schedule'
 import { microsoftBlobStore } from './algorithms/microsoft-blob-store'
 import { microsoftNetworkDelay } from './algorithms/microsoft-network-delay'
+import { microsoftTopKFrequent } from './algorithms/microsoft-top-k-frequent'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -178,9 +179,6 @@ export const problems: Problem[] = [
   ripplingNetworkInfection,
   ripplingHandRanking,
   ripplingSnapshotMap,
-  geminiBatchSettlements,
-  ripplingMedianSalary,
-  ripplingAlienDictionary,
   microsoftBlockAllocator,
   microsoftStockTrading,
   microsoftEventCooldown,
@@ -194,6 +192,10 @@ export const problems: Problem[] = [
   microsoftCourseSchedule,
   microsoftBlobStore,
   microsoftNetworkDelay,
+  geminiBatchSettlements,
+  ripplingMedianSalary,
+  ripplingAlienDictionary,
+  microsoftTopKFrequent,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

@@ -1,0 +1,29 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "topKFrequent",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "k", "type": "integer" }],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "design",
+      "className": "WordStream",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "word", "type": "string" }], "returns": "integer" },
+        { "name": "leader", "params": [], "returns": "string" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "WordStream",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "word", "type": "string" }], "returns": "integer" },
+        { "name": "leader", "params": [], "returns": "string" },
+        { "name": "topK", "params": [{ "name": "k", "type": "integer" }], "returns": "list<string>" }
+      ]
+    }
+  ]
+}
