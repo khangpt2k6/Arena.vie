@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "dasherPay",
+      "params": [{ "name": "events", "type": "string[][]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "dasherPayWithPeaks",
+      "params": [{ "name": "events", "type": "string[][]" }, { "name": "peaks", "type": "string[][]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "dasherPayout",
+      "params": [{ "name": "events", "type": "string[][]" }, { "name": "peaks", "type": "string[][]" }],
+      "returns": "integer"
+    }
+  ]
+}

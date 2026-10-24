@@ -81,7 +81,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/doordash.svg',
     mark: 'D',
     tone: 1,
-    rounds: 'TODO',
+    rounds: 'Intern final, about 3 hours back to back: 1 hour LeetCode round (easy to medium, binary search and sliding window reported), 1 hour Interactive Coding Round on a long codebase, 30 minute EM values interview; no OA in most intern reports, code must run',
   },
   google: {
     id: 'google',
@@ -249,6 +249,17 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'ziprecruiter-highest-average-grade', tier: 'possible', why: 'Four question OA, Glassdoor Oct 2023 and the 1point3acres list; the older OA format' },
     { slug: 'ziprecruiter-common-path-suffix', tier: 'unlikely', why: 'OA screenshot Jan 2023, role not given; the OA format has since changed' },
     { slug: 'ziprecruiter-lamps-control-points', tier: 'unlikely', why: '1point3acres list, undated, no level; reconstructed from the sample; older GCA format' },
+  ],
+  doordash: [
+    { slug: 'doordash-increasing-path', tier: 'likely', why: 'Named by a Canada intern (offer) on Glassdoor Oct 2023; also an E4 phone screen May 2025 with a return-the-path follow-up' },
+    { slug: 'doordash-closest-dashmart', tier: 'possible', why: 'The most reported LeetCode style question of 2025 to 2026: about 7 phone screen reports, E4 and senior, plus InterviewDB (6) and 1point3acres' },
+    { slug: 'doordash-delivery-speed', tier: 'possible', why: 'Two intern loops (Oct 2024, Sep 2025) had an unnamed binary search question; this one is reported for new grad 2024 and SWE onsites May and Aug 2026' },
+    { slug: 'doordash-dasher-pay', tier: 'possible', why: 'The most reported Code Craft prompt (InterviewDB 34, Nov 2025 to Oct 2026), E3 and up; 2026 intern loops run a practical codebase round whose prompt is not published' },
+    { slug: 'doordash-max-calories', tier: 'possible', why: 'Three phone screens Feb 2024, Apr 2025, Oct 2025, no level given or E4; an SF intern Jan 2024 reported a dp question' },
+    { slug: 'microsoft-longest-substring', tier: 'possible', why: 'A NY intern (offer, Aug 2026) had an unnamed sliding window question in the LeetCode round' },
+    { slug: 'microsoft-number-of-islands', tier: 'possible', why: 'E4 tech screen May 2025: dasher availability areas, number of islands style' },
+    { slug: 'rippling-network-infection', tier: 'possible', why: 'Phone screen Dec 2025, level not given: build a tree adjacency map, then the time to flood it from one node' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'E4 phone screen Apr 2025: an LRU cache of dasher to last delivery where only put refreshes an entry' },
   ],
 }
 

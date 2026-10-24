@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "minProcessingSpeed",
+      "params": [{ "name": "orders", "type": "integer[]" }, { "name": "hours", "type": "integer" }],
+      "returns": "integer"
+    }
+  ]
+}

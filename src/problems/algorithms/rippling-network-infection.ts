@@ -37,6 +37,12 @@ Oranges), then which infected computer to clean so the fewest end up infected
 computer is taken out of the network entirely (LeetCode 928) as a stretch. The
 edge list input, the numbering from 0 and the tie rule are this version's
 choices. Ask about all three in the real round.</p>
+<p>DoorDash asks a close relative. A candidate wrote on
+<a href="https://leetcode.com/discuss/post/7401058/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+in December 2025 that their phone screen had them build an adjacency map
+for a tree and return how long it takes to flood the tree, which is level 1
+here with one starting node and no cycles (LeetCode 2385 has the same
+shape). The post gives no level.</p>
 `
 
 export const ripplingNetworkInfection: Problem = {
@@ -44,7 +50,7 @@ export const ripplingNetworkInfection: Problem = {
   title: 'Network Infection',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['rippling'],
+  companies: ['rippling', 'doordash'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'Connected components', 'Union-find'],

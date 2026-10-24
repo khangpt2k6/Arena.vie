@@ -42,6 +42,11 @@ import { ziprecruiterMaxFishCaught } from './algorithms/ziprecruiter-max-fish-ca
 import { ziprecruiterHighestAverageGrade } from './algorithms/ziprecruiter-highest-average-grade'
 import { ziprecruiterCommonPathSuffix } from './algorithms/ziprecruiter-common-path-suffix'
 import { ziprecruiterLampsControlPoints } from './algorithms/ziprecruiter-lamps-control-points'
+import { doordashClosestDashmart } from './algorithms/doordash-closest-dashmart'
+import { doordashMaxCalories } from './algorithms/doordash-max-calories'
+import { doordashDeliverySpeed } from './algorithms/doordash-delivery-speed'
+import { doordashDasherPay } from './algorithms/doordash-dasher-pay'
+import { doordashIncreasingPath } from './algorithms/doordash-increasing-path'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -209,9 +214,14 @@ export const problems: Problem[] = [
   microsoftLongestSubstring,
   ziprecruiterCommonPathSuffix,
   ziprecruiterLampsControlPoints,
+  doordashClosestDashmart,
+  doordashMaxCalories,
+  doordashDeliverySpeed,
+  doordashDasherPay,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,
+  doordashIncreasingPath,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

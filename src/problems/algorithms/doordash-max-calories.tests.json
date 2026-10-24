@@ -1,0 +1,391 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "The test case from the report",
+    "input": "[200,50]\n[20.0,10.0]\n31.0",
+    "sample": true,
+    "explanation": "Both items together cost $30.00, which fits in $31.00: 200 + 50 = 250 calories.",
+    "expected": "250"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "Best calories per dollar is not the answer",
+    "input": "[90,150,170]\n[8.0,15.0,22.0]\n37.0",
+    "sample": true,
+    "explanation": "The first item has the most calories per dollar. Buying it and then the second costs $23.00 for 240, and the $14.00 left buys nothing. Skipping the first and buying the other two costs exactly $37.00 for 320.",
+    "expected": "320"
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "Cents that floating point gets wrong",
+    "input": "[300,400]\n[2.1,2.25]\n4.35",
+    "sample": true,
+    "explanation": "$2.10 + $2.25 is exactly $4.35, so both fit: 700. In floating point 4.35 * 100 is 434.99999999999994, so truncating to an int leaves a budget of 434 cents and only one item fits.",
+    "expected": "700"
+  },
+  {
+    "id": "l1-nothing-affordable",
+    "level": 1,
+    "name": "Every item costs more than the budget",
+    "input": "[500,900]\n[12.5,30.0]\n10.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-zero-budget",
+    "level": 1,
+    "name": "A budget of zero",
+    "input": "[100]\n[0.5]\n0.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-no-items",
+    "level": 1,
+    "name": "An empty menu",
+    "input": "[]\n[]\n20.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-exact-budget",
+    "level": 1,
+    "name": "One item costing exactly the budget",
+    "input": "[640]\n[7.99]\n7.99",
+    "sample": false,
+    "expected": "640"
+  },
+  {
+    "id": "l1-one-cent-short",
+    "level": 1,
+    "name": "One cent short, where truncation says it fits",
+    "input": "[500]\n[1.15]\n1.14",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-one-cent-short-2",
+    "level": 1,
+    "name": "Another price that truncates down",
+    "input": "[350]\n[0.57]\n0.56",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-zero-calories",
+    "level": 1,
+    "name": "Free calories do not exist, zero calorie items do",
+    "input": "[0,0,10]\n[1.0,2.0,3.0]\n6.0",
+    "sample": false,
+    "expected": "10"
+  },
+  {
+    "id": "l1-same-item-twice",
+    "level": 1,
+    "name": "Two copies of the same item on the menu",
+    "input": "[300,300]\n[5.0,5.0]\n10.0",
+    "sample": false,
+    "expected": "600"
+  },
+  {
+    "id": "l1-cheap-many",
+    "level": 1,
+    "name": "Many cheap items beat one big one",
+    "input": "[1000,300,300,300,300]\n[10.0,2.5,2.5,2.5,2.5]\n10.0",
+    "sample": false,
+    "expected": "1200"
+  },
+  {
+    "id": "l1-big-beats-many",
+    "level": 1,
+    "name": "One big item beats many cheap ones",
+    "input": "[1500,300,300,300,300]\n[10.0,2.5,2.5,2.5,2.5]\n10.0",
+    "sample": false,
+    "expected": "1500"
+  },
+  {
+    "id": "l1-the-2024-example",
+    "level": 1,
+    "name": "The example from the 2024 report",
+    "input": "[200,50]\n[10.0,20.0]\n31.0",
+    "sample": false,
+    "expected": "250"
+  },
+  {
+    "id": "l1-random-1",
+    "level": 1,
+    "name": "Random menu of 6 items",
+    "input": "[1311,784,1258,1058,1188,1472]\n[6.99,3.79,8.0,24.12,22.76,7.36]\n57.59",
+    "sample": false,
+    "expected": "6013"
+  },
+  {
+    "id": "l1-random-2",
+    "level": 1,
+    "name": "Random menu of 12 items",
+    "input": "[556,19,1291,445,504,77,1288,1426,483,1246,26,945]\n[4.44,4.35,14.93,0.91,13.66,4.01,12.04,17.24,2.0,11.56,10.55,2.54]\n25.44",
+    "sample": false,
+    "expected": "3720"
+  },
+  {
+    "id": "l1-random-3",
+    "level": 1,
+    "name": "Random menu of 5 items",
+    "input": "[639,2,279,1259,1050]\n[16.0,17.05,14.36,3.29,8.82]\n7.34",
+    "sample": false,
+    "expected": "1259"
+  },
+  {
+    "id": "l1-random-4",
+    "level": 1,
+    "name": "Random menu of 12 items",
+    "input": "[1446,225,843,358,527,1125,864,1351,344,31,1478,36]\n[15.22,20.52,1.01,17.27,17.81,22.93,4.56,2.53,4.53,15.04,14.7,24.9]\n45.1",
+    "sample": false,
+    "expected": "6326"
+  },
+  {
+    "id": "l1-random-5",
+    "level": 1,
+    "name": "Random menu of 5 items",
+    "input": "[608,1329,250,1369,1027]\n[7.68,11.26,23.74,8.11,18.41]\n17.84",
+    "sample": false,
+    "expected": "1977"
+  },
+  {
+    "id": "l1-random-6",
+    "level": 1,
+    "name": "Random menu of 4 items",
+    "input": "[403,602,1332,1045]\n[17.09,8.98,22.31,4.49]\n19.51",
+    "sample": false,
+    "expected": "1647"
+  },
+  {
+    "id": "l1-random-7",
+    "level": 1,
+    "name": "Random menu of 8 items",
+    "input": "[783,1207,640,914,1402,1050,723,678]\n[12.87,8.72,7.32,4.64,2.1,3.67,16.39,2.62]\n28.24",
+    "sample": false,
+    "expected": "5251"
+  },
+  {
+    "id": "l1-random-8",
+    "level": 1,
+    "name": "Random menu of 6 items",
+    "input": "[1192,378,399,1117,639,1125]\n[0.57,4.32,7.53,3.7,23.21,10.96]\n13.41",
+    "sample": false,
+    "expected": "2708"
+  },
+  {
+    "id": "l1-medium-1",
+    "level": 1,
+    "name": "Random menu of 15 items, checked against every subset",
+    "input": "[95,1032,162,869,957,355,900,1021,679,197,935,55,833,492,631]\n[2.74,10.78,14.07,11.76,6.71,1.37,16.99,8.49,17.69,15.4,12.95,5.82,10.18,13.16,15.39]\n70.15",
+    "sample": false,
+    "expected": "6097"
+  },
+  {
+    "id": "l1-medium-2",
+    "level": 1,
+    "name": "Random menu of 15 items, checked against every subset",
+    "input": "[630,395,547,645,58,299,84,731,480,852,974,727,807,161,728]\n[18.14,3.22,12.14,16.37,10.74,9.51,19.76,4.44,16.75,3.06,8.74,8.9,5.48,5.87,18.28]\n67.68",
+    "sample": false,
+    "expected": "5761"
+  },
+  {
+    "id": "l1-medium-3",
+    "level": 1,
+    "name": "Random menu of 14 items, checked against every subset",
+    "input": "[791,844,55,1110,212,641,1150,273,457,481,890,711,1012,1055]\n[11.94,1.24,5.84,18.62,9.52,11.12,9.83,6.61,14.82,3.19,14.61,19.97,11.65,11.22]\n46.56",
+    "sample": false,
+    "expected": "4852"
+  },
+  {
+    "id": "l1-large-random",
+    "level": 1,
+    "name": "100 items, $100.00 budget",
+    "input": "[582,142,1401,1474,1232,863,131,1679,1130,259,834,613,1893,343,1105,1057,779,1477,881,344,1433,1005,1139,423,199,1019,212,1835,1803,280,1303,945,797,141,1108,1675,1613,138,332,54,293,1408,1036,843,473,856,1608,995,1679,1229,117,100,1197,721,124,1603,263,300,1842,250,775,1986,70,994,244,64,712,27,248,132,1167,1077,183,1579,278,1044,1592,2000,1311,379,1240,1286,1762,80,1384,1701,1061,1303,923,583,1861,1955,1047,1521,259,1205,369,438,1188,1896]\n[16.03,12.9,28.03,4.55,3.42,23.59,23.9,25.65,13.35,10.29,26.36,10.26,15.03,7.58,14.89,12.1,29.93,7.88,29.51,7.49,1.88,25.76,6.38,25.21,10.99,28.73,15.75,26.18,10.64,14.53,12.13,14.89,16.55,13.72,28.93,26.46,29.79,1.69,11.56,8.96,28.75,12.81,10.86,15.49,6.66,26.6,21.2,29.67,6.86,4.82,15.92,19.58,21.85,15.87,21.11,3.98,19.84,12.27,13.34,4.0,17.2,27.94,22.61,10.96,17.3,21.84,12.12,15.87,1.64,29.35,0.66,25.97,20.72,27.67,24.51,12.08,24.72,22.43,27.24,2.19,7.27,15.12,27.31,27.16,23.24,8.61,3.34,11.25,8.17,5.05,18.85,25.12,7.51,12.51,11.31,26.45,20.4,4.89,1.16,25.33]\n100.0",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 8000,
+    "expected": "23277"
+  },
+  {
+    "id": "l1-large-cheap",
+    "level": 1,
+    "name": "100 cheap items, most combinations fit",
+    "input": "[480,697,669,693,373,667,216,527,602,566,148,633,207,607,290,877,714,382,779,288,317,332,862,143,786,868,155,194,171,640,599,599,546,673,620,712,520,163,727,773,725,216,111,294,638,685,612,732,846,894,529,623,583,873,668,117,531,523,572,355,715,191,319,121,694,580,763,328,652,689,715,300,857,275,831,376,337,893,712,228,349,755,700,815,501,310,874,400,297,214,429,741,360,103,619,820,651,622,646,877]\n[2.36,1.97,2.0,1.86,1.84,1.9,2.64,2.48,2.79,2.63,1.59,2.55,1.86,1.49,1.95,1.04,2.69,2.21,1.99,2.93,2.7,2.07,2.13,2.39,1.08,1.36,1.61,2.77,2.97,1.48,2.69,1.61,1.39,1.02,1.81,1.43,1.26,2.76,2.76,2.12,1.29,2.35,1.97,1.99,2.15,1.49,2.96,1.5,2.21,2.67,1.5,2.54,1.35,2.06,1.8,1.19,2.33,2.05,2.49,1.53,2.73,1.37,2.24,1.66,1.38,2.16,2.87,1.46,1.05,2.13,2.04,2.27,2.1,2.81,2.99,1.99,2.23,1.98,2.58,1.53,1.78,1.45,1.03,2.95,1.12,2.51,2.02,1.67,2.6,2.81,1.13,1.19,2.42,1.08,2.23,1.68,2.64,2.6,2.4,2.84]\n99.99",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 8000,
+    "expected": "37931"
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "The 2024 example, with repeats allowed",
+    "input": "[200,50]\n[10.0,20.0]\n31.0",
+    "sample": true,
+    "explanation": "Three of the first item cost $30.00 for 600 calories. Each item only once, as at level 1, gives 250.",
+    "expected": "600"
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "Repeats of a cheap item beat one expensive one",
+    "input": "[90,150,170]\n[8.0,15.0,22.0]\n37.0",
+    "sample": true,
+    "explanation": "Four of the first item cost $32.00 for 360 calories, and the $5.00 left buys nothing. Every mix with the other two items comes out lower, the best being $37.00 for 320.",
+    "expected": "360"
+  },
+  {
+    "id": "l2-report-case",
+    "level": 2,
+    "name": "The test case from the 2025 report",
+    "input": "[200,50]\n[20.0,10.0]\n31.0",
+    "sample": false,
+    "expected": "250"
+  },
+  {
+    "id": "l2-nothing-affordable",
+    "level": 2,
+    "name": "Every item costs more than the budget",
+    "input": "[500]\n[12.5]\n10.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-zero-budget",
+    "level": 2,
+    "name": "A budget of zero",
+    "input": "[100,5]\n[0.5,0.01]\n0.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-no-items",
+    "level": 2,
+    "name": "An empty menu",
+    "input": "[]\n[]\n20.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-one-cent-items",
+    "level": 2,
+    "name": "An item that costs one cent",
+    "input": "[1,70]\n[0.01,0.99]\n1.0",
+    "sample": false,
+    "expected": "100"
+  },
+  {
+    "id": "l2-float-budget",
+    "level": 2,
+    "name": "A budget that truncates down",
+    "input": "[25,40]\n[0.05,0.1]\n4.35",
+    "sample": false,
+    "expected": "2175"
+  },
+  {
+    "id": "l2-ratio-trap",
+    "level": 2,
+    "name": "Best ratio leaves money unspent",
+    "input": "[100,55]\n[6.0,4.0]\n8.0",
+    "sample": false,
+    "expected": "110"
+  },
+  {
+    "id": "l2-zero-calories",
+    "level": 2,
+    "name": "Zero calorie items only",
+    "input": "[0,0]\n[1.0,2.0]\n10.0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-random-1",
+    "level": 2,
+    "name": "Random menu of 5 items",
+    "input": "[390,543,298,537,843]\n[5.23,6.44,8.42,3.5,5.27]\n21.75",
+    "sample": false,
+    "expected": "3372"
+  },
+  {
+    "id": "l2-random-2",
+    "level": 2,
+    "name": "Random menu of 5 items",
+    "input": "[731,346,309,750,129]\n[4.95,6.77,4.24,2.4,6.53]\n23.22",
+    "sample": false,
+    "expected": "6750"
+  },
+  {
+    "id": "l2-random-3",
+    "level": 2,
+    "name": "Random menu of 2 items",
+    "input": "[769,820]\n[4.39,6.97]\n19.86",
+    "sample": false,
+    "expected": "3076"
+  },
+  {
+    "id": "l2-random-4",
+    "level": 2,
+    "name": "Random menu of 2 items",
+    "input": "[399,64]\n[7.07,7.39]\n10.25",
+    "sample": false,
+    "expected": "399"
+  },
+  {
+    "id": "l2-random-5",
+    "level": 2,
+    "name": "Random menu of 6 items",
+    "input": "[374,67,769,649,683,504]\n[0.87,3.8,0.39,1.16,6.71,0.97]\n20.5",
+    "sample": false,
+    "expected": "39988"
+  },
+  {
+    "id": "l2-random-6",
+    "level": 2,
+    "name": "Random menu of 4 items",
+    "input": "[43,446,287,431]\n[5.28,3.69,0.99,2.77]\n25.54",
+    "sample": false,
+    "expected": "7175"
+  },
+  {
+    "id": "l2-random-7",
+    "level": 2,
+    "name": "Random menu of 5 items",
+    "input": "[435,550,138,104,582]\n[5.26,5.6,2.53,0.95,4.9]\n3.89",
+    "sample": false,
+    "expected": "416"
+  },
+  {
+    "id": "l2-random-8",
+    "level": 2,
+    "name": "Random menu of 7 items",
+    "input": "[364,822,381,115,144,600,729]\n[5.98,0.9,8.62,0.49,4.3,3.4,5.16]\n12.25",
+    "sample": false,
+    "expected": "10801"
+  },
+  {
+    "id": "l2-large-random",
+    "level": 2,
+    "name": "100 items, $100.00 budget, repeats allowed",
+    "input": "[1883,688,1761,618,816,898,1231,973,45,1616,287,1618,1029,1601,1831,163,1732,1822,1494,1221,1323,1489,193,512,1295,637,1323,910,1678,521,773,1005,1681,117,1479,680,646,223,1407,198,1234,801,972,1422,292,480,880,1683,324,1220,605,185,510,1237,394,1447,367,82,472,1175,1320,1248,1945,418,1861,210,1653,440,283,1346,737,1445,898,549,1680,1538,1595,1924,587,1713,1377,1396,1827,1061,1510,22,73,1717,1893,113,19,1218,1436,407,583,273,1269,1375,310,1393]\n[13.63,4.16,14.56,17.24,0.71,1.87,8.28,14.56,5.63,13.84,1.09,12.67,19.68,10.13,13.12,4.18,9.94,19.52,12.82,9.96,8.01,13.0,5.25,6.15,4.07,17.28,12.67,3.19,15.83,2.78,18.23,6.72,6.12,2.16,12.85,11.02,10.22,3.34,11.65,19.45,0.92,12.29,19.66,17.79,15.4,2.06,16.36,3.91,13.96,15.47,5.51,17.85,10.51,16.79,0.81,8.63,17.52,15.41,6.7,3.77,8.69,19.53,7.09,4.33,5.41,14.45,12.78,3.94,16.54,7.1,16.09,16.1,11.89,12.46,14.69,19.8,10.9,0.87,11.37,15.98,2.89,14.26,7.16,11.71,10.97,8.03,3.31,7.26,10.78,17.93,4.4,14.96,0.3,8.38,3.49,7.81,9.99,2.94,9.65,1.43]\n100.0",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 8000,
+    "expected": "478188"
+  },
+  {
+    "id": "l2-large-small-prices",
+    "level": 2,
+    "name": "100 items under 50 cents, $99.99 budget",
+    "input": "[16,9,32,47,20,33,37,53,3,9,12,56,6,15,9,24,46,1,52,54,36,16,49,20,9,42,34,11,31,46,8,60,36,45,26,54,10,22,4,17,16,3,9,24,29,49,47,32,48,55,54,11,54,46,4,19,5,43,35,34,39,1,23,7,7,30,8,24,50,2,20,20,13,32,12,14,31,48,43,18,54,9,14,53,38,44,13,56,17,44,17,55,9,20,10,39,41,52,37,1]\n[0.29,0.4,0.4,0.01,0.31,0.47,0.47,0.37,0.46,0.14,0.25,0.5,0.39,0.45,0.13,0.38,0.36,0.23,0.15,0.3,0.3,0.27,0.41,0.36,0.19,0.2,0.11,0.07,0.43,0.19,0.49,0.08,0.1,0.2,0.5,0.18,0.1,0.2,0.28,0.42,0.3,0.28,0.38,0.36,0.01,0.1,0.14,0.14,0.33,0.31,0.34,0.28,0.47,0.45,0.22,0.28,0.12,0.19,0.2,0.07,0.15,0.29,0.33,0.49,0.39,0.37,0.11,0.09,0.38,0.05,0.33,0.26,0.24,0.28,0.1,0.22,0.17,0.2,0.3,0.05,0.33,0.22,0.4,0.45,0.37,0.42,0.44,0.39,0.25,0.31,0.41,0.08,0.41,0.4,0.47,0.45,0.39,0.2,0.4,0.16]\n99.99",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 8000,
+    "expected": "469953"
+  }
+]

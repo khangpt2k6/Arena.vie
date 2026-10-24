@@ -35,6 +35,11 @@ Area of Island) and the all-land hidden case at level 1 are this version's
 take on those follow-ups. Level 3 is LeetCode 305, Number of Islands II, the
 usual last step when the first two go quickly. It is not named in a
 report.</p>
+<p>DoorDash has used the same search. An E4 backend candidate wrote on
+<a href="https://leetcode.com/discuss/post/6788135/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+in May 2025 that their technical screen was about areas of dasher
+availability on a grid, close to counting islands, and that they solved it
+with breadth first search.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -42,7 +47,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'doordash'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

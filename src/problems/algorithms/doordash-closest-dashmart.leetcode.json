@@ -1,0 +1,17 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "closestDashMart",
+      "params": [{ "name": "city", "type": "character[][]" }, { "name": "locations", "type": "integer[][]" }],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "closestDashMartAnywhere",
+      "params": [{ "name": "city", "type": "character[][]" }, { "name": "locations", "type": "integer[][]" }],
+      "returns": "integer[]"
+    },
+    { "kind": "function", "name": "busiestDashMart", "params": [{ "name": "city", "type": "character[][]" }], "returns": "integer[]" }
+  ]
+}

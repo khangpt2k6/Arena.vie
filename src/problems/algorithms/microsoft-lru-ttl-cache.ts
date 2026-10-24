@@ -35,6 +35,12 @@ That report is a senior loop, not an intern one, so treat levels 2 and 3 as
 the follow-ups an Azure Storage interviewer may reach for once plain LRU is
 done. The exact method names and the explicit clock are this version's
 choice. Ask in the real round how time is given to you.</p>
+<p>DoorDash asks a variant. An E4 candidate posted a phone screen question on
+<a href="https://leetcode.com/discuss/post/6605298/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+in April 2025: a fixed capacity cache from dasher id to their last delivery
+id, where only a write makes an entry the most recent and a read does not.
+Level 1 here is the standard version; the DoorDash twist is to leave the
+order alone on a get.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -42,7 +48,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'doordash'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

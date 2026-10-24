@@ -29,6 +29,12 @@ string problem" without naming it.</p>
 <p>Levels 2 and 3 are not from a report. They are LeetCode 340 and LeetCode
 76, the standard ways to stretch the same window, picked because the intern
 loop has 45 minute rounds that often fit one question and a follow-up.</p>
+<p>DoorDash asks this pattern of interns. A Software Engineer Intern in New
+York who accepted an offer wrote on
+<a href="https://www.glassdoor.com/Interview/DoorDash-Interview-E813073-RVW105222508.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+in August 2026 that the 1 hour LeetCode round, easy to medium, was a
+sliding window question. The post does not name the problem, so treat these
+three levels as practice for the pattern, not as the exact question.</p>
 `
 
 export const microsoftLongestSubstring: Problem = {
@@ -36,7 +42,7 @@ export const microsoftLongestSubstring: Problem = {
   title: 'Longest Substring, Then the Window Follow-ups',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'doordash'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Sliding window', 'Hash map'],

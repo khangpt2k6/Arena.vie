@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "longestIncreasingPath",
+      "params": [{ "name": "matrix", "type": "integer[][]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "longestIncreasingRoute",
+      "params": [{ "name": "matrix", "type": "integer[][]" }],
+      "returns": "integer[][]"
+    }
+  ]
+}

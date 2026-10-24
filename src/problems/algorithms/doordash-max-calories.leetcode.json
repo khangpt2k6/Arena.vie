@@ -1,0 +1,24 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxCalories",
+      "params": [
+        { "name": "calories", "type": "integer[]" },
+        { "name": "prices", "type": "double[]" },
+        { "name": "budget", "type": "double" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "maxCaloriesUnlimited",
+      "params": [
+        { "name": "calories", "type": "integer[]" },
+        { "name": "prices", "type": "double[]" },
+        { "name": "budget", "type": "double" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}
