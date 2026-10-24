@@ -15,7 +15,6 @@
  * the interview room and the Node scripts (verify, fill_expected through
  * scripts/leetcode_runner.ts) all import it.
  */
-import { PY_IMPORTS, PY_JSON_HELPERS } from '../../supabase/functions/_shared/leetcode'
 import type { LanguageId } from '../lib/runtime/types'
 import type {
   LeetCodeDesignLevel,
@@ -53,6 +52,43 @@ export function levelSpec(spec: LeetCodeSpec, level: number): LeetCodeLevel {
 }
 
 // ---- the Python runner ------------------------------------------------------
+
+/**
+ * What LeetCode's own Python has in scope, as one line, with the builtins
+ * last so `pow` is not math's two argument one. Every Python runner hands it
+ * to the harness through PRELUDE_MARK, so a file that passes on LeetCode
+ * passes here without adding imports.
+ */
+const PY_IMPORTS =
+  'from typing import *; from collections import *; from heapq import *; from bisect import *; ' +
+  'from itertools import *; from functools import *; from math import *; ' +
+  'import collections, heapq, bisect, itertools, functools, math, string, re; from builtins import *'
+
+/**
+ * How a Python answer becomes canonical JSON: floats rounded to 5 places and
+ * printed as ints when integral, tuples as lists, compact separators, and an
+ * optional sort for answers that may come back in any order. The JavaScript
+ * runner below matches it value for value, which is what lets one `expected`
+ * serve both languages.
+ */
+const PY_JSON_HELPERS = [
+  'def _oa_norm(value):',
+  '    if isinstance(value, float):',
+  '        value = round(value, 5)',
+  '        return int(value) if value.is_integer() else value',
+  '    if isinstance(value, (list, tuple)):',
+  '        return [_oa_norm(item) for item in value]',
+  '    return value',
+  '',
+  'def _oa_key(value):',
+  "    return _oa_json.dumps(value, separators=(',', ':'), ensure_ascii=False)",
+  '',
+  'def _oa_sort(value, deep):',
+  '    if isinstance(value, list):',
+  '        items = [_oa_sort(item, True) for item in value] if deep else value',
+  '        return sorted(items, key=_oa_key)',
+  '    return value',
+]
 
 function pythonEmit(): string[] {
   return [

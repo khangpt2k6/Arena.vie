@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { problems, roomReady } from '../../problems'
-import { Segmented } from '../ui/Segmented'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { shuffleRun } from '../../lib/shuffle'
 import './leetcode.css'
 
-export type LeetDifficulty = 'EASY' | 'MEDIUM' | 'HARD'
-type Mode = 'builtin' | 'leetcode'
 type Tone = 'easy' | 'medium' | 'hard'
 
 interface Entry {
@@ -34,12 +31,6 @@ const BUILTIN: Entry[] = problems.filter(roomReady).map((problem) => ({
   tone: problem.difficulty.toLowerCase() as Tone,
 }))
 
-const TONES: Tone[] = ['easy', 'medium', 'hard']
-const LEET: Entry[] = TONES.map((tone) => {
-  const label = tone[0].toUpperCase() + tone.slice(1)
-  return { key: tone, title: `Random ${label}`, tone }
-})
-
 const TONE_TEXT: Record<Tone, string> = { easy: 'text-easy', medium: 'text-medium', hard: 'text-hard' }
 
 function idleReel(count: number): number[] {
@@ -49,15 +40,12 @@ function idleReel(count: number): number[] {
 export function ProblemWheel({
   onClose,
   onPickBuiltin,
-  onPickLeetCode,
 }: {
   onClose: () => void
   onPickBuiltin: (slug: string) => void
-  onPickLeetCode: (difficulty: LeetDifficulty) => void
 }) {
   const reduced = useReducedMotion()
-  const [mode, setMode] = useState<Mode>('builtin')
-  const entries = mode === 'builtin' ? BUILTIN : LEET
+  const entries = BUILTIN
   const count = entries.length
   // The reel is a list of entry indices and `pos` is the one in the window.
   const [reel, setReel] = useState<number[]>(() => idleReel(BUILTIN.length))
@@ -110,19 +98,9 @@ export function ProblemWheel({
     timer.current = window.setTimeout(advance, FAST_MS)
   }
 
-  const switchMode = (next: Mode) => {
-    if (spinning) return
-    setMode(next)
-    setReel(idleReel(next === 'builtin' ? BUILTIN.length : LEET.length))
-    setPos(1)
-    setLanded(null)
-  }
-
   const use = () => {
     if (landed === null) return
-    const entry = entries[landed]
-    if (mode === 'builtin') onPickBuiltin(entry.key)
-    else onPickLeetCode(entry.tone.toUpperCase() as LeetDifficulty)
+    onPickBuiltin(entries[landed].key)
   }
 
   const result = landed !== null && !spinning ? entries[landed] : null
@@ -144,16 +122,6 @@ export function ProblemWheel({
       >
         <div className="flex items-center gap-3">
           <h2 id="wheel-title" className="text-[16px] font-bold text-ink">Lucky draw</h2>
-          <Segmented
-            className="ml-auto"
-            label="Draw pool"
-            value={mode}
-            onChange={switchMode}
-            options={[
-              { value: 'builtin', label: 'Built-in' },
-              { value: 'leetcode', label: 'LeetCode' },
-            ]}
-          />
         </div>
 
         {/* The reel repeats the result in motion, so the live region below is what a screen reader hears. */}
@@ -195,7 +163,7 @@ export function ProblemWheel({
                 Again
               </button>
               <button type="button" onClick={use} className="btn-brand press h-9 px-3.5 text-[13px]">
-                {mode === 'builtin' ? 'Use' : 'Scrape'}
+                Use
               </button>
             </div>
           ) : (

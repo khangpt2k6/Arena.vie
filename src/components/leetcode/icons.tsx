@@ -7,13 +7,3 @@ export function ShuffleIcon() {
     </svg>
   )
 }
-
-export function ScrapeIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M4 11h14M11 4c2 2.2 2 11.8 0 14M11 4c-2 2.2-2 11.8 0 14" />
-      <path d="M19 15v6M16.5 18.5 19 21l2.5-2.5" />
-    </svg>
-  )
-}

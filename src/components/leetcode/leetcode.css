@@ -1,31 +1,7 @@
-/* LeetCode import + wheel motion. Kept out of index.css on purpose. */
+/* Lucky draw reel motion. Kept out of index.css on purpose. */
 
-@keyframes lc-packet {
-  0% { left: 0; opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { left: 100%; opacity: 0; }
-}
-.lc-packet {
-  position: absolute;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 9999px;
-  background: var(--color-brand);
-  box-shadow: 0 0 8px var(--color-brand);
-  animation: lc-packet 900ms linear infinite;
-}
-
-@keyframes lc-node-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand) 45%, transparent); }
-  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-brand) 0%, transparent); }
-}
-.lc-node-active { animation: lc-node-pulse 1.2s ease-out infinite; }
-
-/* The lucky draw reel. Each step remounts the strip one row low, where the
-   incoming title already sat as the row under the window, and slides it up. */
+/* Each step remounts the strip one row low, where the incoming title already
+   sat as the row under the window, and slides it up. */
 @keyframes lc-reel-step {
   from { transform: translateY(var(--reel-row)); }
   to { transform: none; }
@@ -45,24 +21,7 @@
 }
 .lc-reel-land { animation: lc-reel-land 260ms ease-out; }
 
-@keyframes lc-row-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-.lc-row-in { animation: lc-row-in 200ms ease-out both; }
-
-@keyframes lc-blink { 50% { opacity: 0; } }
-.lc-caret {
-  display: inline-block;
-  width: 7px;
-  height: 1em;
-  vertical-align: -2px;
-  background: var(--color-brand);
-  animation: lc-blink 1s steps(1) infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .lc-packet { display: none; }
-  .lc-node-active, .lc-reel-step, .lc-reel-land, .lc-row-in, .lc-caret { animation: none; }
+  .lc-reel-step, .lc-reel-land { animation: none; }
   .lc-reel-blur { filter: none; }
 }

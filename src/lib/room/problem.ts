@@ -2,7 +2,7 @@ import { supabase } from '../supabase'
 import { getRuntime } from '../runtime'
 import { getProblem } from '../../problems'
 import { judge, normalize } from '../judge'
-import { applyHarness } from '../../../supabase/functions/_shared/leetcode'
+import { applyHarness } from './harness'
 
 /**
  * The two kinds of problem a room can be running, and one grader that covers
@@ -23,7 +23,10 @@ export interface AuthoredProblem {
   title: string
   statement: string
   starter: string
-  /** Set for an imported LeetCode problem. The candidate's file is wrapped in it to run. */
+  /**
+   * Only on rooms the removed LeetCode import opened; nothing sets it now. The
+   * candidate's file is wrapped in it to run. See ./harness.
+   */
   harness?: string | null
 }
 
