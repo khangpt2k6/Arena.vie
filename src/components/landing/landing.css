@@ -930,3 +930,37 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
   opacity: 0.7;
 }
+
+/* ---------- company marquee ---------- */
+
+/* Two copies of the chip list side by side; each slides left by its own width
+   plus the gap, so the second copy lands exactly where the first began. */
+.l-marquee {
+  --marquee-gap: 10px;
+  display: flex;
+  gap: var(--marquee-gap);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.l-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--marquee-gap);
+  min-width: 100%;
+  padding: 3px 0;
+  animation: l-marquee var(--marquee-s, 48s) linear infinite;
+}
+.l-marquee[data-reverse] .l-marquee-track { animation-direction: reverse; }
+.l-marquee:hover .l-marquee-track,
+.l-marquee:focus-within .l-marquee-track { animation-play-state: paused; }
+
+@keyframes l-marquee {
+  to { transform: translateX(calc(-100% - var(--marquee-gap))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l-marquee { mask-image: none; -webkit-mask-image: none; padding: 0 24px; }
+  .l-marquee-track { animation: none; flex-wrap: wrap; min-width: 0; flex-shrink: 1; }
+  .l-marquee-track[aria-hidden='true'] { display: none; }
+}
