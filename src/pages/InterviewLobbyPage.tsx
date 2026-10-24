@@ -16,7 +16,7 @@ import type { ImportRequest } from '../../supabase/functions/_shared/leetcode'
 import { openImportedRoom } from '../lib/room/leetcode'
 import { ProblemWheel, type LeetDifficulty } from '../components/leetcode/ProblemWheel'
 import { LeetCodeImport, type ReadyImport } from '../components/leetcode/LeetCodeImport'
-import { ScrapeIcon, WheelIcon } from '../components/leetcode/icons'
+import { ScrapeIcon, ShuffleIcon } from '../components/leetcode/icons'
 import { Owl } from '../components/Owl'
 
 const CODE_LENGTH = 6
@@ -388,10 +388,10 @@ export function InterviewLobbyPage() {
                           type="button"
                           onClick={() => setWheelOpen(true)}
                           className="btn-outline press h-11 w-11 shrink-0 p-0"
-                          aria-label="Spin for a problem"
-                          title="Spin"
+                          aria-label="Shuffle for a problem"
+                          title="Lucky draw"
                         >
-                          <WheelIcon />
+                          <ShuffleIcon />
                         </button>
                         <button
                           type="button"
