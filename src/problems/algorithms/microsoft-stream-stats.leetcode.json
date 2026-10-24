@@ -1,0 +1,38 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "StreamStats",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "num", "type": "integer" }], "returns": "void" },
+        { "name": "mean", "params": [], "returns": "double" },
+        { "name": "mode", "params": [], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "StreamStats",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "num", "type": "integer" }], "returns": "void" },
+        { "name": "mean", "params": [], "returns": "double" },
+        { "name": "mode", "params": [], "returns": "integer" },
+        { "name": "median", "params": [], "returns": "double" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "StreamStats",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "num", "type": "integer" }], "returns": "void" },
+        { "name": "mean", "params": [], "returns": "double" },
+        { "name": "mode", "params": [], "returns": "integer" },
+        { "name": "median", "params": [], "returns": "double" },
+        { "name": "remove", "params": [{ "name": "num", "type": "integer" }], "returns": "boolean" }
+      ]
+    }
+  ],
+  "tolerance": 1e-5
+}

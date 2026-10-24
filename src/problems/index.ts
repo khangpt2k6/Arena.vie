@@ -35,6 +35,7 @@ import { microsoftBlobStore } from './algorithms/microsoft-blob-store'
 import { microsoftNetworkDelay } from './algorithms/microsoft-network-delay'
 import { microsoftTopKFrequent } from './algorithms/microsoft-top-k-frequent'
 import { microsoftLinkedList } from './algorithms/microsoft-linked-list'
+import { microsoftStreamStats } from './algorithms/microsoft-stream-stats'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -195,6 +196,7 @@ export const problems: Problem[] = [
   microsoftNetworkDelay,
   microsoftTopKFrequent,
   microsoftLinkedList,
+  microsoftStreamStats,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,
