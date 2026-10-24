@@ -39,16 +39,16 @@ const source = `
 <p>From prep-site lists (TechPrep, Dataford) that collect questions for
 Gemini's online assessment. No round report quotes this exact prompt, so treat
 it as likely practice rather than a known question.</p>
-<p>MongoDB asks it too. A full time candidate in New York wrote on
-<a href="https://www.glassdoor.com/Interview/MongoDB-Interview-E433703-RVW99836096.htm" target="_blank" rel="noreferrer">Glassdoor</a>
-that the first technical round, interviewed in July 2025 on CoderPad, was
-group anagrams.</p>
 <p>Adobe asks it too: Group Anagrams is fourth on the all time Adobe list in
 the
 <a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
 (updated 20 October 2026), and the
 <a href="https://www.1point3acres.com/interview/problems/company/adobe" target="_blank" rel="noreferrer">1point3acres Adobe page</a>
 lists it as well. No level is given in either.</p>
+<p>MongoDB asks it too. A full time candidate in New York wrote on
+<a href="https://www.glassdoor.com/Interview/MongoDB-Interview-E433703-RVW99836096.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that the first technical round, interviewed in July 2025 on CoderPad, was
+group anagrams.</p>
 <p>ServiceNow rounds use anagrams as well. An Associate Software Engineer
 online assessment in Hyderabad (November 2024) had an anagram question next
 to merge intervals and a palindrome check, per
@@ -68,7 +68,7 @@ export const geminiGroupAnagrams: Problem = {
   title: 'Group Anagram Wallet Tags',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'mongodb', 'adobe', 'servicenow', 'meta'],
+  companies: ['gemini', 'adobe', 'mongodb', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sorting'],

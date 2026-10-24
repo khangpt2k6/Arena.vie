@@ -52,6 +52,9 @@ recently, a
 <a href="https://leetcode.com/discuss/post/7479450/linkedin-ai-enabled-coding-round-staff-s-0jv0/" target="_blank" rel="noreferrer">staff candidate</a>
 got a modified merge intervals in three steps in LinkedIn's AI coding round
 (January 2026).</p>
+<p>Merge Intervals is sixth on the all time Adobe list in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
+(updated 20 October 2026), with no level given.</p>
 <p>Amazon asked merge intervals in a 6 month SDE intern round, per a
 <a href="https://leetcode.com/discuss/post/5931693/" target="_blank" rel="noreferrer">LeetCode Discuss report</a>
 from October 2024, after a question on removing one element to make an
@@ -60,9 +63,6 @@ array strictly increasing.</p>
 LeetCode company list and LeetCode 57 is on its all-time list (the
 <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
 updated in August 2026). No dated MongoDB report gives a level.</p>
-<p>Merge Intervals is sixth on the all time Adobe list in the
-<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
-(updated 20 October 2026), with no level given.</p>
 <p>ServiceNow: an Associate Software Engineer candidate in Hyderabad listed
 merge intervals among three online assessment questions, interviewed
 November 2024
@@ -80,7 +80,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb', 'adobe', 'servicenow', 'meta'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin', 'adobe', 'amazon', 'mongodb', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

@@ -51,6 +51,11 @@ had one in the second coding round (October 2025). Both are full time.</p>
 <a href="https://leetcode.com/discuss/post/5571563/tesla-software-engineer-intern-interview-1ijr/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
 in August 2024 that their 45 minute round had an introduction, database
 questions and one LeetCode medium close to Course Schedule but simpler.</p>
+<p>Adobe asks the same shape. PracHub lists
+<a href="https://prachub.com/coding-questions/determine-task-order-with-prerequisites" target="_blank" rel="noreferrer">an Adobe question</a>
+that orders tasks by their prerequisites, and links it from its
+<a href="https://prachub.com/resources/adobe-swe-intern-oa-guide-coding-questions-resume-screening-and-what-comes-next" target="_blank" rel="noreferrer">Adobe SWE intern OA guide</a>
+of 16 August 2026. Neither page says the level.</p>
 <p>Amazon asks it under other names. An SDE intern candidate on
 <a href="https://leetcode.com/discuss/post/7637397/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
 (March 2026) got a dependency problem with no example ready, drew one with
@@ -59,11 +64,6 @@ promised to have no cycles.</p>
 <p>LeetCode 210 is also on MongoDB's LeetCode company list (the
 <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
 updated in August 2026), with no dated report or level.</p>
-<p>Adobe asks the same shape. PracHub lists
-<a href="https://prachub.com/coding-questions/determine-task-order-with-prerequisites" target="_blank" rel="noreferrer">an Adobe question</a>
-that orders tasks by their prerequisites, and links it from its
-<a href="https://prachub.com/resources/adobe-swe-intern-oa-guide-coding-questions-resume-screening-and-what-comes-next" target="_blank" rel="noreferrer">Adobe SWE intern OA guide</a>
-of 16 August 2026. Neither page says the level.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -71,7 +71,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'amazon', 'mongodb', 'adobe'],
+  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'adobe', 'amazon', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],
