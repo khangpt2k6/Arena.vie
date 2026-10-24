@@ -32,6 +32,10 @@ predecessor during the search.</p>
 are this version's. So is level 2's rule when several shortest paths exist
 (the smallest, word by word), which gives the judge one right answer. In the
 real round, ask: "any shortest path" is the more likely answer.</p>
+<p>Tesla asks it too: the
+<a href="https://www.1point3acres.com/interview/problems/company/tesla" target="_blank" rel="noreferrer">1point3acres Tesla bank</a>
+lists Word Ladder variants from two SWE phone screens, June and August
+2025, tagged BFS and hard.</p>
 `
 
 export const googleWordLadder: Problem = {
@@ -39,7 +43,7 @@ export const googleWordLadder: Problem = {
   title: 'Word Ladder Steps',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['google'],
+  companies: ['google', 'tesla'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Breadth-first search', 'Graphs', 'Strings', 'Hash set'],

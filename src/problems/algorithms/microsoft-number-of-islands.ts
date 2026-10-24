@@ -53,6 +53,12 @@ had a variation in the first coding round (March 2026), an
 <a href="https://leetcode.com/discuss/post/7418491/linkedin-ic2-systems-infra-interview-pro-qjjd/" target="_blank" rel="noreferrer">IC2 Systems Infra candidate in the US</a>
 had one in the phone screen (December 2025), and a LinkedIn intern final in
 India named it in December 2022.</p>
+<p>Tesla asks grid traversal as well. A Tesla Software Engineer Intern in San
+Francisco listed, on
+<a href="https://www.glassdoor.com/Interview/Tesla-Interview-E43129-RVW92396872.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+(October 2024), a CoderPad task to walk across islands to reach a goal. The
+report gives no more detail. tesla-shortest-bridge has the bridge and the
+start to goal versions.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -60,7 +66,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'google', 'linkedin'],
+  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

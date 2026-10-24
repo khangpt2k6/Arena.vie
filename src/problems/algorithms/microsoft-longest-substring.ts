@@ -35,6 +35,11 @@ York who accepted an offer wrote on
 in August 2026 that the 1 hour LeetCode round, easy to medium, was a
 sliding window question. The post does not name the problem, so treat these
 three levels as practice for the pattern, not as the exact question.</p>
+<p>Tesla asks it too. A senior Software Engineer in Fremont wrote on
+<a href="https://leetcode.com/discuss/post/5085847/tesla-senior-swe-on-site-expierence-by-a-skhs/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(April 2024) that the phone screen was Longest Substring Without Repeating
+Characters and that Top K Frequent Elements came up in both onsite coding
+rounds. It is a senior loop, not an intern one.</p>
 `
 
 export const microsoftLongestSubstring: Problem = {
@@ -42,7 +47,7 @@ export const microsoftLongestSubstring: Problem = {
   title: 'Longest Substring, Then the Window Follow-ups',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash'],
+  companies: ['microsoft', 'doordash', 'tesla'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Sliding window', 'Hash map'],

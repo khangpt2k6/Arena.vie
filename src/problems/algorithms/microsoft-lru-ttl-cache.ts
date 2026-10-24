@@ -55,6 +55,11 @@ and an
 (September 2026) had an LRU cache with counters in the AI coding round, then
 the hit and miss ratio under different workloads, close to level 3 here.
 Both are full time loops.</p>
+<p>Tesla asks a close relative: the
+<a href="https://www.1point3acres.com/interview/problems/company/tesla" target="_blank" rel="noreferrer">1point3acres Tesla bank</a>
+lists a cache that evicts by priority and expiry time, tagged heap and TTL,
+from a SWE phone screen in August 2025. The eviction rule differs from LRU,
+but the TTL level here is the same work.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -62,7 +67,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit', 'linkedin'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

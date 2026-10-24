@@ -47,6 +47,10 @@ level given.</p>
 used one as a bonus question (August 2026), and an
 <a href="https://leetcode.com/discuss/post/7246767/linkedin-interview-experience-3-yoe-link-kuug/" target="_blank" rel="noreferrer">Applications loop</a>
 had one in the second coding round (October 2025). Both are full time.</p>
+<p>Tesla asks it too. A Tesla Software Engineer Intern wrote on
+<a href="https://leetcode.com/discuss/post/5571563/tesla-software-engineer-intern-interview-1ijr/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+in August 2024 that their 45 minute round had an introduction, database
+questions and one LeetCode medium close to Course Schedule but simpler.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -54,7 +58,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'google', 'linkedin'],
+  companies: ['microsoft', 'google', 'linkedin', 'tesla'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],

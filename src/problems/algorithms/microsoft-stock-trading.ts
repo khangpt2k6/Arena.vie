@@ -32,6 +32,11 @@ names it too.</p>
 <p>The reviews give the problem names, not which three versions the UK
 candidate got. The levels here are the common ladder: LeetCode 121, 122 and
 188. LeetCode 123, at most two trades, is level 3 with <code>k = 2</code>.</p>
+<p>Tesla asks it too. A Palo Alto Software Engineer candidate on
+<a href="https://www.glassdoor.com/Interview/Tesla-Interview-E43129-RVW105147322.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+(July 2026) had a 30 minute technical round, then a presentation and a
+second technical round, with best time to buy and sell a stock as the
+coding question.</p>
 `
 
 export const microsoftStockTrading: Problem = {
@@ -39,7 +44,7 @@ export const microsoftStockTrading: Problem = {
   title: 'Best Time to Trade a Stock, Three Ways',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'tesla'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Arrays', 'Greedy', 'Dynamic programming'],

@@ -71,6 +71,10 @@ import { linkedinConnectionDistance } from './algorithms/linkedin-connection-dis
 import { personaGoLinks } from './algorithms/persona-go-links'
 import { personaFileDownloader } from './algorithms/persona-file-downloader'
 import { personaBillingCycle } from './algorithms/persona-billing-cycle'
+import { teslaBalancedShoes } from './algorithms/tesla-balanced-shoes'
+import { teslaWorkerSlots } from './algorithms/tesla-worker-slots'
+import { teslaShortestBridge } from './algorithms/tesla-shortest-bridge'
+import { teslaSolarPanelFit } from './algorithms/tesla-solar-panel-fit'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -198,6 +202,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 export const problems: Problem[] = [
   // Algorithms & data structures
   geminiExpandString,
+  teslaBalancedShoes,
   ziprecruiterHighestAverageGrade,
   ziprecruiterMaxFishCaught,
   ziprecruiterRestaurantVotes,
@@ -237,6 +242,9 @@ export const problems: Problem[] = [
   microsoftLinkedList,
   microsoftStreamStats,
   microsoftLongestSubstring,
+  teslaWorkerSlots,
+  teslaShortestBridge,
+  teslaSolarPanelFit,
   googleLeafCut,
   googleUnitKnapsack,
   googleMeetingRooms,

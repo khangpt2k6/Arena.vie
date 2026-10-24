@@ -1,0 +1,6 @@
+{
+  "levels": [
+    { "kind": "function", "name": "maxWorkers", "params": [{ "name": "s", "type": "string" }], "returns": "integer" },
+    { "kind": "function", "name": "maxBalancedPieces", "params": [{ "name": "s", "type": "string" }], "returns": "integer" }
+  ]
+}

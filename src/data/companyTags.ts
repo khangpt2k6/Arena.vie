@@ -161,7 +161,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/tesla.svg',
     mark: 'T',
     tone: 1,
-    rounds: 'TODO',
+    rounds: 'Team specific: recruiter screen, one or two 45 minute rounds with one LeetCode easy or medium each (grids, graphs, strings), threading and C++ on Autopilot and Optimus teams, a hiring manager resume deep dive; some intern pipelines start with a short OA',
   },
   ziprecruiter: {
     id: 'ziprecruiter',
@@ -316,6 +316,21 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'stripe-invoice-reconciliation', tier: 'possible', why: 'New grad onsite Mar 2026, full time screens Apr and Nov 2025, InterviewDB Oct 2026; no intern report' },
     { slug: 'accept-language', tier: 'possible', why: 'A Stripe phone screen Feb 2024, level not stated, and InterviewDB Header Parsing Aug 2024' },
     { slug: 'rate-limiter', tier: 'unlikely', why: 'One Singapore intern report from 2022; the Arena version is an interface drill, not the practical round' },
+  ],
+  tesla: [
+    { slug: 'tesla-worker-slots', tier: 'likely', why: 'Optimus C++ intern, Sep 2025: let only k workers onto a job at once (a semaphore); a Palo Alto intern got a threading medium in Jan 2026' },
+    { slug: 'tesla-balanced-shoes', tier: 'likely', why: 'A Tesla intern OA shared on 1point3acres, Mar 2025: split a line of L and R shoes into the most balanced pieces' },
+    { slug: 'microsoft-course-schedule', tier: 'likely', why: 'SWE intern on LeetCode Discuss, Aug 2024: a simpler Course Schedule' },
+    { slug: 'microsoft-number-of-islands', tier: 'likely', why: 'SF intern on Glassdoor, Oct 2024: traverse islands to reach a goal in CoderPad (a thin report)' },
+    { slug: 'tesla-shortest-bridge', tier: 'possible', why: 'SWE offer on Glassdoor Aug 2026 and a PracHub onsite entry Jun 2026; full time, but the intern islands report fits level 3' },
+    { slug: 'rippling-kv-transactions', tier: 'possible', why: '1point3acres bank: KV store with rollback and nested transactions, 2 SWE and MLE phone screens Jun 2025 to Apr 2026' },
+    { slug: 'tesla-solar-panel-fit', tier: 'possible', why: 'SWE phone screen on 1point3acres, Oct 2025: first place a panel fits on a 0/1 grid' },
+    { slug: 'microsoft-stock-trading', tier: 'possible', why: 'Palo Alto SWE on Glassdoor, Jul 2026: best time to buy and sell stock' },
+    { slug: 'meta-basic-calculator', tier: 'possible', why: 'An online screening titled as a Basic Calculator variant, Apr 2025, and a SWE phone screen on 1point3acres, Jul 2025' },
+    { slug: 'google-word-ladder', tier: 'possible', why: '1point3acres bank: Word Ladder variants, 2 SWE phone screens Jun to Aug 2025' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: '1point3acres bank: a cache with priority and expiry eviction, SWE phone screen Aug 2025 (a near match)' },
+    { slug: 'microsoft-top-k-frequent', tier: 'possible', why: 'A senior Fremont loop, Apr 2024: Top K Frequent in two onsite rounds' },
+    { slug: 'microsoft-longest-substring', tier: 'possible', why: 'A senior Fremont loop, Apr 2024: the phone screen question' },
   ],
 }
 

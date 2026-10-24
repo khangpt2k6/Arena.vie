@@ -1,0 +1,12 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "firstFit",
+      "params": [{ "name": "grid", "type": "integer[][]" }, { "name": "height", "type": "integer" }, { "name": "width", "type": "integer" }],
+      "returns": "integer[]"
+    },
+    { "kind": "function", "name": "largestSquare", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "name": "largestRectangle", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" }
+  ]
+}

@@ -34,6 +34,10 @@ January 2025 and ran out of time before the nested part.</p>
 <p>Reported for SWE II, SDE-2 and senior loops. It has not been confirmed for
 US intern loops. The reports agree on what is graded: code that runs, and a
 level 1 built so the later parts fit without a rewrite.</p>
+<p>Tesla asks the same shape: the
+<a href="https://www.1point3acres.com/interview/problems/company/tesla" target="_blank" rel="noreferrer">1point3acres Tesla bank</a>
+lists a key-value store with rollback and nested transactions from two
+phone screens, June 2025 and April 2026, for SWE and MLE roles.</p>
 `
 
 export const ripplingKvTransactions: Problem = {
@@ -41,7 +45,7 @@ export const ripplingKvTransactions: Problem = {
   title: 'Key-Value Store with Transactions',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['rippling'],
+  companies: ['rippling', 'tesla'],
   category: 'icf',
   group: 'simulation',
   topics: ['Hash map', 'Stack', 'Design', 'Transactions'],

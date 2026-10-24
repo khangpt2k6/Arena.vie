@@ -1,0 +1,12 @@
+{
+  "levels": [
+    { "kind": "function", "name": "shortestBridge", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "name": "shortestBridgeAny", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    {
+      "kind": "function",
+      "name": "minFlipsToGoal",
+      "params": [{ "name": "grid", "type": "integer[][]" }, { "name": "start", "type": "integer[]" }, { "name": "goal", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}
