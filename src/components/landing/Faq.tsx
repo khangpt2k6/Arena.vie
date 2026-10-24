@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
+import { Owl } from '../Owl'
 import { NOT_AFFILIATED } from './copy'
 import { ArrowRight, Plus } from './icons'
 import { reveal } from './motion'
@@ -38,9 +39,12 @@ const QUESTIONS = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="bg-surface py-20 sm:py-28">
-      <div className="mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
+    <section aria-labelledby="faq-title" className="relative overflow-hidden bg-surface py-20 sm:py-28">
+      {/* The arena's step lines, faint, behind the heading. */}
+      <div aria-hidden="true" className="l-rings -left-40 top-6 sm:-left-24" />
+      <div className="relative mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
         <div ref={reveal} data-reveal>
+          <Owl mood="thinking" size={88} motion="idle" alt="" className="mb-4 -ml-1" />
           <p className="l-eyebrow text-amber-text">Questions</p>
           <h2 id="faq-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             Before you step in.

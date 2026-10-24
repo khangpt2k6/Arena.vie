@@ -11,8 +11,9 @@ const LINKS = [
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-line bg-surface-alt">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+    <footer className="relative overflow-hidden border-t border-line bg-surface-alt">
+      <div aria-hidden="true" className="l-rings -right-48 -bottom-24" />
+      <div className="relative mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
         <div>
           <Link
             to="/"

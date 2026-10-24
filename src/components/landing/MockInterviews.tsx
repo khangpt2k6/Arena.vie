@@ -5,7 +5,8 @@ import { BrowserFrame, shotSources } from './BrowserFrame'
 import { ArrowRight } from './icons'
 import { reveal } from './motion'
 
-const MOCK_SHOT = shotSources('mock')
+// Cropped to the lobby cards by scripts/capture_landing.py.
+const MOCK_SHOT = shotSources('mock', 1100)
 
 const STEPS = [
   {
@@ -67,16 +68,17 @@ export function MockInterviews() {
           </div>
         </div>
 
-        <div ref={reveal} data-reveal className="relative pt-14 [--i:2] lg:pt-0">
-          <div className="l-peek -top-1 left-6 -translate-y-[52%] sm:left-10 lg:top-0">
-            <Owl mood="music" size={112} motion="idle" alt="The owl coding with headphones on" />
+        <div ref={reveal} data-reveal className="relative pt-20 [--i:2]">
+          <div className="l-perch left-2 top-20 -translate-y-[66%] sm:left-6">
+            <Owl mood="music" size={124} motion="idle" alt="The owl coding with headphones on" />
           </div>
-          <BrowserFrame title="Interview rooms" className="l-peek-over">
+          {/* Cropped to the two lobby cards, so the frame is all content. */}
+          <BrowserFrame title="Interview rooms" ratio="110 / 51">
             <img
               {...MOCK_SHOT}
               sizes="(min-width: 1024px) 620px, 100vw"
-              width={1440}
-              height={900}
+              width={1100}
+              height={510}
               alt="The interview lobby: join a room with a six character code, or open a new room as the host"
               loading="lazy"
               decoding="async"

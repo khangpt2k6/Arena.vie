@@ -20,6 +20,23 @@ function Score({ value, label }: { value: number; label: string }) {
 }
 
 /**
+ * The problem count's place while the registry is still loading: a shimmer
+ * the width of a number, never a zero, which a skeptical visitor would read
+ * as an empty product. The real tile replaces it and counts up from there.
+ */
+function Pending({ label }: { label: string }) {
+  return (
+    <div className="l-score flex flex-col-reverse">
+      <dt className="mt-2 text-[13px] font-medium leading-5 text-night-muted">{label}</dt>
+      <dd className="l-score-value">
+        <span aria-hidden="true" className="l-score-pending" />
+        <span className="sr-only">loading</span>
+      </dd>
+    </div>
+  )
+}
+
+/**
  * The scoreboard: four facts, each one checkable on the site.
  *
  * It straddles the seam under the hero, half on the night and half on the
@@ -34,7 +51,11 @@ export function ProofStrip() {
   return (
     <div className="relative z-10 mx-auto -mt-14 max-w-[1200px] px-4 sm:px-6">
       <dl className="l-scoreboard">
-        <Score key={stats ? 'ready' : 'wait'} value={stats?.total ?? 0} label="problems, Easy to Hard" />
+        {stats ? (
+          <Score value={stats.total} label="problems, Easy to Hard" />
+        ) : (
+          <Pending label="problems, Easy to Hard" />
+        )}
         <Score value={ROUNDS.length} label="tracks, one per interview round" />
         <Score value={2} label="languages: Python and JavaScript" />
         <Score value={0} label="installs. It all runs in your browser" />

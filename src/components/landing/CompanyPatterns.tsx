@@ -28,6 +28,7 @@ export function CompanyPatterns() {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div ref={reveal} data-reveal className="grid gap-8 rounded-[22px] border border-line bg-surface-alt p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
           <div>
+            <p className="l-eyebrow mb-3 text-amber-text">Scouting report</p>
             <h2 id="companies-title" className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
               Built from what candidates report
             </h2>

@@ -276,9 +276,16 @@ class Marks:
 # ---------------------------------------------------------------------------
 
 
+# Stills that are cropped tighter than the page, as a box in 2x pixels. The
+# lobby is two cards on a mostly empty page, so its frame shows just those.
+CROPS = {'mock': (340, 140, 2540, 1160)}
+
+
 def save_still(png: Path, name: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     image = Image.open(png).convert('RGB')
+    if name in CROPS:
+        image = image.crop(CROPS[name])
     for suffix, width in (('@2x', image.width), ('', image.width // 2)):
         target = png.with_name(f'{name}{suffix}.webp')
         frame = image if width == image.width else image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)

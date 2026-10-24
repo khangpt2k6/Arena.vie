@@ -12,11 +12,14 @@ import type { ReactNode } from 'react'
 export function BrowserFrame({
   title,
   tone = 'paper',
+  ratio,
   className = '',
   children,
 }: {
   title: string
   tone?: 'paper' | 'night'
+  /** The screen's aspect ratio, for a capture cropped tighter than 16:10. */
+  ratio?: string
   className?: string
   children: ReactNode
 }) {
@@ -30,15 +33,17 @@ export function BrowserFrame({
         </span>
         <span className="l-frame-title">{title}</span>
       </div>
-      <div className="l-frame-screen">{children}</div>
+      <div className="l-frame-screen" style={ratio ? { aspectRatio: ratio } : undefined}>
+        {children}
+      </div>
     </figure>
   )
 }
 
-/** The two widths every landing screenshot is saved at. */
-export function shotSources(name: string): { src: string; srcSet: string } {
+/** The two widths a landing screenshot is saved at: `width` and twice that. */
+export function shotSources(name: string, width = 1440): { src: string; srcSet: string } {
   return {
     src: `/landing/${name}.webp`,
-    srcSet: `/landing/${name}.webp 1440w, /landing/${name}@2x.webp 2880w`,
+    srcSet: `/landing/${name}.webp ${width}w, /landing/${name}@2x.webp ${width * 2}w`,
   }
 }

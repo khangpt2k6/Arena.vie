@@ -82,7 +82,12 @@ html:has(.landing) {
 /* The logo's own outline is navy, which goes missing on the night bands. A
    faint sky halo hands it back its silhouette. */
 .l-lockup[data-tone="night"] .l-lockup-owl {
-  filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.5)) drop-shadow(0 0 10px color-mix(in srgb, var(--color-sky) 40%, transparent));
+  height: 1.6em;
+  width: 1.6em;
+  /* A light disc behind it: the logo's outline is the same navy as the bar. */
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05) 70%, transparent);
+  filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.75)) drop-shadow(0 0 8px color-mix(in srgb, var(--color-sky) 45%, transparent));
 }
 a:hover > .l-lockup .l-lockup-owl,
 a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(-1px); }
@@ -464,6 +469,18 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   .l-score:nth-child(3) { border-left-width: 1px; border-top-width: 0; }
   .l-score:nth-child(4) { border-top-width: 0; }
 }
+.l-score-pending {
+  display: inline-block;
+  height: 0.8em;
+  width: 2.4ch;
+  border-radius: 6px;
+  vertical-align: -0.02em;
+  background-color: rgb(255 255 255 / 0.08);
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-amber) 35%, transparent) 50%, transparent 100%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.3s linear infinite;
+}
 .l-score-value {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -578,6 +595,78 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   pointer-events: none;
 }
 .l-peek-over { position: relative; z-index: 1; }
+
+/* An owl perched on a frame's corner, drawn over it like the hero's, so the
+   whole sticker shows and its prop (laptop, magnifier, bulb) reads. */
+.l-perch {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* The jump index under the round stage on wide screens. */
+.l-jump {
+  display: inline-grid;
+  place-items: center;
+  height: 1.9rem;
+  min-width: 2.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 0 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-muted);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.l-jump:hover { border-color: var(--color-line-strong); color: var(--color-ink); }
+.l-jump[aria-current="step"] {
+  border-color: var(--color-night);
+  background: var(--color-night);
+  color: var(--color-amber);
+}
+.l-jump:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.l-step:focus { outline: none; }
+
+/* Light captures on a dark page: in the dark theme a paper frame gets a navy
+   bezel and the picture is dimmed a step, so a white app screen is no longer
+   the brightest thing in view. Night frames already sit in the dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) {
+    border-color: var(--color-night-line);
+    background: var(--color-night-raised);
+    padding: 0 6px 6px;
+  }
+  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) .l-frame-bar {
+    border-bottom: 0;
+    background: var(--color-night-raised);
+  }
+  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) .l-frame-title { color: var(--color-night-muted); }
+  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) .l-frame-screen {
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  :root:not([data-theme="light"]) .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
+}
+:root[data-theme="dark"] .l-frame:not([data-tone="night"]) {
+  border-color: var(--color-night-line);
+  background: var(--color-night-raised);
+  padding: 0 6px 6px;
+}
+:root[data-theme="dark"] .l-frame:not([data-tone="night"]) .l-frame-bar {
+  border-bottom: 0;
+  background: var(--color-night-raised);
+}
+:root[data-theme="dark"] .l-frame:not([data-tone="night"]) .l-frame-title { color: var(--color-night-muted); }
+:root[data-theme="dark"] .l-frame:not([data-tone="night"]) .l-frame-screen {
+  overflow: hidden;
+  border-radius: 8px;
+}
+:root[data-theme="dark"] .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 
 /* ---------- how it works ---------- */
 
@@ -786,7 +875,9 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 
 .l-stage-sticky {
   position: sticky;
-  top: max(5rem, calc(50vh - 16.5rem));
+  /* Centred in the viewport: the stage (owl, frame and jump index) is about
+     38rem tall. */
+  top: max(4.5rem, calc(50vh - 19rem));
 }
 
 /* Pause and play on a frame of clips. */
@@ -825,3 +916,17 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 /* Three owls on one rope would bob in step and look wound up. Offset them. */
 .l-steps > li:nth-child(2) .owl { animation-delay: -1.2s; }
 .l-steps > li:nth-child(3) .owl { animation-delay: -2.4s; }
+
+/* The bowl's step lines as a texture: concentric ellipses in the line
+   colour, fading out from the middle. Behind the FAQ heading and the footer,
+   so the paper sections keep a trace of the arena. */
+.l-rings {
+  position: absolute;
+  height: 300px;
+  width: 760px;
+  pointer-events: none;
+  background: repeating-radial-gradient(closest-side, transparent 0 34px, var(--color-line-strong) 34px 35px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
+  opacity: 0.7;
+}

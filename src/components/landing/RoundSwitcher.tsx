@@ -90,11 +90,14 @@ function RoundStage({
   const sample = useSample(round)
 
   return (
-    <div className="relative pt-14">
-      <div className="l-peek right-6 top-14 -translate-y-[58%] sm:right-10">
-        <Owl key={round.id} mood={round.mood} size={112} motion="pop" alt={round.moodLabel} />
+    <div className="relative pt-20">
+      {/* Perched on the frame's top right corner and drawn over it, like the
+          hero's owl, so the whole sticker shows: the laptop, the magnifier and
+          the bulb are the reaction. */}
+      <div className="l-perch right-2 top-20 -translate-y-[66%] sm:right-6">
+        <Owl key={round.id} mood={round.mood} size={124} motion="pop" alt={round.moodLabel} />
       </div>
-      <BrowserFrame title={sample.title ?? round.name} className="l-peek-over">
+      <BrowserFrame title={sample.title ?? round.name}>
         {ROUNDS.map((entry, index) => {
           if (!visited.has(index)) return null
           const front = index === active
@@ -141,7 +144,9 @@ function RoundStage({
 function RoundTabs({ onView }: { onView: OnView }) {
   const { active, previous, visited, select, warm } = useStack(onView)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const strip = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const settled = useRef(false)
   const panelSeen = useInView(panel, 0.3)
   const round = ROUNDS[active]
 
@@ -156,9 +161,23 @@ function RoundTabs({ onView }: { onView: OnView }) {
     tabs.current[index]?.focus()
   }
 
-  // Keep the chosen chip in view; nearest on both axes, so the page holds still.
+  // Keep the chosen chip in view by scrolling the chip row sideways, and only
+  // the row: scrollIntoView would also scroll the window to reach a row below
+  // the fold, which on a phone skipped the whole hero on load. The first
+  // render is left alone, since round 1 is already at the start of the row.
   useEffect(() => {
-    tabs.current[active]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (!settled.current) {
+      settled.current = true
+      return
+    }
+    const row = strip.current
+    const chip = tabs.current[active]
+    if (!row || !chip) return
+    const left = row.scrollLeft + chip.getBoundingClientRect().left - row.getBoundingClientRect().left - 16
+    const right = left + chip.offsetWidth + 32
+    if (left >= row.scrollLeft && right <= row.scrollLeft + row.clientWidth) return
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' })
   }, [active])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -179,6 +198,7 @@ function RoundTabs({ onView }: { onView: OnView }) {
   return (
     <div className="mt-10">
       <div
+        ref={strip}
         role="tablist"
         aria-label="Interview rounds"
         onKeyDown={onKeyDown}
@@ -259,6 +279,16 @@ function RoundScroller({ onView }: { onView: OnView }) {
     return () => observer.disconnect()
   }, [select])
 
+  // The jump index under the stage: a quick way to any round for a keyboard
+  // or a scanning eye, since the story itself has no tabs on wide screens.
+  const jump = (index: number) => {
+    const step = steps.current[index]
+    if (!step) return
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    step.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' })
+    step.focus({ preventScroll: true })
+  }
+
   useScrollProgress(
     list,
     (progress) => {
@@ -280,6 +310,8 @@ function RoundScroller({ onView }: { onView: OnView }) {
               ref={(node) => {
                 steps.current[index] = node
               }}
+              id={`round-${round.id}`}
+              tabIndex={-1}
               data-index={index}
               data-active={index === active}
               data-passed={index <= active}
@@ -307,6 +339,24 @@ function RoundScroller({ onView }: { onView: OnView }) {
       <div>
         <div className="l-stage-sticky">
           <RoundStage active={active} previous={previous} visited={visited} />
+          <nav aria-label="Jump to a round" className="mt-5 flex flex-wrap items-center gap-1.5">
+            {ROUNDS.map((round, index) => (
+              <a
+                key={round.id}
+                href={`#round-${round.id}`}
+                title={round.name}
+                aria-current={index === active ? 'step' : undefined}
+                onClick={(event) => {
+                  event.preventDefault()
+                  jump(index)
+                }}
+                className="l-jump"
+              >
+                R{index + 1}
+                <span className="sr-only">: {round.name}</span>
+              </a>
+            ))}
+          </nav>
         </div>
       </div>
     </div>

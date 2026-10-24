@@ -61,7 +61,8 @@ function WaitlistForm() {
       <label htmlFor={fieldId} className="mb-2 block text-[13px] font-semibold text-night-muted">
         Email address
       </label>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      {/* Side by side only where the field keeps a usable width. */}
+      <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
         <input
           id={fieldId}
           type="email"
@@ -153,12 +154,12 @@ export function ProWaitlist() {
           </div>
         </div>
 
-        <div ref={reveal} data-reveal className="relative pt-12 [--i:2] lg:pt-0">
-          <div className="l-peek right-6 top-0 -translate-y-[55%] sm:right-10 lg:-top-2">
-            <Owl mood="graduate" size={112} motion="idle" alt="The owl in a graduation cap" />
+        <div ref={reveal} data-reveal className="relative pt-20 [--i:2]">
+          <div className="l-perch right-2 top-20 -translate-y-[66%] sm:right-6">
+            <Owl mood="graduate" size={124} motion="idle" alt="The owl in a graduation cap" />
           </div>
-          <div className="l-peek-over rounded-[20px] border border-white/10 bg-night-raised p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-            <h3 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-night-ink">
+          <div className="rounded-[20px] border border-white/10 bg-night-raised p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
+            <h3 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-night-ink max-sm:pr-24">
               Join the Pro waitlist
             </h3>
             <p className="mt-2 text-[15px] leading-6 text-night-muted">

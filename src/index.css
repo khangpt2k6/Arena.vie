@@ -188,6 +188,9 @@
    overridden it here. Excluding an explicit light choice is what lets the
    toggle win in both directions. */
 @media (prefers-color-scheme: dark) {
+  /* Paper and ink in the owl's deep navy rather than neutral near black, so a
+     dark page is one night palette with the landing's navy bands. Measured on
+     the card surface: ink 15.3, secondary ink 10.0, muted 6.1, brand 7.1. */
   :root:not([data-theme="light"]) {
     --color-brand: #6aa5ff;
     --color-brand-dark: #4b88f5;
@@ -195,13 +198,13 @@
     --color-brand-ring: #29468c;
     --color-on-brand: #071637;
 
-    --color-ink: #eaeff6;
-    --color-ink-soft: #b6bfcb;
-    --color-muted: #8390a3;
-    --color-line: #1f2735;
-    --color-line-strong: #2e3849;
-    --color-surface: #10151f;
-    --color-surface-alt: #090d15;
+    --color-ink: #eaf0fa;
+    --color-ink-soft: #b8c4dc;
+    --color-muted: #8a99b8;
+    --color-line: #1c2a4d;
+    --color-line-strong: #2a3b63;
+    --color-surface: #0d1833;
+    --color-surface-alt: #081127;
     --owl-shadow: rgb(0 0 0 / 0.55);
 
     /* Lifted, because the light theme's teal, amber and red are all too dark
@@ -210,8 +213,8 @@
     --color-medium: #fbbf24;
     --color-hard: #f87171;
 
-    --scroll-thumb: #2e3849;
-    --scroll-thumb-hover: #404a57;
+    --scroll-thumb: #2a3b63;
+    --scroll-thumb-hover: #3a4d7a;
 
     --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
     --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
@@ -267,21 +270,21 @@
   --color-brand-ring: #29468c;
   --color-on-brand: #071637;
 
-  --color-ink: #eaeff6;
-  --color-ink-soft: #b6bfcb;
-  --color-muted: #8390a3;
-  --color-line: #1f2735;
-  --color-line-strong: #2e3849;
-  --color-surface: #10151f;
-  --color-surface-alt: #090d15;
+  --color-ink: #eaf0fa;
+  --color-ink-soft: #b8c4dc;
+  --color-muted: #8a99b8;
+  --color-line: #1c2a4d;
+  --color-line-strong: #2a3b63;
+  --color-surface: #0d1833;
+  --color-surface-alt: #081127;
   --owl-shadow: rgb(0 0 0 / 0.55);
 
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
   --color-hard: #f87171;
 
-  --scroll-thumb: #2e3849;
-  --scroll-thumb-hover: #404a57;
+  --scroll-thumb: #2a3b63;
+  --scroll-thumb-hover: #3a4d7a;
 
   --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
   --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
