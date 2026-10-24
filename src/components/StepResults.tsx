@@ -1,5 +1,5 @@
 import type { CaseResult } from '../lib/judge'
-import { DuckMascot } from './DuckMascot'
+import { RunOwl } from './Owl'
 import { ResultIcon } from './icons'
 
 function Mark({ passed }: { passed: boolean }) {
@@ -71,7 +71,7 @@ export function StepResults({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {running ? (
           <div className="animate-fade-up flex items-center gap-3 px-4 py-4 text-[13px] font-semibold text-ink-soft">
-            <DuckMascot state="running" size={36} />
+            <RunOwl state="running" size={36} />
             Running...
           </div>
         ) : null}
@@ -83,14 +83,14 @@ export function StepResults({
         */}
         {!running && mine.length === 0 ? (
           <div className="animate-fade-up flex flex-col items-center gap-3 px-4 py-8 text-center">
-            <DuckMascot state="idle" size={64} />
+            <RunOwl state="idle" size={64} />
             <p className="text-[13px] font-semibold text-muted">Write it, then hit Run step {shownLevel}.</p>
           </div>
         ) : null}
 
         {!running && justCleared !== null ? (
           <div className="animate-pop-in mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-easy/[0.07] px-3 py-2.5 ring-1 ring-inset ring-easy/25">
-            <DuckMascot state="pass" size={34} />
+            <RunOwl state="pass" size={34} />
             <div>
               <p className="text-[13px] font-bold text-easy">Step {justCleared} cleared</p>
               {/*

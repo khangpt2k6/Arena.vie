@@ -25,6 +25,7 @@ import { AssistantPanel } from './AssistantPanel'
 import type { TerminalRequest } from './Terminal'
 import { changes, decodeDraft, encodeDraft } from './workspaceState'
 import type { Files } from './workspaceState'
+import { Owl } from '../Owl'
 
 const WorkspaceEditor = lazy(() => import('./WorkspaceEditor'))
 
@@ -467,7 +468,14 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         ) : showMarkdown ? (
           <MarkdownView source={files[activePath!]} />
         ) : (
-          <Suspense fallback={<div className="px-5 py-4 text-xs text-muted">Loading editor</div>}>
+          <Suspense
+            fallback={
+              <div className="flex items-center gap-2 px-5 py-4 text-xs text-muted">
+                <Owl mood="laptop" size={40} motion="bob" eager />
+                Loading editor
+              </div>
+            }
+          >
             <WorkspaceEditor
               modelPath={`${problem.slug}/${activeIsSolution ? 'solution' : 'workspace'}/${activePath}`}
               path={activePath!}
@@ -482,7 +490,8 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         )}
         {locked && (
           <div className="animate-backdrop-in absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
-            <div className="animate-pop-in w-full max-w-xs rounded-2xl border border-line bg-surface p-5 shadow-float">
+            <div className="animate-pop-in relative w-full max-w-xs rounded-2xl border border-line bg-surface p-5 shadow-float">
+              <Owl mood="wink" size={72} motion="pop" eager className="absolute -top-12 right-3" />
               <h2 className="mb-3 text-[15px] font-bold text-ink">Sign in to write code</h2>
               <SignInPanel compact />
             </div>

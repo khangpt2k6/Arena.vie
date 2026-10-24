@@ -308,7 +308,7 @@ export function ProblemRows({
         ))}
       </ul>
 
-      {items.length === 0 && <EmptyState title={empty} className="py-8" />}
+      {items.length === 0 && <EmptyState title={empty} owl="search" className="py-8" />}
     </div>
   )
 }

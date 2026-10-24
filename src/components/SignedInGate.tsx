@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { SignInPanel } from './SignInPanel'
 import { Sparkle } from './brand/Sparkle'
+import { Owl } from './Owl'
 
 /**
  * The interview history, behind a sign in and nothing else.
@@ -22,8 +23,8 @@ function Wall({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="grid min-h-full place-items-center px-4 py-10">
       <div className="animate-pop-in relative w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-float">
-        {/* The badge: a lock inside a small orbit, the brand's ring in miniature. */}
-        <div className="relative mb-4 grid h-14 w-14 place-items-center" aria-hidden="true">
+        {/* The badge: the owl in shades, keeping the door, inside the brand's ring in miniature. */}
+        <div className="relative mb-4 grid h-16 w-16 place-items-center" aria-hidden="true">
           <svg viewBox="0 0 56 56" className="absolute inset-0 h-full w-full -rotate-12 overflow-visible">
             <ellipse
               cx="28"
@@ -39,12 +40,7 @@ function Wall({ title, children }: { title: string; children: ReactNode }) {
               style={{ '--dash-dur': '24s' } as CSSProperties}
             />
           </svg>
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]">
-            <svg viewBox="0 0 16 16" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="7" width="10" height="7" rx="2" />
-              <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
-            </svg>
-          </span>
+          <Owl mood="cool" size={64} motion="pop" eager className="relative" />
           <Sparkle size={11} className="absolute -right-1 top-0 text-brand" />
         </div>
         <h1 className="text-[17px] font-bold tracking-[-0.01em] text-ink">{title}</h1>

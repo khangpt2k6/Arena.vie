@@ -55,6 +55,7 @@ export default function CompaniesPage() {
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-16">
       <PageHeader
+        owl="cool"
         title="Companies"
         count={shown.length}
         actions={
@@ -138,7 +139,7 @@ export default function CompaniesPage() {
 
       {shown.length === 0 ? (
         <div className="mt-10">
-          <EmptyState title="No matches" />
+          <EmptyState title="No matches" owl="search" />
         </div>
       ) : (
         <div className="stagger mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

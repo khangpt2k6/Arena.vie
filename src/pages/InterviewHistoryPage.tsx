@@ -241,8 +241,8 @@ export function InterviewHistoryPage() {
   if (!isSupabaseConfigured) {
     return (
       <div className="mx-auto max-w-[980px] px-4 pb-16">
-        <PageHeader title="Past interviews" />
-        <EmptyState title="No backend configured" />
+        <PageHeader owl="checklist" title="Past interviews" />
+        <EmptyState title="No backend configured" owl="sweat" />
       </div>
     )
   }
@@ -250,8 +250,9 @@ export function InterviewHistoryPage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-[980px] px-4 pb-16">
-        <PageHeader title="Past interviews" />
+        <PageHeader owl="checklist" title="Past interviews" />
         <EmptyState
+          owl={authState === 'syncing' ? 'coffee' : 'cool'}
           title={authState === 'syncing' ? 'Checking your session...' : 'Sign in first'}
           action={
             <Link to="/interview" className="btn-outline press">
@@ -268,6 +269,7 @@ export function InterviewHistoryPage() {
   return (
     <div className="mx-auto max-w-[980px] px-4 pb-20">
       <PageHeader
+        owl="checklist"
         title="Past interviews"
         count={rows && rows.length > 0 ? rows.length : undefined}
         actions={
@@ -357,6 +359,7 @@ export function InterviewHistoryPage() {
       {rows && rows.length === 0 && !error && (
         <EmptyState
           script
+          owl="laptop"
           title="No rooms yet"
           className="pt-6"
           action={
@@ -460,7 +463,7 @@ export function InterviewHistoryPage() {
         </ul>
       )}
 
-      {rows && rows.length > 0 && shown.length === 0 && <EmptyState title="No matches" />}
+      {rows && rows.length > 0 && shown.length === 0 && <EmptyState title="No matches" owl="search" />}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { AccountMenu } from './AccountMenu'
 import { openWalkthrough } from '../lib/walkthrough'
 import { ThemeToggle } from './ThemeToggle'
 import { Wordmark } from './brand/Wordmark'
+import { Owl } from './Owl'
 import { useIndicator } from './ui/useIndicator'
 
 const LINKS = [
@@ -94,8 +95,9 @@ export function Navbar() {
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 px-4 sm:h-[60px] sm:flex-nowrap sm:gap-x-6">
         <Link
           to="/"
-          className="wordmark-link press flex h-[60px] shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand sm:h-auto"
+          className="wordmark-link press flex h-[60px] shrink-0 items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand sm:h-auto"
         >
+          <Owl mood="neutral" size={38} motion="wiggle" eager />
           <Wordmark size="sm" />
         </Link>
 

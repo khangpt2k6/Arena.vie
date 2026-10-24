@@ -17,40 +17,13 @@ import { openImportedRoom } from '../lib/room/leetcode'
 import { ProblemWheel, type LeetDifficulty } from '../components/leetcode/ProblemWheel'
 import { LeetCodeImport, type ReadyImport } from '../components/leetcode/LeetCodeImport'
 import { ScrapeIcon, WheelIcon } from '../components/leetcode/icons'
+import { Owl } from '../components/Owl'
 
 const CODE_LENGTH = 6
 const CODE_HINT = 'ABC234'
 
 // The orbit behind the two cards, in the 1120 x 420 stage it is drawn in.
 const STAGE_ORBIT = "path('M20 210 A540 190 0 1 0 1100 210 A540 190 0 1 0 20 210')"
-
-function KeyIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" aria-hidden>
-      <circle cx="7" cy="10" r="3.6" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M10.6 10h6.4m-2 0v2.6m-2.3-2.6v1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function DoorIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" aria-hidden>
-      <path d="M5 17V4.5c0-.6.4-1 1-1h8c.6 0 1 .4 1 1V17" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M3 17h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <circle cx="12" cy="10.5" r="1" fill="currentColor" />
-    </svg>
-  )
-}
-
-function LockIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden>
-      <rect x="4.5" y="8.5" width="11" height="8" rx="2" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M7 8.5V6.5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 function ArrowIcon() {
   return (
@@ -165,8 +138,8 @@ export function InterviewLobbyPage() {
   if (!isSupabaseConfigured) {
     return (
       <div className="mx-auto max-w-[1040px] px-4 pb-16">
-        <PageHeader title="Interview rooms" />
-        <EmptyState title="No backend configured" />
+        <PageHeader owl="warrior" title="Interview rooms" />
+        <EmptyState title="No backend configured" owl="sweat" />
       </div>
     )
   }
@@ -219,6 +192,7 @@ export function InterviewLobbyPage() {
     <div className="overflow-x-clip">
       <div className="mx-auto max-w-[1040px] px-4 pb-20">
         <PageHeader
+          owl="warrior"
           title="Interview rooms"
           actions={
             <>
@@ -293,9 +267,7 @@ export function InterviewLobbyPage() {
               />
               <div className="relative">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]">
-                    <KeyIcon />
-                  </span>
+                  <Owl mood="wink" size={52} motion="pop" eager className="-my-2 -ml-1" />
                   <h2 id="join-heading" className="text-[17px] font-bold text-ink">
                     Join with a code
                   </h2>
@@ -344,9 +316,7 @@ export function InterviewLobbyPage() {
 
             <section aria-labelledby="host-heading" className="card relative flex flex-col p-5 sm:p-7">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-surface-alt text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
-                  <DoorIcon />
-                </span>
+                <Owl mood="checklist" size={52} motion="pop" eager className="-my-2 -ml-1" />
                 <h2 id="host-heading" className="text-[17px] font-bold text-ink">
                   Open a room
                 </h2>
@@ -450,9 +420,7 @@ export function InterviewLobbyPage() {
                 </div>
               ) : (
                 <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-alt/60 px-4 py-10 text-center">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-surface text-muted shadow-[inset_0_0_0_1px_var(--color-line)]">
-                    <LockIcon />
-                  </span>
+                  <Owl mood="cool" size={96} />
                   <p className="text-[14px] font-semibold text-ink-soft">Sign in to open a room.</p>
                 </div>
               )}

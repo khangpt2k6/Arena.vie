@@ -33,15 +33,15 @@ import type { Dimension, DimensionId } from '../lib/interviewGuide'
 const HONESTY = 'scoring-honesty'
 
 /**
- * The aurora ramp, one stop per row. The two greens go to the two rows that
- * carry the same fifteen, so the rows a reader has to tell apart (thirty and
- * the two twenties) get the blue, the violet and the slate.
+ * The owl's colours, one per row: sky, royal and navy from its feathers,
+ * amber from its eye, and slate. Neighbours on the ring never share a family,
+ * so the rows a reader has to tell apart stay apart.
  */
 const HUE: Record<DimensionId, { fill: string; bg: string }> = {
   clarify: { fill: 'var(--color-aurora-1)', bg: 'bg-aurora-1' },
   entities: { fill: 'var(--color-aurora-3)', bg: 'bg-aurora-3' },
   code: { fill: 'var(--color-aurora-4)', bg: 'bg-aurora-4' },
-  complexity: { fill: 'var(--color-aurora-2)', bg: 'bg-aurora-2' },
+  complexity: { fill: 'var(--color-owl-eye)', bg: 'bg-owl-eye' },
   followups: { fill: 'var(--color-accent-4)', bg: 'bg-accent-4' },
 }
 
@@ -237,7 +237,7 @@ export function InterviewGuidePage() {
 
   return (
     <div className="mx-auto max-w-[1040px] px-4 pb-24">
-      <PageHeader title="How the hour is scored" />
+      <PageHeader owl="reading" title="How the hour is scored" />
 
       <section className="card animate-fade-up overflow-hidden p-5 sm:p-8" aria-labelledby="weights-heading">
         <h2 id="weights-heading" className="text-[12px] font-bold text-muted">

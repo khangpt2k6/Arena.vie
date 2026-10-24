@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { CritterGif } from '../CritterGif'
+import { Owl, type OwlMood } from '../Owl'
 import { Sparkle } from '../brand/Sparkle'
 
 // The stage is a fixed 240 x 160 so the orbit path can be stated in pixels.
@@ -9,13 +9,16 @@ const ORBIT = "path('M10 88 A110 42 0 1 0 230 88 A110 42 0 1 0 10 88')"
 export function EmptyState({
   title,
   art,
+  owl = 'sleep',
   action,
   script = false,
   className = '',
 }: {
   title: string
-  /** Defaults to the sleeping puppy. */
+  /** Replaces the owl outright, for art that is not one. */
   art?: ReactNode
+  /** Which owl sits in the orbit when no art is given. Pick it for what the screen says. */
+  owl?: OwlMood
   /** Usually one .btn-amber or .btn-brand. */
   action?: ReactNode
   /** Set the title in the brand script. One display word per page, at most. */
@@ -51,9 +54,9 @@ export function EmptyState({
         </div>
 
         <Sparkle size={18} className="absolute right-5 top-4 text-brand" />
-        <Sparkle size={11} delay={1.2} duration={3.2} className="absolute left-6 top-12 text-ink-soft" />
+        <Sparkle size={11} delay={1.2} duration={3.2} className="absolute left-6 top-12 text-owl-eye" />
 
-        <div className="relative">{art ?? <CritterGif name="puppy-sleep" alt="" width={132} />}</div>
+        <div className="relative">{art ?? <Owl mood={owl} size={132} />}</div>
       </div>
 
       <h2

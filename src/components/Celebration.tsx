@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CritterGif } from './CritterGif'
+import { Owl } from './Owl'
 import { Sparkle } from './brand/Sparkle'
 
-const COLORS = ['#38bdf8', '#3b82f6', '#6366f1', '#8b5cf6', '#2563eb', '#bfdbfe']
+const COLORS = ['#3a9bf2', '#1f55d0', '#0f2a6b', '#f29a0e', '#ffb938', '#bfd3fb']
 
 function Confetti({ pieces = 40 }: { pieces?: number }) {
   const items = useMemo(
@@ -106,32 +106,17 @@ export function Celebration({
         {/* An aurora wash across the top, under the confetti. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(70%_100%_at_50%_0%,rgb(52_232_160/0.2),rgb(45_140_240/0.08)_55%,transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(70%_100%_at_50%_0%,rgb(242_154_14/0.16),rgb(31_85_208/0.1)_55%,transparent)]"
         />
         <Confetti />
 
-        {/* The duck is rendered here rather than drawn, which is the opposite
-            of the call made everywhere else. A GIF cannot be stopped by the
-            reduced motion block, so the source below swaps it for a still
-            frame when the reader asks for that, and a picture element is the
-            only way to make that swap without shipping both to everyone.
-
-            One caveat that is worth knowing rather than fixing: a picture
-            element picks its source when it loads and does not pick again, so
-            turning the system preference on while this tab is open leaves the
-            GIF running until a reload. The preference is set before the page
-            opens in every case that matters.
-
-            The intrinsic size is stated so the dialog does not jump a frame
-            after it opens, and the still is the same pixels either way. */}
-        {/* Two clips, because the two endings are not the same size of news.
-            A cleared level is a checkpoint with more to do, and it gets the
-            duck this whole app is built around. Passing the last one is the
-            end of the problem, and it gets something louder that is only ever
-            seen there. Showing the loud one at every checkpoint would spend it
-            long before the reader reaches the end. */}
+        {/* Owls sized to the news. A cleared level is a checkpoint with more to
+            do, so one owl gives it a thumbs up. Passing the last level is the
+            end of the problem and gets the whole flock, which is only ever seen
+            there; showing it at every checkpoint would spend it long before the
+            reader reaches the end. */}
         <div className="relative mx-auto grid h-[150px] w-[240px] place-items-center">
-          {/* The brand orbit behind the clip, turning slowly, with its star. */}
+          {/* The brand orbit behind the owls, turning slowly, with its star. */}
           <div aria-hidden="true" className="absolute inset-x-0 top-6 bottom-2 -rotate-[8deg]">
             <svg viewBox="0 0 240 110" className="h-full w-full overflow-visible">
               <ellipse
@@ -150,24 +135,21 @@ export function Celebration({
             </svg>
           </div>
           <Sparkle size={18} className="absolute right-5 top-3 text-brand" />
-          <Sparkle size={11} delay={1.1} duration={3.2} className="absolute left-7 top-10 text-aurora-3" />
-          {details.unlockedLevel ? (
-            <picture>
-              <source
-                media="(prefers-reduced-motion: reduce)"
-                srcSet="/duck-celebrate.png"
-              />
-              <img
-                src="/duck-celebrate.gif"
-                alt=""
-                width={210}
-                height={200}
-                className="relative h-[150px] w-[158px] object-contain"
-                aria-hidden
-              />
-            </picture>
+          <Sparkle size={11} delay={1.1} duration={3.2} className="absolute left-7 top-10 text-owl-eye" />
+          {details.unlockedLevel && !details.coreDone ? (
+            <Owl mood="thumbsup" size={136} motion="hop" className="relative" eager />
           ) : (
-            <CritterGif name="parrot-dance" alt="" width={156} className="relative" />
+            <>
+              <Owl mood="fire" size={60} motion="pop" className="absolute bottom-2 left-1 [animation-delay:350ms]" eager />
+              <Owl
+                mood={details.coreDone ? 'graduate' : 'celebrate'}
+                size={140}
+                motion="hop"
+                className="relative"
+                eager
+              />
+              <Owl mood="cheer" size={60} motion="pop" className="absolute bottom-2 right-1 [animation-delay:500ms]" eager />
+            </>
           )}
         </div>
 

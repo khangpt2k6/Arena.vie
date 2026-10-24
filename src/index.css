@@ -5,31 +5,36 @@
    a second copy of the stylesheet. The two blocks under it are the only places
    a colour is stated twice.
 
-   Slate paper and ink. Blue is the one accent, kept rare so it reads. Green
-   is left to mean a passing test, so the brand never competes with a verdict. */
+   Paper and ink with a little of the owl's navy in them. The owl's royal
+   blue is the one accent, kept rare so it reads; its amber eye is a spark,
+   never a fill. Green is left to mean a passing test, so the brand never
+   competes with a verdict. */
 @theme {
-  --color-brand: #2563eb;
-  --color-brand-dark: #1d4ed8;
-  --color-brand-soft: #eaf1fe;
-  --color-brand-ring: #a9c5fb;
+  --color-brand: #1f55d0;
+  --color-brand-dark: #173f9e;
+  --color-brand-soft: #e8eefc;
+  --color-brand-ring: #a6bcf2;
 
   /* The aurora ramp. Gradients and SVG stops only, never text. */
-  --color-aurora-1: #38bdf8;
-  --color-aurora-2: #3b82f6;
-  --color-aurora-3: #6366f1;
-  --color-aurora-4: #8b5cf6;
+  --color-aurora-1: #3a9bf2;
+  --color-aurora-2: #1f62e0;
+  --color-aurora-3: #2d4fc8;
+  --color-aurora-4: #1a3487;
 
-  --color-ink: #121820;
-  --color-ink-soft: #404851;
-  --color-muted: #68707b;
-  --color-line: #e2e7ec;
-  --color-line-strong: #cfd6df;
+  /* The owl's eyes. Sparkles and small warm accents beside the blue. */
+  --color-owl-eye: #f29a0e;
+  --color-owl-navy: #0f2a6b;
+
+  --color-ink: #0f1729;
+  --color-ink-soft: #3c475a;
+  --color-muted: #636e83;
+  --color-line: #e0e6ef;
+  --color-line-strong: #ccd5e2;
   --color-surface: #ffffff;
-  --color-surface-alt: #f3f6fa;
-  /* The mascots' outline. It has to stay dark on their white bodies and still
-     part from the page behind them, so dark mode drops it below the surface
-     rather than lifting it. */
-  --critter-ink: #0e131a;
+  --color-surface-alt: #f1f5fb;
+  /* The owl's drop shadow. Navy on the light paper so it reads as the owl's
+     own colour, plain black on the dark surface where navy would vanish. */
+  --owl-shadow: rgb(15 42 107 / 0.22);
 
   --color-easy: #0f9f8f;
   --color-medium: #e29a00;
@@ -67,18 +72,51 @@
   --font-script: "Pacifico", cursive;
 }
 
+/* The landing page's night arena (src/components/landing). Kept as its own
+   block so the palette above can be retuned without touching it.
+
+   Night is the owl's darkest navy and stays dark in both themes: the hero and
+   the waitlist band are a stage, not paper. Amber is the owl's eyes, and on
+   the landing it is the one hot accent: the primary call to action and a few
+   key numbers. Measured: night ink on night 15.9:1, night muted 9.0:1, amber
+   on night 8.3:1, navy on amber 8.3:1, sky on night 8.0:1, amber text on
+   white 5.5:1. Royal is a glow, never text. */
+@theme {
+  --color-night: #0a1a3f;
+  --color-night-2: #13306f;
+  --color-night-raised: #10275a;
+  --color-night-ink: #f4f7fd;
+  --color-night-muted: #aebce0;
+  --color-night-line: rgb(174 188 224 / 0.18);
+  --color-royal: #1f5fd6;
+  --color-sky: #8fb0ff;
+  --color-amber: #f4a422;
+  --color-amber-hover: #ffb84d;
+  --color-on-amber: #0a1a3f;
+  /* Amber that can carry small text on the paper. The dark blocks below lift
+     it back to the eye colour. */
+  --color-amber-text: #9a5a00;
+
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --color-amber-text: #f4a422; }
+}
+:root[data-theme="dark"] { --color-amber-text: #f4a422; }
+
 /* Everything below was a literal hex somewhere in this file. Naming them is
    what makes a second theme a list of values rather than a second stylesheet.
    Grouped by what they belong to, not by colour. */
 :root {
-  --scroll-thumb: #cfd6df;
+  --scroll-thumb: #ccd5e2;
   --scroll-thumb-hover: #b5bfcb;
 
   /* Depth. Shadows carry a little slate so they sit on the paper. */
   --shadow-card: 0 1px 0 rgb(18 24 32 / 0.04), 0 10px 30px -18px rgb(24 35 48 / 0.25);
   --shadow-pop: 0 1px 0 rgb(18 24 32 / 0.05), 0 18px 36px -18px rgb(24 35 48 / 0.34);
   --shadow-float: 0 2px 6px rgb(18 24 32 / 0.06), 0 16px 40px -14px rgb(24 35 48 / 0.3);
-  --glow-brand: 0 0 0 4px rgb(37 99 235 / 0.2);
+  --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.2);
 
   /* The dot grid on the page ground, and the wordmark's ring and shadows. */
   --ground-dot: rgb(18 24 32 / 0.08);
@@ -92,9 +130,9 @@
 
   /* A live session's chrome. See the room section further down for why it is
      a dark band even in the light theme. */
-  --room-bar: #12161c;
-  --room-bar-raised: #1d232b;
-  --room-bar-disc: #2a3139;
+  --room-bar: #0f1626;
+  --room-bar-raised: #1a2335;
+  --room-bar-disc: #273147;
   --room-bar-line: rgb(255 255 255 / 0.1);
   --room-bar-text: #eaeff6;
   --room-bar-dim: #96a0ad;
@@ -153,20 +191,20 @@
    toggle win in both directions. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-brand: #6ea8fe;
-    --color-brand-dark: #4f8ff7;
-    --color-brand-soft: #16233a;
-    --color-brand-ring: #2b4a7a;
-    --color-on-brand: #0a1830;
+    --color-brand: #6aa5ff;
+    --color-brand-dark: #4b88f5;
+    --color-brand-soft: #13224a;
+    --color-brand-ring: #29468c;
+    --color-on-brand: #071637;
 
     --color-ink: #eaeff6;
     --color-ink-soft: #b6bfcb;
-    --color-muted: #838e9b;
-    --color-line: #212830;
-    --color-line-strong: #303843;
-    --color-surface: #13171c;
-    --color-surface-alt: #0b0e12;
-    --critter-ink: #040508;
+    --color-muted: #8390a3;
+    --color-line: #1f2735;
+    --color-line-strong: #2e3849;
+    --color-surface: #10151f;
+    --color-surface-alt: #090d15;
+    --owl-shadow: rgb(0 0 0 / 0.55);
 
     /* Lifted, because the light theme's teal, amber and red are all too dark
        to read as a badge on a dark card. */
@@ -174,25 +212,25 @@
     --color-medium: #fbbf24;
     --color-hard: #f87171;
 
-    --scroll-thumb: #303843;
+    --scroll-thumb: #2e3849;
     --scroll-thumb-hover: #404a57;
 
     --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
     --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
     --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-    --glow-brand: 0 0 0 4px rgb(37 99 235 / 0.22);
+    --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.22);
 
     --ground-dot: rgb(234 239 246 / 0.06);
     --wm-ring: rgb(182 191 203 / 0.5);
     --wm-ring-back: rgb(182 191 203 / 0.26);
     --wm-shadow: rgb(0 0 0 / 0.6);
-    --wm-glow: rgb(37 99 235 / 0.14);
+    --wm-glow: rgb(31 85 208 / 0.14);
 
-    --room-bar: #0d1014;
+    --room-bar: #0b111d;
     --room-bar-raised: #1c222a;
     --room-bar-disc: #2f363f;
     --room-bar-under: rgb(255 255 255 / 0.06);
-    --room-bar-edge: rgb(37 99 235 / 0.55);
+    --room-bar-edge: rgb(31 85 208 / 0.55);
 
     --room-ground: #020406;
     --room-inset: #090c10;
@@ -229,44 +267,44 @@
    on purpose: both selectors carry the same specificity, so source order is
    what makes the toggle beat the operating system. */
 :root[data-theme="dark"] {
-  --color-brand: #6ea8fe;
-  --color-brand-dark: #4f8ff7;
-  --color-brand-soft: #16233a;
-  --color-brand-ring: #2b4a7a;
-  --color-on-brand: #0a1830;
+  --color-brand: #6aa5ff;
+  --color-brand-dark: #4b88f5;
+  --color-brand-soft: #13224a;
+  --color-brand-ring: #29468c;
+  --color-on-brand: #071637;
 
   --color-ink: #eaeff6;
   --color-ink-soft: #b6bfcb;
-  --color-muted: #838e9b;
-  --color-line: #212830;
-  --color-line-strong: #303843;
-  --color-surface: #13171c;
-  --color-surface-alt: #0b0e12;
-  --critter-ink: #040508;
+  --color-muted: #8390a3;
+  --color-line: #1f2735;
+  --color-line-strong: #2e3849;
+  --color-surface: #10151f;
+  --color-surface-alt: #090d15;
+  --owl-shadow: rgb(0 0 0 / 0.55);
 
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
   --color-hard: #f87171;
 
-  --scroll-thumb: #303843;
+  --scroll-thumb: #2e3849;
   --scroll-thumb-hover: #404a57;
 
   --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
   --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
   --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-  --glow-brand: 0 0 0 4px rgb(37 99 235 / 0.22);
+  --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.22);
 
   --ground-dot: rgb(234 239 246 / 0.06);
   --wm-ring: rgb(182 191 203 / 0.5);
   --wm-ring-back: rgb(182 191 203 / 0.26);
   --wm-shadow: rgb(0 0 0 / 0.6);
-  --wm-glow: rgb(37 99 235 / 0.14);
+  --wm-glow: rgb(31 85 208 / 0.14);
 
-  --room-bar: #0d1014;
+  --room-bar: #0b111d;
   --room-bar-raised: #1c222a;
   --room-bar-disc: #2f363f;
   --room-bar-under: rgb(255 255 255 / 0.06);
-  --room-bar-edge: rgb(37 99 235 / 0.55);
+  --room-bar-edge: rgb(31 85 208 / 0.55);
 
   --room-ground: #020406;
   --room-inset: #090c10;
@@ -704,9 +742,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 @keyframes ring-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(37 99 235 / 0.45); }
-  70%  { box-shadow: 0 0 0 10px rgb(37 99 235 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0); }
+  0%   { box-shadow: 0 0 0 0 rgb(31 85 208 / 0.45); }
+  70%  { box-shadow: 0 0 0 10px rgb(31 85 208 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(31 85 208 / 0); }
 }
 
 @keyframes bar-grow {
@@ -864,46 +902,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   animation: shimmer 1.4s linear infinite;
 }
 
-/* ---------- guide bot ---------- */
-
-/* The robot in the corner of the scoring page. Two loops, both deliberately
-   slow: a float of three units, and a blink that spends ninety percent of its
-   cycle open. Anything quicker reads as an advert rather than a character.
-
-   The shadow is on its own loop so it can stay on the ground and tighten while
-   the head lifts. That is the part that sells it as floating rather than
-   sliding, and it is why the shadow sits outside the group that moves.
-
-   Both stop at the reduced motion block below, which is the reason they are
-   here rather than inline on the component. */
-
-@keyframes bot-float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-3px); }
-}
-
-@keyframes bot-shade {
-  0%, 100% { transform: scaleX(1); opacity: 1; }
-  50%      { transform: scaleX(0.88); opacity: 0.65; }
-}
-
-@keyframes bot-blink {
-  0%, 91%, 100% { transform: scaleY(1); }
-  94%, 96%      { transform: scaleY(0.1); }
-}
-
-.bot-float { animation: bot-float 3.6s ease-in-out infinite; }
-
-/* fill-box, or the origin is the whole viewBox and the eyes close upwards. */
-.bot-shade,
-.bot-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.bot-shade { animation: bot-shade 3.6s ease-in-out infinite; }
-.bot-eyes { animation: bot-blink 5.4s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -942,9 +940,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* Both run with fill-mode both and a per hop delay, so a chain lights up one
    class at a time and then stays lit. */
 @keyframes class-map-node {
-  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(37 99 235 / 0); }
-  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(37 99 235 / 0.18); }
-  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(37 99 235 / 0.35); }
+  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(31 85 208 / 0); }
+  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(31 85 208 / 0.18); }
+  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(31 85 208 / 0.35); }
 }
 
 @keyframes class-map-edge {
@@ -1178,9 +1176,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 /* Live means the channel is subscribed and the document is syncing. */
 @keyframes room-live-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(37 99 235 / 0.55); }
-  70%  { box-shadow: 0 0 0 7px rgb(37 99 235 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0); }
+  0%   { box-shadow: 0 0 0 0 rgb(31 85 208 / 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgb(31 85 208 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(31 85 208 / 0); }
 }
 
 @keyframes room-blink {
@@ -1781,198 +1779,85 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   color: var(--room-code-text);
 }
 
-/* ---------- duck mascot ---------- */
+/* ---------- owl mascot ---------- */
 
-/* Four states, and the split between them is deliberate. Idle and running
-   loop because the duck is waiting on you or on the judge, and both of those
-   last an unknown length of time. Pass and fail run once: a verdict happened,
-   the duck reacts, and then it holds the result rather than nagging about it.
+/* Loops (idle, bob) are for waits of unknown length: the owl is waiting on
+   you or on the judge. One shots (hop, slump, pop) are for a verdict: it
+   reacts once and then holds, rather than nagging about the result.
 
-   Everything is slow enough to read as a character. The waddle is the fastest
-   thing here at 620ms and that is already near the ceiling before it starts
-   looking frantic instead of busy.
+   The sticker has its own white edge, so the only thing added here is a soft
+   drop shadow that lifts it off either theme's paper. Everything stops at the
+   reduced motion block further up this file. */
 
-   The parts turn about their own joints, which is what fill-box buys. Without
-   it the origin is the whole viewBox and the wing swings from the duck's feet.
-
-   All of it stops at the reduced motion block further up this file. */
-
-.duck {
-  color: var(--color-ink);
-  overflow: visible;
+.owl {
+  display: inline-block;
+  flex-shrink: 0;
+  object-fit: contain;
+  user-select: none;
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 3px 5px var(--owl-shadow));
 }
 
-/* Set here rather than as an attribute on the group, so the token reaches it.
-   Children that name their own stroke (the beak, the feet) keep theirs. */
-.duck-body,
-.critter-breathe {
-  stroke: var(--critter-ink);
-}
-
-.duck-wing,
-.duck-eye,
-.duck-foot,
-.duck-shade {
-  transform-box: fill-box;
-}
-
-/* The shoulder and the ankle are both the top right of their own boxes. */
-.duck-wing,
-.duck-foot {
-  transform-origin: right top;
-}
-
-.duck-eye,
-.duck-shade {
-  transform-origin: center;
-}
-
-@keyframes duck-bob {
+@keyframes owl-idle {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-3px) rotate(-1.5deg); }
+  50%      { transform: translateY(-4px) rotate(-1.5deg); }
 }
 
-@keyframes duck-shade-soft {
-  0%, 100% { transform: scaleX(1); opacity: 0.25; }
-  50%      { transform: scaleX(0.88); opacity: 0.16; }
-}
-
-/* Most of the cycle is eyes open. The shut frames are a sliver, which is what
-   makes it read as a blink rather than a wink. */
-@keyframes duck-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95%, 97%      { transform: scaleY(0.08); }
-}
-
-/* Lean into the step, then out of it. The duck rocks over the standing foot
-   the way a real one does, so the rotation is off centre at the toes. */
-@keyframes duck-waddle {
-  0%, 100% { transform: rotate(-6deg) translateY(0); }
-  25%      { transform: rotate(0deg) translateY(-2px); }
-  50%      { transform: rotate(6deg) translateY(0); }
-  75%      { transform: rotate(0deg) translateY(-2px); }
-}
-
-@keyframes duck-step {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-9px) rotate(-12deg); }
-}
-
-@keyframes duck-flap {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-26deg); }
+@keyframes owl-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  25%      { transform: translateY(-3px) rotate(0deg); }
+  50%      { transform: translateY(0) rotate(3deg); }
+  75%      { transform: translateY(-3px) rotate(0deg); }
 }
 
 /* Three hops, each shorter than the last, so it lands rather than stops. */
-@keyframes duck-hop {
-  0%   { transform: translateY(0) scaleY(0.86) scaleX(1.1); }
-  18%  { transform: translateY(-26px) scaleY(1.08) scaleX(0.95); }
-  36%  { transform: translateY(0) scaleY(0.9) scaleX(1.07); }
-  52%  { transform: translateY(-15px) scaleY(1.05) scaleX(0.97); }
-  68%  { transform: translateY(0) scaleY(0.93) scaleX(1.05); }
-  82%  { transform: translateY(-6px) scaleY(1.02); }
-  100% { transform: translateY(0) scaleY(1) scaleX(1); }
+@keyframes owl-hop {
+  0%   { transform: translateY(0) scaleY(0.88) scaleX(1.08); }
+  18%  { transform: translateY(-22%) scaleY(1.06) scaleX(0.96); }
+  36%  { transform: translateY(0) scaleY(0.92) scaleX(1.05); }
+  52%  { transform: translateY(-12%) scaleY(1.04) scaleX(0.98); }
+  68%  { transform: translateY(0) scaleY(0.95) scaleX(1.03); }
+  82%  { transform: translateY(-4%) scaleY(1.01); }
+  100% { transform: translateY(0) scale(1); }
 }
 
-@keyframes duck-cheer {
-  0%, 100% { transform: rotate(-8deg); }
-  20%      { transform: rotate(-64deg); }
-  45%      { transform: rotate(-14deg); }
-  70%      { transform: rotate(-52deg); }
-}
-
-/* No loop and no bounce. It sags once and stays sagged, which is the whole
-   point: a failed run is not an event to animate, it is a mood to hold. */
-@keyframes duck-slump {
+/* Sags once and stays sagged: a failed run is a mood to hold, not an event. */
+@keyframes owl-slump {
   from { transform: translateY(0) rotate(0deg); }
-  to   { transform: translateY(3px) rotate(4deg); }
+  to   { transform: translateY(3px) rotate(5deg) scale(0.97); }
 }
 
-@keyframes duck-wing-droop {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(16deg); }
+@keyframes owl-pop {
+  0%   { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+  60%  { opacity: 1; transform: scale(1.08) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
-.duck-idle .duck-body  { animation: duck-bob 3.4s ease-in-out infinite; }
-.duck-idle .duck-shade { animation: duck-shade-soft 3.4s ease-in-out infinite; }
-.duck-idle .duck-eye   { animation: duck-blink 6s linear infinite; }
-
-.duck-running .duck-body  { animation: duck-waddle 620ms ease-in-out infinite; }
-.duck-running .duck-wing  { animation: duck-flap 310ms ease-in-out infinite; }
-.duck-running .duck-foot  { animation: duck-step 620ms ease-in-out infinite; }
-.duck-running .duck-shade { animation: duck-shade-soft 620ms ease-in-out infinite; }
-
-.duck-pass .duck-body  { animation: duck-hop 1.15s cubic-bezier(0.3, 0.9, 0.4, 1) 1 both; }
-.duck-pass .duck-wing  { animation: duck-cheer 1.15s ease-in-out 1 both; }
-.duck-pass .duck-shade { animation: duck-shade-soft 575ms ease-in-out 2; }
-
-.duck-fail .duck-body { animation: duck-slump 420ms ease-out 1 both; }
-.duck-fail .duck-wing { animation: duck-wing-droop 420ms ease-out 1 both; }
-.duck-fail .duck-eye  { animation: duck-blink 5s linear infinite; }
-
-/* ---------- empty state critters ---------- */
-
-/* A sleeping animal only needs two signals: a chest that moves and something
-   drifting off it. Both are slow. The breath is six seconds because a faster
-   one reads as panting, and the zeds are on a nine second cycle offset from
-   each other so they never leave in a row.
-
-   currentColor carries the shadow and the zeds, so the caller sets the tone
-   with a text class and both follow the theme. */
-
-.critter {
-  overflow: visible;
+@keyframes owl-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-9deg); }
+  75%      { transform: rotate(7deg); }
 }
 
-.critter-breathe {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: critter-breathe 6s ease-in-out infinite;
+.owl-idle  { animation: owl-idle 3.6s ease-in-out infinite; }
+.owl-bob   { animation: owl-bob 700ms ease-in-out infinite; }
+.owl-hop   { animation: owl-hop 1.15s cubic-bezier(0.3, 0.9, 0.4, 1) 1 both; }
+.owl-slump { animation: owl-slump 420ms ease-out 1 both; }
+.owl-pop   { animation: owl-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
+
+/* Wiggle answers a pointer, so it lives on the owl's link or button. */
+.owl-wiggle { transition: transform 200ms ease; }
+a:hover > .owl-wiggle,
+button:hover > .owl-wiggle,
+.group:hover .owl-wiggle,
+a:focus-visible > .owl-wiggle {
+  animation: owl-wiggle 520ms ease-in-out 1;
 }
 
-@keyframes critter-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50%      { transform: scale(1.015, 1.035); }
-}
-
-/* Up and gone. The fade is most of the travel, so they thin out rather than
-   blink off at the top. */
-@keyframes zzz-drift {
-  0%   { opacity: 0; transform: translate(0, 6px) scale(0.8); }
-  25%  { opacity: 0.6; }
-  70%  { opacity: 0.32; }
-  100% { opacity: 0; transform: translate(9px, -20px) scale(1.15); }
-}
-
-.zzz-a,
-.zzz-b,
-.zzz-c {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: zzz-drift 9s ease-out infinite;
-}
-
-.zzz-b { animation-delay: 3s; }
-.zzz-c { animation-delay: 6s; }
-
-/* ---------- downloaded clips ---------- */
-
-/* Height follows the clip's own aspect, so only the width is ever set. */
-.critter-gif {
-  height: auto;
-}
-
-/* Monochrome clips only. A dark ink drawing is invisible on the dark surface,
-   and inverting it is lossless when there is no hue to invert. Never put this
-   on colour art: it turns a brown puppy blue. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .critter-gif-mono {
-    filter: invert(1);
-  }
-}
-
-:root[data-theme='dark'] .critter-gif-mono {
-  filter: invert(1);
+/* A peeking owl rests on the edge of a card, half behind it. */
+.owl-perch {
+  position: absolute;
+  pointer-events: none;
 }
 
 /* ---------- wordmark ---------- */

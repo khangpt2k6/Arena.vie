@@ -1,26 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DimensionId } from '../lib/interviewGuide'
+import { Owl, type OwlMood } from './Owl'
 
 /**
- * A small robot in the corner of the scoring page that says the one thing the
- * numbers cannot.
+ * The owl in the corner of the scoring page, saying the one thing the numbers
+ * cannot.
  *
  * A weight says a row is worth thirty percent. It does not say why a panel
  * cares, and a page of prose saying so would be read by nobody. So the aside
  * goes to a character who only ever holds one sentence at a time, and only
  * about the row under the reader's pointer.
  *
- * The figure is drawn rather than fetched. It is a rounded square, two block
- * eyes and an antenna, which is a handful of primitives, and it has to take the
- * amber token and the ink token so it flips with the theme. Both of those point
- * at inline SVG. It is a terminal cursor that grew a face, not a cartoon.
- *
- * Two loops carry it, and both are slow on purpose: a float of three units, and
- * a blink that spends most of its cycle doing nothing. The keyframes live in
- * index.css with the rest of the motion, which is also what makes the reduced
- * motion block at the bottom of that file switch them off for free. The line
- * swap is the one piece of motion this file has to handle itself, because the
- * text has to still change when the fade is gone.
+ * The owl changes mood with the row (MOOD below), so the tip and the face
+ * agree. Its float is the shared owl-idle loop in index.css, which the reduced
+ * motion block switches off for free. The line swap is the one piece of
+ * motion this file has to handle itself, because the text has to still change
+ * when the fade is gone.
  *
  * The bubble gives way. `clearOf` names an element it is never allowed to sit
  * on, which on the scoring page is the paragraph saying the percentages are not
@@ -44,7 +39,7 @@ const LINES: Record<DimensionId, string> = {
   followups: 'No code needed. Just describe it in a few sentences.',
 }
 
-/** Dismissed for this tab only. A new session gets the bot back. */
+/** Dismissed for this tab only. A new session gets the owl back. */
 const DISMISS_KEY = 'oop-arena.guide-bot'
 
 function dismissed(): boolean {
@@ -88,44 +83,13 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
-/** Head only, for the button that brings the bot back. */
-function BotHead({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 48 44" className={className} aria-hidden>
-      <rect x="6" y="4" width="36" height="30" rx="10" className="fill-brand" />
-      <rect x="15" y="15" width="5" height="9" rx="2.5" className="fill-on-brand" />
-      <rect x="28" y="15" width="5" height="9" rx="2.5" className="fill-on-brand" />
-    </svg>
-  )
-}
-
-function Bot() {
-  return (
-    <svg
-      viewBox="0 0 48 58"
-      className="h-[52px] w-[43px] shrink-0 sm:h-[65px] sm:w-[54px]"
-      aria-hidden
-    >
-      {/* Stays on the ground while the head lifts. That is the whole trick. */}
-      <ellipse cx="24" cy="51" rx="13" ry="2.8" className="bot-shade fill-ink/15" />
-
-      <g className="bot-float">
-        <circle cx="24" cy="5" r="3" className="fill-brand" />
-        <path
-          d="M24 8.5v5"
-          fill="none"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          className="stroke-brand"
-        />
-        <rect x="6" y="13" width="36" height="30" rx="10" className="fill-brand" />
-        <g className="bot-eyes fill-on-brand">
-          <rect x="15" y="24" width="5" height="9" rx="2.5" />
-          <rect x="28" y="24" width="5" height="9" rx="2.5" />
-        </g>
-      </g>
-    </svg>
-  )
+/** The owl's mood for each row, so it acts out the tip it is giving. */
+const MOOD: Record<DimensionId, OwlMood> = {
+  clarify: 'thinking',
+  entities: 'search',
+  code: 'laptop',
+  complexity: 'checklist',
+  followups: 'idea',
 }
 
 const RING =
@@ -216,9 +180,9 @@ export function GuideBot({
           remember(false)
         }}
         aria-label="Show guide"
-        className={`press fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-line bg-surface shadow-lg hover:bg-surface-alt ${RING}`}
+        className={`press fixed bottom-4 right-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-line bg-surface shadow-lg hover:bg-surface-alt ${RING}`}
       >
-        <BotHead className="h-6 w-6" />
+        <Owl mood="wink" size={38} motion="wiggle" />
       </button>
     )
   }
@@ -258,7 +222,7 @@ export function GuideBot({
           </svg>
         </button>
 
-        {/* Points down at the bot on a phone, sideways at it once they sit in a
+        {/* Points down at the owl on a phone, sideways at it once they sit in a
             row. The fill paints over the bubble border it straddles. */}
         <span
           aria-hidden
@@ -266,7 +230,7 @@ export function GuideBot({
         />
       </div>
 
-      <Bot />
+      <Owl key={active ?? 'idle'} mood={active ? MOOD[active] : 'wink'} size={76} motion="pop" eager />
     </div>
   )
 }

@@ -12,6 +12,7 @@ import { ProblemClock } from '../ProblemClock'
 import { Celebration } from '../Celebration'
 import type { CelebrationDetails } from '../Celebration'
 import { DifficultyBadge } from '../badges'
+import { Owl } from '../Owl'
 
 const CARD = 'min-h-0 min-w-0 rounded-xl border border-line bg-surface'
 
@@ -44,7 +45,8 @@ function Verdict({ grade }: { grade: QuizGrade }) {
   const short = grade.rows.some((row) => row.got === undefined)
   return (
     <div className="animate-slide-in rounded-lg border border-hard/40 bg-hard/5 p-3">
-      <p className="text-[13px] font-semibold text-hard">
+      <p className="flex items-center gap-2 text-[13px] font-semibold text-hard">
+        <Owl mood={grade.matched > 0 ? 'sweat' : 'sad'} size={36} motion="slump" className="-my-1" />
         Not quite: {grade.matched} of {grade.total} lines right.
       </p>
       {yours.length > 0 && (
@@ -247,11 +249,14 @@ export function QuizPage({ problem }: { problem: Problem }) {
 
         <aside className={`${CARD} flex shrink-0 flex-col lg:shrink lg:overflow-y-auto`}>
           <div className="flex flex-col gap-3 p-4">
-            <div>
-              <label htmlFor="quiz-answer" className="text-[14px] font-bold text-ink">
-                Your answer
-              </label>
-              <p className="mt-1 text-[12.5px] leading-[1.5] text-muted">One line per log, in order. Spaces at either end of a line are ignored.</p>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <label htmlFor="quiz-answer" className="text-[14px] font-bold text-ink">
+                  Your answer
+                </label>
+                <p className="mt-1 text-[12.5px] leading-[1.5] text-muted">One line per log, in order. Spaces at either end of a line are ignored.</p>
+              </div>
+              <Owl mood={grade?.correct ? 'laugh' : 'thinking'} size={56} eager className="-mt-1" />
             </div>
             <textarea
               id="quiz-answer"
@@ -288,7 +293,8 @@ export function QuizPage({ problem }: { problem: Problem }) {
             </div>
 
             {grade?.correct && (
-              <p className="animate-slide-in rounded-lg border border-easy/40 bg-easy/5 px-3 py-2 text-[13px] font-semibold text-easy">
+              <p className="animate-slide-in flex items-center gap-2 rounded-lg border border-easy/40 bg-easy/5 px-3 py-2 text-[13px] font-semibold text-easy">
+                <Owl mood="thumbsup" size={36} motion="hop" className="-my-1" />
                 Correct: all {grade.total} lines match.
               </p>
             )}
@@ -297,13 +303,19 @@ export function QuizPage({ problem }: { problem: Problem }) {
 
             {unlocked ? (
               <section className="rounded-lg border border-line px-3 py-2.5">
-                <h2 className="text-[13px] font-bold text-ink">Why</h2>
+                <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+                  <Owl mood="idea" size={28} motion="none" />
+                  Why
+                </h2>
                 <div className="prose-problem prose-compact mt-1" onClick={(event) => handleCodeCopy(event.target)} dangerouslySetInnerHTML={{ __html: explanation }} />
               </section>
             ) : (
               problem.hints.length > 0 && (
                 <details className="rounded-lg border border-line px-3 py-2">
-                  <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Hints</summary>
+                  <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">
+                    <Owl mood="idea" size={24} motion="none" className="-my-1 mr-1 inline-block align-middle" />
+                    Hints
+                  </summary>
                   <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12.5px] text-ink-soft">
                     {problem.hints.map((hint) => (
                       <li key={hint}>{hint}</li>

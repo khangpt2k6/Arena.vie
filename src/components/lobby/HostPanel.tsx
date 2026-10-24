@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/auth'
 import { createRoom } from '../../lib/room/api'
 import { rememberSeat } from '../../lib/room/handle'
 import { inviteLink } from '../../lib/room/invite'
-import { CritterGif } from '../CritterGif'
+import { Owl } from '../Owl'
 import { SignInPanel } from '../SignInPanel'
 import { ArrowIcon, CheckIcon, CopyIcon } from './icons'
 import { Eyebrow, Field, InlineError } from './parts'
@@ -178,8 +178,8 @@ export function RoomReady({ room }: { room: OpenedRoom }) {
           Room ready
         </h2>
         <p className="mt-0.5 text-[13.5px] leading-5 text-muted">Send the link to your candidate.</p>
-        {/* Stands on the code card's top edge, so the dog reads as climbing over it. */}
-        <CritterGif name="dog-jump" alt="" width={86} className="absolute -bottom-px right-2" />
+        {/* Stands on the code card's top edge, guarding the room it just opened. */}
+        <Owl mood="warrior" size={92} className="absolute -bottom-1 right-1" />
       </div>
 
       <div className="relative z-10 rounded-2xl border border-line-strong bg-surface-alt px-4 pb-4 pt-3 text-center">

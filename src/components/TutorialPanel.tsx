@@ -8,6 +8,7 @@ import type { PanelTab } from './PanelTabs'
 import { SpoilerGate } from './SpoilerGate'
 import { Sparkle } from './brand/Sparkle'
 import { DescriptionIcon, RoadmapIcon, SolutionIcon } from './icons'
+import { Owl } from './Owl'
 
 type Tab = 'step' | 'steps' | 'editorial'
 
@@ -134,9 +135,10 @@ export function TutorialPanel({
           <div className="animate-pop-in space-y-4">
             <Track total={total} active={activeLevel} cleared={levelsCleared} />
 
-            <div className="relative overflow-hidden rounded-2xl bg-easy/[0.07] px-4 py-4 ring-1 ring-inset ring-easy/25">
-              <Sparkle size={16} className="absolute top-3 right-4 text-brand" />
-              <Sparkle size={10} delay={0.9} className="absolute top-9 right-10 text-easy" />
+            <div className="relative overflow-hidden rounded-2xl bg-easy/[0.07] py-4 pl-4 pr-24 ring-1 ring-inset ring-easy/25">
+              <Sparkle size={16} className="absolute top-3 right-24 text-brand" />
+              <Sparkle size={10} delay={0.9} className="absolute top-9 right-[7.5rem] text-owl-eye" />
+              <Owl mood="thumbsup" size={80} motion="hop" eager className="absolute -bottom-1 right-2" />
               <div className="flex items-center gap-3">
                 <LevelNode n={clearedStep.level} state="done" />
                 <div className="min-w-0">
@@ -202,7 +204,7 @@ export function TutorialPanel({
 
             {done ? (
               <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
-                <Sparkle size={13} className="text-brand" />
+                <Owl mood="graduate" size={36} motion="pop" className="-my-1" />
                 All steps cleared.
                 {revealed.length === 0
                   ? ''

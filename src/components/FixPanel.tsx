@@ -1,5 +1,6 @@
 import type { FixReport } from '../lib/analysis'
 import { fixLabel } from '../lib/analysis'
+import { Owl } from './Owl'
 
 interface Props {
   report: FixReport
@@ -43,7 +44,10 @@ export function FixPanel({ report, bugsDeclared }: Props) {
       }`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <h3 className="text-[15px] font-bold text-ink">Surgical fix</h3>
+        <h3 className="flex items-center gap-2 self-center text-[15px] font-bold text-ink">
+          <Owl mood={surgical ? 'warrior' : 'sweat'} size={40} motion="pop" className="-my-2" />
+          Surgical fix
+        </h3>
         <span className={`text-[13px] font-semibold ${surgical ? 'text-easy' : 'text-muted'}`}>
           {fixLabel(report, bugsDeclared)}
         </span>

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CritterGif } from '../components/CritterGif'
 import { allDifficulties } from '../problems'
 import { useVisibleProblems } from '../lib/scope'
 import { CATEGORY_LABEL } from '../problems/types'
@@ -18,6 +17,7 @@ import { formatDuration } from '../lib/clock'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Sparkle } from '../components/brand/Sparkle'
+import { Owl, progressOwl } from '../components/Owl'
 
 const CATEGORIES = ['algorithm', 'javascript', 'pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial', 'codebase', 'review', 'ai', 'design'] as const
 
@@ -73,10 +73,10 @@ function useArrived(): boolean {
 function AuroraGradient({ id }: { id: string }) {
   return (
     <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#34e8a0" />
-      <stop offset="0.45" stopColor="#13c6b3" />
-      <stop offset="0.8" stopColor="#2d8cf0" />
-      <stop offset="1" stopColor="#7c6cf5" />
+      <stop offset="0" stopColor="#7cc4ff" />
+      <stop offset="0.45" stopColor="#3a9bf2" />
+      <stop offset="0.8" stopColor="#1f62e0" />
+      <stop offset="1" stopColor="#f29a0e" />
     </linearGradient>
   )
 }
@@ -97,14 +97,14 @@ function SolvedHero({
   return (
     <section
       aria-label="Solved"
-      className="relative col-span-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#03080d_0%,#061319_55%,#0a2226_100%)] p-5 text-white shadow-pop ring-1 ring-inset ring-white/10 sm:p-6 lg:row-span-2"
+      className="relative col-span-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#030814_0%,#071430_55%,#0c2152_100%)] p-5 text-white shadow-pop ring-1 ring-inset ring-white/10 sm:p-6 lg:row-span-2"
     >
-      {/* The glow: two soft aurora pools, drifting. */}
+      {/* The glow: the owl's blues and a spark of its amber eye, drifting. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="animate-drift absolute -left-10 -top-16 h-56 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(52_232_160/0.32),transparent)] [--drift-dur:18s]" />
-        <div className="animate-drift absolute -bottom-20 right-[-40px] h-64 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(45_140_240/0.28),transparent)] [--drift-delay:-6s] [--drift-dur:21s]" />
-        <div className="animate-drift absolute bottom-6 left-1/3 h-40 w-56 rounded-full bg-[radial-gradient(closest-side,rgb(124_108_245/0.2),transparent)] [--drift-delay:-11s] [--drift-dur:24s]" />
-        <Sparkle size={16} className="absolute right-6 top-6 text-[#b8f5dc]" />
+        <div className="animate-drift absolute -left-10 -top-16 h-56 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(58_155_242/0.3),transparent)] [--drift-dur:18s]" />
+        <div className="animate-drift absolute -bottom-20 right-[-40px] h-64 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(31_85_208/0.34),transparent)] [--drift-delay:-6s] [--drift-dur:21s]" />
+        <div className="animate-drift absolute bottom-6 left-1/3 h-40 w-56 rounded-full bg-[radial-gradient(closest-side,rgb(242_154_14/0.14),transparent)] [--drift-delay:-11s] [--drift-dur:24s]" />
+        <Sparkle size={16} className="absolute right-6 top-6 text-owl-eye" />
         <Sparkle size={9} delay={1.3} duration={3.4} className="absolute right-16 top-14 text-white/70" />
       </div>
 
@@ -128,10 +128,11 @@ function SolvedHero({
                 strokeDasharray="100"
                 strokeDashoffset={100 - percent}
                 className="animate-ring-draw"
-                style={{ filter: 'drop-shadow(0 0 6px rgb(52 232 160 / 0.45))' }}
+                style={{ filter: 'drop-shadow(0 0 6px rgb(58 155 242 / 0.5))' }}
               />
             )}
           </svg>
+          <Owl mood={progressOwl(solved, total)} size={64} className="absolute -bottom-3 -right-4" />
           <div className="text-center">
             <div className="text-[40px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
               {solved}
@@ -273,6 +274,7 @@ export function ProgressPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
       <PageHeader
+        owl="flex"
         title="Progress"
         actions={
           <>
@@ -440,7 +442,7 @@ export function ProgressPage() {
           {history.length === 0 ? (
             <EmptyState
               title="No submissions"
-              art={<CritterGif name="paws-trail" alt="" width={116} mono />}
+              owl="coffee"
               className="py-6"
             />
           ) : (

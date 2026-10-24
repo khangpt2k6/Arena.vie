@@ -5,7 +5,7 @@ import { renderStatement } from '../room/markdown'
 import { advance, initialPipeline } from './pipeline'
 import { PipelineStrip } from './PipelineStrip'
 import { useTypewriter } from './useTypewriter'
-import { ScrapeIcon } from './icons'
+import { Owl } from '../Owl'
 import './leetcode.css'
 
 export interface ReadyImport {
@@ -116,9 +116,7 @@ export function LeetCodeImport({
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex items-center gap-3 border-b border-line px-5 py-3.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface-alt text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
-            <ScrapeIcon />
-          </span>
+          <Owl mood="laptop" size={44} motion="pop" eager className="-my-2" />
           <h2 id="lc-title" className="text-[16px] font-bold text-ink">Import from LeetCode</h2>
           <button type="button" onClick={onClose} className="btn-ghost press ml-auto h-8 w-8 text-[18px]" aria-label="Close">
             {'×'}

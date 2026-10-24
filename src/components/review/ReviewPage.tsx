@@ -23,6 +23,7 @@ import { ProblemClock } from '../ProblemClock'
 import { Celebration } from '../Celebration'
 import type { CelebrationDetails } from '../Celebration'
 import { DifficultyBadge } from '../badges'
+import { Owl } from '../Owl'
 
 const CARD = 'min-h-0 min-w-0 rounded-xl border border-line bg-surface'
 
@@ -539,14 +540,20 @@ export function ReviewPage({ problem }: { problem: Problem }) {
         <aside className={`${CARD} flex shrink-0 flex-col lg:shrink lg:overflow-y-auto`}>
           <div className="flex flex-col gap-3 p-4">
             <div>
-              <h2 className="text-[14px] font-bold text-ink">Your review</h2>
+              <h2 className="flex items-center gap-2 text-[14px] font-bold text-ink">
+                <Owl mood="search" size={40} motion="none" className="-my-2" />
+                Your review
+              </h2>
               <p className="mt-1 text-[12.5px] leading-[1.5] text-muted">
                 Click a line number on the new side to comment. Rate how bad it is. Comments on lines with nothing wrong cost points after the first {NOISE_FREE}.
               </p>
             </div>
             {summary}
             {sorted.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-[12.5px] text-muted">No comments yet.</p>
+              <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-4 text-center text-[12.5px] text-muted">
+                <Owl mood="reading" size={64} />
+                No comments yet.
+              </div>
             ) : (
               <ul className="flex flex-col gap-1.5">
                 {sorted.map((comment) => {

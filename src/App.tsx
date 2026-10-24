@@ -15,6 +15,7 @@ import { InterviewHistoryPage } from './pages/InterviewHistoryPage'
 import { InterviewReviewPage } from './pages/InterviewReviewPage'
 import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
+import { Owl } from './components/Owl'
 
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
 
@@ -35,7 +36,13 @@ export default function App() {
             <Route
               path="/companies"
               element={
-                <Suspense fallback={null}>
+                <Suspense
+                  fallback={
+                    <div className="grid h-[60vh] place-items-center">
+                      <Owl mood="coffee" size={96} motion="bob" eager alt="Loading" />
+                    </div>
+                  }
+                >
                   <CompaniesPage />
                 </Suspense>
               }

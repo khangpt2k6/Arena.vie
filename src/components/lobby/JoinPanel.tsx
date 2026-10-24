@@ -1,4 +1,4 @@
-import { CritterGif } from '../CritterGif'
+import { Owl } from '../Owl'
 import { JoinForm } from './JoinForm'
 import { Eyebrow } from './parts'
 
@@ -34,7 +34,7 @@ export function JoinPanel({ className = '' }: { className?: string }) {
               </h2>
               <p className="mt-1 text-[13.5px] leading-5 text-muted">No account needed.</p>
             </div>
-            <CritterGif name="penguin-wave" alt="" width={96} className="-mr-1 -mt-2 shrink-0" />
+            <Owl mood="wink" size={92} className="-mr-1 -mt-2" />
           </div>
 
           <JoinForm className="mt-5" codeHint="A pasted link works too" />

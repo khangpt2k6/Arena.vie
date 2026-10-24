@@ -46,8 +46,8 @@ import { SplitPane } from '../components/SplitPane'
 import { StepResults } from '../components/StepResults'
 import { TutorialPanel } from '../components/TutorialPanel'
 import { EmptyState } from '../components/ui/EmptyState'
-import { Sparkle } from '../components/brand/Sparkle'
 import { coreLevelCount } from '../lib/pacing'
+import { Owl } from '../components/Owl'
 
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
 const CodeEditor = lazy(() => import('../components/CodeEditor'))
@@ -660,6 +660,7 @@ export function ProblemPage() {
     return (
       <div className="grid h-full place-items-center px-4">
         <EmptyState
+          owl="surprised"
           title="Problem not found"
           action={
             <Link to="/" className="btn-brand press">
@@ -822,7 +823,7 @@ export function ProblemPage() {
         {locked && (
           <div className="animate-backdrop-in absolute inset-0 z-10 grid place-items-center bg-surface/70 px-4 backdrop-blur-[3px]">
             <div className="animate-pop-in relative w-full max-w-xs rounded-2xl border border-line bg-surface p-5 shadow-float">
-              <Sparkle size={14} className="absolute top-4 right-4 text-brand" />
+              <Owl mood="wink" size={72} motion="pop" eager className="absolute -top-12 right-3" />
               <h2 className="mb-3 text-[15px] font-bold text-ink">Sign in to write code</h2>
               <SignInPanel compact />
             </div>
@@ -840,8 +841,8 @@ export function ProblemPage() {
         result={result}
         running={running}
         liveCases={liveCases}
-        progressLabel={progressLabel}
         caseTotal={caseTotal}
+        progressLabel={progressLabel}
         analysis={analysis}
         analysisRunning={analysisRunning}
         fix={fix}
@@ -911,9 +912,10 @@ export function ProblemPage() {
       <nav aria-label="Problem navigation" className="flex min-w-0 items-center gap-1.5">
         <Link
           to="/"
-          className="wordmark-link press mr-1 hidden shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand md:flex"
+          className="wordmark-link press mr-1 hidden shrink-0 items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand md:flex"
           aria-label="Arena.vie home"
         >
+          <Owl mood="neutral" size={34} motion="wiggle" eager />
           <Wordmark size="sm" />
         </Link>
         <Link to="/" className="btn-icon press px-2.5 lg:px-3" title="All problems" aria-label="Problem list">

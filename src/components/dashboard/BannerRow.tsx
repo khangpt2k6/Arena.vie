@@ -5,6 +5,7 @@ import { groupedProblems } from '../../problems'
 import { useVisibleProblems } from '../../lib/scope'
 import { sparklePath } from '../brand/Sparkle'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { Owl, type OwlMood } from '../Owl'
 
 /*
  * Promo cards. The gradients and the art inside them are fixed colours on
@@ -32,11 +33,14 @@ function Face({
   title,
   sub,
   art,
+  owl,
   light = false,
 }: {
   title: ReactNode
   sub: string
   art: ReactNode
+  /** The owl that sits in the card's corner, over the art. Wiggles on hover. */
+  owl: OwlMood
   /** Ink text for the pale card. */
   light?: boolean
 }) {
@@ -50,6 +54,7 @@ function Face({
       >
         {art}
       </svg>
+      <Owl mood={owl} size={88} motion="wiggle" eager className="absolute -bottom-1 right-2" />
       <span
         className={`relative flex h-full max-w-[150px] flex-col justify-between p-5 ${
           light ? 'text-[#121820]' : 'text-white'
@@ -384,16 +389,16 @@ export function BannerRow({ onSims }: { onSims: () => void }) {
         className="scroll-strip -mx-2 -mb-5 -mt-2 flex snap-x scroll-px-2 gap-4 overflow-x-auto px-2 pb-5 pt-2"
       >
         <Link to="/interview" className={CARD}>
-          <Face title={<>Interview<br />rooms</>} sub="Live 1:1" art={<InterviewArt still={still} />} />
+          <Face title={<>Interview<br />rooms</>} sub="Live 1:1" owl="music" art={<InterviewArt still={still} />} />
         </Link>
         <Link to="/roadmap" className={CARD}>
-          <Face title="Roadmap" sub={`${groupedProblems.length} groups`} art={roadmapArt} />
+          <Face title="Roadmap" sub={`${groupedProblems.length} groups`} owl="graduate" art={roadmapArt} />
         </Link>
         <button type="button" onClick={onSims} className={CARD}>
-          <Face title={<>Multi-level<br />sims</>} sub={`${simCount} problems`} art={simsArt} />
+          <Face title={<>Multi-level<br />sims</>} sub={`${simCount} problems`} owl="fire" art={simsArt} />
         </button>
         <Link to="/guide" className={CARD}>
-          <Face light title={<>Scoring<br />guide</>} sub="Rubric" art={scoringArt} />
+          <Face light title={<>Scoring<br />guide</>} sub="Rubric" owl="checklist" art={scoringArt} />
         </Link>
       </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
-import { SleepingCat } from './Critters'
+import { Owl } from './Owl'
 import { ConsoleEmpty } from './ConsoleEmpty'
 import { CODE_SNAPSHOTS } from '../lib/storage'
 import type { SubmissionRecord } from '../lib/storage'
@@ -296,7 +296,7 @@ export function SubmissionsPanel({
 
   if (history.length === 0) {
     return (
-      <ConsoleEmpty title="No submissions yet" art={<SleepingCat size={96} className="text-ink" />} />
+      <ConsoleEmpty title="No submissions yet" art={<Owl mood="sleep" size={100} />} />
     )
   }
 

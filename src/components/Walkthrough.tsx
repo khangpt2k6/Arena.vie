@@ -8,6 +8,10 @@ import {
   subscribe,
 } from '../lib/walkthrough'
 import { Sparkle } from './brand/Sparkle'
+import { Owl, type OwlMood } from './Owl'
+
+/** One owl per step, in STEPS order, doing what the step says. */
+const STEP_OWL: OwlMood[] = ['thinking', 'checklist', 'laptop', 'search', 'idea']
 
 /**
  * How to work a problem here, in the order a solution page walks it.
@@ -141,6 +145,7 @@ export function Walkthrough() {
 
         <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-2 pt-7 sm:px-8">
           <h2 className="flex items-center gap-2 pr-10 text-[20px] font-extrabold tracking-[-0.02em] text-ink">
+            <Owl key={index} mood={STEP_OWL[index] ?? 'wink'} size={60} motion="pop" eager className="-my-3 -ml-1" />
             How to work a problem
             <Sparkle size={14} className="text-brand" />
           </h2>

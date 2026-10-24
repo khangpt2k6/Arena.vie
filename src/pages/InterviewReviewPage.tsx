@@ -358,8 +358,11 @@ export function InterviewReviewPage() {
   if (!isSupabaseConfigured || !session) {
     return (
       <div className="mx-auto max-w-[1080px] px-4 pb-16">
-        <PageHeader title="Session review" />
-        <EmptyState title={authState === 'syncing' ? 'Checking your session...' : 'Sign in first'} />
+        <PageHeader owl="search" title="Session review" />
+        <EmptyState
+          owl={authState === 'syncing' ? 'coffee' : 'cool'}
+          title={authState === 'syncing' ? 'Checking your session...' : 'Sign in first'}
+        />
       </div>
     )
   }
@@ -667,7 +670,7 @@ export function InterviewReviewPage() {
         {record && tab === 'timeline' && (
           <>
             {record.timeline.length === 0 ? (
-              <EmptyState title="No timeline entries" />
+              <EmptyState title="No timeline entries" owl="checklist" />
             ) : (
               <div className="card animate-fade-up px-3 py-4 sm:px-6 sm:py-5">
                 <ol className="relative">
@@ -703,7 +706,7 @@ export function InterviewReviewPage() {
         {record && tab === 'grades' && (
           <>
             {record.submissions.length === 0 ? (
-              <EmptyState title="No submissions" />
+              <EmptyState title="No submissions" owl="laptop" />
             ) : (
               <ol className="stagger space-y-3">
                 {record.submissions.map((one, index) => {
@@ -761,7 +764,7 @@ export function InterviewReviewPage() {
         {record && tab === 'chat' && (
           <>
             {record.messages.length === 0 ? (
-              <EmptyState title="No messages" />
+              <EmptyState title="No messages" owl="music" />
             ) : (
               <div className="card animate-fade-up px-4 py-4 sm:px-6 sm:py-5">
                 <ol className="space-y-1">
@@ -804,7 +807,7 @@ export function InterviewReviewPage() {
         {record && tab === 'notes' && (
           <>
             {record.notes.trim() === '' ? (
-              <EmptyState title="No notes" />
+              <EmptyState title="No notes" owl="reading" />
             ) : (
               <div className="card animate-fade-up overflow-hidden">
                 <p className="flex items-center gap-2 border-b border-line px-5 py-3 text-[12px] font-semibold text-muted">

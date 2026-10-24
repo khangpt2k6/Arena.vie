@@ -15,6 +15,7 @@ import type { PanelTab } from './PanelTabs'
 import { SpoilerGate } from './SpoilerGate'
 import { Sparkle } from './brand/Sparkle'
 import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon, VisualizeIcon } from './icons'
+import { Owl } from './Owl'
 
 type Tab = 'statement' | 'levels' | 'visual' | 'hints' | 'editorial'
 
@@ -464,50 +465,58 @@ export function DescriptionPanel({
         {tab === 'visual' && <VisualizePanel problem={problem} />}
 
         {tab === 'hints' && (
-          <ol className="stagger space-y-2">
-            {problem.hints.map((hint, index) => {
-              const open = index < revealed
-              const next = index === revealed
-              return (
-                <li
-                  key={hint}
-                  className={`rounded-2xl px-4 py-3 transition-colors ${
-                    open ? 'bg-brand-soft/30 ring-1 ring-brand-ring/70' : 'ring-1 ring-inset ring-line'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
-                        open ? 'bg-brand text-on-brand' : 'bg-surface-alt text-muted'
-                      }`}
-                    >
-                      {index + 1}
-                    </span>
-                    <span className={`text-[13px] font-bold ${open || next ? 'text-ink' : 'text-muted'}`}>
-                      Hint {index + 1}
-                    </span>
-                    {!open && next && (
-                      <button
-                        type="button"
-                        onClick={() => setRevealed(index + 1)}
-                        className="btn-outline press ml-auto h-8 px-3 text-xs"
+          <>
+            <div className="mb-3 flex items-center gap-3">
+              <Owl mood={revealed >= problem.hints.length ? 'idea' : 'thinking'} size={56} eager />
+              <p className="text-[13px] font-semibold text-muted">
+                {revealed}/{problem.hints.length} open
+              </p>
+            </div>
+            <ol className="stagger space-y-2">
+              {problem.hints.map((hint, index) => {
+                const open = index < revealed
+                const next = index === revealed
+                return (
+                  <li
+                    key={hint}
+                    className={`rounded-2xl px-4 py-3 transition-colors ${
+                      open ? 'bg-brand-soft/30 ring-1 ring-brand-ring/70' : 'ring-1 ring-inset ring-line'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+                          open ? 'bg-brand text-on-brand' : 'bg-surface-alt text-muted'
+                        }`}
                       >
-                        Reveal
-                      </button>
-                    )}
-                    {!open && !next && (
-                      <span className="ml-auto text-muted" title="Previous one first">
-                        <LockIcon />
+                        {index + 1}
                       </span>
+                      <span className={`text-[13px] font-bold ${open || next ? 'text-ink' : 'text-muted'}`}>
+                        Hint {index + 1}
+                      </span>
+                      {!open && next && (
+                        <button
+                          type="button"
+                          onClick={() => setRevealed(index + 1)}
+                          className="btn-outline press ml-auto h-8 px-3 text-xs"
+                        >
+                          Reveal
+                        </button>
+                      )}
+                      {!open && !next && (
+                        <span className="ml-auto text-muted" title="Previous one first">
+                          <LockIcon />
+                        </span>
+                      )}
+                    </div>
+                    {open && (
+                      <p className="animate-fade-up mt-2 pl-8 text-[13px] leading-6 text-ink-soft">{hint}</p>
                     )}
-                  </div>
-                  {open && (
-                    <p className="animate-fade-up mt-2 pl-8 text-[13px] leading-6 text-ink-soft">{hint}</p>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
+                  </li>
+                )
+              })}
+            </ol>
+          </>
         )}
 
         {tab === 'editorial' &&

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth, signOut } from '../lib/auth'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { SignInPanel } from './SignInPanel'
+import { Owl } from './Owl'
 
 const STATE_LABEL: Record<string, string> = {
   syncing: 'Syncing',
@@ -94,7 +95,10 @@ export function AccountMenu() {
             </>
           ) : (
             <>
-              <div className="mb-3 text-[15px] font-bold tracking-[-0.01em] text-ink">Sign in to run code</div>
+              <div className="mb-3 flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em] text-ink">
+                <Owl mood="laptop" size={44} motion="pop" eager className="-my-2" />
+                Sign in to run code
+              </div>
               <SignInPanel compact />
             </>
           )}

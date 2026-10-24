@@ -50,6 +50,7 @@ export function RoadmapPage() {
   return (
     <div className="mx-auto max-w-[1080px] px-4 pb-16 sm:px-6">
       <PageHeader
+        owl="graduate"
         title="Roadmap"
         count={`${solved}/${total}`}
         actions={

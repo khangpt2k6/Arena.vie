@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { FixPanel } from './FixPanel'
-import { CritterGif } from './CritterGif'
+import { Owl } from './Owl'
 import { ConsoleEmpty } from './ConsoleEmpty'
 import { SEVERITY_CLASS, SEVERITY_LABEL, scoreLabel } from '../lib/analysis'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
@@ -73,7 +73,7 @@ export function AnalysisPanel({
       {!result && !running && (
         <ConsoleEmpty
           title="No analysis yet"
-          art={<CritterGif name="giraffe-peek" alt="" width={104} />}
+          art={<Owl mood="thinking" size={100} />}
           action={
             onAnalyze && (
               <button type="button" onClick={onAnalyze} className="btn-brand press">

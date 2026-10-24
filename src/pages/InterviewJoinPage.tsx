@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { codeFrom } from '../lib/room/invite'
-import { CritterGif } from '../components/CritterGif'
+import { Owl } from '../components/Owl'
 import { JoinForm } from '../components/lobby/JoinForm'
 import { ScreenIcon } from '../components/lobby/icons'
 
@@ -45,7 +45,7 @@ export function InterviewJoinPage() {
 
           <div className="relative px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
             <div className="flex flex-col items-center text-center">
-              <CritterGif name="penguin-wave" alt="" width={112} />
+              <Owl mood="cheer" size={112} motion="pop" eager />
               <h1
                 id="invite-title"
                 className="mt-2 text-[24px] font-extrabold leading-8 tracking-[-0.02em] text-ink sm:text-[28px] sm:leading-9"

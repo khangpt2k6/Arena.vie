@@ -10,7 +10,7 @@ import type { SubmissionRecord } from '../lib/storage'
 import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
 import { StepTable, buildRows, buildReport } from './StepTable'
-import { DuckMascot } from './DuckMascot'
+import { RunOwl } from './Owl'
 import { ScoreRing } from './ui/ScoreRing'
 import { PanelTabs, panelId, tabId } from './PanelTabs'
 import type { PanelTab } from './PanelTabs'
@@ -414,7 +414,7 @@ export function ConsolePanel({
             {running ? (
               <div className="animate-fade-up space-y-3 py-2">
                 <div className="flex items-center gap-3">
-                  <DuckMascot state="running" size={44} />
+                  <RunOwl state="running" size={44} />
                   <div className="min-w-0 flex-1">
                     <div className="text-[14px] font-semibold text-ink">Grading</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px] tabular-nums text-muted">
@@ -456,7 +456,7 @@ export function ConsolePanel({
               </div>
             ) : !result ? (
               <div className="animate-fade-up flex flex-col items-center gap-3 py-5">
-                <DuckMascot state="idle" size={72} />
+                <RunOwl state="idle" size={72} />
                 <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] font-semibold text-muted">
                   <span className="flex items-center gap-1">
                     <Kbd>Ctrl</Kbd>
@@ -480,7 +480,7 @@ export function ConsolePanel({
                 <div
                   className={`animate-fade-up flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-3 py-2 ring-1 ring-inset ${STATUS_CARD[result.status]}`}
                 >
-                  <DuckMascot
+                  <RunOwl
                     key={runSeq}
                     state={result.status === 'accepted' ? 'pass' : 'fail'}
                     size={40}

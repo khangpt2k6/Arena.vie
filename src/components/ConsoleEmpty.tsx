@@ -28,7 +28,7 @@ export function ConsoleEmpty({ art, title, action }: { art: ReactNode; title: st
           />
         </svg>
         <Sparkle size={14} className="absolute top-2 right-3 text-brand" />
-        <Sparkle size={9} delay={1.2} duration={3.2} className="absolute top-9 left-3 text-aurora-3" />
+        <Sparkle size={9} delay={1.2} duration={3.2} className="absolute top-9 left-3 text-owl-eye" />
         <div className="relative">{art}</div>
       </div>
       <div className="flex flex-col items-center gap-3 sm:items-start">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { allDifficulties } from '../../problems'
 import type { Difficulty } from '../../problems/types'
+import { Owl, progressOwl } from '../Owl'
 
 const LABEL: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard' }
 const TEXT: Record<Difficulty, string> = { Easy: 'text-easy', Medium: 'text-medium', Hard: 'text-hard' }
@@ -92,6 +93,7 @@ export function ProgressCard({
   return (
     <section className="card p-4" aria-label="Progress">
       <header className="mb-3 flex items-center">
+        <Owl mood={progressOwl(solved, count)} size={34} motion="none" className="-my-2 mr-1.5" />
         <h2 className="text-[15px] font-bold tracking-[-0.01em] text-ink">Progress</h2>
         <Link
           to="/progress"
