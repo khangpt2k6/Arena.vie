@@ -1,0 +1,26 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "wordsFor",
+      "params": [{ "name": "knownWords", "type": "list<string>" }, { "name": "phoneNumber", "type": "string" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "design",
+      "className": "PhoneWords",
+      "constructorParams": [{ "name": "knownWords", "type": "list<string>" }],
+      "methods": [{ "name": "lookup", "params": [{ "name": "phoneNumber", "type": "string" }], "returns": "list<string>" }]
+    },
+    {
+      "kind": "design",
+      "className": "PhoneWords",
+      "constructorParams": [{ "name": "knownWords", "type": "list<string>" }],
+      "methods": [
+        { "name": "lookup", "params": [{ "name": "phoneNumber", "type": "string" }], "returns": "list<string>" },
+        { "name": "addWord", "params": [{ "name": "word", "type": "string" }], "returns": "boolean" },
+        { "name": "removeWord", "params": [{ "name": "word", "type": "string" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

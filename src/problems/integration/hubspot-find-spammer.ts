@@ -76,6 +76,12 @@ const source = `
 <p>HubSpot interviewers asked this in a 2025 onsite as a variant of Find the
 Celebrity, with the follow-up "now do it with the fewest
 <code>hasMessaged</code> calls".</p>
+<p>LinkedIn asks the plain version, LeetCode 277 Find the Celebrity, in
+onsite coding: an
+<a href="https://leetcode.com/discuss/post/7645779/linkedin-interview-experience-software-e-4ueh/" target="_blank" rel="noreferrer">IC2 candidate</a>
+(March 2026) and a
+<a href="https://leetcode.com/discuss/post/7611072/linkedin-sde-interview-experience-bangal-zkfs/" target="_blank" rel="noreferrer">Systems and Infrastructure candidate</a>
+(February 2026) both had it in their first DSA round.</p>
 `
 
 export const hubspotFindSpammer: Problem = {
@@ -83,7 +89,7 @@ export const hubspotFindSpammer: Problem = {
   title: 'Find the Spammer',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['hubspot'],
+  companies: ['hubspot', 'linkedin'],
   category: 'integration',
   group: 'integration',
   topics: ['Graphs', 'Two pointers', 'Elimination', 'Call budget'],

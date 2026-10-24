@@ -1,0 +1,27 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "MaxStack",
+      "constructorParams": [],
+      "methods": [
+        { "name": "push", "params": [{ "name": "x", "type": "integer" }], "returns": "void" },
+        { "name": "pop", "params": [], "returns": "integer" },
+        { "name": "top", "params": [], "returns": "integer" },
+        { "name": "peekMax", "params": [], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "MaxStack",
+      "constructorParams": [],
+      "methods": [
+        { "name": "push", "params": [{ "name": "x", "type": "integer" }], "returns": "void" },
+        { "name": "pop", "params": [], "returns": "integer" },
+        { "name": "top", "params": [], "returns": "integer" },
+        { "name": "peekMax", "params": [], "returns": "integer" },
+        { "name": "popMax", "params": [], "returns": "integer" }
+      ]
+    }
+  ]
+}

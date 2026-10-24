@@ -47,6 +47,14 @@ in September 2026 that their second technical interview was an LRU cache
 built from scratch on Glider, main function included, then questions on
 locking it under heavy traffic. Intuit full time phone screens extend it to
 LFU, which is on Arena as LFU Cache.</p>
+<p>LinkedIn uses LRU too. An
+<a href="https://leetcode.com/discuss/post/7571938/interview-experience-linkedin-swe-apps-2-pguc/" target="_blank" rel="noreferrer">Apps phone screen</a>
+(February 2026) asked for an LRU cache from scratch and ran the given tests,
+and an
+<a href="https://leetcode.com/discuss/post/8513597/linkedin-loop-rounds-ic2-by-tanushree112-efry/" target="_blank" rel="noreferrer">IC2 loop</a>
+(September 2026) had an LRU cache with counters in the AI coding round, then
+the hit and miss ratio under different workloads, close to level 3 here.
+Both are full time loops.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -54,7 +62,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

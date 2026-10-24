@@ -46,6 +46,13 @@ with breadth first search.</p>
 backtracking count of the ways to spell GOOGLE from a list of letters.
 PracHub files the same pair as a Google intern phone screen,
 <a href="https://prachub.com/coding-questions/solve-grid-and-counting-problems" target="_blank" rel="noreferrer">Solve Grid and Counting Problems</a>.</p>
+<p>LinkedIn asks it too, usually wrapped in a story or with diagonal moves
+allowed. An
+<a href="https://leetcode.com/discuss/post/7645779/linkedin-interview-experience-software-e-4ueh/" target="_blank" rel="noreferrer">IC2 candidate</a>
+had a variation in the first coding round (March 2026), an
+<a href="https://leetcode.com/discuss/post/7418491/linkedin-ic2-systems-infra-interview-pro-qjjd/" target="_blank" rel="noreferrer">IC2 Systems Infra candidate in the US</a>
+had one in the phone screen (December 2025), and a LinkedIn intern final in
+India named it in December 2022.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -53,7 +60,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'google'],
+  companies: ['microsoft', 'doordash', 'google', 'linkedin'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

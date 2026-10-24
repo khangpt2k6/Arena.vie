@@ -57,6 +57,11 @@ import { doordashMaxCalories } from './algorithms/doordash-max-calories'
 import { doordashDeliverySpeed } from './algorithms/doordash-delivery-speed'
 import { doordashDasherPay } from './algorithms/doordash-dasher-pay'
 import { doordashIncreasingPath } from './algorithms/doordash-increasing-path'
+import { linkedinPhoneWords } from './algorithms/linkedin-phone-words'
+import { linkedinNestedWeightSum } from './algorithms/linkedin-nested-weight-sum'
+import { linkedinWordDistance } from './algorithms/linkedin-word-distance'
+import { linkedinMaxStack } from './algorithms/linkedin-max-stack'
+import { linkedinConnectionDistance } from './algorithms/linkedin-connection-distance'
 import { personaGoLinks } from './algorithms/persona-go-links'
 import { personaFileDownloader } from './algorithms/persona-file-downloader'
 import { personaBillingCycle } from './algorithms/persona-billing-cycle'
@@ -236,6 +241,10 @@ export const problems: Problem[] = [
   doordashMaxCalories,
   doordashDeliverySpeed,
   doordashDasherPay,
+  linkedinPhoneWords,
+  linkedinNestedWeightSum,
+  linkedinWordDistance,
+  linkedinConnectionDistance,
   personaGoLinks,
   personaFileDownloader,
   personaBillingCycle,
@@ -244,6 +253,7 @@ export const problems: Problem[] = [
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,
+  linkedinMaxStack,
   doordashIncreasingPath,
   intuitPalindromeCost,
   intuitDungeonGame,

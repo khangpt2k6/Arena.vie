@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "depthSum",
+      "params": [{ "name": "nestedList", "type": "list<integer | list>" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "depthSumInverse",
+      "params": [{ "name": "nestedList", "type": "list<integer | list>" }],
+      "returns": "integer"
+    }
+  ]
+}

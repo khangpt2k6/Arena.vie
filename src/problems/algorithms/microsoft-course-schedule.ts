@@ -42,6 +42,11 @@ job and asks for the finishing time. The
 <a href="https://www.1point3acres.com/interview/problems/company/google" target="_blank" rel="noreferrer">1point3acres Google bank</a>
 lists course schedule variants with 5 reports, last on 4 October 2026, no
 level given.</p>
+<p>LinkedIn asks Course Schedule II variants as well: a
+<a href="https://leetcode.com/discuss/post/8475477/linkedin-senior-software-engineer-bangal-2htf/" target="_blank" rel="noreferrer">senior loop</a>
+used one as a bonus question (August 2026), and an
+<a href="https://leetcode.com/discuss/post/7246767/linkedin-interview-experience-3-yoe-link-kuug/" target="_blank" rel="noreferrer">Applications loop</a>
+had one in the second coding round (October 2025). Both are full time.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -49,7 +54,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'google'],
+  companies: ['microsoft', 'google', 'linkedin'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],

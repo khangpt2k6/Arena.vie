@@ -36,6 +36,12 @@ or one parent, then whether two people share an ancestor, then the earliest
 ancestor. Counting generations along the longest chain and breaking ties on
 the smallest label are this problem's choices. Ask about both in the real
 round, and about whether a person counts as their own ancestor.</p>
+<p>LinkedIn asks the same question. In an
+<a href="https://leetcode.com/discuss/post/7644399/linkedin-sse-interview-by-anonymous_user-nyey/" target="_blank" rel="noreferrer">SSE interview</a>
+(March 2026) the task was to decide from parent-child pairs whether two
+people share an ancestor, with a family diagram like level 2's. Two LinkedIn
+intern finals on Glassdoor (October 2024 and November 2025) asked the binary
+tree version, the lowest common ancestor.</p>
 `
 
 export const ripplingCommonAncestors: Problem = {
@@ -43,7 +49,7 @@ export const ripplingCommonAncestors: Problem = {
   title: 'Common Ancestors in a Family Graph',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['rippling'],
+  companies: ['rippling', 'linkedin'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graph', 'DFS', 'BFS', 'Topological sort'],

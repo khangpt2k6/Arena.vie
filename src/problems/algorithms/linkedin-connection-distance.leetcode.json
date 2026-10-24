@@ -1,0 +1,34 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "connectionDistance",
+      "params": [
+        { "name": "graph", "type": "map<string, list<string>>" },
+        { "name": "userA", "type": "string" },
+        { "name": "userB", "type": "string" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "connectionPath",
+      "params": [
+        { "name": "graph", "type": "map<string, list<string>>" },
+        { "name": "userA", "type": "string" },
+        { "name": "userB", "type": "string" }
+      ],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "suggestFriends",
+      "params": [
+        { "name": "graph", "type": "map<string, list<string>>" },
+        { "name": "user", "type": "string" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}

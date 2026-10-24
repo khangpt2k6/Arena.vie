@@ -1,0 +1,30 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "shortestDistance",
+      "params": [
+        { "name": "wordsDict", "type": "list<string>" },
+        { "name": "word1", "type": "string" },
+        { "name": "word2", "type": "string" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "design",
+      "className": "WordDistance",
+      "constructorParams": [{ "name": "wordsDict", "type": "list<string>" }],
+      "methods": [
+        { "name": "shortest", "params": [{ "name": "word1", "type": "string" }, { "name": "word2", "type": "string" }], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "WordDistance",
+      "constructorParams": [{ "name": "wordsDict", "type": "list<string>" }],
+      "methods": [
+        { "name": "shortest", "params": [{ "name": "word1", "type": "string" }, { "name": "word2", "type": "string" }], "returns": "integer" }
+      ]
+    }
+  ]
+}

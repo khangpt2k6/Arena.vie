@@ -46,6 +46,12 @@ and summaries are public.</p>
 (body locked), is summarized by the site as interval scheduling with merging
 and blocked intervals, followed by a DP question. A reply asks whether the
 first part was LeetCode 56; the public replies do not answer.</p>
+<p>A LinkedIn US intern wrote on Glassdoor that the one technical question
+was merging intervals (interviewed November 2022, an older report). More
+recently, a
+<a href="https://leetcode.com/discuss/post/7479450/linkedin-ai-enabled-coding-round-staff-s-0jv0/" target="_blank" rel="noreferrer">staff candidate</a>
+got a modified merge intervals in three steps in LinkedIn's AI coding round
+(January 2026).</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -53,7 +59,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

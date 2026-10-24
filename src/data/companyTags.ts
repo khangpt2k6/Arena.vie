@@ -105,7 +105,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/linkedin.svg',
     mark: 'L',
     tone: 4,
-    rounds: 'TODO',
+    rounds: 'HackerRank OA (2 coding questions), recruiter call, intern final: 1 hour technical with two LeetCode mediums and hand dry runs, plus 1 hour with the hiring manager',
   },
   meta: {
     id: 'meta',
@@ -292,6 +292,20 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'linkedin-connection-distance', tier: 'possible', why: 'Business degrees of separation, PracHub SWE technical screen 2026 and InterviewDB Sep 2026, no level' },
     { slug: 'microsoft-valid-parentheses', tier: 'possible', why: 'PracHub SWE technical screen 2026 and InterviewDB Mar 2026, no level' },
     { slug: 'intuit-lfu-cache', tier: 'possible', why: 'LRU then LFU in full time phone screens, Jul and Sep 2025' },
+  ],
+  linkedin: [
+    { slug: 'microsoft-number-of-islands', tier: 'likely', why: 'An India intern final named it (Dec 2022), and island variants came up in 9 full time LinkedIn screens and onsites, Sep 2025 to Apr 2026' },
+    { slug: 'microsoft-merge-intervals', tier: 'likely', why: 'A US intern technical round, Nov 2022 (an old report); a staff AI coding round used modified merge intervals in Jan 2026' },
+    { slug: 'linkedin-phone-words', tier: 'possible', why: 'The most reported LinkedIn coding question of 2025 to 2026: 9 or more full time phone screens, SDE 2 to senior, none intern' },
+    { slug: 'linkedin-nested-weight-sum', tier: 'possible', why: 'First on the 30 day tagged list; 7 IC2 phone screens Oct 2025 to Oct 2026, one in the US' },
+    { slug: 'linkedin-connection-distance', tier: 'possible', why: '6 full time reports Oct 2025 to Aug 2026, IC2 to senior; BFS on LinkedIn\'s own graph' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'LRU from scratch in a full time phone screen (Feb 2026), and LRU with hit counters in the AI coding round (Sep 2026)' },
+    { slug: 'linkedin-word-distance', tier: 'possible', why: 'A senior phone screen in Mar 2026 plus 3 phone screen sources on 1point3acres, Aug to Oct 2026' },
+    { slug: 'microsoft-course-schedule', tier: 'possible', why: 'Course Schedule II variants in 3 full time loops, Oct 2025 to Aug 2026' },
+    { slug: 'rippling-common-ancestors', tier: 'possible', why: 'The same parent-child pairs question in an SSE screen, Mar 2026; two US interns got the binary tree LCA' },
+    { slug: 'hubspot-find-spammer', tier: 'possible', why: 'Find the celebrity in two IC2 onsite rounds, Feb and Mar 2026' },
+    { slug: 'decagon-function-exclusive-time', tier: 'possible', why: 'One onsite with 3 years of experience, Oct 2025, and 2 sources on 1point3acres, Nov 2025' },
+    { slug: 'linkedin-max-stack', tier: 'unlikely', why: 'A LeetCode Hard class design, 5 reports Nov 2025 to Oct 2026, IC2 to staff and mostly infrastructure; interns get two mediums' },
   ],
 }
 
