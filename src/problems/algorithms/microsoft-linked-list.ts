@@ -1,0 +1,301 @@
+import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import { leetcodeRunners } from '../leetcode'
+import spec from './microsoft-linked-list.leetcode.json'
+import referenceJavaScript from './microsoft-linked-list.reference.js?raw'
+import referencePython from './microsoft-linked-list.reference.py?raw'
+import starterJavaScript from './microsoft-linked-list.starter.js?raw'
+import starterPython from './microsoft-linked-list.starter.py?raw'
+
+const leetcode = spec as LeetCodeSpec
+
+const description = `
+<p>Build a singly linked list from scratch, <code>LinkedList</code>, on top
+of the <code>ListNode</code> class the starter gives you. Values are
+integers and indexes start at 0. Each level adds methods to the same
+class.</p>
+
+<p>Each case is two lines: the operations, then their arguments. The judge
+builds the object with the first one and calls the rest in order. The answer
+is what each call returned, with <code>null</code> for the constructor and for
+a method that returns nothing. <code>toList()</code> is how the judge looks
+inside, so it has to walk the nodes you built.</p>
+`
+
+const glassdoor = (id: string, label: string) =>
+  `<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW${id}.htm" target="_blank" rel="noreferrer">${label}</a>`
+
+const source = `
+<p>Linked lists are the topic Microsoft intern reports name most often, and
+one candidate's advice was simply to "work on linked lists a lot". A Redmond
+SWE intern final in September 2025, on what the candidate called "a more
+systems heavy role", asked to implement a linked list from scratch plus a
+hash map (${glassdoor('100255157', 'Glassdoor')}). A Redmond intern report
+from August 2026 had a "Linked Lists based design question"
+(${glassdoor('105017970', 'Glassdoor')}).</p>
+<p>Reverse a linked list, level 2 here, came up in intern rounds in Vancouver
+in May 2024 (${glassdoor('87709481', 'Glassdoor')}), Tel Aviv in November
+2024 (${glassdoor('93045543', 'Glassdoor')}) and Belgrade in July 2026
+(${glassdoor('104892447', 'Glassdoor')}).</p>
+<p>The reports do not give the exact methods. Level 1 follows LeetCode 707,
+Design Linked List, level 2 is LeetCode 206 and 92 on your own list, and
+level 3 is LeetCode 876 and 61. Expect the interviewer to forbid copying the
+values into an array, and to ask for complexity after every method.</p>
+`
+
+export const microsoftLinkedList: Problem = {
+  slug: 'microsoft-linked-list',
+  title: 'Linked List From Scratch',
+  difficulty: 'Medium',
+  budgetMinutes: 40,
+  companies: ['microsoft'],
+  category: 'algorithm',
+  group: 'algorithms',
+  topics: ['Linked list', 'Design', 'Two pointers'],
+  oopFocus: [
+    'Put a sentinel node in front so index 0 is not a special case',
+    'Keep a tail pointer and a size, and keep them right after every rewire',
+    'Reverse by moving next pointers, never by copying values out',
+  ],
+  summary:
+    'A singly linked list built from nodes: get, add and delete by index, then reverse the list and a range in place, then find the middle and rotate.',
+  source,
+  description,
+  functional: true,
+  leetcode,
+  levels: [
+    {
+      level: 1,
+      minutes: 20,
+      title: 'Add, delete, read',
+      goal: 'Index based operations on nodes, with a sentinel and a tail',
+      description: 'Get, insert and delete by index, and add at either end.',
+      statement: `
+<p>Implement the <code>LinkedList</code> class:</p>
+<ul>
+  <li><code>LinkedList()</code> starts empty.</li>
+  <li><code>int get(int index)</code> returns the value at <code>index</code>, or <code>-1</code> if the index is not in the list.</li>
+  <li><code>void addAtHead(int val)</code> puts a node with <code>val</code> before the first node, so it becomes the first node.</li>
+  <li><code>void addAtTail(int val)</code> puts a node with <code>val</code> after the last node.</li>
+  <li><code>void addAtIndex(int index, int val)</code> puts a node with <code>val</code> before the node at <code>index</code>. If <code>index</code> equals the length, the node goes at the end. If it is greater than the length, or negative, nothing happens.</li>
+  <li><code>void deleteAtIndex(int index)</code> deletes the node at <code>index</code> if that index is in the list, and does nothing otherwise.</li>
+  <li><code>int[] toList()</code> returns the values from first to last, an empty list when there are none.</li>
+</ul>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>0 &lt;= val &lt;= 1000</code></li>
+  <li><code>-1 &lt;= index &lt;= 3 * 10<sup>4</sup></code></li>
+  <li>At most <code>3 * 10<sup>4</sup> + 10</code> calls per case.</li>
+  <li>Use your own nodes. Do not keep the values in a built in list or array.</li>
+</ul>
+<p><strong>Follow-up:</strong> a hidden case adds 15,000 nodes at the tail
+and then 15,000 at the head, with a 400 ms limit. Walking from the head to
+find the end on every <code>addAtTail</code> is O(n) per call and runs out of
+time. Can you make <code>addAtHead</code> and <code>addAtTail</code> O(1)?</p>
+`,
+    },
+    {
+      level: 2,
+      minutes: 10,
+      title: 'Reverse',
+      goal: 'Rewire next pointers in place',
+      description: 'Reverse the whole list, then only the nodes between two indexes.',
+      statement: `
+<p>Add two methods. Both change the list in place by moving
+<code>next</code> pointers. Do not read the values into an array and write
+them back.</p>
+<ul>
+  <li><code>void reverse()</code> reverses the whole list. The old last node becomes the first.</li>
+  <li><code>void reverseBetween(int left, int right)</code> reverses the nodes from index <code>left</code> to index <code>right</code>, both included, and leaves every other node where it was.</li>
+</ul>
+<p>Every level 1 method keeps working afterwards. In particular
+<code>addAtTail</code> has to add after the node that is last now, not the
+one that was last before the reverse.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>The level 1 constraints hold.</li>
+  <li><code>0 &lt;= left &lt;= right &lt; length</code> on every <code>reverseBetween</code> call.</li>
+</ul>
+<p><strong>Follow-up:</strong> can you do <code>reverseBetween</code> in one
+pass with O(1) extra memory?</p>
+`,
+    },
+    {
+      level: 3,
+      minutes: 10,
+      title: 'Middle and rotate',
+      goal: 'Fast and slow pointers, and cutting a list in two',
+      description: 'Find the middle value with two pointers, and rotate the list right by k.',
+      statement: `
+<p>Add two more methods:</p>
+<ul>
+  <li><code>int middle()</code> returns the value of the middle node, or <code>-1</code> if the list is empty. With an even length there are two middle nodes; return the second one, the node at index <code>length / 2</code>.</li>
+  <li><code>void rotate(int k)</code> rotates the list to the right by <code>k</code> places: the last <code>k</code> nodes, in order, move to the front. <code>k</code> may be larger than the length, and rotating by the length changes nothing.</li>
+</ul>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>The level 1 and 2 constraints hold.</li>
+  <li><code>0 &lt;= k &lt;= 2 * 10<sup>9</sup></code></li>
+</ul>
+<p><strong>Follow-up:</strong> find the middle in one pass without using the
+length you store. That is the version an interviewer asks for when the
+list is handed to you as a bare head node.</p>
+`,
+    },
+  ],
+  hints: [
+    'Start with a dummy node whose next is the real head. The node before index i is then i steps from the dummy for every i, including 0, and inserting or deleting never needs an "is this the head" branch.',
+    'Store the size so out of range checks are O(1), and store a pointer to the last node so addAtTail does not walk the list. Every method that can change which node is last has to update that pointer.',
+    'deleteAtIndex on the last node moves the tail back to the node before it. Forgetting this is the usual bug: the next addAtTail hangs the new node off a node that is no longer in the list.',
+    'To reverse, walk with three pointers: prev, node and the saved next. Point node.next at prev, then step all three forward. For a range, stop the node before left first, reverse right - left + 1 nodes, and reconnect both ends.',
+    'For middle, move slow one step and fast two steps until fast or fast.next is null. For rotate, reduce k modulo the length, cut after node length - k - 1, and join the old tail to the old head.',
+  ],
+  editorial: `
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Singly or doubly linked?</strong> Singly here. Doubly linked makes deleting a node you already hold O(1), which is what an LRU cache needs, and costs one more pointer per node.</li>
+  <li><strong>What happens on a bad index?</strong> <code>get</code> returns <code>-1</code>, the others do nothing. Ask; throwing is just as reasonable in real code.</li>
+  <li><strong>Can <code>addAtIndex</code> take the length?</strong> Yes, and it appends. One past that is ignored.</li>
+  <li><strong>Can I use an array underneath?</strong> No. The whole question is the pointer work.</li>
+  <li><strong>Which middle on an even length?</strong> The second, index <code>length / 2</code>, which is what plain fast and slow pointers give.</li>
+</ul>
+
+<h3>A sentinel and a tail</h3>
+<p>Most linked list bugs are at the head. A dummy node in front of the real
+head removes them: the node before index <code>i</code> is always
+<code>i</code> steps from the dummy, so insert and delete are the same three
+lines for every index.</p>
+<pre><code>class LinkedList:
+    def __init__(self):
+        self.dummy = ListNode()   # dummy.next is the head
+        self.tail = self.dummy    # the last node, the dummy when empty
+        self.size = 0
+
+    def _before(self, index):
+        node = self.dummy
+        for _ in range(index):
+            node = node.next
+        return node
+
+    def get(self, index):
+        if index &lt; 0 or index &gt;= self.size:
+            return -1
+        return self._before(index).next.val
+
+    def addAtTail(self, val):
+        self.tail.next = ListNode(val)
+        self.tail = self.tail.next
+        self.size += 1
+
+    def addAtIndex(self, index, val):
+        if index &lt; 0 or index &gt; self.size:
+            return
+        if index == self.size:
+            return self.addAtTail(val)
+        before = self._before(index)
+        before.next = ListNode(val, before.next)
+        self.size += 1
+
+    def deleteAtIndex(self, index):
+        if index &lt; 0 or index &gt;= self.size:
+            return
+        before = self._before(index)
+        if before.next is self.tail:
+            self.tail = before        # deleting the last node
+        before.next = before.next.next
+        self.size -= 1</code></pre>
+<ul>
+  <li><code>addAtHead(val)</code> is <code>addAtIndex(0, val)</code>. With the dummy, that needs no branch at all.</li>
+  <li>Routing <code>addAtIndex(size, val)</code> through <code>addAtTail</code> means only one place creates a last node, so only one place has to move <code>tail</code> forward.</li>
+  <li><code>tail</code> starts as the dummy, so <code>addAtTail</code> on an empty list hangs the node off the dummy, which is exactly where the head belongs.</li>
+</ul>
+
+<h3>Level 2: reverse by rewiring</h3>
+<pre><code>def reverseBetween(self, left, right):
+    before = self._before(left)
+    first = before.next              # becomes the last node of the run
+    prev, node = None, first
+    for _ in range(right - left + 1):
+        nxt = node.next
+        node.next = prev
+        prev, node = node, nxt
+    before.next = prev               # prev is the new first node of the run
+    first.next = node                # node is whatever came after the run
+    if node is None:
+        self.tail = first
+
+def reverse(self):
+    if self.size &gt; 1:
+        self.reverseBetween(0, self.size - 1)</code></pre>
+<p>When the loop ends, <code>prev</code> is the old node at <code>right</code>
+and <code>node</code> is the one after it. Two assignments stitch the run
+back in. If the run reached the end of the list, its old first node is the
+new tail. Writing <code>reverse</code> as a call to
+<code>reverseBetween</code> keeps the tail update in one place.</p>
+<p>Why not copy the values into an array, reverse it and write them back? It
+gives the right <code>toList</code>, and it is still the wrong answer in an
+interview. It uses O(n) extra memory, and it does not move nodes. Any caller
+holding a reference to a node now sees a different value in it. That breaks
+an LRU cache whose hash map points at nodes. It is also not the skill the
+question is checking.</p>
+
+<h3>Level 3: two pointers and a cut</h3>
+<pre><code>def middle(self):
+    slow = fast = self.dummy.next
+    if slow is None:
+        return -1
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    return slow.val
+
+def rotate(self, k):
+    if self.size &lt; 2:
+        return
+    k %= self.size
+    if k == 0:
+        return
+    new_tail = self._before(self.size - k)   # node size - k - 1
+    new_head = new_tail.next
+    self.tail.next = self.dummy.next         # old tail to old head
+    self.dummy.next = new_head
+    new_tail.next = None
+    self.tail = new_tail</code></pre>
+<ul>
+  <li><code>fast</code> covers two nodes per step, so when it falls off the end <code>slow</code> has covered half. On 6 nodes it stops at index 3, the second middle. Starting <code>fast</code> one node ahead gives the first middle instead.</li>
+  <li>Reduce <code>k</code> first. <code>k</code> can be two billion, and stepping that many times around a short list is the classic time limit failure.</li>
+  <li>Rotation joins the list into a ring and cuts it somewhere else. Set <code>new_tail.next = None</code> last, or the list stays a ring and <code>toList</code> never ends.</li>
+</ul>
+
+<h3>Complexity</h3>
+<p><code>addAtHead</code> and <code>addAtTail</code> are O(1).
+<code>get</code>, <code>addAtIndex</code> and <code>deleteAtIndex</code> are
+O(index). <code>reverseBetween</code> is O(right) time and O(1) memory, and
+<code>reverse</code>, <code>middle</code>, <code>rotate</code> and
+<code>toList</code> are O(n). Memory is one node per value.</p>
+
+<h3>Common traps</h3>
+<ul>
+  <li>No tail pointer. Every <code>addAtTail</code> walks the list, and the hidden case with 15,000 appends runs out of time.</li>
+  <li>A tail pointer that goes stale. Deleting the last node, reversing, and rotating all change which node is last. A stale tail makes the next <code>addAtTail</code> attach to a node that is no longer reachable, and the value silently disappears.</li>
+  <li>Special-casing the head without a dummy, and getting one of the cases wrong: deleting the only node, inserting at 0 into an empty list.</li>
+  <li>Losing the rest of the list during a reverse by overwriting <code>node.next</code> before saving it.</li>
+  <li>Not decrementing <code>size</code> on delete, or incrementing it on an ignored <code>addAtIndex</code>.</li>
+  <li>Forgetting <code>k %= size</code> in <code>rotate</code>, or dividing by zero on an empty list.</li>
+</ul>
+
+<h3>Follow-ups</h3>
+<ul>
+  <li><strong>Plus a hash map.</strong> The 2025 report paired this with a hash map from scratch. A chained hash map is an array of these lists: hash the key to a bucket, then search, insert or delete in that bucket's list. Talk through the load factor and resizing when buckets get long.</li>
+  <li><strong>Doubly linked.</strong> Add <code>prev</code> pointers and a dummy at each end. <code>get</code> can then walk from whichever end is closer, and removing a node you already hold is O(1). That is the structure inside an LRU cache.</li>
+  <li><strong>Cycle detection.</strong> If a bug could leave a ring, Floyd's algorithm (the same fast and slow pointers) finds it in O(n) time and O(1) memory.</li>
+  <li><strong>Why storage systems still use lists.</strong> Free block lists, the run of blocks in a file, and the order of entries in a write ahead log are all lists. The question is less about the textbook structure than about whether you can keep a few pointers and a size consistent through every edit.</li>
+</ul>
+`,
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: leetcodeRunners(leetcode, ['python', 'javascript']),
+  reference: { python: referencePython, javascript: referenceJavaScript },
+  loadTests: () =>
+    import('./microsoft-linked-list.tests.json').then((module) => module.default as TestCase[]),
+}

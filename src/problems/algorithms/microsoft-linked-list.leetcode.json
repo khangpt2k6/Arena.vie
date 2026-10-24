@@ -1,0 +1,49 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "LinkedList",
+      "constructorParams": [],
+      "methods": [
+        { "name": "get", "params": [{ "name": "index", "type": "integer" }], "returns": "integer" },
+        { "name": "addAtHead", "params": [{ "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "addAtTail", "params": [{ "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "addAtIndex", "params": [{ "name": "index", "type": "integer" }, { "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "deleteAtIndex", "params": [{ "name": "index", "type": "integer" }], "returns": "void" },
+        { "name": "toList", "params": [], "returns": "integer[]" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "LinkedList",
+      "constructorParams": [],
+      "methods": [
+        { "name": "get", "params": [{ "name": "index", "type": "integer" }], "returns": "integer" },
+        { "name": "addAtHead", "params": [{ "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "addAtTail", "params": [{ "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "addAtIndex", "params": [{ "name": "index", "type": "integer" }, { "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "deleteAtIndex", "params": [{ "name": "index", "type": "integer" }], "returns": "void" },
+        { "name": "toList", "params": [], "returns": "integer[]" },
+        { "name": "reverse", "params": [], "returns": "void" },
+        { "name": "reverseBetween", "params": [{ "name": "left", "type": "integer" }, { "name": "right", "type": "integer" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "LinkedList",
+      "constructorParams": [],
+      "methods": [
+        { "name": "get", "params": [{ "name": "index", "type": "integer" }], "returns": "integer" },
+        { "name": "addAtHead", "params": [{ "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "addAtTail", "params": [{ "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "addAtIndex", "params": [{ "name": "index", "type": "integer" }, { "name": "val", "type": "integer" }], "returns": "void" },
+        { "name": "deleteAtIndex", "params": [{ "name": "index", "type": "integer" }], "returns": "void" },
+        { "name": "toList", "params": [], "returns": "integer[]" },
+        { "name": "reverse", "params": [], "returns": "void" },
+        { "name": "reverseBetween", "params": [{ "name": "left", "type": "integer" }, { "name": "right", "type": "integer" }], "returns": "void" },
+        { "name": "middle", "params": [], "returns": "integer" },
+        { "name": "rotate", "params": [{ "name": "k", "type": "integer" }], "returns": "void" }
+      ]
+    }
+  ]
+}
