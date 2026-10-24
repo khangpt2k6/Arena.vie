@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "cycleDays",
+      "params": [{ "name": "dates", "type": "list<string>" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "billingCycle",
+      "params": [{ "name": "dates", "type": "list<string>" }],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "recurringCharges",
+      "params": [{ "name": "transactions", "type": "list<list<string>>" }],
+      "returns": "list<list<string>>"
+    }
+  ]
+}

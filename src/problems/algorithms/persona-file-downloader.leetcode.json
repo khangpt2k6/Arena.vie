@@ -1,0 +1,34 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "FileDownloader",
+      "constructorParams": [{ "name": "fileSize", "type": "integer" }, { "name": "chunkSize", "type": "integer" }],
+      "methods": [
+        { "name": "receive", "params": [{ "name": "start", "type": "integer" }, { "name": "end", "type": "integer" }], "returns": "integer" },
+        { "name": "isComplete", "params": [], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "FileDownloader",
+      "constructorParams": [{ "name": "fileSize", "type": "integer" }, { "name": "chunkSize", "type": "integer" }],
+      "methods": [
+        { "name": "receive", "params": [{ "name": "start", "type": "integer" }, { "name": "end", "type": "integer" }], "returns": "integer" },
+        { "name": "isComplete", "params": [], "returns": "boolean" },
+        { "name": "missingChunks", "params": [], "returns": "integer[]" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "FileDownloader",
+      "constructorParams": [{ "name": "fileSize", "type": "integer" }, { "name": "chunkSize", "type": "integer" }],
+      "methods": [
+        { "name": "receive", "params": [{ "name": "start", "type": "integer" }, { "name": "end", "type": "integer" }], "returns": "integer" },
+        { "name": "isComplete", "params": [], "returns": "boolean" },
+        { "name": "missingChunks", "params": [], "returns": "integer[]" },
+        { "name": "nextRequests", "params": [{ "name": "k", "type": "integer" }], "returns": "integer[][]" }
+      ]
+    }
+  ]
+}

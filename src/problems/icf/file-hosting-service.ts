@@ -42,13 +42,22 @@ returns the failure value named in its own section.</p>
 const source = `
 <p>This follows the four level format of the 90 minute CodeSignal assessment,
 where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
+<p>Persona's full time online assessment is this kind of task. A 1point3acres
+<a href="https://www.1point3acres.com/interview/thread/1065856" target="_blank" rel="noreferrer">guide from May 2024</a>
+describes a cloud storage system with file operations, users, backups and
+queries; an
+<a href="https://www.1point3acres.com/interview/thread/1146446" target="_blank" rel="noreferrer">SDE 2026 tech screen OA</a>
+in September 2025 was the same multi-level cloud storage problem; and a
+<a href="https://www.1point3acres.com/interview/thread/1182012" target="_blank" rel="noreferrer">July 2026 OA</a>
+was a progressive file system in four levels. The bodies are behind a login,
+so Persona's exact methods may differ from these.</p>
 `
 
 export const fileHostingService: Problem = {
   slug: 'file-hosting-service',
   title: 'File Hosting Service',
   difficulty: 'Medium',
-  companies: ['hubspot'],
+  companies: ['hubspot', 'persona'],
   budgetMinutes: 40,
   category: 'icf',
   group: 'simulation',

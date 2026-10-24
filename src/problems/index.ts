@@ -47,6 +47,9 @@ import { doordashMaxCalories } from './algorithms/doordash-max-calories'
 import { doordashDeliverySpeed } from './algorithms/doordash-delivery-speed'
 import { doordashDasherPay } from './algorithms/doordash-dasher-pay'
 import { doordashIncreasingPath } from './algorithms/doordash-increasing-path'
+import { personaGoLinks } from './algorithms/persona-go-links'
+import { personaFileDownloader } from './algorithms/persona-file-downloader'
+import { personaBillingCycle } from './algorithms/persona-billing-cycle'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -218,6 +221,9 @@ export const problems: Problem[] = [
   doordashMaxCalories,
   doordashDeliverySpeed,
   doordashDasherPay,
+  personaGoLinks,
+  personaFileDownloader,
+  personaBillingCycle,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,

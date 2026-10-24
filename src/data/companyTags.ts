@@ -137,7 +137,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: null,
     mark: 'P',
     tone: 4,
-    rounds: 'TODO',
+    rounds: 'Intern OA: HackerRank LeetCode mediums (intervals, coin change) through 2022, a practical file downloader in 2023; full time: CodeSignal multi-level OA, 60 minute AI-enabled practical screen (go-link shortener), onsite with code review, data modeling and refactoring',
   },
   servicenow: {
     id: 'servicenow',
@@ -260,6 +260,15 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-number-of-islands', tier: 'possible', why: 'E4 tech screen May 2025: dasher availability areas, number of islands style' },
     { slug: 'rippling-network-infection', tier: 'possible', why: 'Phone screen Dec 2025, level not given: build a tree adjacency map, then the time to flood it from one node' },
     { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'E4 phone screen Apr 2025: an LRU cache of dasher to last delivery where only put refreshes an entry' },
+  ],
+  persona: [
+    { slug: 'persona-file-downloader', tier: 'likely', why: 'Internship online test Sep 2023 (1point3acres, title and summary only): a file downloader with a chunk size and data intervals; statement reconstructed' },
+    { slug: 'microsoft-merge-intervals', tier: 'likely', why: 'Summer 2022 intern HackerRank OA (interval merging, 2 reports) and phone screen (interval coverage), 1point3acres Aug to Sep 2021' },
+    { slug: 'servicenow-coin-change', tier: 'likely', why: 'Coin change or an unbounded knapsack variant in the Summer 2022 intern OA and phone screen (3 reports, 2021); none since' },
+    { slug: 'persona-go-links', tier: 'possible', why: 'The newest screen: 60 minute AI-enabled CodeSignal practical, Sep to Oct 2026 (PracHub, 1point3acres), full time Software Engineer' },
+    { slug: 'file-hosting-service', tier: 'possible', why: 'Cloud storage multi-level OA May 2024 and Sep 2025, progressive file system OA Jul 2026 (1point3acres), full time' },
+    { slug: 'in-memory-database', tier: 'possible', why: 'Versioned key-value store OA with prefix scans and TTL (PracHub Apr 2026), Software Engineer, no level' },
+    { slug: 'persona-billing-cycle', tier: 'possible', why: 'Research Scientist coding interview Oct 2025 (Glassdoor, one line); a practical round, statement reconstructed' },
   ],
 }
 

@@ -32,6 +32,14 @@ the follow-up that fits an Azure Storage team: given the ranges written so
 far, which bytes still have to be sent. It is close to LeetCode 163, Missing
 Ranges. Ask in the real round whether ranges that only touch end to end
 count as overlapping, because the answer changes level 1.</p>
+<p>Persona asked the same thing of its Summer 2022 interns. Their HackerRank
+online assessment was two mediums in two hours, one of them merging intervals
+(<a href="https://www.1point3acres.com/interview/thread/792197" target="_blank" rel="noreferrer">1point3acres, August 2021</a>;
+a <a href="https://www.1point3acres.com/interview/thread/793662" target="_blank" rel="noreferrer">second report</a>
+in September 2021), and the
+<a href="https://www.1point3acres.com/interview/thread/792548" target="_blank" rel="noreferrer">phone screen</a>
+asked interval coverage, which is close to level 3 here. Only the post titles
+and summaries are public.</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -39,7 +47,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'persona'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

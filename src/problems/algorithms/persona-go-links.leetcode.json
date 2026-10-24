@@ -1,0 +1,46 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "GoLinks",
+      "constructorParams": [],
+      "methods": [
+        { "name": "create", "params": [{ "name": "alias", "type": "string" }, { "name": "url", "type": "string" }], "returns": "boolean" },
+        { "name": "visit", "params": [{ "name": "alias", "type": "string" }], "returns": "string" },
+        { "name": "remove", "params": [{ "name": "alias", "type": "string" }], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "GoLinks",
+      "constructorParams": [],
+      "methods": [
+        { "name": "create", "params": [{ "name": "alias", "type": "string" }, { "name": "url", "type": "string" }], "returns": "boolean" },
+        { "name": "visit", "params": [{ "name": "alias", "type": "string" }], "returns": "string" },
+        { "name": "remove", "params": [{ "name": "alias", "type": "string" }], "returns": "boolean" },
+        { "name": "signIn", "params": [{ "name": "user", "type": "string" }], "returns": "string" },
+        { "name": "signOut", "params": [{ "name": "session", "type": "string" }], "returns": "boolean" },
+        { "name": "createAs", "params": [{ "name": "session", "type": "string" }, { "name": "alias", "type": "string" }, { "name": "url", "type": "string" }], "returns": "boolean" },
+        { "name": "removeAs", "params": [{ "name": "session", "type": "string" }, { "name": "alias", "type": "string" }], "returns": "boolean" },
+        { "name": "ownerOf", "params": [{ "name": "alias", "type": "string" }], "returns": "string" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "GoLinks",
+      "constructorParams": [],
+      "methods": [
+        { "name": "create", "params": [{ "name": "alias", "type": "string" }, { "name": "url", "type": "string" }], "returns": "boolean" },
+        { "name": "visit", "params": [{ "name": "alias", "type": "string" }], "returns": "string" },
+        { "name": "remove", "params": [{ "name": "alias", "type": "string" }], "returns": "boolean" },
+        { "name": "signIn", "params": [{ "name": "user", "type": "string" }], "returns": "string" },
+        { "name": "signOut", "params": [{ "name": "session", "type": "string" }], "returns": "boolean" },
+        { "name": "createAs", "params": [{ "name": "session", "type": "string" }, { "name": "alias", "type": "string" }, { "name": "url", "type": "string" }], "returns": "boolean" },
+        { "name": "removeAs", "params": [{ "name": "session", "type": "string" }, { "name": "alias", "type": "string" }], "returns": "boolean" },
+        { "name": "ownerOf", "params": [{ "name": "alias", "type": "string" }], "returns": "string" },
+        { "name": "topLinks", "params": [{ "name": "k", "type": "integer" }], "returns": "list<string>" },
+        { "name": "linksBy", "params": [{ "name": "user", "type": "string" }], "returns": "list<string>" }
+      ]
+    }
+  ]
+}
