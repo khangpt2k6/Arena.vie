@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS, companiesOf } from '../../data/companyTags'
 import type { CompanyTag, Problem } from '../../problems/types'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
@@ -51,11 +52,39 @@ export function CompanyBar({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const box = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [place, setPlace] = useState<{ top: number; left: number } | null>(null)
+
+  /*
+   * The panel is portalled to the body and fixed under the trigger. Inside the
+   * list page it sat in the bar's stacking context, so the track pills and the
+   * problem card painted over it whatever its z-index. It follows the trigger
+   * on scroll and resize while open.
+   */
+  useLayoutEffect(() => {
+    if (!open) return
+    const follow = () => {
+      const rect = trigger.current?.getBoundingClientRect()
+      if (!rect) return
+      const width = Math.min(320, window.innerWidth - 32)
+      setPlace({ top: rect.bottom + 8, left: Math.max(16, Math.min(rect.left, window.innerWidth - width - 16)) })
+    }
+    follow()
+    window.addEventListener('scroll', follow, true)
+    window.addEventListener('resize', follow)
+    return () => {
+      window.removeEventListener('scroll', follow, true)
+      window.removeEventListener('resize', follow)
+    }
+  }, [open])
 
   useEffect(() => {
     if (!open) return
     const close = (event: MouseEvent) => {
-      if (box.current && !box.current.contains(event.target as Node)) setOpen(false)
+      const target = event.target as Node
+      if (box.current?.contains(target) || panel.current?.contains(target)) return
+      setOpen(false)
     }
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
@@ -119,6 +148,7 @@ export function CompanyBar({
 
       <div ref={box} className="relative">
         <button
+          ref={trigger}
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
@@ -136,11 +166,13 @@ export function CompanyBar({
           </svg>
         </button>
 
-        {open && (
+        {open && place && createPortal(
           <div
+            ref={panel}
             role="dialog"
             aria-label="All companies"
-            className="animate-pop-in absolute left-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-line bg-surface p-2 shadow-float"
+            className="animate-pop-in fixed z-[60] w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-line bg-surface p-2 shadow-float"
+            style={{ top: place.top, left: place.left }}
           >
             <input
               autoFocus
@@ -185,7 +217,8 @@ export function CompanyBar({
               ))}
               {matches.length === 0 && <li className="px-2 py-3 text-[13px] text-muted">No company matches "{query}".</li>}
             </ul>
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
     </div>
