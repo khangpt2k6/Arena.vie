@@ -57,7 +57,7 @@ export function SignedInGate({ children }: { children: ReactNode }) {
     return (
       <Wall title="Rooms unavailable">
         <p>No backend configured.</p>
-        <Link to="/" className="btn-outline press mt-4 h-9 px-3 text-[13px]">
+        <Link to="/problems" className="btn-outline press mt-4 h-9 px-3 text-[13px]">
           Back to problems
         </Link>
       </Wall>

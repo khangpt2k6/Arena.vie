@@ -1,0 +1,100 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { problems } from '../../problems'
+import { Owl } from '../Owl'
+import type { OwlMood } from '../Owl'
+import { Check } from './icons'
+import { reveal } from './motion'
+
+// A real problem for the first step's example row, so its numbers are true.
+const EXAMPLE = problems.find((problem) => problem.slug === 'lru-cache') ?? problems[0]
+
+function PassLine({ label, value }: { label: string; value: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-easy/15 text-grade-pass">
+        <Check className="h-2.5 w-2.5" />
+      </span>
+      <span className="flex-1 truncate">{label}</span>
+      <span className="font-semibold text-grade-pass">{value}</span>
+    </span>
+  )
+}
+
+const STEPS: { mood: OwlMood; title: string; body: string; artifact: ReactNode }[] = [
+  {
+    mood: 'flex',
+    title: 'Pick your round',
+    body: 'Choose the track that matches your loop, or filter the list by company. Every problem has a time budget and a clock you can start.',
+    artifact: (
+      <span className="flex items-center gap-2.5">
+        <span className="min-w-0 flex-1 truncate font-sans text-[13px] font-semibold text-ink">{EXAMPLE.title}</span>
+        <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-soft ring-1 ring-inset ring-line">
+          {EXAMPLE.difficulty}
+        </span>
+        <span className="text-[11.5px] text-muted">{EXAMPLE.budgetMinutes} min</span>
+      </span>
+    ),
+  },
+  {
+    mood: 'coffee',
+    title: 'Write it and run it',
+    body: 'Python or JavaScript in a full editor. Run the sample cases as often as you like; anything you print goes to its own panel and never breaks the judge.',
+    artifact: (
+      <span className="grid gap-1">
+        <span className="text-muted">Run samples</span>
+        <PassLine label="Example 1" value="passed" />
+        <PassLine label="Example 2" value="passed" />
+      </span>
+    ),
+  },
+  {
+    mood: 'celebrate',
+    title: 'Submit for the verdict',
+    body: 'Hidden and performance tests decide it. Design problems also get an analysis of your classes, PR reviews are scored against the planted issues, system design against a rubric.',
+    artifact: (
+      <span className="grid gap-1">
+        <span className="text-muted">Submit</span>
+        <PassLine label="Hidden tests" value="pass" />
+        <PassLine label="Performance tests" value="pass" />
+      </span>
+    ),
+  },
+]
+
+/** Three moves from cold open to verdict, strung along a rope like the corners of a ring. */
+export function HowItWorks() {
+  return (
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-20 border-y border-line bg-surface-alt py-20 sm:py-28">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div ref={reveal} data-reveal className="max-w-[640px]">
+          <p className="l-eyebrow text-amber-text">How it works</p>
+          <h2 id="how-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
+            Three moves to a verdict.
+          </h2>
+        </div>
+
+        <ol className="l-steps mt-14 grid gap-12 lg:grid-cols-3 lg:gap-10">
+          {STEPS.map((step, index) => (
+            <li
+              key={step.title}
+              ref={reveal}
+              data-reveal
+              style={{ '--i': index + 1 } as CSSProperties}
+              className="relative"
+            >
+              <div className="relative z-[1] flex items-end gap-3">
+                <Owl mood={step.mood} size={92} motion="idle" />
+                <span className="mb-2 font-mono text-[13px] font-bold text-muted">0{index + 1}</span>
+              </div>
+              <h3 className="mt-4 font-display text-[22px] font-bold tracking-[-0.02em] text-ink">{step.title}</h3>
+              <p className="mt-2 text-[15.5px] leading-[1.65] text-ink-soft">{step.body}</p>
+              <div className="l-snippet mt-5" aria-hidden="true">
+                {step.artifact}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}

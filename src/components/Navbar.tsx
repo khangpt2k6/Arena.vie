@@ -10,7 +10,7 @@ import { Owl } from './Owl'
 import { useIndicator } from './ui/useIndicator'
 
 const LINKS = [
-  { to: '/', label: 'Problems', end: true },
+  { to: '/problems', label: 'Problems', end: true },
   { to: '/roadmap', label: 'Roadmap' },
   { to: '/progress', label: 'Progress' },
   { to: '/guide', label: 'Scoring' },

@@ -1,0 +1,827 @@
+/*
+ * The landing page: a night arena.
+ *
+ * The logo is an owl perched over a stadium bowl, so the page is the arena
+ * and each interview round is a bout. Two bands are night (the hero and the
+ * waitlist) and stay dark in both themes; everything between them sits on
+ * the app's own paper tokens, so the middle of the page follows the theme
+ * toggle like any other screen.
+ *
+ * Colours come from the tokens in index.css (the night and amber block). The
+ * only literals here are white and black at an alpha, for glass and shade on
+ * the night bands, where a token that flips with the theme would be wrong.
+ *
+ * Every loop below stops at the reduced motion block in index.css.
+ */
+
+html:has(.landing) {
+  scroll-behavior: smooth;
+  /* The sticky header is 64px; anchors land just under it. */
+  scroll-padding-top: 5rem;
+}
+
+.landing {
+  min-height: 100%;
+  overflow-x: clip;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* ---------- type ---------- */
+
+.l-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  font-optical-sizing: auto;
+}
+
+.l-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The amber stroke under the hero's last words. It draws in once, left to
+   right, and clones per line so a wrapped phrase is underlined on both. */
+.l-mark {
+  background-image: linear-gradient(var(--color-amber), var(--color-amber));
+  background-repeat: no-repeat;
+  background-position: 0 94%;
+  background-size: 100% 0.11em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: l-mark-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 350ms both;
+}
+
+@keyframes l-mark-draw {
+  from { background-size: 0% 0.11em; }
+}
+
+/* ---------- lockup ---------- */
+
+.l-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 22px;
+  line-height: 1;
+}
+.l-lockup[data-size="lg"] { font-size: 30px; }
+
+.l-lockup-owl {
+  height: 1.45em;
+  width: 1.45em;
+  flex: none;
+  object-fit: contain;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The logo's own outline is navy, which goes missing on the night bands. A
+   faint sky halo hands it back its silhouette. */
+.l-lockup[data-tone="night"] .l-lockup-owl {
+  filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.5)) drop-shadow(0 0 10px color-mix(in srgb, var(--color-sky) 40%, transparent));
+}
+a:hover > .l-lockup .l-lockup-owl,
+a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(-1px); }
+
+.l-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+.l-wordmark-vie { color: var(--color-brand); }
+.l-wordmark-dot { color: var(--color-amber); }
+.l-lockup[data-tone="night"] .l-wordmark { color: var(--color-night-ink); }
+.l-lockup[data-tone="night"] .l-wordmark-vie { color: var(--color-sky); }
+
+/* ---------- buttons ---------- */
+
+/* The primary call to action: amber, the owl's eyes, with navy text. Used
+   once per band, never twice in one view. */
+.l-cta,
+.l-ghost,
+.l-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  padding: 0.8rem 1.25rem;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 200ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.l-cta:active,
+.l-ghost:active,
+.l-outline:active { transform: scale(0.98); }
+
+.l-cta {
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 12px 28px -14px color-mix(in srgb, var(--color-amber) 80%, transparent);
+}
+.l-cta:hover {
+  background: var(--color-amber-hover);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 16px 32px -14px color-mix(in srgb, var(--color-amber) 90%, transparent);
+}
+.l-cta:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+}
+.l-cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+.l-cta-sm {
+  padding: 0.5rem 0.9rem;
+  font-size: 13.5px;
+  border-radius: 0.7rem;
+}
+
+/* The second action on a night band. */
+.l-ghost {
+  border-color: var(--color-night-line);
+  background: rgb(255 255 255 / 0.04);
+  color: var(--color-night-ink);
+}
+.l-ghost:hover {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.1);
+}
+.l-ghost:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+/* The second action on paper. */
+.l-outline {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.l-outline:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+.l-outline:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+.l-arrow { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+:is(.l-cta, .l-ghost, .l-outline, .l-link):hover .l-arrow { transform: translateX(3px); }
+
+/* An inline link on paper, with a little more weight than body text. */
+.l-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--color-brand);
+  border-radius: 4px;
+}
+.l-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.l-link:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* ---------- header ---------- */
+
+/* Transparent while it sits on the hero, a solid night bar once the page
+   moves. It never turns into paper: the controls in it are drawn for night,
+   and a bar that changed colour mid scroll would ask them to change too. */
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  color: var(--color-night-ink);
+  border-bottom: 1px solid transparent;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+.landing-header[data-solid="true"] {
+  background: color-mix(in srgb, var(--color-night) 96%, transparent);
+  border-bottom-color: var(--color-night-line);
+  box-shadow: 0 12px 32px -22px rgb(0 0 0 / 0.7);
+}
+
+.l-navlink {
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-night-muted);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.l-navlink:hover {
+  color: var(--color-night-ink);
+  background: rgb(255 255 255 / 0.06);
+}
+.l-navlink:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 2px;
+}
+
+/* The app's round controls (theme, sign in), redrawn as glass on night.
+   Their dropdowns keep the app's paper look, which is why this names the
+   control and not the tokens. */
+.landing-header .btn-icon {
+  border-color: var(--color-night-line);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--color-night-ink);
+}
+.landing-header .btn-icon:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.landing-header .btn-icon:focus-visible { outline-color: var(--color-sky); }
+
+.l-skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  border-radius: 0.6rem;
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+  padding: 0.5rem 0.9rem;
+  font-weight: 700;
+  transition: top 160ms ease;
+}
+.l-skip:focus { top: 0.75rem; }
+
+/* ---------- the night bands ---------- */
+
+.l-night {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 55% at 72% 8%, color-mix(in srgb, var(--color-royal) 38%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--color-night) 0%, var(--color-night) 38%, var(--color-night-2) 100%);
+  color: var(--color-night-ink);
+}
+
+/* The spotlight: a narrow cone from above that sways a few degrees. Conic
+   from a point at the top edge, blurred, so it reads as light in haze. */
+.l-spot {
+  position: absolute;
+  top: -6rem;
+  left: var(--spot-x, 64%);
+  z-index: -1;
+  width: 90rem;
+  height: 62rem;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 158deg,
+    color-mix(in srgb, var(--color-sky) 16%, transparent) 172deg,
+    color-mix(in srgb, var(--color-sky) 22%, transparent) 180deg,
+    color-mix(in srgb, var(--color-sky) 16%, transparent) 188deg,
+    transparent 202deg
+  );
+  filter: blur(26px);
+  animation: l-spot-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes l-spot-drift {
+  from { rotate: -5deg; }
+  to   { rotate: 5deg; }
+}
+
+/* The arena floor: a grid in perspective that fades out before the middle
+   of the band, so it is ground and never texture behind the words. */
+.l-floor {
+  position: absolute;
+  inset: auto -20% 0 -20%;
+  z-index: -1;
+  height: 46%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-sky) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-sky) 14%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+}
+
+/* ---------- the hero stage ---------- */
+
+.l-stage {
+  position: relative;
+  /* Room under the frame for the bowl it stands in. */
+  padding-bottom: 9%;
+}
+
+.l-bowl {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -4%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.l-bowl-ring { fill: none; stroke: var(--color-sky); }
+
+/* The frame leans into the light a little on wide screens and squares up
+   under the pointer. */
+.l-stage-frame {
+  position: relative;
+  z-index: 1;
+  transform: perspective(1800px) rotateY(-7deg) rotateX(3deg);
+  transform-origin: 40% 60%;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.l-stage:hover .l-stage-frame { transform: perspective(1800px) rotateY(-2deg) rotateX(1deg); }
+
+@media (max-width: 1023px) {
+  .l-stage-frame,
+  .l-stage:hover .l-stage-frame { transform: none; }
+}
+
+.l-stage-owl {
+  position: absolute;
+  z-index: 2;
+  left: -4%;
+  bottom: 2%;
+}
+
+/* ---------- browser frame ---------- */
+
+.l-frame {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+}
+.l-frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 34px;
+  padding: 0 0.85rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface-alt);
+}
+.l-frame-dots {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.l-frame-dots > span {
+  height: 9px;
+  width: 9px;
+  border-radius: 9999px;
+  background: var(--color-line-strong);
+}
+.l-frame-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  /* Optically centred: the dots on the left would pull it off otherwise. */
+  padding-right: 3.2rem;
+}
+.l-frame-screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--color-surface-alt);
+}
+.l-frame-screen > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* On a night band the chrome is night too, so a light screenshot is the only
+   bright thing on the stage. */
+.l-frame[data-tone="night"] {
+  border-color: rgb(255 255 255 / 0.12);
+  background: var(--color-night-raised);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.2),
+    0 40px 90px -36px rgb(0 0 0 / 0.85),
+    0 0 120px -30px color-mix(in srgb, var(--color-royal) 70%, transparent);
+}
+.l-frame[data-tone="night"] .l-frame-bar {
+  border-bottom-color: rgb(255 255 255 / 0.08);
+  background: var(--color-night-raised);
+}
+.l-frame[data-tone="night"] .l-frame-dots > span { background: rgb(255 255 255 / 0.18); }
+.l-frame[data-tone="night"] .l-frame-title { color: var(--color-night-muted); }
+
+/* ---------- scoreboard ---------- */
+
+.l-scoreboard {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 18px;
+  background: var(--color-night-raised);
+  color: var(--color-night-ink);
+  box-shadow: 0 30px 60px -34px rgb(0 0 0 / 0.75);
+}
+@media (min-width: 1024px) {
+  .l-scoreboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.l-score {
+  padding: 1.1rem 1.25rem 1.2rem;
+  border-color: var(--color-night-line);
+}
+.l-score:nth-child(n + 2) { border-left-width: 1px; }
+.l-score:nth-child(3) { border-left-width: 0; border-top-width: 1px; }
+.l-score:nth-child(4) { border-top-width: 1px; }
+@media (min-width: 1024px) {
+  .l-score { padding: 1.4rem 1.6rem 1.5rem; }
+  .l-score:nth-child(3) { border-left-width: 1px; border-top-width: 0; }
+  .l-score:nth-child(4) { border-top-width: 0; }
+}
+.l-score-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--color-amber);
+}
+
+/* ---------- fight card ---------- */
+
+.l-round-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: none;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 0.45rem 0.9rem 0.45rem 0.5rem;
+  text-align: left;
+  color: var(--color-ink-soft);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.l-round-tab:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+.l-round-tab:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.l-round-tab[aria-selected="true"] {
+  border-color: var(--color-night);
+  background: var(--color-night);
+  color: var(--color-night-ink);
+}
+
+/* From lg up the chips stand up into a card: one row per bout. */
+@media (min-width: 1024px) {
+  .l-round-tab {
+    width: 100%;
+    border-radius: 14px;
+    border-color: transparent;
+    background: transparent;
+    padding: 0.8rem 1rem 0.8rem 0.8rem;
+  }
+  .l-round-tab:hover { background: var(--color-surface-alt); border-color: transparent; }
+  .l-round-tab[aria-selected="true"] { box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--color-night) 70%, transparent); }
+  .l-round-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    right: -0.6rem;
+    top: 50%;
+    height: 0.9rem;
+    width: 0.9rem;
+    translate: 0 -50%;
+    rotate: 45deg;
+    border-radius: 3px;
+    background: var(--color-night);
+  }
+}
+
+.l-round-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 1.75rem;
+  min-width: 2.1rem;
+  border-radius: 9999px;
+  background: var(--color-surface-alt);
+  padding: 0 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-muted);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.l-round-tab[aria-selected="true"] .l-round-num {
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+}
+.l-round-meta { color: var(--color-muted); }
+.l-round-tab[aria-selected="true"] .l-round-meta { color: var(--color-night-muted); }
+
+/* The screenshots stack: every one visited stays mounted underneath, and the
+   current one fades in on top, so a switch never flashes an empty frame. */
+.l-shot {
+  opacity: 0;
+  z-index: 0;
+}
+.l-shot[data-state="under"] { opacity: 1; z-index: 1; }
+.l-shot[data-state="active"] {
+  opacity: 1;
+  z-index: 2;
+  animation: l-shot-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes l-shot-in {
+  from { opacity: 0; transform: scale(1.012); }
+}
+
+.l-round-copy { animation: fade-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* The owl that reacts peeks over the frame's top edge, its lower half behind
+   the frame's bar. */
+.l-peek {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.l-peek-over { position: relative; z-index: 1; }
+
+/* ---------- how it works ---------- */
+
+.l-steps { position: relative; }
+/* The rope between the three steps, at the height of the owls. */
+@media (min-width: 1024px) {
+  .l-steps::before {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 46px;
+    border-top: 2px dashed var(--color-line-strong);
+    z-index: 0;
+  }
+}
+
+.l-snippet {
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-alt);
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+/* ---------- waitlist ---------- */
+
+.l-field {
+  height: 3rem;
+  width: 100%;
+  border: 1px solid var(--color-night-line);
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--color-night-ink);
+  padding: 0 1rem;
+  font-size: 15px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.l-field::placeholder { color: var(--color-night-muted); opacity: 0.8; }
+.l-field:hover { border-color: rgb(255 255 255 / 0.3); }
+.l-field:focus {
+  outline: none;
+  border-color: var(--color-amber);
+  background: rgb(255 255 255 / 0.09);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber) 30%, transparent);
+}
+.l-field[aria-invalid="true"] { border-color: var(--color-hard); }
+
+.l-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 1.25rem;
+  width: 1.25rem;
+  margin-top: 0.1rem;
+  border-radius: 9999px;
+}
+
+/* ---------- faq ---------- */
+
+.l-faq > details { border-bottom: 1px solid var(--color-line); }
+.l-faq > details:first-child { border-top: 1px solid var(--color-line); }
+.l-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 1.15rem 0.25rem;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+  border-radius: 8px;
+}
+.l-faq summary::-webkit-details-marker { display: none; }
+.l-faq summary:hover { color: var(--color-brand); }
+.l-faq summary:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.l-faq-icon {
+  flex: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.l-faq details[open] .l-faq-icon { transform: rotate(45deg); }
+.l-faq details[open] > div { animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- footer ---------- */
+
+.l-footlink {
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.l-footlink:hover { color: var(--color-brand); }
+.l-footlink:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) { scroll-behavior: auto; }
+  .l-spot { animation: none; }
+  .l-stage-frame,
+  .l-stage:hover .l-stage-frame { transition: none; }
+  .l-cta:hover { transform: none; }
+}
+
+/* ---------- scroll motion ---------- */
+
+/* Reveals: anything with data-reveal fades and rises in the first time it
+   scrolls into view (motion.ts flips data-shown). --i staggers siblings that
+   arrive together. The individual translate property, not transform, so an
+   element's own transform is left alone. */
+[data-reveal] {
+  opacity: 0;
+  translate: 0 22px;
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+[data-reveal][data-shown="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Hero parallax. Hero.tsx writes --hero-p, 0 at the top of the page and 1
+   once the hero has scrolled away; each layer moves at its own rate. Unset
+   (reduced motion) means 0, the resting layout. */
+.l-night .l-spot { transform: translate3d(0, calc(var(--hero-p, 0) * 160px), 0); }
+.l-night .l-floor { translate: 0 calc(var(--hero-p, 0) * 90px); }
+.l-bowl {
+  transform: translate3d(0, calc(var(--hero-p, 0) * -40px), 0) scale(calc(1 + var(--hero-p, 0) * 0.08));
+  will-change: transform;
+}
+.l-stage-owl {
+  translate: 0 calc(var(--hero-p, 0) * -120px);
+  will-change: translate;
+}
+.l-hero-copy {
+  translate: 0 calc(var(--hero-p, 0) * 70px);
+  opacity: calc(1 - var(--hero-p, 0) * 0.6);
+  will-change: translate, opacity;
+}
+
+/* The round story on wide screens: a rail that fills as the rounds scroll
+   past, a dot per round, and a stage that holds still beside them. */
+.l-rail {
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.l-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--color-amber), var(--color-royal));
+  transform: scaleY(var(--rail, 0));
+  transform-origin: top;
+  will-change: transform;
+}
+
+.l-step {
+  display: flex;
+  min-height: 56vh;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 0;
+}
+.l-step-body {
+  position: relative;
+  opacity: 0.38;
+  transition: opacity 450ms ease;
+}
+.l-step[data-active="true"] .l-step-body { opacity: 1; }
+.l-step:focus-within .l-step-body { opacity: 1; }
+
+.l-step-dot {
+  position: absolute;
+  left: -42px;
+  top: 1px;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-line-strong);
+  background: var(--color-surface);
+  transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+.l-step[data-passed="true"] .l-step-dot {
+  border-color: var(--color-amber);
+  background: var(--color-amber);
+}
+.l-step[data-active="true"] .l-step-dot {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-amber) 25%, transparent);
+}
+
+.l-stage-sticky {
+  position: sticky;
+  top: max(5rem, calc(50vh - 16.5rem));
+}
+
+/* Pause and play on a frame of clips. */
+.l-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  width: 34px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-night) 82%, transparent);
+  color: var(--color-night-ink);
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
+  opacity: 0.85;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.l-play:hover { opacity: 1; }
+.l-play:active { transform: scale(0.94); }
+.l-play:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .l-step-body { transition: none; }
+}
+
+/* Three owls on one rope would bob in step and look wound up. Offset them. */
+.l-steps > li:nth-child(2) .owl { animation-delay: -1.2s; }
+.l-steps > li:nth-child(3) .owl { animation-delay: -2.4s; }

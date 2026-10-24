@@ -1,0 +1,73 @@
+import type { CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
+import { NOT_AFFILIATED } from './copy'
+import { ArrowRight, Plus } from './icons'
+import { reveal } from './motion'
+
+/*
+ * Native details and summary: keyboard and screen reader behaviour for free,
+ * and every answer is in the page for search and for find in page.
+ *
+ * The account answer is deliberately exact. With Supabase configured, the
+ * editor and the judge sit behind a free sign in (ProblemPage and
+ * CodebasePage lock on `isSupabaseConfigured && !session`), while reading,
+ * the review and design rounds and joining a room as a guest do not.
+ */
+const QUESTIONS = [
+  {
+    q: 'Is it free?',
+    a: 'Yes. Every problem, track and mock interview room is free today. A Pro tier is planned for extras like AI feedback on every round. It has no price yet, and the waitlist is how you hear about it.',
+  },
+  {
+    q: 'Do I need to install anything?',
+    a: 'No. Python runs on Pyodide, about 10 MB that your browser downloads once and caches. JavaScript runs in a fresh web worker for every run. A recent desktop browser is all you need.',
+  },
+  {
+    q: 'Which languages can I use?',
+    a: 'Python and JavaScript. Each problem ships the languages its round uses: every algorithms problem comes in both, the JavaScript track is JavaScript only, and the simulations, OOP drills and codebase rounds are Python. Java and C++ are not supported yet.',
+  },
+  {
+    q: 'Are these real interview questions?',
+    a: `They follow the formats and patterns candidates describe in public interview reports. A problem tagged with a company says which report it is based on. ${NOT_AFFILIATED}`,
+  },
+  {
+    q: 'Do I need an account?',
+    a: 'Not to look around. You can read every problem, do the PR review and system design rounds, and join a mock interview as a guest without one. Running and submitting code takes a free sign in, which also syncs your progress across machines.',
+  },
+]
+
+export function Faq() {
+  return (
+    <section aria-labelledby="faq-title" className="bg-surface py-20 sm:py-28">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
+        <div ref={reveal} data-reveal>
+          <p className="l-eyebrow text-amber-text">Questions</p>
+          <h2 id="faq-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
+            Before you step in.
+          </h2>
+          <p className="mt-5 max-w-[380px] text-[16px] leading-[1.65] text-ink-soft">
+            The quickest answer to most of these is a problem. It takes one click and no install.
+          </p>
+          <Link to="/problems" className="l-cta mt-7">
+            Open the problem list
+            <ArrowRight />
+          </Link>
+        </div>
+
+        <div className="l-faq">
+          {QUESTIONS.map((item, index) => (
+            <details key={item.q} ref={reveal} data-reveal style={{ '--i': index } as CSSProperties}>
+              <summary>
+                {item.q}
+                <span className="l-faq-icon grid h-8 w-8 place-items-center rounded-full border border-line text-ink-soft">
+                  <Plus />
+                </span>
+              </summary>
+              <div className="pb-6 pr-12 text-[15.5px] leading-[1.7] text-ink-soft">{item.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -16,11 +16,23 @@ import { InterviewReviewPage } from './pages/InterviewReviewPage'
 import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
 import { Owl } from './components/Owl'
+import { LandingPage } from './pages/LandingPage'
 
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
 
 export default function App() {
   const { pathname } = useLocation()
+
+  // The landing page brings its own header and footer, so it skips the app's
+  // navbar, storage banner and first visit walkthrough entirely.
+  if (pathname === '/') {
+    return (
+      <ErrorBoundary resetKey={pathname}>
+        <LandingPage />
+      </ErrorBoundary>
+    )
+  }
+
   return (
     <div className="flex h-full flex-col">
       <Navbar />
@@ -29,7 +41,7 @@ export default function App() {
       <main className="min-h-0 flex-1">
         <ErrorBoundary resetKey={pathname}>
           <Routes>
-            <Route path="/" element={<ProblemListPage />} />
+            <Route path="/problems" element={<ProblemListPage />} />
             <Route path="/problem/:slug" element={<ProblemRoute />} />
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/progress" element={<ProgressPage />} />
@@ -71,7 +83,7 @@ export default function App() {
               }
             />
             <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/problems" replace />} />
           </Routes>
         </ErrorBoundary>
       </main>

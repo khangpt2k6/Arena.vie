@@ -60,7 +60,8 @@ export function ProblemListPage() {
   const [topic, setTopic] = useState<string | null>(null)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
-  // In the URL, so /?company=hubspot is a link worth sharing.
+  // In the URL, so /problems?company=hubspot is a link worth sharing. Old
+  // links to /?company=hubspot still land here: the landing page forwards them.
   const [params, setParams] = useSearchParams()
   const companyParam = params.get('company')
   const company: CompanyTag | null =

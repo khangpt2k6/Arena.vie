@@ -1,0 +1,209 @@
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { RefObject } from 'react'
+
+/*
+ * The landing page's scroll motion, without a motion library: one shared
+ * IntersectionObserver for reveals, rAF throttled scroll reads for the few
+ * things that track scroll position, and CSS transitions for the moving.
+ * Only transform and opacity ever animate, so nothing here causes layout.
+ *
+ * Under prefers-reduced-motion every piece settles at its end state at once:
+ * reveals are already shown (landing.css), counters print their final value,
+ * and the scroll trackers never attach.
+ */
+
+const REDUCED = '(prefers-reduced-motion: reduce)'
+
+export function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia(REDUCED).matches
+  } catch {
+    return false
+  }
+}
+
+/* ---------- media queries ---------- */
+
+function subscribeQuery(query: string) {
+  return (onChange: () => void) => {
+    try {
+      const media = window.matchMedia(query)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    } catch {
+      return () => {}
+    }
+  }
+}
+
+const subscribers = new Map<string, (onChange: () => void) => () => void>()
+
+/** True while `query` matches. One subscribe function per query, so React never resubscribes. */
+export function useMediaQuery(query: string, fallback = false): boolean {
+  let subscribe = subscribers.get(query)
+  if (!subscribe) {
+    subscribe = subscribeQuery(query)
+    subscribers.set(query, subscribe)
+  }
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      try {
+        return window.matchMedia(query).matches
+      } catch {
+        return fallback
+      }
+    },
+    () => fallback,
+  )
+}
+
+/* ---------- reveals ---------- */
+
+let revealer: IntersectionObserver | null = null
+
+function show(node: Element) {
+  node.setAttribute('data-shown', 'true')
+}
+
+function getRevealer(): IntersectionObserver | null {
+  if (revealer) return revealer
+  if (typeof IntersectionObserver === 'undefined') return null
+  revealer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        show(entry.target)
+        revealer?.unobserve(entry.target)
+      }
+    },
+    // Fire a little before the element's top reaches the fold, so the motion
+    // finishes while it is being looked at rather than after.
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+  )
+  return revealer
+}
+
+/**
+ * A callback ref: pass it as `ref={reveal}` to anything with `data-reveal`.
+ * Each element fades and rises in once, the first time it scrolls into view.
+ * A `--i` custom property on the element staggers siblings (see landing.css).
+ */
+export function reveal(node: HTMLElement | null): (() => void) | undefined {
+  if (!node) return undefined
+  const observer = getRevealer()
+  if (!observer) {
+    show(node)
+    return undefined
+  }
+  observer.observe(node)
+  return () => observer.unobserve(node)
+}
+
+/* ---------- in view ---------- */
+
+/** Whether the element is at least `ratio` visible. Updates both ways. */
+export function useInView<T extends Element>(ref: RefObject<T | null>, ratio = 0.35): boolean {
+  const [inView, setInView] = useState(false)
+  useEffect(() => {
+    const node = ref.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= ratio),
+      { threshold: [0, ratio, 1] },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [ref, ratio])
+  return inView
+}
+
+/* ---------- count up ---------- */
+
+/**
+ * A number that counts up from zero the first time `ref` comes into view.
+ * Eased out, so it lands softly on the real value rather than stopping.
+ */
+export function useCountUp<T extends Element>(ref: RefObject<T | null>, target: number, duration = 1100): number {
+  const [value, setValue] = useState(target)
+  const started = useRef(false)
+
+  // A layout effect, so the drop to zero happens before the first paint and
+  // a counter already on screen never flashes its final value first.
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node || started.current || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return
+    setValue(0)
+    let frame = 0
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || started.current) return
+        started.current = true
+        observer.disconnect()
+        const begin = performance.now()
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - begin) / duration)
+          const eased = 1 - Math.pow(1 - t, 3)
+          setValue(Math.round(target * eased))
+          if (t < 1) frame = requestAnimationFrame(tick)
+        }
+        frame = requestAnimationFrame(tick)
+      },
+      { threshold: 0.4 },
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      // Unmounted mid count: the next mount starts from the real number.
+      if (!started.current) setValue(target)
+    }
+  }, [ref, target, duration])
+
+  return value
+}
+
+/* ---------- scroll progress ---------- */
+
+/**
+ * Calls `onProgress` with how far the page has scrolled through `ref`, from
+ * 0 (its top at `start` of the viewport) to 1 (its bottom at `end`), at most
+ * once a frame. The caller writes the number to a CSS custom property, so a
+ * scroll never re-renders React.
+ */
+export function useScrollProgress<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  onProgress: (progress: number) => void,
+  { start = 0, end = 0, enabled = true }: { start?: number; end?: number; enabled?: boolean } = {},
+): void {
+  const callback = useRef(onProgress)
+  useEffect(() => {
+    callback.current = onProgress
+  })
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node || !enabled || prefersReducedMotion()) return
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const box = node.getBoundingClientRect()
+      const viewport = window.innerHeight
+      const from = box.top - viewport * start
+      const span = box.height - viewport * (end - start)
+      const progress = span > 0 ? Math.min(1, Math.max(0, -from / span)) : 0
+      callback.current(progress)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+    }
+  }, [ref, start, end, enabled])
+}

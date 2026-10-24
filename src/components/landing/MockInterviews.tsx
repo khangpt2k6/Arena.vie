@@ -1,0 +1,89 @@
+import { Link } from 'react-router-dom'
+import { track } from '../../lib/analytics'
+import { Owl } from '../Owl'
+import { BrowserFrame, shotSources } from './BrowserFrame'
+import { ArrowRight } from './icons'
+import { reveal } from './motion'
+
+const MOCK_SHOT = shotSources('mock')
+
+const STEPS = [
+  {
+    title: 'Host a room',
+    body: 'Pick a problem from the list, or open a design round on a shared whiteboard. Hosting takes a free sign in.',
+  },
+  {
+    title: 'Send the invite',
+    body: 'Share the six character code or the invite link. Your candidate joins as a guest, no account needed.',
+  },
+  {
+    title: 'Run the round together',
+    body: 'One shared editor, a running clock, audio and video in the room, and private notes only the interviewer sees.',
+  },
+]
+
+/**
+ * Mock interview rooms, told as three steps. Every line here is something
+ * the lobby and the room actually do (src/pages/InterviewLobbyPage.tsx,
+ * src/components/room), and signed in hosts also get their past rooms at
+ * /interview/history.
+ */
+export function MockInterviews() {
+  return (
+    <section id="mock" aria-labelledby="mock-title" className="scroll-mt-20 bg-surface py-20 sm:py-28">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+        <div ref={reveal} data-reveal>
+          <p className="l-eyebrow text-amber-text">Mock interviews</p>
+          <h2 id="mock-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
+            Bring a friend into the ring.
+          </h2>
+          <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">
+            Practicing alone only gets you so far. Trade rounds with a friend: one of you interviews, the other
+            solves, and you both see the same code as it is typed.
+          </p>
+
+          <ol className="mt-8 grid gap-5">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-night font-mono text-[12px] font-bold text-amber">
+                  {index + 1}
+                </span>
+                <span>
+                  <span className="block text-[16px] font-bold text-ink">{step.title}</span>
+                  <span className="mt-1 block text-[15px] leading-[1.6] text-ink-soft">{step.body}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link to="/interview" className="l-outline" onClick={() => track('landing_cta', { cta: 'mock' })}>
+              Open the interview lobby
+              <ArrowRight />
+            </Link>
+            <Link to="/guide" className="l-link">
+              Read the scoring guide
+            </Link>
+          </div>
+        </div>
+
+        <div ref={reveal} data-reveal className="relative pt-14 [--i:2] lg:pt-0">
+          <div className="l-peek -top-1 left-6 -translate-y-[52%] sm:left-10 lg:top-0">
+            <Owl mood="music" size={112} motion="idle" alt="The owl coding with headphones on" />
+          </div>
+          <BrowserFrame title="Interview rooms" className="l-peek-over">
+            <img
+              {...MOCK_SHOT}
+              sizes="(min-width: 1024px) 620px, 100vw"
+              width={1440}
+              height={900}
+              alt="The interview lobby: join a room with a six character code, or open a new room as the host"
+              loading="lazy"
+              decoding="async"
+            />
+          </BrowserFrame>
+        </div>
+      </div>
+    </section>
+  )
+}

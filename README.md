@@ -21,7 +21,7 @@ Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh we
 | System design | HubSpot and Gemini style rounds: pasted requirements, a 45 to 60 minute clock, answers written stage by stage next to an Excalidraw board, follow-ups revealed one at a time, a rubric self-check and optional AI feedback | none |
 
 **Company tags.** Problems taken from or mirroring a real round carry the company's logo, and the
-Companies bar on the list filters by it (`/?company=hubspot`). Each statement says which report the
+Companies bar on the list filters by it (`/problems?company=hubspot`). Each statement says which report the
 problem came from.
 
 **The design analyzer.** For Python object design problems, the Analysis tab parses your submission

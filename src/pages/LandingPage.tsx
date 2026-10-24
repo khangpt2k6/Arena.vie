@@ -1,0 +1,60 @@
+import { useEffect } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { LandingHeader } from '../components/landing/LandingHeader'
+import { Hero } from '../components/landing/Hero'
+import { ProofStrip } from '../components/landing/ProofStrip'
+import { RoundSwitcher } from '../components/landing/RoundSwitcher'
+import { HowItWorks } from '../components/landing/HowItWorks'
+import { MockInterviews } from '../components/landing/MockInterviews'
+import { CompanyPatterns } from '../components/landing/CompanyPatterns'
+import { ProWaitlist } from '../components/landing/ProWaitlist'
+import { Faq } from '../components/landing/Faq'
+import { LandingFooter } from '../components/landing/LandingFooter'
+import '../components/landing/landing.css'
+
+const TITLE = 'Arena.vie: interview practice for SWE intern and new grad loops'
+
+/**
+ * The front door at `/`, for somebody arriving from a post or a link who has
+ * not seen the app yet. It renders outside the app shell (App.tsx returns it
+ * before the navbar), with its own header and footer, so the page has proper
+ * banner, main and contentinfo landmarks.
+ *
+ * The problem list used to live here, and old links carry its filters as a
+ * query string (`/?company=hubspot`). Any visit with a query is one of those,
+ * so it goes on to `/problems` with the query intact, replacing this entry so
+ * Back does not bounce through the landing page.
+ */
+export function LandingPage() {
+  const { search } = useLocation()
+
+  useEffect(() => {
+    const before = document.title
+    document.title = TITLE
+    return () => {
+      document.title = before
+    }
+  }, [])
+
+  if (search) return <Navigate to={`/problems${search}`} replace />
+
+  return (
+    <div className="landing">
+      <a href="#main" className="l-skip">
+        Skip to content
+      </a>
+      <LandingHeader />
+      <main id="main">
+        <Hero />
+        <ProofStrip />
+        <RoundSwitcher />
+        <HowItWorks />
+        <MockInterviews />
+        <CompanyPatterns />
+        <ProWaitlist />
+        <Faq />
+      </main>
+      <LandingFooter />
+    </div>
+  )
+}
