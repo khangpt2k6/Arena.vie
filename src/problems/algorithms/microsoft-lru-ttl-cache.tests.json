@@ -203,11 +203,11 @@
   {
     "id": "l3-example",
     "level": 3,
-    "name": "Count hits, misses, evictions and expirations",
-    "input": "[\"LRUCache\",\"put\",\"putWithTtl\",\"get\",\"get\",\"put\",\"advance\",\"get\",\"stats\"]\n[[2],[1,1],[2,2,2],[1],[3],[3,3],[5],[2],[]]",
+    "name": "Count hits, misses, evictions and expirations, then shrink",
+    "input": "[\"LRUCache\",\"put\",\"putWithTtl\",\"get\",\"get\",\"put\",\"advance\",\"get\",\"stats\",\"resize\",\"stats\"]\n[[2],[1,1],[2,2,2],[1],[3],[3,3],[5],[2],[],[1],[]]",
     "sample": true,
-    "explanation": "LRUCache cache = new LRUCache(2);\ncache.put(1, 1);\ncache.putWithTtl(2, 2, 2);\ncache.get(1);     // returns 1, a hit\ncache.get(3);     // returns -1, a miss\ncache.put(3, 3);  // full: evicts key 2, the least recently used\ncache.advance(5);\ncache.get(2);     // returns -1, a miss (it was evicted, not expired)\ncache.stats();    // returns [1, 2, 1, 0]",
-    "expected": "[null,null,null,1,-1,null,null,-1,[1,2,1,0]]"
+    "explanation": "LRUCache cache = new LRUCache(2);\ncache.put(1, 1);\ncache.putWithTtl(2, 2, 2);\ncache.get(1);     // returns 1, a hit\ncache.get(3);     // returns -1, a miss\ncache.put(3, 3);  // full: evicts key 2, the least recently used\ncache.advance(5);\ncache.get(2);     // returns -1, a miss (it was evicted, not expired)\ncache.stats();    // returns [1, 2, 1, 0]\ncache.resize(1);  // returns 1: key 1 was used before key 3, so it goes\ncache.stats();    // returns [1, 2, 2, 0], the resize eviction counts",
+    "expected": "[null,null,null,1,-1,null,null,-1,[1,2,1,0],1,[1,2,2,0]]"
   },
   {
     "id": "l3-resize",

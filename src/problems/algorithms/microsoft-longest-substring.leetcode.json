@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "lengthOfLongestSubstring", "params": [{ "name": "s", "type": "string" }], "returns": "integer" },
+    { "kind": "function", "name": "lengthOfLongestSubstringKDistinct", "params": [{ "name": "s", "type": "string" }, { "name": "k", "type": "integer" }], "returns": "integer" },
+    { "kind": "function", "name": "minWindow", "params": [{ "name": "s", "type": "string" }, { "name": "t", "type": "string" }], "returns": "string" }
+  ]
+}
