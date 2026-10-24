@@ -139,6 +139,24 @@ const SHAPE: Record<Category, ReactNode> = {
   ),
 }
 
+/** A round button over one end of the strip, shown only while there is more that way. */
+function Nudge({ side, onClick }: { side: 'left' | 'right'; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={side === 'left' ? 'Scroll tracks left' : 'Scroll tracks right'}
+      className={`press absolute top-1 z-[2] grid h-[42px] w-[42px] place-items-center rounded-full border border-line bg-surface text-ink-soft shadow-pop outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand ${
+        side === 'left' ? 'left-0' : 'right-0'
+      }`}
+    >
+      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d={side === 'left' ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'} />
+      </svg>
+    </button>
+  )
+}
+
 const PILL =
   'press relative z-[1] flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface'
 const ON = 'text-surface'
@@ -173,58 +191,76 @@ export function TrackPills({
     return () => observer.disconnect()
   }, [measure])
 
-  // A soft edge where there is more to scroll to, so a cut pill reads as more.
-  const mask = `linear-gradient(to right, ${fade.left ? 'transparent, black 40px' : 'black'}, ${
-    fade.right ? 'black calc(100% - 48px), transparent' : 'black'
+  // A page of pills at a time, or most of one, so a click always shows new tracks.
+  const nudge = (direction: -1 | 1) => {
+    const row = strip.current
+    if (!row) return
+    let smooth = true
+    try {
+      smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    } catch {
+      // Keep the slide.
+    }
+    row.scrollBy({ left: direction * Math.max(160, row.clientWidth * 0.6), behavior: smooth ? 'smooth' : 'auto' })
+  }
+
+  // A soft edge where there is more to scroll to, so a cut pill reads as more,
+  // with an arrow over it so it is also something to press.
+  const mask = `linear-gradient(to right, ${fade.left ? 'transparent 24px, black 72px' : 'black'}, ${
+    fade.right ? 'black calc(100% - 72px), transparent calc(100% - 24px)' : 'black'
   })`
 
   return (
-    <div
-      ref={strip}
-      onScroll={measure}
-      className="scroll-strip -mx-2 overflow-x-auto px-2 pb-3 pt-1"
-      style={{ scrollbarWidth: 'none', maskImage: mask, WebkitMaskImage: mask }}
-    >
+    <div className="relative">
+      {fade.left && <Nudge side="left" onClick={() => nudge(-1)} />}
+      {fade.right && <Nudge side="right" onClick={() => nudge(1)} />}
       <div
-        ref={track}
-        className="relative flex w-max items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-card"
+        ref={strip}
+        onScroll={measure}
+        className="scroll-strip -mx-2 overflow-x-auto px-2 pb-3 pt-1"
+        style={{ scrollbarWidth: 'none', maskImage: mask, WebkitMaskImage: mask }}
       >
-        <span
-          aria-hidden="true"
-          data-ready={ready}
-          className="slide-indicator rounded-full bg-ink shadow-[0_1px_2px_rgb(15_26_23/0.18),0_4px_10px_-4px_rgb(15_26_23/0.35)]"
-          style={thumb}
-        />
-        <button
-          type="button"
-          onClick={() => onPick('all')}
-          aria-pressed={active === 'all'}
-          className={`${PILL} ${active === 'all' ? ON : OFF}`}
+        <div
+          ref={track}
+          className="relative flex w-max items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-card"
         >
-          <Glyph className={active === 'all' ? '' : 'text-muted'}>
-            <rect x="2" y="2" width="5" height="5" rx="1.2" />
-            <rect x="9" y="2" width="5" height="5" rx="1.2" />
-            <rect x="2" y="9" width="5" height="5" rx="1.2" />
-            <rect x="9" y="9" width="5" height="5" rx="1.2" />
-          </Glyph>
-          All Topics
-        </button>
-        {allCategories.map((category) => {
-          const on = active === category
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => onPick(on ? 'all' : category)}
-              aria-pressed={on}
-              title={CATEGORY_LABEL[category]}
-              className={`${PILL} ${on ? ON : OFF}`}
-            >
-              <Glyph className={on ? '' : HUE[category]}>{SHAPE[category]}</Glyph>
-              {SHORT[category]}
-            </button>
-          )
-        })}
+          <span
+            aria-hidden="true"
+            data-ready={ready}
+            className="slide-indicator rounded-full bg-ink shadow-[0_1px_2px_rgb(15_26_23/0.18),0_4px_10px_-4px_rgb(15_26_23/0.35)]"
+            style={thumb}
+          />
+          <button
+            type="button"
+            onClick={() => onPick('all')}
+            aria-pressed={active === 'all'}
+            className={`${PILL} ${active === 'all' ? ON : OFF}`}
+          >
+            <Glyph className={active === 'all' ? '' : 'text-muted'}>
+              <rect x="2" y="2" width="5" height="5" rx="1.2" />
+              <rect x="9" y="2" width="5" height="5" rx="1.2" />
+              <rect x="2" y="9" width="5" height="5" rx="1.2" />
+              <rect x="9" y="9" width="5" height="5" rx="1.2" />
+            </Glyph>
+            All Topics
+          </button>
+          {allCategories.map((category) => {
+            const on = active === category
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => onPick(on ? 'all' : category)}
+                aria-pressed={on}
+                title={CATEGORY_LABEL[category]}
+                className={`${PILL} ${on ? ON : OFF}`}
+              >
+                <Glyph className={on ? '' : HUE[category]}>{SHAPE[category]}</Glyph>
+                {SHORT[category]}
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
