@@ -32,26 +32,46 @@ export function avatarFill(background: AvatarBackground): { background: string; 
   }
 }
 
+/** True for the faces that are painted to fill the whole circle themselves. */
+export function fillsTile(face: AvatarFace): boolean {
+  return face !== null && (face.kind === 'portrait' || face.kind === 'upload')
+}
+
 /**
- * A face for an avatar tile. Drawn a little larger than the tile and pushed
- * down, then clipped by the tile, so the face fills it instead of floating
- * small inside it.
+ * A face for an avatar tile of `size`. Portraits and uploads fill the tile
+ * edge to edge. Stickers (owls and pals) are drawn whole and a little inside
+ * the edge: zoomed in, the circle cut off ears, hats and props.
  */
 export function AvatarArt({ face, size }: { face: Exclude<AvatarFace, null>; size: number }) {
+  if (face.kind === 'portrait' || face.kind === 'upload') {
+    return (
+      <img
+        src={face.kind === 'portrait' ? `/avatars/portraits/${face.id}.webp` : face.url}
+        alt=""
+        aria-hidden="true"
+        width={size}
+        height={size}
+        draggable={false}
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+    )
+  }
+  const inner = Math.round(size * 0.84)
   if (face.kind === 'owl') {
-    return <Owl mood={face.mood} size={size} motion="none" eager className="mt-[18%] max-w-none" />
+    return <Owl mood={face.mood} size={inner} motion="none" eager className="max-w-none" />
   }
   return (
     <img
       src={`/avatars/${face.id}.webp`}
       alt=""
       aria-hidden="true"
-      width={size}
-      height={size}
+      width={inner}
+      height={inner}
       draggable={false}
       decoding="async"
-      className="mt-[18%] max-w-none"
-      style={{ width: size, height: size }}
+      className="max-w-none"
+      style={{ width: inner, height: inner }}
     />
   )
 }
@@ -65,7 +85,7 @@ export function ProfileAvatar({ profile, size }: { profile: Profile; size: numbe
       style={{ width: size, height: size, fontSize: Math.round(size * 0.46), ...avatarFill(profile.background) }}
     >
       {profile.face ? (
-        <AvatarArt face={profile.face} size={Math.round(size * 1.18)} />
+        <AvatarArt face={profile.face} size={size} />
       ) : (
         initialOf(profile.name)
       )}
