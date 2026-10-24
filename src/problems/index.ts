@@ -37,6 +37,11 @@ import { microsoftTopKFrequent } from './algorithms/microsoft-top-k-frequent'
 import { microsoftLinkedList } from './algorithms/microsoft-linked-list'
 import { microsoftStreamStats } from './algorithms/microsoft-stream-stats'
 import { microsoftLongestSubstring } from './algorithms/microsoft-longest-substring'
+import { googleLeafCut } from './algorithms/google-leaf-cut'
+import { googleUnitKnapsack } from './algorithms/google-unit-knapsack'
+import { googleMeetingRooms } from './algorithms/google-meeting-rooms'
+import { googleWordLadder } from './algorithms/google-word-ladder'
+import { googleNonDecreasingRun } from './algorithms/google-non-decreasing-run'
 import { ziprecruiterRestaurantVotes } from './algorithms/ziprecruiter-restaurant-votes'
 import { ziprecruiterMaxFishCaught } from './algorithms/ziprecruiter-max-fish-caught'
 import { ziprecruiterHighestAverageGrade } from './algorithms/ziprecruiter-highest-average-grade'
@@ -215,6 +220,11 @@ export const problems: Problem[] = [
   microsoftLinkedList,
   microsoftStreamStats,
   microsoftLongestSubstring,
+  googleLeafCut,
+  googleUnitKnapsack,
+  googleMeetingRooms,
+  googleWordLadder,
+  googleNonDecreasingRun,
   ziprecruiterCommonPathSuffix,
   ziprecruiterLampsControlPoints,
   doordashClosestDashmart,

@@ -40,6 +40,12 @@ in September 2021), and the
 <a href="https://www.1point3acres.com/interview/thread/792548" target="_blank" rel="noreferrer">phone screen</a>
 asked interval coverage, which is close to level 3 here. Only the post titles
 and summaries are public.</p>
+<p>Google has a similar intern question. A 1point3acres thread of 29 October
+2024,
+<a href="https://www.1point3acres.com/interview/thread/1094639" target="_blank" rel="noreferrer">a Google intern phone screen</a>
+(body locked), is summarized by the site as interval scheduling with merging
+and blocked intervals, followed by a DP question. A reply asks whether the
+first part was LeetCode 56; the public replies do not answer.</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -47,7 +53,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona'],
+  companies: ['microsoft', 'persona', 'google'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

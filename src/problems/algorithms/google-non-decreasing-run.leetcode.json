@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "longestRun", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "longestRunOneChange", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "longestRunOneDelete", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" }
+  ]
+}

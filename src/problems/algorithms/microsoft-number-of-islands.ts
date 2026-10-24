@@ -40,6 +40,12 @@ report.</p>
 in May 2025 that their technical screen was about areas of dasher
 availability on a grid, close to counting islands, and that they solved it
 with breadth first search.</p>
+<p>Google interns get it too. A 1point3acres thread of 21 April 2026,
+<a href="https://www.1point3acres.com/interview/thread/1173896" target="_blank" rel="noreferrer">a Google SWE intern phone screen</a>
+(body locked), is summarized by the site as number of islands plus a
+backtracking count of the ways to spell GOOGLE from a list of letters.
+PracHub files the same pair as a Google intern phone screen,
+<a href="https://prachub.com/coding-questions/solve-grid-and-counting-problems" target="_blank" rel="noreferrer">Solve Grid and Counting Problems</a>.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -47,7 +53,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash'],
+  companies: ['microsoft', 'doordash', 'google'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

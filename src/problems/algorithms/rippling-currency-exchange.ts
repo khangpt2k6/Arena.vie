@@ -49,6 +49,13 @@ choices.</p>
 <p>Exchange Rates on this site is LeetCode 399: quotes there work both ways
 and every chain gives the same rate, so any route is the answer. Here quotes
 are one way and routes can disagree, so which route you take matters.</p>
+<p>Google asked a close relative in an intern loop. A 1point3acres thread of
+16 October 2025,
+<a href="https://www.1point3acres.com/interview/thread/1150337" target="_blank" rel="noreferrer">a Google SWE intern phone screen</a>
+(body locked), is summarized by the site as a currency conversion question
+solved on a graph, looking for the route with the best exchange rate. The
+replies discuss a Dijkstra that multiplies rates. The summary does not say
+whether the quotes can form cycles, so ask.</p>
 `
 
 export const ripplingCurrencyExchange: Problem = {
@@ -56,7 +63,7 @@ export const ripplingCurrencyExchange: Problem = {
   title: 'Currency Exchange',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['rippling'],
+  companies: ['rippling', 'google'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'DFS', 'Topological sort', 'Dynamic programming'],

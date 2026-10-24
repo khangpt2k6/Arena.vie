@@ -89,7 +89,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/google.svg',
     mark: 'G',
     tone: 3,
-    rounds: 'TODO',
+    rounds: 'Optional OA (2 problems, 90 min), then two back-to-back 45 minute rounds in a shared doc: one LeetCode medium with a follow-up (trees, graphs, intervals, arrays), an extra round when they split, then team match',
   },
   intuit: {
     id: 'intuit',
@@ -269,6 +269,17 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'file-hosting-service', tier: 'possible', why: 'Cloud storage multi-level OA May 2024 and Sep 2025, progressive file system OA Jul 2026 (1point3acres), full time' },
     { slug: 'in-memory-database', tier: 'possible', why: 'Versioned key-value store OA with prefix scans and TTL (PracHub Apr 2026), Software Engineer, no level' },
     { slug: 'persona-billing-cycle', tier: 'possible', why: 'Research Scientist coding interview Oct 2025 (Glassdoor, one line); a practical round, statement reconstructed' },
+  ],
+  google: [
+    { slug: 'google-unit-knapsack', tier: 'likely', why: 'Summer 2027 SWE intern technical screen, Oct 2026 (PracHub, 1point3acres): unit weight knapsack, greedy then quickselect' },
+    { slug: 'google-leaf-cut', tier: 'likely', why: 'SWE intern round 1, two LeetCode Discuss posts Aug 2026, plus a 1point3acres phone screen entry Sep 2026' },
+    { slug: 'google-meeting-rooms', tier: 'likely', why: 'Intern phone screen Feb 2026 (1point3acres) and an intern-tagged PracHub entry Apr 2026; the most reported coding entry in the 1point3acres bank (17, all levels)' },
+    { slug: 'microsoft-number-of-islands', tier: 'likely', why: 'Intern phone screen Apr 2026 (1point3acres summary, PracHub intern entry), with a count-the-ways-to-spell GOOGLE part' },
+    { slug: 'google-word-ladder', tier: 'likely', why: 'SDE intern virtual onsite round 1, Mar 2026 (LeetCode Discuss): fewest one-letter changes, then the path' },
+    { slug: 'google-non-decreasing-run', tier: 'likely', why: 'Summer 2026 SDE intern video round, Oct 2025 (1point3acres replies): change one number; 3 bank reports to Oct 2026' },
+    { slug: 'rippling-currency-exchange', tier: 'likely', why: 'SWE intern phone screen Oct 2025 (1point3acres summary): best exchange rate over a graph of rates' },
+    { slug: 'microsoft-course-schedule', tier: 'possible', why: 'An Oct 2025 intern round pointed to LeetCode 2050 (order with durations); bank lists course schedule variants, 5 reports, no level' },
+    { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Intern phone screen Oct 2024 (1point3acres summary): interval scheduling with blocked intervals, older and thin' },
   ],
 }
 

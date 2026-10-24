@@ -1,0 +1,24 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxPackedValue",
+      "params": [
+        { "name": "values", "type": "integer[]" },
+        { "name": "counts", "type": "integer[]" },
+        { "name": "capacity", "type": "integer" }
+      ],
+      "returns": "long"
+    },
+    {
+      "kind": "function",
+      "name": "maxValues",
+      "params": [
+        { "name": "values", "type": "integer[]" },
+        { "name": "counts", "type": "integer[]" },
+        { "name": "capacities", "type": "integer[]" }
+      ],
+      "returns": "long[]"
+    }
+  ]
+}

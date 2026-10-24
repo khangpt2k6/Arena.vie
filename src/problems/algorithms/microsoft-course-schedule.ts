@@ -34,6 +34,14 @@ usual follow-up: return an order, not just yes or no.</p>
 first and last. The report gives the question in a sentence, so the return
 shape here is this version's choice. It is close to LeetCode 444, Sequence
 Reconstruction.</p>
+<p>Google asks dependency ordering as well. In a 1point3acres thread of 7
+October 2025,
+<a href="https://www.1point3acres.com/interview/thread/1149091" target="_blank" rel="noreferrer">a Google Summer 2026 SDE intern video round</a>,
+the poster pointed readers to LeetCode 2050, which adds a duration to every
+job and asks for the finishing time. The
+<a href="https://www.1point3acres.com/interview/problems/company/google" target="_blank" rel="noreferrer">1point3acres Google bank</a>
+lists course schedule variants with 5 reports, last on 4 October 2026, no
+level given.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -41,7 +49,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'google'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],
