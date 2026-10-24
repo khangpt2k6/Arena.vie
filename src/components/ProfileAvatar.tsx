@@ -1,5 +1,5 @@
 import { Owl } from './Owl'
-import { initialOf, type AvatarBackground, type Profile } from '../lib/profile'
+import { initialOf, type AvatarBackground, type AvatarFace, type Profile } from '../lib/profile'
 
 const TOKEN: Record<AvatarBackground, string> = {
   brand: 'var(--color-brand)',
@@ -33,10 +33,30 @@ export function avatarFill(background: AvatarBackground): { background: string; 
 }
 
 /**
- * The user's avatar: an owl sticker or their initial, on their tile colour.
- * The owl is drawn a little larger than the circle and clipped, so its face
- * fills the tile instead of floating small inside it.
+ * A face for an avatar tile. Drawn a little larger than the tile and pushed
+ * down, then clipped by the tile, so the face fills it instead of floating
+ * small inside it.
  */
+export function AvatarArt({ face, size }: { face: Exclude<AvatarFace, null>; size: number }) {
+  if (face.kind === 'owl') {
+    return <Owl mood={face.mood} size={size} motion="none" eager className="mt-[18%] max-w-none" />
+  }
+  return (
+    <img
+      src={`/avatars/${face.id}.webp`}
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      draggable={false}
+      decoding="async"
+      className="mt-[18%] max-w-none"
+      style={{ width: size, height: size }}
+    />
+  )
+}
+
+/** The user's avatar: their chosen face or their initial, on their tile colour. */
 export function ProfileAvatar({ profile, size }: { profile: Profile; size: number }) {
   return (
     <span
@@ -45,7 +65,7 @@ export function ProfileAvatar({ profile, size }: { profile: Profile; size: numbe
       style={{ width: size, height: size, fontSize: Math.round(size * 0.46), ...avatarFill(profile.background) }}
     >
       {profile.face ? (
-        <Owl mood={profile.face} size={Math.round(size * 1.18)} motion="none" eager className="mt-[18%] max-w-none" />
+        <AvatarArt face={profile.face} size={Math.round(size * 1.18)} />
       ) : (
         initialOf(profile.name)
       )}

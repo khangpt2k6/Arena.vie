@@ -1,16 +1,30 @@
 import { useState } from 'react'
-import { Owl, MOOD_LABEL } from './Owl'
-import { ProfileAvatar, avatarFill } from './ProfileAvatar'
+import { AvatarArt, ProfileAvatar, avatarFill } from './ProfileAvatar'
 import {
   AVATAR_BACKGROUNDS,
   BACKGROUND_LABEL,
   NAME_MAX,
   OWL_MOODS,
+  PAL_IDS,
+  faceLabel,
   initialOf,
+  sameFace,
   saveProfile,
   type AvatarFace,
   type Profile,
 } from '../lib/profile'
+
+// The picker, in two runs: the owl first since it is the site's own, then
+// everyone else.
+const SECTIONS: { title: string; faces: AvatarFace[] }[] = [
+  { title: 'Owls', faces: [null, ...OWL_MOODS.map((mood) => ({ kind: 'owl' as const, mood }))] },
+  { title: 'Friends', faces: PAL_IDS.map((id) => ({ kind: 'pal' as const, id })) },
+]
+
+function faceKey(face: AvatarFace): string {
+  if (face === null) return 'initial'
+  return face.kind === 'owl' ? `owl:${face.mood}` : `pal:${face.id}`
+}
 
 /**
  * Name, avatar and tile colour, edited in place inside the account menu.
@@ -21,7 +35,6 @@ export function ProfileEditor({ profile, onDone }: { profile: Profile; onDone: (
   const [draft, setDraft] = useState<Profile>(profile)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const faces: AvatarFace[] = [null, ...OWL_MOODS]
 
   const save = async () => {
     if (!draft.name.trim()) {
@@ -60,36 +73,40 @@ export function ProfileEditor({ profile, onDone }: { profile: Profile; onDone: (
       <p id="avatar-face-label" className="mt-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
         Avatar
       </p>
-      <div
-        role="radiogroup"
-        aria-labelledby="avatar-face-label"
-        className="mt-1 grid max-h-[220px] grid-cols-6 gap-1.5 overflow-y-auto p-1.5"
-      >
-        {faces.map((face) => {
-          const chosen = draft.face === face
-          return (
-            <button
-              key={face ?? 'initial'}
-              type="button"
-              role="radio"
-              aria-checked={chosen}
-              aria-label={face ? MOOD_LABEL[face] : 'Your initial'}
-              title={face ? MOOD_LABEL[face] : 'Your initial'}
-              onClick={() => setDraft({ ...draft, face })}
-              // An outline, not a ring: the tile's inline box-shadow would paint over a ring.
-              className={`press grid aspect-square place-items-center overflow-hidden rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand ${
-                chosen ? 'outline-2 outline-brand' : 'outline-none hover:brightness-105'
-              }`}
-              style={avatarFill(draft.background)}
-            >
-              {face ? (
-                <Owl mood={face} size={40} motion="none" className="mt-2.5 max-w-none" />
-              ) : (
-                <span className="text-[16px] font-bold">{initialOf(draft.name || '?')}</span>
-              )}
-            </button>
-          )
-        })}
+      <div role="radiogroup" aria-labelledby="avatar-face-label" className="mt-1 max-h-[240px] overflow-y-auto p-1.5">
+        {SECTIONS.map((section) => (
+          <div key={section.title} className="mb-2 last:mb-0">
+            <p className="mb-1.5 text-[11px] font-medium text-muted">{section.title}</p>
+            <div className="grid grid-cols-6 gap-1.5">
+              {section.faces.map((face) => {
+                const chosen = sameFace(draft.face, face)
+                const label = faceLabel(face)
+                return (
+                  <button
+                    key={faceKey(face)}
+                    type="button"
+                    role="radio"
+                    aria-checked={chosen}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => setDraft({ ...draft, face })}
+                    // An outline, not a ring: the tile's inline box-shadow would paint over a ring.
+                    className={`press grid aspect-square place-items-center overflow-hidden rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand ${
+                      chosen ? 'outline-2 outline-brand' : 'outline-none hover:brightness-105'
+                    }`}
+                    style={avatarFill(draft.background)}
+                  >
+                    {face ? (
+                      <AvatarArt face={face} size={40} />
+                    ) : (
+                      <span className="text-[16px] font-bold">{initialOf(draft.name || '?')}</span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       <p id="avatar-bg-label" className="mt-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
