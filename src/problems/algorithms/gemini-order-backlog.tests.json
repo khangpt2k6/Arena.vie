@@ -2,20 +2,20 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "A buy that sweeps two sells, orders = [[10,5,0],[15,2,1],[25,1,1],[30,4,0]]",
-    "input": "[[10,5,0],[15,2,1],[25,1,1],[30,4,0]]",
+    "name": "A buy that sweeps two sells, orders = [[20,4,1],[18,3,1],[25,6,0],[12,2,0]]",
+    "input": "[[20,4,1],[18,3,1],[25,6,0],[12,2,0]]",
     "sample": true,
-    "explanation": "The buy at 10 rests, since no sell exists. The sells at 15 and 25 do not cross it, so they rest too. The buy of 4 at 30 fills 2 against the sell at 15 and 1 against the sell at 25, then rests its last 1. Left resting: 5 at 10 and 1 at 30, so 6.",
-    "expected": "6"
+    "explanation": "The sells of 4 at 20 and 3 at 18 rest, since no buy exists. The buy of 6 at 25 crosses both: it takes all 3 at 18 first, the cheapest, then 3 of the 4 at 20. The buy of 2 at 12 does not reach 20 and rests. Left resting: 1 at 20 and 2 at 12, so 3.",
+    "expected": "3"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
-    "name": "A sell that sweeps the bids, orders = [[7,1000000000,1],[15,3,0],[5,999999995,0],[5,1,1]]",
-    "input": "[[7,1000000000,1],[15,3,0],[5,999999995,0],[5,1,1]]",
+    "name": "A total past the modulus, orders = [[50,1000000000,0],[60,1000000000,0],[55,500000000,1],[40,999999999,0]]",
+    "input": "[[50,1000000000,0],[60,1000000000,0],[55,500000000,1],[40,999999999,0]]",
     "sample": true,
-    "explanation": "The sell of 10^9 at 7 rests. The buy of 3 at 15 fills 3 of it. The buy at 5 does not cross 7 and rests. The sell of 1 at 5 fills 1 of the buy at 5. Resting: 999999997 + 999999994 = 1999999991, which is 999999984 modulo 10^9 + 7.",
-    "expected": "999999984"
+    "explanation": "The buys of 10^9 at 50 and at 60 rest. The sell of 5 * 10^8 at 55 only reaches the buy at 60, the highest bid, and fills half of it. The buy at 40 rests. Resting: 10^9 + 5 * 10^8 + 999999999 = 2499999999, which is 499999985 modulo 10^9 + 7.",
+    "expected": "499999985"
   },
   {
     "id": "l1-sample-3",

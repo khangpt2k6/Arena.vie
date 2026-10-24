@@ -9,29 +9,30 @@ import starterPython from './gemini-order-backlog.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Gemini runs an order book for one trading pair. You are given a 2D array
-<code>orders</code>, where <code>orders[i] = [price, amount, side]</code> is a
-limit order for <code>amount</code> units at <code>price</code>.
-<code>side</code> is <code>0</code> for a buy and <code>1</code> for a sell.
-Orders arrive in the order given, and the book starts empty.</p>
+<p>Gemini runs an order book for one trading pair. The book starts empty and
+the limit orders in <code>orders</code> reach it one at a time, first to
+last. Each <code>orders[i] = [price, amount, side]</code> offers to trade
+<code>amount</code> units at <code>price</code>, buying when
+<code>side</code> is <code>0</code> and selling when it is
+<code>1</code>.</p>
 <p>When an order arrives:</p>
 <ul>
   <li>A <strong>buy</strong> looks at the resting sell with the lowest price. If that price is at or below the buy's price, they trade: the smaller of the two remaining amounts is filled and removed from both orders. The buy keeps trading against the next lowest sell while it has amount left and the price still crosses.</li>
   <li>A <strong>sell</strong> works the same way against the resting buy with the highest price, trading while that price is at or above the sell's price.</li>
   <li>A resting order whose amount reaches 0 leaves the book. Whatever is left of the incoming order rests in the book at its own price.</li>
 </ul>
-<p>Return the total amount of all orders resting in the book after every order
-has been processed. Since this can be large, return it modulo
+<p>Once the last order has been handled, add up the amounts still resting on
+both sides of the book. The sum can get big, so return it modulo
 <code>10<sup>9</sup> + 7</code>. The price a trade happens at does not
 matter.</p>
 <p>Write <code>backlogAfter(orders)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= orders.length &lt;= 10<sup>5</sup></code></li>
-  <li><code>orders[i].length == 3</code></li>
-  <li><code>1 &lt;= price, amount &lt;= 10<sup>9</sup></code></li>
-  <li><code>side</code> is <code>0</code> or <code>1</code>.</li>
+  <li>There are between 1 and 10<sup>5</sup> orders.</li>
+  <li>Every order is a triple <code>[price, amount, side]</code>.</li>
+  <li>Prices and amounts are whole numbers from 1 to 10<sup>9</sup>.</li>
+  <li>A side is always <code>0</code> (buy) or <code>1</code> (sell).</li>
 </ul>
 <p><strong>Follow-up:</strong> hidden cases rest 15,000 orders in the book and
 trade amounts of 10<sup>9</sup>. Scanning the whole book for the best price,

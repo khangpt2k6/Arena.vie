@@ -28,7 +28,7 @@ const source = `
 <p>A Rippling coding round reported several times on LeetCode Discuss since
 2024. The most complete write-up,
 <a href="https://leetcode.com/discuss/post/6343001/rippling-interview-question-by-anonymous-yi4p/" target="_blank" rel="noreferrer">from January 2025</a>,
-gives the base spec almost word for word: <code>add_song(name)</code> returns
+spells out the base spec in the most detail. In short: <code>add_song(name)</code> returns
 an auto-incremented id starting at 1, <code>play_song(song_id, user_id)</code>
 prints <code>Error: Song ID &lt;id&gt; does not exist.</code> for an unknown
 id, a user counts once per song, and <code>print_analytics</code> sorts by

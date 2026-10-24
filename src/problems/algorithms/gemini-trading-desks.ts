@@ -9,21 +9,21 @@ import starterPython from './gemini-trading-desks.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Given an <code>m x n</code> grid that maps a Gemini trading floor, where
-<code>"1"</code> is a desk and <code>"0"</code> is empty floor, return the
-number of pods.</p>
-<p>A pod is a group of desks connected horizontally or vertically. Diagonal
-neighbours do not connect. You may assume the floor outside the grid is
-empty.</p>
+<p>A Gemini trading floor is drawn as an <code>m x n</code> grid of one
+character strings: <code>"1"</code> marks a desk and <code>"0"</code> marks
+open floor. Two desks that share an edge, up, down, left or right, sit in the
+same pod, and so does every desk you can reach through a chain of such
+neighbours. Desks that meet only at a corner are not linked. Everything past
+the edge of the grid is open floor.</p>
+<p>Return how many pods the floor has.</p>
 <p>You may modify <code>grid</code>. Only the number you return is
 judged.</p>
 <p>Write <code>countPods(grid)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>m == grid.length</code>, <code>n == grid[i].length</code></li>
-  <li><code>1 &lt;= m, n &lt;= 150</code></li>
-  <li><code>grid[i][j]</code> is <code>"0"</code> or <code>"1"</code>.</li>
+  <li>The grid has <code>m</code> rows and <code>n</code> columns, and both are between 1 and 150.</li>
+  <li>Every cell holds the string <code>"0"</code> or the string <code>"1"</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> one hidden floor is a single pod that snakes
 through more than 11,000 desks. A recursive flood fill goes that many calls

@@ -107,19 +107,20 @@ the length of the block, written in decimal.</p>
       level: 3,
       minutes: 15,
       title: 'Nested repeats',
-      goal: 'Turn 3[a2[c]] into accaccacc',
+      goal: 'Turn 2[ab3[c]] into abcccabccc',
       description: 'LeetCode 394, which prep guides list for Gemini.',
       statement: `
-<p>Given an encoded string <code>s</code>, return its decoded string.</p>
-<p>The rule is <code>k[encoded]</code>: the part inside the brackets is
-repeated exactly <code>k</code> times. Letters outside any bracket appear
-once. Brackets can nest to any depth, and groups and plain letters can sit
-side by side in any order.</p>
+<p>This time <code>s</code> is built from letters and repeat groups. Expand
+every group and return the text that results.</p>
+<p>A group is a count followed by square brackets, <code>k[...]</code>, and
+it stands for whatever is inside the brackets written <code>k</code> times in
+a row. Letters outside any bracket appear once. Brackets can nest to any
+depth, and groups and plain letters can sit side by side in any order.</p>
 <p>Write <code>decode(s)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= s.length &lt;= 10<sup>5</sup></code></li>
+  <li><code>s</code> has between 1 and 10<sup>5</sup> characters.</li>
   <li><code>s</code> is well formed. Brackets are balanced and every <code>[</code> follows a count.</li>
   <li>Digits only appear right before <code>[</code>, and every count <code>k</code> is in <code>[1, 300]</code>.</li>
   <li>The answer is at most <code>2 * 10<sup>5</sup></code> characters long.</li>

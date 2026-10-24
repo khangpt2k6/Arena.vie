@@ -9,14 +9,15 @@ import starterPython from './rippling-alien-dictionary.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>There is a new alien language that uses the lowercase English letters,
-but the order among the letters is unknown to you. You are given a list of
-words from the alien language's dictionary, said to be sorted
-lexicographically by the rules of that language.</p>
-<p>A word <code>a</code> is lexicographically smaller than a word
-<code>b</code> if, at the first position where they differ, the letter in
-<code>a</code> comes before the letter in <code>b</code> in the alien order.
-If there is no such position, the shorter word is the smaller one.</p>
+<p>An alien script uses the 26 lowercase English letters, but its alphabet
+runs in some order nobody has told you. What you do have is
+<code>words</code>, a stretch of word list copied out of one of its
+dictionaries, so the words should already be in that alphabet's sorted
+order.</p>
+<p>Two words compare the way a dictionary compares them. Find the first
+position where they differ: the word whose letter there comes earlier in the
+alien alphabet is the smaller one. If one word runs out before any
+difference shows up, the shorter word is the smaller one.</p>
 <p>Return a string holding every distinct letter that appears in
 <code>words</code>, in an order under which the list is sorted. If no order
 makes the list sorted, return <code>""</code>.</p>
@@ -28,9 +29,8 @@ allows there.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= words.length &lt;= 10<sup>4</sup></code></li>
-  <li><code>1 &lt;= words[i].length &lt;= 100</code></li>
-  <li><code>words[i]</code> consists of only lowercase English letters.</li>
+  <li><code>words</code> holds between 1 and 10<sup>4</sup> words.</li>
+  <li>Each word is 1 to 100 letters long, every letter lowercase <code>a</code> to <code>z</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> comparing every pair of words is
 O(n<sup>2</sup> &middot; L), and a hidden case has 10,000 words. Can you do it
@@ -44,12 +44,10 @@ free question
 tagged Coding and Onsite, with frequency 3. The listing has no report date,
 and InterviewDB does not tag the level, so it is not known whether it was
 asked of interns, new grads or experienced hires.</p>
-<p>The statement there is LeetCode's: words sorted by an unknown order of the
-Latin letters, derive the order, return <code>""</code> if it is invalid, and
-return any order if several are valid. Its examples are used here as given:
-<code>["wrt","wrf","er","ett","rftt"]</code> gives <code>"wertf"</code>,
-<code>["z","x"]</code> gives <code>"zx"</code> and
-<code>["z","x","z"]</code> gives <code>""</code>.</p>
+<p>The listing carries the LeetCode 269 task rather than a prompt of its own.
+In short: a word list sorted by an unknown order of the Latin letters, recover
+that order, return <code>""</code> when no order fits, and accept any order
+when several fit. The statement and examples on this page are our own.</p>
 <p>Two choices are this version's own. The judge compares exact output, so
 the answer is pinned to the valid order that comes first in English
 alphabetical order. And the listing's note that a prefix always appears

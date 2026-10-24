@@ -2,10 +2,10 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "Two pods and a lone desk, case 1",
-    "input": "[[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]",
+    "name": "Three pods, two meeting at a corner",
+    "input": "[[\"0\",\"1\",\"1\",\"0\",\"1\"],[\"0\",\"1\",\"0\",\"0\",\"1\"],[\"1\",\"0\",\"0\",\"1\",\"1\"],[\"1\",\"1\",\"0\",\"0\",\"0\"]]",
     "sample": true,
-    "explanation": "The 2 x 2 block in the top left, the single desk in the middle and the pair at the bottom right.",
+    "explanation": "Three desks at the top left, four down the right side and three at the bottom left. The top left and bottom left groups meet only at a corner, so they stay two pods.",
     "expected": "3"
   },
   {

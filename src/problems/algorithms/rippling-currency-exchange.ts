@@ -33,12 +33,13 @@ only in the page metadata and the text is locked to members. The
 has "Currency Exchange Query Conversion", also locked.</p>
 <p>The one report with content is item Q07 of fastprep's compilation
 <a href="https://www.fastprep.io/experience/2020-2026-rippling-senior-swe-phone-screens-onsites-19-experiences-htrceni4sy" target="_blank" rel="noreferrer">2020-2026 Rippling Senior SWE Phone Screens / Onsites: 19 Experiences</a>,
-dated 11 June 2024: "Directed edges represent conversions such as
-USD->CNY->EUR. First compute a source-to-target rate with one-way edges and no
-cycles. The follow-up allows multiple routes and asks for the maximum rate plus
-its path. For the reported acyclic version, DFS with memoization or topological
-DP can maximize the product and reconstruct the route. Arbitrage handling was
-not reported."</p>
+dated 11 June 2024. In short, currencies are nodes and each quote is a
+directed edge, so a chain such as USD to CNY to EUR is a path. The first task
+is one rate from a source to a target, with quotes that run one way and never
+loop. The follow-up lets several routes compete and wants the best rate along
+with the route that earns it. The write-up suggests DFS with memoization, or a
+DP in topological order, for the loop-free case, and does not mention
+arbitrage.</p>
 <p>That report comes from a Senior loop. InterviewDB does not tag a level, so
 whether intern or new grad loops get this question is not known. The levels
 here follow the report: one route, then the best rate over several, then the

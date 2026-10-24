@@ -2,19 +2,19 @@
   {
     "id": "sample-1",
     "level": 1,
-    "name": "Example from the listing",
-    "input": "[\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"]",
+    "name": "One chain through every letter",
+    "input": "[\"tq\",\"tk\",\"qk\",\"qr\",\"r\"]",
     "sample": true,
-    "explanation": "wrt before wrf gives t before f. wrf before er gives w before e. er before ett gives r before t. ett before rftt gives e before r. Together they chain w, e, r, t, f into one order.",
-    "expected": "\"wertf\""
+    "explanation": "tq before tk gives q before k. tk before qk gives t before q. qk before qr gives k before r. qr before r adds q before r, which the chain t, q, k, r already implies.",
+    "expected": "\"tqkr\""
   },
   {
     "id": "sample-2",
     "level": 1,
     "name": "A cycle",
-    "input": "[\"z\",\"x\",\"z\"]",
+    "input": "[\"mn\",\"nm\",\"mm\"]",
     "sample": true,
-    "explanation": "z before x says z comes first, then x before z says x comes first. Both cannot hold, so no order exists.",
+    "explanation": "mn before nm puts m first, then nm before mm puts n first. Both cannot hold, so no order exists.",
     "expected": "\"\""
   },
   {

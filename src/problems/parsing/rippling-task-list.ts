@@ -38,9 +38,9 @@ const source = `
 Software Engineer phone screens on July 3, August 17 and September 29, 2026,
 and for a senior backend onsite held in July and posted in September 2026.
 An SDE-2 candidate in
-Bangalore (LeetCode Discuss post 7908132, onsite in March 2026) got "a list of
-task which may or may not depend on another task, first problem was just to
-print the list of tasks in a specific format", with a follow-up about DAGs. A
+Bangalore (LeetCode Discuss post 7908132, onsite in March 2026) got a list of
+tasks, some depending on others, and first had to print the list in a set
+format, with a follow-up about DAGs. A
 1point3acres post from October 2026 calls it a phone screen "complex task
 scheduler". Several of these rounds allowed an AI assistant, and the reports
 agree the problem is not hard: the interviewer's list of conditions is long,

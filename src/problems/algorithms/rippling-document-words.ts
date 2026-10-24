@@ -26,10 +26,9 @@ const source = `
 <a href="https://leetcode.com/discuss/post/8485774/rippling-swe-internship-expon-campus-by-t8k25/" target="_blank" rel="noreferrer">LeetCode Discuss post</a>
 dated August 27, 2026. The round ran on HackerRank as three build-up questions
 on the same document: count the words, then find the word that occurs most
-often, then the top k frequent words. In the poster's words: "you are given a
-document which consist of words in strings form, delimiters, newline,
-whitespaces. so you have to tell length of document taking in account only
-words". The interviewer had sample tests to run, wanted every edge case
+often, then the top k frequent words. The first question gave a document
+mixing words with delimiters, newlines and other whitespace, and asked for
+its length counted in words alone. The interviewer had sample tests to run, wanted every edge case
 handled with full working code, and asked for more than one way to count
 (split, store the words then take the length, a counter).</p>
 <p>The report does not give the exact separator rules or the tie-break. The

@@ -30,13 +30,14 @@ loops, at least three of them onsite, one in Bangalore. None is an intern
 loop.</p>
 <ul>
   <li><a href="https://leetcode.com/discuss/post/7407586/rippling-sde-1-interview-experience-by-a-yie9/" target="_blank" rel="noreferrer">SDE-1, December 2025</a>,
-  a 60 minute LLD round, gives the full prompt: employees, resources and the
-  types READ, WRITE and ADMIN. <code>grant_access(employee_id, resource_id,
-  access_type)</code>, where an employee can hold several types on the same
-  resource. <code>revoke_access(employee_id, resource_id, access_type)</code>,
-  where a None type revokes all access. <code>retrieve_access(employee_id,
-  resource_id)</code>, empty when there is no access. And
-  <code>retrieve_resources(employee_id)</code>. A commenter's answer was a
+  a 60 minute LLD round, lays out the prompt: employees, resources and three
+  access types, READ, WRITE and ADMIN, behind four methods.
+  <code>grant_access</code> adds one type on one resource, and a person may
+  hold several types on it. <code>revoke_access</code> takes one type away,
+  or all of them when the type passed is None. <code>retrieve_access</code>
+  lists what an employee holds on a resource, or nothing.
+  <code>retrieve_resources</code> lists every resource they can reach. A
+  commenter's answer was a
   <code>Map&lt;EmployeeID, Map&lt;ResourceID, Set&lt;AccessType&gt;&gt;&gt;</code>.</li>
   <li><a href="https://leetcode.com/discuss/post/7069356/rippling-interview-experience-sde-i-onsi-tmae/" target="_blank" rel="noreferrer">SDE I onsite, August 2025</a>:
   grant, revoke and get. The candidate had to cover all the use cases and

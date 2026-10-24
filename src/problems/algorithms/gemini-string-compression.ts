@@ -12,26 +12,23 @@ const description = `
 <p>Gemini's market data feed ships each trade tape as an array of characters,
 <code>chars</code>, one character per tick. Before a tape goes out it is
 compressed with run-length encoding, written over the same array.</p>
-<p>Start with an empty output. For each group of consecutive repeating
-characters in <code>chars</code>:</p>
-<ul>
-  <li>If the group's length is 1, append the character.</li>
-  <li>Otherwise, append the character followed by the group's length.</li>
-</ul>
-<p>The output is not returned separately. Store it in <code>chars</code>
-itself, starting at index 0. A group length of 10 or longer is split into one
-entry per digit: twelve <code>"a"</code> become <code>"a"</code>,
-<code>"1"</code>, <code>"2"</code>.</p>
-<p>After you are done modifying the array, return its new length
-<code>k</code>. Only the first <code>k</code> entries are judged. Anything past
-them is ignored.</p>
-<p>You must use only constant extra space.</p>
+<p>Cut the tape into blocks, where a block is a maximal stretch of equal
+neighbouring characters. Each block is encoded as its character and then,
+only when the block is longer than one character, its length in decimal, one
+digit per array entry. A block of twelve <code>"a"</code> becomes
+<code>"a"</code>, <code>"1"</code>, <code>"2"</code>, and a lone
+<code>"b"</code> stays <code>"b"</code>.</p>
+<p>Write the encoded tape over the front of <code>chars</code> and return the
+number of entries it takes, <code>k</code>. The judge reads
+<code>chars[0]</code> to <code>chars[k - 1]</code> and nothing after them, so
+leftovers past that point can be anything.</p>
+<p>Work in place with O(1) extra memory: no second array.</p>
 <p>Write <code>compress(chars)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= chars.length &lt;= 2 * 10<sup>4</sup></code></li>
-  <li><code>chars[i]</code> is a lowercase or uppercase English letter, a digit, or a symbol. A digit in the input is a character like any other.</li>
+  <li><code>chars</code> has between 1 and 2 * 10<sup>4</sup> entries.</li>
+  <li>Every entry is one character: a letter in either case, a digit or a symbol. A digit in the input is a character like any other.</li>
   <li>Case matters. <code>"a"</code> and <code>"A"</code> are different characters.</li>
 </ul>
 <p><strong>Follow-up:</strong> before you code, can you show that the write

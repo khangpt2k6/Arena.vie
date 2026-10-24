@@ -2,47 +2,47 @@
   {
     "id": "sample-1",
     "level": 1,
-    "name": "LeetCode example, s = \"zza\"",
-    "input": "\"zza\"",
+    "name": "Everything waits for the last letter, s = \"yxa\"",
+    "input": "\"yxa\"",
     "sample": true,
-    "explanation": "Give all three letters to the robot, so t = \"zza\". Then write from the end of t: a, z, z.",
-    "expected": "\"azz\""
+    "explanation": "The only a is the last letter of s, so y and x wait in t until it arrives. Then t is written from its end: a, x, y.",
+    "expected": "\"axy\""
   },
   {
     "id": "sample-2",
     "level": 1,
-    "name": "LeetCode example, s = \"bac\"",
-    "input": "\"bac\"",
+    "name": "Waiting for a smaller letter, s = \"dacb\"",
+    "input": "\"dacb\"",
     "sample": true,
-    "explanation": "Give b and a to the robot and write a, then b. Give c and write it.",
-    "expected": "\"abc\""
+    "explanation": "Give d and a, then write a. A b is still coming, so d and c wait in t. Give b and write it, then empty t from its end: c, d.",
+    "expected": "\"abcd\""
   },
   {
     "id": "sample-3",
     "level": 1,
-    "name": "LeetCode example, s = \"bdda\"",
-    "input": "\"bdda\"",
+    "name": "The sorted word is out of reach, s = \"rpqpn\"",
+    "input": "\"rpqpn\"",
     "sample": true,
-    "explanation": "An a is still in s, so nothing is written until it arrives. Then t = \"bdda\" is written from the end: a, d, d, b.",
-    "expected": "\"addb\""
+    "explanation": "Every letter waits for the n at the end, so t becomes rpqpn and is written from its end: n, p, q, p, r. The sorted word nppqr cannot be reached, because the first p is under the q by then.",
+    "expected": "\"npqpr\""
   },
   {
     "id": "sample-4",
     "level": 1,
-    "name": "Reported example, s = \"dby\"",
-    "input": "\"dby\"",
+    "name": "A tie is written at once, s = \"caca\"",
+    "input": "\"caca\"",
     "sample": true,
-    "explanation": "Give d and b, write b and then d, since nothing left in s is smaller than d. Give y and write it.",
-    "expected": "\"bdy\""
+    "explanation": "Give c and a, and write the a right away, since nothing left in s is smaller. The c waits for the second a. Give c and a, write a, then write c and c.",
+    "expected": "\"aacc\""
   },
   {
     "id": "sample-5",
     "level": 1,
-    "name": "Reported example, s = \"vgxgpu\"",
-    "input": "\"vgxgpu\"",
+    "name": "Waits and writes mixed, s = \"wdbdx\"",
+    "input": "\"wdbdx\"",
     "sample": true,
-    "explanation": "Write each g as soon as it arrives, then p, then u. The v and x wait in t until s is empty and come out last, x before v.",
-    "expected": "\"ggpuxv\""
+    "explanation": "Give w, d and b, then write b. The d now on top ties with the smallest letter left, so write it. Give the second d and write it, then w, since only x is left. Give x and write it.",
+    "expected": "\"bddwx\""
   },
   {
     "id": "single",

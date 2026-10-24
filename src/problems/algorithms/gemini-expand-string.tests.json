@@ -912,20 +912,20 @@
   {
     "id": "l3-sample-basic-1",
     "level": 3,
-    "name": "Nested, side by side, and no brackets, s = \"3[a2[c]]\"",
-    "input": "\"3[a2[c]]\"",
+    "name": "Nested, side by side, and no brackets, s = \"2[ab3[c]]\"",
+    "input": "\"2[ab3[c]]\"",
     "sample": true,
-    "explanation": "The inner 2[c] is cc, so the group is acc, repeated 3 times.",
-    "expected": "\"accaccacc\""
+    "explanation": "The inner 3[c] is ccc, so the group is abccc, written twice.",
+    "expected": "\"abcccabccc\""
   },
   {
     "id": "l3-sample-basic-2",
     "level": 3,
-    "name": "Nested, side by side, and no brackets, s = \"2[abc]3[cd]ef\"",
-    "input": "\"2[abc]3[cd]ef\"",
+    "name": "Nested, side by side, and no brackets, s = \"xy2[k]3[mn]z\"",
+    "input": "\"xy2[k]3[mn]z\"",
     "sample": true,
-    "explanation": "abc twice, cd three times, then ef once.",
-    "expected": "\"abcabccdcdcdef\""
+    "explanation": "xy once, k twice, mn three times, then z once.",
+    "expected": "\"xykkmnmnmnz\""
   },
   {
     "id": "l3-sample-basic-3",

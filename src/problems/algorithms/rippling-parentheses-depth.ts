@@ -19,9 +19,9 @@ time you save on the last one.</p>
 const source = `
 <p>Two reports. A San Francisco SWE intern candidate wrote on
 <a href="https://www.jointaro.com/interviews/companies/rippling/experiences/software-engineer-intern-san-francisco-california-october-1-2025-no-offer-positive-fdb2262c/" target="_blank" rel="noreferrer">Jointaro</a>
-(October 1, 2025) that one of the two questions in a 50 minute round was:
-"Given a string, return the deepest level of nesting in there. Use
-parenthesis to identify levels." That is level 1, which is LeetCode 1614.</p>
+(October 1, 2025) that one of the two questions in a 50 minute round asked
+for "the deepest level of nesting" in a string, with parentheses marking the
+levels. That is level 1, which is LeetCode 1614.</p>
 <p>An SDE-1 on-campus candidate wrote on
 <a href="https://leetcode.com/discuss/post/6389562/rippling-sde-1-interview-experience-on-c-vvow/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
 (December 2024) that round 2 was LeetCode 1614, then a merge intervals
@@ -60,8 +60,9 @@ export const ripplingParenthesesDepth: Problem = {
       goal: 'The most pairs open at once',
       description: 'LeetCode 1614, the warm up.',
       statement: `
-<p>Given a valid parentheses string <code>s</code>, return its nesting
-depth.</p>
+<p><code>s</code> is a string of digits, operators and parentheses, and its
+parentheses are balanced and properly nested. Return how deeply they
+nest.</p>
 <p>Read <code>s</code> from left to right. A pair of parentheses is open from
 its <code>(</code> up to its matching <code>)</code>. The nesting depth is the
 largest number of pairs open at the same moment, and <code>0</code> when
@@ -71,9 +72,9 @@ between them and do not change the depth.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= s.length &lt;= 100</code></li>
-  <li><code>s</code> consists of the digits <code>0-9</code> and the characters <code>'+'</code>, <code>'-'</code>, <code>'*'</code>, <code>'/'</code>, <code>'('</code> and <code>')'</code>.</li>
-  <li>It is guaranteed that <code>s</code> is valid: every <code>(</code> has a matching <code>)</code> after it, and pairs never cross.</li>
+  <li><code>s</code> is 1 to 100 characters long.</li>
+  <li>Its characters are digits, the operators <code>+ - * /</code>, and parentheses.</li>
+  <li>The parentheses always balance: every <code>(</code> has a matching <code>)</code> after it, and pairs never cross.</li>
 </ul>
 `,
     },
@@ -114,9 +115,10 @@ anything.</p>
       goal: 'The longest well-formed substring',
       description: 'LeetCode 32, the question that ends the round.',
       statement: `
-<p>Given a string <code>s</code> containing just the characters
-<code>'('</code> and <code>')'</code>, return the length of the longest valid
-(well-formed) parentheses substring.</p>
+<p>Back to one kind of bracket: <code>s</code> is made only of
+<code>(</code> and <code>)</code>, and it may be unbalanced. Find the longest
+stretch of <code>s</code> that balances on its own, and return how many
+characters it has.</p>
 <p>A substring is a contiguous part of <code>s</code>. It is valid when every
 <code>(</code> in it is matched by a later <code>)</code> in it and every
 <code>)</code> in it matches an earlier <code>(</code> in it. Return
@@ -125,8 +127,8 @@ anything.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>0 &lt;= s.length &lt;= 3 * 10<sup>4</sup></code></li>
-  <li><code>s[i]</code> is <code>'('</code> or <code>')'</code>.</li>
+  <li><code>s</code> is empty or up to 3 * 10<sup>4</sup> characters long.</li>
+  <li>Every character of <code>s</code> is a parenthesis.</li>
 </ul>
 <p><strong>Follow-up:</strong> checking every substring is O(n<sup>3</sup>)
 and growing a balance from every start is O(n<sup>2</sup>). Hidden cases have
@@ -137,11 +139,11 @@ space?</p>
   ],
   hints: [
     'Level 1: the string is valid, so one counter is enough. Add one on "(", subtract one on ")", and keep the largest value it reaches.',
-    'Level 2: a counter per kind says "([)]" is fine. Keep a stack of the open brackets instead. A closer must match the one on top.',
+    'Level 2: a counter per kind says "[(])" is fine. Keep a stack of the open brackets instead. A closer must match the one on top.',
     'The height of that stack is the current depth, so take the max as you push. Return -1 as soon as a closer finds an empty stack or the wrong kind, and also if anything is still open at the end.',
     'Level 3: push the index of every "(". When a ")" pops one, the valid run that ends here starts right after the index that is now on top.',
     'Put -1 at the bottom of the stack before you start. When a ")" empties the stack, push its own index: no valid run can cross an unmatched ")".',
-    'For O(1) space, count opens and closes left to right, reset both when closes pass opens, and record 2 * opens whenever they are equal. Then repeat right to left with the roles swapped, to catch runs like "(()" that never balance from the left.',
+    'For O(1) space, count opens and closes left to right, reset both when closes pass opens, and record 2 * opens whenever they are equal. Then repeat right to left with the roles swapped, to catch runs like the "()()" in "((()()" that never balance from the left.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
@@ -180,8 +182,8 @@ def maxDepthChecked(self, s):
                 return -1
     return -1 if stack else best</code></pre>
 <p>This is LeetCode 20 with the depth read off the stack's height. Counters
-fail on <code>"([)]"</code>: each kind balances on its own, but the
-<code>)</code> arrives while <code>[</code> is the innermost open bracket.
+fail on <code>"[(])"</code>: each kind balances on its own, but the
+<code>]</code> arrives while <code>(</code> is the innermost open bracket.
 Only the order of the open brackets catches that, and a stack is that
 order.</p>
 
@@ -205,13 +207,13 @@ top of a floor: the index just before the current run could start. When a
 after the new top, so its length is <code>i - stack[-1]</code>. An unmatched
 <code>)</code> becomes the new floor. Seeding the floor with <code>-1</code>
 means a run that starts at index 0 needs no special case.</p>
-<p>Trace <code>")()())"</code>: the first <code>)</code> replaces the floor
-with 0, the next two pairs give 2 and then 4, and the last <code>)</code>
-replaces the floor with 5. The answer is 4.</p>
+<p>Trace <code>"())(())"</code>: the first pair gives 2, the unmatched
+<code>)</code> at index 2 pops the floor and becomes the new one, and the two
+closes at the end give 2 and then 6 - 2 = 4. The answer is 4.</p>
 
 <h3>Two other ways to do level 3</h3>
 <ul>
-  <li><strong>Two counters, two passes, O(1) space.</strong> Left to right, count opens and closes; when they are equal record twice the count, when closes pass opens reset both. That misses runs inside an excess of <code>(</code>, like <code>"(()"</code>, so run it again right to left with the roles swapped.</li>
+  <li><strong>Two counters, two passes, O(1) space.</strong> Left to right, count opens and closes; when they are equal record twice the count, when closes pass opens reset both. That misses runs inside an excess of <code>(</code>, like the <code>"()()"</code> in <code>"((()()"</code>, so run it again right to left with the roles swapped.</li>
   <li><strong>DP.</strong> <code>dp[i]</code> is the longest valid run ending at <code>i</code>. On a <code>)</code> after <code>(</code> it is <code>dp[i-2] + 2</code>; on <code>))</code> look at <code>j = i - dp[i-1] - 1</code> and, if <code>s[j]</code> is <code>(</code>, take <code>dp[i-1] + 2 + dp[j-1]</code>. Forgetting the <code>dp[j-1]</code> term is the usual bug: it joins <code>"()"</code> with the <code>"(())"</code> after it.</li>
 </ul>
 
@@ -224,7 +226,7 @@ replaces the floor with 5. The answer is 4.</p>
 
 <h3>Common traps</h3>
 <ul>
-  <li>Level 2 with counters, which accepts <code>"([)]"</code> and <code>"{(})"</code>.</li>
+  <li>Level 2 with counters, which accepts <code>"[(])"</code> and <code>"{(})"</code>.</li>
   <li>Popping an empty stack on a leading closer. In Python that raises; in JavaScript <code>pop()</code> returns <code>undefined</code> and the mismatch check has to catch it.</li>
   <li>Forgetting the final check that nothing is left open, so <code>"((("</code> returns 3.</li>
   <li>Level 3: pushing characters instead of indexes, which tells you a run is valid but not how long it is.</li>

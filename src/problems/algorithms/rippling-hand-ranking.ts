@@ -47,16 +47,16 @@ Engineer roles, in phone screens and in the onsite rounds where AI tools are
 allowed. None says intern. The rules differ between reports, so this version
 picks one consistent set and says where it chose.</p>
 <ul>
-  <li><strong>January 2026, phone screen, prompt quoted</strong> (PracHub):
-  "Let's build a card game called Camel Cards", with four card hands labeled
-  9 down to 1, the types four of a kind, two pair, three of a kind, one pair
-  and high card in that order, the tie-break "card-by-card from most recently
-  dealt to first dealt [right to left]. You should not sort the cards", and
+  <li><strong>January 2026, phone screen, prompt shared</strong> (PracHub): a
+  card game called Camel Cards, with four card hands labeled 9 down to 1, the
+  types four of a kind, two pair, three of a kind, one pair and high card in
+  that order, ties broken card by card from the last card dealt back to the
+  first (right to left) with no sorting, and
   <code>evaluate(hand1, hand2)</code> returning <code>"HAND_1"</code>,
-  <code>"HAND_2"</code> or <code>"TIE"</code>. It adds: "In the future, we
-  will introduce many more hand types, so design your solution to make it easy
-  to add more hand types. We want to see good OOP practices." The candidate
-  had about 40 minutes to code.</li>
+  <code>"HAND_2"</code> or <code>"TIE"</code>. The prompt also warns that more
+  hand types are coming, so the design should make new ones cheap to add, and
+  says clean OOP is part of the grade. The candidate had about 40 minutes to
+  code.</li>
   <li><strong>January 2026, phone screen</strong> (PracHub, from a 1point3acres post): the five
   card version used here, with five of a kind, four of a kind, full house, two
   pair, three of a kind, one pair and high card, the same right to left rule

@@ -32,16 +32,15 @@ tools: one candidate worked on HackerRank with their own AI assistant and IDE
 while sharing their screen.</p>
 <ul>
   <li><a href="https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-ai-assisted-logger-handler-screen-on-hackerrank" target="_blank" rel="noreferrer">Technical screen, interviewed July 2026</a>.
-  The candidate's own words: a logger with independent handlers that remove
-  all occurrences of a configured string, truncate to N characters, uppercase
-  the whole message, or store it in an internal array without printing.
-  Discuss the design pattern, make it extensible for future API use cases.
-  Part 2 looks up stored messages by a list of keywords, case sensitive,
-  words separated by spaces, no punctuation, a match on ANY keyword, no
-  duplicates, time and space optimized. Part 3 was talk only: punctuation,
-  fuzzy matching, the logger in production, and very many messages.
-  PracHub's write-up of the same report adds the worked example used in
-  level 1.</li>
+  In summary, the logger's handlers each act on their own: one deletes every
+  copy of a set string, one cuts the message to N characters, one turns it to
+  upper case, and one keeps it in memory instead of printing it. The candidate
+  was asked which design pattern fits and how to leave room for new handlers
+  later. Part 2 found the kept messages that hold any of several keywords,
+  case sensitive, splitting on spaces, returning each match once, with an eye
+  on time and space. Part 3 was discussion only: punctuation, fuzzy matching,
+  running it in production, and scale. PracHub's write-up of the same report
+  adds the worked example used in level 1.</li>
   <li><a href="https://prachub.com/coding-questions/implement-logger-and-card-ranking" target="_blank" rel="noreferrer">Phone screen, April 2026</a>,
   written in Chinese: the same four handlers, and the keyword part only
   discussed, not coded.</li>

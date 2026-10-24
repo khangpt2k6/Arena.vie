@@ -9,23 +9,21 @@ import starterPython from './gemini-maker-fees.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>You are given an array <code>prices</code>, where <code>prices[i]</code> is
-the price of one unit of an asset on Gemini on day <code>i</code>, and an
-integer <code>fee</code>, the fee Gemini charges per round trip.</p>
-<p>Find the maximum profit you can make. You may complete as many round trips
-as you like, but you pay the fee once for each one. A round trip is one buy
-followed by one sell, so a trip bought at <code>a</code> and sold at
-<code>b</code> earns <code>b - a - fee</code>.</p>
-<p><strong>Note:</strong> you may hold at most one unit at a time, so you must
-sell before you buy again. Making no trips earns <code>0</code>, so the answer
-is never negative.</p>
+<p>You trade one asset on Gemini. Its price on day <code>i</code> is
+<code>prices[i]</code>, and Gemini takes a flat <code>fee</code> out of every
+round trip: one buy, then one sell. A trip that buys at <code>a</code> and
+sells at <code>b</code> nets <code>b - a - fee</code>.</p>
+<p>Make as many round trips as you want, but never hold more than one unit:
+the next buy has to wait until the unit you hold is sold. Return the largest
+total profit you can reach. Sitting out entirely nets <code>0</code>, so the
+answer is never negative.</p>
 <p>Write <code>maxProfit(prices, fee)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= prices.length &lt;= 5 * 10<sup>4</sup></code></li>
-  <li><code>1 &lt;= prices[i] &lt; 5 * 10<sup>4</sup></code></li>
-  <li><code>0 &lt;= fee &lt; 5 * 10<sup>4</sup></code></li>
+  <li><code>prices</code> covers 1 to 5 * 10<sup>4</sup> days.</li>
+  <li>Every price is a whole number, at least 1 and below 5 * 10<sup>4</sup>.</li>
+  <li><code>fee</code> is a whole number, at least 0 and below 5 * 10<sup>4</sup>.</li>
 </ul>
 <p><strong>Follow-up:</strong> trying every buy day against every later sell
 day is O(n<sup>2</sup>) before you even combine trips, and hidden cases have

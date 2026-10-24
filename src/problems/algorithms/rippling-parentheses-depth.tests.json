@@ -2,29 +2,29 @@
   {
     "id": "l1-sample-1",
     "level": 1,
-    "name": "LeetCode example, s = \"(1+(2*3)+((8)/4))+1\"",
-    "input": "\"(1+(2*3)+((8)/4))+1\"",
+    "name": "An expression, s = \"(7*(2+(9-4)))/3\"",
+    "input": "\"(7*(2+(9-4)))/3\"",
     "sample": true,
-    "explanation": "The digit 8 sits inside three pairs of parentheses.",
+    "explanation": "The 9-4 sits inside three pairs of parentheses, and nothing sits deeper.",
     "expected": "3"
   },
   {
     "id": "l1-sample-2",
     "level": 1,
-    "name": "Depths side by side",
-    "input": "\"(1)+((2))+(((3)))\"",
+    "name": "Only parentheses, s = \"(())((()(())))\"",
+    "input": "\"(())((()(())))\"",
     "sample": true,
-    "explanation": "1 is at depth 1, 2 at depth 2 and 3 at depth 3.",
-    "expected": "3"
+    "explanation": "The second group opens three pairs, closes one, then opens two more, so four are open at once.",
+    "expected": "4"
   },
   {
     "id": "l1-sample-3",
     "level": 1,
-    "name": "Only parentheses",
-    "input": "\"()(())((()()))\"",
+    "name": "No parentheses, s = \"42/7-1\"",
+    "input": "\"42/7-1\"",
     "sample": true,
-    "explanation": "The last group opens three pairs before it closes any of them.",
-    "expected": "3"
+    "explanation": "No pair is ever open, so the depth is 0.",
+    "expected": "0"
   },
   {
     "id": "l1-no-parens",
@@ -126,10 +126,10 @@
   {
     "id": "l2-sample-2",
     "level": 2,
-    "name": "Crossed pairs",
-    "input": "\"([)]\"",
+    "name": "Crossed pairs, s = \"x[y(z]w)\"",
+    "input": "\"x[y(z]w)\"",
     "sample": true,
-    "explanation": "The ) arrives while [ is the innermost open bracket, so the brackets are not properly nested.",
+    "explanation": "The ] arrives while ( is the innermost open bracket, so the brackets are not properly nested.",
     "expected": "-1"
   },
   {
@@ -320,27 +320,28 @@
   {
     "id": "l3-sample-1",
     "level": 3,
-    "name": "LeetCode example, s = \"(()\"",
-    "input": "\"(()\"",
+    "name": "A stray closer splits the string, s = \"())(())\"",
+    "input": "\"())(())\"",
     "sample": true,
-    "explanation": "The longest valid substring is \"()\".",
-    "expected": "2"
+    "explanation": "The ) at index 2 has no partner, so no valid run crosses it. The run after it, (()), is 4 long.",
+    "expected": "4"
   },
   {
     "id": "l3-sample-2",
     "level": 3,
-    "name": "LeetCode example, s = \")()())\"",
-    "input": "\")()())\"",
+    "name": "Opens that never close, s = \"((()()\"",
+    "input": "\"((()()\"",
     "sample": true,
-    "explanation": "The longest valid substring is \"()()\".",
+    "explanation": "The first two ( are never closed. After them, ()() is valid and 4 long.",
     "expected": "4"
   },
   {
     "id": "l3-sample-3",
     "level": 3,
-    "name": "Empty string",
-    "input": "\"\"",
+    "name": "Nothing valid, s = \")))(\"",
+    "input": "\")))(\"",
     "sample": true,
+    "explanation": "Every ) comes before the only (, so no substring balances and the answer is 0.",
     "expected": "0"
   },
   {

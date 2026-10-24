@@ -9,21 +9,23 @@ import starterPython from './rippling-robot-smallest-string.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>You are given a string <code>s</code> and a robot that currently holds an
-empty string <code>t</code>. Apply one of the following operations until
-<code>s</code> and <code>t</code> are both empty:</p>
+<p>A robot copies a word <code>s</code> onto a sheet of paper, but it can
+only reach the paper through a holding string <code>t</code> that starts
+empty. Each move is one of two:</p>
 <ul>
-  <li>Remove the <strong>first</strong> character of <code>s</code> and give it to the robot. The robot appends it to the end of <code>t</code>.</li>
-  <li>Remove the <strong>last</strong> character of <code>t</code> and give it to the robot. The robot writes it on paper.</li>
+  <li>Take the letter at the <strong>front</strong> of <code>s</code> off it and add it to the back of <code>t</code>.</li>
+  <li>Take the letter at the <strong>back</strong> of <code>t</code> off it and write it on the paper, after everything written so far.</li>
 </ul>
-<p>Return the lexicographically smallest string that can be written on the
-paper.</p>
+<p>The robot keeps moving until both <code>s</code> and <code>t</code> are
+used up, so every letter of <code>s</code> is written exactly once. Pick the
+moves so that the written word comes first in dictionary order, and return
+that word.</p>
 <p>Write <code>robotWithString(s)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li><code>1 &lt;= s.length &lt;= 10<sup>5</sup></code></li>
-  <li><code>s</code> consists of only English lowercase letters.</li>
+  <li><code>s</code> has between 1 and 10<sup>5</sup> letters.</li>
+  <li>Every letter of <code>s</code> is lowercase, <code>a</code> to <code>z</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> trying every order of the two operations is
 exponential, and looking through the rest of <code>s</code> for its smallest
@@ -32,14 +34,14 @@ letters. Can you do it in O(n)?</p>
 `
 
 const source = `
-<p>LeetCode 2434, Using a Robot to Print the Lexicographically Smallest
-String, word for word.</p>
+<p>The same task as LeetCode 2434, Using a Robot to Print the
+Lexicographically Smallest String.</p>
 <p>A candidate posted it on
 <a href="https://leetcode.com/discuss/post/6331580/rippling-oa-question-need-advice-by-anon-jara/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
-in January 2025 as a question from a Rippling online assessment, with the
-examples <code>"dby"</code> and <code>"vgxgpu"</code> used here. The post does
-not say which role the assessment was for; the poster described themselves as
-an SDE2. It is one report, so treat it as a known OA question rather than a
+in January 2025 as a question from a Rippling online assessment, dressed up
+as building an encrypted string through a temporary one. The post does not
+say which role the assessment was for; the poster described themselves as an
+SDE2. It is one report, so treat it as a known OA question rather than a
 regular in the live rounds.</p>
 `
 
@@ -108,11 +110,12 @@ but waiting buries the top under everything pushed in between.</p>
 robot. The sentinel past the end is larger than every letter, so after the
 last push the loop writes out the whole stack and no cleanup step is
 needed.</p>
-<p>Trace <code>"vgxgpu"</code>: <code>v</code> waits because a
-<code>g</code> is coming. Each <code>g</code> is written as it arrives, then
-<code>p</code>, then <code>u</code> is pushed and <code>s</code> is empty, so
-<code>u</code>, <code>x</code> and <code>v</code> come out from the top. The
-answer is <code>"ggpuxv"</code>.</p>
+<p>Trace <code>"wdbdx"</code>: <code>w</code> and <code>d</code> wait
+because a <code>b</code> is coming. The <code>b</code> is written as it
+arrives, and the <code>d</code> under it goes next, since it ties with the
+smallest letter left. The second <code>d</code> is written as soon as it is
+pushed, then <code>w</code>, because only <code>x</code> is left, and
+<code>x</code> comes last. The answer is <code>"bddwx"</code>.</p>
 
 <h3>Another way: counts instead of the suffix array</h3>
 <p>Keep a count of each letter still in <code>s</code> and a pointer to the
@@ -128,8 +131,8 @@ O(n + 26) time with 26 counters instead of an array of <code>n</code>.</p>
 
 <h3>Common traps</h3>
 <ul>
-  <li>Writing only on a strictly smaller top (<code>&lt;</code> instead of <code>&lt;=</code>). On <code>"vgxgpu"</code> the first <code>g</code> waits for the second, gets buried under <code>x</code>, and the answer comes out as <code>"gpuxgv"</code> instead of <code>"ggpuxv"</code>.</li>
-  <li>Sorting <code>s</code>. A stack cannot produce every order, so the sorted string is often not reachable: <code>"bdda"</code> gives <code>"addb"</code>, not <code>"abdd"</code>.</li>
+  <li>Writing only on a strictly smaller top (<code>&lt;</code> instead of <code>&lt;=</code>). On <code>"caca"</code> the first <code>a</code> waits for the second, gets buried under a <code>c</code>, and the answer comes out as <code>"acac"</code> instead of <code>"aacc"</code>.</li>
+  <li>Sorting <code>s</code>. A stack cannot produce every order, so the sorted string is often not reachable: <code>"rpqpn"</code> gives <code>"npqpr"</code>, not <code>"nppqr"</code>.</li>
   <li>Searching the rest of <code>s</code> for its minimum before every write, which is O(n<sup>2</sup>) and times out at 100,000 letters.</li>
   <li>Forgetting to empty the stack at the end, which loses the letters still in <code>t</code>.</li>
   <li>Building the answer with <code>+=</code> in a loop instead of a list and one join.</li>
