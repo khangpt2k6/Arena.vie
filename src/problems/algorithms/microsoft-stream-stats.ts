@@ -41,6 +41,11 @@ intern OA at an Indian campus
 <a href="https://leetcode.com/discuss/post/8502025/intuit-swe-intern-2026-oncampus-intervie-keaj/" target="_blank" rel="noreferrer">September</a>)
 list Find Median from Data Stream, LeetCode 295, among its four
 questions.</p>
+<p>For Adobe, Find Median from Data Stream (LeetCode 295) sits near the top
+of the 3 month and 6 month Adobe lists in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>,
+updated 20 October 2026. Those lists cover every level, so it is not an
+intern specific report.</p>
 `
 
 export const microsoftStreamStats: Problem = {
@@ -48,7 +53,7 @@ export const microsoftStreamStats: Problem = {
   title: 'Stream Statistics',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'intuit'],
+  companies: ['microsoft', 'intuit', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Heap', 'Hash map', 'Data stream'],

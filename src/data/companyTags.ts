@@ -57,7 +57,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/adobe.svg',
     mark: 'A',
     tone: 1,
-    rounds: 'TODO',
+    rounds: 'HackerRank OA (about three mediums) or a take-home, one live LeetCode medium (25 to 45 min, explain your OA code), behavioral or hiring manager round; FY27 intern interviews add a bug-fix and a code-review question',
   },
   amazon: {
     id: 'amazon',
@@ -363,6 +363,23 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'gemini-string-compression', tier: 'possible', why: 'LeetCode 443 on the MongoDB all-time company list, no dated report' },
     { slug: 'time-based-kv-store', tier: 'unlikely', why: 'PracHub senior onsite, Jul 2026' },
     { slug: 'rate-limiter', tier: 'unlikely', why: 'Dublin full time screen with a staff engineer, Mar 2026' },
+  ],
+  adobe: [
+    { slug: 'adobe-unique-cost', tier: 'likely', why: 'NA intern take-home Sep 2026 (InterviewDB): make an array unique when each element has its own cost per +1' },
+    { slug: 'adobe-unique-logs', tier: 'likely', why: 'Intern live coding Nov 2025 (InterviewDB), one HackerRank question in 25 minutes' },
+    { slug: 'adobe-processing-time', tier: 'likely', why: 'Intern live coding Oct 2025 (InterviewDB): LeetCode 2895' },
+    { slug: 'debug-lru-eviction', tier: 'possible', why: 'FY27 intern HackerRank interview with a bug-fix and a code-review question (LeetCode Discuss, Sep 2026); the round type, not this code' },
+    { slug: 'debug-task-scheduler', tier: 'possible', why: 'Same FY27 bug-fix report; a second debugging round to practise' },
+    { slug: 'adobe-auth-manager', tier: 'possible', why: 'LeetCode 1797, top of the Adobe 30 day LeetCode list (Oct 2026), no level given' },
+    { slug: 'microsoft-file-system', tier: 'possible', why: '1point3acres Adobe onsite coding Oct 2026 (mkdir, ls, delete) and a PracHub directory tree question, no level' },
+    { slug: 'adobe-rest-day-pay', tier: 'possible', why: 'PracHub Adobe technical screen, updated Aug 2026, level not stated' },
+    { slug: 'microsoft-course-schedule', tier: 'possible', why: 'PracHub Adobe task order with prerequisites, linked from its Adobe intern OA guide (Aug 2026)' },
+    { slug: 'microsoft-stream-stats', tier: 'possible', why: 'Find Median from Data Stream is on the Adobe 3 and 6 month LeetCode lists (Oct 2026)' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'LRU Cache is on the Adobe 6 month and all time LeetCode lists' },
+    { slug: 'microsoft-stock-trading', tier: 'possible', why: 'Best Time to Buy and Sell Stock is on the Adobe 6 month LeetCode list' },
+    { slug: 'microsoft-longest-substring', tier: 'possible', why: 'Adobe all time LeetCode list #3; an Oct 2025 US intern had a substring medium' },
+    { slug: 'gemini-group-anagrams', tier: 'possible', why: 'Adobe all time LeetCode list #4 and on 1point3acres; a substring plus sorting medium fits the Oct 2025 intern report' },
+    { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Adobe all time LeetCode list #6, no level' },
   ],
 }
 

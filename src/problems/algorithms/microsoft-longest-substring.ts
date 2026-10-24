@@ -40,6 +40,12 @@ three levels as practice for the pattern, not as the exact question.</p>
 (April 2024) that the phone screen was Longest Substring Without Repeating
 Characters and that Top K Frequent Elements came up in both onsite coding
 rounds. It is a senior loop, not an intern one.</p>
+<p>For Adobe, LeetCode 3 is third on the all time Adobe list in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
+(updated 20 October 2026). A US Adobe intern on
+<a href="https://www.jointaro.com/interviews/companies/adobe/experiences/swe-intern-united-states-october-1-2025-accepted-offer-positive-a7ad23db/" target="_blank" rel="noreferrer">Taro</a>
+(1 October 2025) got a LeetCode medium substring problem in the technical
+round but did not name it.</p>
 `
 
 export const microsoftLongestSubstring: Problem = {
@@ -47,7 +53,7 @@ export const microsoftLongestSubstring: Problem = {
   title: 'Longest Substring, Then the Window Follow-ups',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'tesla'],
+  companies: ['microsoft', 'doordash', 'tesla', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Sliding window', 'Hash map'],

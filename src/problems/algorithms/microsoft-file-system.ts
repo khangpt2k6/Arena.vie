@@ -33,6 +33,12 @@ version's choice of follow-ups. The editorial covers the on-disk side the
 interviewer probed. Ask in the real round whether paths can be relative,
 whether removing a directory removes everything inside it, and whether a move may
 replace a file that is already there.</p>
+<p>Adobe asks it too. The
+<a href="https://www.1point3acres.com/interview/problems/company/adobe" target="_blank" rel="noreferrer">1point3acres Adobe bank</a>
+has an in-memory file system with mkdir, ls and delete as an onsite coding
+question, dated 11 October 2026, with no level given, and
+<a href="https://prachub.com/interview-questions/traverse-a-path-and-print-directory-tree" target="_blank" rel="noreferrer">PracHub</a>
+lists an Adobe question that walks a path and prints the directory tree.</p>
 `
 
 export const microsoftFileSystem: Problem = {
@@ -40,7 +46,7 @@ export const microsoftFileSystem: Problem = {
   title: 'In-Memory File System',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Trie', 'Hash map', 'Tree'],

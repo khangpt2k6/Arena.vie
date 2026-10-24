@@ -68,6 +68,11 @@ import { doordashDeliverySpeed } from './algorithms/doordash-delivery-speed'
 import { doordashDasherPay } from './algorithms/doordash-dasher-pay'
 import { doordashIncreasingPath } from './algorithms/doordash-increasing-path'
 import { stripeShippingCost } from './algorithms/stripe-shipping-cost'
+import { adobeUniqueLogs } from './algorithms/adobe-unique-logs'
+import { adobeUniqueCost } from './algorithms/adobe-unique-cost'
+import { adobeProcessingTime } from './algorithms/adobe-processing-time'
+import { adobeRestDayPay } from './algorithms/adobe-rest-day-pay'
+import { adobeAuthManager } from './algorithms/adobe-auth-manager'
 import { linkedinPhoneWords } from './algorithms/linkedin-phone-words'
 import { linkedinNestedWeightSum } from './algorithms/linkedin-nested-weight-sum'
 import { linkedinWordDistance } from './algorithms/linkedin-word-distance'
@@ -216,6 +221,7 @@ export const problems: Problem[] = [
   ziprecruiterHighestAverageGrade,
   ziprecruiterMaxFishCaught,
   ziprecruiterRestaurantVotes,
+  adobeUniqueLogs,
   mongodbArrayIntersection,
   stripeInvoiceReconciliation,
   amazonServerPower,
@@ -261,6 +267,9 @@ export const problems: Problem[] = [
   teslaWorkerSlots,
   teslaShortestBridge,
   teslaSolarPanelFit,
+  adobeProcessingTime,
+  adobeRestDayPay,
+  adobeAuthManager,
   googleLeafCut,
   googleUnitKnapsack,
   googleMeetingRooms,
@@ -298,6 +307,7 @@ export const problems: Problem[] = [
   intuitPalindromeCost,
   intuitDungeonGame,
   intuitLfuCache,
+  adobeUniqueCost,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

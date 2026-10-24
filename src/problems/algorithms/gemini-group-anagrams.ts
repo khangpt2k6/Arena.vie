@@ -43,6 +43,12 @@ it as likely practice rather than a known question.</p>
 <a href="https://www.glassdoor.com/Interview/MongoDB-Interview-E433703-RVW99836096.htm" target="_blank" rel="noreferrer">Glassdoor</a>
 that the first technical round, interviewed in July 2025 on CoderPad, was
 group anagrams.</p>
+<p>Adobe asks it too: Group Anagrams is fourth on the all time Adobe list in
+the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
+(updated 20 October 2026), and the
+<a href="https://www.1point3acres.com/interview/problems/company/adobe" target="_blank" rel="noreferrer">1point3acres Adobe page</a>
+lists it as well. No level is given in either.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -50,7 +56,7 @@ export const geminiGroupAnagrams: Problem = {
   title: 'Group Anagram Wallet Tags',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'mongodb'],
+  companies: ['gemini', 'mongodb', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sorting'],

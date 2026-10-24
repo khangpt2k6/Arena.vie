@@ -1,0 +1,6 @@
+{
+  "levels": [
+    { "kind": "function", "name": "minimumCost", "params": [{ "name": "logs", "type": "integer[]" }], "returns": "long" },
+    { "kind": "function", "name": "arrangeLogs", "params": [{ "name": "logs", "type": "integer[]" }], "returns": "integer[]" }
+  ]
+}

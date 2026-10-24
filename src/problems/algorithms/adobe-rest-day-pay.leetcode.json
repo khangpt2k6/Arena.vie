@@ -1,0 +1,15 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxPay",
+      "params": [
+        { "name": "basePay", "type": "integer" },
+        { "name": "bonus", "type": "integer" },
+        { "name": "schedule", "type": "string" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

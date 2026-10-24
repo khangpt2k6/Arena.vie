@@ -37,6 +37,10 @@ candidate got. The levels here are the common ladder: LeetCode 121, 122 and
 (July 2026) had a 30 minute technical round, then a presentation and a
 second technical round, with best time to buy and sell a stock as the
 coding question.</p>
+<p>Best Time to Buy and Sell Stock (LeetCode 121) is on Adobe's 6 month list
+in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>,
+updated 20 October 2026, with no level given.</p>
 `
 
 export const microsoftStockTrading: Problem = {
@@ -44,7 +48,7 @@ export const microsoftStockTrading: Problem = {
   title: 'Best Time to Trade a Stock, Three Ways',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'tesla'],
+  companies: ['microsoft', 'tesla', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Arrays', 'Greedy', 'Dynamic programming'],

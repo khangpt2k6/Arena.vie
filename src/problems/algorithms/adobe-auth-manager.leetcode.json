@@ -1,0 +1,29 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "AuthenticationManager",
+      "constructorParams": [{ "name": "timeToLive", "type": "integer" }],
+      "methods": [
+        { "name": "generate", "params": [{ "name": "tokenId", "type": "string" }, { "name": "currentTime", "type": "integer" }], "returns": "void" },
+        { "name": "renew", "params": [{ "name": "tokenId", "type": "string" }, { "name": "currentTime", "type": "integer" }], "returns": "void" },
+        { "name": "countUnexpiredTokens", "params": [{ "name": "currentTime", "type": "integer" }], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "AuthenticationManager",
+      "constructorParams": [{ "name": "timeToLive", "type": "integer" }],
+      "methods": [
+        { "name": "generate", "params": [{ "name": "tokenId", "type": "string" }, { "name": "currentTime", "type": "integer" }], "returns": "void" },
+        { "name": "renew", "params": [{ "name": "tokenId", "type": "string" }, { "name": "currentTime", "type": "integer" }], "returns": "void" },
+        { "name": "countUnexpiredTokens", "params": [{ "name": "currentTime", "type": "integer" }], "returns": "integer" },
+        {
+          "name": "generateWithTtl",
+          "params": [{ "name": "tokenId", "type": "string" }, { "name": "currentTime", "type": "integer" }, { "name": "ttl", "type": "integer" }],
+          "returns": "void"
+        }
+      ]
+    }
+  ]
+}

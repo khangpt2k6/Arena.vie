@@ -66,6 +66,9 @@ has an LRU cache phone screen question (2 reports) and an onsite question
 for a hash table whose entries expire after a set time (1 report), neither
 dated nor leveled. LeetCode 146 is also high on MongoDB's six-month LeetCode
 company list.</p>
+<p>LRU Cache (LeetCode 146) is on Adobe's 6 month and all time lists in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>,
+updated 20 October 2026, with no level given.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -73,7 +76,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

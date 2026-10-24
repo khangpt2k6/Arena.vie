@@ -1,0 +1,11 @@
+{
+  "levels": [
+    { "kind": "function", "name": "minIncrementForUnique", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "long" },
+    {
+      "kind": "function",
+      "name": "minCostToMakeUnique",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "costs", "type": "integer[]" }],
+      "returns": "long"
+    }
+  ]
+}

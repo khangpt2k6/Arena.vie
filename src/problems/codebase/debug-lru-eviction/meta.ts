@@ -5,6 +5,7 @@ export const debugLruEviction = defineCodebase({
   slug: 'debug-lru-eviction',
   title: 'Debug: LRU Eviction',
   difficulty: 'Medium',
+  companies: ['adobe'],
   budgetMinutes: 35,
   category: 'debug',
   group: 'debugging',
@@ -15,6 +16,14 @@ export const debugLruEviction = defineCodebase({
     'Noticing when one bug hides another',
   ],
   summary: 'Three bug reports against a profile cache. One of them is a crash that only shows up after a while.',
+  source: `
+<p>Adobe has started to run this kind of round for interns. A candidate for
+the Adobe FY27 Software Engineer internship asked on
+<a href="https://leetcode.com/discuss/post/8547573/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(29 September 2026) about a HackerRank technical interview that had a
+bug-fix question and a code-review question. The post does not show the
+code, so this round is practice for the format, not the question.</p>
+`,
   hints: [
     'Start with pytest and python main.py. Then write a test that evicts twice in a row.',
     'Report 1: what does get do to the recency order? Compare with what the README says.',

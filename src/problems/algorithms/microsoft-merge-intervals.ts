@@ -60,6 +60,9 @@ array strictly increasing.</p>
 LeetCode company list and LeetCode 57 is on its all-time list (the
 <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
 updated in August 2026). No dated MongoDB report gives a level.</p>
+<p>Merge Intervals is sixth on the all time Adobe list in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Adobe" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>
+(updated 20 October 2026), with no level given.</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -67,7 +70,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb', 'adobe'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

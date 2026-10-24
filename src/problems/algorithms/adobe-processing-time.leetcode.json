@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "minProcessingTime",
+      "params": [{ "name": "processorTime", "type": "integer[]" }, { "name": "tasks", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}
