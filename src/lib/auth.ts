@@ -71,7 +71,14 @@ if (supabase) {
   })
 }
 
-export type OAuthProvider = 'google' | 'github' | 'azure' | 'discord' | 'gitlab' | 'linkedin_oidc'
+export type OAuthProvider =
+  | 'google'
+  | 'github'
+  | 'apple'
+  | 'azure'
+  | 'discord'
+  | 'gitlab'
+  | 'linkedin_oidc'
 
 let enabled: Promise<ReadonlySet<string>> | null = null
 
@@ -143,6 +150,55 @@ export async function sendMagicLink(email: string): Promise<{ ok: boolean; messa
   })
   if (error) return { ok: false, message: error.message }
   return { ok: true, message: `Check ${email} for the sign in link.` }
+}
+
+export async function signInWithPassword(
+  email: string,
+  password: string,
+): Promise<{ ok: boolean; message: string }> {
+  if (!supabase) {
+    return { ok: false, message: 'This build has no Supabase credentials.' }
+  }
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (!error) return { ok: true, message: '' }
+  // An account made from a magic link or a provider has no password, and
+  // Supabase answers that the same way as a wrong one.
+  if (error.code === 'invalid_credentials') {
+    return {
+      ok: false,
+      message: 'Wrong email or password. No password yet? Use the email link below.',
+    }
+  }
+  return { ok: false, message: error.message }
+}
+
+/**
+ * Makes an account with a password.
+ *
+ * The project confirms email on its own right now, so this comes back with a
+ * session and onAuthStateChange signs the user in. If confirmation is ever
+ * switched on there is no session yet, and the user is told to check the inbox.
+ */
+export async function signUpWithPassword(
+  email: string,
+  password: string,
+): Promise<{ ok: boolean; message: string }> {
+  if (!supabase) {
+    return { ok: false, message: 'This build has no Supabase credentials.' }
+  }
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: window.location.origin },
+  })
+  if (error) {
+    if (error.code === 'user_already_exists') {
+      return { ok: false, message: 'That email already has an account. Sign in instead.' }
+    }
+    return { ok: false, message: error.message }
+  }
+  if (!data.session) return { ok: true, message: `Check ${email} to confirm your account.` }
+  return { ok: true, message: '' }
 }
 
 export async function signOut(): Promise<void> {
