@@ -1,0 +1,263 @@
+import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import { leetcodeRunners } from '../leetcode'
+import spec from './microsoft-merge-intervals.leetcode.json'
+import referenceJavaScript from './microsoft-merge-intervals.reference.js?raw'
+import referencePython from './microsoft-merge-intervals.reference.py?raw'
+import starterJavaScript from './microsoft-merge-intervals.starter.js?raw'
+import starterPython from './microsoft-merge-intervals.starter.py?raw'
+
+const leetcode = spec as LeetCodeSpec
+
+const description = `
+<p>A blob in cloud storage is written in byte ranges. Several uploads write
+pieces of it in parallel, each one a range <code>[start, end]</code> that
+holds both ends, the same way an HTTP <code>Range: bytes=0-499</code> header
+does. Each level adds one method to <code>class Solution</code> in Python, or
+one function in JavaScript.</p>
+<p>The first two levels are LeetCode 56 and 57 with the story painted on.
+The third asks which bytes no upload wrote.</p>
+`
+
+const source = `
+<p>A Microsoft SWE intern candidate for Redmond wrote on
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW103932794.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that their final round, interviewed in September 2024, included merge
+intervals. Another Redmond intern candidate, interviewed in December 2024,
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW93833721.htm" target="_blank" rel="noreferrer">reported</a>
+"an intervals question" next to an LRU cache design. The 1point3acres
+Microsoft question bank lists merge intervals too, last reported on 15 August
+2026, with no level.</p>
+<p>Levels 1 and 2 are LeetCode 56 and 57. Level 3 is not from a report. It is
+the follow-up that fits an Azure Storage team: given the ranges written so
+far, which bytes still have to be sent. It is close to LeetCode 163, Missing
+Ranges. Ask in the real round whether ranges that only touch end to end
+count as overlapping, because the answer changes level 1.</p>
+`
+
+export const microsoftMergeIntervals: Problem = {
+  slug: 'microsoft-merge-intervals',
+  title: 'Merge Byte Ranges',
+  difficulty: 'Medium',
+  budgetMinutes: 35,
+  companies: ['microsoft'],
+  category: 'algorithm',
+  group: 'algorithms',
+  topics: ['Intervals', 'Sorting', 'Arrays'],
+  oopFocus: [
+    'Sort by start once, then only the last merged range can overlap the next one',
+    'Use the input order when it is already sorted instead of sorting again',
+    'Track a cursor over the ranges instead of a bitmap over the bytes',
+  ],
+  summary:
+    'Merge overlapping byte ranges, insert one range into a merged list in one pass, then find the bytes of a blob that no write covered.',
+  source,
+  description,
+  functional: true,
+  leetcode,
+  levels: [
+    {
+      level: 1,
+      minutes: 10,
+      title: 'Merge',
+      goal: 'Sort by start, then extend or append',
+      description: 'LeetCode 56 on byte ranges.',
+      statement: `
+<p>Given an array of byte ranges <code>intervals</code> where
+<code>intervals[i] = [start<sub>i</sub>, end<sub>i</sub>]</code>, merge all
+overlapping ranges, and return an array of the ranges that do not overlap
+and cover exactly the bytes the input covers.</p>
+<ul>
+  <li>A range holds both of its ends: <code>[2, 4]</code> is bytes 2, 3 and 4.</li>
+  <li>Two ranges overlap when they share at least one byte. <code>[1, 4]</code> and <code>[4, 5]</code> share byte 4 and merge into <code>[1, 5]</code>.</li>
+  <li><code>[1, 2]</code> and <code>[3, 4]</code> share no byte, so they stay apart, as LeetCode 56 has it.</li>
+  <li>Return the ranges sorted by start.</li>
+</ul>
+<p>Write <code>merge(intervals)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= intervals.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= start<sub>i</sub> &lt;= end<sub>i</sub> &lt;= 10<sup>9</sup></code></li>
+  <li>The input is in any order and may hold the same range more than once.</li>
+</ul>
+<p><strong>Follow-up:</strong> merging pairs until nothing changes is
+O(n<sup>2</sup>) or worse. Hidden cases have 4,000 ranges with a time limit.
+Can you do it in O(n log n)?</p>
+`,
+    },
+    {
+      level: 2,
+      minutes: 10,
+      title: 'Insert',
+      goal: 'One pass over a list that is already merged',
+      description: 'LeetCode 57: a new write lands in an already merged list.',
+      statement: `
+<p>You are given <code>intervals</code>, ranges that do not overlap, sorted by
+start: the output of level 1. A new upload writes
+<code>newInterval = [start, end]</code>. Insert it so the list is still
+sorted by start and still has no overlapping ranges, merging where needed,
+and return the new list.</p>
+<ul>
+  <li>Overlap means the same as at level 1: at least one shared byte.</li>
+  <li><code>intervals</code> may be empty.</li>
+  <li>You may build a new list rather than change the input in place.</li>
+</ul>
+<p>Write <code>insert(intervals, newInterval)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>0 &lt;= intervals.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>intervals</code> is sorted by start and no two of its ranges overlap.</li>
+  <li><code>0 &lt;= start &lt;= end &lt;= 10<sup>9</sup></code> for every range, and for <code>newInterval</code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> appending the new range and calling level 1
+again works, and costs O(n log n). The list is already sorted, so it can be
+O(n). How?</p>
+`,
+    },
+    {
+      level: 3,
+      minutes: 15,
+      title: 'Missing bytes',
+      goal: 'The gaps, without touching the bytes',
+      description: 'Which bytes of the blob has no upload written yet?',
+      statement: `
+<p>A blob is <code>size</code> bytes long, numbered <code>0</code> to
+<code>size - 1</code>. The uploads so far wrote <code>ranges</code>, in any
+order, and they may overlap. A resumed upload only needs to send the bytes
+no range covers.</p>
+<p>Return those bytes as ranges <code>[start, end]</code>, sorted by start,
+each one as long as it can be. Return an empty list when every byte has been
+written.</p>
+<ul>
+  <li>Here a gap only exists if at least one byte is in it. <code>[0, 4]</code> and <code>[5, 9]</code> share no byte, but together they leave nothing missing in a 10 byte blob.</li>
+  <li>The missing bytes can sit before the first range, between ranges, or after the last one.</li>
+</ul>
+<p>Write <code>missingRanges(ranges, size)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= size &lt;= 10<sup>9</sup></code></li>
+  <li><code>0 &lt;= ranges.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= start &lt;= end &lt; size</code> for every range.</li>
+</ul>
+<p><strong>Follow-up:</strong> a hidden case is a 1 GB blob with three
+writes. A bitmap with one entry per byte gives the right answer and runs out
+of time and memory. Can your answer cost O(n log n) for n ranges, no matter
+how big <code>size</code> is?</p>
+`,
+    },
+  ],
+  hints: [
+    'Level 1: sort the ranges by start. After that, a range can only overlap the last range you have already merged, never an earlier one.',
+    'If the next range starts at or before the end of the last merged one, extend that end to the larger of the two ends. Otherwise start a new merged range.',
+    'Taking the larger end matters: [1, 10] followed by [2, 3] must stay [1, 10], not shrink to [1, 3].',
+    'Level 2: walk the sorted list in three phases. Copy every range that ends before the new one starts. Fold every range that starts at or before the new one ends into it. Copy the rest.',
+    'Level 3: sort by start and keep nextFree, the first byte nothing has covered yet. A range that starts after nextFree leaves the gap [nextFree, start - 1]. Then nextFree becomes the larger of itself and end + 1.',
+    'Do not forget the tail: if nextFree is still below size after the last range, [nextFree, size - 1] is missing too.',
+  ],
+  editorial: `
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Do the ends count?</strong> Yes, both. A range is a set of whole bytes, like an HTTP byte range.</li>
+  <li><strong>Do ranges that only touch merge?</strong> At level 1, ranges that share a byte merge; <code>[1, 2]</code> and <code>[3, 4]</code> do not. That is LeetCode's rule. Some interviewers want adjacent ranges merged as well, so ask: the fix is <code>start &lt;= last_end + 1</code>.</li>
+  <li><strong>Is the input sorted?</strong> No at level 1 and 3, yes at level 2. That is the whole difference between O(n log n) and O(n).</li>
+  <li><strong>May I change the input?</strong> Safer not to. Sort a copy.</li>
+  <li><strong>How big is the blob?</strong> Up to 10<sup>9</sup> bytes, which rules out anything that walks the bytes.</li>
+</ul>
+
+<h3>Level 1: sort, then extend or append</h3>
+<pre><code>def merge(self, intervals):
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start &lt;= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged</code></pre>
+<p>After sorting by start, every range that could overlap the next one has
+already been folded into the last merged range, so one comparison is
+enough. The <code>max</code> matters: a short range inside a long one must
+not pull the end back. O(n log n) for the sort, O(n) for the output.</p>
+<p>In JavaScript, <code>sort()</code> with no comparator compares as
+strings, so <code>[10, 12]</code> lands before <code>[9, 9]</code>. Pass
+<code>(a, b) =&gt; a[0] - b[0]</code>.</p>
+
+<h3>Level 2: three phases, no sort</h3>
+<pre><code>def insert(self, intervals, newInterval):
+    start, end = newInterval
+    result, i, n = [], 0, len(intervals)
+    while i &lt; n and intervals[i][1] &lt; start:      # ends before: copy
+        result.append(intervals[i]); i += 1
+    while i &lt; n and intervals[i][0] &lt;= end:       # overlaps: fold in
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    result.append([start, end])
+    result.extend(intervals[i:])                   # starts after: copy
+    return result</code></pre>
+<p>The list is sorted and disjoint, so the ranges that overlap the new one
+form one contiguous block. Everything before that block ends before
+<code>start</code>; everything after starts after <code>end</code>. O(n)
+time. A binary search can find where the block starts, but building the
+output is O(n) anyway, so it only helps if you are allowed to splice in
+place.</p>
+
+<h3>Level 3: a cursor, not a bitmap</h3>
+<pre><code>def missingRanges(self, ranges, size):
+    gaps, next_free = [], 0
+    for start, end in sorted(ranges):
+        if start &gt; next_free:
+            gaps.append([next_free, start - 1])
+        next_free = max(next_free, end + 1)
+    if next_free &lt; size:
+        gaps.append([next_free, size - 1])
+    return gaps</code></pre>
+<p><code>next_free</code> is the first byte not covered by any range seen so
+far. It only moves forward, which is why a range inside an earlier one
+changes nothing. This is level 1 and the complement in one pass: you could
+merge first and then read off the gaps between merged ranges, and it would
+cost the same O(n log n).</p>
+<p>Notice the rule changed. At level 1, <code>[0, 4]</code> and
+<code>[5, 9]</code> stay apart. Here they leave no gap, because a gap has to
+hold a byte. Say that out loud; it shows you read the question.</p>
+
+<h3>Complexity</h3>
+<ul>
+  <li>Level 1: O(n log n) time, O(n) space for the sorted copy and the output.</li>
+  <li>Level 2: O(n) time and space.</li>
+  <li>Level 3: O(n log n) time, O(n) space, independent of <code>size</code>.</li>
+</ul>
+
+<h3>Common traps</h3>
+<ul>
+  <li>Comparing with the first merged range instead of the last, or with the previous input range instead of the merged one.</li>
+  <li><code>merged[-1][1] = end</code> without the <code>max</code>, which shrinks <code>[1, 10]</code> to <code>[1, 3]</code> when <code>[2, 3]</code> follows.</li>
+  <li><code>start &lt; last_end</code> instead of <code>&lt;=</code>, which keeps <code>[1, 4]</code> and <code>[4, 5]</code> apart although they share byte 4.</li>
+  <li>The default JavaScript sort, which sorts numbers as strings.</li>
+  <li>Level 2: forgetting the new range when the list is empty or when it goes after every range, so it never gets appended.</li>
+  <li>Level 3: a boolean array of <code>size</code> entries. Fine for a 20 byte example, fatal for a 1 GB blob.</li>
+  <li>Level 3: dropping the gap after the last range, or reporting <code>[next_free, start]</code> with the first written byte inside the gap.</li>
+</ul>
+
+<h3>Where this shows up in Azure Storage</h3>
+<ul>
+  <li><strong>Page blobs</strong>, which back Azure managed disks, are written in 512 byte aligned ranges. Their <em>Get Page Ranges</em> call returns exactly the merged list of ranges that hold data, so a backup or a snapshot diff only reads those.</li>
+  <li><strong>Resumable uploads.</strong> A block blob is uploaded as many blocks in parallel and committed with one call. If a client dies halfway, level 3 is how it works out what is left to send.</li>
+  <li><strong>Leases and locks on byte ranges.</strong> A file share that locks byte ranges has to answer "does this new lock overlap one already held?", which is level 2's search.</li>
+</ul>
+
+<h3>Follow-ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Ranges arrive one at a time and you query in between.</strong> Keep the merged ranges in a sorted map keyed by start (a <code>TreeMap</code> in Java, <code>sortedcontainers</code> in Python). Each insert finds its neighbours in O(log n) and removes the ones it swallows. That is LeetCode 352 and 715.</li>
+  <li><strong>Total bytes written.</strong> Sum <code>end - start + 1</code> over the merged list.</li>
+  <li><strong>Too many ranges for one machine.</strong> Partition by byte offset, merge each partition on its own, then fix up the one range that may cross each boundary.</li>
+  <li><strong>Meeting rooms.</strong> The same sort, asking how many ranges overlap at once instead (LeetCode 253): sort the starts and the ends and sweep, or keep a min heap of ends.</li>
+</ul>
+`,
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: leetcodeRunners(leetcode, ['python', 'javascript']),
+  reference: { python: referencePython, javascript: referenceJavaScript },
+  loadTests: () =>
+    import('./microsoft-merge-intervals.tests.json').then((module) => module.default as TestCase[]),
+}
