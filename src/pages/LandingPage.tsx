@@ -21,10 +21,20 @@ const TITLE = 'Arena.vie: interview practice for SWE intern and new grad loops'
  * banner, main and contentinfo landmarks.
  *
  * The problem list used to live here, and old links carry its filters as a
- * query string (`/?company=hubspot`). Any visit with a query is one of those,
- * so it goes on to `/problems` with the query intact, replacing this entry so
- * Back does not bounce through the landing page.
+ * query string (`/?company=hubspot`). A visit with one of those goes on to
+ * `/problems` with the query intact, replacing this entry so Back does not
+ * bounce through the landing page. Campaign tags (`utm_*`) and click ids are
+ * not filters: a launch post links here with them, so they stay.
  */
+const NOT_FILTERS = /^(utm_[a-z]+|ref|fbclid|gclid|msclkid|twclid|li_fat_id)$/i
+
+function hasListFilters(search: string): boolean {
+  for (const key of new URLSearchParams(search).keys()) {
+    if (!NOT_FILTERS.test(key)) return true
+  }
+  return false
+}
+
 export function LandingPage() {
   const { search } = useLocation()
 
@@ -36,7 +46,7 @@ export function LandingPage() {
     }
   }, [])
 
-  if (search) return <Navigate to={`/problems${search}`} replace />
+  if (hasListFilters(search)) return <Navigate to={`/problems${search}`} replace />
 
   return (
     <div className="landing">
