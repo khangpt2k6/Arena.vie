@@ -62,6 +62,10 @@ list Alien Dictionary among four questions on Glider. That version returns
 "INVALID" instead of an empty string when there is a cycle. The July post
 also returns it when the order cannot be worked out, which may mean an
 ambiguous order; ask.</p>
+<p>Meta asks it too: the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists Alien Dictionary with 2 reports from March and April 2026, in phone
+screens and onsites, rated hard, no level given.</p>
 `
 
 export const ripplingAlienDictionary: Problem = {
@@ -69,7 +73,7 @@ export const ripplingAlienDictionary: Problem = {
   title: 'Alien Dictionary',
   difficulty: 'Hard',
   budgetMinutes: 45,
-  companies: ['rippling', 'intuit'],
+  companies: ['rippling', 'intuit', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graph', 'Topological sort', 'Strings', 'Heap'],

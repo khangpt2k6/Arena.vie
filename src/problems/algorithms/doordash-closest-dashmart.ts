@@ -56,6 +56,10 @@ and level 2 reproduces the posted answer. The October 2025 post does not say
 what happens to a customer at the same distance from two DashMarts. Here
 that customer counts for neither, and equal counts go to the DashMart that
 comes first row by row. Ask about both in the real round.</p>
+<p>Meta asks the same multi-source BFS: the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists Walls and Gates with 2 reports from March to April 2026, phone screen
+and onsite, no level given.</p>
 `
 
 export const doordashClosestDashmart: Problem = {
@@ -63,7 +67,7 @@ export const doordashClosestDashmart: Problem = {
   title: 'Closest DashMart',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['doordash'],
+  companies: ['doordash', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Breadth first search', 'Grids', 'Multi-source BFS'],

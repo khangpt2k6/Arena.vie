@@ -57,6 +57,10 @@ and an IC2 candidate got an anagram check in their first round in March 2025
 (<a href="https://leetcode.com/discuss/post/6508672/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
 A US intern round in November 2024 was a medium on strings and hash maps,
 not named.</p>
+<p>The
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+has one Meta phone screen report of Group Anagrams from May 2026, no level
+given.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -64,7 +68,7 @@ export const geminiGroupAnagrams: Problem = {
   title: 'Group Anagram Wallet Tags',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'mongodb', 'adobe', 'servicenow'],
+  companies: ['gemini', 'mongodb', 'adobe', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sorting'],

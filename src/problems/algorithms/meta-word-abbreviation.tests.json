@@ -1,0 +1,424 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "A numeronym",
+    "input": "\"kubernetes\"\n\"k8s\"",
+    "sample": true,
+    "explanation": "\"k\", then skip 8 letters (\"ubernete\"), then \"s\". Both strings are used up exactly.",
+    "expected": "true"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "The skip lands on the wrong letter",
+    "input": "\"observability\"\n\"o10y\"",
+    "sample": true,
+    "explanation": "\"o\", then skip 10 letters, which lands on \"t\". The abbreviation says \"y\", so it does not match. \"o11y\" would.",
+    "expected": "false"
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "A leading zero is never valid",
+    "input": "\"localization\"\n\"l010n\"",
+    "sample": true,
+    "explanation": "\"010\" starts with a zero, so the abbreviation is invalid even though skipping 10 letters would line up.",
+    "expected": "false"
+  },
+  {
+    "id": "l1-two-skips",
+    "level": 1,
+    "name": "Two skips",
+    "input": "\"database\"\n\"da2b2e\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-whole-skip",
+    "level": 1,
+    "name": "One number for the whole word",
+    "input": "\"database\"\n\"8\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-many-skips",
+    "level": 1,
+    "name": "Letters and short skips",
+    "input": "\"database\"\n\"2t1b3\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-no-skip",
+    "level": 1,
+    "name": "No numbers at all",
+    "input": "\"database\"\n\"database\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-big-skip",
+    "level": 1,
+    "name": "Two digits make one number",
+    "input": "\"database\"\n\"d33e\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-zero-skip",
+    "level": 1,
+    "name": "A skip of zero letters",
+    "input": "\"database\"\n\"d0atabase\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-just-zero",
+    "level": 1,
+    "name": "Only a zero",
+    "input": "\"q\"\n\"0\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-one-letter",
+    "level": 1,
+    "name": "One letter skipped",
+    "input": "\"q\"\n\"1\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-skip-past-end",
+    "level": 1,
+    "name": "The skip runs past the end",
+    "input": "\"ok\"\n\"2k\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-too-short",
+    "level": 1,
+    "name": "The abbreviation stops early",
+    "input": "\"ok\"\n\"1\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-trailing-letter",
+    "level": 1,
+    "name": "Something left over at the end of the abbreviation",
+    "input": "\"tree\"\n\"tree1\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-skip-then-last",
+    "level": 1,
+    "name": "Skip, then the last letter",
+    "input": "\"tree\"\n\"3e\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-letter-then-skip",
+    "level": 1,
+    "name": "First letter, then skip to the end",
+    "input": "\"tree\"\n\"t3\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-exact-length",
+    "level": 1,
+    "name": "A number equal to the length",
+    "input": "\"tree\"\n\"4\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-one-too-many",
+    "level": 1,
+    "name": "A number one more than the length",
+    "input": "\"tree\"\n\"5\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-mixed",
+    "level": 1,
+    "name": "Alternating letters and skips",
+    "input": "\"accessibility\"\n\"a3s5i1y\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-huge-number",
+    "level": 1,
+    "name": "A nine digit skip",
+    "input": "\"xyz\"\n\"999999999\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-wrong-first",
+    "level": 1,
+    "name": "The first letter differs",
+    "input": "\"delta\"\n\"e4\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-digits-adjacent",
+    "level": 1,
+    "name": "Digits next to each other form one number",
+    "input": "\"abcdefghijkl\"\n\"a10l\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-ten-exact",
+    "level": 1,
+    "name": "A two digit skip that fits",
+    "input": "\"localization\"\n\"l10n\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "Spaces, a sign and a leading zero",
+    "input": "\"  +0091x\"",
+    "sample": true,
+    "explanation": "Skip the two spaces, read \"+\", then read \"0091\" as 91 and stop at \"x\".",
+    "expected": "91"
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "Stop at the first non-digit",
+    "input": "\"-12.5e3\"",
+    "sample": true,
+    "explanation": "Read \"-\", then \"12\", and stop at the dot. The rest is ignored, so the result is -12.",
+    "expected": "-12"
+  },
+  {
+    "id": "l2-sample-3",
+    "level": 2,
+    "name": "Clamp to the 32 bit range",
+    "input": "\"99999999999\"",
+    "sample": true,
+    "explanation": "99999999999 is above 2^31 - 1, so the result is clamped to 2147483647.",
+    "expected": "2147483647"
+  },
+  {
+    "id": "l2-plain",
+    "level": 2,
+    "name": "A plain number",
+    "input": "\"731\"",
+    "sample": false,
+    "expected": "731"
+  },
+  {
+    "id": "l2-zero-then-minus",
+    "level": 2,
+    "name": "A minus after the digits ends the number",
+    "input": "\"5-3\"",
+    "sample": false,
+    "expected": "5"
+  },
+  {
+    "id": "l2-words-first",
+    "level": 2,
+    "name": "Letters before the digits",
+    "input": "\"page 42\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-two-signs",
+    "level": 2,
+    "name": "Two signs in a row",
+    "input": "\"-+7\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-empty",
+    "level": 2,
+    "name": "Empty string",
+    "input": "\"\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-only-spaces",
+    "level": 2,
+    "name": "Only spaces",
+    "input": "\"     \"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-only-minus",
+    "level": 2,
+    "name": "Only a minus sign",
+    "input": "\"-\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-only-plus",
+    "level": 2,
+    "name": "Only a plus sign",
+    "input": "\"+\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-max",
+    "level": 2,
+    "name": "Exactly 2^31 - 1",
+    "input": "\"2147483647\"",
+    "sample": false,
+    "expected": "2147483647"
+  },
+  {
+    "id": "l2-max-plus-one",
+    "level": 2,
+    "name": "One above the maximum",
+    "input": "\"2147483648\"",
+    "sample": false,
+    "expected": "2147483647"
+  },
+  {
+    "id": "l2-min",
+    "level": 2,
+    "name": "Exactly -2^31",
+    "input": "\"-2147483648\"",
+    "sample": false,
+    "expected": "-2147483648"
+  },
+  {
+    "id": "l2-min-minus-one",
+    "level": 2,
+    "name": "One below the minimum",
+    "input": "\"-2147483649\"",
+    "sample": false,
+    "expected": "-2147483648"
+  },
+  {
+    "id": "l2-leading-zeros",
+    "level": 2,
+    "name": "Many leading zeros",
+    "input": "\"0000000000000905\"",
+    "sample": false,
+    "expected": "905"
+  },
+  {
+    "id": "l2-dot-first",
+    "level": 2,
+    "name": "A dot before the digits",
+    "input": "\".1\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-decimal",
+    "level": 2,
+    "name": "A decimal point ends the number",
+    "input": "\"3.14159\"",
+    "sample": false,
+    "expected": "3"
+  },
+  {
+    "id": "l2-space-in-number",
+    "level": 2,
+    "name": "A space inside the digits ends the number",
+    "input": "\"  -0 77\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-minus-zero",
+    "level": 2,
+    "name": "Minus zero",
+    "input": "\"-0\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-plus-zeros",
+    "level": 2,
+    "name": "A plus sign and zeros",
+    "input": "\"   +004500\"",
+    "sample": false,
+    "expected": "4500"
+  },
+  {
+    "id": "l2-space-after-sign",
+    "level": 2,
+    "name": "A space after the sign",
+    "input": "\"  -  5\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-long-overflow",
+    "level": 2,
+    "name": "A 151 digit number",
+    "input": "\"1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"",
+    "sample": false,
+    "expected": "2147483647"
+  },
+  {
+    "id": "l2-long-negative",
+    "level": 2,
+    "name": "A 199 digit negative number",
+    "input": "\"-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999\"",
+    "sample": false,
+    "expected": "-2147483648"
+  },
+  {
+    "id": "l2-ten-digits",
+    "level": 2,
+    "name": "Ten digits, ten times the maximum",
+    "input": "\"21474836470\"",
+    "sample": false,
+    "expected": "2147483647"
+  },
+  {
+    "id": "l2-letters-after",
+    "level": 2,
+    "name": "Digits, letters, digits",
+    "input": "\"123abc456\"",
+    "sample": false,
+    "expected": "123"
+  },
+  {
+    "id": "l2-plus-one",
+    "level": 2,
+    "name": "An explicit plus",
+    "input": "\" +1\"",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l2-tab-like",
+    "level": 2,
+    "name": "Only the space character counts as whitespace",
+    "input": "\"  x 12\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-zeros-then-overflow",
+    "level": 2,
+    "name": "Leading zeros, then a number too big",
+    "input": "\"0000002147483648\"",
+    "sample": false,
+    "expected": "2147483647"
+  }
+]

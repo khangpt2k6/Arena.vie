@@ -46,6 +46,10 @@ names the question. Both levels are the LeetCode problems as they stand. The
 rule that an empty list deeper than every integer does not count toward the
 maximum depth is LeetCode 364's definition, made explicit here because it is
 the easiest edge case to get wrong.</p>
+<p>Nested List Weight Sum is also 13th on LeetCode's all-time Meta list (as
+mirrored in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr lists</a>,
+updated 21 October 2026).</p>
 `
 
 export const linkedinNestedWeightSum: Problem = {
@@ -53,7 +57,7 @@ export const linkedinNestedWeightSum: Problem = {
   title: 'Nested List Weight Sum',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['linkedin'],
+  companies: ['linkedin', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Depth-first search', 'Breadth-first search', 'Recursion'],

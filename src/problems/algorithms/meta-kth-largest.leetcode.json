@@ -1,0 +1,23 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "findKthLargest",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "k", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "kClosest",
+      "params": [{ "name": "points", "type": "integer[][]" }, { "name": "k", "type": "integer" }],
+      "returns": "integer[][]",
+      "unordered": "outer"
+    },
+    {
+      "kind": "design",
+      "className": "KthLargest",
+      "constructorParams": [{ "name": "k", "type": "integer" }, { "name": "nums", "type": "integer[]" }],
+      "methods": [{ "name": "add", "params": [{ "name": "val", "type": "integer" }], "returns": "integer" }]
+    }
+  ]
+}

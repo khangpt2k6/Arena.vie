@@ -76,6 +76,11 @@ the hiring manager round, per
 and an IC2 candidate had LRU cache design in round 1 in October 2026
 (<a href="https://leetcode.com/discuss/post/8559935/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
 LeetCode 146 is at the top of the ServiceNow LeetCode list.</p>
+<p>Meta asks it too: a Meta SWE intern candidate
+<a href="https://leetcode.com/discuss/post/6154210/meta-swe-internship-by-anonymous_user-r0sl/" target="_blank" rel="noreferrer">reported</a>
+LRU Cache in the second of two 45 minute interviews (posted 16 December
+2024), with a follow-up on building it from a linked list. Level 1 is that
+question.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -83,7 +88,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb', 'adobe', 'servicenow'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb', 'adobe', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

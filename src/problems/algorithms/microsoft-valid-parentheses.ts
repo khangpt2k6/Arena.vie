@@ -53,6 +53,14 @@ fifth round and an offer in May 2025
 (<a href="https://leetcode.com/discuss/post/6749919/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
 LeetCode 20 is at 75% on the
 <a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>.</p>
+<p>Meta asks level 3 more than any other question: Minimum Remove to Make
+Valid Parentheses ranks first on LeetCode's all-time Meta list (as mirrored
+in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr company-wise lists</a>,
+updated 21 October 2026), and the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists it with 4 phone screen reports from December 2025 to August 2026,
+with no level given.</p>
 `
 
 export const microsoftValidParentheses: Problem = {
@@ -60,7 +68,7 @@ export const microsoftValidParentheses: Problem = {
   title: 'Valid Parentheses, Then Where It Breaks',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['microsoft', 'intuit', 'amazon', 'servicenow'],
+  companies: ['microsoft', 'intuit', 'amazon', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Stack'],

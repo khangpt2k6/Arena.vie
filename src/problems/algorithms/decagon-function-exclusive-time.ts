@@ -41,6 +41,10 @@ inclusive and exclusive times of nested, timestamped calls in the first
 coding round, and the
 <a href="https://www.1point3acres.com/interview/company/linkedin" target="_blank" rel="noreferrer">1point3acres LinkedIn bank</a>
 lists it with 2 onsite sources from November 2025.</p>
+<p>Meta asks it too: a Meta software engineer phone screen on
+<a href="https://www.interviewdb.io/warren/company/meta" target="_blank" rel="noreferrer">InterviewDB</a>,
+dated 12 January 2026, opened with exclusive running time per function
+from begin and end logs.</p>
 `
 
 export const decagonFunctionExclusiveTime: Problem = {
@@ -48,7 +52,7 @@ export const decagonFunctionExclusiveTime: Problem = {
   title: 'Exclusive Time of Functions',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['decagon', 'linkedin'],
+  companies: ['decagon', 'linkedin', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Stack', 'Parsing', 'Simulation'],

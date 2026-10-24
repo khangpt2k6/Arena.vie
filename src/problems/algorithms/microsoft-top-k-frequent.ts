@@ -39,6 +39,11 @@ July 2024, wrote on
 <a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW91420154.htm" target="_blank" rel="noreferrer">Glassdoor</a>
 that the first DSA question was finding the top K elements of an array,
 followed by pow(x, n).</p>
+<p>Top K Frequent Elements is on Meta's list too, 23rd on LeetCode's
+all-time Meta ranking (in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr mirror</a>,
+updated 21 October 2026). No 2025 or 2026 Meta report I found names
+it.</p>
 `
 
 export const microsoftTopKFrequent: Problem = {
@@ -46,7 +51,7 @@ export const microsoftTopKFrequent: Problem = {
   title: 'Top K Frequent, Then a Stream',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'amazon'],
+  companies: ['microsoft', 'amazon', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Hashing', 'Bucket sort', 'Heap', 'Streaming'],

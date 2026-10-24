@@ -67,6 +67,12 @@ updated in August 2026). No dated MongoDB report gives a level.</p>
 merge intervals among three online assessment questions, interviewed
 November 2024
 (<a href="https://www.glassdoor.com/Interview/ServiceNow-Interview-E403326-RVW99208339.htm" target="_blank" rel="noreferrer">Glassdoor</a>).</p>
+<p>Merge Intervals is on Meta's list as well, 17th on LeetCode's all-time
+Meta ranking (in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr mirror</a>,
+updated 21 October 2026). A Meta SWE intern candidate got the related
+Interval List Intersections (LeetCode 986) in January 2025, per their
+<a href="https://leetcode.com/discuss/post/6242211/meta-swe-intern-by-anonymous_user-dm4b/" target="_blank" rel="noreferrer">LeetCode Discuss post</a>.</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -74,7 +80,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb', 'adobe', 'servicenow'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb', 'adobe', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

@@ -69,6 +69,10 @@ needed, one per connected group of houses: level 1 under another name.</p>
 <p>ServiceNow: LeetCode 200 is at 87.5% on the
 <a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>
 (August 2026 snapshot). No ServiceNow report found names it.</p>
+<p>The
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists a Number of Islands variant where the grid is reached through an
+API, one onsite report from August 2026, no level given.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -76,7 +80,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon', 'servicenow'],
+  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

@@ -62,13 +62,17 @@ from April 2026 in this shape: an in-memory store built up in levels, with
 set, get and delete, full and prefix scans, reads at a timestamp, and
 keys set with a TTL that must not come back once they expire. No level is
 given.</p>
+<p>Meta's CodeSignal OA also uses an in-memory database with TTL and
+versioned reads: 2 full time reports on the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>,
+May to September 2026.</p>
 `
 
 export const inMemoryDatabase: Problem = {
   slug: 'in-memory-database',
   title: 'In Memory Database',
   difficulty: 'Medium',
-  companies: ['hubspot', 'ziprecruiter', 'persona'],
+  companies: ['hubspot', 'ziprecruiter', 'persona', 'meta'],
   budgetMinutes: 45,
   category: 'icf',
   group: 'simulation',

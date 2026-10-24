@@ -37,6 +37,12 @@ be negative, which is what rules out a sliding window.</p>
 <p>From prep-site lists (TechPrep, Dataford) that collect questions for
 Gemini's online assessment. No round report quotes this exact prompt, so treat
 it as likely practice rather than a known question.</p>
+<p>Meta asks the same question, LeetCode 560: the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists Subarray Sum Equals K with 3 reports from March to August 2026, in
+phone screens and onsites, with no level given. It ranks eighth on
+LeetCode's all-time Meta list (as mirrored in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr lists</a>).</p>
 `
 
 export const geminiNetFlowWindows: Problem = {
@@ -44,7 +50,7 @@ export const geminiNetFlowWindows: Problem = {
   title: 'Net Flow Windows',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini'],
+  companies: ['gemini', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Arrays', 'Prefix sums', 'Hashing'],

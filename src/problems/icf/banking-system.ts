@@ -55,13 +55,20 @@ reports a
 from November 2025 names a banking or a restaurant system, with levels 3
 and 4 medium to hard. These are full time reports; ZipRecruiter interns take
 the same CodeSignal OA format.</p>
+<p>Meta's CodeSignal OA, required for full time candidates since June 2025,
+is very often a banking system: the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists 9 reports from February to May 2026, and a
+<a href="https://leetcode.com/discuss/post/7013761/meta-oa-by-shubhijain106-h2mu/" target="_blank" rel="noreferrer">LeetCode Discuss post</a>
+from July 2025 sketches one with cashback and prioritized processing. No
+intern report mentions it.</p>
 `
 
 export const bankingSystem: Problem = {
   slug: 'banking-system',
   title: 'Banking System',
   difficulty: 'Hard',
-  companies: ['hubspot', 'ziprecruiter'],
+  companies: ['hubspot', 'ziprecruiter', 'meta'],
   budgetMinutes: 55,
   category: 'icf',
   group: 'simulation',

@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "calculate", "params": [{ "name": "s", "type": "string" }], "returns": "integer" },
+    { "kind": "function", "name": "calculate", "params": [{ "name": "s", "type": "string" }], "returns": "integer" },
+    { "kind": "function", "name": "calculate", "params": [{ "name": "s", "type": "string" }], "returns": "integer" }
+  ]
+}

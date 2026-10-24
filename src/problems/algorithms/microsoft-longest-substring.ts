@@ -54,6 +54,13 @@ month got one sliding window medium in a 30 minute round, as they wrote on
 <a href="https://leetcode.com/discuss/post/8554414/" target="_blank" rel="noreferrer">LeetCode Discuss</a>,
 without naming it. LeetCode 3 tops the
 <a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>.</p>
+<p>Meta asks this family too. LeetCode 3 ranks ninth on LeetCode's three
+month Meta list (as mirrored in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr lists</a>,
+October 2026), and the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+has one phone screen report of Minimum Window Substring, level 3 here, from
+April 2026.</p>
 `
 
 export const microsoftLongestSubstring: Problem = {
@@ -61,7 +68,7 @@ export const microsoftLongestSubstring: Problem = {
   title: 'Longest Substring, Then the Window Follow-ups',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'tesla', 'adobe', 'servicenow'],
+  companies: ['microsoft', 'doordash', 'tesla', 'adobe', 'servicenow', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Sliding window', 'Hash map'],

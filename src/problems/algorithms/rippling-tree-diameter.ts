@@ -55,6 +55,11 @@ path in either piece (3, along 7-4-2-5). Any missing edge joining 1 or 6 to
 is unknown. The constraints are not in any report; 10<sup>5</sup> is the
 usual HackerRank bound and is this version's choice.</p>
 <p>Reported for SDE-1 (new grad) assessments, not for interns.</p>
+<p>Meta asks for a tree diameter as well: the
+<a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
+lists it with 2 reports from April 2026, phone screen and onsite. Meta's
+usual version is LeetCode 543 on a binary tree; the quantity is the same,
+the longest path between two nodes, counted in edges.</p>
 `
 
 export const ripplingTreeDiameter: Problem = {
@@ -62,7 +67,7 @@ export const ripplingTreeDiameter: Problem = {
   title: 'Longest Path in a Network',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['rippling'],
+  companies: ['rippling', 'meta'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Tree', 'BFS', 'Graphs'],

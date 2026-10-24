@@ -1,0 +1,12 @@
+{
+  "levels": [
+    { "kind": "function", "name": "isPalindrome", "params": [{ "name": "s", "type": "string" }], "returns": "boolean" },
+    { "kind": "function", "name": "validPalindrome", "params": [{ "name": "s", "type": "string" }], "returns": "boolean" },
+    {
+      "kind": "function",
+      "name": "isValidPalindrome",
+      "params": [{ "name": "s", "type": "string" }, { "name": "k", "type": "integer" }],
+      "returns": "boolean"
+    }
+  ]
+}

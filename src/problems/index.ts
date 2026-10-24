@@ -56,6 +56,11 @@ import { amazonAutocomplete } from './algorithms/amazon-autocomplete'
 import { stripeShippingRoute } from './algorithms/stripe-shipping-route'
 import { stripeAccountBalance } from './algorithms/stripe-account-balance'
 import { stripeLoadBalancer } from './algorithms/stripe-load-balancer'
+import { metaValidPalindrome } from './algorithms/meta-valid-palindrome'
+import { metaVerticalOrder } from './algorithms/meta-vertical-order'
+import { metaKthLargest } from './algorithms/meta-kth-largest'
+import { metaBasicCalculator } from './algorithms/meta-basic-calculator'
+import { metaWordAbbreviation } from './algorithms/meta-word-abbreviation'
 import { googleLeafCut } from './algorithms/google-leaf-cut'
 import { googleUnitKnapsack } from './algorithms/google-unit-knapsack'
 import { googleMeetingRooms } from './algorithms/google-meeting-rooms'
@@ -226,6 +231,7 @@ import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './
 export const problems: Problem[] = [
   // Algorithms & data structures
   geminiExpandString,
+  metaWordAbbreviation,
   teslaBalancedShoes,
   ziprecruiterHighestAverageGrade,
   ziprecruiterMaxFishCaught,
@@ -283,6 +289,9 @@ export const problems: Problem[] = [
   decagonRecipeCart,
   decagonFunctionExclusiveTime,
   decagonTicTacToeGames,
+  metaValidPalindrome,
+  metaVerticalOrder,
+  metaKthLargest,
   googleLeafCut,
   googleUnitKnapsack,
   googleMeetingRooms,
@@ -320,6 +329,7 @@ export const problems: Problem[] = [
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,
+  metaBasicCalculator,
   linkedinMaxStack,
   doordashIncreasingPath,
   intuitPalindromeCost,

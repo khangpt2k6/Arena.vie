@@ -1,0 +1,11 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "validWordAbbreviation",
+      "params": [{ "name": "word", "type": "string" }, { "name": "abbr", "type": "string" }],
+      "returns": "boolean"
+    },
+    { "kind": "function", "name": "myAtoi", "params": [{ "name": "s", "type": "string" }], "returns": "integer" }
+  ]
+}
