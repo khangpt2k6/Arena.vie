@@ -32,6 +32,12 @@ place of array indices. The second level, deleting a key while older snapshots
 keep it, is a common follow-up to that problem and this version's choice. Ask
 in the real round what a deletion should do to old snapshots, and whether
 values can be negative.</p>
+<p>Microsoft asks the same shape: the
+<a href="https://www.1point3acres.com/interview/company/microsoft" target="_blank" rel="noreferrer">1point3acres Microsoft bank</a>
+lists a key-value store with snapshots (versioning, MVCC), last reported in
+March 2026, with no level given. Azure Blob snapshots work the same way: a
+read-only version of a blob at a point in time that later writes leave
+alone.</p>
 `
 
 export const ripplingSnapshotMap: Problem = {
@@ -39,7 +45,7 @@ export const ripplingSnapshotMap: Problem = {
   title: 'Snapshot Map',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['rippling'],
+  companies: ['rippling', 'microsoft'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Binary search', 'Versioning'],

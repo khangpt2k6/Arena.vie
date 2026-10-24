@@ -88,6 +88,26 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'rippling-spreadsheet', tier: 'unlikely', why: 'SDE-2 and L6, 2024 to 2025' },
     { slug: 'rippling-access-manager', tier: 'unlikely', why: 'SDE-1 LLD rounds Aug 2025 to Feb 2026' },
   ],
+  microsoft: [
+    { slug: 'microsoft-valid-parentheses', tier: 'likely', why: 'Three US intern finals 2024 to 2025 plus two Israel variants, #2 on the 30 day LeetCode list' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'likely', why: 'US intern finals Nov and Dec 2024 ("LRU cache level design"), and the 2026 Azure Storage loop asked LRU with TTL' },
+    { slug: 'microsoft-linked-list', tier: 'likely', why: 'The most consistent intern topic: build a linked list from scratch (Redmond Sep 2025, Aug 2026), reverse it (many reports)' },
+    { slug: 'microsoft-number-of-islands', tier: 'likely', why: 'Redmond intern finals Jan 2024, Apr 2024, Oct 2025' },
+    { slug: 'microsoft-course-schedule', tier: 'likely', why: 'Redmond intern final Jul 2025, Dublin "server scheduling" Nov 2025, racer order India Sep 2026' },
+    { slug: 'microsoft-merge-intervals', tier: 'likely', why: 'Redmond intern finals Sep and Dec 2024, 1point3acres Aug 2026' },
+    { slug: 'microsoft-top-k-frequent', tier: 'likely', why: 'Redmond intern Oct 2025; most frequent word in a stream, Redmond intern Oct 2024 (offer)' },
+    { slug: 'microsoft-longest-substring', tier: 'likely', why: 'Redmond intern Oct 2025, Hyderabad 2025' },
+    { slug: 'microsoft-network-delay', tier: 'likely', why: 'Redmond intern Oct 2025: implement Dijkstra' },
+    { slug: 'microsoft-stock-trading', tier: 'likely', why: 'Redmond intern Oct 2025; Dublin intern Nov 2024 got all three versions in 30 minutes' },
+    { slug: 'microsoft-stream-stats', tier: 'likely', why: 'Redmond intern Sep 2025: median, mean and mode of an infinite stream' },
+    { slug: 'microsoft-external-sort', tier: 'likely', why: 'Redmond intern Jul 2026: sort data that does not fit in memory' },
+    { slug: 'microsoft-event-cooldown', tier: 'possible', why: 'Summer 2026 intern loop in India, Oct 2025; statement reconstructed' },
+    { slug: 'microsoft-set-all', tier: 'possible', why: 'Four Israel intern reports 2025 to 2026, none in the US' },
+    { slug: 'microsoft-file-system', tier: 'possible', why: 'Azure Storage Principal Engineer round 2026 ("this is the Storage org"), a senior loop' },
+    { slug: 'microsoft-block-allocator', tier: 'possible', why: '1point3acres memory allocator May 2026 and the free-block bitmap probe in the 2026 Azure Storage loop' },
+    { slug: 'rippling-snapshot-map', tier: 'possible', why: '1point3acres kv-store-with-snapshot Mar 2026, no level' },
+    { slug: 'microsoft-blob-store', tier: 'unlikely', why: 'Not a reported question: Azure Blob semantics (blocks, ETags, leases) to talk storage with an Azure Storage team' },
+  ],
 }
 
 /** Where a problem sits in a company's intern ranking, or undefined if it is not ranked. */
