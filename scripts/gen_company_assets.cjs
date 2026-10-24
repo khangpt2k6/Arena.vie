@@ -1,7 +1,7 @@
 // Builds src/data/companies/techIcons.ts from src/data/companies/research.json:
 // the icon for every tech the data names. Tech icons simple-icons does not
 // carry are hand-collected files already in public/logos/tech.
-// Company logos are not generated: the site names companies in text only.
+// Company logos are hand-collected files in public/logos/company.
 // Run: node scripts/gen_company_assets.cjs
 const fs = require('fs')
 const path = require('path')

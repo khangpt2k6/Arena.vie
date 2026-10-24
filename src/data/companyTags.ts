@@ -8,11 +8,9 @@ import type { CompanyTag, Problem } from '../problems/types'
 export interface CompanyTagInfo {
   id: CompanyTag
   name: string
-  /**
-   * The letter on the company's tile. Text rather than the company's logo:
-   * the tag says a problem mirrors a reported round, and a brand mark next to
-   * it reads as an endorsement the company never gave.
-   */
+  /** The company's logo, or null for one with no logo on file. */
+  logo: string | null
+  /** The letter on the tile when there is no logo. */
   mark: string
   /** Which categorical accent tints the tile, so neighbouring tags differ. */
   tone: 1 | 2 | 3 | 4
@@ -24,6 +22,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   gemini: {
     id: 'gemini',
     name: 'Gemini',
+    logo: '/logos/company/gemini.svg',
     mark: 'G',
     tone: 1,
     rounds: 'Technical screen, pair programming on a skeleton, 60 minute OOP round, take-homes',
@@ -31,6 +30,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   hubspot: {
     id: 'hubspot',
     name: 'HubSpot',
+    logo: '/logos/company/hubspot.svg',
     mark: 'H',
     tone: 3,
     rounds: 'CodeSignal 4 level OA, HTTP GET coding round, API take-home, live coding',
@@ -38,6 +38,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   rippling: {
     id: 'rippling',
     name: 'Rippling',
+    logo: '/logos/company/rippling.svg',
     mark: 'R',
     tone: 2,
     rounds: 'HackerRank OA, 60 minute CodePair rounds (LeetCode medium/hard with follow-ups, code must run), practical OOP classics from SDE-1 up',
@@ -45,6 +46,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   microsoft: {
     id: 'microsoft',
     name: 'Microsoft',
+    logo: '/logos/company/microsoft.svg',
     mark: 'M',
     tone: 4,
     rounds: 'Intern final: two 45 minute rounds, behavioral plus one LeetCode medium each, scale or concurrency follow-ups, light storage design on Azure teams',
@@ -52,6 +54,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   adobe: {
     id: 'adobe',
     name: 'Adobe',
+    logo: '/logos/company/adobe.svg',
     mark: 'A',
     tone: 1,
     rounds: 'TODO',
@@ -59,6 +62,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   amazon: {
     id: 'amazon',
     name: 'Amazon',
+    logo: '/logos/company/amazon.svg',
     mark: 'A',
     tone: 3,
     rounds: 'TODO',
@@ -66,6 +70,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   decagon: {
     id: 'decagon',
     name: 'Decagon',
+    logo: null,
     mark: 'D',
     tone: 4,
     rounds: 'TODO',
@@ -73,6 +78,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   doordash: {
     id: 'doordash',
     name: 'DoorDash',
+    logo: '/logos/company/doordash.svg',
     mark: 'D',
     tone: 1,
     rounds: 'TODO',
@@ -80,6 +86,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   google: {
     id: 'google',
     name: 'Google',
+    logo: '/logos/company/google.svg',
     mark: 'G',
     tone: 3,
     rounds: 'TODO',
@@ -87,6 +94,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   intuit: {
     id: 'intuit',
     name: 'Intuit',
+    logo: '/logos/company/intuit.svg',
     mark: 'I',
     tone: 2,
     rounds: 'TODO',
@@ -94,6 +102,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   linkedin: {
     id: 'linkedin',
     name: 'LinkedIn',
+    logo: '/logos/company/linkedin.svg',
     mark: 'L',
     tone: 4,
     rounds: 'TODO',
@@ -101,6 +110,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   meta: {
     id: 'meta',
     name: 'Meta',
+    logo: '/logos/company/meta.svg',
     mark: 'M',
     tone: 1,
     rounds: 'TODO',
@@ -108,6 +118,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   mongodb: {
     id: 'mongodb',
     name: 'MongoDB',
+    logo: '/logos/company/mongodb.svg',
     mark: 'M',
     tone: 2,
     rounds: 'TODO',
@@ -115,6 +126,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   notion: {
     id: 'notion',
     name: 'Notion',
+    logo: '/logos/company/notion.svg',
     mark: 'N',
     tone: 3,
     rounds: 'TODO',
@@ -122,6 +134,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   persona: {
     id: 'persona',
     name: 'Persona',
+    logo: null,
     mark: 'P',
     tone: 4,
     rounds: 'TODO',
@@ -129,6 +142,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   servicenow: {
     id: 'servicenow',
     name: 'ServiceNow',
+    logo: null,
     mark: 'S',
     tone: 2,
     rounds: 'TODO',
@@ -136,6 +150,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   stripe: {
     id: 'stripe',
     name: 'Stripe',
+    logo: '/logos/company/stripe.svg',
     mark: 'S',
     tone: 4,
     rounds: 'TODO',
@@ -143,6 +158,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   tesla: {
     id: 'tesla',
     name: 'Tesla',
+    logo: '/logos/company/tesla.svg',
     mark: 'T',
     tone: 1,
     rounds: 'TODO',
@@ -150,6 +166,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   ziprecruiter: {
     id: 'ziprecruiter',
     name: 'ZipRecruiter',
+    logo: null,
     mark: 'Z',
     tone: 3,
     rounds: 'TODO',

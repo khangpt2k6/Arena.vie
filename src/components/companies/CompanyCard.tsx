@@ -46,12 +46,16 @@ function initials(name: string): string {
   return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()
 }
 
-/**
- * Initials on a tile where the company's logo used to be. Brand marks next to
- * notes on their hiring read as an endorsement, so the page names companies
- * in text only.
- */
+/** The company's logo on a white tile, or its initials when there is no logo on file. */
 export function CompanyMonogram({ company }: { company: Company }) {
+  if (company.logo) {
+    return (
+      // Always a white tile: brand marks are drawn for white, and some are black.
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white shadow-[inset_0_0_0_1px_rgb(15_23_41/0.1),0_1px_2px_rgb(15_23_41/0.12)]">
+        <img src={company.logo} alt="" className="max-h-7 max-w-7 object-contain" loading="lazy" />
+      </span>
+    )
+  }
   return (
     <span
       aria-hidden="true"
