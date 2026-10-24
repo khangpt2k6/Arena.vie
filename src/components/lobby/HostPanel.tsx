@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
+import { profileOf } from '../../lib/profile'
 import { createRoom } from '../../lib/room/api'
 import { rememberSeat } from '../../lib/room/handle'
 import { inviteLink } from '../../lib/room/invite'
@@ -76,7 +77,7 @@ function HostForm({ onOpened }: { onOpened: (room: OpenedRoom) => void }) {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
 
-  const fallbackName = session?.user.email?.split('@')[0] || 'Interviewer'
+  const fallbackName = session ? profileOf(session.user).name : 'Interviewer'
 
   const open = async () => {
     setError('')

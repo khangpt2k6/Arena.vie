@@ -1,25 +1,17 @@
 import { useState } from 'react'
 import type { Proctor } from '../../lib/room/proctor'
+import { SetupCheck } from './SetupCheck'
 
 /**
- * What the candidate sees of the proctoring: the rules before the room opens,
- * and a cover over the room whenever they have stepped off them.
+ * What the candidate sees of the proctoring: the setup check before the room
+ * opens, and a cover over the room whenever they have stepped off the rules.
  *
  * Only one card at a time, in order of what has to happen first. Fullscreen
  * comes before an acknowledgement, because the acknowledgement button is what
  * puts fullscreen back.
  */
 
-const RULES = [
-  'Stay in fullscreen.',
-  'Share your whole screen.',
-  'Tab switches are logged.',
-  'Outside pastes are blocked.',
-  'Leaving the page is blocked.',
-  'The interviewer sees all of it live.',
-]
-
-export function ProctorGate({ proctor }: { proctor: Proctor }) {
+export function ProctorGate({ proctor, name, title }: { proctor: Proctor; name: string; title: string }) {
   const [pending, setPending] = useState(false)
 
   const act = (work: () => Promise<void>) => {
@@ -29,22 +21,13 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
 
   if (proctor.phase === 'intro') {
     return (
-      <Card
-        eyebrow="Proctored interview"
-        title="Before you start"
-        action={document.fullscreenEnabled ? 'Start in fullscreen' : 'Start'}
-        pending={pending}
-        onAction={() => act(proctor.begin)}
-      >
-        <ul className="mt-3 space-y-1.5">
-          {RULES.map((rule) => (
-            <li key={rule} className="flex gap-2 text-[13px] leading-5 text-ink-soft">
-              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-(--room-ink-4)" aria-hidden />
-              {rule}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <SetupCheck
+        name={name}
+        title={title}
+        sharing={proctor.sharing}
+        onShareScreen={() => proctor.shareScreen(true)}
+        onEnter={proctor.enter}
+      />
     )
   }
 
@@ -56,7 +39,7 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
         tone="bad"
         action="Share screen"
         pending={pending}
-        onAction={() => act(proctor.shareScreen)}
+        onAction={() => act(async () => void (await proctor.shareScreen()))}
       >
         <p className="mt-2 text-[13px] leading-5 text-ink-soft">
           Pick <strong>Entire screen</strong>, not a window or tab.
@@ -68,13 +51,39 @@ export function ProctorGate({ proctor }: { proctor: Proctor }) {
   if (proctor.needsFullscreen) {
     return (
       <Card
-        eyebrow="Fullscreen is off"
-        title="This was logged"
+        eyebrow="Full screen is off"
+        title="Return to full screen"
         tone="bad"
-        action="Return to fullscreen"
+        action="Return to full screen"
         pending={pending}
         onAction={() => act(proctor.resume)}
-      />
+      >
+        <p className="mt-2 text-[13px] leading-5 text-ink-soft">
+          The room stays covered until you are back. Leaving was logged, and your interviewer saw it.
+        </p>
+      </Card>
+    )
+  }
+
+  if (proctor.needsCamera) {
+    return (
+      <Card
+        eyebrow="Camera stopped"
+        title="Turn your camera back on"
+        tone="bad"
+        action="Turn camera on"
+        pending={pending}
+        onAction={() => act(proctor.restoreCamera)}
+      >
+        <p className="mt-2 text-[13px] leading-5 text-ink-soft">
+          Your camera stays on for the whole interview. It stopping was logged, and your interviewer saw it.
+        </p>
+        {proctor.cameraError && (
+          <p className="mt-2 text-[13px] leading-5 text-hard" role="alert">
+            {proctor.cameraError}
+          </p>
+        )}
+      </Card>
     )
   }
 

@@ -7,15 +7,29 @@ import { SupabaseYProvider } from './yProvider'
 import { readMessages, readRoom, saveDoc } from './api'
 import type { RoomMessage } from './api'
 import { SessionRecorder, recordEvent } from './recorder'
+import { avatarFrom } from '../profile'
+import type { AvatarFields, Profile } from '../profile'
 
 export interface Peer {
   userId: string
   displayName: string
   role: 'owner' | 'guest'
   colour: string
+  /**
+   * The name and the avatar to draw for this seat. A guest, or anybody on a
+   * build from before avatars, has no face and gets their initial.
+   */
+  profile: Profile
   /** Our own row, so the roster can mark it. */
   isSelf: boolean
 }
+
+/** What each seat puts into presence. The avatar keys are absent on older builds. */
+type PresenceRow = {
+  user_id: string
+  display_name: string
+  role: 'owner' | 'guest'
+} & Partial<AvatarFields>
 
 export interface RoomSession {
   status: 'connecting' | 'live' | 'error' | 'closed'
@@ -61,9 +75,15 @@ interface Options {
   userId: string
   displayName: string
   role: 'owner' | 'guest'
+  /**
+   * The signed in user's avatar, from their own profile. Null for a guest.
+   * It rides in presence next to the name, because nobody else can read
+   * another user's metadata.
+   */
+  avatar: AvatarFields | null
 }
 
-export function useRoomSession({ roomId, userId, displayName, role }: Options): RoomSession {
+export function useRoomSession({ roomId, userId, displayName, role, avatar }: Options): RoomSession {
   const [session, setSession] = useState<RoomSession>({
     status: 'connecting',
     code: '',
@@ -80,6 +100,12 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
   // one, so they live in refs and are created exactly once per room.
   const docRef = useRef<Y.Doc | null>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Read when presence is tracked rather than being a dependency of the
+  // effect below: a profile edit must not tear the document and the channel
+  // down. The effect further on tracks again when it changes.
+  const avatarRef = useRef(avatar)
+  avatarRef.current = avatar
+  const trackRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     if (!supabase) {
@@ -111,15 +137,8 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
     }
 
     const readRoster = () => {
-      const raw = channel.presenceState<{
-        user_id: string
-        display_name: string
-        role: 'owner' | 'guest'
-      }>()
-      const seen = new Map<
-        string,
-        { user_id: string; display_name: string; role: 'owner' | 'guest' }
-      >()
+      const raw = channel.presenceState<PresenceRow>()
+      const seen = new Map<string, PresenceRow>()
       // Presence keys are user ids, so two tabs from one person collapse into
       // one seat rather than looking like two people.
       for (const entries of Object.values(raw)) {
@@ -135,12 +154,13 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
       // made those two disagree, because arrival order differs per client.
       const ids = [...seen.keys()].sort()
       const peers: Peer[] = ids.map((id, index) => {
-        const entry = seen.get(id) as { display_name: string; role: 'owner' | 'guest' }
+        const entry = seen.get(id) as PresenceRow
         return {
           userId: id,
           displayName: entry.display_name,
           role: entry.role,
           colour: COLOURS[index % COLOURS.length],
+          profile: { ...avatarFrom(entry), name: entry.display_name },
           isSelf: id === userId,
         }
       })
@@ -248,7 +268,13 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
         // sees, so two people in a room write the same update twice and Yjs
         // discards the second on replay.
         recorder = new SessionRecorder(roomId, userId, doc, text)
-        recordEvent(roomId, userId, 'joined', { name: displayName, role })
+        // The avatar goes on the record too, so the review page can draw the
+        // same faces after everyone has gone.
+        recordEvent(roomId, userId, 'joined', {
+          name: displayName,
+          role,
+          ...(avatarRef.current ?? {}),
+        })
         patch({
           code: room.code,
           title: room.title,
@@ -270,7 +296,17 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
         channel.subscribe((state) => {
           if (cancelled) return
           if (state === 'SUBSCRIBED') {
-            void channel.track({ user_id: userId, display_name: displayName, role })
+            const track = () => {
+              const row: PresenceRow = {
+                user_id: userId,
+                display_name: displayName,
+                role,
+                ...(avatarRef.current ?? {}),
+              }
+              void channel.track(row)
+            }
+            trackRef.current = track
+            track()
             provider.announce()
             patch({ status: 'live' })
           } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') {
@@ -284,6 +320,7 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
 
     return () => {
       cancelled = true
+      trackRef.current = null
       if (saveTimer.current) clearTimeout(saveTimer.current)
       doc.off('update', scheduleSave)
       // One last snapshot on the way out, so a closing tab does not lose the
@@ -301,6 +338,14 @@ export function useRoomSession({ roomId, userId, displayName, role }: Options): 
       docRef.current = null
     }
   }, [roomId, userId, displayName, role])
+
+  // A profile saved while the room is open. Tracking again under the same
+  // presence key replaces the row, so every seat redraws the new face.
+  // The whole object, so a new avatar key added to AvatarFields is covered too.
+  const avatarKey = avatar ? JSON.stringify(avatar) : ''
+  useEffect(() => {
+    trackRef.current?.()
+  }, [avatarKey])
 
   return session
 }

@@ -3,6 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import type * as Y from 'yjs'
 import { readTimeline, recordEvent } from './recorder'
 import type { EventDetail } from './recorder'
+import { fullscreenSupported, screenShareSupported } from './media'
 
 /**
  * Proctoring for a candidate's seat, and the interviewer's live view of it.
@@ -16,6 +17,12 @@ import type { EventDetail } from './recorder'
  *
  * The interviewer's own seat is never proctored. They are the one reading the
  * flags, and they need their other tabs.
+ *
+ * Before any of it starts, the candidate goes through the setup check
+ * (components/room/SetupCheck): the rules, then camera, microphone, screen and
+ * fullscreen, each granted once. The camera and mic stream it ends with is
+ * owned here from then on and lent to the call, so the candidate is never
+ * asked twice and a camera that stops is noticed in one place.
  */
 
 export const PROCTOR_EVENT = 'proctor'
@@ -37,6 +44,8 @@ export type FlagKind =
   | 'screen_stopped'
   | 'automation'
   | 'injected'
+  | 'camera_stopped'
+  | 'mic_stopped'
 
 export const FLAG_KINDS: ReadonlySet<string> = new Set<FlagKind>([
   'left_tab',
@@ -55,7 +64,21 @@ export const FLAG_KINDS: ReadonlySet<string> = new Set<FlagKind>([
   'screen_stopped',
   'automation',
   'injected',
+  'camera_stopped',
+  'mic_stopped',
 ])
+
+/** What the setup check found, sent once when the candidate walks in. */
+export interface SetupReport {
+  camera: string
+  mic: string
+  /** 'unsupported' when the browser has no element fullscreen, iPhone Safari above all. */
+  fullscreen: 'on' | 'unsupported'
+  screen: 'on' | 'unsupported'
+}
+
+/** The timeline kind for a passed setup check. Not a flag: it is the clean start. */
+export const SETUP_EVENT = 'setup_passed'
 
 type Signal =
   | { type: 'flag'; from: string; name: string; kind: FlagKind; detail: EventDetail }
@@ -64,7 +87,17 @@ type Signal =
   // A low-rate screenshot of the candidate's whole screen, for the host panel.
   | { type: 'frame'; from: string; data: string }
   // Proof the candidate's tab is still watched. Silence means monitoring is off.
-  | { type: 'beat'; from: string; name: string; flags: number; screen: boolean }
+  // `setup` is set while they are still on the setup check, `camera` once in.
+  | {
+      type: 'beat'
+      from: string
+      name: string
+      flags: number
+      screen: boolean
+      camera?: boolean
+      setup?: boolean
+    }
+  | { type: 'ready'; from: string; name: string; report: SetupReport }
 
 /**
  * A blur shorter than this is a click on a notification or the taskbar, not a
@@ -124,6 +157,10 @@ export function describeFlag(kind: string, detail: Record<string, unknown>): str
         : 'triggered an automation check'
     case 'injected':
       return `had ${num('chars')} characters appear without typing them`
+    case 'camera_stopped':
+      return 'had their camera stop'
+    case 'mic_stopped':
+      return 'had their microphone stop'
     default:
       return kind.replace(/_/g, ' ')
   }
@@ -165,8 +202,8 @@ interface KeyboardLock {
  * Escape, which then has to be held down to leave. Chromium only; elsewhere
  * the call is missing and fullscreen is the whole of it.
  */
-async function enterFullscreen(): Promise<boolean> {
-  if (!document.fullscreenEnabled) return false
+export async function enterFullscreen(): Promise<boolean> {
+  if (!fullscreenSupported()) return false
   if (!document.fullscreenElement) {
     try {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
@@ -249,13 +286,32 @@ export interface Proctor {
   needsFullscreen: boolean
   /** The whole screen is required and is not being shared. Same, room covered. */
   needsScreen: boolean
+  /** The camera stopped mid interview. Same again, until it is back. */
+  needsCamera: boolean
+  /** Why bringing the camera back failed, if it did. */
+  cameraError: string | null
   /** A departure the candidate has to acknowledge before carrying on. */
   warning: string | null
   /** Flags raised from this seat since the tab opened. */
   flags: number
-  begin: () => Promise<void>
+  /** Whether the whole screen is being shared right now. */
+  sharing: boolean
+  /**
+   * The camera and mic the setup check granted, lent to the call. Null until
+   * the candidate is in. `mediaRevision` moves whenever a track on it is
+   * swapped, since a stream says nothing when the page itself adds a track.
+   */
+  media: MediaStream | null
+  mediaRevision: number
+  /** Leave the setup check for the room, with what it granted. */
+  enter: (media: MediaStream, report: SetupReport) => Promise<void>
   resume: () => Promise<void>
-  shareScreen: () => Promise<void>
+  /**
+   * Ask for the whole screen. `quiet` is for the setup check, where saying no
+   * is part of finding out and not yet a flag. Resolves to whether it worked.
+   */
+  shareScreen: (quiet?: boolean) => Promise<boolean>
+  restoreCamera: () => Promise<void>
 }
 
 interface ProctorOptions {
@@ -290,7 +346,7 @@ async function captureScreen(): Promise<
   const media = navigator.mediaDevices as MediaDevices & {
     getDisplayMedia?: (c: DisplayMediaStreamOptions) => Promise<MediaStream>
   }
-  if (!media.getDisplayMedia) return { ok: false, reason: 'declined' }
+  if (!screenShareSupported() || !media.getDisplayMedia) return { ok: false, reason: 'declined' }
   let stream: MediaStream
   try {
     stream = await whileAsking(() =>
@@ -334,6 +390,12 @@ export function useProctor({
   const [sharing, setSharing] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
   const [flags, setFlags] = useState(0)
+  const [media, setMedia] = useState<MediaStream | null>(null)
+  const [mediaRevision, setMediaRevision] = useState(0)
+  const [cameraLost, setCameraLost] = useState(false)
+  const [cameraError, setCameraError] = useState<string | null>(null)
+  const mediaRef = useRef<MediaStream | null>(null)
+  mediaRef.current = media
 
   // Read from listeners installed once per session, so they always see the
   // current channel and document without being torn down on every render.
@@ -614,6 +676,9 @@ export function useProctor({
         name: live.current.name,
         flags: flagsRef.current,
         screen: Boolean(screenStream.current),
+        camera: Boolean(
+          mediaRef.current?.getVideoTracks().some((track) => track.readyState === 'live'),
+        ),
       })
     beat()
     const beatTimer = window.setInterval(beat, BEAT_MS)
@@ -666,6 +731,52 @@ export function useProctor({
     }
   }, [active, roomId, userId, raise, emit])
 
+  // While the candidate is still on the setup check, the interviewer sees a
+  // seat that is getting ready rather than one that has gone quiet.
+  const intro = enabled && !started
+  useEffect(() => {
+    if (!intro) return
+    const beat = () =>
+      emit({
+        type: 'beat',
+        from: userId,
+        name: live.current.name,
+        flags: flagsRef.current,
+        screen: false,
+        setup: true,
+      })
+    beat()
+    const timer = window.setInterval(beat, BEAT_MS)
+    return () => window.clearInterval(timer)
+  }, [intro, channel, emit, userId])
+
+  // The camera and the mic, watched for as long as the candidate is in.
+  // `ended` is what a track does when the device is unplugged, another app
+  // takes it, or the permission is pulled from the address bar. Stopping it
+  // from the page (leaving the room) fires nothing, so this never misfires
+  // on the way out.
+  useEffect(() => {
+    if (!active || !media) return
+    const tracks = media.getTracks().filter((track) => track.readyState === 'live')
+    const onEnded = (event: Event) => {
+      const track = event.target as MediaStreamTrack
+      if (track.kind === 'video') {
+        raise('camera_stopped', { label: track.label || null })
+        setCameraLost(true)
+      } else {
+        raise('mic_stopped', { label: track.label || null })
+      }
+    }
+    for (const track of tracks) track.addEventListener('ended', onEnded)
+    // A camera that died while nobody was listening, between the setup check
+    // and this effect, still counts.
+    const video = media.getVideoTracks()
+    if (video.length && !video.some((track) => track.readyState === 'live')) setCameraLost(true)
+    return () => {
+      for (const track of tracks) track.removeEventListener('ended', onEnded)
+    }
+  }, [active, media, mediaRevision, raise])
+
   // The screen goes to the host as a low-rate stream of frames, so opening
   // another app or another browser is on the interviewer's screen even though
   // it never touches this tab. Drawn from an offscreen video into a canvas.
@@ -701,39 +812,101 @@ export function useProctor({
     }
   }, [active, sharing, emit, userId])
 
-  // Out of the room: hand the screen and the fullscreen back.
+  // Out of the room: hand the screen, the camera, the mic and the fullscreen
+  // back. The proctor owns the camera stream, not the call, so it is the one
+  // that turns the light off.
   useEffect(() => {
     if (!active) return
     return () => {
       leaveFullscreen()
       screenStream.current?.getTracks().forEach((track) => track.stop())
       screenStream.current = null
+      mediaRef.current?.getTracks().forEach((track) => track.stop())
     }
   }, [active])
 
-  const shareScreen = useCallback(async () => {
-    const result = await captureScreen()
-    if (!result.ok) {
-      raise(result.reason === 'partial' ? 'screen_partial' : 'screen_declined')
-      setSharing(false)
+  // A screen shared on the setup check and then abandoned, by leaving the
+  // page before walking in, is not left running either.
+  useEffect(
+    () => () => {
+      screenStream.current?.getTracks().forEach((track) => track.stop())
+    },
+    [],
+  )
+
+  const shareScreen = useCallback(
+    async (quiet = false) => {
+      const result = await captureScreen()
+      if (!result.ok) {
+        if (!quiet) raise(result.reason === 'partial' ? 'screen_partial' : 'screen_declined')
+        setSharing(false)
+        return false
+      }
+      screenStream.current?.getTracks().forEach((track) => track.stop())
+      screenStream.current = result.stream
+      // The candidate clicking the browser's own "Stop sharing" ends the track.
+      result.stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (screenStream.current !== result.stream) return
+        screenStream.current = null
+        setSharing(false)
+        raise('screen_stopped')
+      })
+      setSharing(true)
+      return true
+    },
+    [raise],
+  )
+
+  const enter = async (granted: MediaStream, report: SetupReport) => {
+    // Already fullscreen from the setup check, so this mostly adds the
+    // keyboard lock. Where fullscreen cannot be had, it is not required.
+    if (report.fullscreen === 'on') await enterFullscreen()
+    setFullscreenRequired(report.fullscreen === 'on')
+    setScreenRequired(report.screen === 'on')
+    setMedia(granted)
+    setCameraLost(false)
+    setStarted(true)
+    recordEvent(roomId, userId, SETUP_EVENT, { ...report })
+    emit({ type: 'ready', from: userId, name: live.current.name, report })
+  }
+
+  /**
+   * Put a camera back on the same stream the call is sending, so the call
+   * picks it up without being rebuilt. The same device if it is still there,
+   * any camera if it is not.
+   */
+  const restoreCamera = async () => {
+    const stream = mediaRef.current
+    if (!stream) return
+    setCameraError(null)
+    const deviceId = stream.getVideoTracks()[0]?.getSettings().deviceId
+    let fresh: MediaStream
+    try {
+      fresh = await whileAsking(() =>
+        navigator.mediaDevices
+          .getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId } } : true })
+          .catch(() => navigator.mediaDevices.getUserMedia({ video: true })),
+      )
+    } catch (error) {
+      const name = (error as { name?: string }).name
+      setCameraError(
+        name === 'NotAllowedError'
+          ? 'The camera is blocked. Allow it from the icon in the address bar, then try again.'
+          : name === 'NotReadableError'
+            ? 'Another app is using the camera. Close it, then try again.'
+            : 'No camera came back. Check it is plugged in, then try again.',
+      )
       return
     }
-    screenStream.current = result.stream
-    // The candidate clicking the browser's own "Stop sharing" ends the track.
-    result.stream.getVideoTracks()[0]?.addEventListener('ended', () => {
-      screenStream.current = null
-      setSharing(false)
-      raise('screen_stopped')
-    })
-    setSharing(true)
-  }, [raise])
-
-  const begin = async () => {
-    const ok = await enterFullscreen()
-    setFullscreenRequired(ok)
-    const media = navigator.mediaDevices as MediaDevices & { getDisplayMedia?: unknown }
-    setScreenRequired(Boolean(media.getDisplayMedia))
-    setStarted(true)
+    const [track] = fresh.getVideoTracks()
+    if (!track) return
+    for (const dead of stream.getVideoTracks()) {
+      dead.stop()
+      stream.removeTrack(dead)
+    }
+    stream.addTrack(track)
+    setMediaRevision((value) => value + 1)
+    setCameraLost(false)
   }
 
   const resume = async () => {
@@ -745,11 +918,17 @@ export function useProctor({
     phase: !enabled ? 'off' : started ? 'active' : 'intro',
     needsFullscreen: active && fullscreenRequired && !fullscreen,
     needsScreen: active && screenRequired && !sharing,
+    needsCamera: active && cameraLost,
+    cameraError: active ? cameraError : null,
     warning: active ? warning : null,
     flags,
-    begin,
+    sharing,
+    media: active ? media : null,
+    mediaRevision,
+    enter,
     resume,
     shareScreen,
+    restoreCamera,
   }
 }
 
@@ -757,10 +936,16 @@ export function useProctor({
 
 export interface Watched {
   flags: number
+  /** The flags by kind, for the seat's tooltip. */
+  kinds: Partial<Record<FlagKind, number>>
   /** Set while the candidate is somewhere else right now. */
   away: 'tab' | 'window' | null
   /** Whether the candidate is sharing their screen. Null before the first beat. */
   screen: boolean | null
+  /** Whether their camera is live. Null before they are in, or on an older build. */
+  camera: boolean | null
+  /** Still on the setup check. */
+  setup: boolean
   /**
    * Whether the candidate's tab is still reporting in. False means the
    * heartbeat went silent, which is a tab closed or the monitoring torn out.
@@ -774,14 +959,42 @@ interface WatchOptions {
   roomId: string
   channel: RealtimeChannel | null
   onFlag: (from: string, name: string, line: string) => void
+  /** The candidate passed the setup check and walked in. */
+  onReady?: (from: string, name: string, report: SetupReport) => void
 }
 
 interface RawSeat {
   flags: number
+  kinds: Partial<Record<FlagKind, number>>
   away: 'tab' | 'window' | null
   screen: boolean | null
+  camera: boolean | null
+  setup: boolean
   lastBeat: number
   everBeat: boolean
+}
+
+const KIND_NOUN: Partial<Record<FlagKind, [string, string]>> = {
+  left_tab: ['tab switch', 'tab switches'],
+  lost_focus: ['window switch', 'window switches'],
+  fullscreen_exit: ['fullscreen exit', 'fullscreen exits'],
+  camera_stopped: ['camera stop', 'camera stops'],
+  mic_stopped: ['mic stop', 'mic stops'],
+  paste_blocked: ['blocked paste', 'blocked pastes'],
+  copy_blocked: ['blocked copy', 'blocked copies'],
+  screen_stopped: ['screen share stop', 'screen share stops'],
+}
+
+/** "2 tab switches, 1 fullscreen exit", for a tooltip. Most frequent first. */
+export function summariseKinds(kinds: Partial<Record<FlagKind, number>>): string {
+  return (Object.entries(kinds) as [FlagKind, number][])
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([kind, count]) => {
+      const noun = KIND_NOUN[kind]
+      return `${count} ${noun ? noun[count === 1 ? 0 : 1] : kind.replace(/_/g, ' ')}`
+    })
+    .join(', ')
 }
 
 /** A heartbeat older than this means the tab has gone dark. */
@@ -803,6 +1016,7 @@ export function useProctorWatch({
   roomId,
   channel,
   onFlag,
+  onReady,
 }: WatchOptions): WatchResult {
   const [raw, setRaw] = useState<Record<string, RawSeat>>({})
   const [frames, setFrames] = useState<Record<string, string>>({})
@@ -812,8 +1026,11 @@ export function useProctorWatch({
 
   const blank = (): RawSeat => ({
     flags: 0,
+    kinds: {},
     away: null,
     screen: null,
+    camera: null,
+    setup: false,
     lastBeat: 0,
     everBeat: false,
   })
@@ -830,7 +1047,16 @@ export function useProctorWatch({
       const held = prior[signal.from] ?? blank()
       let next: RawSeat
       if (signal.type === 'flag') {
-        next = { ...held, flags: held.flags + 1, lastBeat: now, everBeat: true }
+        next = {
+          ...held,
+          flags: held.flags + 1,
+          kinds: { ...held.kinds, [signal.kind]: (held.kinds[signal.kind] ?? 0) + 1 },
+          camera: signal.kind === 'camera_stopped' ? false : held.camera,
+          lastBeat: now,
+          everBeat: true,
+        }
+      } else if (signal.type === 'ready') {
+        next = { ...held, setup: false, camera: true, lastBeat: now, everBeat: true }
       } else if (signal.type === 'away') {
         next = { ...held, away: signal.reason, lastBeat: now, everBeat: true }
       } else if (signal.type === 'back') {
@@ -842,6 +1068,8 @@ export function useProctorWatch({
           ...held,
           flags: Math.max(held.flags, signal.flags),
           screen: signal.screen,
+          camera: typeof signal.camera === 'boolean' ? signal.camera : held.camera,
+          setup: Boolean(signal.setup),
           lastBeat: now,
           everBeat: true,
         }
@@ -850,6 +1078,8 @@ export function useProctorWatch({
     })
     if (signal.type === 'flag') {
       onFlag(signal.from, signal.name, describeFlag(signal.kind, signal.detail))
+    } else if (signal.type === 'ready') {
+      onReady?.(signal.from, signal.name, signal.report)
     } else if (signal.type === 'away') {
       onFlag(
         signal.from,
@@ -883,16 +1113,26 @@ export function useProctorWatch({
       (entries) => {
         if (!live) return
         const counts: Record<string, number> = {}
+        const kinds: Record<string, Partial<Record<FlagKind, number>>> = {}
         for (const entry of entries) {
           if (entry.actor && FLAG_KINDS.has(entry.kind)) {
             counts[entry.actor] = (counts[entry.actor] ?? 0) + 1
+            const mine = (kinds[entry.actor] ??= {})
+            const kind = entry.kind as FlagKind
+            mine[kind] = (mine[kind] ?? 0) + 1
           }
         }
         setRaw((prior) => {
           const next = { ...prior }
           for (const [actor, count] of Object.entries(counts)) {
             const held = next[actor] ?? blank()
-            next[actor] = { ...held, flags: Math.max(held.flags, count) }
+            // Live signals may already have landed, so the larger count wins
+            // kind by kind, the same way the total does.
+            const merged = { ...held.kinds }
+            for (const [kind, value] of Object.entries(kinds[actor] ?? {}) as [FlagKind, number][]) {
+              merged[kind] = Math.max(merged[kind] ?? 0, value)
+            }
+            next[actor] = { ...held, flags: Math.max(held.flags, count), kinds: merged }
           }
           return next
         })
@@ -913,8 +1153,11 @@ export function useProctorWatch({
   for (const [id, seat] of Object.entries(raw)) {
     seats[id] = {
       flags: seat.flags,
+      kinds: seat.kinds,
       away: seat.away,
       screen: seat.screen,
+      camera: seat.camera,
+      setup: seat.setup,
       alive: seat.everBeat ? now - seat.lastBeat < STALE_MS : null,
     }
   }

@@ -15,7 +15,11 @@ import { inviteLink } from '../lib/room/invite'
 import { authoredProgram, gradeAuthored, gradeBuiltin } from '../lib/room/problem'
 import { recordSubmission } from '../lib/room/history'
 import { recordEvent } from '../lib/room/recorder'
-import { useProctor, useProctorWatch } from '../lib/room/proctor'
+import { summariseKinds, useProctor, useProctorWatch } from '../lib/room/proctor'
+import { avatarFields, profileOf } from '../lib/profile'
+import type { Profile } from '../lib/profile'
+import { ProfileAvatar } from '../components/ProfileAvatar'
+import { Owl } from '../components/Owl'
 import type { GradeReport } from '../lib/room/problem'
 import { RoomVideo } from '../components/room/RoomVideo'
 import { ProctorGate } from '../components/room/ProctorGate'
@@ -74,6 +78,7 @@ interface Notice {
 interface Author {
   displayName: string
   colour: string
+  profile: Profile
 }
 
 const RUN_EVENT = 'run-result'
@@ -140,12 +145,23 @@ export function InterviewRoomPage() {
   // Presence keys on it, so two tabs from one person share one seat.
   const { session: auth, guest } = useAuth()
   const userId = (auth ?? guest)?.user.id ?? ''
+  // A signed in user's avatar, read from their own session each time the room
+  // opens, so a profile changed since the last interview is the one others
+  // see. A guest has no profile and stays an initial.
+  // Keyed on the serialised fields, not the session object, so a token
+  // refresh does not look like a new face, and every avatar key counts.
+  const avatarJson = auth ? JSON.stringify(avatarFields(profileOf(auth.user))) : ''
+  const avatar = useMemo(
+    () => (avatarJson ? (JSON.parse(avatarJson) as ReturnType<typeof avatarFields>) : null),
+    [avatarJson],
+  )
 
   const session = useRoomSession({
     roomId,
     userId,
     displayName: seat?.displayName ?? 'Guest',
     role: seat?.role ?? 'guest',
+    avatar,
   })
 
   const [draft, setDraft] = useState('')
@@ -345,7 +361,11 @@ export function InterviewRoomPage() {
     // Held past a leave so a message from someone who has since gone still
     // carries their name and their colour instead of turning anonymous.
     for (const peer of session.peers) {
-      everSeen.current.set(peer.userId, { displayName: peer.displayName, colour: peer.colour })
+      everSeen.current.set(peer.userId, {
+        displayName: peer.displayName,
+        colour: peer.colour,
+        profile: peer.profile,
+      })
     }
     // The first sync is the room as we found it, not four people arriving.
     if (!before) return
@@ -382,9 +402,11 @@ export function InterviewRoomPage() {
       const held = everSeen.current.get(messageUserId)
       if (held) return held
       const mark = fingerprint(messageUserId)
+      const displayName = `Guest ${String.fromCharCode(65 + (mark % 26))}`
       return {
-        displayName: `Guest ${String.fromCharCode(65 + (mark % 26))}`,
+        displayName,
         colour: SEAT_COLOURS[mark % SEAT_COLOURS.length],
+        profile: { name: displayName, face: null, background: 'brand' },
       }
     },
     [],
@@ -418,6 +440,22 @@ export function InterviewRoomPage() {
     onFlag: (from, name, line) => {
       const peer = session.peers.find((entry) => entry.userId === from)
       pushNotice(`${peer?.displayName ?? name} ${line}`, peer?.colour ?? 'var(--color-hard)', 'flag')
+    },
+    // The clean start is worth a line too, and so is a check the browser
+    // could not run: an iPhone has no fullscreen, and the host should know
+    // that rather than assume it.
+    onReady: (from, name, report) => {
+      const peer = session.peers.find((entry) => entry.userId === from)
+      const skipped = [
+        report.fullscreen === 'unsupported' ? 'full screen' : '',
+        report.screen === 'unsupported' ? 'screen share' : '',
+      ].filter(Boolean)
+      pushNotice(
+        `${peer?.displayName ?? name} passed the setup check${
+          skipped.length ? ` (no ${skipped.join(' or ')} on their browser)` : ''
+        }`,
+        peer?.colour ?? 'var(--color-brand)',
+      )
     },
   })
 
@@ -1398,10 +1436,8 @@ export function InterviewRoomPage() {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--room-reading)">
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
         {session.messages.length === 0 ? (
-          <div className="grid place-items-center px-4 py-8 text-center">
-            <span className="text-muted/70">
-              <ChatIcon />
-            </span>
+          <div className="grid place-items-center px-4 py-6 text-center">
+            <Owl mood="coffee" size={52} motion="none" />
             <p className="mt-2 text-[12px] font-medium text-ink-soft">No messages yet</p>
           </div>
         ) : (
@@ -1427,7 +1463,8 @@ export function InterviewRoomPage() {
                 }}
               >
                 {!grouped && (
-                  <div className="flex items-baseline gap-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <ProfileAvatar profile={who.profile} size={16} />
                     <span
                       className="text-[11px] font-semibold text-ink"
                       title={here ? undefined : 'Left the room'}
@@ -1565,6 +1602,8 @@ export function InterviewRoomPage() {
             peers={session.peers}
             watch={isOwner ? watch : undefined}
             screens={isOwner ? screens : undefined}
+            handoff={proctor.media ? { stream: proctor.media, revision: proctor.mediaRevision } : null}
+            locked={proctor.phase !== 'off'}
           />
         }
         second={sidePanel}
@@ -1577,7 +1616,7 @@ export function InterviewRoomPage() {
     // that points the shared ink, line and surface names at the room's
     // neutral ramp. See the room sections of index.css.
     <div className="room-shell flex h-full min-w-0 flex-col overflow-hidden">
-      <ProctorGate proctor={proctor} />
+      <ProctorGate proctor={proctor} name={seat.displayName} title={session.title} />
       {/* A live session is its own mode, so the room takes a dark band of
           chrome rather than the near white the practice pages use. It is the
           deepest value on the page, which is what makes it the mode signal. */}
@@ -1644,26 +1683,31 @@ export function InterviewRoomPage() {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             {session.peers.map((peer) => {
               const watched = watch[peer.userId]
+              const breakdown = watched ? summariseKinds(watched.kinds) : ''
               return (
               <span
                 key={peer.userId}
                 title={`${peer.displayName}${peer.role === 'owner' ? ' · host' : ''}${peer.isSelf ? ' · you' : ''}${
-                  watched?.away ? ' · away' : ''
-                }${watched?.flags ? ` · ${watched.flags} flag${watched.flags === 1 ? '' : 's'}` : ''}`}
-                // A neutral disc. The seat colour is only the ring, the same
-                // mark the caret and the video tile carry, so four people can
-                // still be told apart without four coloured fills on the band.
-                className="animate-pop-in relative grid h-6 w-6 place-items-center rounded-full bg-(--room-bar-disc) text-[11px] font-semibold text-(--room-bar-text)"
+                  watched?.setup ? ' · setting up' : ''
+                }${watched?.away ? ' · away' : ''}${
+                  watched
+                    ? ` · proctoring: ${watched.flags} flag${watched.flags === 1 ? '' : 's'}${breakdown ? ` (${breakdown})` : ''}`
+                    : ''
+                }`}
+                // Their own avatar. The seat colour is only the ring around
+                // it, the same mark the caret and the video tile carry, so
+                // four people can still be told apart at a glance.
+                className="animate-pop-in relative grid h-6 w-6 shrink-0 place-items-center rounded-full"
                 style={{
                   boxShadow: peer.isSelf
-                    ? `inset 0 0 0 2px ${peer.colour}, 0 0 0 2px var(--room-bar), 0 0 0 3px rgb(255 255 255 / 0.45)`
-                    : `inset 0 0 0 2px ${peer.colour}`,
+                    ? `0 0 0 2px ${peer.colour}, 0 0 0 3.5px var(--room-bar), 0 0 0 4.5px rgb(255 255 255 / 0.45)`
+                    : `0 0 0 2px ${peer.colour}`,
                 }}
               >
-                {(peer.displayName || '?').slice(0, 1).toUpperCase()}
+                <ProfileAvatar profile={peer.profile} size={24} />
                 {peer.role === 'owner' && (
                   <span
                     className="absolute -right-1 -bottom-1 grid h-3 w-3 place-items-center rounded-full bg-white text-(--room-bar)"
@@ -2116,15 +2160,6 @@ function SendIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" />
-    </svg>
-  )
-}
-
-function ChatIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M4 5.5h16v10H9l-5 4z" />
-      <path d="M8 9h8M8 12h5" />
     </svg>
   )
 }

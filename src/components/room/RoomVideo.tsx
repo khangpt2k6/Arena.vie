@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { Peer } from '../../lib/room/useRoomSession'
-import { whileAsking } from '../../lib/room/proctor'
+import { summariseKinds, whileAsking } from '../../lib/room/proctor'
 import type { Watched } from '../../lib/room/proctor'
+import { CALL_AUDIO } from '../../lib/room/media'
+import { ProfileAvatar } from '../ProfileAvatar'
+import { Owl } from '../Owl'
 
 /**
  * Four-way audio and video as a WebRTC mesh, signalled over the room's
@@ -19,6 +22,12 @@ import type { Watched } from '../../lib/room/proctor'
  * The microphone is the part an interview cannot do without, so joining is
  * audio first and the camera is a separate switch on top of it. Somebody with
  * no camera, or one another app is holding, still gets into the call.
+ *
+ * A proctored candidate is the exception. Their camera and mic were granted
+ * on the setup check, and that stream is handed in here and joined at once,
+ * so they are never asked twice. It stays the proctor's stream: the call only
+ * borrows it, cannot switch the camera off, and does not stop it on the way
+ * out.
  */
 
 const SIGNAL = 'webrtc'
@@ -38,14 +47,6 @@ const SEATS = 4
 // rather than leaving a connection spinning.
 const ICE: RTCConfiguration = {
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
-}
-
-// Everyone in a room is usually on speakers, so echo cancellation is the
-// setting that decides whether the call is usable at all.
-const AUDIO: MediaTrackConstraints = {
-  echoCancellation: true,
-  noiseSuppression: true,
-  autoGainControl: true,
 }
 
 type Signal =
@@ -68,6 +69,13 @@ interface Props {
   watch?: Record<string, Watched>
   /** The candidate's latest screen frame, keyed by user id. Owner only. */
   screens?: Record<string, string>
+  /**
+   * A stream granted on the setup check, to join the call with. `revision`
+   * moves when a track on it is swapped, which the stream does not announce.
+   */
+  handoff?: { stream: MediaStream; revision: number } | null
+  /** Proctored: the camera and the call stay on, so their switches are gone. */
+  locked?: boolean
 }
 
 // ---- audio levels -------------------------------------------------------------
@@ -201,7 +209,7 @@ function useTracks(
   return ids
 }
 
-export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
+export function RoomVideo({ channel, selfId, peers, watch, screens, handoff, locked = false }: Props) {
   const [on, setOn] = useState(false)
   const [cam, setCam] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -221,6 +229,9 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   // camera on does not replace the stream carrying the microphone.
   const localStream = useRef<MediaStream | null>(null)
   const connections = useRef(new Map<string, RTCPeerConnection>())
+  // The borrowed stream, which this component must never stop.
+  const borrowed = useRef<MediaStream | null>(null)
+  borrowed.current = handoff?.stream ?? null
 
   const others = peers.filter((peer) => !peer.isSelf && peer.userId)
   const othersKey = others.map((peer) => peer.userId).join(',')
@@ -271,7 +282,9 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
     connections.current.forEach((connection) => connection.close())
     connections.current.clear()
     nego.current.clear()
-    localStream.current?.getTracks().forEach((track) => track.stop())
+    if (localStream.current !== borrowed.current) {
+      localStream.current?.getTracks().forEach((track) => track.stop())
+    }
     localStream.current = null
     setStreams({})
   }
@@ -493,12 +506,12 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
       let stream: MediaStream
       try {
         stream = await whileAsking(() =>
-          navigator.mediaDevices.getUserMedia({ audio: AUDIO, video: withCamera }),
+          navigator.mediaDevices.getUserMedia({ audio: CALL_AUDIO, video: withCamera }),
         )
       } catch (error) {
         const name = (error as { name?: string }).name
         if (!withCamera || name === 'NotAllowedError') throw error
-        stream = await whileAsking(() => navigator.mediaDevices.getUserMedia({ audio: AUDIO }))
+        stream = await whileAsking(() => navigator.mediaDevices.getUserMedia({ audio: CALL_AUDIO }))
         setNotice(`${deviceError(error, 'camera')} Joined with mic only.`)
       }
 
@@ -513,6 +526,42 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
       setBusy(false)
     }
   }
+
+  // The setup check's stream. Joined as soon as it arrives, and walked again
+  // whenever its revision moves: a dead camera track comes off every
+  // connection and its replacement goes on, which renegotiates on its own.
+  const handoffStream = handoff?.stream ?? null
+  const handoffRevision = handoff?.revision ?? 0
+  useEffect(() => {
+    const stream = handoffStream
+    if (!stream) return
+    if (localStream.current !== stream) {
+      // Whatever this tab joined with before is replaced, not added to.
+      const prior = localStream.current
+      if (prior) {
+        for (const track of prior.getTracks()) {
+          unpublish(track)
+          track.stop()
+        }
+      }
+      localStream.current = stream
+      wakeAudio()
+      setNotice('')
+      setOn(true)
+      setMuted(false)
+    }
+    for (const connection of connections.current.values()) {
+      for (const sender of connection.getSenders()) {
+        if (sender.track && sender.track.readyState === 'ended') connection.removeTrack(sender)
+      }
+    }
+    for (const track of stream.getTracks()) {
+      if (track.readyState === 'ended') stream.removeTrack(track)
+      else publish(track, stream)
+    }
+    setCam(stream.getVideoTracks().some((track) => track.readyState === 'live'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handoffStream, handoffRevision])
 
   const toggleCamera = async () => {
     const call = localStream.current
@@ -583,7 +632,14 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
   // them open. Before presence has synced there is still one seat: ours.
   const self = peers.find((peer) => peer.isSelf)
   const seats: Peer[] = [
-    self ?? { userId: selfId, displayName: 'You', role: 'guest', colour: '#7c848c', isSelf: true },
+    self ?? {
+      userId: selfId,
+      displayName: 'You',
+      role: 'guest',
+      colour: '#7c848c',
+      profile: { name: 'You', face: null, background: 'brand' },
+      isSelf: true,
+    },
     ...others,
   ]
   // Somebody on an older build never says, so a stream is taken as presence.
@@ -637,25 +693,39 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
               >
                 {muted ? <MicOffIcon /> : <MicIcon />}
               </button>
-              <button
-                type="button"
-                onClick={() => void toggleCamera()}
-                disabled={busy}
-                aria-pressed={!cam}
-                title={cam ? 'Camera off' : 'Camera on'}
-                className={iconButton(!cam)}
-              >
-                {cam ? <CameraIcon /> : <CameraOffIcon />}
-              </button>
-              <button
-                type="button"
-                onClick={leave}
-                title="Leave call"
-                className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
-              >
-                <HangUpIcon />
-                Leave
-              </button>
+              {locked ? (
+                // Said rather than silently missing, so nobody hunts for the
+                // camera switch mid interview.
+                <span
+                  className="inline-flex items-center gap-1 rounded-md px-1 text-[10px] font-semibold text-muted"
+                  title="Camera stays on in a proctored interview"
+                >
+                  <ShieldIcon />
+                  Camera on
+                </span>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void toggleCamera()}
+                    disabled={busy}
+                    aria-pressed={!cam}
+                    title={cam ? 'Camera off' : 'Camera on'}
+                    className={iconButton(!cam)}
+                  >
+                    {cam ? <CameraIcon /> : <CameraOffIcon />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={leave}
+                    title="Leave call"
+                    className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
+                  >
+                    <HangUpIcon />
+                    Leave
+                  </button>
+                </>
+              )}
             </>
           ) : (
             <>
@@ -716,8 +786,11 @@ export function RoomVideo({ channel, selfId, peers, watch, screens }: Props) {
           ),
         )}
         {Array.from({ length: open }, (_, index) => (
+          // A sleeping owl keeps the empty chair, so four tiles read as four
+          // seats with some still free rather than as broken video.
           <div key={`open-${index}`} className="room-tile room-tile-open" title="Open seat">
-            <span className="truncate px-1 text-[11px] font-medium text-muted">Open</span>
+            <Owl mood="sleep" size={30} motion="none" className="room-tile-owl" />
+            <span className="truncate px-1 text-[10px] font-semibold text-muted">Open seat</span>
           </div>
         ))}
       </div>
@@ -786,6 +859,8 @@ function Tile({
   const away = watched?.away ?? null
   const lost = watched?.alive === false
   const lit = picture || Boolean(screen)
+  const flagged = Boolean(watched && watched.flags > 0)
+  const breakdown = watched ? summariseKinds(watched.kinds) : ''
 
   return (
     <div
@@ -821,16 +896,17 @@ function Tile({
       )}
       {!picture && !screen && (
         <div className="absolute inset-x-0 top-0 bottom-3 grid place-items-center">
-          <span
-            className="room-avatar grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold"
-            data-speaking={speaking}
-            data-call={inCall}
-          >
-            {(seat.displayName || '?').slice(0, 1).toUpperCase()}
+          {/* Their own avatar, in a ring of their seat colour. The ring is
+              what the call state and the speaking pulse animate. */}
+          <span className="room-avatar rounded-full" data-speaking={speaking} data-call={inCall}>
+            <ProfileAvatar profile={seat.profile} size={30} />
           </span>
         </div>
       )}
-      {(away || lost || (watched && watched.flags > 0)) && (
+      {watched && (
+        // The interviewer's read on a proctored seat: what is wrong right now
+        // on the left, the running flag count on the right. The count is
+        // there from the start, at zero, so a clean seat says it is clean.
         <div className="absolute top-1 right-1 left-1 flex items-center gap-1">
           {lost ? (
             <span
@@ -839,25 +915,44 @@ function Tile({
             >
               No signal
             </span>
+          ) : away ? (
+            <span
+              className="room-away rounded px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
+              title={away === 'tab' ? 'On another tab' : 'In another window'}
+            >
+              Away
+            </span>
+          ) : watched.setup ? (
+            <span
+              className="room-chip rounded px-1 text-[9px] leading-[14px] font-bold tracking-wide uppercase"
+              title="Still on the setup check"
+            >
+              Setting up
+            </span>
           ) : (
-            away && (
+            watched.camera === false && (
               <span
-                className="room-away rounded px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
-                title={away === 'tab' ? 'On another tab' : 'In another window'}
+                className="rounded bg-(--room-danger-fill) px-1 text-[9px] leading-[14px] font-bold tracking-wide text-white uppercase"
+                title="Their camera is off"
               >
-                Away
+                No camera
               </span>
             )
           )}
-          {watched && watched.flags > 0 && (
-            <span
-              className="ml-auto inline-flex items-center gap-0.5 rounded bg-(--room-danger-fill) px-1 text-[9px] leading-[14px] font-bold text-white tabular-nums"
-              title={`${watched.flags} flag${watched.flags === 1 ? '' : 's'}`}
-            >
-              <FlagIcon />
-              {watched.flags}
-            </span>
-          )}
+          <span
+            className={`ml-auto inline-flex items-center gap-0.5 rounded px-1 text-[9px] leading-[14px] font-bold tabular-nums ${
+              flagged ? 'bg-(--room-danger-fill) text-white' : 'room-chip'
+            }`}
+            title={
+              flagged
+                ? `Proctoring: ${watched.flags} flag${watched.flags === 1 ? '' : 's'}${breakdown ? ` (${breakdown})` : ''}`
+                : 'Proctoring: no flags'
+            }
+            aria-label={`Proctoring, ${watched.flags} flag${watched.flags === 1 ? '' : 's'}`}
+          >
+            {flagged ? <FlagIcon /> : <ShieldIcon />}
+            {watched.flags}
+          </span>
         </div>
       )}
       <span className="room-tile-ring" data-live={lit} data-speaking={speaking} />
@@ -1010,6 +1105,14 @@ function MonitorIcon() {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <rect x="1.5" y="2.5" width="13" height="9" rx="1.2" />
       <path d="M5.5 14h5M8 11.5V14" />
+    </svg>
+  )
+}
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M8 1.5 13 3.4v4.1c0 3.1-2.1 5.6-5 7-2.9-1.4-5-3.9-5-7V3.4z" />
     </svg>
   )
 }

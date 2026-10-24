@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
+import { profileOf } from '../../lib/profile'
 import { ensureSession, joinRoom } from '../../lib/room/api'
 import { rememberSeat } from '../../lib/room/handle'
 import { CODE_LENGTH } from '../../lib/room/invite'
@@ -73,7 +74,9 @@ export function JoinForm({
       // A candidate arrives with a code and nothing else, so give them a
       // session first. It is anonymous: no email, no password, no wait.
       await ensureSession()
-      const displayName = name.trim() || 'Guest'
+      // A signed in candidate goes in under their profile name, the one their
+      // avatar is shown with. A guest has neither.
+      const displayName = name.trim() || (session ? profileOf(session.user).name : 'Guest')
       const handle = await joinRoom(code.trim(), displayName)
       rememberSeat({
         roomId: handle.roomId,

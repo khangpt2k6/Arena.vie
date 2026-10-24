@@ -13,7 +13,10 @@ import {
 } from '../lib/room/history'
 import type { HistoryRow, RoomRecord } from '../lib/room/history'
 import type { TimelineEntry } from '../lib/room/recorder'
-import { FLAG_KINDS, describeFlag } from '../lib/room/proctor'
+import { FLAG_KINDS, SETUP_EVENT, describeFlag } from '../lib/room/proctor'
+import { avatarFrom, profileOf } from '../lib/profile'
+import type { Profile } from '../lib/profile'
+import { ProfileAvatar } from '../components/ProfileAvatar'
 import { highlightSource } from '../lib/highlight'
 import { splitHighlighted } from '../lib/review'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -81,6 +84,15 @@ function describe(entry: TimelineEntry): string {
       return str('slug') ? `Loaded the problem ${str('slug')}` : 'Cleared the problem'
     case 'mode_changed':
       return str('mode') === 'design' ? 'Moved to the system design round' : 'Moved to the coding round'
+    case SETUP_EVENT: {
+      const skipped = [
+        str('fullscreen') === 'unsupported' ? 'full screen' : '',
+        str('screen') === 'unsupported' ? 'screen share' : '',
+      ].filter(Boolean)
+      return `Passed the setup check with ${str('camera') || 'a camera'} and ${str('mic') || 'a microphone'}${
+        skipped.length ? `. No ${skipped.join(' or ')} on this browser, so that check was skipped` : ''
+      }`
+    }
     default: {
       if (!FLAG_KINDS.has(entry.kind)) return entry.kind.replace(/_/g, ' ')
       const line = describeFlag(entry.kind, detail)
@@ -100,6 +112,7 @@ const DOT: Record<string, string> = {
   problem_changed: 'bg-accent-2',
   mode_changed: 'bg-accent-2',
   joined: 'bg-line-strong',
+  [SETUP_EVENT]: 'bg-easy',
   ...Object.fromEntries([...FLAG_KINDS].map((kind) => [kind, 'bg-hard'])),
 }
 
@@ -128,7 +141,25 @@ function clock(ms: number): string {
 /** Where on the scrubber a percentage sits, inset by half the native thumb so the two line up. */
 const along = (percent: number) => `calc(8px + (100% - 16px) * ${percent / 100})`
 
-function Avatar({ name, tone, className = 'h-7 w-7 text-[11px]' }: { name: string; tone: string; className?: string }) {
+/**
+ * A participant's avatar. Their real one when the record carries it (a
+ * signed in user's 'joined' entry, or your own profile), else the seat tint
+ * with their initial, which is all a guest ever has.
+ */
+function Avatar({
+  name,
+  tone,
+  profile,
+  size = 28,
+  className = 'h-7 w-7 text-[11px]',
+}: {
+  name: string
+  tone: string
+  profile?: Profile | null
+  size?: number
+  className?: string
+}) {
+  if (profile) return <ProfileAvatar profile={{ ...profile, name }} size={size} />
   return (
     <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full font-bold uppercase ${tone} ${className}`}>
       {name.trim().charAt(0) || '?'}
@@ -330,6 +361,24 @@ export function InterviewReviewPage() {
     return (id: string | null) => (id ? byId.get(id) ?? 'Someone' : 'System')
   }, [record])
 
+  /**
+   * The avatars the record can vouch for. Nobody can read another user's
+   * profile, so they come from each person's own 'joined' entry, which the
+   * room writes with the avatar in it. The host reads every entry; a
+   * candidate reads only their own, so for them the host falls back to the
+   * tinted initial. Your own avatar is always your current profile.
+   */
+  const avatarOf = useMemo(() => {
+    const byId = new Map<string, Profile>()
+    for (const entry of record?.timeline ?? []) {
+      if (entry.kind !== 'joined' || !entry.actor) continue
+      if (typeof entry.detail.avatar_bg !== 'string') continue
+      byId.set(entry.actor, { ...avatarFrom(entry.detail), name: String(entry.detail.name ?? '') })
+    }
+    if (session) byId.set(session.user.id, profileOf(session.user))
+    return (id: string | null) => (id ? byId.get(id) ?? null : null)
+  }, [record, session])
+
   const toneOf = useMemo(() => {
     const seat = new Map((record?.participants ?? []).map((one, index) => [one.userId, index]))
     return (id: string | null) => {
@@ -447,7 +496,13 @@ export function InterviewReviewPage() {
                   key={one.userId}
                   className="inline-flex h-8 items-center gap-2 rounded-full bg-surface pl-1 pr-3 shadow-[inset_0_0_0_1px_var(--color-line)]"
                 >
-                  <Avatar name={one.displayName} tone={toneOf(one.userId)} className="h-6 w-6 text-[10.5px]" />
+                  <Avatar
+                    name={one.displayName}
+                    tone={toneOf(one.userId)}
+                    profile={avatarOf(one.userId)}
+                    size={24}
+                    className="h-6 w-6 text-[10.5px]"
+                  />
                   <span className="text-[12.5px] font-semibold text-ink">{one.displayName}</span>
                   <span className="text-[11.5px] text-muted">{one.role}</span>
                 </span>
@@ -539,7 +594,13 @@ export function InterviewReviewPage() {
             ) : (
               <div className="card animate-fade-up overflow-hidden">
                 <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-                  {current && <Avatar name={nameOf(current.author)} tone={toneOf(current.author)} />}
+                  {current && (
+                    <Avatar
+                      name={nameOf(current.author)}
+                      tone={toneOf(current.author)}
+                      profile={avatarOf(current.author)}
+                    />
+                  )}
                   <span className="min-w-0 truncate text-[13px] font-semibold text-ink">
                     {current ? nameOf(current.author) : ''}
                   </span>
@@ -780,7 +841,15 @@ export function InterviewReviewPage() {
                         key={message.id}
                         className={`grid grid-cols-[28px_1fr] gap-x-3 ${first && index > 0 ? 'pt-3' : ''}`}
                       >
-                        {first ? <Avatar name={nameOf(message.userId)} tone={toneOf(message.userId)} /> : <span />}
+                        {first ? (
+                          <Avatar
+                            name={nameOf(message.userId)}
+                            tone={toneOf(message.userId)}
+                            profile={avatarOf(message.userId)}
+                          />
+                        ) : (
+                          <span />
+                        )}
                         <div className="min-w-0">
                           {first && (
                             <div className="flex items-baseline gap-2">

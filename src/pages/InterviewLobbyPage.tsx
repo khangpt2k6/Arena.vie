@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
+import { profileOf } from '../lib/profile'
 import { createRoom, ensureSession, joinRoom } from '../lib/room/api'
 import { rememberSeat } from '../lib/room/handle'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -137,7 +138,9 @@ export function InterviewLobbyPage() {
     setError('')
     setCreating(true)
     try {
-      const name = hostName.trim() || session?.user.email?.split('@')[0] || 'Interviewer'
+      // The profile's display name, so the room shows the name that goes with
+      // the avatar unless the host typed another one for this interview.
+      const name = hostName.trim() || (session ? profileOf(session.user).name : 'Interviewer')
       const design = mode === 'design'
       const room = await createRoom(title, design ? null : slug || null, name)
       rememberSeat({ roomId: room.roomId, role: 'owner', displayName: name, code: room.code })
@@ -156,7 +159,7 @@ export function InterviewLobbyPage() {
       // A candidate arrives with a code and nothing else, so give them a
       // session first. It is anonymous: no email, no password, no wait.
       await ensureSession()
-      const name = guestName.trim() || 'Guest'
+      const name = guestName.trim() || (session ? profileOf(session.user).name : 'Guest')
       const handle = await joinRoom(code.trim(), name)
       rememberSeat({
         roomId: handle.roomId,
@@ -325,7 +328,7 @@ export function InterviewLobbyPage() {
                       <input
                         value={hostName}
                         onChange={(event) => setHostName(event.target.value)}
-                        placeholder={session.user.email?.split('@')[0] || 'Interviewer'}
+                        placeholder={profileOf(session.user).name}
                         className="input"
                       />
                     </label>
