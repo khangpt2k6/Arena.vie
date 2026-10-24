@@ -112,10 +112,22 @@ editor.text()          # "hel"
 editor.cursor()        # 3</code></pre>
 `
 
+const source = `
+<p>Notion asks a close relative as a phone screen question: a text document
+with insert, delete, undo and redo
+(<a href="https://prachub.com/coding-questions/design-a-text-editor-with-undo-redo" target="_blank" rel="noreferrer">PracHub</a>,
+August 2025, and 18 reports on
+<a href="https://www.interviewdb.io/question/notion/text-document" target="_blank" rel="noreferrer">InterviewDB</a>
+through September 2026). In Notion's version edits only happen at the end
+of the text, and an edit that changes nothing is not recorded, which is
+different from the rule here. Full time loops.</p>
+`
+
 export const textEditorUndo: Problem = {
   slug: 'text-editor-undo',
   title: 'Text Editor With Undo',
   difficulty: 'Medium',
+  companies: ['notion'],
   budgetMinutes: 30,
   category: 'classic',
   group: 'state',
@@ -127,6 +139,7 @@ export const textEditorUndo: Problem = {
   ],
   summary:
     'Build a small editor with undo and redo. Every change is stored as a replaced span, so undo is the same change applied backwards.',
+  source,
   description,
   levels: [],
   hints: [

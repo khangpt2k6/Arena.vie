@@ -1,0 +1,35 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "topErrors",
+      "params": [
+        { "name": "logs", "type": "string" },
+        { "name": "startTime", "type": "integer" },
+        { "name": "endTime", "type": "integer" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "list<list<string|integer>>"
+    },
+    {
+      "kind": "function",
+      "name": "topErrorsFromLines",
+      "params": [
+        { "name": "lines", "type": "list<string>" },
+        { "name": "startTime", "type": "integer" },
+        { "name": "endTime", "type": "integer" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "list<list<string|integer>>"
+    },
+    {
+      "kind": "function",
+      "name": "topErrorsMany",
+      "params": [
+        { "name": "logs", "type": "string" },
+        { "name": "queries", "type": "integer[][]" }
+      ],
+      "returns": "list<list<list<string|integer>>>"
+    }
+  ]
+}

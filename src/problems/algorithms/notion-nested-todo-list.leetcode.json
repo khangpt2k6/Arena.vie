@@ -1,0 +1,43 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "TodoList",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "text", "type": "string" }, { "name": "position", "type": "integer" }], "returns": "integer" },
+        { "name": "markDone", "params": [{ "name": "id", "type": "integer" }], "returns": "void" },
+        { "name": "markUndone", "params": [{ "name": "id", "type": "integer" }], "returns": "void" },
+        { "name": "render", "params": [], "returns": "list<string>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "TodoList",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "text", "type": "string" }, { "name": "position", "type": "integer" }], "returns": "integer" },
+        { "name": "markDone", "params": [{ "name": "id", "type": "integer" }], "returns": "void" },
+        { "name": "markUndone", "params": [{ "name": "id", "type": "integer" }], "returns": "void" },
+        { "name": "render", "params": [], "returns": "list<string>" },
+        { "name": "addChild", "params": [{ "name": "parentId", "type": "integer" }, { "name": "text", "type": "string" }, { "name": "position", "type": "integer" }], "returns": "integer" },
+        { "name": "removeItem", "params": [{ "name": "id", "type": "integer" }], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "TodoList",
+      "constructorParams": [],
+      "methods": [
+        { "name": "add", "params": [{ "name": "text", "type": "string" }, { "name": "position", "type": "integer" }], "returns": "integer" },
+        { "name": "markDone", "params": [{ "name": "id", "type": "integer" }], "returns": "void" },
+        { "name": "markUndone", "params": [{ "name": "id", "type": "integer" }], "returns": "void" },
+        { "name": "render", "params": [], "returns": "list<string>" },
+        { "name": "addChild", "params": [{ "name": "parentId", "type": "integer" }, { "name": "text", "type": "string" }, { "name": "position", "type": "integer" }], "returns": "integer" },
+        { "name": "removeItem", "params": [{ "name": "id", "type": "integer" }], "returns": "boolean" },
+        { "name": "indent", "params": [{ "name": "id", "type": "integer" }], "returns": "boolean" },
+        { "name": "outdent", "params": [{ "name": "id", "type": "integer" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

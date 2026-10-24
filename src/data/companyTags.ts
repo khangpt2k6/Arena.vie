@@ -129,7 +129,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/notion.svg',
     mark: 'N',
     tone: 3,
-    rounds: 'TODO',
+    rounds: 'Intern: 15 min talent call, 3 hour React + TS take-home, 2 hour onsite (60 min practical coding on CodeSignal, 60 min take-home review + TS debugging), 45 min EM chat, no AI tools',
   },
   persona: {
     id: 'persona',
@@ -426,6 +426,15 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'rippling-alien-dictionary', tier: 'possible', why: 'LC 269, 2 reports Mar to Apr 2026, full time, hard' },
     { slug: 'banking-system', tier: 'unlikely', why: 'The full time CodeSignal OA since Jun 2025 (9 reports Feb to May 2026); no intern report' },
     { slug: 'in-memory-database', tier: 'unlikely', why: 'Full time CodeSignal OA, 2 reports May to Sep 2026' },
+  ],
+  notion: [
+    { slug: 'notion-nested-todo-list', tier: 'possible', why: 'Most reported Notion question: InterviewDB 29 reports (last Sep 2026), Glassdoor SF phone screen Aug 2026, 1point3acres Jun 2026; full time, intern rounds are the same practical format' },
+    { slug: 'document-editor', tier: 'possible', why: 'Text document with undo and redo: InterviewDB 18 reports (last Sep 2026), four 1point3acres phone screens 2025, PracHub Aug 2025; full time' },
+    { slug: 'notion-table-aggregation', tier: 'possible', why: 'Phone screen Jan to Mar 2026 (1point3acres), PracHub Feb 2026, InterviewDB 12 reports (last Oct 2026); full time' },
+    { slug: 'notion-page-permissions', tier: 'possible', why: 'Permissions on pages with an enum, 1point3acres phone screen late 2025; InterviewDB 3 reports (Jul 2026); statement reconstructed' },
+    { slug: 'notion-top-errors', tier: 'possible', why: 'PracHub SWE onsite Jun 2026, reconstructed from the overview and a community answer' },
+    { slug: 'text-editor-undo', tier: 'possible', why: 'Same undo and redo text editor family as document-editor; Notion version appends and deletes at the end only' },
+    { slug: 'microsoft-stream-stats', tier: 'unlikely', why: 'Sliding window median in one 1point3acres full time phone screen, Oct to Dec 2025' },
   ],
 }
 

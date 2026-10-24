@@ -1,0 +1,17 @@
+{
+  "levels": [
+    { "kind": "function", "name": "aggregateTable", "params": [{ "name": "rows", "type": "list<list<string|integer>>" }], "returns": "list<list<string|integer>>" },
+    {
+      "kind": "function",
+      "name": "aggregateMany",
+      "params": [{ "name": "rows", "type": "list<list<string|integer>>" }, { "name": "ops", "type": "list<string>" }],
+      "returns": "list<list<string|double>>"
+    },
+    {
+      "kind": "function",
+      "name": "aggregateBatches",
+      "params": [{ "name": "batches", "type": "list<list<list<string|integer>>>" }, { "name": "ops", "type": "list<string>" }],
+      "returns": "list<list<list<string|double>>>"
+    }
+  ]
+}

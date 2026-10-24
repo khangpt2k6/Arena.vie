@@ -1,0 +1,42 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "PagePermissions",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addPage", "params": [{ "name": "pageId", "type": "integer" }, { "name": "parentId", "type": "integer" }], "returns": "void" },
+        { "name": "grant", "params": [{ "name": "pageId", "type": "integer" }, { "name": "user", "type": "string" }, { "name": "level", "type": "string" }], "returns": "void" },
+        { "name": "access", "params": [{ "name": "pageId", "type": "integer" }, { "name": "user", "type": "string" }], "returns": "string" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "PagePermissions",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addPage", "params": [{ "name": "pageId", "type": "integer" }, { "name": "parentId", "type": "integer" }], "returns": "void" },
+        { "name": "grant", "params": [{ "name": "pageId", "type": "integer" }, { "name": "user", "type": "string" }, { "name": "level", "type": "string" }], "returns": "void" },
+        { "name": "access", "params": [{ "name": "pageId", "type": "integer" }, { "name": "user", "type": "string" }], "returns": "string" },
+        { "name": "addToGroup", "params": [{ "name": "user", "type": "string" }, { "name": "group", "type": "string" }], "returns": "void" },
+        { "name": "removeFromGroup", "params": [{ "name": "user", "type": "string" }, { "name": "group", "type": "string" }], "returns": "void" },
+        { "name": "grantGroup", "params": [{ "name": "pageId", "type": "integer" }, { "name": "group", "type": "string" }, { "name": "level", "type": "string" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "PagePermissions",
+      "constructorParams": [],
+      "methods": [
+        { "name": "addPage", "params": [{ "name": "pageId", "type": "integer" }, { "name": "parentId", "type": "integer" }], "returns": "void" },
+        { "name": "grant", "params": [{ "name": "pageId", "type": "integer" }, { "name": "user", "type": "string" }, { "name": "level", "type": "string" }], "returns": "void" },
+        { "name": "access", "params": [{ "name": "pageId", "type": "integer" }, { "name": "user", "type": "string" }], "returns": "string" },
+        { "name": "addToGroup", "params": [{ "name": "user", "type": "string" }, { "name": "group", "type": "string" }], "returns": "void" },
+        { "name": "removeFromGroup", "params": [{ "name": "user", "type": "string" }, { "name": "group", "type": "string" }], "returns": "void" },
+        { "name": "grantGroup", "params": [{ "name": "pageId", "type": "integer" }, { "name": "group", "type": "string" }, { "name": "level", "type": "string" }], "returns": "void" },
+        { "name": "stopInheriting", "params": [{ "name": "pageId", "type": "integer" }], "returns": "void" },
+        { "name": "movePage", "params": [{ "name": "pageId", "type": "integer" }, { "name": "newParentId", "type": "integer" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

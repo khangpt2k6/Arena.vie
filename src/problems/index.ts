@@ -61,6 +61,10 @@ import { metaVerticalOrder } from './algorithms/meta-vertical-order'
 import { metaKthLargest } from './algorithms/meta-kth-largest'
 import { metaBasicCalculator } from './algorithms/meta-basic-calculator'
 import { metaWordAbbreviation } from './algorithms/meta-word-abbreviation'
+import { notionNestedTodoList } from './algorithms/notion-nested-todo-list'
+import { notionTableAggregation } from './algorithms/notion-table-aggregation'
+import { notionPagePermissions } from './algorithms/notion-page-permissions'
+import { notionTopErrors } from './algorithms/notion-top-errors'
 import { googleLeafCut } from './algorithms/google-leaf-cut'
 import { googleUnitKnapsack } from './algorithms/google-unit-knapsack'
 import { googleMeetingRooms } from './algorithms/google-meeting-rooms'
@@ -232,6 +236,7 @@ export const problems: Problem[] = [
   // Algorithms & data structures
   geminiExpandString,
   metaWordAbbreviation,
+  notionTableAggregation,
   teslaBalancedShoes,
   ziprecruiterHighestAverageGrade,
   ziprecruiterMaxFishCaught,
@@ -292,6 +297,9 @@ export const problems: Problem[] = [
   metaValidPalindrome,
   metaVerticalOrder,
   metaKthLargest,
+  notionNestedTodoList,
+  notionPagePermissions,
+  notionTopErrors,
   googleLeafCut,
   googleUnitKnapsack,
   googleMeetingRooms,
