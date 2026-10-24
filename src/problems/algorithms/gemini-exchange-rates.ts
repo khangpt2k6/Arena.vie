@@ -53,6 +53,11 @@ variables.</p>
 programming round that converted amounts through given exchange rates. The
 multi-level version of that round, with exact decimal output, is Currency
 Converter on this site. This problem is its graph core.</p>
+<p>Amazon asks the same graph. An SDE intern candidate in Haifa, interviewed
+in February 2026, wrote on
+<a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW105921578.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that one of two coding questions was converting units using a graph, the
+same ratio search with units in place of currencies.</p>
 `
 
 export const geminiExchangeRates: Problem = {
@@ -60,7 +65,7 @@ export const geminiExchangeRates: Problem = {
   title: 'Exchange Rates',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['gemini'],
+  companies: ['gemini', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Union-find', 'BFS', 'Hashing'],

@@ -1,0 +1,6 @@
+{
+  "levels": [
+    { "kind": "function", "name": "minPowerAdded", "params": [{ "name": "power", "type": "integer[]" }], "returns": "long" },
+    { "kind": "function", "name": "minUpgradeRounds", "params": [{ "name": "target", "type": "integer[]" }], "returns": "long" }
+  ]
+}

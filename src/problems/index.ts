@@ -44,6 +44,11 @@ import { microsoftStreamStats } from './algorithms/microsoft-stream-stats'
 import { microsoftLongestSubstring } from './algorithms/microsoft-longest-substring'
 import { stripeMerchantAlerts } from './algorithms/stripe-merchant-alerts'
 import { stripeInvoiceReconciliation } from './algorithms/stripe-invoice-reconciliation'
+import { amazonServerPower } from './algorithms/amazon-server-power'
+import { amazonBoughtTogether } from './algorithms/amazon-bought-together'
+import { amazonFlashSale } from './algorithms/amazon-flash-sale'
+import { amazonTaskCooldown } from './algorithms/amazon-task-cooldown'
+import { amazonAutocomplete } from './algorithms/amazon-autocomplete'
 import { stripeShippingRoute } from './algorithms/stripe-shipping-route'
 import { stripeAccountBalance } from './algorithms/stripe-account-balance'
 import { stripeLoadBalancer } from './algorithms/stripe-load-balancer'
@@ -207,6 +212,8 @@ export const problems: Problem[] = [
   ziprecruiterMaxFishCaught,
   ziprecruiterRestaurantVotes,
   stripeInvoiceReconciliation,
+  amazonServerPower,
+  amazonBoughtTogether,
   geminiGroupAnagrams,
   geminiStringCompression,
   geminiTradingDesks,
@@ -242,6 +249,9 @@ export const problems: Problem[] = [
   microsoftLinkedList,
   microsoftStreamStats,
   microsoftLongestSubstring,
+  amazonFlashSale,
+  amazonTaskCooldown,
+  amazonAutocomplete,
   teslaWorkerSlots,
   teslaShortestBridge,
   teslaSolarPanelFit,

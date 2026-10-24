@@ -65,7 +65,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/amazon.svg',
     mark: 'A',
     tone: 3,
-    rounds: 'TODO',
+    rounds: 'HackerRank OA: 100 minutes, one story wrapped DSA question plus an AI assisted repo debugging task, then a work simulation; final: one or two 60 minute rounds, Leadership Principles plus one LeetCode easy to medium each',
   },
   decagon: {
     id: 'decagon',
@@ -331,6 +331,22 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: '1point3acres bank: a cache with priority and expiry eviction, SWE phone screen Aug 2025 (a near match)' },
     { slug: 'microsoft-top-k-frequent', tier: 'possible', why: 'A senior Fremont loop, Apr 2024: Top K Frequent in two onsite rounds' },
     { slug: 'microsoft-longest-substring', tier: 'possible', why: 'A senior Fremont loop, Apr 2024: the phone screen question' },
+  ],
+  amazon: [
+    { slug: 'amazon-autocomplete', tier: 'likely', why: 'US intern final, Seattle, Feb 2025 (offer): a trie with find for autocomplete' },
+    { slug: 'amazon-server-power', tier: 'likely', why: 'Intern OA coding question in three 2026 reports (Jul to Sep), the same example each time' },
+    { slug: 'microsoft-number-of-islands', tier: 'likely', why: 'Two intern technical rounds Oct 2026: delivery partners for connected houses on a grid' },
+    { slug: 'amazon-task-cooldown', tier: 'likely', why: 'Two intern rounds in 2026: minimum length with a cooldown (LC 621), and Reorganize String (LC 767)' },
+    { slug: 'amazon-bought-together', tier: 'likely', why: 'Intern OA Feb 2026 (most frequent item pair) and an intern final Feb 2026 (most purchased items)' },
+    { slug: 'amazon-flash-sale', tier: 'likely', why: 'Intern OA question 1, Mar 2026' },
+    { slug: 'microsoft-valid-parentheses', tier: 'likely', why: 'US intern final, Arlington, Feb 2024 (offer), with a stack from two queues as follow-up' },
+    { slug: 'microsoft-linked-list', tier: 'likely', why: 'US intern final, Seattle, Jan 2024: reverse a linked list after two tree traversals' },
+    { slug: 'google-meeting-rooms', tier: 'likely', why: 'Intern round Sep 2026: minimum machines for jobs with start and end times (LC 253)' },
+    { slug: 'microsoft-course-schedule', tier: 'likely', why: 'Intern interview Mar 2026 that turned out to be a topological sort' },
+    { slug: 'decagon-csat-tracker', tier: 'possible', why: 'US intern final, Seattle, May 2024: running average over a fixed size window; the CSAT levels go further' },
+    { slug: 'gemini-exchange-rates', tier: 'possible', why: 'Intern final in Haifa, Feb 2026: unit conversion over a graph (LC 399 shape)' },
+    { slug: 'microsoft-merge-intervals', tier: 'possible', why: '6 month intern round, Oct 2024' },
+    { slug: 'microsoft-top-k-frequent', tier: 'possible', why: 'India intern round, Jul 2024 (top K elements)' },
   ],
 }
 

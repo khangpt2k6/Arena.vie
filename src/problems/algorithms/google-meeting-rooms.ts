@@ -37,6 +37,12 @@ say which of them were interns, and the text is locked.</p>
 They are the common variants (name the rooms, then LeetCode 2402), chosen
 because the bank calls the question a set of variants without saying which
 ones.</p>
+<p>Amazon uses the same question with jobs and machines. An SDE intern
+candidate on
+<a href="https://leetcode.com/discuss/post/8510382/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(September 2026, code on paper) had to find the fewest machines for jobs
+with start and end times, where a machine is free again at the end time.
+The interviewer gave no tests and asked for the candidate's own.</p>
 `
 
 export const googleMeetingRooms: Problem = {
@@ -44,7 +50,7 @@ export const googleMeetingRooms: Problem = {
   title: 'Meeting Rooms',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['google'],
+  companies: ['google', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Heap', 'Sorting', 'Simulation'],

@@ -40,6 +40,11 @@ in May 2024 (${glassdoor('87709481', 'Glassdoor')}), Tel Aviv in November
 Design Linked List, level 2 is LeetCode 206 and 92 on your own list, and
 level 3 is LeetCode 876 and 61. Expect the interviewer to forbid copying the
 values into an array, and to ask for complexity after every method.</p>
+<p>Amazon asks the reversal too. A Seattle SDE intern candidate, interviewed
+in January 2024, listed on
+<a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW92255726.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+three short coding questions in a 45 minute final: level order traversal,
+zigzag traversal and reversing a linked list.</p>
 `
 
 export const microsoftLinkedList: Problem = {
@@ -47,7 +52,7 @@ export const microsoftLinkedList: Problem = {
   title: 'Linked List From Scratch',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Linked list', 'Design', 'Two pointers'],

@@ -51,6 +51,11 @@ had one in the second coding round (October 2025). Both are full time.</p>
 <a href="https://leetcode.com/discuss/post/5571563/tesla-software-engineer-intern-interview-1ijr/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
 in August 2024 that their 45 minute round had an introduction, database
 questions and one LeetCode medium close to Course Schedule but simpler.</p>
+<p>Amazon asks it under other names. An SDE intern candidate on
+<a href="https://leetcode.com/discuss/post/7637397/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(March 2026) got a dependency problem with no example ready, drew one with
+the interviewer, and found it was a topological sort. The input was
+promised to have no cycles.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -58,7 +63,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'google', 'linkedin', 'tesla'],
+  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],

@@ -43,6 +43,11 @@ as an Intuit Software Engineer technical screen question (published April
 <a href="https://interviewdb.io/question/intuit" target="_blank" rel="noreferrer">InterviewDB Intuit page</a>
 has a Valid Brackets entry last reported in March 2026. Neither gives a
 level.</p>
+<p>Amazon asked it in a US intern final as well. A candidate in Arlington,
+interviewed in February 2024, wrote on
+<a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW92713883.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that the coding part was this question, followed by how to build the stack
+they used out of two queues, discussed without code. They got an offer.</p>
 `
 
 export const microsoftValidParentheses: Problem = {
@@ -50,7 +55,7 @@ export const microsoftValidParentheses: Problem = {
   title: 'Valid Parentheses, Then Where It Breaks',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['microsoft', 'intuit'],
+  companies: ['microsoft', 'intuit', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Stack'],

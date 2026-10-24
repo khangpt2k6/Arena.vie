@@ -1,0 +1,35 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "Autocomplete",
+      "constructorParams": [],
+      "methods": [
+        { "name": "insert", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+        { "name": "find", "params": [{ "name": "prefix", "type": "string" }], "returns": "list<string>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "Autocomplete",
+      "constructorParams": [],
+      "methods": [
+        { "name": "insert", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+        { "name": "find", "params": [{ "name": "prefix", "type": "string" }], "returns": "list<string>" },
+        { "name": "typeAhead", "params": [{ "name": "query", "type": "string" }], "returns": "list<list<string>>" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "Autocomplete",
+      "constructorParams": [],
+      "methods": [
+        { "name": "insert", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+        { "name": "find", "params": [{ "name": "prefix", "type": "string" }], "returns": "list<string>" },
+        { "name": "typeAhead", "params": [{ "name": "query", "type": "string" }], "returns": "list<list<string>>" },
+        { "name": "select", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+        { "name": "top", "params": [{ "name": "prefix", "type": "string" }, { "name": "k", "type": "integer" }], "returns": "list<string>" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxRevenue",
+      "params": [{ "name": "supplierStock", "type": "integer[]" }, { "name": "orders", "type": "integer" }],
+      "returns": "long"
+    },
+    {
+      "kind": "function",
+      "name": "maxRevenueAtScale",
+      "params": [{ "name": "supplierStock", "type": "integer[]" }, { "name": "orders", "type": "integer" }],
+      "returns": "long"
+    }
+  ]
+}

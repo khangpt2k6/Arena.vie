@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "leastInterval",
+      "params": [{ "name": "tasks", "type": "character[]" }, { "name": "n", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "rearrange",
+      "params": [{ "name": "s", "type": "string" }, { "name": "k", "type": "integer" }],
+      "returns": "string"
+    }
+  ]
+}

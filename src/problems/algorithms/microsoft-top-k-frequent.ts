@@ -34,6 +34,11 @@ two 45 minute rounds mixed behavioral questions with one coding problem.</p>
 accepts the answer in any order; this version fixes the order so it can be
 judged, and the stream levels are a reconstruction of the second report.
 In the real round, ask what to return on a tie and on an empty stream.</p>
+<p>Amazon asks it too. An SDE intern candidate in Chennai, interviewed in
+July 2024, wrote on
+<a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW91420154.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that the first DSA question was finding the top K elements of an array,
+followed by pow(x, n).</p>
 `
 
 export const microsoftTopKFrequent: Problem = {
@@ -41,7 +46,7 @@ export const microsoftTopKFrequent: Problem = {
   title: 'Top K Frequent, Then a Stream',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Hashing', 'Bucket sort', 'Heap', 'Streaming'],

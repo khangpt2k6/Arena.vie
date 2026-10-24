@@ -1,0 +1,12 @@
+{
+  "levels": [
+    { "kind": "function", "name": "mostPurchased", "params": [{ "name": "orders", "type": "string[]" }], "returns": "string" },
+    { "kind": "function", "name": "mostFrequentPair", "params": [{ "name": "orders", "type": "string[]" }], "returns": "list<string>" },
+    {
+      "kind": "function",
+      "name": "boughtWith",
+      "params": [{ "name": "orders", "type": "string[]" }, { "name": "product", "type": "string" }, { "name": "k", "type": "integer" }],
+      "returns": "list<string>"
+    }
+  ]
+}

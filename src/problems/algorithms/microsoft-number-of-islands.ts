@@ -59,6 +59,13 @@ Francisco listed, on
 (October 2024), a CoderPad task to walk across islands to reach a goal. The
 report gives no more detail. tesla-shortest-bridge has the bridge and the
 start to goal versions.</p>
+<p>Amazon asks it too, as a story. Two Amazon SDE intern candidates on
+LeetCode Discuss, in
+<a href="https://leetcode.com/discuss/post/8573198/amazon-sde-i-intern-interview-experience-4cfj/" target="_blank" rel="noreferrer">October 2026</a>
+and
+<a href="https://leetcode.com/discuss/post/8577504/" target="_blank" rel="noreferrer">the same month</a>,
+got a grid of houses and empty lots and had to count the delivery partners
+needed, one per connected group of houses: level 1 under another name.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -66,7 +73,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla'],
+  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],
