@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "isValid", "params": [{ "name": "s", "type": "string" }], "returns": "boolean" },
+    { "kind": "function", "name": "firstErrorIndex", "params": [{ "name": "s", "type": "string" }], "returns": "integer" },
+    { "kind": "function", "name": "minRemoveToMakeValid", "params": [{ "name": "s", "type": "string" }], "returns": "string" }
+  ]
+}

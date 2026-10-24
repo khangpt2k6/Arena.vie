@@ -1,0 +1,30 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "canFinish",
+      "params": [
+        { "name": "numJobs", "type": "integer" },
+        { "name": "dependencies", "type": "integer[][]" }
+      ],
+      "returns": "boolean"
+    },
+    {
+      "kind": "function",
+      "name": "jobOrder",
+      "params": [
+        { "name": "numJobs", "type": "integer" },
+        { "name": "dependencies", "type": "integer[][]" }
+      ],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "finishOrder",
+      "params": [
+        { "name": "results", "type": "list<list<string>>" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}

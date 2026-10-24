@@ -1,0 +1,42 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "BlobStore",
+      "constructorParams": [],
+      "methods": [
+        { "name": "stageBlock", "params": [{ "name": "blob", "type": "string" }, { "name": "blockId", "type": "string" }, { "name": "data", "type": "string" }], "returns": "void" },
+        { "name": "commitBlockList", "params": [{ "name": "blob", "type": "string" }, { "name": "blockIds", "type": "list<string>" }], "returns": "boolean" },
+        { "name": "read", "params": [{ "name": "blob", "type": "string" }], "returns": "string" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "BlobStore",
+      "constructorParams": [],
+      "methods": [
+        { "name": "stageBlock", "params": [{ "name": "blob", "type": "string" }, { "name": "blockId", "type": "string" }, { "name": "data", "type": "string" }], "returns": "void" },
+        { "name": "commitBlockList", "params": [{ "name": "blob", "type": "string" }, { "name": "blockIds", "type": "list<string>" }], "returns": "boolean" },
+        { "name": "read", "params": [{ "name": "blob", "type": "string" }], "returns": "string" },
+        { "name": "getEtag", "params": [{ "name": "blob", "type": "string" }], "returns": "integer" },
+        { "name": "commitIf", "params": [{ "name": "blob", "type": "string" }, { "name": "blockIds", "type": "list<string>" }, { "name": "ifMatch", "type": "integer" }], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "BlobStore",
+      "constructorParams": [],
+      "methods": [
+        { "name": "stageBlock", "params": [{ "name": "blob", "type": "string" }, { "name": "blockId", "type": "string" }, { "name": "data", "type": "string" }], "returns": "void" },
+        { "name": "commitBlockList", "params": [{ "name": "blob", "type": "string" }, { "name": "blockIds", "type": "list<string>" }], "returns": "boolean" },
+        { "name": "read", "params": [{ "name": "blob", "type": "string" }], "returns": "string" },
+        { "name": "getEtag", "params": [{ "name": "blob", "type": "string" }], "returns": "integer" },
+        { "name": "commitIf", "params": [{ "name": "blob", "type": "string" }, { "name": "blockIds", "type": "list<string>" }, { "name": "ifMatch", "type": "integer" }], "returns": "boolean" },
+        { "name": "advance", "params": [{ "name": "seconds", "type": "integer" }], "returns": "void" },
+        { "name": "acquireLease", "params": [{ "name": "blob", "type": "string" }, { "name": "leaseId", "type": "string" }, { "name": "duration", "type": "integer" }], "returns": "boolean" },
+        { "name": "releaseLease", "params": [{ "name": "blob", "type": "string" }, { "name": "leaseId", "type": "string" }], "returns": "boolean" },
+        { "name": "commitWithLease", "params": [{ "name": "blob", "type": "string" }, { "name": "blockIds", "type": "list<string>" }, { "name": "leaseId", "type": "string" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

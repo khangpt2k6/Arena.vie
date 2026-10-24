@@ -1,0 +1,275 @@
+import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import { leetcodeRunners } from '../leetcode'
+import spec from './microsoft-course-schedule.leetcode.json'
+import referenceJavaScript from './microsoft-course-schedule.reference.js?raw'
+import referencePython from './microsoft-course-schedule.reference.py?raw'
+import starterJavaScript from './microsoft-course-schedule.starter.js?raw'
+import starterPython from './microsoft-course-schedule.starter.py?raw'
+
+const leetcode = spec as LeetCodeSpec
+
+const description = `
+<p>Three questions about things that have to happen in order. The first two
+are deploy jobs on a fleet of servers, where a job can only run after the
+jobs it depends on. The third is a race, where you only know who beat whom.
+Each level adds one method to <code>class Solution</code> in Python, or one
+function in JavaScript.</p>
+<p>All three are the same algorithm underneath. Write it once properly at
+level 1 and the other two are small changes.</p>
+`
+
+const source = `
+<p>A Microsoft SWE intern candidate in Redmond wrote on
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW99053321.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+(July 2025) that the final round asked Course Schedule, LeetCode 207. A
+Dublin intern candidate wrote on
+<a href="https://www.glassdoor.com/Interview/Microsoft-Interview-E1651-RVW101324958.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+(November 2025) that they got "topological sort on server scheduling",
+which is why the jobs here run on servers. Level 2 is LeetCode 210, the
+usual follow-up: return an order, not just yes or no.</p>
+<p>Level 3 is from an India on-campus intern report on
+<a href="https://leetcode.com/discuss/post/8526095/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(September 2026), asked by a Principal Engineer: given results of the form
+"A finished before B", is the data valid, is it complete, and who came
+first and last. The report gives the question in a sentence, so the return
+shape here is this version's choice. It is close to LeetCode 444, Sequence
+Reconstruction.</p>
+`
+
+export const microsoftCourseSchedule: Problem = {
+  slug: 'microsoft-course-schedule',
+  title: 'Job Dependencies, Then Race Results',
+  difficulty: 'Medium',
+  budgetMinutes: 40,
+  companies: ['microsoft'],
+  category: 'algorithm',
+  group: 'algorithms',
+  topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],
+  oopFocus: [
+    'Turn the dependency list into an adjacency list and an in-degree count first',
+    'Detect a cycle by counting what got processed, not by searching for it',
+    'Know what makes a topological order unique: one ready node at every step',
+  ],
+  summary:
+    'Can every deploy job run given its dependencies (LeetCode 207), the order to run them with the smallest ready id first (LeetCode 210), then whether race results contradict each other or fix one finishing order.',
+  source,
+  description,
+  functional: true,
+  leetcode,
+  levels: [
+    {
+      level: 1,
+      minutes: 15,
+      title: 'Can every job run?',
+      goal: 'Find out if the dependencies have a cycle',
+      description: 'LeetCode 207 with jobs on servers.',
+      statement: `
+<p>A deploy has <code>numJobs</code> jobs, numbered <code>0</code> to
+<code>numJobs - 1</code>. You are given <code>dependencies</code>, where
+<code>dependencies[i] = [a, b]</code> means job <code>a</code> can only start
+after job <code>b</code> has finished.</p>
+<p>Return <code>true</code> if there is some order that runs every job, and
+<code>false</code> if there is not.</p>
+<p>Write <code>canFinish(numJobs, dependencies)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= numJobs &lt;= 8000</code></li>
+  <li><code>0 &lt;= dependencies.length &lt;= 10<sup>4</sup></code></li>
+  <li><code>0 &lt;= a, b &lt; numJobs</code></li>
+  <li>A pair may repeat, and <code>a</code> may equal <code>b</code>: a job that waits for itself can never run.</li>
+</ul>
+<p><strong>Follow-up:</strong> a hidden case is a single chain of 8,000
+jobs. A recursive DFS in Python hits the default recursion limit of 1,000
+long before the end. Can you do it without recursion?</p>
+`,
+    },
+    {
+      level: 2,
+      minutes: 15,
+      title: 'The run order',
+      goal: 'Return the order, smallest ready job first',
+      description: 'LeetCode 210, made deterministic.',
+      statement: `
+<p>Same input. Now return the order the scheduler runs the jobs in, or an
+empty list if no order runs them all.</p>
+<p>The scheduler runs one job at a time. Whenever it picks the next job, it
+takes the smallest job id among the jobs whose dependencies have all
+finished. That makes the answer unique, so the judge can check it
+exactly.</p>
+<p>Write <code>jobOrder(numJobs, dependencies)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>The level 1 constraints hold.</li>
+</ul>
+<p><strong>Follow-up:</strong> one hidden case has 6,000 jobs and only
+3,000 dependencies, so thousands of jobs are ready at once. Scanning every
+job to find the smallest ready one at each step is O(n<sup>2</sup>). What
+structure hands you the smallest ready id in O(log n)?</p>
+`,
+    },
+    {
+      level: 3,
+      minutes: 10,
+      title: 'Race results',
+      goal: 'Tell a contradiction from a gap from a full answer',
+      description: 'Pairwise results: valid, complete, and the finishing order.',
+      statement: `
+<p>A race is over, and the results come in as pairs.
+<code>results[i] = [x, y]</code> means racer <code>x</code> finished before
+racer <code>y</code>. The racers are exactly the names that appear in
+<code>results</code>, and there were no ties.</p>
+<p>Return:</p>
+<ul>
+  <li><code>["INVALID"]</code> if the results contradict each other, so that no finishing order agrees with all of them.</li>
+  <li>Otherwise <code>["INCOMPLETE"]</code> if more than one finishing order agrees with all of them.</li>
+  <li>Otherwise the one finishing order, first place first.</li>
+</ul>
+<p>A contradiction wins over a gap: results that are both contradictory and
+incomplete are <code>["INVALID"]</code>.</p>
+<p>Write <code>finishOrder(results)</code>.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li><code>1 &lt;= results.length &lt;= 5000</code></li>
+  <li>Names are 1 to 10 lowercase English letters, so they never clash with the two uppercase answers.</li>
+  <li>In each pair the two names differ. A pair may repeat.</li>
+</ul>
+<p><strong>Follow-up:</strong> the report also asked who came first and
+last. When the order is unique those are its two ends. When it is not, can
+you still name the winner? There is one only if exactly one racer was never
+beaten.</p>
+`,
+    },
+  ],
+  hints: [
+    'Build two things from the pairs: for every job, the list of jobs that wait on it, and a count of how many jobs it still waits for.',
+    'Start with every job whose count is zero. Run one, then lower the count of each job that waited on it. A job whose count hits zero is ready.',
+    'You never have to look for the cycle. Count the jobs you ran: if it is less than numJobs, the rest are stuck waiting on each other.',
+    'Level 2: swap the queue for a min-heap (heapq in Python, a small heap by hand in JavaScript) so the smallest ready id always comes out first.',
+    'Level 3: the order is unique exactly when there is one ready racer at every step. If two are ready at once, nothing says which of them finished first.',
+    'Level 3: do not stop at the first sign of a gap. A contradiction later on still has to win, so finish the pass, check the count, and only then report the gap.',
+  ],
+  editorial: `
+<h3>Clarify before you write anything</h3>
+<ul>
+  <li><strong>Which way does a pair point?</strong> <code>[a, b]</code> means b runs first, the LeetCode convention. Say it back to the interviewer, because half the bugs here are an edge drawn backwards.</li>
+  <li><strong>Can a pair repeat, or point at itself?</strong> Both, here. A repeat is harmless if it is counted on both sides. A self loop is a cycle of length one.</li>
+  <li><strong>Are the jobs connected?</strong> Not necessarily. Jobs with no edges at all still have to show up in the order.</li>
+  <li><strong>Which order, when several work?</strong> At level 2 the smallest ready id first. On LeetCode 210 any valid order is accepted. Ask, because it decides queue or heap.</li>
+  <li><strong>Level 3: what counts as a racer?</strong> Every name in a pair. A racer who never appears is not in the race.</li>
+</ul>
+
+<h3>Kahn's algorithm</h3>
+<p>Count, for each job, how many dependencies it still waits for. The jobs
+at zero can run now. Running one lowers the count of every job that waited
+on it, and any job that drops to zero joins the ready set. When the ready set
+is empty you have run every job you ever will.</p>
+<pre><code>from collections import deque
+
+def canFinish(self, numJobs, dependencies):
+    dependents = [[] for _ in range(numJobs)]
+    waiting = [0] * numJobs
+    for job, before in dependencies:
+        dependents[before].append(job)
+        waiting[job] += 1
+
+    ready = deque(j for j in range(numJobs) if waiting[j] == 0)
+    done = 0
+    while ready:
+        job = ready.popleft()
+        done += 1
+        for after in dependents[job]:
+            waiting[after] -= 1
+            if waiting[after] == 0:
+                ready.append(after)
+    return done == numJobs</code></pre>
+<p>A job on a cycle waits, through the cycle, on itself. Its count can only
+drop when a job before it runs, and none of them ever runs first, so it never
+reaches zero. Counting <code>done</code> finds every cycle without looking
+for one. The same goes for jobs that are not on a cycle but wait on one:
+they are stuck too, and they are not counted either.</p>
+
+<h3>DFS works too</h3>
+<p>Color each node white, gray (on the current path) or black (finished).
+Reaching a gray node means a back edge, which is a cycle. The reverse of the
+order nodes turn black is a valid order. It is the same O(V + E), and many
+people reach for it first. Two catches: in Python the recursion depth is the
+longest chain, which the 8,000 job case pushes past the default limit of
+1,000, and it does not give the smallest-id-first order of level 2 without
+extra work. Kahn's algorithm has neither problem.</p>
+
+<h3>Level 2: a heap instead of a queue</h3>
+<p>Replace the deque with <code>heapq</code>. Push the ready jobs, and
+always pop the smallest. Return the list you popped, or <code>[]</code> if it
+is shorter than <code>numJobs</code>. Note what "smallest ready" means: on
+<code>numJobs = 4, [[0, 3]]</code> the answer is <code>[1, 2, 3, 0]</code>,
+not <code>[0, ...]</code>, because job 0 is not ready until 3 runs.</p>
+<p>JavaScript has no heap, so write a small one: an array, push with a
+sift up, pop by moving the last item to the top and sifting it down. Sorting
+the ready list on every step works but costs O(n log n) per step.</p>
+
+<h3>Level 3: when is the order unique?</h3>
+<p>Build the graph from the names (a map from name to the set of racers it
+beat, and a count of how many racers beat each one), then run the same pass.
+The order is unique exactly when the ready set has one racer in it at every
+step. If it ever holds two, neither has to come before the other, so both
+orders agree with every result. In a unique order each racer beat the next
+one directly: if no result said so, they could swap.</p>
+<pre><code>ambiguous = False
+while ready:
+    if len(ready) &gt; 1:
+        ambiguous = True       # keep going: a contradiction outranks this
+    racer = ready.pop()
+    order.append(racer)
+    for slower in after[racer]:
+        waiting[slower] -= 1
+        if waiting[slower] == 0:
+            ready.append(slower)
+
+if len(order) &lt; len(after):
+    return ["INVALID"]
+if ambiguous:
+    return ["INCOMPLETE"]
+return order</code></pre>
+<p>The trap is returning <code>"INCOMPLETE"</code> the moment two racers are
+ready. A cycle further down would make the data invalid, and invalid wins.
+Finish the pass first.</p>
+<p>Store each racer's beaten set as a set, not a list. A result reported
+twice should be one edge. If it were two edges, the count would go up twice
+and down twice, which happens to still work, but deduplicating keeps the
+counts honest.</p>
+
+<h3>Complexity</h3>
+<ul>
+  <li>Level 1: O(V + E) time and space.</li>
+  <li>Level 2: O(V log V + E). Each job is pushed and popped once.</li>
+  <li>Level 3: O(R + P) for R racers and P results, plus hashing the names.</li>
+</ul>
+
+<h3>Common traps</h3>
+<ul>
+  <li>Building the edge backwards: <code>dependents[job].append(before)</code>. The code still runs and gives wrong orders.</li>
+  <li>Forgetting jobs with no edges. They have count zero and must start in the ready set.</li>
+  <li><code>queue.shift()</code> in JavaScript inside the loop. It is O(n), so the whole pass becomes O(V<sup>2</sup>). Keep a read index into an array.</li>
+  <li>Level 2: sorting only the jobs that are ready at the start, then appending newly ready ones to the end. A job freed later can have a smaller id than everything still waiting.</li>
+  <li>Level 3: counting racers as the number of distinct first names, or as results + 1. Count every distinct name.</li>
+  <li>Level 3: treating a gap in one part of the race and a contradiction in another as a gap.</li>
+</ul>
+
+<h3>Follow-ups the interviewer will reach for</h3>
+<ul>
+  <li><strong>Which jobs can run in parallel?</strong> Process the ready set level by level: everything ready at once is one wave. The number of waves is the length of the longest chain, the shortest possible deploy time with unlimited servers (LeetCode 1136).</li>
+  <li><strong>Jobs take different times.</strong> Then the finish time of a job is its own time plus the max finish time of its dependencies, computed in topological order (LeetCode 2050). That is the critical path.</li>
+  <li><strong>Report the cycle.</strong> After the pass, every job with a count above zero is on a cycle or waits on one. To print one cycle, run DFS from any of them and stop at the first gray node.</li>
+  <li><strong>Dependencies arrive over time.</strong> Adding an edge can only create a cycle if the new dependency already depends on the new dependent. Check that with a DFS from it before you accept the edge.</li>
+  <li><strong>Who came first and last at level 3?</strong> The winner is the only racer with count zero, if there is exactly one. The last place is the only racer who beat nobody, if there is exactly one. Both can be known while the middle is not.</li>
+</ul>
+`,
+  starter: { python: starterPython, javascript: starterJavaScript },
+  runner: leetcodeRunners(leetcode, ['python', 'javascript']),
+  reference: { python: referencePython, javascript: referenceJavaScript },
+  loadTests: () =>
+    import('./microsoft-course-schedule.tests.json').then((module) => module.default as TestCase[]),
+}

@@ -29,6 +29,10 @@ import { microsoftFileSystem } from './algorithms/microsoft-file-system'
 import { microsoftLruTtlCache } from './algorithms/microsoft-lru-ttl-cache'
 import { microsoftNumberOfIslands } from './algorithms/microsoft-number-of-islands'
 import { microsoftExternalSort } from './algorithms/microsoft-external-sort'
+import { microsoftValidParentheses } from './algorithms/microsoft-valid-parentheses'
+import { microsoftCourseSchedule } from './algorithms/microsoft-course-schedule'
+import { microsoftBlobStore } from './algorithms/microsoft-blob-store'
+import { microsoftNetworkDelay } from './algorithms/microsoft-network-delay'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -186,6 +190,10 @@ export const problems: Problem[] = [
   microsoftLruTtlCache,
   microsoftNumberOfIslands,
   microsoftExternalSort,
+  microsoftValidParentheses,
+  microsoftCourseSchedule,
+  microsoftBlobStore,
+  microsoftNetworkDelay,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

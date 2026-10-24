@@ -1,0 +1,37 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "networkDelayTime",
+      "params": [
+        { "name": "times", "type": "integer[][]" },
+        { "name": "n", "type": "integer" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "fastestRoute",
+      "params": [
+        { "name": "times", "type": "integer[][]" },
+        { "name": "n", "type": "integer" },
+        { "name": "k", "type": "integer" },
+        { "name": "target", "type": "integer" }
+      ],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "cheapestWithinStops",
+      "params": [
+        { "name": "times", "type": "integer[][]" },
+        { "name": "n", "type": "integer" },
+        { "name": "k", "type": "integer" },
+        { "name": "target", "type": "integer" },
+        { "name": "stops", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}
