@@ -26,6 +26,7 @@ import { microsoftEventCooldown } from './algorithms/microsoft-event-cooldown'
 import { microsoftSetAll } from './algorithms/microsoft-set-all'
 import { microsoftMergeIntervals } from './algorithms/microsoft-merge-intervals'
 import { microsoftFileSystem } from './algorithms/microsoft-file-system'
+import { microsoftLruTtlCache } from './algorithms/microsoft-lru-ttl-cache'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -180,6 +181,7 @@ export const problems: Problem[] = [
   microsoftSetAll,
   microsoftMergeIntervals,
   microsoftFileSystem,
+  microsoftLruTtlCache,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

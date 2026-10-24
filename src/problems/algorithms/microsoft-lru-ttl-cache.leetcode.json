@@ -1,0 +1,37 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "LRUCache",
+      "constructorParams": [{ "name": "capacity", "type": "integer" }],
+      "methods": [
+        { "name": "get", "params": [{ "name": "key", "type": "integer" }], "returns": "integer" },
+        { "name": "put", "params": [{ "name": "key", "type": "integer" }, { "name": "value", "type": "integer" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "LRUCache",
+      "constructorParams": [{ "name": "capacity", "type": "integer" }],
+      "methods": [
+        { "name": "get", "params": [{ "name": "key", "type": "integer" }], "returns": "integer" },
+        { "name": "put", "params": [{ "name": "key", "type": "integer" }, { "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "advance", "params": [{ "name": "seconds", "type": "integer" }], "returns": "void" },
+        { "name": "putWithTtl", "params": [{ "name": "key", "type": "integer" }, { "name": "value", "type": "integer" }, { "name": "ttl", "type": "integer" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "LRUCache",
+      "constructorParams": [{ "name": "capacity", "type": "integer" }],
+      "methods": [
+        { "name": "get", "params": [{ "name": "key", "type": "integer" }], "returns": "integer" },
+        { "name": "put", "params": [{ "name": "key", "type": "integer" }, { "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "advance", "params": [{ "name": "seconds", "type": "integer" }], "returns": "void" },
+        { "name": "putWithTtl", "params": [{ "name": "key", "type": "integer" }, { "name": "value", "type": "integer" }, { "name": "ttl", "type": "integer" }], "returns": "void" },
+        { "name": "stats", "params": [], "returns": "integer[]" },
+        { "name": "resize", "params": [{ "name": "capacity", "type": "integer" }], "returns": "integer" }
+      ]
+    }
+  ]
+}
