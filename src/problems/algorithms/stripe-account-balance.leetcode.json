@@ -1,0 +1,25 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "computeBalances",
+      "params": [{ "name": "transactions", "type": "list<string>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "computeBalances",
+      "params": [{ "name": "transactions", "type": "list<string>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "rebalance",
+      "params": [
+        { "name": "transactions", "type": "list<string>" },
+        { "name": "minimum", "type": "integer" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}

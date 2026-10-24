@@ -1,0 +1,32 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "reconcile",
+      "params": [
+        { "name": "payment", "type": "string" },
+        { "name": "invoices", "type": "list<string>" }
+      ],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "reconcile",
+      "params": [
+        { "name": "payment", "type": "string" },
+        { "name": "invoices", "type": "list<string>" }
+      ],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "reconcileWithForgiveness",
+      "params": [
+        { "name": "payment", "type": "string" },
+        { "name": "invoices", "type": "list<string>" },
+        { "name": "forgiveness", "type": "integer" }
+      ],
+      "returns": "string"
+    }
+  ]
+}

@@ -87,10 +87,23 @@ matcher.match('de;q=0, *')
 # ['en-US', 'en-GB', 'fr-FR']   (de is not acceptable, so * skips de-DE)</code></pre>
 `
 
+const source = `
+<p>Stripe asks this in phone screens. A
+<a href="https://leetcode.com/discuss/post/4742657/" target="_blank" rel="noreferrer">LeetCode Discuss post from February 2024</a>
+gives a Stripe phone screen whose first part takes an Accept-Language header
+and the set of languages a server supports, and returns the supported tags in
+the header's order of preference, with tests expected. The level is not
+stated, and the post shows only that first part. InterviewDB lists a Stripe
+question named Header Parsing, last reported August 2024, with the text
+locked. The prefixes, wildcard and q-factors here go past what the post
+shows.</p>
+`
+
 export const acceptLanguage: Problem = {
   slug: 'accept-language',
   title: 'Accept-Language Matching',
   difficulty: 'Medium',
+  companies: ['stripe'],
   budgetMinutes: 35,
   category: 'classic',
   group: 'parsing',
@@ -102,6 +115,7 @@ export const acceptLanguage: Problem = {
   ],
   summary:
     "Parse a browser's Accept-Language header, skipping malformed parts, and match it against the server's languages with prefixes, a wildcard and q-factors.",
+  source,
   description,
   levels: [],
   hints: [

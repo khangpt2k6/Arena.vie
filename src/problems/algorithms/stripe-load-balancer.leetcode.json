@@ -1,0 +1,14 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "routeConnections",
+      "params": [
+        { "name": "numTargets", "type": "integer" },
+        { "name": "maxPerTarget", "type": "integer" },
+        { "name": "requests", "type": "list<string>" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}

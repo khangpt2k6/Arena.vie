@@ -42,6 +42,11 @@ import { microsoftTopKFrequent } from './algorithms/microsoft-top-k-frequent'
 import { microsoftLinkedList } from './algorithms/microsoft-linked-list'
 import { microsoftStreamStats } from './algorithms/microsoft-stream-stats'
 import { microsoftLongestSubstring } from './algorithms/microsoft-longest-substring'
+import { stripeMerchantAlerts } from './algorithms/stripe-merchant-alerts'
+import { stripeInvoiceReconciliation } from './algorithms/stripe-invoice-reconciliation'
+import { stripeShippingRoute } from './algorithms/stripe-shipping-route'
+import { stripeAccountBalance } from './algorithms/stripe-account-balance'
+import { stripeLoadBalancer } from './algorithms/stripe-load-balancer'
 import { googleLeafCut } from './algorithms/google-leaf-cut'
 import { googleUnitKnapsack } from './algorithms/google-unit-knapsack'
 import { googleMeetingRooms } from './algorithms/google-meeting-rooms'
@@ -57,6 +62,7 @@ import { doordashMaxCalories } from './algorithms/doordash-max-calories'
 import { doordashDeliverySpeed } from './algorithms/doordash-delivery-speed'
 import { doordashDasherPay } from './algorithms/doordash-dasher-pay'
 import { doordashIncreasingPath } from './algorithms/doordash-increasing-path'
+import { stripeShippingCost } from './algorithms/stripe-shipping-cost'
 import { linkedinPhoneWords } from './algorithms/linkedin-phone-words'
 import { linkedinNestedWeightSum } from './algorithms/linkedin-nested-weight-sum'
 import { linkedinWordDistance } from './algorithms/linkedin-word-distance'
@@ -195,6 +201,7 @@ export const problems: Problem[] = [
   ziprecruiterHighestAverageGrade,
   ziprecruiterMaxFishCaught,
   ziprecruiterRestaurantVotes,
+  stripeInvoiceReconciliation,
   geminiGroupAnagrams,
   geminiStringCompression,
   geminiTradingDesks,
@@ -245,11 +252,16 @@ export const problems: Problem[] = [
   linkedinNestedWeightSum,
   linkedinWordDistance,
   linkedinConnectionDistance,
+  stripeShippingCost,
   personaGoLinks,
   personaFileDownloader,
   personaBillingCycle,
+  stripeLoadBalancer,
+  stripeAccountBalance,
   intuitStudentLineup,
   intuitSafestPath,
+  stripeShippingRoute,
+  stripeMerchantAlerts,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,

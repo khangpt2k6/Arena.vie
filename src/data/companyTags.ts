@@ -153,7 +153,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/stripe.svg',
     mark: 'S',
     tone: 4,
-    rounds: 'TODO',
+    rounds: 'HackerRank OA (one 60 minute practical question in 3 to 5 parts), 45 to 60 minute multi-part coding screens on parsing and business logic, onsite adds integration (HTTP and JSON) and bug squash rounds',
   },
   tesla: {
     id: 'tesla',
@@ -306,6 +306,16 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'hubspot-find-spammer', tier: 'possible', why: 'Find the celebrity in two IC2 onsite rounds, Feb and Mar 2026' },
     { slug: 'decagon-function-exclusive-time', tier: 'possible', why: 'One onsite with 3 years of experience, Oct 2025, and 2 sources on 1point3acres, Nov 2025' },
     { slug: 'linkedin-max-stack', tier: 'unlikely', why: 'A LeetCode Hard class design, 5 reports Nov 2025 to Oct 2026, IC2 to staff and mostly infrastructure; interns get two mediums' },
+  ],
+  stripe: [
+    { slug: 'stripe-shipping-cost', tier: 'likely', why: 'Seattle intern Jan 2026 (round 1, 2 parts), a 1point3acres intern phone screen, and a PracHub SWE technical screen with these three pricing models' },
+    { slug: 'stripe-load-balancer', tier: 'likely', why: 'US intern OA Nov 2025 and Bucharest intern technical screen Oct 2025; parts from a five part PracHub OA, Dec 2025' },
+    { slug: 'stripe-account-balance', tier: 'likely', why: 'Seattle intern Jan 2026 (round 2, 2 parts) and a PracHub SWE technical screen Nov 2025; level 3 is the move-money question from Aug 2024' },
+    { slug: 'stripe-shipping-route', tier: 'likely', why: 'Memphis intern Feb 2025 got the currency form of this string; three 2024 phone screens and InterviewDB Jan 2026 have the shipping form' },
+    { slug: 'stripe-merchant-alerts', tier: 'possible', why: 'A three part HackerRank OA, Aug 2026, level not stated; also on PracHub' },
+    { slug: 'stripe-invoice-reconciliation', tier: 'possible', why: 'New grad onsite Mar 2026, full time screens Apr and Nov 2025, InterviewDB Oct 2026; no intern report' },
+    { slug: 'accept-language', tier: 'possible', why: 'A Stripe phone screen Feb 2024, level not stated, and InterviewDB Header Parsing Aug 2024' },
+    { slug: 'rate-limiter', tier: 'unlikely', why: 'One Singapore intern report from 2022; the Arena version is an interface drill, not the practical round' },
   ],
 }
 

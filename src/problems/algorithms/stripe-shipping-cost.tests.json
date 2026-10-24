@@ -1,0 +1,364 @@
+[
+  {
+    "id": "l1-example-1",
+    "level": 1,
+    "name": "A flat price per unit",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"CA\"\n4",
+    "sample": true,
+    "explanation": "CA charges 750 per unit, so 4 units cost 4 * 750 = 3000.",
+    "expected": "3000"
+  },
+  {
+    "id": "l1-example-2",
+    "level": 1,
+    "name": "No rate for the destination",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"MX\"\n2",
+    "sample": true,
+    "explanation": "No row names MX, so the order cannot ship there: -1.",
+    "expected": "-1"
+  },
+  {
+    "id": "l1-zero",
+    "level": 1,
+    "name": "Quantity 0 costs nothing",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"US\"\n0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-negative",
+    "level": 1,
+    "name": "A negative quantity costs nothing",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"FR\"\n-3",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-unknown-zero",
+    "level": 1,
+    "name": "Unknown destination wins over quantity 0",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"DE\"\n0",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-one",
+    "level": 1,
+    "name": "One unit",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"FR\"\n1",
+    "sample": false,
+    "expected": "1200"
+  },
+  {
+    "id": "l1-free",
+    "level": 1,
+    "name": "A destination that ships free",
+    "input": "[\"US,unit,0\",\"CA,unit,300\"]\n\"US\"\n25",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-prefix",
+    "level": 1,
+    "name": "A code is matched whole, not by prefix",
+    "input": "[\"USA,unit,900\",\"CA,unit,300\"]\n\"US\"\n2",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-case",
+    "level": 1,
+    "name": "Codes are case sensitive",
+    "input": "[\"US,unit,500\",\"CA,unit,750\",\"FR,unit,1200\"]\n\"us\"\n2",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-large",
+    "level": 1,
+    "name": "A billion units at the top price",
+    "input": "[\"JP,unit,1000000\"]\n\"JP\"\n1000000000",
+    "sample": false,
+    "expected": "1000000000000000"
+  },
+  {
+    "id": "l1-empty",
+    "level": 1,
+    "name": "No rates at all",
+    "input": "[]\n\"US\"\n5",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l1-many",
+    "level": 1,
+    "name": "Sixty destinations, the last one asked for",
+    "input": "[\"C00,unit,4823\",\"C01,unit,1446\",\"C02,unit,609\",\"C03,unit,2526\",\"C04,unit,154\",\"C05,unit,1569\",\"C06,unit,4310\",\"C07,unit,505\",\"C08,unit,4577\",\"C09,unit,712\",\"C10,unit,2774\",\"C11,unit,4197\",\"C12,unit,4122\",\"C13,unit,2843\",\"C14,unit,3265\",\"C15,unit,4119\",\"C16,unit,1310\",\"C17,unit,1428\",\"C18,unit,3874\",\"C19,unit,3562\",\"C20,unit,3988\",\"C21,unit,4777\",\"C22,unit,2189\",\"C23,unit,2082\",\"C24,unit,3024\",\"C25,unit,2747\",\"C26,unit,2339\",\"C27,unit,628\",\"C28,unit,355\",\"C29,unit,3436\",\"C30,unit,496\",\"C31,unit,1153\",\"C32,unit,2544\",\"C33,unit,4117\",\"C34,unit,1329\",\"C35,unit,1090\",\"C36,unit,2212\",\"C37,unit,716\",\"C38,unit,3015\",\"C39,unit,1967\",\"C40,unit,4742\",\"C41,unit,274\",\"C42,unit,4548\",\"C43,unit,2551\",\"C44,unit,2598\",\"C45,unit,3750\",\"C46,unit,462\",\"C47,unit,300\",\"C48,unit,3303\",\"C49,unit,1594\",\"C50,unit,663\",\"C51,unit,4083\",\"C52,unit,4027\",\"C53,unit,4594\",\"C54,unit,957\",\"C55,unit,4384\",\"C56,unit,395\",\"C57,unit,4054\",\"C58,unit,1523\",\"C59,unit,2891\"]\n\"C59\"\n37",
+    "sample": false,
+    "expected": "106967"
+  },
+  {
+    "id": "l2-example-1",
+    "level": 2,
+    "name": "Three graduated tiers",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n60",
+    "sample": true,
+    "explanation": "Units 1 to 10 cost 500 each (5000), units 11 to 50 cost 400 each (16000), units 51 to 60 cost 300 each (3000). Total 24000.",
+    "expected": "24000"
+  },
+  {
+    "id": "l2-example-2",
+    "level": 2,
+    "name": "Exactly at a tier boundary",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n10",
+    "sample": true,
+    "explanation": "upTo is inclusive: all 10 units are in the first tier, 10 * 500 = 5000.",
+    "expected": "5000"
+  },
+  {
+    "id": "l2-one-past",
+    "level": 2,
+    "name": "One unit into the second tier",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n11",
+    "sample": false,
+    "expected": "5400"
+  },
+  {
+    "id": "l2-second-edge",
+    "level": 2,
+    "name": "The last unit of the second tier",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n50",
+    "sample": false,
+    "expected": "21000"
+  },
+  {
+    "id": "l2-third-start",
+    "level": 2,
+    "name": "The first unit of the open tier",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n51",
+    "sample": false,
+    "expected": "21300"
+  },
+  {
+    "id": "l2-one",
+    "level": 2,
+    "name": "One unit in a tiered destination",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n1",
+    "sample": false,
+    "expected": "500"
+  },
+  {
+    "id": "l2-zero",
+    "level": 2,
+    "name": "Quantity 0 with tiers",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"US\"\n0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-flat-still",
+    "level": 2,
+    "name": "A flat destination next to a tiered one",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"CA\"\n7",
+    "sample": false,
+    "expected": "5250"
+  },
+  {
+    "id": "l2-only-open",
+    "level": 2,
+    "name": "A single open tier is a flat price",
+    "input": "[\"FR,tier,*,640\"]\n\"FR\"\n13",
+    "sample": false,
+    "expected": "8320"
+  },
+  {
+    "id": "l2-interleaved",
+    "level": 2,
+    "name": "Rows of two destinations interleaved",
+    "input": "[\"US,tier,5,900\",\"CA,tier,3,800\",\"US,tier,8,700\",\"CA,tier,*,100\",\"US,tier,*,600\"]\n\"US\"\n9",
+    "sample": false,
+    "expected": "7200"
+  },
+  {
+    "id": "l2-interleaved-other",
+    "level": 2,
+    "name": "The other destination of the interleaved rows",
+    "input": "[\"US,tier,5,900\",\"CA,tier,3,800\",\"US,tier,8,700\",\"CA,tier,*,100\",\"US,tier,*,600\"]\n\"CA\"\n9",
+    "sample": false,
+    "expected": "3000"
+  },
+  {
+    "id": "l2-unknown",
+    "level": 2,
+    "name": "Unknown destination with tiers present",
+    "input": "[\"US,tier,10,500\",\"US,tier,50,400\",\"US,tier,*,300\",\"CA,unit,750\"]\n\"MX\"\n4",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l2-rising",
+    "level": 2,
+    "name": "Tiers that get more expensive",
+    "input": "[\"SG,tier,2,100\",\"SG,tier,4,300\",\"SG,tier,*,1000\"]\n\"SG\"\n6",
+    "sample": false,
+    "expected": "2800"
+  },
+  {
+    "id": "l2-one-unit-tiers",
+    "level": 2,
+    "name": "Tiers one unit wide",
+    "input": "[\"DE,tier,1,50\",\"DE,tier,2,40\",\"DE,tier,3,30\",\"DE,tier,*,20\"]\n\"DE\"\n5",
+    "sample": false,
+    "expected": "160"
+  },
+  {
+    "id": "l2-perf",
+    "level": 2,
+    "name": "A billion units over 100 tiers",
+    "input": "[\"EU,tier,10000000,9950\",\"EU,tier,20000000,9900\",\"EU,tier,30000000,9850\",\"EU,tier,40000000,9800\",\"EU,tier,50000000,9750\",\"EU,tier,60000000,9700\",\"EU,tier,70000000,9650\",\"EU,tier,80000000,9600\",\"EU,tier,90000000,9550\",\"EU,tier,100000000,9500\",\"EU,tier,110000000,9450\",\"EU,tier,120000000,9400\",\"EU,tier,130000000,9350\",\"EU,tier,140000000,9300\",\"EU,tier,150000000,9250\",\"EU,tier,160000000,9200\",\"EU,tier,170000000,9150\",\"EU,tier,180000000,9100\",\"EU,tier,190000000,9050\",\"EU,tier,200000000,9000\",\"EU,tier,210000000,8950\",\"EU,tier,220000000,8900\",\"EU,tier,230000000,8850\",\"EU,tier,240000000,8800\",\"EU,tier,250000000,8750\",\"EU,tier,260000000,8700\",\"EU,tier,270000000,8650\",\"EU,tier,280000000,8600\",\"EU,tier,290000000,8550\",\"EU,tier,300000000,8500\",\"EU,tier,310000000,8450\",\"EU,tier,320000000,8400\",\"EU,tier,330000000,8350\",\"EU,tier,340000000,8300\",\"EU,tier,350000000,8250\",\"EU,tier,360000000,8200\",\"EU,tier,370000000,8150\",\"EU,tier,380000000,8100\",\"EU,tier,390000000,8050\",\"EU,tier,400000000,8000\",\"EU,tier,410000000,7950\",\"EU,tier,420000000,7900\",\"EU,tier,430000000,7850\",\"EU,tier,440000000,7800\",\"EU,tier,450000000,7750\",\"EU,tier,460000000,7700\",\"EU,tier,470000000,7650\",\"EU,tier,480000000,7600\",\"EU,tier,490000000,7550\",\"EU,tier,500000000,7500\",\"EU,tier,510000000,7450\",\"EU,tier,520000000,7400\",\"EU,tier,530000000,7350\",\"EU,tier,540000000,7300\",\"EU,tier,550000000,7250\",\"EU,tier,560000000,7200\",\"EU,tier,570000000,7150\",\"EU,tier,580000000,7100\",\"EU,tier,590000000,7050\",\"EU,tier,600000000,7000\",\"EU,tier,610000000,6950\",\"EU,tier,620000000,6900\",\"EU,tier,630000000,6850\",\"EU,tier,640000000,6800\",\"EU,tier,650000000,6750\",\"EU,tier,660000000,6700\",\"EU,tier,670000000,6650\",\"EU,tier,680000000,6600\",\"EU,tier,690000000,6550\",\"EU,tier,700000000,6500\",\"EU,tier,710000000,6450\",\"EU,tier,720000000,6400\",\"EU,tier,730000000,6350\",\"EU,tier,740000000,6300\",\"EU,tier,750000000,6250\",\"EU,tier,760000000,6200\",\"EU,tier,770000000,6150\",\"EU,tier,780000000,6100\",\"EU,tier,790000000,6050\",\"EU,tier,800000000,6000\",\"EU,tier,810000000,5950\",\"EU,tier,820000000,5900\",\"EU,tier,830000000,5850\",\"EU,tier,840000000,5800\",\"EU,tier,850000000,5750\",\"EU,tier,860000000,5700\",\"EU,tier,870000000,5650\",\"EU,tier,880000000,5600\",\"EU,tier,890000000,5550\",\"EU,tier,900000000,5500\",\"EU,tier,910000000,5450\",\"EU,tier,920000000,5400\",\"EU,tier,930000000,5350\",\"EU,tier,940000000,5300\",\"EU,tier,950000000,5250\",\"EU,tier,960000000,5200\",\"EU,tier,970000000,5150\",\"EU,tier,980000000,5100\",\"EU,tier,990000000,5050\",\"EU,tier,*,1\"]\n\"EU\"\n1000000000",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 1000,
+    "expected": "7425010000000"
+  },
+  {
+    "id": "l3-example-1",
+    "level": 3,
+    "name": "Inside the flat base",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n3",
+    "sample": true,
+    "explanation": "The base row charges 2000 once for any quantity from 1 to 5.",
+    "expected": "2000"
+  },
+  {
+    "id": "l3-example-2",
+    "level": 3,
+    "name": "Past the base, into two tiers",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n25",
+    "sample": true,
+    "explanation": "2000 covers units 1 to 5. Units 6 to 20 cost 300 each (4500) and units 21 to 25 cost 250 each (1250). Total 7750.",
+    "expected": "7750"
+  },
+  {
+    "id": "l3-at-base",
+    "level": 3,
+    "name": "Exactly the base quantity",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n5",
+    "sample": false,
+    "expected": "2000"
+  },
+  {
+    "id": "l3-one-past",
+    "level": 3,
+    "name": "One unit past the base",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n6",
+    "sample": false,
+    "expected": "2300"
+  },
+  {
+    "id": "l3-tier-edge",
+    "level": 3,
+    "name": "The last unit of the first tier",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n20",
+    "sample": false,
+    "expected": "6500"
+  },
+  {
+    "id": "l3-into-open",
+    "level": 3,
+    "name": "The first unit of the open tier",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n21",
+    "sample": false,
+    "expected": "6750"
+  },
+  {
+    "id": "l3-one",
+    "level": 3,
+    "name": "One unit with a base",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n1",
+    "sample": false,
+    "expected": "2000"
+  },
+  {
+    "id": "l3-zero",
+    "level": 3,
+    "name": "Quantity 0 with a base",
+    "input": "[\"US,base,5,2000\",\"US,tier,20,300\",\"US,tier,*,250\"]\n\"US\"\n0",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l3-base-last",
+    "level": 3,
+    "name": "The base row listed after the tiers",
+    "input": "[\"CA,tier,8,400\",\"CA,tier,*,350\",\"CA,base,3,1500\"]\n\"CA\"\n10",
+    "sample": false,
+    "expected": "4200"
+  },
+  {
+    "id": "l3-tier-inside-base",
+    "level": 3,
+    "name": "A tier that ends inside the base covers nothing",
+    "input": "[\"FR,base,10,5000\",\"FR,tier,4,999\",\"FR,tier,15,300\",\"FR,tier,*,200\"]\n\"FR\"\n18",
+    "sample": false,
+    "expected": "7100"
+  },
+  {
+    "id": "l3-tier-ends-at-base",
+    "level": 3,
+    "name": "A tier that ends exactly at the base",
+    "input": "[\"FR,base,10,5000\",\"FR,tier,10,999\",\"FR,tier,*,200\"]\n\"FR\"\n12",
+    "sample": false,
+    "expected": "5400"
+  },
+  {
+    "id": "l3-free-base",
+    "level": 3,
+    "name": "A base that costs nothing",
+    "input": "[\"JP,base,2,0\",\"JP,tier,*,800\"]\n\"JP\"\n4",
+    "sample": false,
+    "expected": "1600"
+  },
+  {
+    "id": "l3-mixed-unit",
+    "level": 3,
+    "name": "Three kinds of destination, the flat one",
+    "input": "[\"US,unit,500\",\"CA,tier,10,700\",\"CA,tier,*,600\",\"MX,base,4,1000\",\"MX,tier,*,150\"]\n\"US\"\n9",
+    "sample": false,
+    "expected": "4500"
+  },
+  {
+    "id": "l3-mixed-tier",
+    "level": 3,
+    "name": "Three kinds of destination, the tiered one",
+    "input": "[\"US,unit,500\",\"CA,tier,10,700\",\"CA,tier,*,600\",\"MX,base,4,1000\",\"MX,tier,*,150\"]\n\"CA\"\n12",
+    "sample": false,
+    "expected": "8200"
+  },
+  {
+    "id": "l3-mixed-base",
+    "level": 3,
+    "name": "Three kinds of destination, the base one",
+    "input": "[\"US,unit,500\",\"CA,tier,10,700\",\"CA,tier,*,600\",\"MX,base,4,1000\",\"MX,tier,*,150\"]\n\"MX\"\n9",
+    "sample": false,
+    "expected": "1750"
+  },
+  {
+    "id": "l3-unknown",
+    "level": 3,
+    "name": "Unknown destination with a base present",
+    "input": "[\"US,unit,500\",\"CA,tier,10,700\",\"CA,tier,*,600\",\"MX,base,4,1000\",\"MX,tier,*,150\"]\n\"BR\"\n9",
+    "sample": false,
+    "expected": "-1"
+  },
+  {
+    "id": "l3-perf",
+    "level": 3,
+    "name": "A billion units, a base and 80 tiers",
+    "input": "[\"AU,base,1000,123456\",\"AU,tier,12501000,8900\",\"AU,tier,25001000,8800\",\"AU,tier,37501000,8700\",\"AU,tier,50001000,8600\",\"AU,tier,62501000,8500\",\"AU,tier,75001000,8400\",\"AU,tier,87501000,8300\",\"AU,tier,100001000,8200\",\"AU,tier,112501000,8100\",\"AU,tier,125001000,8000\",\"AU,tier,137501000,7900\",\"AU,tier,150001000,7800\",\"AU,tier,162501000,7700\",\"AU,tier,175001000,7600\",\"AU,tier,187501000,7500\",\"AU,tier,200001000,7400\",\"AU,tier,212501000,7300\",\"AU,tier,225001000,7200\",\"AU,tier,237501000,7100\",\"AU,tier,250001000,7000\",\"AU,tier,262501000,6900\",\"AU,tier,275001000,6800\",\"AU,tier,287501000,6700\",\"AU,tier,300001000,6600\",\"AU,tier,312501000,6500\",\"AU,tier,325001000,6400\",\"AU,tier,337501000,6300\",\"AU,tier,350001000,6200\",\"AU,tier,362501000,6100\",\"AU,tier,375001000,6000\",\"AU,tier,387501000,5900\",\"AU,tier,400001000,5800\",\"AU,tier,412501000,5700\",\"AU,tier,425001000,5600\",\"AU,tier,437501000,5500\",\"AU,tier,450001000,5400\",\"AU,tier,462501000,5300\",\"AU,tier,475001000,5200\",\"AU,tier,487501000,5100\",\"AU,tier,500001000,5000\",\"AU,tier,512501000,4900\",\"AU,tier,525001000,4800\",\"AU,tier,537501000,4700\",\"AU,tier,550001000,4600\",\"AU,tier,562501000,4500\",\"AU,tier,575001000,4400\",\"AU,tier,587501000,4300\",\"AU,tier,600001000,4200\",\"AU,tier,612501000,4100\",\"AU,tier,625001000,4000\",\"AU,tier,637501000,3900\",\"AU,tier,650001000,3800\",\"AU,tier,662501000,3700\",\"AU,tier,675001000,3600\",\"AU,tier,687501000,3500\",\"AU,tier,700001000,3400\",\"AU,tier,712501000,3300\",\"AU,tier,725001000,3200\",\"AU,tier,737501000,3100\",\"AU,tier,750001000,3000\",\"AU,tier,762501000,2900\",\"AU,tier,775001000,2800\",\"AU,tier,787501000,2700\",\"AU,tier,800001000,2600\",\"AU,tier,812501000,2500\",\"AU,tier,825001000,2400\",\"AU,tier,837501000,2300\",\"AU,tier,850001000,2200\",\"AU,tier,862501000,2100\",\"AU,tier,875001000,2000\",\"AU,tier,887501000,1900\",\"AU,tier,900001000,1800\",\"AU,tier,912501000,1700\",\"AU,tier,925001000,1600\",\"AU,tier,937501000,1500\",\"AU,tier,950001000,1400\",\"AU,tier,962501000,1300\",\"AU,tier,975001000,1200\",\"AU,tier,987501000,1100\",\"AU,tier,*,7\"]\n\"AU\"\n1000000000",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 1000,
+    "expected": "4937587616456"
+  }
+]

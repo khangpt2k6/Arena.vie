@@ -1,0 +1,34 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "directCost",
+      "params": [
+        { "name": "routes", "type": "string" },
+        { "name": "source", "type": "string" },
+        { "name": "target", "type": "string" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "cheapestRoute",
+      "params": [
+        { "name": "routes", "type": "string" },
+        { "name": "source", "type": "string" },
+        { "name": "target", "type": "string" }
+      ],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "cheapestRouteAnyStops",
+      "params": [
+        { "name": "routes", "type": "string" },
+        { "name": "source", "type": "string" },
+        { "name": "target", "type": "string" }
+      ],
+      "returns": "list<string>"
+    }
+  ]
+}

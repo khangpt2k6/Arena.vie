@@ -149,10 +149,20 @@ g.request(0, "alice", "read")   # "allow" (key "alice|read" has its own budget)
 g.stats()                       # "allowed=1 rejected=0"</code></pre>
 `
 
+const source = `
+<p>Stripe has asked for one. A Stripe Software Engineer Intern candidate in
+Singapore (Glassdoor review RVW67999269, August 2022, offer accepted, on
+<a href="https://www.glassdoor.com/Interview/Stripe-Software-Engineer-Intern-Interview-Questions-EI_IE671932.0,6_KO7,31_IP6.htm" target="_blank" rel="noreferrer">page 6 of the Glassdoor intern list</a>)
+was asked to code a rate limiter for an API, and says the round cared more
+about clean, readable code than about algorithms. The report is old and gives
+no parts.</p>
+`
+
 export const rateLimiter: Problem = {
   slug: 'rate-limiter',
   title: 'Rate Limiter',
   difficulty: 'Hard',
+  companies: ['stripe'],
   budgetMinutes: 60,
   category: 'classic',
   group: 'pluggable',
@@ -164,6 +174,7 @@ export const rateLimiter: Problem = {
   ],
   summary:
     'Three rate limiting algorithms behind one interface, plus a gateway that routes requests without knowing which one it holds.',
+  source,
   description,
   levels: [],
   hints: [

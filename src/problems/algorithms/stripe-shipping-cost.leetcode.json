@@ -1,0 +1,14 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "calculateShipping",
+      "params": [
+        { "name": "rates", "type": "list<string>" },
+        { "name": "destination", "type": "string" },
+        { "name": "quantity", "type": "integer" }
+      ],
+      "returns": "long"
+    }
+  ]
+}

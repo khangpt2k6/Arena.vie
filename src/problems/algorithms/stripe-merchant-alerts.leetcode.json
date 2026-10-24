@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "triggerAlerts",
+      "params": [{ "name": "logs", "type": "list<string>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "triggerAlertsWithVolume",
+      "params": [{ "name": "logs", "type": "list<string>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "alertsWithResolve",
+      "params": [{ "name": "logs", "type": "list<string>" }],
+      "returns": "list<string>"
+    }
+  ]
+}
