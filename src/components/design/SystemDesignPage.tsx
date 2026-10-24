@@ -627,6 +627,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
               label="Resize the statement and the board"
               collapse={statementOpen ? 'none' : 'first'}
               gutter
+              handle
               first={statement}
               second={workPanel}
             />

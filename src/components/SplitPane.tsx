@@ -49,6 +49,13 @@ interface Props {
    * tiles is where you drag. The look lives in index.css under `.split-gutter`.
    */
   gutter?: boolean
+  /**
+   * Keep a visible two-way handle on the divider, not just a grip on hover.
+   *
+   * For a split the person is expected to move often, like the design page's
+   * statement and board, where a hidden grip reads as a fixed layout.
+   */
+  handle?: boolean
 }
 
 const PREFIX = 'oop-arena.split.v1:'
@@ -89,6 +96,7 @@ export function SplitPane({
   collapse = 'none',
   collapsedSize,
   gutter = false,
+  handle = false,
 }: Props) {
   const [percent, setPercent] = useState(() => readStored(storageKey, initial))
   const [dragging, setDragging] = useState(false)
@@ -226,7 +234,18 @@ export function SplitPane({
         />
         {/* The grip only appears on hover or while dragging, so the divider is
             discoverable without being furniture. */}
-        {gutter ? (
+        {handle ? (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute left-1/2 top-1/2 z-10 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-surface text-muted shadow-sm transition-colors group-hover:border-brand-ring group-hover:text-ink ${
+              isRow ? 'h-9 w-[18px]' : 'h-[18px] w-9'
+            } ${dragging ? 'border-brand text-brand' : 'border-line'}`}
+          >
+            <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 ${isRow ? '' : 'rotate-90'}`} fill="none">
+              <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        ) : gutter ? (
           <span aria-hidden className="split-gutter-grip" />
         ) : (
           <span
