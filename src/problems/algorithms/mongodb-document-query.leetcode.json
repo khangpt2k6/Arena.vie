@@ -1,0 +1,28 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "findKey",
+      "params": [{ "name": "document", "type": "object" }, { "name": "key", "type": "string" }],
+      "returns": "any"
+    },
+    {
+      "kind": "function",
+      "name": "getPath",
+      "params": [{ "name": "document", "type": "object" }, { "name": "path", "type": "string" }],
+      "returns": "any"
+    },
+    {
+      "kind": "function",
+      "name": "find",
+      "params": [{ "name": "documents", "type": "object[]" }, { "name": "query", "type": "object" }],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "find",
+      "params": [{ "name": "documents", "type": "object[]" }, { "name": "query", "type": "object" }],
+      "returns": "integer[]"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "avoidFlood",
+      "params": [{ "name": "rains", "type": "integer[]" }],
+      "returns": "integer[]"
+    }
+  ]
+}

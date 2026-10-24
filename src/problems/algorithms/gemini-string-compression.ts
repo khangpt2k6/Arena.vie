@@ -43,6 +43,9 @@ such as <code>"a3b1"</code> (Expand a Compressed String on this site). Prep-site
 lists for Gemini (TechPrep, Dataford) carry Decode String, LeetCode 394, which
 is already level 3 of Expand a Compressed String. This problem takes the other
 direction: compression, in place.</p>
+<p>LeetCode 443 is also on MongoDB's all-time LeetCode company list (the
+<a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
+updated in August 2026), with no dated report or level.</p>
 `
 
 export const geminiStringCompression: Problem = {
@@ -50,7 +53,7 @@ export const geminiStringCompression: Problem = {
   title: 'Compress the Trade Tape',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini'],
+  companies: ['gemini', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Two pointers', 'In place'],

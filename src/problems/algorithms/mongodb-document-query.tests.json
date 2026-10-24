@@ -1,0 +1,718 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "A nested object comes back whole",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"sections\"",
+    "sample": true,
+    "explanation": "sections sits inside store_details. Its value is an object, and the whole object is the answer.",
+    "expected": "{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "A key three levels down",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"lead_curator\"",
+    "sample": true,
+    "explanation": "store_details, then sections, then travel, then lead_curator.",
+    "expected": "\"Owen Park\""
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "No such key",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"owner\"",
+    "sample": true,
+    "explanation": "No field anywhere is called owner, so the answer is null.",
+    "expected": "null"
+  },
+  {
+    "id": "l1-top-level",
+    "level": 1,
+    "name": "A key at the top",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"id\"",
+    "sample": false,
+    "expected": "7"
+  },
+  {
+    "id": "l1-boolean",
+    "level": 1,
+    "name": "A boolean value",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"open\"",
+    "sample": false,
+    "expected": "true"
+  },
+  {
+    "id": "l1-inside-array",
+    "level": 1,
+    "name": "A key inside an object inside an array",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"state\"",
+    "sample": false,
+    "expected": "\"PRIMARY\""
+  },
+  {
+    "id": "l1-first-in-order",
+    "level": 1,
+    "name": "The first match in document order wins",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"tags\"",
+    "sample": false,
+    "expected": "{\"dc\":\"east\",\"rack\":\"r7\"}"
+  },
+  {
+    "id": "l1-nested-arrays",
+    "level": 1,
+    "name": "Arrays inside arrays",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"primary\"",
+    "sample": false,
+    "expected": "\"db9\""
+  },
+  {
+    "id": "l1-array-value",
+    "level": 1,
+    "name": "The value is an array",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"replicas\"",
+    "sample": false,
+    "expected": "[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}]"
+  },
+  {
+    "id": "l1-zero",
+    "level": 1,
+    "name": "Zero is a value, not a miss",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"zero\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l1-empty-string",
+    "level": 1,
+    "name": "An empty string is a value",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"blank\"",
+    "sample": false,
+    "expected": "\"\""
+  },
+  {
+    "id": "l1-empty-object",
+    "level": 1,
+    "name": "An empty object is a value",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"empty\"",
+    "sample": false,
+    "expected": "{}"
+  },
+  {
+    "id": "l1-false",
+    "level": 1,
+    "name": "false is a value",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"hidden\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l1-float",
+    "level": 1,
+    "name": "A decimal value",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"score\"",
+    "sample": false,
+    "expected": "4.5"
+  },
+  {
+    "id": "l1-value-not-key",
+    "level": 1,
+    "name": "A string value is not a field name",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"PRIMARY\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l1-deep-before-shallow",
+    "level": 1,
+    "name": "A deep match in an earlier field beats a top-level one later",
+    "input": "{\"a\":{\"b\":{\"target\":\"deep\"}},\"target\":\"shallow\"}\n\"target\"",
+    "sample": false,
+    "expected": "\"deep\""
+  },
+  {
+    "id": "l1-shallow-first",
+    "level": 1,
+    "name": "A top-level match before the nested one",
+    "input": "{\"target\":\"shallow\",\"a\":{\"target\":\"deep\"}}\n\"target\"",
+    "sample": false,
+    "expected": "\"shallow\""
+  },
+  {
+    "id": "l1-empty-document",
+    "level": 1,
+    "name": "An empty document",
+    "input": "{}\n\"x\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l1-deep",
+    "level": 1,
+    "name": "A key 200 levels down",
+    "input": "{\"level_0\":{\"level_1\":{\"level_2\":{\"level_3\":{\"level_4\":{\"level_5\":{\"level_6\":{\"level_7\":{\"level_8\":{\"level_9\":{\"level_10\":{\"level_11\":{\"level_12\":{\"level_13\":{\"level_14\":{\"level_15\":{\"level_16\":{\"level_17\":{\"level_18\":{\"level_19\":{\"level_20\":{\"level_21\":{\"level_22\":{\"level_23\":{\"level_24\":{\"level_25\":{\"level_26\":{\"level_27\":{\"level_28\":{\"level_29\":{\"level_30\":{\"level_31\":{\"level_32\":{\"level_33\":{\"level_34\":{\"level_35\":{\"level_36\":{\"level_37\":{\"level_38\":{\"level_39\":{\"level_40\":{\"level_41\":{\"level_42\":{\"level_43\":{\"level_44\":{\"level_45\":{\"level_46\":{\"level_47\":{\"level_48\":{\"level_49\":{\"level_50\":{\"level_51\":{\"level_52\":{\"level_53\":{\"level_54\":{\"level_55\":{\"level_56\":{\"level_57\":{\"level_58\":{\"level_59\":{\"level_60\":{\"level_61\":{\"level_62\":{\"level_63\":{\"level_64\":{\"level_65\":{\"level_66\":{\"level_67\":{\"level_68\":{\"level_69\":{\"level_70\":{\"level_71\":{\"level_72\":{\"level_73\":{\"level_74\":{\"level_75\":{\"level_76\":{\"level_77\":{\"level_78\":{\"level_79\":{\"level_80\":{\"level_81\":{\"level_82\":{\"level_83\":{\"level_84\":{\"level_85\":{\"level_86\":{\"level_87\":{\"level_88\":{\"level_89\":{\"level_90\":{\"level_91\":{\"level_92\":{\"level_93\":{\"level_94\":{\"level_95\":{\"level_96\":{\"level_97\":{\"level_98\":{\"level_99\":{\"level_100\":{\"level_101\":{\"level_102\":{\"level_103\":{\"level_104\":{\"level_105\":{\"level_106\":{\"level_107\":{\"level_108\":{\"level_109\":{\"level_110\":{\"level_111\":{\"level_112\":{\"level_113\":{\"level_114\":{\"level_115\":{\"level_116\":{\"level_117\":{\"level_118\":{\"level_119\":{\"level_120\":{\"level_121\":{\"level_122\":{\"level_123\":{\"level_124\":{\"level_125\":{\"level_126\":{\"level_127\":{\"level_128\":{\"level_129\":{\"level_130\":{\"level_131\":{\"level_132\":{\"level_133\":{\"level_134\":{\"level_135\":{\"level_136\":{\"level_137\":{\"level_138\":{\"level_139\":{\"level_140\":{\"level_141\":{\"level_142\":{\"level_143\":{\"level_144\":{\"level_145\":{\"level_146\":{\"level_147\":{\"level_148\":{\"level_149\":{\"level_150\":{\"level_151\":{\"level_152\":{\"level_153\":{\"level_154\":{\"level_155\":{\"level_156\":{\"level_157\":{\"level_158\":{\"level_159\":{\"level_160\":{\"level_161\":{\"level_162\":{\"level_163\":{\"level_164\":{\"level_165\":{\"level_166\":{\"level_167\":{\"level_168\":{\"level_169\":{\"level_170\":{\"level_171\":{\"level_172\":{\"level_173\":{\"level_174\":{\"level_175\":{\"level_176\":{\"level_177\":{\"level_178\":{\"level_179\":{\"level_180\":{\"level_181\":{\"level_182\":{\"level_183\":{\"level_184\":{\"level_185\":{\"level_186\":{\"level_187\":{\"level_188\":{\"level_189\":{\"level_190\":{\"level_191\":{\"level_192\":{\"level_193\":{\"level_194\":{\"level_195\":{\"level_196\":{\"level_197\":{\"level_198\":{\"level_199\":{\"leaf\":\"found\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n\"leaf\"",
+    "sample": false,
+    "expected": "\"found\""
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "A dotted path",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"store_details.address.city\"",
+    "sample": true,
+    "explanation": "store_details, then address, then city.",
+    "expected": "\"Portland\""
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "An index into an array",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"replicas.1.tags.rack\"",
+    "sample": true,
+    "explanation": "replicas is an array. 1 picks its second element, then tags, then rack.",
+    "expected": "\"r7\""
+  },
+  {
+    "id": "l2-sample-3",
+    "level": 2,
+    "name": "A path that runs out",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"store_details.sections.poetry.shelf_count\"",
+    "sample": true,
+    "explanation": "sections has no field called poetry, so the path leads nowhere and the answer is null.",
+    "expected": "null"
+  },
+  {
+    "id": "l2-one-segment",
+    "level": 2,
+    "name": "One segment",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"store_name\"",
+    "sample": false,
+    "expected": "\"Harbor Books\""
+  },
+  {
+    "id": "l2-whole-object",
+    "level": 2,
+    "name": "A path to an object",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"store_details.sections.fiction\"",
+    "sample": false,
+    "expected": "{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"}"
+  },
+  {
+    "id": "l2-whole-array",
+    "level": 2,
+    "name": "A path to an array",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"shards.0\"",
+    "sample": false,
+    "expected": "[\"s1\",\"s2\"]"
+  },
+  {
+    "id": "l2-array-in-array",
+    "level": 2,
+    "name": "Two indexes in a row",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"shards.1.0.name\"",
+    "sample": false,
+    "expected": "\"s3\""
+  },
+  {
+    "id": "l2-index-out-of-range",
+    "level": 2,
+    "name": "An index past the end",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"replicas.3.host\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l2-name-on-array",
+    "level": 2,
+    "name": "A field name on an array",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"replicas.host\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l2-index-on-object",
+    "level": 2,
+    "name": "A number on an object",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"settings.0\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l2-through-scalar",
+    "level": 2,
+    "name": "Going past a plain value",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"version.major\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l2-zero",
+    "level": 2,
+    "name": "A path to zero",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"replicas.0.lag\"",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l2-false",
+    "level": 2,
+    "name": "A path to false",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"replicas.2.hidden\"",
+    "sample": false,
+    "expected": "false"
+  },
+  {
+    "id": "l2-nested-only",
+    "level": 2,
+    "name": "A key that exists only deeper is not at the top",
+    "input": "{\"id\":7,\"store_name\":\"Harbor Books\",\"store_details\":{\"address\":{\"street\":\"12 Pier Road\",\"city\":\"Portland\",\"state\":\"ME\",\"postcode\":\"04101\"},\"sections\":{\"fiction\":{\"shelf_count\":14,\"lead_buyer\":\"Mina Ortiz\"},\"travel\":{\"shelf_count\":4,\"lead_curator\":\"Owen Park\"}}},\"open\":true}\n\"city\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l2-empty-object",
+    "level": 2,
+    "name": "A path to an empty object",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"empty\"",
+    "sample": false,
+    "expected": "{}"
+  },
+  {
+    "id": "l2-into-empty-array",
+    "level": 2,
+    "name": "Index 0 of an empty array",
+    "input": "{\"cluster\":\"prod-east\",\"replicas\":[{\"host\":\"db1\",\"state\":\"PRIMARY\",\"lag\":0},{\"host\":\"db2\",\"state\":\"SECONDARY\",\"lag\":2,\"tags\":{\"dc\":\"east\",\"rack\":\"r7\"}},{\"host\":\"db3\",\"state\":\"SECONDARY\",\"lag\":5,\"hidden\":false}],\"settings\":{\"electionTimeoutMillis\":10000,\"chaining\":true,\"tags\":{\"dc\":\"any\"}},\"shards\":[[\"s1\",\"s2\"],[{\"name\":\"s3\",\"primary\":\"db9\"}]],\"version\":\"8.0.4\",\"score\":4.5,\"empty\":{},\"list\":[],\"zero\":0,\"blank\":\"\"}\n\"list.0\"",
+    "sample": false,
+    "expected": "null"
+  },
+  {
+    "id": "l3-sample-1",
+    "level": 3,
+    "name": "Equality on one field",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"status\":\"A\"}",
+    "sample": true,
+    "explanation": "Documents 0, 1, 4 and 6 have status \"A\".",
+    "expected": "[0,1,4,6]"
+  },
+  {
+    "id": "l3-sample-2",
+    "level": 3,
+    "name": "Two conditions, both must hold",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"status\":\"A\",\"qty\":{\"$lt\":30}}",
+    "sample": true,
+    "explanation": "Of the status \"A\" documents, only the journal has qty below 30. The stamps hold qty \"12\", a string, which never compares with a number.",
+    "expected": "[0]"
+  },
+  {
+    "id": "l3-sample-3",
+    "level": 3,
+    "name": "A range on a dotted path",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size.uom\":\"in\",\"size.h\":{\"$gte\":8,\"$lte\":9}}",
+    "sample": true,
+    "explanation": "The notebook and the paper are measured in inches with a height of 8.5, which is inside the range.",
+    "expected": "[1,2]"
+  },
+  {
+    "id": "l3-gt",
+    "level": 3,
+    "name": "$gt skips strings and missing fields",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"qty\":{\"$gt\":10}}",
+    "sample": false,
+    "expected": "[0,1,2,3,4]"
+  },
+  {
+    "id": "l3-string-equality",
+    "level": 3,
+    "name": "\"12\" equals \"12\", not 12",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"qty\":\"12\"}",
+    "sample": false,
+    "expected": "[6]"
+  },
+  {
+    "id": "l3-number-not-string",
+    "level": 3,
+    "name": "12 does not equal \"12\"",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"qty\":12}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-zero",
+    "level": 3,
+    "name": "Equality with zero",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"qty\":0}",
+    "sample": false,
+    "expected": "[5]"
+  },
+  {
+    "id": "l3-true",
+    "level": 3,
+    "name": "Equality with true",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"onSale\":true}",
+    "sample": false,
+    "expected": "[5]"
+  },
+  {
+    "id": "l3-true-is-not-one",
+    "level": 3,
+    "name": "true is not 1",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"onSale\":1}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-false-is-not-zero",
+    "level": 3,
+    "name": "0 is not false",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"onSale\":0}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-exists-false",
+    "level": 3,
+    "name": "$exists: false",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"onSale\":{\"$exists\":false}}",
+    "sample": false,
+    "expected": "[0,1,2,3,4]"
+  },
+  {
+    "id": "l3-exists-true",
+    "level": 3,
+    "name": "$exists: true on an object field",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size\":{\"$exists\":true}}",
+    "sample": false,
+    "expected": "[0,1,2,3,4]"
+  },
+  {
+    "id": "l3-ne",
+    "level": 3,
+    "name": "$ne",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"status\":{\"$ne\":\"A\"}}",
+    "sample": false,
+    "expected": "[2,3,5]"
+  },
+  {
+    "id": "l3-ne-missing",
+    "level": 3,
+    "name": "$ne matches a missing field",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"onSale\":{\"$ne\":true}}",
+    "sample": false,
+    "expected": "[0,1,2,3,4,6]"
+  },
+  {
+    "id": "l3-in",
+    "level": 3,
+    "name": "$in",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"status\":{\"$in\":[\"B\",\"D\"]}}",
+    "sample": false,
+    "expected": "[2,3,5]"
+  },
+  {
+    "id": "l3-nin",
+    "level": 3,
+    "name": "$nin, missing fields included",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size.w\":{\"$nin\":[11,21]}}",
+    "sample": false,
+    "expected": "[3,4,5,6]"
+  },
+  {
+    "id": "l3-in-mixed-types",
+    "level": 3,
+    "name": "$in with values of several types",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"qty\":{\"$in\":[0,\"12\",100]}}",
+    "sample": false,
+    "expected": "[2,5,6]"
+  },
+  {
+    "id": "l3-object-literal",
+    "level": 3,
+    "name": "A whole embedded document",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"}}",
+    "sample": false,
+    "expected": "[0]"
+  },
+  {
+    "id": "l3-object-literal-order",
+    "level": 3,
+    "name": "Key order does not matter",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size\":{\"uom\":\"cm\",\"h\":14,\"w\":21}}",
+    "sample": false,
+    "expected": "[0]"
+  },
+  {
+    "id": "l3-object-literal-partial",
+    "level": 3,
+    "name": "A partial embedded document matches nothing",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size\":{\"h\":14,\"w\":21}}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-empty-filter",
+    "level": 3,
+    "name": "An empty filter matches everything",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{}",
+    "sample": false,
+    "expected": "[0,1,2,3,4,5,6]"
+  },
+  {
+    "id": "l3-string-range",
+    "level": 3,
+    "name": "A range on strings",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"item\":{\"$gte\":\"p\",\"$lt\":\"q\"}}",
+    "sample": false,
+    "expected": "[2,3,4]"
+  },
+  {
+    "id": "l3-decimal",
+    "level": 3,
+    "name": "Equality with a decimal",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size.h\":8.5}",
+    "sample": false,
+    "expected": "[1,2]"
+  },
+  {
+    "id": "l3-decimal-range",
+    "level": 3,
+    "name": "Decimals in a range",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size.w\":{\"$gt\":11,\"$lte\":21}}",
+    "sample": false,
+    "expected": "[0,4]"
+  },
+  {
+    "id": "l3-array-literal",
+    "level": 3,
+    "name": "A whole array compares in order",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"tags\":[\"blank\",\"red\"]}",
+    "sample": false,
+    "expected": "[0,3]"
+  },
+  {
+    "id": "l3-no-such-field",
+    "level": 3,
+    "name": "A field nobody has",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"color\":\"red\"}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-exists-nowhere",
+    "level": 3,
+    "name": "$exists: false on a field nobody has",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"color\":{\"$exists\":false}}",
+    "sample": false,
+    "expected": "[0,1,2,3,4,5,6]"
+  },
+  {
+    "id": "l3-contradiction",
+    "level": 3,
+    "name": "Two conditions that cannot both hold",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"item\":\"journal\",\"status\":\"D\"}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-type-mismatch",
+    "level": 3,
+    "name": "Comparing a string field with a number",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"item\":{\"$gt\":5}}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-eq-operator",
+    "level": 3,
+    "name": "$eq written out, with $ne on another field",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"size.uom\":{\"$eq\":\"cm\"},\"qty\":{\"$ne\":25}}",
+    "sample": false,
+    "expected": "[3,4]"
+  },
+  {
+    "id": "l3-indexed-path",
+    "level": 3,
+    "name": "A path with an array index",
+    "input": "[{\"item\":\"journal\",\"qty\":25,\"size\":{\"h\":14,\"w\":21,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"notebook\",\"qty\":50,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"A\",\"tags\":[\"red\",\"blank\"]},{\"item\":\"paper\",\"qty\":100,\"size\":{\"h\":8.5,\"w\":11,\"uom\":\"in\"},\"status\":\"D\",\"tags\":[\"red\",\"blank\",\"plain\"]},{\"item\":\"planner\",\"qty\":75,\"size\":{\"h\":22.85,\"w\":30,\"uom\":\"cm\"},\"status\":\"D\",\"tags\":[\"blank\",\"red\"]},{\"item\":\"postcard\",\"qty\":45,\"size\":{\"h\":10,\"w\":15.25,\"uom\":\"cm\"},\"status\":\"A\",\"tags\":[\"blue\"]},{\"item\":\"sketchbook\",\"qty\":0,\"status\":\"B\",\"onSale\":true},{\"item\":\"stamps\",\"qty\":\"12\",\"status\":\"A\",\"onSale\":false}]\n{\"tags.0\":\"red\"}",
+    "sample": false,
+    "expected": "[1,2]"
+  },
+  {
+    "id": "l3-empty-collection",
+    "level": 3,
+    "name": "No documents",
+    "input": "[]\n{\"status\":\"A\"}",
+    "sample": false,
+    "expected": "[]"
+  },
+  {
+    "id": "l3-random",
+    "level": 3,
+    "name": "300 documents, four conditions",
+    "input": "[{\"sku\":\"sku000\",\"qty\":158,\"status\":\"D\",\"size\":{\"h\":38,\"uom\":\"cm\"}},{\"sku\":\"sku001\",\"qty\":54,\"status\":\"A\",\"size\":{\"h\":10,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku002\",\"qty\":152,\"status\":\"A\",\"size\":{\"h\":3,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku003\",\"qty\":175,\"status\":\"D\",\"size\":{\"h\":30,\"uom\":\"cm\"}},{\"sku\":\"sku004\",\"qty\":53,\"status\":\"A\",\"size\":{\"h\":13,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku005\",\"qty\":88,\"status\":\"A\",\"size\":{\"h\":10,\"uom\":\"in\"}},{\"sku\":\"sku006\",\"qty\":63,\"status\":\"B\",\"size\":{\"h\":19,\"uom\":\"in\"}},{\"sku\":\"sku007\",\"qty\":78,\"status\":\"D\",\"size\":{\"h\":11,\"uom\":\"cm\"}},{\"sku\":\"sku008\",\"qty\":85,\"status\":\"B\",\"size\":{\"h\":8,\"uom\":\"cm\"}},{\"sku\":\"sku009\",\"qty\":128,\"status\":\"D\",\"size\":{\"h\":9,\"uom\":\"cm\"}},{\"sku\":\"sku010\",\"qty\":6,\"status\":\"B\",\"size\":{\"h\":23,\"uom\":\"cm\"}},{\"sku\":\"sku011\",\"qty\":3,\"status\":\"A\",\"size\":{\"h\":27,\"uom\":\"in\"}},{\"sku\":\"sku012\",\"qty\":144,\"status\":\"D\",\"size\":{\"h\":25,\"uom\":\"in\"}},{\"sku\":\"sku013\",\"qty\":192,\"status\":\"A\",\"size\":{\"h\":10,\"uom\":\"cm\"}},{\"sku\":\"sku014\",\"qty\":39,\"status\":\"B\",\"size\":{\"h\":29,\"uom\":\"cm\"}},{\"sku\":\"sku015\",\"qty\":9,\"status\":\"A\",\"size\":{\"h\":35,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku016\",\"qty\":97,\"status\":\"A\"},{\"sku\":\"sku017\",\"qty\":180,\"status\":\"B\",\"size\":{\"h\":26,\"uom\":\"in\"}},{\"sku\":\"sku018\",\"qty\":149,\"status\":\"B\",\"size\":{\"h\":36,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku019\",\"qty\":56,\"status\":\"B\",\"size\":{\"h\":33,\"uom\":\"cm\"}},{\"sku\":\"sku020\",\"qty\":99,\"status\":\"A\",\"size\":{\"h\":10,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku021\",\"qty\":52,\"status\":\"A\"},{\"sku\":\"sku022\",\"qty\":0,\"status\":\"A\",\"size\":{\"h\":9,\"uom\":\"in\"}},{\"sku\":\"sku023\",\"qty\":148,\"status\":\"B\",\"size\":{\"h\":13,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku024\",\"qty\":87,\"status\":\"D\",\"size\":{\"h\":38,\"uom\":\"in\"}},{\"sku\":\"sku025\",\"qty\":1,\"status\":\"D\",\"size\":{\"h\":23,\"uom\":\"in\"}},{\"sku\":\"sku026\",\"qty\":114,\"status\":\"A\",\"size\":{\"h\":12,\"uom\":\"in\"}},{\"sku\":\"sku027\",\"qty\":80,\"status\":\"A\"},{\"sku\":\"sku028\",\"qty\":175,\"status\":\"A\",\"size\":{\"h\":22,\"uom\":\"in\"}},{\"sku\":\"sku029\",\"qty\":127,\"status\":\"A\",\"size\":{\"h\":30,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku030\",\"qty\":28,\"status\":\"B\",\"onSale\":false},{\"sku\":\"sku031\",\"qty\":24,\"status\":\"A\",\"size\":{\"h\":25,\"uom\":\"in\"}},{\"sku\":\"sku032\",\"qty\":101,\"status\":\"D\",\"size\":{\"h\":3,\"uom\":\"in\"}},{\"sku\":\"sku033\",\"qty\":37,\"status\":\"A\",\"size\":{\"h\":21,\"uom\":\"in\"}},{\"sku\":\"sku034\",\"qty\":159,\"status\":\"A\",\"size\":{\"h\":28,\"uom\":\"in\"}},{\"sku\":\"sku035\",\"qty\":157,\"status\":\"D\",\"size\":{\"h\":4,\"uom\":\"cm\"}},{\"sku\":\"sku036\",\"qty\":83,\"status\":\"B\"},{\"sku\":\"sku037\",\"qty\":87,\"status\":\"A\",\"size\":{\"h\":20,\"uom\":\"cm\"}},{\"sku\":\"sku038\",\"qty\":41,\"status\":\"D\",\"size\":{\"h\":27,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku039\",\"qty\":57,\"status\":\"A\",\"size\":{\"h\":36,\"uom\":\"cm\"}},{\"sku\":\"sku040\",\"qty\":175,\"status\":\"A\",\"size\":{\"h\":20,\"uom\":\"in\"}},{\"sku\":\"sku041\",\"qty\":0,\"status\":\"D\",\"size\":{\"h\":38,\"uom\":\"in\"}},{\"sku\":\"sku042\",\"qty\":171,\"status\":\"A\",\"size\":{\"h\":37,\"uom\":\"in\"}},{\"sku\":\"sku043\",\"qty\":15,\"status\":\"B\",\"onSale\":false},{\"sku\":\"sku044\",\"qty\":74,\"status\":\"B\",\"size\":{\"h\":29,\"uom\":\"cm\"}},{\"sku\":\"sku045\",\"qty\":188,\"status\":\"B\",\"size\":{\"h\":13,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku046\",\"qty\":168,\"status\":\"B\"},{\"sku\":\"sku047\",\"qty\":70,\"status\":\"A\"},{\"sku\":\"sku048\",\"qty\":156,\"status\":\"A\",\"size\":{\"h\":7,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku049\",\"qty\":119,\"status\":\"D\",\"size\":{\"h\":38,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku050\",\"qty\":108,\"status\":\"B\",\"size\":{\"h\":32,\"uom\":\"cm\"}},{\"sku\":\"sku051\",\"qty\":197,\"status\":\"D\",\"size\":{\"h\":18,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku052\",\"qty\":163,\"status\":\"D\",\"size\":{\"h\":9,\"uom\":\"in\"}},{\"sku\":\"sku053\",\"qty\":1,\"status\":\"D\",\"size\":{\"h\":5,\"uom\":\"in\"}},{\"sku\":\"sku054\",\"qty\":123,\"status\":\"B\",\"size\":{\"h\":22,\"uom\":\"in\"}},{\"sku\":\"sku055\",\"qty\":158,\"status\":\"D\",\"size\":{\"h\":2,\"uom\":\"cm\"}},{\"sku\":\"sku056\",\"qty\":183,\"status\":\"D\",\"size\":{\"h\":11,\"uom\":\"cm\"}},{\"sku\":\"sku057\",\"qty\":182,\"status\":\"B\",\"size\":{\"h\":10,\"uom\":\"cm\"}},{\"sku\":\"sku058\",\"qty\":44,\"status\":\"B\",\"size\":{\"h\":32,\"uom\":\"in\"}},{\"sku\":\"sku059\",\"qty\":16,\"status\":\"B\",\"size\":{\"h\":31,\"uom\":\"in\"}},{\"sku\":\"sku060\",\"qty\":190,\"status\":\"B\",\"size\":{\"h\":7,\"uom\":\"in\"}},{\"sku\":\"sku061\",\"qty\":26,\"status\":\"D\",\"size\":{\"h\":1,\"uom\":\"cm\"}},{\"sku\":\"sku062\",\"qty\":101,\"status\":\"A\",\"size\":{\"h\":20,\"uom\":\"in\"}},{\"sku\":\"sku063\",\"qty\":63,\"status\":\"B\",\"size\":{\"h\":24,\"uom\":\"in\"}},{\"sku\":\"sku064\",\"qty\":59,\"status\":\"D\"},{\"sku\":\"sku065\",\"qty\":87,\"status\":\"D\",\"size\":{\"h\":1,\"uom\":\"in\"}},{\"sku\":\"sku066\",\"qty\":99,\"status\":\"B\",\"size\":{\"h\":4,\"uom\":\"in\"}},{\"sku\":\"sku067\",\"qty\":165,\"status\":\"A\",\"onSale\":false},{\"sku\":\"sku068\",\"qty\":0,\"status\":\"A\",\"size\":{\"h\":36,\"uom\":\"in\"}},{\"sku\":\"sku069\",\"qty\":100,\"status\":\"D\",\"size\":{\"h\":36,\"uom\":\"cm\"}},{\"sku\":\"sku070\",\"qty\":83,\"status\":\"D\"},{\"sku\":\"sku071\",\"qty\":37,\"status\":\"A\"},{\"sku\":\"sku072\",\"qty\":61,\"status\":\"D\",\"size\":{\"h\":14,\"uom\":\"cm\"}},{\"sku\":\"sku073\",\"qty\":165,\"status\":\"A\",\"size\":{\"h\":18,\"uom\":\"in\"}},{\"sku\":\"sku074\",\"qty\":88,\"status\":\"A\",\"size\":{\"h\":35,\"uom\":\"in\"}},{\"sku\":\"sku075\",\"qty\":36,\"status\":\"D\",\"size\":{\"h\":35,\"uom\":\"in\"}},{\"sku\":\"sku076\",\"qty\":43,\"status\":\"A\",\"size\":{\"h\":37,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku077\",\"qty\":150,\"status\":\"A\"},{\"sku\":\"sku078\",\"qty\":159,\"status\":\"D\"},{\"sku\":\"sku079\",\"qty\":3,\"status\":\"B\",\"onSale\":false},{\"sku\":\"sku080\",\"qty\":26,\"status\":\"D\",\"size\":{\"h\":20,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku081\",\"qty\":11,\"status\":\"B\",\"size\":{\"h\":24,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku082\",\"qty\":74,\"status\":\"B\"},{\"sku\":\"sku083\",\"qty\":194,\"status\":\"D\",\"size\":{\"h\":3,\"uom\":\"cm\"}},{\"sku\":\"sku084\",\"qty\":128,\"status\":\"A\",\"size\":{\"h\":30,\"uom\":\"cm\"}},{\"sku\":\"sku085\",\"qty\":36,\"status\":\"D\",\"size\":{\"h\":36,\"uom\":\"in\"}},{\"sku\":\"sku086\",\"qty\":152,\"status\":\"D\",\"size\":{\"h\":9,\"uom\":\"in\"}},{\"sku\":\"sku087\",\"qty\":86,\"status\":\"A\",\"size\":{\"h\":21,\"uom\":\"cm\"}},{\"sku\":\"sku088\",\"qty\":174,\"status\":\"B\",\"size\":{\"h\":12,\"uom\":\"cm\"}},{\"sku\":\"sku089\",\"qty\":101,\"status\":\"D\",\"size\":{\"h\":27,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku090\",\"qty\":85,\"status\":\"A\",\"size\":{\"h\":26,\"uom\":\"in\"}},{\"sku\":\"sku091\",\"qty\":139,\"status\":\"D\",\"size\":{\"h\":10,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku092\",\"qty\":74,\"status\":\"D\",\"size\":{\"h\":13,\"uom\":\"cm\"}},{\"sku\":\"sku093\",\"qty\":171,\"status\":\"A\",\"size\":{\"h\":9,\"uom\":\"cm\"}},{\"sku\":\"sku094\",\"qty\":102,\"status\":\"B\"},{\"sku\":\"sku095\",\"qty\":36,\"status\":\"D\",\"size\":{\"h\":5,\"uom\":\"in\"}},{\"sku\":\"sku096\",\"qty\":103,\"status\":\"A\",\"size\":{\"h\":25,\"uom\":\"cm\"}},{\"sku\":\"sku097\",\"qty\":112,\"status\":\"D\",\"onSale\":false},{\"sku\":\"sku098\",\"qty\":162,\"status\":\"B\",\"size\":{\"h\":5,\"uom\":\"in\"}},{\"sku\":\"sku099\",\"qty\":34,\"status\":\"B\",\"size\":{\"h\":10,\"uom\":\"cm\"}},{\"sku\":\"sku100\",\"qty\":79,\"status\":\"B\",\"size\":{\"h\":18,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku101\",\"qty\":177,\"status\":\"D\"},{\"sku\":\"sku102\",\"qty\":146,\"status\":\"A\",\"size\":{\"h\":29,\"uom\":\"in\"}},{\"sku\":\"sku103\",\"qty\":103,\"status\":\"B\",\"size\":{\"h\":28,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku104\",\"qty\":168,\"status\":\"B\",\"size\":{\"h\":5,\"uom\":\"in\"}},{\"sku\":\"sku105\",\"qty\":29,\"status\":\"B\"},{\"sku\":\"sku106\",\"qty\":162,\"status\":\"D\",\"size\":{\"h\":11,\"uom\":\"cm\"}},{\"sku\":\"sku107\",\"qty\":170,\"status\":\"D\",\"size\":{\"h\":19,\"uom\":\"in\"}},{\"sku\":\"sku108\",\"qty\":1,\"status\":\"A\"},{\"sku\":\"sku109\",\"qty\":93,\"status\":\"B\",\"size\":{\"h\":37,\"uom\":\"in\"}},{\"sku\":\"sku110\",\"qty\":22,\"status\":\"B\",\"size\":{\"h\":15,\"uom\":\"cm\"}},{\"sku\":\"sku111\",\"qty\":109,\"status\":\"D\",\"size\":{\"h\":23,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku112\",\"qty\":96,\"status\":\"B\",\"size\":{\"h\":6,\"uom\":\"in\"}},{\"sku\":\"sku113\",\"qty\":185,\"status\":\"D\",\"size\":{\"h\":14,\"uom\":\"cm\"}},{\"sku\":\"sku114\",\"qty\":82,\"status\":\"B\",\"size\":{\"h\":27,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku115\",\"qty\":155,\"status\":\"D\"},{\"sku\":\"sku116\",\"qty\":187,\"status\":\"A\",\"size\":{\"h\":34,\"uom\":\"in\"}},{\"sku\":\"sku117\",\"qty\":50,\"status\":\"B\"},{\"sku\":\"sku118\",\"qty\":164,\"status\":\"A\",\"size\":{\"h\":1,\"uom\":\"cm\"}},{\"sku\":\"sku119\",\"qty\":137,\"status\":\"A\",\"size\":{\"h\":4,\"uom\":\"in\"}},{\"sku\":\"sku120\",\"qty\":47,\"status\":\"B\"},{\"sku\":\"sku121\",\"qty\":53,\"status\":\"D\"},{\"sku\":\"sku122\",\"qty\":115,\"status\":\"D\",\"size\":{\"h\":18,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku123\",\"qty\":43,\"status\":\"A\",\"size\":{\"h\":22,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku124\",\"qty\":77,\"status\":\"D\",\"size\":{\"h\":4,\"uom\":\"cm\"}},{\"sku\":\"sku125\",\"qty\":188,\"status\":\"B\",\"size\":{\"h\":5,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku126\",\"qty\":180,\"status\":\"B\",\"size\":{\"h\":30,\"uom\":\"cm\"}},{\"sku\":\"sku127\",\"qty\":26,\"status\":\"B\",\"size\":{\"h\":23,\"uom\":\"in\"}},{\"sku\":\"sku128\",\"qty\":193,\"status\":\"B\",\"size\":{\"h\":7,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku129\",\"qty\":165,\"status\":\"B\",\"size\":{\"h\":9,\"uom\":\"in\"}},{\"sku\":\"sku130\",\"qty\":192,\"status\":\"B\",\"size\":{\"h\":9,\"uom\":\"cm\"}},{\"sku\":\"sku131\",\"qty\":12,\"status\":\"A\",\"size\":{\"h\":21,\"uom\":\"cm\"}},{\"sku\":\"sku132\",\"qty\":42,\"status\":\"D\",\"size\":{\"h\":5,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku133\",\"qty\":158,\"status\":\"B\",\"size\":{\"h\":8,\"uom\":\"in\"}},{\"sku\":\"sku134\",\"qty\":104,\"status\":\"A\",\"size\":{\"h\":18,\"uom\":\"cm\"}},{\"sku\":\"sku135\",\"qty\":50,\"status\":\"D\",\"size\":{\"h\":24,\"uom\":\"cm\"}},{\"sku\":\"sku136\",\"qty\":102,\"status\":\"B\",\"size\":{\"h\":3,\"uom\":\"in\"}},{\"sku\":\"sku137\",\"qty\":15,\"status\":\"B\"},{\"sku\":\"sku138\",\"qty\":107,\"status\":\"B\"},{\"sku\":\"sku139\",\"qty\":8,\"status\":\"B\",\"size\":{\"h\":25,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku140\",\"qty\":180,\"status\":\"D\",\"size\":{\"h\":13,\"uom\":\"in\"}},{\"sku\":\"sku141\",\"qty\":100,\"status\":\"A\",\"size\":{\"h\":26,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku142\",\"qty\":150,\"status\":\"B\",\"size\":{\"h\":16,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku143\",\"qty\":77,\"status\":\"D\",\"size\":{\"h\":32,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku144\",\"qty\":33,\"status\":\"B\"},{\"sku\":\"sku145\",\"qty\":75,\"status\":\"B\",\"size\":{\"h\":25,\"uom\":\"in\"}},{\"sku\":\"sku146\",\"qty\":1,\"status\":\"B\",\"onSale\":false},{\"sku\":\"sku147\",\"qty\":130,\"status\":\"A\",\"size\":{\"h\":4,\"uom\":\"in\"}},{\"sku\":\"sku148\",\"qty\":17,\"status\":\"B\",\"size\":{\"h\":19,\"uom\":\"cm\"}},{\"sku\":\"sku149\",\"qty\":33,\"status\":\"A\",\"size\":{\"h\":32,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku150\",\"qty\":111,\"status\":\"B\",\"size\":{\"h\":13,\"uom\":\"cm\"}},{\"sku\":\"sku151\",\"qty\":66,\"status\":\"B\",\"size\":{\"h\":36,\"uom\":\"in\"}},{\"sku\":\"sku152\",\"qty\":88,\"status\":\"A\",\"size\":{\"h\":8,\"uom\":\"in\"}},{\"sku\":\"sku153\",\"qty\":4,\"status\":\"A\"},{\"sku\":\"sku154\",\"qty\":128,\"status\":\"A\",\"size\":{\"h\":36,\"uom\":\"in\"}},{\"sku\":\"sku155\",\"qty\":138,\"status\":\"D\",\"size\":{\"h\":13,\"uom\":\"cm\"}},{\"sku\":\"sku156\",\"qty\":27,\"status\":\"A\",\"size\":{\"h\":9,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku157\",\"qty\":184,\"status\":\"A\",\"size\":{\"h\":28,\"uom\":\"cm\"}},{\"sku\":\"sku158\",\"qty\":52,\"status\":\"A\",\"size\":{\"h\":35,\"uom\":\"cm\"}},{\"sku\":\"sku159\",\"qty\":148,\"status\":\"B\",\"size\":{\"h\":12,\"uom\":\"in\"}},{\"sku\":\"sku160\",\"qty\":88,\"status\":\"B\"},{\"sku\":\"sku161\",\"qty\":6,\"status\":\"D\",\"size\":{\"h\":36,\"uom\":\"cm\"}},{\"sku\":\"sku162\",\"qty\":195,\"status\":\"B\",\"size\":{\"h\":16,\"uom\":\"in\"}},{\"sku\":\"sku163\",\"qty\":196,\"status\":\"B\",\"size\":{\"h\":14,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku164\",\"qty\":172,\"status\":\"B\",\"size\":{\"h\":13,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku165\",\"qty\":6,\"status\":\"B\",\"size\":{\"h\":14,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku166\",\"qty\":59,\"status\":\"A\",\"size\":{\"h\":27,\"uom\":\"cm\"}},{\"sku\":\"sku167\",\"qty\":123,\"status\":\"A\",\"size\":{\"h\":22,\"uom\":\"in\"}},{\"sku\":\"sku168\",\"qty\":180,\"status\":\"B\",\"size\":{\"h\":34,\"uom\":\"cm\"}},{\"sku\":\"sku169\",\"qty\":195,\"status\":\"A\",\"size\":{\"h\":13,\"uom\":\"cm\"}},{\"sku\":\"sku170\",\"qty\":2,\"status\":\"D\"},{\"sku\":\"sku171\",\"qty\":178,\"status\":\"A\",\"size\":{\"h\":26,\"uom\":\"cm\"}},{\"sku\":\"sku172\",\"qty\":161,\"status\":\"A\",\"onSale\":false},{\"sku\":\"sku173\",\"qty\":76,\"status\":\"B\",\"size\":{\"h\":40,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku174\",\"qty\":25,\"status\":\"D\",\"size\":{\"h\":40,\"uom\":\"in\"}},{\"sku\":\"sku175\",\"qty\":24,\"status\":\"A\",\"onSale\":true},{\"sku\":\"sku176\",\"qty\":162,\"status\":\"D\"},{\"sku\":\"sku177\",\"qty\":175,\"status\":\"D\",\"size\":{\"h\":16,\"uom\":\"in\"}},{\"sku\":\"sku178\",\"qty\":53,\"status\":\"B\",\"size\":{\"h\":20,\"uom\":\"cm\"}},{\"sku\":\"sku179\",\"qty\":116,\"status\":\"A\",\"size\":{\"h\":37,\"uom\":\"cm\"}},{\"sku\":\"sku180\",\"qty\":108,\"status\":\"A\",\"size\":{\"h\":16,\"uom\":\"in\"}},{\"sku\":\"sku181\",\"qty\":169,\"status\":\"A\",\"size\":{\"h\":36,\"uom\":\"cm\"}},{\"sku\":\"sku182\",\"qty\":153,\"status\":\"A\",\"size\":{\"h\":26,\"uom\":\"cm\"}},{\"sku\":\"sku183\",\"qty\":166,\"status\":\"A\",\"size\":{\"h\":22,\"uom\":\"in\"}},{\"sku\":\"sku184\",\"qty\":127,\"status\":\"A\",\"size\":{\"h\":10,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku185\",\"qty\":100,\"status\":\"D\",\"size\":{\"h\":30,\"uom\":\"cm\"}},{\"sku\":\"sku186\",\"qty\":65,\"status\":\"D\"},{\"sku\":\"sku187\",\"qty\":6,\"status\":\"D\",\"size\":{\"h\":10,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku188\",\"qty\":94,\"status\":\"D\",\"size\":{\"h\":40,\"uom\":\"in\"}},{\"sku\":\"sku189\",\"qty\":115,\"status\":\"A\",\"size\":{\"h\":23,\"uom\":\"cm\"}},{\"sku\":\"sku190\",\"qty\":55,\"status\":\"D\",\"size\":{\"h\":14,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku191\",\"qty\":191,\"status\":\"D\",\"size\":{\"h\":28,\"uom\":\"cm\"}},{\"sku\":\"sku192\",\"qty\":74,\"status\":\"B\",\"size\":{\"h\":34,\"uom\":\"in\"}},{\"sku\":\"sku193\",\"qty\":179,\"status\":\"A\",\"size\":{\"h\":25,\"uom\":\"in\"},\"onSale\":true},{\"sku\":\"sku194\",\"qty\":29,\"status\":\"B\",\"size\":{\"h\":26,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku195\",\"qty\":15,\"status\":\"A\",\"size\":{\"h\":6,\"uom\":\"in\"}},{\"sku\":\"sku196\",\"qty\":151,\"status\":\"D\",\"size\":{\"h\":6,\"uom\":\"cm\"}},{\"sku\":\"sku197\",\"qty\":39,\"status\":\"A\",\"size\":{\"h\":17,\"uom\":\"in\"}},{\"sku\":\"sku198\",\"qty\":177,\"status\":\"A\",\"size\":{\"h\":19,\"uom\":\"in\"}},{\"sku\":\"sku199\",\"qty\":165,\"status\":\"D\",\"size\":{\"h\":7,\"uom\":\"in\"}},{\"sku\":\"sku200\",\"qty\":24,\"status\":\"B\",\"size\":{\"h\":23,\"uom\":\"cm\"}},{\"sku\":\"sku201\",\"qty\":0,\"status\":\"D\",\"size\":{\"h\":23,\"uom\":\"in\"}},{\"sku\":\"sku202\",\"qty\":90,\"status\":\"A\",\"size\":{\"h\":4,\"uom\":\"cm\"}},{\"sku\":\"sku203\",\"qty\":107,\"status\":\"D\",\"size\":{\"h\":8,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku204\",\"qty\":103,\"status\":\"A\",\"size\":{\"h\":20,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku205\",\"qty\":126,\"status\":\"A\",\"size\":{\"h\":27,\"uom\":\"cm\"}},{\"sku\":\"sku206\",\"qty\":126,\"status\":\"D\",\"onSale\":false},{\"sku\":\"sku207\",\"qty\":35,\"status\":\"A\"},{\"sku\":\"sku208\",\"qty\":60,\"status\":\"B\",\"size\":{\"h\":21,\"uom\":\"cm\"}},{\"sku\":\"sku209\",\"qty\":175,\"status\":\"B\",\"size\":{\"h\":31,\"uom\":\"cm\"}},{\"sku\":\"sku210\",\"qty\":64,\"status\":\"D\",\"size\":{\"h\":32,\"uom\":\"cm\"}},{\"sku\":\"sku211\",\"qty\":48,\"status\":\"B\"},{\"sku\":\"sku212\",\"qty\":158,\"status\":\"D\",\"size\":{\"h\":6,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku213\",\"qty\":170,\"status\":\"B\",\"size\":{\"h\":3,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku214\",\"qty\":167,\"status\":\"B\",\"size\":{\"h\":30,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku215\",\"qty\":44,\"status\":\"D\",\"size\":{\"h\":10,\"uom\":\"cm\"}},{\"sku\":\"sku216\",\"qty\":173,\"status\":\"A\",\"size\":{\"h\":21,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku217\",\"qty\":45,\"status\":\"B\",\"size\":{\"h\":16,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku218\",\"qty\":124,\"status\":\"D\",\"size\":{\"h\":33,\"uom\":\"cm\"}},{\"sku\":\"sku219\",\"qty\":62,\"status\":\"B\",\"size\":{\"h\":39,\"uom\":\"in\"}},{\"sku\":\"sku220\",\"qty\":87,\"status\":\"A\",\"size\":{\"h\":18,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku221\",\"qty\":56,\"status\":\"B\",\"size\":{\"h\":22,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku222\",\"qty\":14,\"status\":\"A\",\"size\":{\"h\":23,\"uom\":\"cm\"}},{\"sku\":\"sku223\",\"qty\":170,\"status\":\"D\",\"size\":{\"h\":25,\"uom\":\"cm\"}},{\"sku\":\"sku224\",\"qty\":188,\"status\":\"D\",\"onSale\":false},{\"sku\":\"sku225\",\"qty\":37,\"status\":\"D\",\"size\":{\"h\":27,\"uom\":\"cm\"}},{\"sku\":\"sku226\",\"qty\":14,\"status\":\"A\",\"size\":{\"h\":22,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku227\",\"qty\":149,\"status\":\"A\",\"size\":{\"h\":40,\"uom\":\"in\"}},{\"sku\":\"sku228\",\"qty\":21,\"status\":\"D\"},{\"sku\":\"sku229\",\"qty\":131,\"status\":\"A\",\"size\":{\"h\":38,\"uom\":\"cm\"}},{\"sku\":\"sku230\",\"qty\":34,\"status\":\"A\",\"size\":{\"h\":23,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku231\",\"qty\":174,\"status\":\"B\",\"size\":{\"h\":24,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku232\",\"qty\":186,\"status\":\"B\",\"size\":{\"h\":11,\"uom\":\"in\"}},{\"sku\":\"sku233\",\"qty\":73,\"status\":\"B\",\"size\":{\"h\":31,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku234\",\"qty\":76,\"status\":\"B\"},{\"sku\":\"sku235\",\"qty\":57,\"status\":\"A\",\"size\":{\"h\":16,\"uom\":\"cm\"}},{\"sku\":\"sku236\",\"qty\":75,\"status\":\"D\",\"size\":{\"h\":28,\"uom\":\"in\"}},{\"sku\":\"sku237\",\"qty\":145,\"status\":\"B\",\"size\":{\"h\":40,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku238\",\"qty\":154,\"status\":\"D\",\"size\":{\"h\":16,\"uom\":\"in\"}},{\"sku\":\"sku239\",\"qty\":43,\"status\":\"D\",\"size\":{\"h\":15,\"uom\":\"cm\"}},{\"sku\":\"sku240\",\"qty\":87,\"status\":\"D\",\"size\":{\"h\":32,\"uom\":\"cm\"},\"onSale\":false},{\"sku\":\"sku241\",\"qty\":38,\"status\":\"A\",\"onSale\":false},{\"sku\":\"sku242\",\"qty\":48,\"status\":\"B\",\"size\":{\"h\":31,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku243\",\"qty\":42,\"status\":\"B\"},{\"sku\":\"sku244\",\"qty\":84,\"status\":\"B\"},{\"sku\":\"sku245\",\"qty\":50,\"status\":\"B\",\"size\":{\"h\":32,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku246\",\"qty\":29,\"status\":\"D\",\"size\":{\"h\":30,\"uom\":\"cm\"}},{\"sku\":\"sku247\",\"qty\":121,\"status\":\"D\",\"size\":{\"h\":39,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku248\",\"qty\":88,\"status\":\"B\",\"size\":{\"h\":35,\"uom\":\"in\"}},{\"sku\":\"sku249\",\"qty\":116,\"status\":\"D\",\"size\":{\"h\":19,\"uom\":\"cm\"}},{\"sku\":\"sku250\",\"qty\":64,\"status\":\"A\",\"size\":{\"h\":30,\"uom\":\"cm\"}},{\"sku\":\"sku251\",\"qty\":31,\"status\":\"B\",\"size\":{\"h\":14,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku252\",\"qty\":200,\"status\":\"B\",\"size\":{\"h\":28,\"uom\":\"cm\"}},{\"sku\":\"sku253\",\"qty\":70,\"status\":\"A\",\"size\":{\"h\":13,\"uom\":\"in\"}},{\"sku\":\"sku254\",\"qty\":179,\"status\":\"A\",\"size\":{\"h\":11,\"uom\":\"in\"}},{\"sku\":\"sku255\",\"qty\":52,\"status\":\"B\",\"size\":{\"h\":16,\"uom\":\"cm\"}},{\"sku\":\"sku256\",\"qty\":46,\"status\":\"B\",\"size\":{\"h\":20,\"uom\":\"in\"}},{\"sku\":\"sku257\",\"qty\":112,\"status\":\"A\",\"size\":{\"h\":24,\"uom\":\"cm\"}},{\"sku\":\"sku258\",\"qty\":171,\"status\":\"B\",\"size\":{\"h\":26,\"uom\":\"in\"}},{\"sku\":\"sku259\",\"qty\":34,\"status\":\"B\",\"size\":{\"h\":30,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku260\",\"qty\":192,\"status\":\"A\",\"size\":{\"h\":22,\"uom\":\"in\"}},{\"sku\":\"sku261\",\"qty\":2,\"status\":\"B\",\"size\":{\"h\":31,\"uom\":\"cm\"}},{\"sku\":\"sku262\",\"qty\":109,\"status\":\"D\"},{\"sku\":\"sku263\",\"qty\":92,\"status\":\"D\",\"size\":{\"h\":10,\"uom\":\"cm\"}},{\"sku\":\"sku264\",\"qty\":107,\"status\":\"D\",\"size\":{\"h\":23,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku265\",\"qty\":64,\"status\":\"D\",\"size\":{\"h\":38,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku266\",\"qty\":26,\"status\":\"D\",\"size\":{\"h\":4,\"uom\":\"cm\"}},{\"sku\":\"sku267\",\"qty\":16,\"status\":\"D\",\"size\":{\"h\":3,\"uom\":\"in\"}},{\"sku\":\"sku268\",\"qty\":178,\"status\":\"A\",\"size\":{\"h\":26,\"uom\":\"in\"}},{\"sku\":\"sku269\",\"qty\":191,\"status\":\"D\",\"size\":{\"h\":19,\"uom\":\"cm\"}},{\"sku\":\"sku270\",\"qty\":194,\"status\":\"D\",\"size\":{\"h\":31,\"uom\":\"in\"}},{\"sku\":\"sku271\",\"qty\":155,\"status\":\"A\",\"size\":{\"h\":38,\"uom\":\"in\"}},{\"sku\":\"sku272\",\"qty\":42,\"status\":\"A\",\"size\":{\"h\":11,\"uom\":\"in\"}},{\"sku\":\"sku273\",\"qty\":79,\"status\":\"D\",\"size\":{\"h\":37,\"uom\":\"in\"}},{\"sku\":\"sku274\",\"qty\":44,\"status\":\"A\",\"onSale\":true},{\"sku\":\"sku275\",\"qty\":109,\"status\":\"A\",\"size\":{\"h\":26,\"uom\":\"in\"},\"onSale\":false},{\"sku\":\"sku276\",\"qty\":36,\"status\":\"B\"},{\"sku\":\"sku277\",\"qty\":129,\"status\":\"A\"},{\"sku\":\"sku278\",\"qty\":20,\"status\":\"A\",\"size\":{\"h\":10,\"uom\":\"cm\"}},{\"sku\":\"sku279\",\"qty\":142,\"status\":\"D\",\"size\":{\"h\":36,\"uom\":\"in\"}},{\"sku\":\"sku280\",\"qty\":176,\"status\":\"B\",\"size\":{\"h\":38,\"uom\":\"cm\"}},{\"sku\":\"sku281\",\"qty\":65,\"status\":\"D\",\"size\":{\"h\":6,\"uom\":\"in\"}},{\"sku\":\"sku282\",\"qty\":165,\"status\":\"A\",\"size\":{\"h\":12,\"uom\":\"in\"}},{\"sku\":\"sku283\",\"qty\":110,\"status\":\"D\",\"size\":{\"h\":30,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku284\",\"qty\":59,\"status\":\"D\",\"size\":{\"h\":5,\"uom\":\"in\"}},{\"sku\":\"sku285\",\"qty\":164,\"status\":\"B\",\"size\":{\"h\":7,\"uom\":\"cm\"}},{\"sku\":\"sku286\",\"qty\":100,\"status\":\"D\",\"size\":{\"h\":14,\"uom\":\"cm\"}},{\"sku\":\"sku287\",\"qty\":85,\"status\":\"A\",\"size\":{\"h\":21,\"uom\":\"in\"}},{\"sku\":\"sku288\",\"qty\":79,\"status\":\"D\",\"size\":{\"h\":33,\"uom\":\"cm\"}},{\"sku\":\"sku289\",\"qty\":50,\"status\":\"B\",\"size\":{\"h\":13,\"uom\":\"cm\"}},{\"sku\":\"sku290\",\"qty\":159,\"status\":\"D\",\"size\":{\"h\":13,\"uom\":\"cm\"}},{\"sku\":\"sku291\",\"qty\":181,\"status\":\"B\",\"size\":{\"h\":31,\"uom\":\"cm\"}},{\"sku\":\"sku292\",\"qty\":106,\"status\":\"A\",\"size\":{\"h\":16,\"uom\":\"cm\"},\"onSale\":true},{\"sku\":\"sku293\",\"qty\":33,\"status\":\"A\",\"onSale\":false},{\"sku\":\"sku294\",\"qty\":43,\"status\":\"D\",\"size\":{\"h\":6,\"uom\":\"cm\"}},{\"sku\":\"sku295\",\"qty\":118,\"status\":\"D\",\"size\":{\"h\":8,\"uom\":\"in\"}},{\"sku\":\"sku296\",\"qty\":140,\"status\":\"A\",\"size\":{\"h\":23,\"uom\":\"cm\"}},{\"sku\":\"sku297\",\"qty\":42,\"status\":\"D\",\"onSale\":true},{\"sku\":\"sku298\",\"qty\":198,\"status\":\"A\",\"size\":{\"h\":20,\"uom\":\"in\"}},{\"sku\":\"sku299\",\"qty\":88,\"status\":\"B\",\"size\":{\"h\":26,\"uom\":\"in\"}}]\n{\"status\":{\"$in\":[\"A\",\"D\"]},\"qty\":{\"$gte\":50,\"$lt\":150},\"size.uom\":\"cm\",\"onSale\":{\"$ne\":true}}",
+    "sample": false,
+    "expected": "[7,9,37,39,69,72,84,87,92,96,111,124,134,135,155,158,166,179,185,189,202,204,205,210,218,229,235,240,249,250,257,263,286,288,296]"
+  },
+  {
+    "id": "l4-sample-1",
+    "level": 4,
+    "name": "$or",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"$or\":[{\"team.name\":\"atlas\"},{\"intern\":true}]}",
+    "sample": true,
+    "explanation": "bo is on atlas. cy and di are interns. Any one branch of $or is enough.",
+    "expected": "[1,2,3]"
+  },
+  {
+    "id": "l4-sample-2",
+    "level": 4,
+    "name": "An array matches when one element does",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":\"db\"}",
+    "sample": true,
+    "explanation": "ada and di have \"db\" as an element of tags. ed has tags equal to \"db\" itself.",
+    "expected": "[0,3,4]"
+  },
+  {
+    "id": "l4-sample-3",
+    "level": 4,
+    "name": "A comparison on an array",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"scores\":{\"$gt\":90}}",
+    "sample": true,
+    "explanation": "ada has 92 and cy has 95. ed's single score 85 is not above 90.",
+    "expected": "[0,2]"
+  },
+  {
+    "id": "l4-two-ops-two-elements",
+    "level": 4,
+    "name": "Each operator may match a different element",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"scores\":{\"$gt\":80,\"$lt\":85}}",
+    "sample": false,
+    "expected": "[1]"
+  },
+  {
+    "id": "l4-ne-array",
+    "level": 4,
+    "name": "$ne on an array means no element equals",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":{\"$ne\":\"db\"}}",
+    "sample": false,
+    "expected": "[1,2]"
+  },
+  {
+    "id": "l4-in-array",
+    "level": 4,
+    "name": "$in on an array",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":{\"$in\":[\"go\",\"web\"]}}",
+    "sample": false,
+    "expected": "[0,1]"
+  },
+  {
+    "id": "l4-nin-array",
+    "level": 4,
+    "name": "$nin on an array",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":{\"$nin\":[\"db\"]}}",
+    "sample": false,
+    "expected": "[1,2]"
+  },
+  {
+    "id": "l4-empty-array-literal",
+    "level": 4,
+    "name": "Equal to an empty array",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":[]}",
+    "sample": false,
+    "expected": "[2]"
+  },
+  {
+    "id": "l4-and-nor",
+    "level": 4,
+    "name": "$and with a $nor inside",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"$and\":[{\"team.size\":{\"$gte\":8}},{\"$nor\":[{\"intern\":true}]}]}",
+    "sample": false,
+    "expected": "[0,1]"
+  },
+  {
+    "id": "l4-not-array",
+    "level": 4,
+    "name": "$not on an array",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"scores\":{\"$not\":{\"$gte\":85}}}",
+    "sample": false,
+    "expected": "[1,3]"
+  },
+  {
+    "id": "l4-not-missing",
+    "level": 4,
+    "name": "$not matches a missing field",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"team.name\":{\"$not\":{\"$in\":[\"storage\"]}}}",
+    "sample": false,
+    "expected": "[1,3,4]"
+  },
+  {
+    "id": "l4-nor",
+    "level": 4,
+    "name": "$nor",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"$nor\":[{\"tags\":\"db\"},{\"scores\":{\"$lt\":75}}]}",
+    "sample": false,
+    "expected": "[2]"
+  },
+  {
+    "id": "l4-or-and",
+    "level": 4,
+    "name": "$or with an $and inside",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"$or\":[{\"name\":\"ada\"},{\"$and\":[{\"intern\":true},{\"tags\":\"db\"}]}]}",
+    "sample": false,
+    "expected": "[0,3]"
+  },
+  {
+    "id": "l4-or-plus-field",
+    "level": 4,
+    "name": "$or next to a field condition",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"$or\":[{\"tags\":\"web\"},{\"tags\":\"go\"}],\"team.size\":{\"$lt\":10}}",
+    "sample": false,
+    "expected": "[0]"
+  },
+  {
+    "id": "l4-whole-array",
+    "level": 4,
+    "name": "A whole array still matches as a whole",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":[\"db\",\"go\"]}",
+    "sample": false,
+    "expected": "[0]"
+  },
+  {
+    "id": "l4-index-still-works",
+    "level": 4,
+    "name": "An index in the path still picks one element",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"scores.0\":{\"$gte\":88}}",
+    "sample": false,
+    "expected": "[0,2]"
+  },
+  {
+    "id": "l4-nested-or",
+    "level": 4,
+    "name": "$or inside $or",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"$or\":[{\"$or\":[{\"name\":\"bo\"},{\"name\":\"cy\"}]},{\"scores\":85}]}",
+    "sample": false,
+    "expected": "[1,2,4]"
+  },
+  {
+    "id": "l4-exists-empty-array",
+    "level": 4,
+    "name": "$exists on an empty array",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"scores\":{\"$exists\":true},\"intern\":{\"$exists\":true}}",
+    "sample": false,
+    "expected": "[2,3]"
+  },
+  {
+    "id": "l4-not-eq",
+    "level": 4,
+    "name": "$not with $eq",
+    "input": "[{\"name\":\"ada\",\"tags\":[\"db\",\"go\"],\"scores\":[88,92],\"team\":{\"name\":\"storage\",\"size\":8}},{\"name\":\"bo\",\"tags\":[\"web\"],\"scores\":[70,81],\"team\":{\"name\":\"atlas\",\"size\":12}},{\"name\":\"cy\",\"tags\":[],\"scores\":[95],\"team\":{\"name\":\"storage\",\"size\":8},\"intern\":true},{\"name\":\"di\",\"tags\":[\"db\"],\"scores\":[],\"intern\":true},{\"name\":\"ed\",\"tags\":\"db\",\"scores\":85,\"team\":{\"name\":\"search\",\"size\":5}}]\n{\"tags\":{\"$not\":{\"$eq\":\"web\"}}}",
+    "sample": false,
+    "expected": "[0,2,3,4]"
+  },
+  {
+    "id": "l4-random",
+    "level": 4,
+    "name": "300 documents, nested logic",
+    "input": "[{\"id\":\"u000\",\"langs\":[],\"scores\":[]},{\"id\":\"u001\",\"langs\":[\"go\",\"c\"],\"scores\":[],\"team\":{\"size\":2}},{\"id\":\"u002\",\"langs\":[],\"scores\":[53,70,36],\"intern\":true},{\"id\":\"u003\",\"langs\":[\"go\",\"rust\"],\"scores\":[32],\"team\":{\"size\":2}},{\"id\":\"u004\",\"langs\":[\"java\"],\"scores\":[8],\"team\":{\"size\":5}},{\"id\":\"u005\",\"langs\":[],\"scores\":[38,80,27]},{\"id\":\"u006\",\"langs\":[\"rust\",\"java\",\"go\"],\"scores\":[52],\"team\":{\"size\":8}},{\"id\":\"u007\",\"langs\":[],\"scores\":[95,57,85,81],\"team\":{\"size\":12},\"intern\":true},{\"id\":\"u008\",\"langs\":[\"c\",\"rust\"],\"scores\":[],\"team\":{\"size\":3}},{\"id\":\"u009\",\"langs\":[\"js\",\"java\",\"go\"],\"scores\":[0,47,72,25]},{\"id\":\"u010\",\"langs\":[],\"scores\":[7,27]},{\"id\":\"u011\",\"langs\":[\"py\",\"rust\",\"go\"],\"scores\":[96,26,41],\"team\":{\"size\":9}},{\"id\":\"u012\",\"langs\":[\"java\"],\"scores\":[98]},{\"id\":\"u013\",\"langs\":[\"go\"],\"scores\":[83,15,91]},{\"id\":\"u014\",\"langs\":[\"c\"],\"scores\":[86,72]},{\"id\":\"u015\",\"langs\":[\"py\"],\"scores\":[]},{\"id\":\"u016\",\"langs\":[\"js\",\"go\"],\"scores\":[],\"intern\":true},{\"id\":\"u017\",\"langs\":[\"py\"],\"scores\":[82,32,10,21]},{\"id\":\"u018\",\"langs\":[\"c\",\"rust\",\"js\"],\"scores\":[9,58,76,69],\"team\":{\"size\":10},\"intern\":true},{\"id\":\"u019\",\"langs\":[\"go\"],\"scores\":[17,64,72],\"intern\":true},{\"id\":\"u020\",\"langs\":[\"java\",\"go\"],\"scores\":[17],\"team\":{\"size\":9}},{\"id\":\"u021\",\"langs\":[\"java\",\"go\"],\"scores\":[44,47,35],\"intern\":true},{\"id\":\"u022\",\"langs\":[\"go\",\"py\"],\"scores\":[23,20,73,4],\"team\":{\"size\":15}},{\"id\":\"u023\",\"langs\":[],\"scores\":[68,37,23,20],\"team\":{\"size\":13},\"intern\":true},{\"id\":\"u024\",\"langs\":[\"py\"],\"scores\":[37,19,73,13],\"team\":{\"size\":1}},{\"id\":\"u025\",\"langs\":[\"c\",\"go\"],\"scores\":[84,66,75]},{\"id\":\"u026\",\"langs\":[\"go\",\"java\",\"js\"],\"scores\":[],\"team\":{\"size\":8},\"intern\":true},{\"id\":\"u027\",\"langs\":[\"js\"],\"scores\":[18]},{\"id\":\"u028\",\"langs\":[\"go\",\"py\",\"js\"],\"scores\":[22,34,88,53],\"team\":{\"size\":8}},{\"id\":\"u029\",\"langs\":[],\"scores\":[49,69,69,93],\"team\":{\"size\":2}},{\"id\":\"u030\",\"langs\":[],\"scores\":[95,52,44]},{\"id\":\"u031\",\"langs\":[\"java\",\"go\"],\"scores\":[34,28,2,19],\"team\":{\"size\":3}},{\"id\":\"u032\",\"langs\":[\"rust\",\"py\",\"js\"],\"scores\":[],\"team\":{\"size\":12}},{\"id\":\"u033\",\"langs\":[\"c\"],\"scores\":[77,81]},{\"id\":\"u034\",\"langs\":[],\"scores\":[80],\"team\":{\"size\":14}},{\"id\":\"u035\",\"langs\":[\"rust\"],\"scores\":[46]},{\"id\":\"u036\",\"langs\":[\"rust\"],\"scores\":[87,21,70,48],\"team\":{\"size\":4},\"intern\":true},{\"id\":\"u037\",\"langs\":[\"go\",\"java\"],\"scores\":[99,100,32,61],\"team\":{\"size\":3}},{\"id\":\"u038\",\"langs\":[\"c\",\"go\"],\"scores\":[]},{\"id\":\"u039\",\"langs\":[\"java\"],\"scores\":[],\"team\":{\"size\":17}},{\"id\":\"u040\",\"langs\":[\"go\"],\"scores\":[39,78,8],\"team\":{\"size\":12}},{\"id\":\"u041\",\"langs\":[\"go\",\"js\",\"c\"],\"scores\":[94,22]},{\"id\":\"u042\",\"langs\":[],\"scores\":[54]},{\"id\":\"u043\",\"langs\":[\"py\"],\"scores\":[]},{\"id\":\"u044\",\"langs\":[\"java\",\"js\",\"go\"],\"scores\":[],\"team\":{\"size\":20}},{\"id\":\"u045\",\"langs\":[\"js\"],\"scores\":[32,44,19,12]},{\"id\":\"u046\",\"langs\":[\"c\"],\"scores\":[46],\"team\":{\"size\":14},\"intern\":true},{\"id\":\"u047\",\"langs\":[],\"scores\":[29,63,14],\"team\":{\"size\":19}},{\"id\":\"u048\",\"langs\":[\"js\"],\"scores\":[]},{\"id\":\"u049\",\"langs\":[\"rust\",\"go\"],\"scores\":[80],\"team\":{\"size\":4},\"intern\":true},{\"id\":\"u050\",\"langs\":[\"go\",\"rust\"],\"scores\":[],\"team\":{\"size\":13}},{\"id\":\"u051\",\"langs\":[\"rust\"],\"scores\":[75],\"intern\":true},{\"id\":\"u052\",\"langs\":[\"rust\"],\"scores\":[52,79],\"team\":{\"size\":3}},{\"id\":\"u053\",\"langs\":[\"rust\",\"go\",\"js\"],\"scores\":[9],\"team\":{\"size\":3},\"intern\":true},{\"id\":\"u054\",\"langs\":[\"c\",\"java\",\"py\"],\"scores\":[42,71,7]},{\"id\":\"u055\",\"langs\":[\"go\",\"py\"],\"scores\":[62,71],\"team\":{\"size\":19},\"intern\":true},{\"id\":\"u056\",\"langs\":[],\"scores\":[]},{\"id\":\"u057\",\"langs\":[\"c\",\"rust\"],\"scores\":[32]},{\"id\":\"u058\",\"langs\":[\"rust\",\"go\"],\"scores\":[34]},{\"id\":\"u059\",\"langs\":[],\"scores\":[71,42,81,63]},{\"id\":\"u060\",\"langs\":[\"c\",\"py\"],\"scores\":[30],\"team\":{\"size\":1}},{\"id\":\"u061\",\"langs\":[\"c\",\"py\"],\"scores\":[98,19,75],\"team\":{\"size\":12}},{\"id\":\"u062\",\"langs\":[],\"scores\":[],\"team\":{\"size\":20}},{\"id\":\"u063\",\"langs\":[],\"scores\":[83,53,12]},{\"id\":\"u064\",\"langs\":[],\"scores\":[9,59]},{\"id\":\"u065\",\"langs\":[],\"scores\":[89,56,79],\"team\":{\"size\":3}},{\"id\":\"u066\",\"langs\":[\"go\"],\"scores\":[],\"team\":{\"size\":9}},{\"id\":\"u067\",\"langs\":[],\"scores\":[],\"team\":{\"size\":19}},{\"id\":\"u068\",\"langs\":[\"java\"],\"scores\":[82,100,74]},{\"id\":\"u069\",\"langs\":[\"c\",\"py\"],\"scores\":[10],\"team\":{\"size\":11}},{\"id\":\"u070\",\"langs\":[\"js\",\"java\",\"py\"],\"scores\":[25,86,40,40]},{\"id\":\"u071\",\"langs\":[\"go\"],\"scores\":[54,96],\"intern\":true},{\"id\":\"u072\",\"langs\":[\"java\"],\"scores\":[63,93,61],\"team\":{\"size\":16}},{\"id\":\"u073\",\"langs\":[\"c\"],\"scores\":[67]},{\"id\":\"u074\",\"langs\":[\"go\",\"rust\",\"c\"],\"scores\":[52]},{\"id\":\"u075\",\"langs\":[\"py\",\"java\"],\"scores\":[]},{\"id\":\"u076\",\"langs\":[],\"scores\":[100,46]},{\"id\":\"u077\",\"langs\":[\"js\"],\"scores\":[1,3,8],\"team\":{\"size\":17},\"intern\":true},{\"id\":\"u078\",\"langs\":[\"py\"],\"scores\":[7,30],\"intern\":true},{\"id\":\"u079\",\"langs\":[\"rust\",\"java\",\"py\"],\"scores\":[90,84,78],\"team\":{\"size\":11},\"intern\":true},{\"id\":\"u080\",\"langs\":[\"c\",\"rust\",\"go\"],\"scores\":[84,29,7,50]},{\"id\":\"u081\",\"langs\":[],\"scores\":[38,98,96]},{\"id\":\"u082\",\"langs\":[\"js\",\"java\",\"rust\"],\"scores\":[77,6]},{\"id\":\"u083\",\"langs\":[\"java\"],\"scores\":[],\"team\":{\"size\":18}},{\"id\":\"u084\",\"langs\":[],\"scores\":[43,54,27],\"team\":{\"size\":16}},{\"id\":\"u085\",\"langs\":[\"c\",\"js\",\"rust\"],\"scores\":[73,12,46,73],\"team\":{\"size\":1}},{\"id\":\"u086\",\"langs\":[],\"scores\":[59,76,61,72]},{\"id\":\"u087\",\"langs\":[\"java\"],\"scores\":[11,4]},{\"id\":\"u088\",\"langs\":[\"js\",\"go\"],\"scores\":[26,94],\"team\":{\"size\":3},\"intern\":true},{\"id\":\"u089\",\"langs\":[],\"scores\":[],\"intern\":true},{\"id\":\"u090\",\"langs\":[\"go\"],\"scores\":[63,79,86],\"team\":{\"size\":17},\"intern\":true},{\"id\":\"u091\",\"langs\":[\"c\",\"rust\",\"js\"],\"scores\":[69]},{\"id\":\"u092\",\"langs\":[\"js\",\"rust\"],\"scores\":[45,17,82,43],\"intern\":true},{\"id\":\"u093\",\"langs\":[\"go\"],\"scores\":[88,8],\"intern\":true},{\"id\":\"u094\",\"langs\":[\"js\",\"py\"],\"scores\":[18,83,5,54],\"intern\":true},{\"id\":\"u095\",\"langs\":[],\"scores\":[35],\"team\":{\"size\":4},\"intern\":true},{\"id\":\"u096\",\"langs\":[\"go\",\"py\"],\"scores\":[50,69,56],\"team\":{\"size\":15}},{\"id\":\"u097\",\"langs\":[\"go\"],\"scores\":[],\"team\":{\"size\":8}},{\"id\":\"u098\",\"langs\":[\"java\"],\"scores\":[4]},{\"id\":\"u099\",\"langs\":[\"go\"],\"scores\":[]},{\"id\":\"u100\",\"langs\":[],\"scores\":[88],\"team\":{\"size\":5}},{\"id\":\"u101\",\"langs\":[],\"scores\":[],\"team\":{\"size\":13}},{\"id\":\"u102\",\"langs\":[],\"scores\":[55,45,64,10],\"team\":{\"size\":20}},{\"id\":\"u103\",\"langs\":[\"go\"],\"scores\":[25],\"team\":{\"size\":16}},{\"id\":\"u104\",\"langs\":[\"c\",\"go\"],\"scores\":[28,59,67,50],\"team\":{\"size\":8},\"intern\":true},{\"id\":\"u105\",\"langs\":[\"py\"],\"scores\":[],\"team\":{\"size\":13},\"intern\":true},{\"id\":\"u106\",\"langs\":[\"js\",\"java\",\"rust\"],\"scores\":[61],\"intern\":true},{\"id\":\"u107\",\"langs\":[\"rust\",\"go\",\"js\"],\"scores\":[57,50,66]},{\"id\":\"u108\",\"langs\":[\"go\",\"py\",\"js\"],\"scores\":[]},{\"id\":\"u109\",\"langs\":[\"c\",\"js\"],\"scores\":[]},{\"id\":\"u110\",\"langs\":[\"go\",\"c\",\"rust\"],\"scores\":[32,25,84,95]},{\"id\":\"u111\",\"langs\":[],\"scores\":[45,19]},{\"id\":\"u112\",\"langs\":[\"js\",\"c\"],\"scores\":[60,3],\"team\":{\"size\":15}},{\"id\":\"u113\",\"langs\":[\"js\",\"go\",\"c\"],\"scores\":[76,25,25],\"team\":{\"size\":17}},{\"id\":\"u114\",\"langs\":[],\"scores\":[61],\"team\":{\"size\":18}},{\"id\":\"u115\",\"langs\":[\"c\",\"rust\",\"js\"],\"scores\":[40,82,15]},{\"id\":\"u116\",\"langs\":[\"java\",\"rust\"],\"scores\":[],\"intern\":true},{\"id\":\"u117\",\"langs\":[\"c\"],\"scores\":[97,16,12,16],\"intern\":true},{\"id\":\"u118\",\"langs\":[\"go\",\"py\"],\"scores\":[34],\"team\":{\"size\":2}},{\"id\":\"u119\",\"langs\":[],\"scores\":[92]},{\"id\":\"u120\",\"langs\":[],\"scores\":[35,27,28]},{\"id\":\"u121\",\"langs\":[],\"scores\":[35],\"team\":{\"size\":13}},{\"id\":\"u122\",\"langs\":[],\"scores\":[94,64,70],\"team\":{\"size\":19}},{\"id\":\"u123\",\"langs\":[\"go\",\"py\"],\"scores\":[70,91]},{\"id\":\"u124\",\"langs\":[\"rust\",\"c\",\"js\"],\"scores\":[0,98,59,14],\"team\":{\"size\":12}},{\"id\":\"u125\",\"langs\":[],\"scores\":[],\"team\":{\"size\":8}},{\"id\":\"u126\",\"langs\":[\"py\",\"rust\",\"js\"],\"scores\":[29,64],\"team\":{\"size\":9}},{\"id\":\"u127\",\"langs\":[\"go\",\"c\"],\"scores\":[],\"team\":{\"size\":20}},{\"id\":\"u128\",\"langs\":[\"c\",\"rust\"],\"scores\":[66,9,97,55]},{\"id\":\"u129\",\"langs\":[\"c\"],\"scores\":[13,26],\"team\":{\"size\":19}},{\"id\":\"u130\",\"langs\":[\"py\",\"c\",\"rust\"],\"scores\":[53,31,67]},{\"id\":\"u131\",\"langs\":[\"py\"],\"scores\":[38]},{\"id\":\"u132\",\"langs\":[],\"scores\":[71,100]},{\"id\":\"u133\",\"langs\":[],\"scores\":[36],\"team\":{\"size\":15}},{\"id\":\"u134\",\"langs\":[],\"scores\":[56,88,60,17],\"team\":{\"size\":2}},{\"id\":\"u135\",\"langs\":[\"c\",\"py\"],\"scores\":[98],\"team\":{\"size\":18}},{\"id\":\"u136\",\"langs\":[],\"scores\":[]},{\"id\":\"u137\",\"langs\":[\"rust\"],\"scores\":[39,65],\"intern\":true},{\"id\":\"u138\",\"langs\":[\"java\",\"js\",\"py\"],\"scores\":[46],\"intern\":true},{\"id\":\"u139\",\"langs\":[],\"scores\":[],\"intern\":true},{\"id\":\"u140\",\"langs\":[\"rust\"],\"scores\":[],\"team\":{\"size\":10}},{\"id\":\"u141\",\"langs\":[],\"scores\":[86,33]},{\"id\":\"u142\",\"langs\":[\"py\"],\"scores\":[30,4,15]},{\"id\":\"u143\",\"langs\":[\"c\",\"go\",\"rust\"],\"scores\":[50],\"intern\":true},{\"id\":\"u144\",\"langs\":[\"rust\"],\"scores\":[93,0,90],\"team\":{\"size\":20}},{\"id\":\"u145\",\"langs\":[\"py\"],\"scores\":[],\"team\":{\"size\":3}},{\"id\":\"u146\",\"langs\":[],\"scores\":[],\"team\":{\"size\":8}},{\"id\":\"u147\",\"langs\":[\"js\",\"go\",\"c\"],\"scores\":[61],\"team\":{\"size\":15}},{\"id\":\"u148\",\"langs\":[],\"scores\":[48,96,43,27],\"team\":{\"size\":13}},{\"id\":\"u149\",\"langs\":[\"rust\"],\"scores\":[63,74,52,93],\"intern\":true},{\"id\":\"u150\",\"langs\":[],\"scores\":[28,80,93]},{\"id\":\"u151\",\"langs\":[\"py\",\"c\"],\"scores\":[4],\"team\":{\"size\":14},\"intern\":true},{\"id\":\"u152\",\"langs\":[\"js\",\"c\"],\"scores\":[33,0],\"intern\":true},{\"id\":\"u153\",\"langs\":[\"rust\",\"py\",\"go\"],\"scores\":[16,13,73,90]},{\"id\":\"u154\",\"langs\":[\"go\",\"py\",\"java\"],\"scores\":[40]},{\"id\":\"u155\",\"langs\":[],\"scores\":[47,67]},{\"id\":\"u156\",\"langs\":[],\"scores\":[34]},{\"id\":\"u157\",\"langs\":[],\"scores\":[73,69,0],\"team\":{\"size\":13}},{\"id\":\"u158\",\"langs\":[],\"scores\":[11,85,12,6]},{\"id\":\"u159\",\"langs\":[\"py\",\"rust\",\"go\"],\"scores\":[60],\"team\":{\"size\":8},\"intern\":true},{\"id\":\"u160\",\"langs\":[\"java\",\"js\",\"rust\"],\"scores\":[20,1],\"team\":{\"size\":17}},{\"id\":\"u161\",\"langs\":[\"c\"],\"scores\":[69,62,72,9],\"team\":{\"size\":6}},{\"id\":\"u162\",\"langs\":[\"js\"],\"scores\":[],\"team\":{\"size\":2}},{\"id\":\"u163\",\"langs\":[],\"scores\":[47,30,74,97],\"team\":{\"size\":14}},{\"id\":\"u164\",\"langs\":[\"py\",\"c\",\"js\"],\"scores\":[72,63,63],\"team\":{\"size\":16}},{\"id\":\"u165\",\"langs\":[],\"scores\":[30],\"team\":{\"size\":19}},{\"id\":\"u166\",\"langs\":[\"c\"],\"scores\":[81,82],\"team\":{\"size\":16},\"intern\":true},{\"id\":\"u167\",\"langs\":[\"py\"],\"scores\":[40],\"intern\":true},{\"id\":\"u168\",\"langs\":[\"go\"],\"scores\":[50,52,21],\"team\":{\"size\":19}},{\"id\":\"u169\",\"langs\":[\"java\",\"go\",\"rust\"],\"scores\":[49],\"intern\":true},{\"id\":\"u170\",\"langs\":[\"go\",\"c\",\"java\"],\"scores\":[69,19,72,100],\"team\":{\"size\":11}},{\"id\":\"u171\",\"langs\":[],\"scores\":[30,83,53],\"team\":{\"size\":12},\"intern\":true},{\"id\":\"u172\",\"langs\":[\"py\",\"go\",\"js\"],\"scores\":[89,94,22,36],\"intern\":true},{\"id\":\"u173\",\"langs\":[\"c\",\"java\"],\"scores\":[46,87,76],\"team\":{\"size\":9}},{\"id\":\"u174\",\"langs\":[\"js\"],\"scores\":[58,78,67,27],\"intern\":true},{\"id\":\"u175\",\"langs\":[\"c\",\"go\"],\"scores\":[44,96,5],\"intern\":true},{\"id\":\"u176\",\"langs\":[\"rust\",\"c\",\"js\"],\"scores\":[52,24,25,66],\"team\":{\"size\":18}},{\"id\":\"u177\",\"langs\":[],\"scores\":[77,70,50]},{\"id\":\"u178\",\"langs\":[\"js\"],\"scores\":[28,16,75,0],\"team\":{\"size\":15}},{\"id\":\"u179\",\"langs\":[\"py\",\"java\",\"c\"],\"scores\":[71,50]},{\"id\":\"u180\",\"langs\":[\"java\"],\"scores\":[35],\"team\":{\"size\":18},\"intern\":true},{\"id\":\"u181\",\"langs\":[\"py\",\"java\"],\"scores\":[91,74],\"intern\":true},{\"id\":\"u182\",\"langs\":[\"py\",\"rust\"],\"scores\":[91],\"intern\":true},{\"id\":\"u183\",\"langs\":[],\"scores\":[78,82],\"team\":{\"size\":19}},{\"id\":\"u184\",\"langs\":[],\"scores\":[62,42]},{\"id\":\"u185\",\"langs\":[\"c\"],\"scores\":[22,56]},{\"id\":\"u186\",\"langs\":[\"go\",\"js\"],\"scores\":[19,49,75]},{\"id\":\"u187\",\"langs\":[\"rust\"],\"scores\":[]},{\"id\":\"u188\",\"langs\":[\"js\"],\"scores\":[6,71]},{\"id\":\"u189\",\"langs\":[\"js\"],\"scores\":[25,25,10]},{\"id\":\"u190\",\"langs\":[\"js\",\"rust\"],\"scores\":[74],\"team\":{\"size\":19}},{\"id\":\"u191\",\"langs\":[],\"scores\":[82],\"intern\":true},{\"id\":\"u192\",\"langs\":[],\"scores\":[94,12,76,2],\"team\":{\"size\":19}},{\"id\":\"u193\",\"langs\":[\"rust\"],\"scores\":[2,66],\"team\":{\"size\":3},\"intern\":true},{\"id\":\"u194\",\"langs\":[],\"scores\":[98,16],\"team\":{\"size\":1}},{\"id\":\"u195\",\"langs\":[\"js\",\"java\"],\"scores\":[]},{\"id\":\"u196\",\"langs\":[\"py\"],\"scores\":[44]},{\"id\":\"u197\",\"langs\":[\"py\",\"rust\",\"go\"],\"scores\":[67,20,94],\"team\":{\"size\":17}},{\"id\":\"u198\",\"langs\":[\"js\",\"go\"],\"scores\":[2]},{\"id\":\"u199\",\"langs\":[],\"scores\":[]},{\"id\":\"u200\",\"langs\":[\"js\",\"py\"],\"scores\":[82,27,37],\"team\":{\"size\":15}},{\"id\":\"u201\",\"langs\":[],\"scores\":[],\"team\":{\"size\":6}},{\"id\":\"u202\",\"langs\":[],\"scores\":[],\"intern\":true},{\"id\":\"u203\",\"langs\":[\"js\",\"c\",\"go\"],\"scores\":[48,16]},{\"id\":\"u204\",\"langs\":[],\"scores\":[58,47,76]},{\"id\":\"u205\",\"langs\":[\"rust\"],\"scores\":[19,57,50,81]},{\"id\":\"u206\",\"langs\":[\"js\",\"rust\"],\"scores\":[43,72,45,31]},{\"id\":\"u207\",\"langs\":[\"rust\",\"java\",\"c\"],\"scores\":[5],\"team\":{\"size\":17},\"intern\":true},{\"id\":\"u208\",\"langs\":[],\"scores\":[35,25],\"team\":{\"size\":4}},{\"id\":\"u209\",\"langs\":[\"rust\"],\"scores\":[1],\"team\":{\"size\":15}},{\"id\":\"u210\",\"langs\":[\"py\",\"java\"],\"scores\":[82],\"team\":{\"size\":9}},{\"id\":\"u211\",\"langs\":[\"c\",\"py\"],\"scores\":[48]},{\"id\":\"u212\",\"langs\":[\"go\"],\"scores\":[43,74,17,72],\"team\":{\"size\":20}},{\"id\":\"u213\",\"langs\":[\"java\"],\"scores\":[86],\"team\":{\"size\":6}},{\"id\":\"u214\",\"langs\":[],\"scores\":[25,94]},{\"id\":\"u215\",\"langs\":[\"go\"],\"scores\":[25,61]},{\"id\":\"u216\",\"langs\":[\"go\",\"java\",\"rust\"],\"scores\":[61,89,54],\"team\":{\"size\":2}},{\"id\":\"u217\",\"langs\":[\"rust\",\"go\"],\"scores\":[98,90,82,100]},{\"id\":\"u218\",\"langs\":[\"rust\",\"go\"],\"scores\":[],\"team\":{\"size\":17}},{\"id\":\"u219\",\"langs\":[],\"scores\":[],\"team\":{\"size\":12}},{\"id\":\"u220\",\"langs\":[\"rust\"],\"scores\":[55],\"team\":{\"size\":17},\"intern\":true},{\"id\":\"u221\",\"langs\":[\"rust\",\"java\"],\"scores\":[0,94,1]},{\"id\":\"u222\",\"langs\":[\"go\"],\"scores\":[3,54,75,72]},{\"id\":\"u223\",\"langs\":[\"js\",\"java\"],\"scores\":[],\"team\":{\"size\":6}},{\"id\":\"u224\",\"langs\":[\"c\",\"go\",\"rust\"],\"scores\":[90,18,66,54],\"team\":{\"size\":3}},{\"id\":\"u225\",\"langs\":[\"c\",\"rust\",\"py\"],\"scores\":[]},{\"id\":\"u226\",\"langs\":[\"js\",\"c\"],\"scores\":[6,22,43,94],\"team\":{\"size\":18}},{\"id\":\"u227\",\"langs\":[\"c\",\"java\"],\"scores\":[85],\"team\":{\"size\":1}},{\"id\":\"u228\",\"langs\":[\"java\",\"go\"],\"scores\":[7,36]},{\"id\":\"u229\",\"langs\":[\"rust\"],\"scores\":[21]},{\"id\":\"u230\",\"langs\":[\"rust\"],\"scores\":[34,53,34,13],\"team\":{\"size\":16}},{\"id\":\"u231\",\"langs\":[],\"scores\":[94],\"team\":{\"size\":8},\"intern\":true},{\"id\":\"u232\",\"langs\":[\"py\"],\"scores\":[24]},{\"id\":\"u233\",\"langs\":[\"rust\"],\"scores\":[]},{\"id\":\"u234\",\"langs\":[\"rust\",\"java\",\"js\"],\"scores\":[40,72,82,39],\"team\":{\"size\":4}},{\"id\":\"u235\",\"langs\":[\"rust\",\"java\",\"go\"],\"scores\":[],\"team\":{\"size\":5}},{\"id\":\"u236\",\"langs\":[\"rust\",\"js\",\"go\"],\"scores\":[25,55],\"team\":{\"size\":10}},{\"id\":\"u237\",\"langs\":[\"py\",\"java\",\"c\"],\"scores\":[24,14,80,20],\"team\":{\"size\":13}},{\"id\":\"u238\",\"langs\":[\"py\"],\"scores\":[73,40,97],\"team\":{\"size\":14}},{\"id\":\"u239\",\"langs\":[\"rust\",\"c\",\"js\"],\"scores\":[6,83,57],\"team\":{\"size\":14}},{\"id\":\"u240\",\"langs\":[\"c\",\"go\"],\"scores\":[61,31,94,39]},{\"id\":\"u241\",\"langs\":[\"go\"],\"scores\":[47,49,69,3],\"team\":{\"size\":9}},{\"id\":\"u242\",\"langs\":[\"py\"],\"scores\":[46,22,96],\"team\":{\"size\":10},\"intern\":true},{\"id\":\"u243\",\"langs\":[],\"scores\":[25],\"team\":{\"size\":14},\"intern\":true},{\"id\":\"u244\",\"langs\":[\"java\",\"c\",\"rust\"],\"scores\":[]},{\"id\":\"u245\",\"langs\":[\"c\",\"js\"],\"scores\":[92],\"team\":{\"size\":4}},{\"id\":\"u246\",\"langs\":[\"py\",\"js\",\"go\"],\"scores\":[5,84,10,98]},{\"id\":\"u247\",\"langs\":[\"py\",\"rust\"],\"scores\":[61,1],\"intern\":true},{\"id\":\"u248\",\"langs\":[\"py\",\"go\",\"c\"],\"scores\":[91,66,47,49]},{\"id\":\"u249\",\"langs\":[\"js\",\"go\",\"rust\"],\"scores\":[62],\"intern\":true},{\"id\":\"u250\",\"langs\":[\"py\"],\"scores\":[8],\"team\":{\"size\":6},\"intern\":true},{\"id\":\"u251\",\"langs\":[],\"scores\":[0,22],\"team\":{\"size\":2}},{\"id\":\"u252\",\"langs\":[\"js\",\"go\"],\"scores\":[44,33,36],\"team\":{\"size\":7},\"intern\":true},{\"id\":\"u253\",\"langs\":[\"rust\",\"js\",\"go\"],\"scores\":[65,30,56],\"team\":{\"size\":19},\"intern\":true},{\"id\":\"u254\",\"langs\":[\"go\",\"rust\",\"c\"],\"scores\":[92,18]},{\"id\":\"u255\",\"langs\":[\"py\",\"go\",\"java\"],\"scores\":[11,48]},{\"id\":\"u256\",\"langs\":[\"java\"],\"scores\":[],\"team\":{\"size\":8}},{\"id\":\"u257\",\"langs\":[\"go\",\"js\"],\"scores\":[78,48,23,70]},{\"id\":\"u258\",\"langs\":[],\"scores\":[66,14,77,96]},{\"id\":\"u259\",\"langs\":[\"js\"],\"scores\":[66,68]},{\"id\":\"u260\",\"langs\":[\"java\"],\"scores\":[67,17,94]},{\"id\":\"u261\",\"langs\":[\"go\",\"rust\"],\"scores\":[44,26,82,62]},{\"id\":\"u262\",\"langs\":[],\"scores\":[28,20,71],\"team\":{\"size\":18}},{\"id\":\"u263\",\"langs\":[\"java\",\"rust\",\"js\"],\"scores\":[81],\"intern\":true},{\"id\":\"u264\",\"langs\":[\"c\"],\"scores\":[79,99],\"team\":{\"size\":15}},{\"id\":\"u265\",\"langs\":[],\"scores\":[37]},{\"id\":\"u266\",\"langs\":[\"java\",\"py\"],\"scores\":[93,100,74]},{\"id\":\"u267\",\"langs\":[\"c\",\"rust\",\"java\"],\"scores\":[77]},{\"id\":\"u268\",\"langs\":[\"java\"],\"scores\":[35,50,30,48],\"team\":{\"size\":3}},{\"id\":\"u269\",\"langs\":[\"rust\",\"js\",\"go\"],\"scores\":[94,65],\"team\":{\"size\":19}},{\"id\":\"u270\",\"langs\":[\"py\"],\"scores\":[51,1,68]},{\"id\":\"u271\",\"langs\":[\"java\"],\"scores\":[89,67,7]},{\"id\":\"u272\",\"langs\":[\"js\"],\"scores\":[]},{\"id\":\"u273\",\"langs\":[\"go\"],\"scores\":[67,52]},{\"id\":\"u274\",\"langs\":[],\"scores\":[80,49],\"team\":{\"size\":9}},{\"id\":\"u275\",\"langs\":[],\"scores\":[],\"team\":{\"size\":18}},{\"id\":\"u276\",\"langs\":[\"go\",\"rust\"],\"scores\":[52],\"intern\":true},{\"id\":\"u277\",\"langs\":[\"js\"],\"scores\":[48,79,51],\"team\":{\"size\":7}},{\"id\":\"u278\",\"langs\":[\"java\",\"py\"],\"scores\":[57,61,59]},{\"id\":\"u279\",\"langs\":[\"go\",\"js\",\"c\"],\"scores\":[35]},{\"id\":\"u280\",\"langs\":[],\"scores\":[15,47,59]},{\"id\":\"u281\",\"langs\":[],\"scores\":[],\"team\":{\"size\":1}},{\"id\":\"u282\",\"langs\":[\"rust\"],\"scores\":[53],\"team\":{\"size\":11}},{\"id\":\"u283\",\"langs\":[\"java\"],\"scores\":[37,16,74,0]},{\"id\":\"u284\",\"langs\":[\"py\",\"rust\",\"java\"],\"scores\":[79,53],\"intern\":true},{\"id\":\"u285\",\"langs\":[\"js\"],\"scores\":[0,79,1],\"team\":{\"size\":8}},{\"id\":\"u286\",\"langs\":[\"js\",\"py\",\"go\"],\"scores\":[54,4]},{\"id\":\"u287\",\"langs\":[\"java\"],\"scores\":[8,96]},{\"id\":\"u288\",\"langs\":[\"c\",\"js\",\"rust\"],\"scores\":[17,26,23,33]},{\"id\":\"u289\",\"langs\":[],\"scores\":[90,77,25,4]},{\"id\":\"u290\",\"langs\":[\"go\",\"c\"],\"scores\":[55,40,100,64]},{\"id\":\"u291\",\"langs\":[\"rust\",\"c\",\"py\"],\"scores\":[57,32,95,78],\"intern\":true},{\"id\":\"u292\",\"langs\":[],\"scores\":[80],\"team\":{\"size\":8}},{\"id\":\"u293\",\"langs\":[\"js\",\"c\",\"java\"],\"scores\":[10,82],\"team\":{\"size\":17}},{\"id\":\"u294\",\"langs\":[\"c\",\"py\"],\"scores\":[],\"team\":{\"size\":13}},{\"id\":\"u295\",\"langs\":[\"java\",\"rust\",\"py\"],\"scores\":[98],\"intern\":true},{\"id\":\"u296\",\"langs\":[\"c\"],\"scores\":[15,64]},{\"id\":\"u297\",\"langs\":[],\"scores\":[],\"team\":{\"size\":6}},{\"id\":\"u298\",\"langs\":[],\"scores\":[54,96,7],\"team\":{\"size\":11}},{\"id\":\"u299\",\"langs\":[\"java\",\"rust\"],\"scores\":[85,36,16],\"team\":{\"size\":17},\"intern\":true}]\n{\"$or\":[{\"langs\":\"go\",\"scores\":{\"$gte\":90}},{\"$and\":[{\"intern\":true},{\"langs\":{\"$nin\":[\"java\"]}}]}],\"team.size\":{\"$not\":{\"$gt\":15}}}",
+    "sample": false,
+    "expected": "[2,7,11,13,16,18,19,23,36,37,41,46,49,51,53,71,78,88,89,92,93,94,95,104,105,110,117,123,137,139,143,149,151,152,153,159,167,170,171,172,174,175,182,191,193,202,217,224,231,240,242,243,246,247,248,249,250,252,254,276,290,291]"
+  }
+]

@@ -39,6 +39,10 @@ const source = `
 <p>From prep-site lists (TechPrep, Dataford) that collect questions for
 Gemini's online assessment. No round report quotes this exact prompt, so treat
 it as likely practice rather than a known question.</p>
+<p>MongoDB asks it too. A full time candidate in New York wrote on
+<a href="https://www.glassdoor.com/Interview/MongoDB-Interview-E433703-RVW99836096.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that the first technical round, interviewed in July 2025 on CoderPad, was
+group anagrams.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -46,7 +50,7 @@ export const geminiGroupAnagrams: Problem = {
   title: 'Group Anagram Wallet Tags',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini'],
+  companies: ['gemini', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sorting'],

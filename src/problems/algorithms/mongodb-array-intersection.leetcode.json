@@ -1,0 +1,24 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "intersection",
+      "params": [{ "name": "nums1", "type": "integer[]" }, { "name": "nums2", "type": "integer[]" }],
+      "returns": "integer[]",
+      "unordered": "outer"
+    },
+    {
+      "kind": "function",
+      "name": "intersect",
+      "params": [{ "name": "nums1", "type": "integer[]" }, { "name": "nums2", "type": "integer[]" }],
+      "returns": "integer[]",
+      "unordered": "outer"
+    },
+    {
+      "kind": "function",
+      "name": "intersectSorted",
+      "params": [{ "name": "lists", "type": "integer[][]" }],
+      "returns": "integer[]"
+    }
+  ]
+}

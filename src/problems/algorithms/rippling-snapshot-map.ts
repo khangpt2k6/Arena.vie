@@ -38,6 +38,11 @@ lists a key-value store with snapshots (versioning, MVCC), last reported in
 March 2026, with no level given. Azure Blob snapshots work the same way: a
 read-only version of a blob at a point in time that later writes leave
 alone.</p>
+<p>MongoDB asks something close: InterviewDB's
+<a href="https://www.interviewdb.io/question/mongodb" target="_blank" rel="noreferrer">MongoDB list</a>
+has "SnapID" as a phone screen question, 3 reports, the last on 15 April
+2026, with the body locked and no level. LeetCode 1146, Snapshot Array, is
+also on MongoDB's LeetCode company list.</p>
 `
 
 export const ripplingSnapshotMap: Problem = {
@@ -45,7 +50,7 @@ export const ripplingSnapshotMap: Problem = {
   title: 'Snapshot Map',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['rippling', 'microsoft'],
+  companies: ['rippling', 'microsoft', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Binary search', 'Versioning'],

@@ -60,6 +60,12 @@ Both are full time loops.</p>
 lists a cache that evicts by priority and expiry time, tagged heap and TTL,
 from a SWE phone screen in August 2025. The eviction rule differs from LRU,
 but the TTL level here is the same work.</p>
+<p>MongoDB asks the same shape. InterviewDB's
+<a href="https://www.interviewdb.io/question/mongodb" target="_blank" rel="noreferrer">MongoDB list</a>
+has an LRU cache phone screen question (2 reports) and an onsite question
+for a hash table whose entries expire after a set time (1 report), neither
+dated nor leveled. LeetCode 146 is also high on MongoDB's six-month LeetCode
+company list.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -67,7 +73,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

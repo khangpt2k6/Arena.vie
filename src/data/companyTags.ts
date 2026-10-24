@@ -121,7 +121,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/mongodb.svg',
     mark: 'M',
     tone: 2,
-    rounds: 'TODO',
+    rounds: 'Intern: recruiter screen, 60 minute Karat screen (two LeetCode easy to medium plus complexity), final of three 45 minute rounds (OOP programming, LeetCode, behavioral); full time loops lean on concurrency',
   },
   notion: {
     id: 'notion',
@@ -347,6 +347,22 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'gemini-exchange-rates', tier: 'possible', why: 'Intern final in Haifa, Feb 2026: unit conversion over a graph (LC 399 shape)' },
     { slug: 'microsoft-merge-intervals', tier: 'possible', why: '6 month intern round, Oct 2024' },
     { slug: 'microsoft-top-k-frequent', tier: 'possible', why: 'India intern round, Jul 2024 (top K elements)' },
+  ],
+  mongodb: [
+    { slug: 'mongodb-valid-sudoku', tier: 'likely', why: 'NY intern Karat screen, review Apr 2025: check a Sudoku board, then its time complexity' },
+    { slug: 'mongodb-avoid-flood', tier: 'likely', why: 'India on-campus intern DSA round, Sep 2026 (LeetCode 1488)' },
+    { slug: 'mongodb-array-intersection', tier: 'possible', why: 'A 2021 phone screen and InterviewDB (3 reports, no level); at the top of the MongoDB LeetCode list' },
+    { slug: 'mongodb-union-iterator', tier: 'possible', why: 'The most reported MongoDB question of 2026 (LeetCode Discuss, 1point3acres, InterviewDB), all full time; a small class that fits the intern OOP round' },
+    { slug: 'mongodb-document-query', tier: 'possible', why: 'Nested JSON key lookup in a senior screen Aug 2026, a predicate tree on a document on PracHub Jul 2026; no intern report' },
+    { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'LeetCode 56 tops the MongoDB three-month LeetCode list; LeetCode 57 at 75% all time' },
+    { slug: 'gemini-group-anagrams', tier: 'possible', why: 'NY full time first technical on CoderPad, Jul 2025' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'InterviewDB LRU cache (2 reports) and a hash table with expiring entries (onsite); LeetCode 146 high on the six-month list' },
+    { slug: 'rippling-snapshot-map', tier: 'possible', why: 'InterviewDB SnapID, 3 reports, last Apr 2026, no level; LeetCode 1146 on the company list' },
+    { slug: 'amazon-autocomplete', tier: 'possible', why: 'LeetCode 208 and 642 on the MongoDB company list, no dated report' },
+    { slug: 'microsoft-course-schedule', tier: 'possible', why: 'LeetCode 210 on the MongoDB company list (75%), no dated report' },
+    { slug: 'gemini-string-compression', tier: 'possible', why: 'LeetCode 443 on the MongoDB all-time company list, no dated report' },
+    { slug: 'time-based-kv-store', tier: 'unlikely', why: 'PracHub senior onsite, Jul 2026' },
+    { slug: 'rate-limiter', tier: 'unlikely', why: 'Dublin full time screen with a staff engineer, Mar 2026' },
   ],
 }
 

@@ -56,6 +56,9 @@ questions and one LeetCode medium close to Course Schedule but simpler.</p>
 (March 2026) got a dependency problem with no example ready, drew one with
 the interviewer, and found it was a topological sort. The input was
 promised to have no cycles.</p>
+<p>LeetCode 210 is also on MongoDB's LeetCode company list (the
+<a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
+updated in August 2026), with no dated report or level.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -63,7 +66,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'amazon'],
+  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'amazon', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],

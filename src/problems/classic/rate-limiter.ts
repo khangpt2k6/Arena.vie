@@ -156,13 +156,17 @@ Singapore (Glassdoor review RVW67999269, August 2022, offer accepted, on
 was asked to code a rate limiter for an API, and says the round cared more
 about clean, readable code than about algorithms. The report is old and gives
 no parts.</p>
+<p>MongoDB asks it too. A full time candidate in Dublin wrote on
+<a href="https://www.glassdoor.com/Interview/MongoDB-Interview-E433703-RVW104083636.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that a March 2026 round with a staff engineer was designing and coding a
+rate limiter, and that working code without help was expected.</p>
 `
 
 export const rateLimiter: Problem = {
   slug: 'rate-limiter',
   title: 'Rate Limiter',
   difficulty: 'Hard',
-  companies: ['stripe'],
+  companies: ['stripe', 'mongodb'],
   budgetMinutes: 60,
   category: 'classic',
   group: 'pluggable',

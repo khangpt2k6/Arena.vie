@@ -73,6 +73,11 @@ import { linkedinNestedWeightSum } from './algorithms/linkedin-nested-weight-sum
 import { linkedinWordDistance } from './algorithms/linkedin-word-distance'
 import { linkedinMaxStack } from './algorithms/linkedin-max-stack'
 import { linkedinConnectionDistance } from './algorithms/linkedin-connection-distance'
+import { mongodbArrayIntersection } from './algorithms/mongodb-array-intersection'
+import { mongodbUnionIterator } from './algorithms/mongodb-union-iterator'
+import { mongodbAvoidFlood } from './algorithms/mongodb-avoid-flood'
+import { mongodbValidSudoku } from './algorithms/mongodb-valid-sudoku'
+import { mongodbDocumentQuery } from './algorithms/mongodb-document-query'
 import { personaGoLinks } from './algorithms/persona-go-links'
 import { personaFileDownloader } from './algorithms/persona-file-downloader'
 import { personaBillingCycle } from './algorithms/persona-billing-cycle'
@@ -211,6 +216,7 @@ export const problems: Problem[] = [
   ziprecruiterHighestAverageGrade,
   ziprecruiterMaxFishCaught,
   ziprecruiterRestaurantVotes,
+  mongodbArrayIntersection,
   stripeInvoiceReconciliation,
   amazonServerPower,
   amazonBoughtTogether,
@@ -274,6 +280,10 @@ export const problems: Problem[] = [
   personaGoLinks,
   personaFileDownloader,
   personaBillingCycle,
+  mongodbValidSudoku,
+  mongodbUnionIterator,
+  mongodbAvoidFlood,
+  mongodbDocumentQuery,
   stripeLoadBalancer,
   stripeAccountBalance,
   intuitStudentLineup,

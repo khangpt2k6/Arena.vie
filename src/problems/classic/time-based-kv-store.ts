@@ -84,10 +84,18 @@ store.get('foo', 0)   # ''
 store.latest('foo')   # 'bar2'</code></pre>
 `
 
+const source = `
+<p>MongoDB asks it too.
+<a href="https://prachub.com/interview-questions/timestamped-key-value-store-return-each-keys-latest-value-at-or-before-a-query-time" target="_blank" rel="noreferrer">PracHub</a>
+lists a timestamped key-value store (the latest value at or before a time)
+as a MongoDB onsite question from July 2026, tagged senior.</p>
+`
+
 export const timeBasedKvStore: Problem = {
   slug: 'time-based-kv-store',
   title: 'Time-Based Key-Value Store',
   difficulty: 'Medium',
+  companies: ['mongodb'],
   budgetMinutes: 35,
   category: 'classic',
   group: 'modelling',
@@ -99,6 +107,7 @@ export const timeBasedKvStore: Problem = {
   ],
   summary:
     'Build a key-value store that keeps every version of a key and reads its value as of any timestamp, with a binary search over the history of each key.',
+  source,
   description,
   levels: [],
   hints: [

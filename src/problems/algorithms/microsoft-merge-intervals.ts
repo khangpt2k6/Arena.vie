@@ -56,6 +56,10 @@ got a modified merge intervals in three steps in LinkedIn's AI coding round
 <a href="https://leetcode.com/discuss/post/5931693/" target="_blank" rel="noreferrer">LeetCode Discuss report</a>
 from October 2024, after a question on removing one element to make an
 array strictly increasing.</p>
+<p>MongoDB asks it too: LeetCode 56 is at the top of MongoDB's three-month
+LeetCode company list and LeetCode 57 is on its all-time list (the
+<a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
+updated in August 2026). No dated MongoDB report gives a level.</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -63,7 +67,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin', 'amazon', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

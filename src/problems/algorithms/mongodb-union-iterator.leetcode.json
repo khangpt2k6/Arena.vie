@@ -1,0 +1,52 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "UnionIterator",
+      "constructorParams": [
+        {
+          "name": "list1",
+          "type": "integer[]"
+        },
+        {
+          "name": "list2",
+          "type": "integer[]"
+        }
+      ],
+      "methods": [
+        {
+          "name": "hasNext",
+          "params": [],
+          "returns": "boolean"
+        },
+        {
+          "name": "next",
+          "params": [],
+          "returns": "integer"
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "UnionIterator",
+      "constructorParams": [
+        {
+          "name": "lists",
+          "type": "integer[][]"
+        }
+      ],
+      "methods": [
+        {
+          "name": "hasNext",
+          "params": [],
+          "returns": "boolean"
+        },
+        {
+          "name": "next",
+          "params": [],
+          "returns": "integer"
+        }
+      ]
+    }
+  ]
+}

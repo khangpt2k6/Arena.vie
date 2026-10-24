@@ -32,6 +32,10 @@ Level 3 is a simplified LeetCode 642: rank by how often a word was picked,
 which is how a real search box orders suggestions. Ask in the real round
 whether results must be sorted, and whether the same word can be inserted
 twice.</p>
+<p>MongoDB's LeetCode company list (the
+<a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
+updated in August 2026) has LeetCode 208, Implement Trie, and LeetCode 642,
+Design Search Autocomplete System. No dated MongoDB report names them.</p>
 `
 
 export const amazonAutocomplete: Problem = {
@@ -39,7 +43,7 @@ export const amazonAutocomplete: Problem = {
   title: 'Search Box Autocomplete',
   difficulty: 'Medium',
   budgetMinutes: 45,
-  companies: ['amazon'],
+  companies: ['amazon', 'mongodb'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Trie', 'Design', 'Strings', 'Sorting'],
