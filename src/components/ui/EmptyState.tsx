@@ -62,7 +62,7 @@ export function EmptyState({
       <h2
         className={
           script
-            ? 'mt-3 font-script text-[28px] leading-10 text-ink [text-shadow:1.5px_2px_0_var(--wm-shadow)]'
+            ? 'mt-3 font-display text-[26px] font-extrabold leading-9 tracking-[-0.03em] text-ink'
             : 'mt-3 text-[17px] font-bold tracking-[-0.01em] text-ink'
         }
       >

@@ -284,7 +284,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   const actionBar = (
     <div className="flex shrink-0 items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
       <nav aria-label="Problem navigation" className="flex min-w-0 items-center gap-1.5">
-        <Link to="/" className="btn-icon press px-2.5" title="All problems" aria-label="All problems">
+        <Link to="/problems" className="btn-icon press px-2.5" title="All problems" aria-label="All problems">
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
             <path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <circle cx="2.6" cy="4" r="0.9" fill="currentColor" />

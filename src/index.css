@@ -72,8 +72,6 @@
 
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
-  /* The wordmark and at most one display word per page. Never body text. */
-  --font-script: "Pacifico", cursive;
 }
 
 /* The landing page's night arena (src/components/landing). Kept as its own
@@ -122,12 +120,8 @@
   --shadow-float: 0 2px 6px rgb(18 24 32 / 0.06), 0 16px 40px -14px rgb(24 35 48 / 0.3);
   --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.2);
 
-  /* The dot grid on the page ground, and the wordmark's ring and shadows. */
+  /* The dot grid on the page ground. */
   --ground-dot: rgb(18 24 32 / 0.08);
-  --wm-ring: rgb(64 72 81 / 0.55);
-  --wm-ring-back: rgb(64 72 81 / 0.3);
-  --wm-shadow: rgb(18 24 32 / 0.15);
-  --wm-glow: rgb(24 35 48 / 0.16);
 
   /* Navbar height, for anything that sticks under it. Two rows on a phone. */
   --nav-h: 100px;
@@ -225,10 +219,6 @@
     --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.22);
 
     --ground-dot: rgb(234 239 246 / 0.06);
-    --wm-ring: rgb(182 191 203 / 0.5);
-    --wm-ring-back: rgb(182 191 203 / 0.26);
-    --wm-shadow: rgb(0 0 0 / 0.6);
-    --wm-glow: rgb(31 85 208 / 0.14);
 
     --room-bar: #0b111d;
     --room-bar-raised: #1c222a;
@@ -299,10 +289,6 @@
   --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.22);
 
   --ground-dot: rgb(234 239 246 / 0.06);
-  --wm-ring: rgb(182 191 203 / 0.5);
-  --wm-ring-back: rgb(182 191 203 / 0.26);
-  --wm-shadow: rgb(0 0 0 / 0.6);
-  --wm-glow: rgb(31 85 208 / 0.14);
 
   --room-bar: #0b111d;
   --room-bar-raised: #1c222a;
@@ -916,17 +902,13 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   }
 
   /* The loops rest in their base pose rather than wherever one iteration
-     would leave them. The wordmark's SMIL travel is dropped in the component,
-     since this block cannot reach it. */
+     would leave them. */
   .animate-twinkle,
   .animate-orbit,
   .animate-dash-flow,
   .animate-spin-slow,
   .animate-drift,
-  .skeleton,
-  .wm-ring,
-  .wm-flicker,
-  .wm-twinkle {
+  .skeleton {
     animation: none !important;
   }
 
@@ -934,7 +916,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .btn-amber:hover:not(:disabled),
   .card-hover:hover,
   .btn-icon:hover:not(:disabled) > svg,
-  .wordmark-link:hover .wm-ink {
+  .wordmark-link:hover .wm-owl {
     transform: none;
   }
 }
@@ -1866,113 +1848,31 @@ a:focus-visible > .owl-wiggle {
 
 /* ---------- wordmark ---------- */
 
-/* The script logotype and its orbit. Geometry lives in Wordmark.tsx; this is
-   colour, stroke weight per size, and the few loops CSS can own. Stroke
-   widths are in the SVG's own units, so each size states its own to land near
-   one screen pixel. */
-
+/* The owl logo and the name beside it. Markup in Wordmark.tsx. */
 .wordmark {
-  display: block;
-  overflow: visible;
-  aspect-ratio: 610 / 160;
-  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--color-ink);
+  white-space: nowrap;
   user-select: none;
-  --wm-stroke: 3.4px;
-  --wm-cut: 9px;
 }
-
-.wm-sm { height: 36px; }
-.wm-lg { height: 84px; --wm-stroke: 2px; --wm-cut: 6.5px; }
-
-@media (min-width: 640px) {
-  .wm-sm { height: 40px; }
-  .wm-lg { height: 120px; }
-}
-
-.wm-text {
-  font-family: var(--font-script);
-  font-size: 100px;
-}
-.wm-ink {
-  fill: var(--color-ink);
+.wm-sm { font-size: 21px; }
+.wm-lg { font-size: 44px; }
+.wm-owl {
+  height: 1.75em;
+  width: auto;
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.wm-shadow { fill: var(--wm-shadow); }
-.wm-glow { fill: var(--wm-glow); }
+.wm-dot { color: var(--color-amber); }
+.wm-vie { color: var(--color-brand); }
 
-/* Lifting the letters off their shadow is the hover: the print gap widens. */
-.wordmark-link:hover .wm-ink,
-.wordmark-link:focus-visible .wm-ink { transform: translate(-4px, -5px); }
-
-.wm-ring {
-  fill: none;
-  stroke: var(--wm-ring);
-  stroke-width: var(--wm-stroke);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  animation: wm-ring-in 1.3s cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
-}
-.wm-ring-back {
-  stroke: var(--wm-ring-back);
-  stroke-width: calc(var(--wm-stroke) * 0.85);
-}
-.wm-cut {
-  fill: none;
-  stroke: #000;
-  stroke-width: var(--wm-cut);
-  stroke-linecap: round;
-}
-
-.wm-trail {
-  fill: none;
-  stroke: var(--color-brand);
-  stroke-linecap: round;
-}
-.wm-trail-1 { stroke-width: calc(var(--wm-stroke) * 2.3); opacity: 0.5; }
-.wm-trail-2 { stroke-width: calc(var(--wm-stroke) * 1.6); opacity: 0.32; }
-.wm-trail-3 { stroke-width: calc(var(--wm-stroke) * 1.1); opacity: 0.2; }
-
-/* The traveller gets a hairline of page colour so it stays a shape where it
-   crosses the ink. */
-.wm-traveller {
-  fill: var(--color-brand);
-  stroke: var(--color-surface);
-  stroke-width: 2px;
-  paint-order: stroke;
-}
-.wm-star { fill: var(--color-ink); }
-.wm-dot { fill: var(--color-brand); }
-
-@keyframes wm-ring-in {
-  from { stroke-dashoffset: 100; }
-  to   { stroke-dashoffset: 0; }
-}
-
-/* The traveller's own shimmer while it rides, milder than .animate-twinkle
-   so it never vanishes at the back of the orbit. */
-@keyframes wm-flicker {
-  0%   { transform: rotate(0deg) scale(0.82); }
-  50%  { transform: rotate(45deg) scale(1.06); }
-  100% { transform: rotate(90deg) scale(0.82); }
-}
-.wm-flicker {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wm-flicker 1.8s ease-in-out infinite;
-}
-
-/* The resting star and its green dot. Never shrinks as far as a loose
-   Sparkle, since it is part of the mark. */
-@keyframes wm-twinkle {
-  0%   { transform: rotate(0deg) scale(0.78); opacity: 0.72; }
-  50%  { transform: rotate(45deg) scale(1.05); opacity: 1; }
-  100% { transform: rotate(90deg) scale(0.78); opacity: 0.72; }
-}
-.wm-twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wm-twinkle var(--wm-tw-dur, 3s) ease-in-out var(--wm-tw-delay, 0s) infinite;
-}
+.wordmark-link:hover .wm-owl,
+.wordmark-link:focus-visible .wm-owl { transform: rotate(-6deg) translateY(-1px); }
 
 /* A coding problem is a workspace: its own bar replaces the site navbar
    (ProblemPage sets the flag), the way LeetCode's problem page does. */
