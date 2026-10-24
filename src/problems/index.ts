@@ -22,6 +22,8 @@ import { ripplingCurrencyExchange } from './algorithms/rippling-currency-exchang
 import { ripplingAlienDictionary } from './algorithms/rippling-alien-dictionary'
 import { microsoftBlockAllocator } from './algorithms/microsoft-block-allocator'
 import { microsoftStockTrading } from './algorithms/microsoft-stock-trading'
+import { microsoftEventCooldown } from './algorithms/microsoft-event-cooldown'
+import { microsoftSetAll } from './algorithms/microsoft-set-all'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
@@ -172,6 +174,8 @@ export const problems: Problem[] = [
   ripplingAlienDictionary,
   microsoftBlockAllocator,
   microsoftStockTrading,
+  microsoftEventCooldown,
+  microsoftSetAll,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

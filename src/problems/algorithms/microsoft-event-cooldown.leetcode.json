@@ -1,0 +1,34 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "EventCooldown",
+      "constructorParams": [{ "name": "defaultCooldown", "type": "integer" }],
+      "methods": [
+        { "name": "setCooldown", "params": [{ "name": "type", "type": "string" }, { "name": "cooldown", "type": "integer" }], "returns": "void" },
+        { "name": "tryFire", "params": [{ "name": "type", "type": "string" }, { "name": "time", "type": "integer" }], "returns": "boolean" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "EventCooldown",
+      "constructorParams": [{ "name": "defaultCooldown", "type": "integer" }],
+      "methods": [
+        { "name": "setCooldown", "params": [{ "name": "type", "type": "string" }, { "name": "cooldown", "type": "integer" }], "returns": "void" },
+        { "name": "tryFire", "params": [{ "name": "type", "type": "string" }, { "name": "time", "type": "integer" }], "returns": "boolean" },
+        { "name": "setGlobalLimit", "params": [{ "name": "limit", "type": "integer" }, { "name": "window", "type": "integer" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "EventCooldown",
+      "constructorParams": [{ "name": "defaultCooldown", "type": "integer" }],
+      "methods": [
+        { "name": "setCooldown", "params": [{ "name": "type", "type": "string" }, { "name": "cooldown", "type": "integer" }], "returns": "void" },
+        { "name": "tryFire", "params": [{ "name": "type", "type": "string" }, { "name": "time", "type": "integer" }], "returns": "boolean" },
+        { "name": "setGlobalLimit", "params": [{ "name": "limit", "type": "integer" }, { "name": "window", "type": "integer" }], "returns": "void" },
+        { "name": "nextAllowed", "params": [{ "name": "type", "type": "string" }, { "name": "time", "type": "integer" }], "returns": "integer" }
+      ]
+    }
+  ]
+}

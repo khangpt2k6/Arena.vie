@@ -1,0 +1,26 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "SetAllMap",
+      "constructorParams": [],
+      "methods": [
+        { "name": "set", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "integer" },
+        { "name": "setAll", "params": [{ "name": "value", "type": "integer" }], "returns": "void" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "SetAllMap",
+      "constructorParams": [],
+      "methods": [
+        { "name": "set", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "get", "params": [{ "name": "key", "type": "string" }], "returns": "integer" },
+        { "name": "setAll", "params": [{ "name": "value", "type": "integer" }], "returns": "void" },
+        { "name": "addAll", "params": [{ "name": "delta", "type": "integer" }], "returns": "void" },
+        { "name": "remove", "params": [{ "name": "key", "type": "string" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}
