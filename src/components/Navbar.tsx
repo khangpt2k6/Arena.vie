@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useVisibleProblems } from '../lib/scope'
 import { useProgress } from '../hooks/useProgress'
@@ -57,6 +57,26 @@ export function Navbar() {
   const { pathname } = useLocation()
   const { ref: strip, style: pill, ready } = useIndicator<HTMLElement>('[aria-current="page"]', pathname)
 
+  /*
+   * Fixed, not sticky. The app shell is exactly one viewport tall so the
+   * workspace pages can fill it, and a sticky header cannot leave its parent,
+   * so on a long page it scrolled away with the shell after one screen. Fixed
+   * keeps it up; the spacer below holds its place in the flow, sized from the
+   * header itself because it is one row on a desktop, two on a phone, and
+   * hidden on a workspace page.
+   */
+  const header = useRef<HTMLElement>(null)
+  const [height, setHeight] = useState(0)
+  useLayoutEffect(() => {
+    const el = header.current
+    if (!el) return
+    const measure = () => setHeight(el.offsetHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   /**
    * Bring the current page's link into the strip.
    *
@@ -84,79 +104,85 @@ export function Navbar() {
   }, [pathname, strip])
 
   return (
-    <header className="site-navbar sticky top-0 z-30 border-b border-line bg-surface/80 backdrop-blur-md backdrop-saturate-150">
-      {/*
-        Five links and four controls do not fit a phone on one row. Rather than
-        hide a section, the links drop to a second row there and scroll inside
-        it: nothing pushes the page sideways and every destination is still one
-        swipe away. From sm up it is one 60px row.
-      */}
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 px-4 sm:h-[60px] sm:flex-nowrap sm:gap-x-6">
-        {/* Home inside the app is the problem list. The landing page is for
-            visitors, and its own header links back in. */}
-        <Link
-          to="/problems"
-          aria-label="Arena.vie, all problems"
-          className="wordmark-link press flex h-[60px] shrink-0 items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand sm:h-auto"
-        >
-          <Wordmark size="sm" />
-        </Link>
-
-        <nav
-          ref={strip}
-          aria-label="Main"
-          className="scroll-strip relative order-last -mx-4 flex h-11 w-[calc(100%+2rem)] items-center gap-0.5 overflow-x-auto px-3 pb-1.5 sm:order-none sm:mx-0 sm:h-auto sm:w-auto sm:min-w-0 sm:px-0 sm:pb-0"
-        >
-          <span
-            aria-hidden="true"
-            data-ready={ready}
-            className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_rgb(255_161_22/0.22)]"
-            style={pill}
-          />
-          {LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
-              {link.label}
-            </NavLink>
-          ))}
-          {/* A flex scroller drops its end padding, so the last pill would sit on the edge. */}
-          <span aria-hidden="true" className="w-1.5 shrink-0 self-stretch sm:hidden" />
-        </nav>
-
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+    <>
+      <div aria-hidden="true" className="shrink-0" style={{ height }} />
+      <header
+        ref={header}
+        className="site-navbar fixed inset-x-0 top-0 z-30 border-b border-line bg-surface/80 backdrop-blur-md backdrop-saturate-150"
+      >
+        {/*
+          Five links and four controls do not fit a phone on one row. Rather than
+          hide a section, the links drop to a second row there and scroll inside
+          it: nothing pushes the page sideways and every destination is still one
+          swipe away. From sm up it is one 60px row.
+        */}
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 px-4 sm:h-[60px] sm:flex-nowrap sm:gap-x-6">
+          {/* Home inside the app is the problem list. The landing page is for
+              visitors, and its own header links back in. */}
           <Link
-            to="/progress"
-            className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"
-            title={`${solved} of ${visible.length} solved`}
-            aria-label={`${solved} of ${visible.length} solved`}
+            to="/problems"
+            aria-label="Arena.vie, all problems"
+            className="wordmark-link press flex h-[60px] shrink-0 items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand sm:h-auto"
           >
-            <SolvedRing solved={solved} total={visible.length} />
-            <span className="text-[12.5px] font-bold text-ink">
-              {solved}
-              <span className="font-semibold text-muted">/{visible.length}</span>
-            </span>
+            <Wordmark size="sm" />
           </Link>
-          <button
-            type="button"
-            onClick={openWalkthrough}
-            className="btn-icon press"
-            title="How it works"
-            aria-label="How it works"
+
+          <nav
+            ref={strip}
+            aria-label="Main"
+            className="scroll-strip relative order-last -mx-4 flex h-11 w-[calc(100%+2rem)] items-center gap-0.5 overflow-x-auto px-3 pb-1.5 sm:order-none sm:mx-0 sm:h-auto sm:w-auto sm:min-w-0 sm:px-0 sm:pb-0"
           >
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.3" stroke="currentColor" strokeWidth="1.4" />
-              <path
-                d="M6.2 6.1a1.9 1.9 0 1 1 2.2 2.1v1"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-              <circle cx="8.4" cy="11.3" r="0.8" fill="currentColor" />
-            </svg>
-          </button>
-          <ThemeToggle />
-          <AccountMenu />
+            <span
+              aria-hidden="true"
+              data-ready={ready}
+              className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_rgb(255_161_22/0.22)]"
+              style={pill}
+            />
+            {LINKS.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
+                {link.label}
+              </NavLink>
+            ))}
+            {/* A flex scroller drops its end padding, so the last pill would sit on the edge. */}
+            <span aria-hidden="true" className="w-1.5 shrink-0 self-stretch sm:hidden" />
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Link
+              to="/progress"
+              className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"
+              title={`${solved} of ${visible.length} solved`}
+              aria-label={`${solved} of ${visible.length} solved`}
+            >
+              <SolvedRing solved={solved} total={visible.length} />
+              <span className="text-[12.5px] font-bold text-ink">
+                {solved}
+                <span className="font-semibold text-muted">/{visible.length}</span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={openWalkthrough}
+              className="btn-icon press"
+              title="How it works"
+              aria-label="How it works"
+            >
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.3" stroke="currentColor" strokeWidth="1.4" />
+                <path
+                  d="M6.2 6.1a1.9 1.9 0 1 1 2.2 2.1v1"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+                <circle cx="8.4" cy="11.3" r="0.8" fill="currentColor" />
+              </svg>
+            </button>
+            <ThemeToggle />
+            <AccountMenu />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   )
 }
