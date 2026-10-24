@@ -40,15 +40,24 @@ function PostingLink({ label, posting }: { label: string; posting: Posting }) {
   )
 }
 
-export function CompanyLogo({ company }: { company: Company }) {
+/** Up to two initials, "Jane Street" to JS and "Microsoft" to MI. */
+function initials(name: string): string {
+  const words = name.split(/[\s/]+/).filter(Boolean)
+  return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()
+}
+
+/**
+ * Initials on a tile where the company's logo used to be. Brand marks next to
+ * notes on their hiring read as an endorsement, so the page names companies
+ * in text only.
+ */
+export function CompanyMonogram({ company }: { company: Company }) {
   return (
-    // Always a white tile: brand marks are drawn for white, and some are black.
-    <span className="grid h-11 min-w-11 max-w-[112px] shrink-0 place-items-center rounded-xl bg-white px-2 shadow-[inset_0_0_0_1px_var(--color-line)]">
-      {company.logo ? (
-        <img src={company.logo} alt="" className="max-h-7 max-w-full object-contain" loading="lazy" />
-      ) : (
-        <span className="text-[13px] font-extrabold text-[#121820]">{company.name.slice(0, 2)}</span>
-      )}
+    <span
+      aria-hidden="true"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-alt text-[14px] font-extrabold tracking-[-0.02em] text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]"
+    >
+      {initials(company.name)}
     </span>
   )
 }
@@ -66,7 +75,7 @@ export function CompanyCard({
   return (
     <article className="card card-hover flex flex-col gap-3 p-4 shadow-card">
       <header className="flex items-center gap-3">
-        <CompanyLogo company={company} />
+        <CompanyMonogram company={company} />
         <div className="min-w-0">
           <h2 className="truncate text-[15px] font-bold tracking-[-0.01em] text-ink">{company.name}</h2>
           <p className="text-[12px] text-muted">{company.category}</p>

@@ -8,7 +8,14 @@ import type { CompanyTag, Problem } from '../problems/types'
 export interface CompanyTagInfo {
   id: CompanyTag
   name: string
-  logo: string
+  /**
+   * The letter on the company's tile. Text rather than the company's logo:
+   * the tag says a problem mirrors a reported round, and a brand mark next to
+   * it reads as an endorsement the company never gave.
+   */
+  mark: string
+  /** Which categorical accent tints the tile, so neighbouring tags differ. */
+  tone: 1 | 2 | 3 | 4
   /** One line for the filter's tooltip: which rounds the tagged problems cover. */
   rounds: string
 }
@@ -17,25 +24,29 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
   gemini: {
     id: 'gemini',
     name: 'Gemini',
-    logo: '/logos/company/gemini.svg',
+    mark: 'G',
+    tone: 1,
     rounds: 'Technical screen, pair programming on a skeleton, 60 minute OOP round, take-homes',
   },
   hubspot: {
     id: 'hubspot',
     name: 'HubSpot',
-    logo: '/logos/company/hubspot.svg',
+    mark: 'H',
+    tone: 3,
     rounds: 'CodeSignal 4 level OA, HTTP GET coding round, API take-home, live coding',
   },
   rippling: {
     id: 'rippling',
     name: 'Rippling',
-    logo: '/logos/company/rippling.svg',
+    mark: 'R',
+    tone: 2,
     rounds: 'HackerRank OA, 60 minute CodePair rounds (LeetCode medium/hard with follow-ups, code must run), practical OOP classics from SDE-1 up',
   },
   microsoft: {
     id: 'microsoft',
     name: 'Microsoft',
-    logo: '/logos/company/microsoft.svg',
+    mark: 'M',
+    tone: 4,
     rounds: 'Intern final: two 45 minute rounds, behavioral plus one LeetCode medium each, scale or concurrency follow-ups, light storage design on Azure teams',
   },
 }

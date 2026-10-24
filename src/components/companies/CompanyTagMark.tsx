@@ -1,21 +1,34 @@
 import { COMPANY_TAGS } from '../../data/companyTags'
 import type { CompanyTag } from '../../problems/types'
 
-/** A company's logo on a white tile, sized for a list row. */
+/**
+ * A company's letter on a tinted tile, sized for a list row. The tint is an
+ * alpha of the accent so one value works on the light paper and the dark one.
+ */
 export function CompanyTagMark({ id, size = 18 }: { id: CompanyTag; size?: number }) {
   const company = COMPANY_TAGS[id]
+  const accent = `var(--color-accent-${company.tone})`
   return (
     <span
       title={`Asked at ${company.name}`}
-      className="grid shrink-0 place-items-center rounded-[5px] bg-white shadow-[inset_0_0_0_1px_var(--color-line)]"
-      style={{ width: size, height: size }}
+      role="img"
+      aria-label={company.name}
+      className="grid shrink-0 place-items-center rounded-[5px] font-extrabold leading-none"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * 0.58),
+        color: accent,
+        background: `color-mix(in srgb, ${accent} 16%, transparent)`,
+        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${accent} 30%, transparent)`,
+      }}
     >
-      <img src={company.logo} alt={company.name} className="h-[70%] w-[70%] object-contain" loading="lazy" />
+      {company.mark}
     </span>
   )
 }
 
-/** Logo plus name, for the statement header. */
+/** Letter tile plus name, for the statement header. */
 export function CompanyTagChip({ id }: { id: CompanyTag }) {
   const company = COMPANY_TAGS[id]
   return (

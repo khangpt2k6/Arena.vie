@@ -1,7 +1,7 @@
-// Builds the Companies page assets from src/data/companies/research.json:
-//  - public/logos/company/<slug>.svg for companies simple-icons carries
-//  - src/data/companies/techIcons.ts, the icon for every tech the data names
-// Logos simple-icons does not carry are hand-collected files already in public/logos.
+// Builds src/data/companies/techIcons.ts from src/data/companies/research.json:
+// the icon for every tech the data names. Tech icons simple-icons does not
+// carry are hand-collected files already in public/logos/tech.
+// Company logos are not generated: the site names companies in text only.
 // Run: node scripts/gen_company_assets.cjs
 const fs = require('fs')
 const path = require('path')
@@ -10,12 +10,6 @@ const si = require('simple-icons')
 const ROOT = path.join(__dirname, '..')
 const icons = new Map(Object.values(si).filter((x) => x && x.slug).map((x) => [x.slug, x]))
 const research = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/companies/research.json'), 'utf8'))
-
-const COMPANY_ICONS = [
-  'nvidia', 'cloudflare', 'gusto', 'coinbase', 'datadog', 'tesla', 'roblox', 'snowflake', 'mongodb', 'doordash', 'uber',
-  'intuit', 'google', 'meta', 'apple', 'netflix', 'databricks', 'stripe', 'palantir', 'figma', 'airbnb', 'spacex',
-  'anthropic', 'robinhood',
-]
 
 const TECH = {
   python: 'python', java: 'openjdk', 'c++': 'cplusplus', c: 'c', 'c#': 'dotnet', go: 'go', rust: 'rust',
@@ -34,13 +28,6 @@ const TECH_FILES = { aws: 'aws.svg', azure: 'azure.svg', dynamodb: 'dynamodb.png
 function luminance(hex) {
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
   return 0.299 * r + 0.587 * g + 0.114 * b
-}
-
-for (const slug of COMPANY_ICONS) {
-  const icon = icons.get(slug)
-  if (!icon) throw new Error(`simple-icons has no ${slug}`)
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#${icon.hex}" d="${icon.path}"/></svg>\n`
-  fs.writeFileSync(path.join(ROOT, 'public/logos/company', `${slug}.svg`), svg)
 }
 
 const used = new Set()
@@ -72,4 +59,4 @@ ${entries.join('\n')}
 }
 `
 fs.writeFileSync(path.join(ROOT, 'src/data/companies/techIcons.ts'), out)
-console.log(`${COMPANY_ICONS.length} company logos, ${entries.length} tech icons, no icon for: ${missing.join(', ') || 'none'}`)
+console.log(`${entries.length} tech icons, no icon for: ${missing.join(', ') || 'none'}`)

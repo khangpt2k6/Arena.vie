@@ -22,7 +22,6 @@ export interface Company {
   slug: string
   domain: string
   category: CompanyCategory
-  logo: string | null
   need: string[]
   stack: string[]
   niche: string[]
@@ -60,19 +59,6 @@ const CATEGORY: Record<string, CompanyCategory> = {
   Tesla: 'Hardware & Defense', SpaceX: 'Hardware & Defense', Anduril: 'Hardware & Defense',
 }
 
-const LOGO: Record<string, string> = {
-  Amazon: 'amazon.svg', Nvidia: 'nvidia.svg', Cloudflare: 'cloudflare.svg', Gusto: 'gusto.svg', Adobe: 'adobe.svg',
-  Salesforce: 'salesforce.svg', Coinbase: 'coinbase.svg', Datadog: 'datadog.svg', Tesla: 'tesla.svg', Roblox: 'roblox.svg',
-  Ramp: 'ramp.svg', Rippling: 'rippling.svg', Robinhood: 'robinhood.svg', Snowflake: 'snowflake.svg',
-  Confluent: 'confluent.svg', MongoDB: 'mongodb.svg', DoorDash: 'doordash.svg', Uber: 'uber.svg', Intuit: 'intuit.svg',
-  Google: 'google.svg', Microsoft: 'microsoft.svg', Meta: 'meta.svg', Apple: 'apple.svg', Netflix: 'netflix.svg',
-  Databricks: 'databricks.svg', Stripe: 'stripe.svg', Palantir: 'palantir.svg', LinkedIn: 'linkedin.svg', Figma: 'figma.svg',
-  Airbnb: 'airbnb.svg', BlackRock: 'blackrock.svg', SpaceX: 'spacex.svg', Anduril: 'anduril.svg',
-  'Jane Street': 'janestreet.svg', 'Citadel / Citadel Securities': 'citadel.svg', 'Two Sigma': 'twosigma.svg',
-  'Hudson River Trading': 'hudsonrivertrading.svg', Optiver: 'optiver.svg', 'IMC Trading': 'imc.png',
-  'Scale AI': 'scaleai.svg', OpenAI: 'openai.svg', Anthropic: 'anthropic.svg',
-}
-
 const slugOf = (name: string) =>
   name
     .toLowerCase()
@@ -85,7 +71,6 @@ export const companies: Company[] = (research as Row[])
     slug: slugOf(row.company),
     domain: row.domain,
     category: CATEGORY[row.company] ?? 'Big Tech',
-    logo: LOGO[row.company] ? `/logos/company/${LOGO[row.company]}` : null,
     need: row.need,
     stack: row.core_stack.filter((tech) => !row.need.includes(tech)),
     niche: row.niche,
