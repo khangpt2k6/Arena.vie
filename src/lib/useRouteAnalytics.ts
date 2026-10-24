@@ -1,0 +1,25 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { getProblem } from '../problems'
+import { track } from './analytics'
+
+/*
+ * Page views come from PostHog itself. This adds the one thing a URL cannot
+ * say on its own: which track a problem belongs to, so "which rounds do people
+ * practise" is a breakdown on one event rather than a lookup table kept in
+ * the dashboard.
+ */
+export function useRouteAnalytics(): void {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const match = /^\/problem\/([^/]+)/.exec(pathname)
+    if (!match) return
+    const problem = getProblem(decodeURIComponent(match[1]))
+    if (!problem) return
+    track('problem_opened', {
+      slug: problem.slug,
+      category: problem.category,
+      difficulty: problem.difficulty,
+    })
+  }, [pathname])
+}

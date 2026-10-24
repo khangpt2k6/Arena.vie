@@ -3,12 +3,21 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { initTheme } from './lib/theme'
+import { initAnalytics } from './lib/analytics'
+import { useRouteAnalytics } from './lib/useRouteAnalytics'
 import './index.css'
 
 // Before React, so the store and the `hl-` custom properties agree with the
 // `data-theme` the inline script in index.html already stamped. That script
 // handles the first paint; this handles everything that reads the value.
 initTheme()
+// A no-op unless VITE_POSTHOG_KEY is set. See src/lib/analytics.ts.
+initAnalytics()
+
+function RouteAnalytics() {
+  useRouteAnalytics()
+  return null
+}
 
 // A deploy renames every chunk. A tab opened before it asks for names that no
 // longer exist, and the lazy import rejects, which used to unmount the whole
@@ -35,6 +44,7 @@ window.addEventListener('vite:preloadError', (event) => {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <RouteAnalytics />
       <App />
     </BrowserRouter>
   </StrictMode>,
