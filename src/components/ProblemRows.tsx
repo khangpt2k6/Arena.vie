@@ -9,7 +9,8 @@ import { toggleFavorite, useFavorites } from '../lib/favorites'
 import { Sparkle } from './brand/Sparkle'
 import { EmptyState } from './ui/EmptyState'
 import { CompanyTagMark } from './companies/CompanyTagMark'
-import { companiesOf } from '../data/companyTags'
+import { COMPANY_TAGS, companiesOf } from '../data/companyTags'
+import type { CompanyTag } from '../problems/types'
 import { coreLevelCount } from '../lib/pacing'
 
 /**
@@ -239,9 +240,7 @@ function Row({
             Design
           </span>
         )}
-        {companiesOf(problem).map((id) => (
-          <CompanyTagMark key={id} id={id} />
-        ))}
+        <CompanyMarks ids={companiesOf(problem)} />
         {note}
       </span>
       <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
@@ -259,6 +258,32 @@ function Row({
       </span>
       <StarButton slug={problem.slug} on={starred} />
     </li>
+  )
+}
+
+/**
+ * A problem's companies, two at most and then a count. A problem asked at nine
+ * companies drew nine logos and pushed its own title out of the row; the
+ * count's tooltip still names every one.
+ */
+function CompanyMarks({ ids }: { ids: CompanyTag[] }) {
+  if (ids.length === 0) return null
+  const shown = ids.slice(0, 2)
+  const rest = ids.slice(2)
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      {shown.map((id) => (
+        <CompanyTagMark key={id} id={id} />
+      ))}
+      {rest.length > 0 && (
+        <span
+          title={`Also asked at ${rest.map((id) => COMPANY_TAGS[id].name).join(', ')}`}
+          className="grid h-[18px] min-w-[22px] place-items-center rounded-full bg-surface-alt px-1 text-[10.5px] font-bold tabular-nums text-muted ring-1 ring-inset ring-line"
+        >
+          +{rest.length}
+        </span>
+      )}
+    </span>
   )
 }
 
