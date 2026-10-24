@@ -35,7 +35,7 @@ const source = `
 <p>This follows the four level format of the 90 minute CodeSignal assessment,
 where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
 <p>Notion asks the history part of this (level 3) as a phone screen question.
-<a href="https://prachub.com/coding-questions/design-a-text-editor-with-undo-redo" target="_blank" rel="noreferrer">PracHub</a>
+PracHub (its text editor design question)
 lists it for a Notion Software Engineer technical screen (13 August 2025): text is
 appended at the end, deletes remove up to k characters from the end, and
 the history uses two stacks, with edits that change nothing left off the
