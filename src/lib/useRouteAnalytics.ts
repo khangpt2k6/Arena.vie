@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { getProblem } from '../problems'
 import { track } from './analytics'
 
 /*
@@ -14,12 +13,18 @@ export function useRouteAnalytics(): void {
   useEffect(() => {
     const match = /^\/problem\/([^/]+)/.exec(pathname)
     if (!match) return
-    const problem = getProblem(decodeURIComponent(match[1]))
-    if (!problem) return
-    track('problem_opened', {
-      slug: problem.slug,
-      category: problem.category,
-      difficulty: problem.difficulty,
+    // Imported here rather than at the top, so this hook, which runs from the
+    // entry, never pulls the registry into the landing page's first load. On a
+    // problem page the chunk is already in, so this resolves at once.
+    const slug = decodeURIComponent(match[1])
+    void import('../problems').then(({ getProblem }) => {
+      const problem = getProblem(slug)
+      if (!problem) return
+      track('problem_opened', {
+        slug: problem.slug,
+        category: problem.category,
+        difficulty: problem.difficulty,
+      })
     })
   }, [pathname])
 }

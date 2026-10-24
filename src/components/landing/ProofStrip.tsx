@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { problems } from '../../problems'
+import { useLandingStats } from './stats'
 import { useCountUp } from './motion'
 import { ROUNDS } from './rounds'
 
@@ -25,14 +25,16 @@ function Score({ value, label }: { value: number; label: string }) {
  * It straddles the seam under the hero, half on the night and half on the
  * paper, the way a scoreboard hangs over a floor. The numbers count up the
  * first time it comes into view. The problem count is read from the registry
- * rather than typed in, so it can never go stale; the registry is already in
- * the app bundle, so reading it here costs nothing.
+ * rather than typed in, so it can never go stale. The registry loads after
+ * first paint (see stats.ts), and the tile is keyed on it so its count-up runs
+ * once the real number is in rather than finishing at zero.
  */
 export function ProofStrip() {
+  const stats = useLandingStats()
   return (
     <div className="relative z-10 mx-auto -mt-14 max-w-[1200px] px-4 sm:px-6">
       <dl className="l-scoreboard">
-        <Score value={problems.length} label="problems, Easy to Hard" />
+        <Score key={stats ? 'ready' : 'wait'} value={stats?.total ?? 0} label="problems, Easy to Hard" />
         <Score value={ROUNDS.length} label="tracks, one per interview round" />
         <Score value={2} label="languages: Python and JavaScript" />
         <Score value={0} label="installs. It all runs in your browser" />

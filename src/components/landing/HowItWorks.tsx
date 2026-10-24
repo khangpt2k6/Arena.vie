@@ -1,12 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { problems } from '../../problems'
+import { useLandingStats, type SampleFacts } from './stats'
 import { Owl } from '../Owl'
 import type { OwlMood } from '../Owl'
 import { Check } from './icons'
 import { reveal } from './motion'
 
 // A real problem for the first step's example row, so its numbers are true.
-const EXAMPLE = problems.find((problem) => problem.slug === 'lru-cache') ?? problems[0]
+// The fallback is the same problem's facts, shown for the moment before the
+// registry arrives.
+const EXAMPLE_SLUG = 'lru-cache'
+const EXAMPLE_FALLBACK: SampleFacts = { title: 'LRU Cache', difficulty: 'Medium', budgetMinutes: 35 }
 
 function PassLine({ label, value }: { label: string; value: string }) {
   return (
@@ -20,7 +23,7 @@ function PassLine({ label, value }: { label: string; value: string }) {
   )
 }
 
-const STEPS: { mood: OwlMood; title: string; body: string; artifact: ReactNode }[] = [
+const steps = (EXAMPLE: SampleFacts): { mood: OwlMood; title: string; body: string; artifact: ReactNode }[] => [
   {
     mood: 'flex',
     title: 'Pick your round',
@@ -63,6 +66,8 @@ const STEPS: { mood: OwlMood; title: string; body: string; artifact: ReactNode }
 
 /** Three moves from cold open to verdict, strung along a rope like the corners of a ring. */
 export function HowItWorks() {
+  const stats = useLandingStats()
+  const STEPS = steps(stats?.samples[EXAMPLE_SLUG] ?? EXAMPLE_FALLBACK)
   return (
     <section id="how" aria-labelledby="how-title" className="scroll-mt-20 border-y border-line bg-surface-alt py-20 sm:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">

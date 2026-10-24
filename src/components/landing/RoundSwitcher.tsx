@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
-import { problems } from '../../problems'
+import { useLandingStats } from './stats'
 import { Owl } from '../Owl'
 import { BrowserFrame, shotSources } from './BrowserFrame'
 import { ArrowRight } from './icons'
@@ -11,15 +11,23 @@ import { reveal, useInView, useMediaQuery, useScrollProgress } from './motion'
 import { ROUNDS } from './rounds'
 import type { Round } from './rounds'
 
-function sampleOf(round: Round) {
-  return problems.find((problem) => problem.slug === round.sample)
+/*
+ * The sample's facts once the registry is in. Until then the link is trusted:
+ * rounds.ts keeps every `sample` a real slug, and the frame
+ * title falls back to the round's name for that moment.
+ */
+function useSample(round: Round) {
+  const stats = useLandingStats()
+  const facts = stats?.samples[round.sample]
+  const missing = stats !== null && !facts
+  return { slug: missing ? null : round.sample, title: facts?.title }
 }
 
 function SampleLink({ round }: { round: Round }) {
-  const sample = sampleOf(round)
+  const sample = useSample(round)
   return (
-    <Link to={sample ? `/problem/${sample.slug}` : '/problems'} className="l-outline">
-      {sample ? 'Open a sample problem' : 'Browse the problems'}
+    <Link to={sample.slug ? `/problem/${sample.slug}` : '/problems'} className="l-outline">
+      {sample.slug ? 'Open a sample problem' : 'Browse the problems'}
       <ArrowRight />
     </Link>
   )
@@ -79,14 +87,14 @@ function RoundStage({
 }) {
   const [paused, setPaused] = useState(false)
   const round = ROUNDS[active]
-  const sample = sampleOf(round)
+  const sample = useSample(round)
 
   return (
     <div className="relative pt-14">
       <div className="l-peek right-6 top-14 -translate-y-[58%] sm:right-10">
         <Owl key={round.id} mood={round.mood} size={112} motion="pop" alt={round.moodLabel} />
       </div>
-      <BrowserFrame title={sample?.title ?? round.name} className="l-peek-over">
+      <BrowserFrame title={sample.title ?? round.name} className="l-peek-over">
         {ROUNDS.map((entry, index) => {
           if (!visited.has(index)) return null
           const front = index === active

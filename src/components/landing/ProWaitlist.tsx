@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { problems } from '../../problems'
+import { useLandingStats } from './stats'
 import { joinWaitlist, looksLikeEmail, normalizeEmail } from '../../lib/waitlist'
 import { Owl } from '../Owl'
 import { Check } from './icons'
@@ -16,8 +16,8 @@ const MESSAGE: Record<Exclude<Status, 'idle' | 'sending'>, string> = {
   error: "Couldn't save that right now, try again later.",
 }
 
-const FREE = [
-  `All ${problems.length} problems across ${ROUNDS.length} tracks`,
+const free = (total: number | null) => [
+  `All ${total ?? 'the'} problems across ${ROUNDS.length} tracks`,
   'Python and JavaScript, run in your browser',
   'Mock interview rooms with a friend',
   'Roadmap, progress and the scoring guide',
@@ -102,6 +102,7 @@ function WaitlistForm() {
 }
 
 export function ProWaitlist() {
+  const stats = useLandingStats()
   return (
     <section id="pro" aria-labelledby="pro-title" className="l-night scroll-mt-16 overflow-hidden py-20 [--spot-x:22%] sm:py-28">
       <div className="l-spot" aria-hidden="true" />
@@ -123,7 +124,7 @@ export function ProWaitlist() {
             <div>
               <h3 className="text-[13px] font-bold uppercase tracking-[0.12em] text-night-ink">Free today</h3>
               <ul className="mt-4 grid gap-3">
-                {FREE.map((item) => (
+                {free(stats?.total ?? null).map((item) => (
                   <li key={item} className="flex gap-3 text-[15px] leading-6 text-night-muted">
                     <span className="l-check bg-white/10 text-night-ink">
                       <Check className="h-3 w-3" />

@@ -1,19 +1,9 @@
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
-import { problems } from '../../problems'
-import { isAdvanced } from '../../problems/tiers'
-import { ALL_COMPANY_TAGS, COMPANY_TAGS, companiesOf } from '../../data/companyTags'
-import type { CompanyTag } from '../../problems/types'
+import { ALL_COMPANY_TAGS, COMPANY_TAGS } from '../../data/companyTags'
+import { useLandingStats } from './stats'
 import { NOT_AFFILIATED } from './copy'
 import { reveal } from './motion'
-
-// Counted over the list a new visitor sees, which leaves the advanced set out,
-// so the number on a chip is the number of rows the link opens on.
-const shown = problems.filter((problem) => !isAdvanced(problem))
-
-function countFor(id: CompanyTag): number {
-  return shown.filter((problem) => companiesOf(problem).includes(id)).length
-}
 
 /**
  * The company tags, as plain text and nothing more.
@@ -24,9 +14,15 @@ function countFor(id: CompanyTag): number {
  * same reason, and again in the footer.
  */
 export function CompanyPatterns() {
-  const companies = ALL_COMPANY_TAGS.map((id) => ({ id, name: COMPANY_TAGS[id].name, count: countFor(id) }))
-    .filter((company) => company.count > 0)
-    .sort((a, b) => b.count - a.count)
+  // Counted over the list a new visitor sees (see stats.ts), so the number on
+  // a chip is the number of rows the link opens on. Before the registry is in,
+  // the chips wait rather than show names with no count.
+  const stats = useLandingStats()
+  const companies = stats
+    ? ALL_COMPANY_TAGS.map((id) => ({ id, name: COMPANY_TAGS[id].name, count: stats.byCompany[id] ?? 0 }))
+        .filter((company) => company.count > 0)
+        .sort((a, b) => b.count - a.count)
+    : []
 
   return (
     <section aria-labelledby="companies-title" className="bg-surface pb-20 sm:pb-28">
