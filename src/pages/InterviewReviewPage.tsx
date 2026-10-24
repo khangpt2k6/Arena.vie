@@ -14,6 +14,8 @@ import {
 import type { HistoryRow, RoomRecord } from '../lib/room/history'
 import type { TimelineEntry } from '../lib/room/recorder'
 import { FLAG_KINDS, describeFlag } from '../lib/room/proctor'
+import { highlightSource } from '../lib/highlight'
+import { splitHighlighted } from '../lib/review'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Segmented } from '../components/ui/Segmented'
@@ -315,7 +317,13 @@ export function InterviewReviewPage() {
   }, [playing, frames.length, speed])
 
   const current = frames[Math.min(frame, Math.max(frames.length - 1, 0))]
-  const lines = useMemo(() => (current?.text ?? '').split('\n'), [current])
+  const language = summary?.language ?? 'python'
+  // Highlighted whole and then split, so a docstring that spans lines keeps
+  // its colour on every one of them.
+  const lines = useMemo(
+    () => splitHighlighted(highlightSource(current?.text ?? '', language)),
+    [current, language],
+  )
 
   const nameOf = useMemo(() => {
     const byId = new Map((record?.participants ?? []).map((one) => [one.userId, one.displayName]))
@@ -545,7 +553,10 @@ export function InterviewReviewPage() {
                           <span className="w-12 shrink-0 select-none pr-3 text-right text-muted/60">
                             {index + 1}
                           </span>
-                          <span className="whitespace-pre pl-3 pr-4 text-ink">{line || ' '}</span>
+                          <span
+                            className="whitespace-pre pl-3 pr-4 text-ink"
+                            dangerouslySetInnerHTML={{ __html: line || ' ' }}
+                          />
                         </span>
                       ))}
                     </code>
@@ -734,9 +745,10 @@ export function InterviewReviewPage() {
                         )}
                       </div>
                       {open && (
-                        <pre className="animate-fade-up max-h-[400px] overflow-auto border-t border-line bg-surface-alt/60 px-5 py-4 font-mono text-[12.5px] leading-[1.6] text-ink">
-                          {one.source}
-                        </pre>
+                        <pre
+                          className="animate-fade-up max-h-[400px] overflow-auto border-t border-line bg-surface-alt/60 px-5 py-4 font-mono text-[12.5px] leading-[1.6] text-ink"
+                          dangerouslySetInnerHTML={{ __html: highlightSource(one.source, language) }}
+                        />
                       )}
                     </li>
                   )

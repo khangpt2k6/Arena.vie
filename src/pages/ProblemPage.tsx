@@ -141,6 +141,7 @@ export function ProblemPage() {
   const [progressLabel, setProgressLabel] = useState('')
   const [result, setResult] = useState<JudgeResult | null>(null)
   const [liveCases, setLiveCases] = useState<CaseResult[]>([])
+  const [caseTotal, setCaseTotal] = useState(0)
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
   const [analysisRunning, setAnalysisRunning] = useState(false)
   const [fix, setFix] = useState<FixReport | undefined>(undefined)
@@ -489,6 +490,7 @@ export function ProblemPage() {
       setRunning(true)
       setResult(null)
       setLiveCases([])
+      setCaseTotal(0)
       setProgressLabel('Booting Python')
       try {
         const wasSolved = getProgress(problem.slug)?.status === 'solved'
@@ -500,7 +502,10 @@ export function ProblemPage() {
           sampleOnly,
           maxLevel: activeLevel,
           custom: customCases.filter((entry) => entry.level <= activeLevel),
-          onProgress: (done, total) => setProgressLabel(`Running test ${done}/${total}`),
+          onProgress: (done, total) => {
+            setProgressLabel(`Running test ${done}/${total}`)
+            setCaseTotal(total)
+          },
           onCase: (entry) => setLiveCases((current) => [...current, entry]),
         })
         setResult(outcome)
@@ -836,6 +841,7 @@ export function ProblemPage() {
         running={running}
         liveCases={liveCases}
         progressLabel={progressLabel}
+        caseTotal={caseTotal}
         analysis={analysis}
         analysisRunning={analysisRunning}
         fix={fix}

@@ -11,6 +11,7 @@ import { AnalysisPanel } from './AnalysisPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
 import { StepTable, buildRows, buildReport } from './StepTable'
 import { DuckMascot } from './DuckMascot'
+import { ScoreRing } from './ui/ScoreRing'
 import { PanelTabs, panelId, tabId } from './PanelTabs'
 import type { PanelTab } from './PanelTabs'
 import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
@@ -93,6 +94,26 @@ function CasePill({
   )
 }
 
+/** Failing pills shown before the row folds. A wall of 44 pills buries the ones that matter. */
+const FOLD_CAP = 8
+
+/** Folds the case pills down to the failures, or opens them all. */
+function FoldPill({ open, onClick, children }: { open: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      className="press inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold tabular-nums text-muted border border-dashed border-line-strong hover:bg-surface-alt hover:text-ink"
+    >
+      {children}
+      <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" aria-hidden>
+        <path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
+
 function Kbd({ children }: { children: ReactNode }) {
   return (
     <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line border-b-2 bg-surface px-1.5 font-sans text-[11px] font-semibold text-ink-soft">
@@ -109,6 +130,8 @@ interface Props {
   running: boolean
   /** Cases that have finished while a run is still in flight. */
   liveCases: CaseResult[]
+  /** Cases the run in flight will judge, once the judge knows. 0 before that. */
+  caseTotal?: number
   progressLabel: string
   analysis: AnalysisResult | null
   analysisRunning: boolean
@@ -147,6 +170,7 @@ export function ConsolePanel({
   result,
   running,
   liveCases,
+  caseTotal = 0,
   progressLabel,
   analysis,
   analysisRunning,
@@ -166,6 +190,7 @@ export function ConsolePanel({
   const [sampleIndex, setSampleIndex] = useState(0)
   const [resultIndex, setResultIndex] = useState(0)
   const [runSeq, setRunSeq] = useState(0)
+  const [allCases, setAllCases] = useState(false)
   const ids = useId()
   const scroller = useRef<HTMLDivElement>(null)
 
@@ -180,6 +205,7 @@ export function ConsolePanel({
     setTab('result')
     const firstBad = result.cases.findIndex((entry) => entry.status !== 'passed')
     setResultIndex(firstBad >= 0 ? firstBad : 0)
+    setAllCases(false)
     // The hop and the slump both run once. Remounting the duck on a fresh
     // verdict is what lets the second run react as loudly as the first.
     setRunSeq((n) => n + 1)
@@ -387,24 +413,45 @@ export function ConsolePanel({
           <div className="px-4 py-3.5">
             {running ? (
               <div className="animate-fade-up space-y-3 py-2">
-                <div className="flex items-center gap-3 text-[14px] font-semibold text-ink">
+                <div className="flex items-center gap-3">
                   <DuckMascot state="running" size={44} />
-                  {progressLabel || 'Judging'}
-                </div>
-                <div className="judging-bar h-1.5 overflow-hidden rounded-full bg-surface-alt" />
-                {liveCases.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {liveCases.map((entry, index) => (
-                      <span
-                        key={entry.test.id}
-                        className="animate-pop-in inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-alt px-3 text-[12px] font-semibold tabular-nums text-ink-soft ring-1 ring-inset ring-line"
-                        style={{ animationDelay: `${Math.min(index, 8) * 20}ms` }}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${CASE_TONE[entry.status]}`} />
-                        Case {index + 1}
-                      </span>
-                    ))}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[14px] font-semibold text-ink">Grading</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px] tabular-nums text-muted">
+                      <span>{progressLabel || 'Judging'}</span>
+                      {liveCases.some((entry) => entry.status !== 'passed') && (
+                        <span className="font-semibold text-hard">
+                          {liveCases.filter((entry) => entry.status !== 'passed').length} failing so far
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  <ScoreRing
+                    live
+                    passed={liveCases.length}
+                    total={caseTotal}
+                    label={caseTotal > 0 ? `${Math.round((liveCases.length / caseTotal) * 100)}%` : ''}
+                    className="h-12 w-12"
+                  />
+                </div>
+                {/* The same strip the verdict shows, filling cell by cell as
+                    cases land, so a run reads as progress and not a pill wall. */}
+                {caseTotal > 0 ? (
+                  <div className="flex h-1.5 gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
+                    {Array.from({ length: caseTotal }, (_, index) => {
+                      const entry = liveCases[index]
+                      return (
+                        <span
+                          key={index}
+                          className={`min-w-[2px] flex-1 transition-colors duration-200 ${
+                            entry ? CASE_TONE[entry.status] : 'bg-line'
+                          }`}
+                        />
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="judging-bar h-1.5 overflow-hidden rounded-full bg-surface-alt" />
                 )}
               </div>
             ) : !result ? (
@@ -454,11 +501,22 @@ export function ConsolePanel({
                       )}
                     </div>
                   </div>
-                  {result.levelsCleared > 0 && (
-                    <span className="chip animate-pop-in ml-auto bg-brand text-on-brand">
-                      Level {result.levelsCleared} cleared
-                    </span>
-                  )}
+                  <div className="ml-auto flex items-center gap-3">
+                    {result.levelsCleared > 0 && (
+                      <span className="chip animate-pop-in bg-brand text-on-brand">
+                        Level {result.levelsCleared} cleared
+                      </span>
+                    )}
+                    {result.total > 0 && (
+                      <ScoreRing
+                        key={runSeq}
+                        passed={result.passed}
+                        total={result.total}
+                        label={`${Math.round((result.passed / result.total) * 100)}%`}
+                        className="h-12 w-12"
+                      />
+                    )}
+                  </div>
                 </div>
 
                 {/* One cell per case, in order, so where the failures sit reads at a glance. */}
@@ -488,20 +546,38 @@ export function ConsolePanel({
                   </div>
                 )}
 
-                {result.cases.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {result.cases.map((entry, index) => (
-                      <CasePill
-                        key={entry.test.id}
-                        on={index === resultIndex}
-                        onClick={() => setResultIndex(index)}
-                        tone={CASE_TONE[entry.status]}
-                      >
-                        Case {index + 1}
-                      </CasePill>
-                    ))}
-                  </div>
-                )}
+                {result.cases.length > 0 &&
+                  (() => {
+                    // Folded, the row is the failures only, so 44 pills do not
+                    // push the case itself off the panel. Open shows them all.
+                    const bad = result.cases.flatMap((entry, index) => (entry.status === 'passed' ? [] : [index]))
+                    const folded = bad.slice(0, FOLD_CAP)
+                    const hidden = result.cases.length - folded.length
+                    const shown = allCases ? result.cases.map((_, index) => index) : folded
+                    return (
+                      <div className="flex flex-wrap gap-1.5">
+                        {shown.map((index) => (
+                          <CasePill
+                            key={result.cases[index].test.id}
+                            on={index === resultIndex}
+                            onClick={() => setResultIndex(index)}
+                            tone={CASE_TONE[result.cases[index].status]}
+                          >
+                            Case {index + 1}
+                          </CasePill>
+                        ))}
+                        {hidden > 0 && (
+                          <FoldPill open={allCases} onClick={() => setAllCases((open) => !open)}>
+                            {allCases
+                              ? 'Show less'
+                              : bad.length > 0
+                                ? `+${hidden} more`
+                                : `All ${hidden} passed`}
+                          </FoldPill>
+                        )}
+                      </div>
+                    )
+                  })()}
                 </div>
 
                 {selected && (

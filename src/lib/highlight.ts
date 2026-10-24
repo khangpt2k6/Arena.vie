@@ -32,7 +32,9 @@ const TYPES = new Set([
 const TOKEN = new RegExp(
   [
     '(#[^\\n]*)', // 1 comment
-    '("""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\')', // 2 triple quoted string
+    // An unclosed one runs to the end, as in Monaco, so a docstring still being
+    // typed in a replay reads as a string instead of scattered quote pairs.
+    '("""[\\s\\S]*?(?:"""|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$))', // 2 triple quoted string
     '([rbfuRBFU]{0,2}"(?:\\\\.|[^"\\\\\\n])*"|[rbfuRBFU]{0,2}\'(?:\\\\.|[^\'\\\\\\n])*\')', // 3 string
     '(@[A-Za-z_]\\w*)', // 4 decorator
     '(\\b\\d[\\d_]*\\.?\\d*(?:[eE][+-]?\\d+)?\\b)', // 5 number
@@ -182,6 +184,13 @@ export function highlightJavaScript(source: string): string {
   }
 
   return output + escapeHtml(source.slice(index))
+}
+
+/** Picks the highlighter for a language id; anything else is escaped plain text. */
+export function highlightSource(source: string, language: string): string {
+  if (language === 'python') return highlightPython(source)
+  if (language === 'javascript' || language === 'typescript') return highlightJavaScript(source)
+  return escapeHtml(source)
 }
 
 const CODE_BLOCK = /<pre><code>([\s\S]*?)<\/code><\/pre>/g
