@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Owl } from '../Owl'
 import { NOT_AFFILIATED } from './copy'
 import { ArrowRight, Plus } from './icons'
-import { reveal } from './motion'
+import { magnet, reveal } from './motion'
+import { SplitWords } from './SplitWords'
 
 /*
  * Native details and summary: keyboard and screen reader behaviour for free,
@@ -47,12 +48,12 @@ export function Faq() {
           <Owl mood="thinking" size={88} motion="idle" alt="" className="mb-4 -ml-1" />
           <p className="l-eyebrow text-amber-text">Questions</p>
           <h2 id="faq-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
-            Before you step in.
+            <SplitWords text="Before you step in." />
           </h2>
           <p className="mt-5 max-w-[380px] text-[16px] leading-[1.65] text-ink-soft">
             The quickest answer to most of these is a problem. It takes one click and no install.
           </p>
-          <Link to="/problems" className="l-cta mt-7">
+          <Link ref={magnet} to="/problems" className="l-cta mt-7">
             Open the problem list
             <ArrowRight />
           </Link>

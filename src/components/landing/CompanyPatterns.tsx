@@ -6,6 +6,7 @@ import { CompanyTagMark } from '../companies/CompanyTagMark'
 import { useLandingStats } from './stats'
 import { NOT_AFFILIATED } from './copy'
 import { reveal } from './motion'
+import { SplitWords } from './SplitWords'
 
 interface Chip {
   id: (typeof ALL_COMPANY_TAGS)[number]
@@ -76,7 +77,7 @@ export function CompanyPatterns() {
             <div>
               <p className="l-eyebrow mb-3 text-amber-text">Scouting report</p>
               <h2 id="companies-title" className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
-                Built from what candidates report
+                <SplitWords text="Built from what candidates report" />
               </h2>
             </div>
             <p className="text-[15.5px] leading-[1.65] text-ink-soft">

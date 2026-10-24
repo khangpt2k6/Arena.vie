@@ -4,6 +4,7 @@ import { Owl } from '../Owl'
 import type { OwlMood } from '../Owl'
 import { Check } from './icons'
 import { reveal } from './motion'
+import { SplitWords } from './SplitWords'
 
 // A real problem for the first step's example row, so its numbers are true.
 // The fallback is the same problem's facts, shown for the moment before the
@@ -11,11 +12,12 @@ import { reveal } from './motion'
 const EXAMPLE_SLUG = 'lru-cache'
 const EXAMPLE_FALLBACK: SampleFacts = { title: 'LRU Cache', difficulty: 'Medium', budgetMinutes: 35 }
 
+/** A passing case. Inside a revealed step they pop in one by one, each tick drawing itself. */
 function PassLine({ label, value }: { label: string; value: string }) {
   return (
-    <span className="flex items-center gap-2">
+    <span className="l-pass flex items-center gap-2">
       <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-easy/15 text-grade-pass">
-        <Check className="h-2.5 w-2.5" />
+        <Check className="l-tick h-2.5 w-2.5" />
       </span>
       <span className="flex-1 truncate">{label}</span>
       <span className="font-semibold text-grade-pass">{value}</span>
@@ -74,11 +76,11 @@ export function HowItWorks() {
         <div ref={reveal} data-reveal className="max-w-[640px]">
           <p className="l-eyebrow text-amber-text">How it works</p>
           <h2 id="how-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
-            Three moves to a verdict.
+            <SplitWords text="Three moves to a verdict." />
           </h2>
         </div>
 
-        <ol className="l-steps mt-14 grid gap-12 lg:grid-cols-3 lg:gap-10">
+        <ol ref={reveal} className="l-steps mt-14 grid gap-12 lg:grid-cols-3 lg:gap-10">
           {STEPS.map((step, index) => (
             <li
               key={step.title}

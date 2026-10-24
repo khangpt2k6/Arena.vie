@@ -4,7 +4,8 @@ import { track } from '../../lib/analytics'
 import { Owl } from '../Owl'
 import { BrowserFrame, shotSources } from './BrowserFrame'
 import { ArrowRight } from './icons'
-import { useScrollProgress } from './motion'
+import { magnet, useScrollProgress } from './motion'
+import { SplitWords } from './SplitWords'
 
 const HERO_SHOT = shotSources('hero')
 
@@ -49,6 +50,18 @@ function ArenaBowl() {
           vectorEffect="non-scaling-stroke"
         />
       ))}
+      {/* Two rings that leave the floor and spread past the stands, like a
+          spotlight sweeping the bowl. landing.css owns the loop. */}
+      <ellipse className="l-bowl-ring l-bowl-pulse" cx={CX} cy={CY} rx={floor.rx} ry={floor.ry} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <ellipse
+        className="l-bowl-ring l-bowl-pulse l-bowl-pulse-late"
+        cx={CX}
+        cy={CY}
+        rx={floor.rx}
+        ry={floor.ry}
+        strokeWidth="1.5"
+        vectorEffect="non-scaling-stroke"
+      />
       {RIMS.map((rim) => (
         <ellipse
           key={rim.rx}
@@ -63,6 +76,28 @@ function ArenaBowl() {
         />
       ))}
     </svg>
+  )
+}
+
+// Faint stars over the arena, placed by hand so they never sit behind the
+// headline's first words. x and y in percent of the hero, size in px.
+const SPARKS = [
+  [6, 12, 2, 0], [14, 78, 1.5, 1.2], [22, 34, 1, 2.4], [31, 8, 2, 0.6], [38, 88, 1.5, 3.1],
+  [47, 20, 1, 1.8], [55, 6, 2.5, 2.7], [61, 66, 1.5, 0.3], [68, 14, 1, 3.6], [74, 42, 2, 1.1],
+  [81, 9, 1.5, 2.2], [87, 74, 1, 0.9], [92, 28, 2, 3.3], [97, 56, 1.5, 1.6],
+] as const
+
+function Sparks() {
+  return (
+    <div aria-hidden="true" className="l-sparks">
+      {SPARKS.map(([x, y, size, delay]) => (
+        <span
+          key={`${x}-${y}`}
+          className="l-spark"
+          style={{ left: `${x}%`, top: `${y}%`, width: size * 2, height: size * 2, animationDelay: `${delay}s` }}
+        />
+      ))}
+    </div>
   )
 }
 
@@ -86,6 +121,7 @@ export function Hero() {
     <section ref={section} aria-labelledby="hero-title" className="l-night -mt-16 overflow-hidden pt-16">
       <div className="l-spot" aria-hidden="true" />
       <div className="l-floor" aria-hidden="true" />
+      <Sparks />
 
       <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-4 pb-28 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:pb-36 lg:pt-20">
         <div className="l-hero-copy stagger relative z-10 max-w-[600px]">
@@ -93,8 +129,11 @@ export function Hero() {
             <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
             Interview practice for SWE intern and new grad loops
           </p>
-          <h1 id="hero-title" className="l-display mt-5 text-[44px] text-night-ink sm:text-[60px] lg:text-[64px] xl:text-[74px]">
-            Practice the round <span className="l-mark">you'll actually get.</span>
+          <h1 id="hero-title" className="l-hero-title l-display mt-5 text-[44px] text-night-ink sm:text-[60px] lg:text-[64px] xl:text-[74px]">
+            <SplitWords text="Practice the round" />{' '}
+            <span className="l-mark">
+              <SplitWords text="you'll actually get." start={3} />
+            </span>
           </h1>
           <p className="mt-6 text-[17px] leading-[1.65] text-night-muted sm:text-[18px]">
             LeetCode covers one round. Real loops also hand you a multi-level simulation, a bug in someone
@@ -102,7 +141,12 @@ export function Hero() {
             Python or JavaScript, right in your browser.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link to="/problems" className="l-cta" onClick={() => track('landing_cta', { cta: 'hero_start' })}>
+            <Link
+              ref={magnet}
+              to="/problems"
+              className="l-cta l-shine"
+              onClick={() => track('landing_cta', { cta: 'hero_start' })}
+            >
               Start practicing free
               <ArrowRight />
             </Link>

@@ -10,6 +10,7 @@ import { LoopVideo, PlayToggle } from './LoopVideo'
 import { reveal, useInView, useMediaQuery, useScrollProgress } from './motion'
 import { ROUNDS } from './rounds'
 import type { Round } from './rounds'
+import { SplitWords } from './SplitWords'
 
 /*
  * The sample's facts once the registry is in. Until then the link is trusted:
@@ -383,7 +384,7 @@ export function RoundSwitcher() {
         <div ref={reveal} data-reveal className="max-w-[720px]">
           <p className="l-eyebrow text-amber-text">The fight card</p>
           <h2 id="rounds-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
-            Eight rounds. One arena.
+            <SplitWords text="Eight rounds. One arena." />
           </h2>
           <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">
             A loop is rarely one LeetCode problem. Pick the round on your calendar and practice it in the

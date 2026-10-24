@@ -4,8 +4,9 @@ import { useLandingStats } from './stats'
 import { joinWaitlist, looksLikeEmail, normalizeEmail } from '../../lib/waitlist'
 import { Owl } from '../Owl'
 import { Check } from './icons'
-import { reveal } from './motion'
+import { magnet, reveal, tilt } from './motion'
 import { ROUNDS } from './rounds'
+import { SplitWords } from './SplitWords'
 
 type Status = 'idle' | 'sending' | 'joined' | 'already' | 'invalid' | 'error'
 
@@ -79,7 +80,7 @@ function WaitlistForm() {
           aria-describedby={noteId}
           className="l-field min-w-0 flex-1"
         />
-        <button type="submit" className="l-cta h-12 shrink-0" disabled={status === 'sending' || done}>
+        <button ref={magnet} type="submit" className="l-cta l-shine h-12 shrink-0" disabled={status === 'sending' || done}>
           {status === 'sending' ? 'Joining...' : done ? 'On the list' : 'Join the Pro waitlist'}
         </button>
       </div>
@@ -114,15 +115,15 @@ export function ProWaitlist() {
             Pro is coming
           </p>
           <h2 id="pro-title" className="l-display mt-4 text-[38px] text-night-ink sm:text-[52px]">
-            Free today. Pro when it's ready.
+            <SplitWords text="Free today. Pro when it's ready." />
           </h2>
           <p className="mt-5 max-w-[560px] text-[17px] leading-[1.65] text-night-muted">
             Everything on Arena.vie is free right now. Pro is planned for people who want more feedback and
             more pressure before the real thing. It has no price yet.
           </p>
 
-          <div className="mt-10 grid gap-8 sm:grid-cols-2">
-            <div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            <div ref={tilt} className="l-plan">
               <h3 className="text-[13px] font-bold uppercase tracking-[0.12em] text-night-ink">Free today</h3>
               <ul className="mt-4 grid gap-3">
                 {free(stats?.total ?? null).map((item) => (
@@ -135,7 +136,7 @@ export function ProWaitlist() {
                 ))}
               </ul>
             </div>
-            <div>
+            <div ref={tilt} className="l-plan">
               <h3 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.12em] text-night-ink">
                 Pro
                 <span className="rounded-full border border-amber/50 px-2 py-0.5 font-mono text-[10.5px] tracking-[0.08em] text-amber">
@@ -158,7 +159,7 @@ export function ProWaitlist() {
           <div className="l-perch right-2 top-20 -translate-y-[66%] sm:right-6">
             <Owl mood="graduate" size={124} motion="idle" alt="The owl in a graduation cap" />
           </div>
-          <div className="rounded-[20px] border border-white/10 bg-night-raised p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
+          <div ref={tilt} className="rounded-[20px] border border-white/10 bg-night-raised p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
             <h3 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-night-ink max-sm:pr-24">
               Join the Pro waitlist
             </h3>

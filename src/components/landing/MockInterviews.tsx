@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { Owl } from '../Owl'
 import { BrowserFrame, shotSources } from './BrowserFrame'
 import { ArrowRight } from './icons'
 import { reveal } from './motion'
+import { SplitWords } from './SplitWords'
 
 // Cropped to the lobby cards by scripts/capture_landing.py.
 const MOCK_SHOT = shotSources('mock', 1100)
@@ -36,7 +38,7 @@ export function MockInterviews() {
         <div ref={reveal} data-reveal>
           <p className="l-eyebrow text-amber-text">Mock interviews</p>
           <h2 id="mock-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
-            Bring a friend into the ring.
+            <SplitWords text="Bring a friend into the ring." />
           </h2>
           <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">
             Practicing alone only gets you so far. Trade rounds with a friend: one of you interviews, the other
@@ -84,6 +86,22 @@ export function MockInterviews() {
               decoding="async"
             />
           </BrowserFrame>
+          {/* A room in miniature: the exchange a mock round sounds like, one
+              bubble at a time, on a slow loop. Decorative; the steps say it. */}
+          <ol aria-hidden="true" className="l-chat">
+            <li className="l-bubble" style={{ '--b': 0 } as CSSProperties}>
+              <span className="l-avatar bg-sky text-night">I</span>
+              Walk me through how you would evict.
+            </li>
+            <li className="l-bubble l-bubble-you" style={{ '--b': 1 } as CSSProperties}>
+              <span className="l-avatar bg-amber text-on-amber">Y</span>
+              A dict for lookups, a linked list for order.
+            </li>
+            <li className="l-bubble l-bubble-sys" style={{ '--b': 2 } as CSSProperties}>
+              <span className="l-live" />
+              Both in the room, clock at 18:42
+            </li>
+          </ol>
         </div>
       </div>
     </section>

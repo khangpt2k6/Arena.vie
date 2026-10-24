@@ -207,3 +207,74 @@ export function useScrollProgress<T extends HTMLElement>(
     }
   }, [ref, start, end, enabled])
 }
+
+/* ---------- pointer play ---------- */
+
+function finePointer(): boolean {
+  try {
+    return window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReducedMotion()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A callback ref that tilts a card a few degrees toward the cursor, as if it
+ * were turning to face it. Mouse only and off with reduced motion. It writes
+ * two custom properties; landing.css turns them into the transform.
+ */
+export function tilt(node: HTMLElement | null): (() => void) | undefined {
+  if (!node || !finePointer()) return undefined
+  let frame = 0
+  const move = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    const box = node.getBoundingClientRect()
+    const x = (event.clientX - box.left) / box.width - 0.5
+    const y = (event.clientY - box.top) / box.height - 0.5
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      node.style.setProperty('--tilt-x', `${(-y * 5).toFixed(2)}deg`)
+      node.style.setProperty('--tilt-y', `${(x * 6).toFixed(2)}deg`)
+    })
+  }
+  const leave = () => {
+    cancelAnimationFrame(frame)
+    node.style.setProperty('--tilt-x', '0deg')
+    node.style.setProperty('--tilt-y', '0deg')
+  }
+  node.setAttribute('data-tilt', '')
+  node.addEventListener('pointermove', move)
+  node.addEventListener('pointerleave', leave)
+  return () => {
+    cancelAnimationFrame(frame)
+    node.removeEventListener('pointermove', move)
+    node.removeEventListener('pointerleave', leave)
+  }
+}
+
+/**
+ * A callback ref that lets a button lean a few pixels toward the cursor while
+ * it is over it, and settle back when it leaves. Mouse only, reduced motion
+ * off. Uses the individual translate property, so the button's own hover
+ * transform still applies on top.
+ */
+export function magnet(node: HTMLElement | null): (() => void) | undefined {
+  if (!node || !finePointer()) return undefined
+  const move = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    const box = node.getBoundingClientRect()
+    const dx = event.clientX - (box.left + box.width / 2)
+    const dy = event.clientY - (box.top + box.height / 2)
+    node.style.translate = `${Math.max(-6, Math.min(6, dx * 0.15)).toFixed(1)}px ${Math.max(-4, Math.min(4, dy * 0.2)).toFixed(1)}px`
+  }
+  const leave = () => {
+    node.style.translate = ''
+  }
+  node.classList.add('l-magnet')
+  node.addEventListener('pointermove', move)
+  node.addEventListener('pointerleave', leave)
+  return () => {
+    node.removeEventListener('pointermove', move)
+    node.removeEventListener('pointerleave', leave)
+  }
+}

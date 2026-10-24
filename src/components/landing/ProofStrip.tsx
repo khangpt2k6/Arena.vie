@@ -1,14 +1,24 @@
 import { useRef } from 'react'
 import { useLandingStats } from './stats'
-import { useCountUp } from './motion'
+import type { CSSProperties } from 'react'
+import { reveal, useCountUp } from './motion'
 import { ROUNDS } from './rounds'
 
-function Score({ value, label }: { value: number; label: string }) {
-  const ref = useRef<HTMLDivElement>(null)
+function Score({ value, label, index }: { value: number; label: string; index: number }) {
+  const ref = useRef<HTMLDivElement | null>(null)
   const shown = useCountUp(ref, value)
   return (
     // The term comes first for a screen reader; column-reverse puts the number on top.
-    <div ref={ref} className="l-score flex flex-col-reverse">
+    // data-flip turns the tile in about its top edge the first time it is seen.
+    <div
+      ref={(node) => {
+        ref.current = node
+        return reveal(node)
+      }}
+      data-flip
+      style={{ '--i': index } as CSSProperties}
+      className="l-score flex flex-col-reverse"
+    >
       <dt className="mt-2 text-[13px] font-medium leading-5 text-night-muted">{label}</dt>
       <dd className="l-score-value">
         {/* The counting copy is for the eye. A screen reader gets the real number once. */}
@@ -26,7 +36,7 @@ function Score({ value, label }: { value: number; label: string }) {
  */
 function Pending({ label }: { label: string }) {
   return (
-    <div className="l-score flex flex-col-reverse">
+    <div ref={reveal} data-flip className="l-score flex flex-col-reverse">
       <dt className="mt-2 text-[13px] font-medium leading-5 text-night-muted">{label}</dt>
       <dd className="l-score-value">
         <span aria-hidden="true" className="l-score-pending" />
@@ -52,13 +62,13 @@ export function ProofStrip() {
     <div className="relative z-10 mx-auto -mt-14 max-w-[1200px] px-4 sm:px-6">
       <dl className="l-scoreboard">
         {stats ? (
-          <Score value={stats.total} label="problems, Easy to Hard" />
+          <Score index={0} value={stats.total} label="problems, Easy to Hard" />
         ) : (
           <Pending label="problems, Easy to Hard" />
         )}
-        <Score value={ROUNDS.length} label="tracks, one per interview round" />
-        <Score value={2} label="languages: Python and JavaScript" />
-        <Score value={0} label="installs. It all runs in your browser" />
+        <Score index={1} value={ROUNDS.length} label="tracks, one per interview round" />
+        <Score index={2} value={2} label="languages: Python and JavaScript" />
+        <Score index={3} value={0} label="installs. It all runs in your browser" />
       </dl>
     </div>
   )
