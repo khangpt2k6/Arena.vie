@@ -41,8 +41,9 @@ export function CallChoice({ onChoose }: { onChoose: (mode: CallMode) => void })
           Use the Arena.vie call?
         </h2>
         <p className="mt-2 text-[13px] leading-5 text-ink-soft">
-          Talk here with your mic and camera, or hide the call if you are already on Google Meet,
-          Zoom or another app. You can switch later from the Call header.
+          Talk here and you join straight away with your mic and camera. Your browser asks for them
+          once. Already on Google Meet, Zoom or another app? Hide the call. You can switch later
+          from the Call header.
         </p>
         <div className="mt-4 flex flex-col gap-2">
           <button

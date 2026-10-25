@@ -187,6 +187,11 @@ export function InterviewRoomPage() {
   const [authoringOpen, setAuthoringOpen] = useState(false)
   const [sideTab, setSideTab] = useState<'chat' | 'notes'>('chat')
   const [callMode, setCallMode] = useState<CallMode | null>(() => recallCallMode(roomId))
+  // Back in a room where the call was picked before: rejoin, if the browser
+  // still allows it without asking.
+  const [autoJoin, setAutoJoin] = useState<{ ask: boolean } | null>(() =>
+    callMode === 'arena' ? { ask: false } : null,
+  )
   const chatEnd = useRef<HTMLDivElement>(null)
 
   const builtin = session.problemSlug ? getProblem(session.problemSlug) : undefined
@@ -443,6 +448,9 @@ export function InterviewRoomPage() {
   const chooseCall = (mode: CallMode) => {
     rememberCallMode(roomId, mode)
     setCallMode(mode)
+    // Picking the call is the go-ahead, so join now and let the browser ask
+    // once, rather than wait on a second click on Join.
+    if (mode === 'arena') setAutoJoin({ ask: true })
   }
 
   const { seats: watch, frames: screens } = useProctorWatch({
@@ -1624,6 +1632,7 @@ export function InterviewRoomPage() {
             onElsewhere={
               callFree ? (next) => chooseCall(next ? 'elsewhere' : 'arena') : undefined
             }
+            autoJoin={autoJoin}
           />
         }
         second={sidePanel}

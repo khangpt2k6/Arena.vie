@@ -83,6 +83,23 @@ interface Props {
   elsewhere?: boolean
   /** Move the call to another app, or back here. Absent means no switch. */
   onElsewhere?: (next: boolean) => void
+  /**
+   * Join without a click on Join. `ask` joins with the camera and lets the
+   * browser prompt; otherwise only devices the browser already allows are
+   * used, so a refresh never opens a prompt by surprise. A new object is a
+   * new request.
+   */
+  autoJoin?: { ask: boolean } | null
+}
+
+/** Whether the browser already allows a device, without asking. Unknown counts as no. */
+async function allowed(device: 'microphone' | 'camera'): Promise<boolean> {
+  try {
+    const status = await navigator.permissions.query({ name: device as PermissionName })
+    return status.state === 'granted'
+  } catch {
+    return false
+  }
 }
 
 // ---- audio levels -------------------------------------------------------------
@@ -226,6 +243,7 @@ export function RoomVideo({
   locked = false,
   elsewhere = false,
   onElsewhere,
+  autoJoin = null,
 }: Props) {
   const [on, setOn] = useState(false)
   const [cam, setCam] = useState(false)
@@ -482,8 +500,10 @@ export function RoomVideo({
 
   const deviceError = (error: unknown, what: 'microphone' | 'camera'): string => {
     const name = (error as { name?: string }).name
+    // A page cannot lift a block itself: only the person can, from the site
+    // settings, so say where they are.
     if (name === 'NotAllowedError') {
-      return `The ${what} is blocked. Allow it and retry.`
+      return `The ${what} is blocked. Allow it from the icon in the address bar, then retry.`
     }
     if (name === 'NotFoundError' || name === 'OverconstrainedError') return `No ${what} found.`
     if (name === 'NotReadableError') return `Another app is using the ${what}.`
@@ -579,6 +599,19 @@ export function RoomVideo({
     setCam(stream.getVideoTracks().some((track) => track.readyState === 'live'))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handoffStream, handoffRevision])
+
+  const handledJoin = useRef<object | null>(null)
+  useEffect(() => {
+    if (!autoJoin || handledJoin.current === autoJoin || !channel || locked || elsewhere) return
+    handledJoin.current = autoJoin
+    if (localStream.current) return
+    void (async () => {
+      if (autoJoin.ask) return join(true)
+      if (!(await allowed('microphone'))) return
+      await join(await allowed('camera'))
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoJoin, channel, locked, elsewhere])
 
   const toggleCamera = async () => {
     const call = localStream.current
