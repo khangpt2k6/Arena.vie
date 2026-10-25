@@ -15,6 +15,7 @@ import { InterviewHistoryPage } from './pages/InterviewHistoryPage'
 import { InterviewReviewPage } from './pages/InterviewReviewPage'
 import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
+import { LegalPage } from './pages/LegalPage'
 import { Owl } from './components/Owl'
 
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
@@ -79,6 +80,8 @@ export default function AppShell() {
               }
             />
             <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
+            <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+            <Route path="/terms" element={<LegalPage doc="terms" />} />
             <Route path="*" element={<Navigate to="/problems" replace />} />
           </Routes>
         </ErrorBoundary>

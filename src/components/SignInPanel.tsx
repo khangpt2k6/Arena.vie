@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
+import { Link } from 'react-router-dom'
 import {
   enabledProviders,
   sendMagicLink,
@@ -357,6 +358,18 @@ export function SignInPanel({ compact = false }: { compact?: boolean }) {
           {notice.message}
         </p>
       )}
+
+      <p className="text-center text-[11px] leading-4 text-muted">
+        By continuing you agree to the{' '}
+        <Link to="/terms" className="font-semibold text-ink-soft hover:text-brand hover:underline">
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link to="/privacy" className="font-semibold text-ink-soft hover:text-brand hover:underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   )
 }
