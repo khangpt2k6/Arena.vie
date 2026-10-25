@@ -133,6 +133,7 @@ export function AuthoringPanel({
   const [save, run, clearSave] = useSaver()
   const [importing, setImporting] = useState(false)
   const [syntax, setSyntax] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const statementId = useId()
   const { problem, cases, counts } = state
 
@@ -145,6 +146,26 @@ export function AuthoringPanel({
   const [starter, setStarter] = useDraft(problem?.starter ?? '', (value) =>
     void run(() => saveAuthored(roomId, { starter: value })),
   )
+
+  /**
+   * Done, unless that would leave the problem nowhere.
+   *
+   * The left pane shows the authored problem only while the room is on
+   * Custom. Written on a room still set to Built-in, the statement vanished
+   * the moment the panel closed and nobody, the interviewer included, could
+   * see it. So a draft that is not live asks first.
+   */
+  const hasDraft = Boolean(statement.trim() || cases.length)
+  const done = () => {
+    if (!state.enabled && hasDraft) setLeaving(true)
+    else onClose()
+  }
+  const showAndClose = () =>
+    void run(async () => {
+      await setRoomUsesAuthored(roomId, true)
+      if (!(await readUsesCustom(roomId))) throw new Error('Room did not change.')
+      onClose()
+    })
 
   const add = () =>
     void run(() =>
@@ -188,7 +209,7 @@ export function AuthoringPanel({
       </span>
       <button
         type="button"
-        onClick={onClose}
+        onClick={done}
         className="press room-focus shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-(--room-hover) hover:text-ink"
       >
         Done
@@ -199,6 +220,39 @@ export function AuthoringPanel({
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-(--room-reading)">
       {header}
+
+      {leaving && (
+        <div className="shrink-0 border-b border-line bg-surface px-3 py-2.5">
+          <p className="text-[12px] font-semibold text-ink">This problem is not showing in the room</p>
+          <p className="mt-0.5 text-[11px] leading-5 text-muted">
+            The room is on {builtinTitle ?? 'a blank editor'}, so the candidate sees no statement
+            and no cases. Switch it to your problem?
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={showAndClose}
+              className="press room-focus rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-surface hover:bg-ink-soft"
+            >
+              Show it and close
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="press room-focus rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:bg-(--room-hover)"
+            >
+              Keep as a draft
+            </button>
+            <button
+              type="button"
+              onClick={() => setLeaving(false)}
+              className="press room-focus rounded-lg px-2 py-1 text-[11px] font-medium text-muted hover:text-ink"
+            >
+              Keep editing
+            </button>
+          </div>
+        </div>
+      )}
 
       {save.state === 'bad' && (
         <div className="shrink-0 border-b border-hard/30 bg-hard/5 px-3 py-2">
@@ -397,6 +451,7 @@ function ModeSwitch({
           on={on}
           onClick={() => flip(true)}
           title="Custom"
+          body={on ? 'Shown in the room' : 'The problem below. Not shown yet'}
         />
       </div>
     </fieldset>

@@ -1446,7 +1446,8 @@ export function InterviewRoomPage() {
           }}
           className="press room-focus ml-auto shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
         >
-          Write your own
+          {/* A problem written and kept as a draft is still there to go back to. */}
+          {authored.problem?.statement.trim() || authored.cases.length ? 'Edit draft' : 'Write your own'}
         </button>
       )}
     </section>
