@@ -31,7 +31,7 @@ import type { CallMode } from '../components/room/CallChoice'
 import { AuthoredStatement } from '../components/room/AuthoredStatement'
 import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
-import { useAuthoredProblem } from '../components/room/useAuthoredProblem'
+import { setUsesCustom, useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
 import { MODE_PARAM, hasMode, isRoomMode, useRoomMode } from '../lib/board/mode'
 import type { RoomMode } from '../lib/board/mode'
@@ -1337,6 +1337,17 @@ export function InterviewRoomPage() {
   )
 
   const authoring = isOwner && authoringOpen
+  const hasDraft = Boolean(authored.problem?.statement.trim() || authored.cases.length)
+  const openAuthoring = () => {
+    setAuthoringOpen(true)
+    setStatementOpen(true)
+  }
+  const showDraft = () => {
+    setStatementOpen(true)
+    void setUsesCustom(roomId, true).catch((error: Error) =>
+      pushNotice(`Could not show the problem: ${error.message}`, 'var(--room-danger)', 'flag'),
+    )
+  }
 
   /**
    * What the left pane holds.
@@ -1437,18 +1448,32 @@ export function InterviewRoomPage() {
         <DocIcon />
       </span>
       <span className="text-[13px] font-semibold text-ink">Blank editor</span>
-      {isOwner && (
-        <button
-          type="button"
-          onClick={() => {
-            setAuthoringOpen(true)
-            setStatementOpen(true)
-          }}
-          className="press room-focus ml-auto shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
-        >
-          {/* A problem written and kept as a draft is still there to go back to. */}
-          {authored.problem?.statement.trim() || authored.cases.length ? 'Edit draft' : 'Write your own'}
-        </button>
+      {isOwner ? (
+        // The way into writing a problem, and with a draft waiting, the way
+        // to put it in front of the candidate. Both were a quiet grey chip,
+        // and an interviewer wrote a whole problem nobody ever saw.
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          {hasDraft && (
+            <button
+              type="button"
+              onClick={openAuthoring}
+              className="press room-focus rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
+            >
+              Edit draft
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={hasDraft ? showDraft : openAuthoring}
+            className="room-primary press room-focus px-2.5! py-1! text-[11px]!"
+          >
+            {hasDraft ? 'Show to candidate' : 'Write a problem'}
+          </button>
+        </span>
+      ) : (
+        <span className="ml-auto min-w-0 truncate text-[11px] text-muted">
+          Waiting for the interviewer to share a problem
+        </span>
       )}
     </section>
   )

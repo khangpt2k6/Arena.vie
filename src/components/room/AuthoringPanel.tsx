@@ -7,13 +7,12 @@ import {
   nextOrdinal,
   saveAuthored,
   updateCase,
-  useAuthored as setRoomUsesAuthored,
 } from '../../lib/room/problem'
 import type { AuthoredCase } from '../../lib/room/problem'
 import { pairFiles, parseCases } from '../../lib/room/importCases'
 import type { ImportResult } from '../../lib/room/importCases'
 import type { AuthoredState } from './useAuthoredProblem'
-import { readUsesCustom } from './useAuthoredProblem'
+import { setUsesCustom } from './useAuthoredProblem'
 import { AuthoredStatement } from './AuthoredStatement'
 
 /**
@@ -160,11 +159,11 @@ export function AuthoringPanel({
     if (!state.enabled && hasDraft) setLeaving(true)
     else onClose()
   }
-  const showAndClose = () =>
+  const show = (then?: () => void) =>
     void run(async () => {
-      await setRoomUsesAuthored(roomId, true)
-      if (!(await readUsesCustom(roomId))) throw new Error('Room did not change.')
-      onClose()
+      await setUsesCustom(roomId, true)
+      setLeaving(false)
+      then?.()
     })
 
   const add = () =>
@@ -207,6 +206,27 @@ export function AuthoringPanel({
       <span className="ml-auto shrink-0">
         <SaveMark save={save} />
       </span>
+      {/* Whether the candidate can see this is the one thing about the panel
+          that must never be missed, so it gets the aurora: the fill while it
+          is still a draft, because putting it in the room is the action this
+          panel exists for, and the live mark once it is there. */}
+      {state.enabled ? (
+        <span className="room-live-mark shrink-0">
+          <span className="room-dot" data-state="live" aria-hidden />
+          Live in room
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => show()}
+          disabled={!hasDraft}
+          title={hasDraft ? 'Show this problem to the candidate' : 'Write a statement or a case first'}
+          className="room-primary press room-focus shrink-0 px-2.5! py-1! text-[11px]!"
+        >
+          <EyeIcon />
+          Show to candidate
+        </button>
+      )}
       <button
         type="button"
         onClick={done}
@@ -231,9 +251,10 @@ export function AuthoringPanel({
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={showAndClose}
-              className="press room-focus rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-surface hover:bg-ink-soft"
+              onClick={() => show(onClose)}
+              className="room-primary press room-focus px-2.5! py-1! text-[11px]!"
             >
+              <EyeIcon />
               Show it and close
             </button>
             <button
@@ -427,15 +448,7 @@ function ModeSwitch({
    * difference between the panel telling the truth and the panel agreeing with
    * whoever pressed the button.
    */
-  const flip = (next: boolean) =>
-    void run(async () => {
-      await setRoomUsesAuthored(roomId, next)
-      if ((await readUsesCustom(roomId)) !== next) {
-        throw new Error(
-          'Room did not change.',
-        )
-      }
-    })
+  const flip = (next: boolean) => void run(() => setUsesCustom(roomId, next))
 
   return (
     <fieldset>
@@ -892,6 +905,15 @@ function PlusIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
       <path d="M8 3.4v9.2M3.4 8h9.2" />
+    </svg>
+  )
+}
+
+function EyeIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M1.6 8s2.4-4.4 6.4-4.4S14.4 8 14.4 8s-2.4 4.4-6.4 4.4S1.6 8 1.6 8z" />
+      <circle cx="8" cy="8" r="1.9" />
     </svg>
   )
 }

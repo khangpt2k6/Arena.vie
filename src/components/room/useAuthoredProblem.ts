@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { countCases, readAuthored, readCases } from '../../lib/room/problem'
+import {
+  countCases,
+  readAuthored,
+  readCases,
+  useAuthored as setRoomUsesAuthored,
+} from '../../lib/room/problem'
 import type { AuthoredCase, AuthoredProblem } from '../../lib/room/problem'
 
 /**
@@ -70,6 +75,15 @@ export async function readUsesCustom(roomId: string): Promise<boolean> {
     .maybeSingle()
   if (error) throw new Error(error.message)
   return Boolean(data?.uses_custom_problem)
+}
+
+/**
+ * Turns the room on or off the authored problem, and checks that it moved,
+ * for the reason above.
+ */
+export async function setUsesCustom(roomId: string, on: boolean): Promise<void> {
+  await setRoomUsesAuthored(roomId, on)
+  if ((await readUsesCustom(roomId)) !== on) throw new Error('Room did not change.')
 }
 
 export function useAuthoredProblem(roomId: string): AuthoredState {
