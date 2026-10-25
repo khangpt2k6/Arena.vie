@@ -59,7 +59,7 @@ export function levelSpec(spec: LeetCodeSpec, level: number): LeetCodeLevel {
  * to the harness through PRELUDE_MARK, so a file that passes on LeetCode
  * passes here without adding imports.
  */
-const PY_IMPORTS =
+export const PY_IMPORTS =
   'from typing import *; from collections import *; from heapq import *; from bisect import *; ' +
   'from itertools import *; from functools import *; from math import *; ' +
   'import collections, heapq, bisect, itertools, functools, math, string, re; from builtins import *'

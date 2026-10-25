@@ -60,8 +60,20 @@ export interface LanguageRuntime {
    * file commands itself. Optional because only the Python runtime has it.
    */
   runCommand?(request: CommandRequest): Promise<CommandResult>
+  /** Underlines for the editor. Optional because only the Python runtime has it. */
+  lint?(code: string): Promise<Diagnostic[]>
   /** Drops the underlying worker so the next run starts clean. */
   reset(): void
+}
+
+/** One underline. Lines and columns are 1-based, columns in UTF-16 units, as Monaco counts. */
+export interface Diagnostic {
+  severity: 'error' | 'warning'
+  message: string
+  line: number
+  column: number
+  endLine: number
+  endColumn: number
 }
 
 export interface CommandRequest {

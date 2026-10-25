@@ -2,6 +2,8 @@
 import harnessSource from './py/harness.py?raw'
 import analyzerSource from './py/analyzer.py?raw'
 import workspaceSource from './py/workspace.py?raw'
+import lintSource from './py/lint.py?raw'
+import { PY_IMPORTS } from '../../problems/leetcode'
 
 const PYODIDE_VERSION = 'v0.28.3'
 const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`
@@ -13,6 +15,7 @@ type Incoming =
   | { type: 'runIo'; id: number; userCode: string; input: string }
   | { type: 'analyze'; id: number; userCode: string; starterCode?: string; functional?: boolean }
   | { type: 'command'; id: number; files: string; command: string }
+  | { type: 'lint'; id: number; userCode: string }
 
 interface PyModule {
   oop_arena_run?: (a: string, b: string, c: string) => string
@@ -20,11 +23,14 @@ interface PyModule {
   analyze?: (a: string, functional: boolean) => string
   review_fix?: (starter: string, submission: string) => string
   run_command?: (files: string, command: string) => string
+  lint?: (source: string) => string
+  set_prelude?: (source: string) => void
 }
 
 let harness: PyModule | null = null
 let analyzer: PyModule | null = null
 let workspace: PyModule | null = null
+let linter: PyModule | null = null
 let booting: Promise<void> | null = null
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope
@@ -34,7 +40,7 @@ function post(message: unknown) {
 }
 
 async function boot(): Promise<void> {
-  if (harness && analyzer && workspace) return
+  if (harness && analyzer && workspace && linter) return
   if (!booting) {
     booting = (async () => {
       post({ type: 'progress', message: 'Downloading the Python runtime, about 10MB on first load' })
@@ -45,10 +51,13 @@ async function boot(): Promise<void> {
       py.FS.writeFile(`${MODULE_DIR}/oop_harness.py`, harnessSource, { encoding: 'utf8' })
       py.FS.writeFile(`${MODULE_DIR}/oop_analyzer.py`, analyzerSource, { encoding: 'utf8' })
       py.FS.writeFile(`${MODULE_DIR}/oop_workspace.py`, workspaceSource, { encoding: 'utf8' })
+      py.FS.writeFile(`${MODULE_DIR}/oop_lint.py`, lintSource, { encoding: 'utf8' })
       py.runPython(`import sys\nsys.path.insert(0, ${JSON.stringify(MODULE_DIR)})`)
       harness = py.pyimport('oop_harness')
       analyzer = py.pyimport('oop_analyzer')
       workspace = py.pyimport('oop_workspace')
+      linter = py.pyimport('oop_lint')
+      linter!.set_prelude!(PY_IMPORTS)
     })().catch((error) => {
       booting = null
       throw error
@@ -82,6 +91,8 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
     if (message.type === 'run') {
       const raw = harness!.oop_arena_run!(message.userCode, message.runnerCode, message.input)
       post({ type: 'runResult', id, payload: raw })
+    } else if (message.type === 'lint') {
+      post({ type: 'lintResult', id, payload: linter!.lint!(message.userCode) })
     } else if (message.type === 'command') {
       // A codebase problem's terminal: the files are written into a fresh
       // folder, one shell line runs there, and the folder is thrown away.

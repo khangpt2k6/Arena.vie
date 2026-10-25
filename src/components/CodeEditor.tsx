@@ -4,6 +4,7 @@ import Editor, { type OnMount } from '@monaco-editor/react'
 // uses, and defines both themes. See src/lib/monacoBoot.ts.
 import '../lib/monacoBoot'
 import { EDITOR_FONT, editorThemeName } from '../lib/editorTheme'
+import { attachLint } from '../lib/lint'
 import { useResolvedTheme } from '../hooks/useTheme'
 
 interface Props {
@@ -74,8 +75,9 @@ export default function CodeEditor({
       language={language}
       value={value}
       onChange={(next) => onChange(next ?? '')}
-      onMount={(instance) => {
+      onMount={(instance, monaco) => {
         editorRef.current = instance
+        attachLint(instance, monaco)
       }}
       theme={editorThemeName(theme)}
       loading={<span className="text-xs text-muted">Loading</span>}
@@ -88,6 +90,9 @@ export default function CodeEditor({
       wrapperProps={{ className: 'min-w-0' }}
       options={{
         readOnly,
+        // Monaco hides lint underlines on a read-only editor by default, and
+        // this one is read-only until the visitor signs in.
+        renderValidationDecorations: 'on',
         fontSize: 14,
         lineHeight: 22,
         fontFamily: EDITOR_FONT,

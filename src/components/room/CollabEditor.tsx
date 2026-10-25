@@ -10,6 +10,7 @@ import * as Y from 'yjs'
 import type { Awareness } from 'y-protocols/awareness'
 import { MonacoBinding } from 'y-monaco'
 import { EDITOR_FONT, editorThemeName } from '../../lib/editorTheme'
+import { attachLint } from '../../lib/lint'
 import { useResolvedTheme } from '../../hooks/useTheme'
 
 interface Props {
@@ -80,6 +81,8 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
     // newlines. Pinning both ends to LF removes the disagreement.
     model.setEOL(monaco.editor.EndOfLineSequence.LF)
     bindingRef.current = new MonacoBinding(text, model, new Set([instance]), awareness)
+    // Each seat lints its own copy, so a remote edit is underlined here too.
+    attachLint(instance, monaco)
   }
 
   useEffect(() => {
@@ -100,6 +103,8 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
       wrapperProps={{ className: 'min-w-0' }}
       options={{
         readOnly,
+        // Underlines show on a read-only seat too. Monaco's default hides them.
+        renderValidationDecorations: 'on',
         fontSize: 14,
         lineHeight: 22,
         fontFamily: EDITOR_FONT,

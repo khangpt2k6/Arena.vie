@@ -2,6 +2,7 @@ import Editor from '@monaco-editor/react'
 // Side effect import: loads Monaco and defines both themes. See src/lib/monacoBoot.ts.
 import '../../lib/monacoBoot'
 import { EDITOR_FONT, editorThemeName } from '../../lib/editorTheme'
+import { attachLint } from '../../lib/lint'
 import { useResolvedTheme } from '../../hooks/useTheme'
 import { monacoLanguage } from './workspaceState'
 
@@ -37,9 +38,12 @@ export default function WorkspaceEditor({ modelPath, path, value, onChange, read
         // Files save as you type. Swallow Ctrl+S so the browser does not
         // offer to save the page.
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => undefined)
+        attachLint(editor, monaco)
       }}
       options={{
         readOnly,
+        // Underlines show on a read-only file too. Monaco's default hides them.
+        renderValidationDecorations: 'on',
         fontSize: 14,
         lineHeight: 22,
         fontFamily: EDITOR_FONT,

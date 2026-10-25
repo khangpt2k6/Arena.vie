@@ -1,5 +1,12 @@
 import PythonWorker from './python.worker.ts?worker'
-import type { CommandRequest, CommandResult, LanguageRuntime, RunRequest, RunResult } from './types'
+import type {
+  CommandRequest,
+  CommandResult,
+  Diagnostic,
+  LanguageRuntime,
+  RunRequest,
+  RunResult,
+} from './types'
 
 interface Pending {
   resolve: (payload: string) => void
@@ -187,6 +194,15 @@ class PythonRuntime implements LanguageRuntime {
     return this.dispatch({ type: 'analyze', userCode, starterCode, functional }, 15000)
   }
 
+  /**
+   * No timeout: a lint queued behind a long run would otherwise hit it and
+   * tear the worker down, killing the run the candidate is waiting on.
+   */
+  async lint(code: string): Promise<Diagnostic[]> {
+    await this.ensureReady()
+    return JSON.parse(await this.dispatch({ type: 'lint', userCode: code }, null)) as Diagnostic[]
+  }
+
   reset(): void {
     this.teardown(new Error('The runtime was restarted'))
   }
@@ -224,16 +240,19 @@ class PythonRuntime implements LanguageRuntime {
 
   private dispatch(
     message: Record<string, unknown>,
-    timeoutMs: number,
+    timeoutMs: number | null,
   ): Promise<string> {
     const worker = this.worker
     if (!worker) return Promise.reject(new Error('The runtime is not ready'))
     const id = ++this.seq
 
     return new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.teardown(new TimeoutError())
-      }, timeoutMs)
+      const timer =
+        timeoutMs === null
+          ? undefined
+          : setTimeout(() => {
+              this.teardown(new TimeoutError())
+            }, timeoutMs)
 
       this.pending.set(id, {
         resolve: (payload) => {

@@ -57,7 +57,7 @@ export function prewarm(id: LanguageId = DEFAULT_LANGUAGE): void {
   }
 }
 
-export type { LanguageId, LanguageRuntime, RunRequest, RunResult } from './types'
+export type { Diagnostic, LanguageId, LanguageRuntime, RunRequest, RunResult } from './types'
 
 // Dev only handle so browser automation can exercise a runtime directly.
 if (import.meta.env.DEV) {
