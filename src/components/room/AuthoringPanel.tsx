@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   addCase,
+  addCases,
+  deleteAllCases,
   deleteCase,
   nextOrdinal,
   saveAuthored,
@@ -8,6 +10,8 @@ import {
   useAuthored as setRoomUsesAuthored,
 } from '../../lib/room/problem'
 import type { AuthoredCase } from '../../lib/room/problem'
+import { pairFiles, parseCases } from '../../lib/room/importCases'
+import type { ImportResult } from '../../lib/room/importCases'
 import type { AuthoredState } from './useAuthoredProblem'
 import { readUsesCustom } from './useAuthoredProblem'
 import { AuthoredStatement } from './AuthoredStatement'
@@ -127,6 +131,9 @@ export function AuthoringPanel({
 }: Props) {
   const [tab, setTab] = useState<'write' | 'preview'>('write')
   const [save, run, clearSave] = useSaver()
+  const [importing, setImporting] = useState(false)
+  const [syntax, setSyntax] = useState(false)
+  const statementId = useId()
   const { problem, cases, counts } = state
 
   const [title, setTitle] = useDraft(problem?.title ?? '', (value) =>
@@ -243,20 +250,41 @@ export function AuthoringPanel({
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder="Merge two billing periods"
-                className="room-focus w-full rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] text-ink outline-none focus:border-brand focus:bg-surface"
+                className="room-field px-3 py-2 text-[13px]"
               />
             </Field>
 
-            <Field label="Statement" hint="Markdown works">
+            {/* Not a Field: the Markdown button would become the label's
+                control, and a click on the word Statement would press it. */}
+            <div>
+              <div className="mb-1 flex items-center gap-2">
+                <label htmlFor={statementId} className="text-[12px] font-semibold text-ink">
+                  Statement
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setSyntax((open) => !open)}
+                  aria-expanded={syntax}
+                  title="Markdown formatting"
+                  className="press room-focus ml-auto flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted hover:bg-(--room-hover) hover:text-ink"
+                >
+                  <MarkdownIcon />
+                  Markdown supported
+                </button>
+              </div>
+              {syntax && <MarkdownSheet onPreview={() => setTab('preview')} />}
               <textarea
+                id={statementId}
                 value={statement}
                 onChange={(event) => setStatement(event.target.value)}
                 spellCheck
                 rows={12}
-                placeholder="Read two ints from stdin, print their sum."
-                className="room-focus w-full resize-y rounded-lg border border-line bg-surface-alt px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:bg-surface"
+                placeholder={
+                  'Read two ints from stdin, print their sum.\n\n## Input\nOne line: `a b`\n\n## Constraints\n- 1 <= a, b <= 10^9'
+                }
+                className="room-field resize-y px-3 py-2 text-[13px] leading-6"
               />
-            </Field>
+            </div>
 
             <Field label="Starter code">
               <textarea
@@ -265,14 +293,14 @@ export function AuthoringPanel({
                 spellCheck={false}
                 rows={6}
                 placeholder={'import sys\n\ndef main() -> None:\n    ...\n\nmain()'}
-                className="room-focus w-full resize-y rounded-lg border border-line bg-surface-alt px-3 py-2 font-mono text-[12px] leading-5 text-ink outline-none focus:border-brand focus:bg-surface"
+                className="room-field resize-y px-3 py-2 font-mono text-[12px] leading-5"
               />
               <button
                 type="button"
                 onClick={() => onSeedStarter(starter)}
                 disabled={!starter.trim()}
                 title="Replaces editor contents"
-                className="press room-focus mt-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:bg-surface-alt disabled:opacity-40"
+                className="press room-focus mt-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:bg-(--room-hover) disabled:opacity-40"
               >
                 Load into editor
               </button>
@@ -285,18 +313,33 @@ export function AuthoringPanel({
               <span className="text-[11px] tabular-nums text-muted">
                 {counts.visible} shown · {counts.hidden} hidden
               </span>
-              <button
-                type="button"
-                onClick={add}
-                className="press room-focus ml-auto flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-surface-alt"
-              >
-                <PlusIcon />
-                Add case
-              </button>
+              <span className="ml-auto flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setImporting((open) => !open)}
+                  aria-expanded={importing}
+                  className="press room-focus flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-(--room-hover)"
+                >
+                  <ImportIcon />
+                  Import
+                </button>
+                <button
+                  type="button"
+                  onClick={add}
+                  className="press room-focus flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-(--room-hover)"
+                >
+                  <PlusIcon />
+                  Add case
+                </button>
+              </span>
             </div>
 
+            {importing && (
+              <ImportCases roomId={roomId} existing={cases} run={run} onClose={() => setImporting(false)} />
+            )}
+
             {cases.length === 0 ? (
-              <p className="mt-2.5 text-[11px] leading-5 text-muted">No cases yet.</p>
+              !importing && <p className="mt-2.5 text-[11px] leading-5 text-muted">No cases yet.</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {cases.map((entry, index) => (
@@ -464,34 +507,277 @@ function CaseEditor({
         )}
       </div>
 
+      {/* Named as the console names them, so the case the interviewer writes
+          and the case the candidate reads use the same two words. */}
       <div className="grid grid-cols-1 gap-2 p-2 lg:grid-cols-2">
         <label className="block min-w-0">
-          <span className="mb-1 block text-[10px] font-medium tracking-wide text-muted uppercase">
-            Stdin
-          </span>
+          <span className="mb-1 block text-[11px] font-medium text-muted">Input</span>
           <textarea
             value={input}
             onChange={(event) => setInput(event.target.value)}
             spellCheck={false}
             rows={3}
-            className="room-focus w-full resize-y rounded border border-line bg-surface-alt px-2 py-1.5 font-mono text-[11px] leading-5 text-ink outline-none focus:border-brand focus:bg-surface"
+            className="room-field resize-y rounded-md px-2 py-1.5 font-mono text-[11px] leading-5"
           />
         </label>
         <label className="block min-w-0">
-          <span className="mb-1 block text-[10px] font-medium tracking-wide text-muted uppercase">
-            Expected stdout
-          </span>
+          <span className="mb-1 block text-[11px] font-medium text-muted">Expected output</span>
           <textarea
             value={expected}
             onChange={(event) => setExpected(event.target.value)}
             spellCheck={false}
             rows={3}
-            className="room-focus w-full resize-y rounded border border-line bg-surface-alt px-2 py-1.5 font-mono text-[11px] leading-5 text-ink outline-none focus:border-brand focus:bg-surface"
+            className="room-field resize-y rounded-md px-2 py-1.5 font-mono text-[11px] leading-5"
           />
         </label>
       </div>
 
     </li>
+  )
+}
+
+const IMPORT_PLACEHOLDER = `Input:
+2 3
+Output:
+5
+
+Input:
+10 -4
+Output:
+6`
+
+/**
+ * Paste many cases at once, or drop the case files a judge exports.
+ *
+ * What was read is shown before anything is written, so a paste that split
+ * wrong is caught here and not after thirty bad rows land in every seat.
+ */
+function ImportCases({
+  roomId,
+  existing,
+  run,
+  onClose,
+}: {
+  roomId: string
+  existing: AuthoredCase[]
+  run: (job: () => Promise<void>) => Promise<void>
+  onClose: () => void
+}) {
+  const [source, setSource] = useState('')
+  const [fromFiles, setFromFiles] = useState<{ result: ImportResult; names: string } | null>(null)
+  const [hidden, setHidden] = useState(false)
+  const [replace, setReplace] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
+  const parsed = useMemo(() => fromFiles?.result ?? parseCases(source), [fromFiles, source])
+
+  const readFiles = async (list: FileList | null) => {
+    if (!list?.length) return
+    const files = await Promise.all(
+      [...list].map(async (file) => ({ name: file.webkitRelativePath || file.name, text: await file.text() })),
+    )
+    const paired = pairFiles(files)
+    if (paired) {
+      setFromFiles({ result: paired, names: `${files.length} files` })
+      setSource('')
+    } else {
+      // One cases.json or cases.txt reads exactly as if it had been pasted.
+      setFromFiles(null)
+      setSource(files.map((file) => file.text).join('\n\n'))
+    }
+  }
+
+  const commit = () =>
+    void run(async () => {
+      const keep = replace ? [] : existing
+      if (replace) await deleteAllCases(roomId)
+      await addCases(
+        roomId,
+        parsed.cases.map((entry, index) => ({
+          name: entry.name || `Case ${keep.length + index + 1}`,
+          input: entry.input,
+          expected: entry.expected,
+          hidden: entry.hidden || hidden,
+        })),
+        nextOrdinal(keep),
+      )
+      onClose()
+    })
+
+  const count = parsed.cases.length
+  const from = { json: 'JSON', blocks: 'Input/Output blocks', files: fromFiles?.names ?? 'files' }
+
+  return (
+    <div className="mt-2 rounded-lg border border-line bg-surface p-2.5">
+      {fromFiles ? (
+        <div className="flex items-center gap-2 rounded-md bg-surface-alt px-2.5 py-2 text-[12px] text-ink-soft">
+          <FileIcon />
+          <span className="min-w-0 flex-1 truncate">Paired {fromFiles.names} by number</span>
+          <button
+            type="button"
+            onClick={() => setFromFiles(null)}
+            className="press room-focus rounded px-1 text-[11px] text-muted hover:text-ink"
+          >
+            Clear
+          </button>
+        </div>
+      ) : (
+        <textarea
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            if (!event.dataTransfer.files.length) return
+            event.preventDefault()
+            void readFiles(event.dataTransfer.files)
+          }}
+          spellCheck={false}
+          rows={8}
+          autoFocus
+          aria-label="Cases to import"
+          placeholder={IMPORT_PLACEHOLDER}
+          className="room-field resize-y rounded-md px-2.5 py-2 font-mono text-[11px] leading-5"
+        />
+      )}
+
+      <p className="mt-1.5 text-[11px] leading-5 text-muted">
+        Paste <span className="font-medium text-ink-soft">Input:</span> /{' '}
+        <span className="font-medium text-ink-soft">Output:</span> blocks, LeetCode or HackerRank
+        examples, or JSON like <code className="font-mono text-[10.5px] text-ink-soft">[{'{'}"input", "expected"{'}'}]</code>.
+        HackerRank <code className="font-mono text-[10.5px] text-ink-soft">input00.txt</code> /{' '}
+        <code className="font-mono text-[10.5px] text-ink-soft">output00.txt</code> files can be dropped in.
+      </p>
+
+      {parsed.error ? (
+        <p className="mt-2 text-[11px] font-medium text-grade-fail">{parsed.error}</p>
+      ) : count > 0 ? (
+        <div className="mt-2">
+          <p className="text-[11px] text-ink-soft">
+            <span className="font-semibold text-ink tabular-nums">{count}</span>{' '}
+            {count === 1 ? 'case' : 'cases'} from {parsed.format ? from[parsed.format] : 'paste'}
+            {parsed.missingExpected > 0 && (
+              <span className="text-grade-fail">
+                {' '}· {parsed.missingExpected} without expected output
+              </span>
+            )}
+          </p>
+          <ul className="mt-1 space-y-0.5">
+            {parsed.cases.slice(0, 3).map((entry, index) => (
+              <li key={index} className="flex min-w-0 items-baseline gap-2 font-mono text-[10.5px] text-muted">
+                <span className="shrink-0 tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+                <span className="min-w-0 truncate text-ink-soft">{firstLine(entry.input) || '(no input)'}</span>
+                <span className="shrink-0" aria-hidden>→</span>
+                <span className="min-w-0 truncate text-ink-soft">{firstLine(entry.expected) || '(none)'}</span>
+                {entry.hidden && <span className="shrink-0 font-sans">hidden</span>}
+              </li>
+            ))}
+            {count > 3 && <li className="text-[10.5px] text-muted">and {count - 3} more</li>}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-muted">
+          <input
+            type="checkbox"
+            checked={hidden}
+            onChange={(event) => setHidden(event.target.checked)}
+            className="room-focus h-3.5 w-3.5 accent-ink"
+          />
+          All hidden
+        </label>
+        {existing.length > 0 && (
+          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-muted">
+            <input
+              type="checkbox"
+              checked={replace}
+              onChange={(event) => setReplace(event.target.checked)}
+              className="room-focus h-3.5 w-3.5 accent-ink"
+            />
+            Replace the {existing.length} current
+          </label>
+        )}
+        <span className="ml-auto flex items-center gap-1.5">
+          <input
+            ref={picker}
+            type="file"
+            multiple
+            accept=".txt,.in,.out,.json,.ans,text/plain,application/json"
+            className="hidden"
+            onChange={(event) => {
+              void readFiles(event.target.files)
+              event.target.value = ''
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => picker.current?.click()}
+            className="press room-focus flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:bg-(--room-hover)"
+          >
+            <FileIcon />
+            Files
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="press room-focus rounded-lg px-2 py-0.5 text-[11px] font-medium text-muted hover:bg-(--room-hover) hover:text-ink"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={commit}
+            disabled={!count || Boolean(parsed.error)}
+            className="press room-focus rounded-lg bg-ink px-2.5 py-0.5 text-[11px] font-semibold text-surface hover:bg-ink-soft disabled:opacity-40"
+          >
+            {replace ? 'Replace with' : 'Add'} {count || ''} {count === 1 ? 'case' : 'cases'}
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function firstLine(text: string): string {
+  const [line, ...rest] = text.split('\n')
+  return rest.length ? `${line} …` : line
+}
+
+const MARKDOWN_SYNTAX: [string, string][] = [
+  ['## Input', 'heading'],
+  ['**bold**  *italic*', 'emphasis'],
+  ['`x = 1`', 'inline code'],
+  ['```python', 'code block, closed by ```'],
+  ['- item  /  1. item', 'lists'],
+  ['| a | b |', 'table, then | - | - |'],
+  ['[text](https://…)', 'link'],
+  ['> note', 'quote'],
+]
+
+/** The marks the statement understands, right where they are typed. */
+function MarkdownSheet({ onPreview }: { onPreview: () => void }) {
+  return (
+    <div className="mb-1.5 rounded-lg bg-surface-alt px-2.5 py-2">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[11px] leading-5">
+        {MARKDOWN_SYNTAX.map(([mark, means]) => (
+          <div key={mark} className="contents">
+            <dt className="font-mono text-[10.5px] whitespace-pre text-ink">{mark}</dt>
+            <dd className="text-muted">{means}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-1.5 text-[11px] leading-5 text-muted">
+        A new line stays a new line. Titles pasted from a judge, like Input Format or
+        Constraints, turn into headings.{' '}
+        <button
+          type="button"
+          onClick={onPreview}
+          className="press room-focus rounded font-medium text-ink-soft underline decoration-line-strong underline-offset-2 hover:text-ink"
+        >
+          Preview
+        </button>{' '}
+        shows what the candidate reads.
+      </p>
+    </div>
   )
 }
 
@@ -551,6 +837,35 @@ function PlusIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
       <path d="M8 3.4v9.2M3.4 8h9.2" />
+    </svg>
+  )
+}
+
+/** The Markdown mark: an M beside a down arrow. */
+function MarkdownIcon() {
+  return (
+    <svg viewBox="0 0 20 14" className="h-3 w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="0.65" y="0.65" width="18.7" height="12.7" rx="2.2" />
+      <path d="M3.6 10V4l2.4 3 2.4-3v6" />
+      <path d="M13.8 4v5.6M11.6 7.6l2.2 2.4 2.2-2.4" />
+    </svg>
+  )
+}
+
+function ImportIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M8 2.6v7.2M5 6.9 8 9.8l3-2.9" />
+      <path d="M3 10.6v2h10v-2" />
+    </svg>
+  )
+}
+
+function FileIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 1.8h5l3 3v9.4H4z" />
+      <path d="M9 1.8v3h3" />
     </svg>
   )
 }

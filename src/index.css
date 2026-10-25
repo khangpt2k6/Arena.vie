@@ -649,6 +649,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .prose-compact pre { @apply my-2.5 px-3 py-2 text-[12px] leading-[1.55]; }
 .prose-compact h1, .prose-compact h2, .prose-compact h3, .prose-compact h4 { @apply mt-4 mb-1.5 text-[14px]; }
 .prose-problem table { @apply my-4 w-full border-collapse text-[13px] leading-6; }
+/* An authored statement is free markdown, so it can carry these too. */
+.prose-problem a { @apply font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand; }
+.prose-problem blockquote { @apply my-3 border-l-2 border-line-strong pl-3 text-ink-soft; }
+.prose-problem hr { @apply my-5 border-line; }
 .prose-problem p.note { @apply my-4 rounded-xl bg-surface-alt/70 px-3.5 py-2.5 text-[13px] leading-6 text-muted ring-1 ring-inset ring-line; }
 .prose-problem th, .prose-problem td { @apply border border-line px-3 py-1.5 text-left align-top; }
 .prose-problem th { @apply bg-surface-alt/70 text-[12px] font-bold text-ink; }
@@ -2079,6 +2083,27 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 /* ---------- authoring ---------- */
+
+/* A field on a room tile is the work tone, the same paper as the editor, set
+   on the reading tile around it. Focus is one aurora ring on the border
+   itself: the offset ring the buttons take reads as two outlines around a box
+   this large. */
+.room-field {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--room-line);
+  border-radius: 0.5rem;
+  background: var(--room-work);
+  color: var(--room-ink);
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.room-field::placeholder { color: var(--room-ink-4); }
+.room-field:hover { border-color: color-mix(in srgb, var(--room-ink-4) 55%, var(--room-line)); }
+.room-field:focus {
+  border-color: var(--room-aurora-text);
+  box-shadow: 0 0 0 1px var(--room-aurora-text);
+}
 
 .authoring-mode {
   display: flex;

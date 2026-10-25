@@ -1,128 +1,87 @@
-import { escapeHtml, highlightCodeBlocks } from '../../lib/highlight'
+import { Marked } from 'marked'
+import type { Tokens } from 'marked'
+import { codeBlock, escapeHtml, highlightPython } from '../../lib/highlight'
 
 /**
- * Light markdown for a statement an interviewer types during the interview.
+ * Markdown for a statement an interviewer types or pastes during the interview.
  *
- * The built-in problems ship hand written HTML. An authored problem is typed
- * into a textarea mid interview, so it gets the few marks anybody reaches for
- * without thinking: headings, bold, italics, code, fences, lists, rules.
+ * GitHub flavoured, because that is what a statement pasted from a doc, a
+ * LeetCode page or a chat with a model is already written in: tables, links,
+ * quotes and fences included. A line break is a line break, so an example
+ * pasted without a fence still reads as the lines it was written as.
  *
- * Every character is escaped before a single tag is added, so the only HTML in
- * the output is the HTML this file wrote. A statement is content the candidate
- * reads, and it must never be a way to put script in their page.
+ * The statement is content the candidate reads, written by someone else, so
+ * it is treated like model output: raw HTML is shown as text, only http links
+ * survive, and an image is reduced to its alt text so the page loads nothing.
  */
+const statementMarked = new Marked({
+  gfm: true,
+  breaks: true,
+  async: false,
+  renderer: {
+    html(token: Tokens.HTML | Tokens.Tag) {
+      return escapeHtml(token.text)
+    },
+    link(token: Tokens.Link) {
+      const inner = this.parser.parseInline(token.tokens)
+      return /^https?:\/\//i.test(token.href)
+        ? `<a href="${escapeHtml(token.href)}" target="_blank" rel="noreferrer noopener">${inner}</a>`
+        : inner
+    },
+    image(token: Tokens.Image) {
+      return escapeHtml(token.text)
+    },
+    // h1 and h2 both land on h3, because the panel already has a title above
+    // it and a second page level heading inside would read as a mistake.
+    heading(token: Tokens.Heading) {
+      const level = Math.min(token.depth + 2, 4)
+      return `<h${level}>${this.parser.parseInline(token.tokens)}</h${level}>`
+    },
+  },
+})
 
-/** Inline marks, applied to text that has already been escaped. */
-function inline(text: string): string {
-  return (
-    text
-      // Code first: what is inside a span of backticks keeps its asterisks.
-      .replace(/`([^`]+)`/g, (_all, body: string) => `<code>${body}</code>`)
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-  )
+const FENCE = /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g
+
+function unescape(html: string): string {
+  return html
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
 }
 
-interface Block {
-  kind: 'ul' | 'ol'
-  items: string[]
+// The section names a statement copied off HackerRank or LeetCode arrives
+// with, each alone on its line and with no markdown left on it.
+const SECTION =
+  /^(problem( description| statement)?|description|function description|input( format)?|output( format)?|constraints|examples?( \d+)?|sample (input|output|case)( \d+)?|explanation( \d+)?|notes?|returns|follow[- ]up)\s*:?$/i
+
+/**
+ * Makes a bare section line a heading.
+ *
+ * Pasted from a judge's page, "Input Format" is a line of plain text, and as a
+ * paragraph it ran into the sentence after it: "Input Format A single line
+ * containing...". Fences are left alone, since a line of code is never a title.
+ */
+function promoteSections(source: string): string {
+  let fenced = false
+  return source
+    .split('\n')
+    .map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
+      if (fenced) return line
+      const title = line.trim()
+      return SECTION.test(title) ? `### ${title.replace(/\s*:$/, '')}` : line
+    })
+    .join('\n')
 }
 
 export function renderStatement(source: string): string {
-  const lines = escapeHtml(source.replace(/\r\n/g, '\n')).split('\n')
-  const out: string[] = []
-  let list: Block | null = null
-  let fence: string[] | null = null
-  let paragraph: string[] = []
-
-  const closeList = () => {
-    if (!list) return
-    const tag = list.kind
-    out.push(`<${tag}>${list.items.map((item) => `<li>${inline(item)}</li>`).join('')}</${tag}>`)
-    list = null
-  }
-
-  const closeParagraph = () => {
-    if (!paragraph.length) return
-    out.push(`<p>${inline(paragraph.join(' '))}</p>`)
-    paragraph = []
-  }
-
-  const flush = () => {
-    closeParagraph()
-    closeList()
-  }
-
-  for (const line of lines) {
-    // A fence swallows everything until the closing one, verbatim.
-    if (/^\s*```/.test(line)) {
-      if (fence) {
-        out.push(`<pre><code>${fence.join('\n')}</code></pre>`)
-        fence = null
-      } else {
-        flush()
-        fence = []
-      }
-      continue
-    }
-    if (fence) {
-      fence.push(line)
-      continue
-    }
-
-    if (!line.trim()) {
-      flush()
-      continue
-    }
-
-    const heading = /^(#{1,4})\s+(.*)$/.exec(line)
-    if (heading) {
-      flush()
-      // h1 and h2 both land on h3, because the panel already has a title above
-      // it and a second page level heading inside would read as a mistake.
-      const level = Math.min(heading[1].length + 2, 4)
-      out.push(`<h${level}>${inline(heading[2].trim())}</h${level}>`)
-      continue
-    }
-
-    if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {
-      flush()
-      out.push('<hr />')
-      continue
-    }
-
-    const bullet = /^\s*[-*]\s+(.*)$/.exec(line)
-    if (bullet) {
-      closeParagraph()
-      if (list?.kind !== 'ul') {
-        closeList()
-        list = { kind: 'ul', items: [] }
-      }
-      list.items.push(bullet[1])
-      continue
-    }
-
-    const numbered = /^\s*\d+[.)]\s+(.*)$/.exec(line)
-    if (numbered) {
-      closeParagraph()
-      if (list?.kind !== 'ol') {
-        closeList()
-        list = { kind: 'ol', items: [] }
-      }
-      list.items.push(numbered[1])
-      continue
-    }
-
-    closeList()
-    paragraph.push(line.trim())
-  }
-
-  // An unclosed fence is a statement still being typed, not an error.
-  if (fence) out.push(`<pre><code>${fence.join('\n')}</code></pre>`)
-  flush()
-  // Colouring happens last, over the finished HTML, so a fence here gets the
-  // same treatment as one in a built-in statement: one code path, one look.
-  // It only ever rewrites the <pre><code> this file wrote, and it puts back
-  // the escaping it undoes, so nothing typed into the textarea escapes.
-  return highlightCodeBlocks(out.join(''))
+  const rendered = statementMarked.parse(promoteSections(source.replace(/\r\n/g, '\n'))) as string
+  // Rooms are Python, so an unlabelled fence is coloured as Python. Any other
+  // language stays plain, since a shell line coloured as Python reads wrong.
+  return rendered.replace(FENCE, (_full, language: string | undefined, body: string) => {
+    const text = unescape(body).replace(/\n$/, '')
+    return codeBlock(!language || language === 'python' || language === 'py' ? highlightPython(text) : escapeHtml(text))
+  })
 }

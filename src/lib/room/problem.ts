@@ -157,6 +157,37 @@ export async function addCase(
   if (error) throw new Error(error.message)
 }
 
+/**
+ * Many cases in one insert, numbered on from `firstOrdinal`. One request
+ * rather than one per case, so thirty pasted cases are one round trip and one
+ * burst of realtime events that every seat folds into a single reload.
+ */
+export async function addCases(
+  roomId: string,
+  entries: Omit<AuthoredCase, 'id' | 'ordinal'>[],
+  firstOrdinal: number,
+): Promise<void> {
+  const { error } = await client()
+    .from('room_cases')
+    .insert(
+      entries.map((entry, index) => ({
+        room_id: roomId,
+        ordinal: firstOrdinal + index,
+        name: entry.name,
+        input: entry.input,
+        expected: entry.expected,
+        hidden: entry.hidden,
+      })),
+    )
+  if (error) throw new Error(error.message)
+}
+
+/** Every case in the room, for an import that replaces rather than adds. */
+export async function deleteAllCases(roomId: string): Promise<void> {
+  const { error } = await client().from('room_cases').delete().eq('room_id', roomId)
+  if (error) throw new Error(error.message)
+}
+
 export async function updateCase(
   id: number,
   patch: Partial<Omit<AuthoredCase, 'id'>>,
