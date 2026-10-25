@@ -711,17 +711,8 @@ export function RoomVideo({
     if (!frame || state?.screen === false || state?.alive === false) return undefined
     return frame
   }
-  const open = Math.max(0, SEATS - seats.length)
-
-  // A switch that is on (muted, camera off) sits pressed into a recessed
-  // well rather than turning red: red in the room is kept for failure, and a
-  // muted mic is a choice. The slashed icon already says which way it is.
-  const iconButton = (active: boolean) =>
-    `press room-focus grid h-6 w-6 place-items-center rounded-md border disabled:opacity-50 ${
-      active
-        ? 'border-(--room-ink-4) bg-(--room-inset) text-ink'
-        : 'border-line bg-surface text-ink-soft hover:bg-(--room-hover)'
-    }`
+  // One open chair, and only to square a two column row.
+  const open = seats.length < SEATS && seats.length % 2 === 1 ? 1 : 0
 
   // Folded: the header alone, as its own tile, and it is the way back. No
   // tiles means no media elements, so no sound from this call either.
@@ -749,12 +740,13 @@ export function RoomVideo({
   }
 
   return (
-    // A tile of its own, so whatever height the drag gives it, the space
-    // under the seats belongs to the call rather than reading as a hole in
-    // the sidebar. The header is chrome in the control tone and stays put
-    // while the seats scroll.
-    <section className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto rounded-lg bg-(--room-reading)">
-      <div className="sticky top-0 z-10 flex shrink-0 items-center gap-2 bg-surface-alt px-3 py-2">
+    // A tile of its own: who is on at the top, the seats in the middle, and
+    // the controls along the bottom edge, where Meet, Zoom and CoderPad all
+    // keep them. Up in the header they shared a strip with the title and the
+    // eye skipped them; pinned to the bottom they stay in reach whatever
+    // height the drag gives the panel, while only the seats scroll.
+    <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg bg-(--room-reading)">
+      <div className="flex shrink-0 items-center gap-2 bg-surface-alt px-3 py-2">
         <span className="text-muted" aria-hidden>
           <MicIcon />
         </span>
@@ -762,148 +754,154 @@ export function RoomVideo({
         <span className="truncate text-[11px] tabular-nums text-muted">
           {joined === 0 ? 'nobody on' : `${joined} of ${SEATS} on`}
         </span>
+        {onElsewhere && !locked && (
+          <button
+            type="button"
+            onClick={() => onElsewhere(true)}
+            title="Hide the call (on Google Meet, Zoom...)"
+            aria-label="Hide the call"
+            className="press room-focus ml-auto grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted hover:bg-(--room-hover) hover:text-ink"
+          >
+            <HideIcon />
+          </button>
+        )}
+      </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          {on ? (
-            <>
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-pressed={muted}
-                title={muted ? 'Unmute' : 'Mute'}
-                className={iconButton(muted)}
-              >
-                {muted ? <MicOffIcon /> : <MicIcon />}
-              </button>
-              {locked ? (
-                // Said rather than silently missing, so nobody hunts for the
-                // camera switch mid interview.
-                <span
-                  className="inline-flex items-center gap-1 rounded-md px-1 text-[10px] font-semibold text-muted"
-                  title="Camera stays on in a proctored interview"
-                >
-                  <ShieldIcon />
-                  Camera on
-                </span>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void toggleCamera()}
-                    disabled={busy}
-                    aria-pressed={!cam}
-                    title={cam ? 'Camera off' : 'Camera on'}
-                    className={iconButton(!cam)}
-                  >
-                    {cam ? <CameraIcon /> : <CameraOffIcon />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={leave}
-                    title="Leave call"
-                    className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
-                  >
-                    <HangUpIcon />
-                    Leave
-                  </button>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => void join(false)}
-                disabled={!channel || busy}
-                title="Join with mic"
-                // Secondary to Submit, so neutral. Being on the call is the
-                // live state, and the seat's ring is what shows it.
-                className="press room-focus inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover) disabled:opacity-50"
-              >
-                <MicIcon />
-                Join
-              </button>
-              <button
-                type="button"
-                onClick={() => void join(true)}
-                disabled={!channel || busy}
-                title="Join with camera"
-                className={iconButton(false)}
-              >
-                <CameraIcon />
-              </button>
-            </>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {/* The taken seats, plus one open chair when it squares the row. Four
+            tiles always meant a second row of sleeping owls in a two person
+            interview, which pushed the panel into a scroll. Two columns beside
+            the editor; one band in the stacked layout, where vertical space is
+            the scarce thing. */}
+        <div className="grid grid-cols-4 gap-1.5 px-3 py-2.5 lg:grid-cols-2">
+          {seats.map((seat) =>
+            seat.isSelf ? (
+              <Tile
+                key={seat.userId || 'self'}
+                seat={seat}
+                stream={on ? localStream.current : null}
+                inCall={on}
+                muted={muted}
+                revision={cam}
+                self
+                unlock={unlock}
+              />
+            ) : (
+              <Tile
+                key={seat.userId}
+                seat={seat}
+                stream={streams[seat.userId] ?? null}
+                inCall={inCall(seat.userId)}
+                muted={Boolean(media[seat.userId]?.muted)}
+                watched={watch?.[seat.userId]}
+                screen={watch ? liveScreen(seat.userId) : undefined}
+                onZoom={setZoom}
+                unlock={unlock}
+                onBlocked={() => setSoundBlocked(true)}
+              />
+            ),
           )}
-          {onElsewhere && !locked && (
+          {Array.from({ length: open }, (_, index) => (
+            // A sleeping owl keeps the empty chair, so the tile reads as a seat
+            // still free rather than as broken video.
+            <div key={`open-${index}`} className="room-tile room-tile-open" title="Open seat">
+              <Owl mood="sleep" size={30} motion="none" className="room-tile-owl" />
+              <span className="truncate px-1 text-[10px] font-semibold text-muted">Open seat</span>
+            </div>
+          ))}
+        </div>
+
+        {soundBlocked && (
+          <button
+            type="button"
+            onClick={hearRoom}
+            className="press room-focus animate-fade-up mx-3 mb-2.5 flex shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1.5 text-left text-[11px] leading-4 font-semibold text-ink hover:bg-(--room-hover)"
+          >
+            <SpeakerIcon />
+            Sound blocked. Click to hear.
+          </button>
+        )}
+
+        {notice && (
+          <p className="animate-fade-up mx-3 mb-2.5 shrink-0 rounded-md border border-hard/25 bg-hard/5 px-2 py-1.5 text-[11px] leading-4 text-hard">
+            {notice}
+          </p>
+        )}
+      </div>
+
+      <div className="room-call-bar">
+        {on ? (
+          <>
             <button
               type="button"
-              onClick={() => onElsewhere(true)}
-              title="Hide the call (on Google Meet, Zoom...)"
-              aria-label="Hide the call"
-              className={iconButton(false)}
+              onClick={toggleMute}
+              aria-pressed={muted}
+              title={muted ? 'Unmute' : 'Mute'}
+              aria-label={muted ? 'Unmute' : 'Mute'}
+              className="room-call-btn press room-focus"
+              data-off={muted}
             >
-              <HideIcon />
+              {muted ? <MicOffIcon /> : <MicIcon />}
             </button>
-          )}
-        </div>
-      </div>
-
-      {/* Four tiles, always. Two columns beside the editor; one band of four
-          in the stacked layout, where vertical space is the scarce thing. */}
-      <div className="grid shrink-0 grid-cols-4 gap-1.5 px-3 py-2.5 lg:grid-cols-2">
-        {seats.map((seat) =>
-          seat.isSelf ? (
-            <Tile
-              key={seat.userId || 'self'}
-              seat={seat}
-              stream={on ? localStream.current : null}
-              inCall={on}
-              muted={muted}
-              revision={cam}
-              self
-              unlock={unlock}
-            />
-          ) : (
-            <Tile
-              key={seat.userId}
-              seat={seat}
-              stream={streams[seat.userId] ?? null}
-              inCall={inCall(seat.userId)}
-              muted={Boolean(media[seat.userId]?.muted)}
-              watched={watch?.[seat.userId]}
-              screen={watch ? liveScreen(seat.userId) : undefined}
-              onZoom={setZoom}
-              unlock={unlock}
-              onBlocked={() => setSoundBlocked(true)}
-            />
-          ),
+            {locked ? (
+              // Said rather than silently missing, so nobody hunts for the
+              // camera switch mid interview.
+              <span
+                className="inline-flex items-center gap-1 rounded-md px-1 text-[10px] font-semibold text-muted"
+                title="Camera stays on in a proctored interview"
+              >
+                <ShieldIcon />
+                Camera on
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void toggleCamera()}
+                  disabled={busy}
+                  aria-pressed={!cam}
+                  title={cam ? 'Camera off' : 'Camera on'}
+                  aria-label={cam ? 'Camera off' : 'Camera on'}
+                  className="room-call-btn press room-focus"
+                  data-off={!cam}
+                >
+                  {cam ? <CameraIcon /> : <CameraOffIcon />}
+                </button>
+                <button type="button" onClick={leave} title="Leave call" className="room-call-leave press room-focus">
+                  <HangUpIcon />
+                  Leave
+                </button>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Off the call, getting on it is the action, so it takes the
+                aurora. On the call the bar is neutral and only Leave has a
+                colour, the red every call app gives the hang up. */}
+            <button
+              type="button"
+              onClick={() => void join(false)}
+              disabled={!channel || busy}
+              title="Join with mic"
+              className="room-primary press room-focus"
+            >
+              <MicIcon />
+              Join call
+            </button>
+            <button
+              type="button"
+              onClick={() => void join(true)}
+              disabled={!channel || busy}
+              title="Join with camera"
+              aria-label="Join with camera"
+              className="room-call-btn press room-focus"
+            >
+              <CameraIcon />
+            </button>
+          </>
         )}
-        {Array.from({ length: open }, (_, index) => (
-          // A sleeping owl keeps the empty chair, so four tiles read as four
-          // seats with some still free rather than as broken video.
-          <div key={`open-${index}`} className="room-tile room-tile-open" title="Open seat">
-            <Owl mood="sleep" size={30} motion="none" className="room-tile-owl" />
-            <span className="truncate px-1 text-[10px] font-semibold text-muted">Open seat</span>
-          </div>
-        ))}
       </div>
-
-      {soundBlocked && (
-        <button
-          type="button"
-          onClick={hearRoom}
-          className="press room-focus animate-fade-up mx-3 mb-2.5 flex shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1.5 text-left text-[11px] leading-4 font-semibold text-ink hover:bg-(--room-hover)"
-        >
-          <SpeakerIcon />
-          Sound blocked. Click to hear.
-        </button>
-      )}
-
-      {notice && (
-        <p className="animate-fade-up mx-3 mb-2.5 shrink-0 rounded-md border border-hard/25 bg-hard/5 px-2 py-1.5 text-[11px] leading-4 text-hard">
-          {notice}
-        </p>
-      )}
 
       {zoom && (
         <div
