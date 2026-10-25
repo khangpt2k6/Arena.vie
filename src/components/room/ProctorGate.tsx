@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Proctor } from '../../lib/room/proctor'
+import type { Peer } from '../../lib/room/useRoomSession'
 import { SetupCheck } from './SetupCheck'
 
 /**
@@ -11,7 +12,17 @@ import { SetupCheck } from './SetupCheck'
  * puts fullscreen back.
  */
 
-export function ProctorGate({ proctor, name, title }: { proctor: Proctor; name: string; title: string }) {
+export function ProctorGate({
+  proctor,
+  name,
+  title,
+  peers,
+}: {
+  proctor: Proctor
+  name: string
+  title: string
+  peers: Peer[]
+}) {
   const [pending, setPending] = useState(false)
 
   const act = (work: () => Promise<void>) => {
@@ -24,6 +35,7 @@ export function ProctorGate({ proctor, name, title }: { proctor: Proctor; name: 
       <SetupCheck
         name={name}
         title={title}
+        peers={peers}
         sharing={proctor.sharing}
         onShareScreen={() => proctor.shareScreen(true)}
         onEnter={proctor.enter}

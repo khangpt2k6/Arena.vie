@@ -1645,7 +1645,7 @@ export function InterviewRoomPage() {
     // that points the shared ink, line and surface names at the room's
     // neutral ramp. See the room sections of index.css.
     <div className="room-shell flex h-full min-w-0 flex-col overflow-hidden">
-      <ProctorGate proctor={proctor} name={seat.displayName} title={session.title} />
+      <ProctorGate proctor={proctor} name={seat.displayName} title={session.title} peers={session.peers} />
       {live && callFree && callMode === null && <CallChoice onChoose={chooseCall} />}
       {/* A live session is its own mode, so the room takes a dark band of
           chrome rather than the near white the practice pages use. It is the

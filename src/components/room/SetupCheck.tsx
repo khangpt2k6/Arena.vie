@@ -12,6 +12,8 @@ import {
 import type { DeviceProblem } from '../../lib/room/media'
 import { enterFullscreen } from '../../lib/room/proctor'
 import type { SetupReport } from '../../lib/room/proctor'
+import type { Peer } from '../../lib/room/useRoomSession'
+import { ProfileAvatar } from '../ProfileAvatar'
 
 /**
  * The candidate's setup check, before the room opens. The same idea as the
@@ -23,9 +25,14 @@ import type { SetupReport } from '../../lib/room/proctor'
  * picker is the most confusing prompt of the lot, and fullscreen comes last
  * because every prompt before it can knock the page out of fullscreen.
  *
+ * Once every step passes, the lobby: the candidate on their own camera, big,
+ * with the mic moving as they talk and who is already in the room beside it.
+ * Each step checked one device on its own; this is the last look at all of it
+ * together, the way Meet asks "Ready to join?", before the door.
+ *
  * Nothing here is proctored yet. Saying no to a prompt is how a candidate
  * finds out what the browser is asking, so it is explained, not flagged. The
- * proctoring starts on "Enter interview", with the stream granted here.
+ * proctoring starts on "Join now", with the stream granted here.
  */
 
 type StepId = 'rules' | 'camera' | 'mic' | 'screen' | 'fullscreen'
@@ -90,12 +97,15 @@ function problemText(status: DeviceStatus, what: 'camera' | 'microphone'): strin
 export function SetupCheck({
   name,
   title,
+  peers,
   sharing,
   onShareScreen,
   onEnter,
 }: {
   name: string
   title: string
+  /** Who is in the room already, for the lobby. */
+  peers: Peer[]
   /** Whether the whole screen is being shared, owned by the proctor. */
   sharing: boolean
   onShareScreen: () => Promise<boolean>
@@ -112,6 +122,7 @@ export function SetupCheck({
   )
   const [fullscreenNote, setFullscreenNote] = useState('')
   const [entering, setEntering] = useState(false)
+  const [lobby, setLobby] = useState(false)
 
   // Read once. Neither changes while the page is open.
   const [canFullscreen] = useState(fullscreenSupported)
@@ -274,6 +285,86 @@ export function SetupCheck({
   // A later step can be opened once every step before it has passed.
   const reachable = (at: number) => steps.slice(0, at).every((entry) => entry.done)
 
+  if (lobby) {
+    // Something can still break while the lobby is up: a camera unplugged, the
+    // share stopped, Esc out of full screen. The door stays shut and the
+    // broken step is one click away.
+    const broken = steps.findIndex((entry) => !entry.done)
+    const others = peers.filter((peer) => !peer.isSelf)
+    const camLabel = camera.devices.find((d) => d.deviceId === camera.deviceId)?.label
+    return (
+      <div className="setup-veil" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <div className="setup-lobby animate-pop-in">
+          <div className="min-w-0">
+            <Preview stream={camera.stream} status={camera.status} className="setup-stage">
+              <span className="setup-stage-name">{name}</span>
+              <span className="setup-stage-mic" title={mic.status === 'ok' ? 'Microphone on' : 'Microphone off'}>
+                <MicIcon />
+                <LevelBars stream={mic.stream} />
+              </span>
+              {camLabel && <span className="setup-stage-device">{camLabel}</span>}
+            </Preview>
+            <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:gap-4">
+              <DeviceRow label="Camera" device={camera} onPick={(id) => void ask('camera', id)} />
+              <DeviceRow label="Microphone" device={mic} onPick={(id) => void ask('mic', id)} />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-col items-center text-center">
+            <Owl mood={ready ? OWL.ready : 'search'} size={56} motion="none" eager />
+            <p className="setup-eyebrow mt-3">{ready ? 'All checks passed' : 'One check needs you'}</p>
+            <h2 id="setup-title" className="mt-1 font-display text-[26px] leading-tight font-bold text-ink">
+              Ready to join?
+            </h2>
+            <p className="mt-1 max-w-full truncate text-[13px] text-ink-soft">{title || 'Interview'}</p>
+
+            <div className="mt-4 flex items-center gap-2" aria-live="polite">
+              {others.length > 0 && (
+                <span className="flex -space-x-2">
+                  {others.map((peer) => (
+                    <span key={peer.userId} className="rounded-full ring-2 ring-(--color-surface)">
+                      <ProfileAvatar profile={peer.profile} size={26} />
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span className="text-[13px] text-ink-soft">{presence(others)}</span>
+            </div>
+
+            {broken >= 0 && (
+              <div className="setup-problem mt-4 text-left" role="alert">
+                <p>{steps[broken].label} needs another look. Fix it, then come back.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndex(broken)
+                    setLobby(false)
+                  }}
+                  className="setup-retry mt-2"
+                >
+                  Fix {steps[broken].label.toLowerCase()}
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void enter()}
+              disabled={!ready || entering}
+              className="setup-enter setup-join mt-5"
+            >
+              {entering ? 'Joining' : 'Join now'}
+            </button>
+            <button type="button" onClick={() => setLobby(false)} className="setup-back mt-1.5">
+              Back to checks
+            </button>
+            <p className="mt-2 text-[12px] text-muted">Joining as {name}</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="setup-veil" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <div className="setup-card animate-pop-in">
@@ -426,12 +517,12 @@ export function SetupCheck({
             {last ? (
               <button
                 type="button"
-                onClick={() => void enter()}
-                disabled={!ready || entering}
+                onClick={() => setLobby(true)}
+                disabled={!ready}
                 className="setup-enter"
                 title={ready ? undefined : 'Finish every step first'}
               >
-                {entering ? 'Entering' : 'Enter interview'}
+                Next
               </button>
             ) : (
               <button type="button" onClick={next} disabled={!step.done} className="setup-enter">
@@ -443,6 +534,14 @@ export function SetupCheck({
       </div>
     </div>
   )
+}
+
+/** Who the candidate will find on the other side of the door. */
+function presence(others: Peer[]): string {
+  const names = others.map((peer) => peer.displayName)
+  if (names.length === 0) return 'Nobody else is here yet'
+  if (names.length === 1) return `${names[0]} is in the room`
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are in the room`
 }
 
 function Panel({ heading, lead, children }: { heading: string; lead: string; children?: ReactNode }) {
@@ -518,7 +617,18 @@ function DeviceRow({ label, device, onPick }: { label: string; device: Device; o
   )
 }
 
-function Preview({ stream, status }: { stream: MediaStream | null; status: DeviceStatus }) {
+function Preview({
+  stream,
+  status,
+  className = 'setup-preview mt-4',
+  children,
+}: {
+  stream: MediaStream | null
+  status: DeviceStatus
+  className?: string
+  /** Laid over the picture, like the name and mic on the lobby's stage. */
+  children?: ReactNode
+}) {
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const element = ref.current
@@ -527,7 +637,7 @@ function Preview({ stream, status }: { stream: MediaStream | null; status: Devic
     if (stream) void element.play().catch(() => {})
   }, [stream])
   return (
-    <div className="setup-preview mt-4">
+    <div className={className}>
       {/* Mirrored, the way every video call shows you to yourself. */}
       <video ref={ref} autoPlay playsInline muted className={`h-full w-full -scale-x-100 object-cover ${stream ? '' : 'opacity-0'}`} />
       {!stream && (
@@ -535,19 +645,19 @@ function Preview({ stream, status }: { stream: MediaStream | null; status: Devic
           {status === 'asking' ? 'Waiting for your browser to ask' : 'No picture yet'}
         </span>
       )}
+      {children}
     </div>
   )
 }
 
 /**
- * A live level for the mic. Drawn straight onto the bar's style from an
- * animation frame rather than through state, so a talking candidate does not
- * re-render the whole check sixty times a second.
+ * The mic's level, handed to `draw` on every animation frame. Drawn straight
+ * onto an element's style rather than through state, so a talking candidate
+ * does not re-render the whole check sixty times a second.
  */
-function Meter({ stream, onHeard }: { stream: MediaStream | null; onHeard: () => void }) {
-  const bar = useRef<HTMLSpanElement>(null)
-  const heard = useRef(onHeard)
-  heard.current = onHeard
+function useLevel(stream: MediaStream | null, draw: (rms: number) => void) {
+  const latest = useRef(draw)
+  latest.current = draw
 
   useEffect(() => {
     if (!stream || typeof AudioContext === 'undefined') return
@@ -565,25 +675,32 @@ function Meter({ stream, onHeard }: { stream: MediaStream | null; onHeard: () =>
     source.connect(analyser)
     const samples = new Uint8Array(analyser.fftSize)
     let frame = 0
-    const draw = () => {
+    const tick = () => {
       analyser.getByteTimeDomainData(samples)
       let sum = 0
       for (const sample of samples) {
         const centred = (sample - 128) / 128
         sum += centred * centred
       }
-      const rms = Math.sqrt(sum / samples.length)
-      if (rms > HEARD_RMS) heard.current()
-      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, rms * 6)})`
-      frame = requestAnimationFrame(draw)
+      latest.current(Math.sqrt(sum / samples.length))
+      frame = requestAnimationFrame(tick)
     }
-    frame = requestAnimationFrame(draw)
+    frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
       source.disconnect()
       void context.close().catch(() => {})
     }
   }, [stream])
+}
+
+/** A live level for the mic, as a bar across the mic step. */
+function Meter({ stream, onHeard }: { stream: MediaStream | null; onHeard: () => void }) {
+  const bar = useRef<HTMLSpanElement>(null)
+  useLevel(stream, (rms) => {
+    if (rms > HEARD_RMS) onHeard()
+    if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, rms * 6)})`
+  })
 
   return (
     <div className="setup-meter mt-4" role="img" aria-label="Microphone level">
@@ -592,10 +709,46 @@ function Meter({ stream, onHeard }: { stream: MediaStream | null; onHeard: () =>
   )
 }
 
+/** The middle bar leads, so the three read as a voice rather than a level. */
+const BAR_WEIGHTS = [0.65, 1, 0.8]
+
+/** Three bars that jump as you talk, the lobby's sign that the mic hears you. */
+function LevelBars({ stream }: { stream: MediaStream | null }) {
+  const bars = useRef<(HTMLSpanElement | null)[]>([])
+  useLevel(stream, (rms) => {
+    const level = Math.min(1, rms * 7)
+    bars.current.forEach((bar, at) => {
+      if (bar) bar.style.transform = `scaleY(${Math.max(0.25, level * BAR_WEIGHTS[at])})`
+    })
+  })
+
+  return (
+    <span className="setup-level" aria-hidden>
+      {BAR_WEIGHTS.map((_, at) => (
+        <span
+          key={at}
+          ref={(element) => {
+            bars.current[at] = element
+          }}
+        />
+      ))}
+    </span>
+  )
+}
+
 function TickIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3.5 8.5 6.4 11.4 12.5 4.8" />
+    </svg>
+  )
+}
+
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="6" y="1.5" width="4" height="7" rx="2" />
+      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" />
     </svg>
   )
 }

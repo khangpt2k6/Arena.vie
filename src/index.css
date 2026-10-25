@@ -1659,6 +1659,87 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 .setup-enter:hover:not(:disabled) { background: var(--color-amber-hover); }
 
+/* The lobby, laid out like every video call's "Ready to join?": you on the
+   left, big, and the room and the door on the right. One card on the same
+   night ground as the steps, so it reads as the last of them. */
+.setup-lobby {
+  display: grid;
+  width: 100%;
+  max-width: 980px;
+  gap: 1.5rem;
+  align-items: center;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-night-line);
+  background: var(--color-surface);
+  padding: 1.25rem;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+}
+@media (min-width: 768px) {
+  .setup-lobby { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); padding: 1.5rem 2rem 1.5rem 1.5rem; }
+}
+
+.setup-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-night);
+}
+
+/* Overlays on the picture. White on a soft scrim, since the picture under
+   them can be anything from a white wall to a dark room. */
+.setup-stage-name,
+.setup-stage-device {
+  position: absolute;
+  max-width: calc(100% - 1.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.65);
+}
+.setup-stage-name { top: 0.75rem; left: 0.9rem; font-size: 14px; font-weight: 600; }
+.setup-stage-device { right: 0.9rem; bottom: 0.95rem; max-width: 45%; font-size: 11px; opacity: 0.8; }
+
+.setup-stage-mic {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0 0.7rem;
+  background: rgb(8 11 15 / 0.6);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.setup-level {
+  display: inline-flex;
+  height: 12px;
+  align-items: center;
+  gap: 2px;
+}
+.setup-level > span {
+  height: 100%;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--color-easy);
+  transform: scaleY(0.25);
+  transition: transform 80ms linear;
+}
+
+/* The door, as a pill the width of the column. Still the one amber button. */
+.setup-join {
+  height: 3rem;
+  width: 100%;
+  max-width: 260px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
 /* ---------- perceived speed ---------- */
 
 /* Monaco and Pyodide are both large chunks. A shaped skeleton says the editor
