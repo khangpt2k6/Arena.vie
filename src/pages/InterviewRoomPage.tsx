@@ -70,6 +70,9 @@ const CONSOLE_TABS: { id: ConsoleTab; label: string; icon: ComponentType }[] = [
   { id: 'results', label: 'Results', icon: GradeIcon },
 ]
 
+/** How long someone has to be gone from presence before the room says they left. */
+const LEAVE_GRACE_MS = 8000
+
 /** A join, a leave or a proctoring flag, shown for a few seconds and then dropped. */
 interface Notice {
   id: number
@@ -369,6 +372,31 @@ export function InterviewRoomPage() {
   const known = useRef<Map<string, Peer> | null>(null)
   const everSeen = useRef(new Map<string, Author>())
   const noticeSeq = useRef(0)
+  // Leaves waiting out the grace period, by user id.
+  const pendingLeaves = useRef(new Map<string, number>())
+
+  /**
+   * A notice with its own timer. The timer must not belong to the presence
+   * effect: that effect's cleanup runs on every roster change, which cleared
+   * the timer and left "X left" on screen for good.
+   */
+  const pushNotice = useCallback((text: string, colour: string, tone?: 'flag') => {
+    const id = (noticeSeq.current += 1)
+    setNotices((prior) => [...prior, { id, colour, text, tone }].slice(-3))
+    window.setTimeout(
+      () => setNotices((prior) => prior.filter((notice) => notice.id !== id)),
+      tone === 'flag' ? 6500 : 3800,
+    )
+  }, [])
+
+  useEffect(() => {
+    const pending = pendingLeaves.current
+    return () => {
+      for (const timer of pending.values()) window.clearTimeout(timer)
+      pending.clear()
+    }
+  }, [])
+
   useEffect(() => {
     const now = new Map(session.peers.map((peer) => [peer.userId, peer]))
     const before = known.current
@@ -385,26 +413,32 @@ export function InterviewRoomPage() {
     // The first sync is the room as we found it, not four people arriving.
     if (!before) return
 
-    const fresh: Notice[] = []
+    const pending = pendingLeaves.current
     for (const [id, peer] of now) {
-      if (!before.has(id) && !peer.isSelf) {
-        fresh.push({ id: (noticeSeq.current += 1), colour: peer.colour, text: `${peer.displayName} joined` })
+      if (before.has(id) || peer.isSelf) continue
+      // Back inside the grace period: a dropped socket, not a new arrival.
+      const held = pending.get(id)
+      if (held !== undefined) {
+        window.clearTimeout(held)
+        pending.delete(id)
+        continue
       }
+      pushNotice(`${peer.displayName} joined`, peer.colour)
     }
+    // A socket blip or a background tab missing heartbeats drops someone from
+    // presence for a second or two while they are still typing. Only say they
+    // left once they have stayed gone.
     for (const [id, peer] of before) {
-      if (!now.has(id)) {
-        fresh.push({ id: (noticeSeq.current += 1), colour: peer.colour, text: `${peer.displayName} left` })
-      }
+      if (now.has(id) || pending.has(id)) continue
+      pending.set(
+        id,
+        window.setTimeout(() => {
+          pending.delete(id)
+          pushNotice(`${peer.displayName} left`, peer.colour)
+        }, LEAVE_GRACE_MS),
+      )
     }
-    if (!fresh.length) return
-
-    setNotices((prior) => [...prior, ...fresh].slice(-3))
-    const timer = window.setTimeout(() => {
-      const stale = new Set(fresh.map((notice) => notice.id))
-      setNotices((prior) => prior.filter((notice) => !stale.has(notice.id)))
-    }, 3800)
-    return () => window.clearTimeout(timer)
-  }, [session.peers])
+  }, [session.peers, pushNotice])
 
   /**
    * Who wrote a message. Presence first, then anyone this tab has watched
@@ -426,16 +460,6 @@ export function InterviewRoomPage() {
     },
     [],
   )
-
-  /** A notice with its own timer, for the ones that do not come from presence. */
-  const pushNotice = useCallback((text: string, colour: string, tone?: 'flag') => {
-    const id = (noticeSeq.current += 1)
-    setNotices((prior) => [...prior, { id, colour, text, tone }].slice(-3))
-    window.setTimeout(
-      () => setNotices((prior) => prior.filter((notice) => notice.id !== id)),
-      tone === 'flag' ? 6500 : 3800,
-    )
-  }, [])
 
   // In a proctored room the candidate's seat is proctored from the moment the
   // room is live. The interviewer's is not: they get the other half, every
