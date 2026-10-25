@@ -81,6 +81,10 @@ export default function CollabEditor({ text, awareness, language, readOnly }: Pr
     // newlines. Pinning both ends to LF removes the disagreement.
     model.setEOL(monaco.editor.EndOfLineSequence.LF)
     bindingRef.current = new MonacoBinding(text, model, new Set([instance]), awareness)
+    // The room is saved as it is typed. Swallow Ctrl+S, or the browser's Save
+    // Page dialog takes focus (a proctored seat reads that as leaving) and the
+    // caret is gone when it closes.
+    instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => undefined)
     // Each seat lints its own copy, so a remote edit is underlined here too.
     attachLint(instance, monaco)
   }

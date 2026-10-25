@@ -77,6 +77,9 @@ export default function CodeEditor({
       onChange={(next) => onChange(next ?? '')}
       onMount={(instance, monaco) => {
         editorRef.current = instance
+        // Code saves as you type. Swallow Ctrl+S, or the browser's Save Page
+        // dialog takes focus and the caret is gone when it closes.
+        instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => undefined)
         attachLint(instance, monaco)
       }}
       theme={editorThemeName(theme)}
