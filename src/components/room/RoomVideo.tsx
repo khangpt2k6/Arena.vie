@@ -76,6 +76,13 @@ interface Props {
   handoff?: { stream: MediaStream; revision: number } | null
   /** Proctored: the camera and the call stay on, so their switches are gone. */
   locked?: boolean
+  /**
+   * The call is on another app. The panel folds to its header, we leave this
+   * call, and nobody else's audio plays, so nothing is heard twice.
+   */
+  elsewhere?: boolean
+  /** Move the call to another app, or back here. Absent means no switch. */
+  onElsewhere?: (next: boolean) => void
 }
 
 // ---- audio levels -------------------------------------------------------------
@@ -209,7 +216,17 @@ function useTracks(
   return ids
 }
 
-export function RoomVideo({ channel, selfId, peers, watch, screens, handoff, locked = false }: Props) {
+export function RoomVideo({
+  channel,
+  selfId,
+  peers,
+  watch,
+  screens,
+  handoff,
+  locked = false,
+  elsewhere = false,
+  onElsewhere,
+}: Props) {
   const [on, setOn] = useState(false)
   const [cam, setCam] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -612,6 +629,13 @@ export function RoomVideo({ channel, selfId, peers, watch, screens, handoff, loc
     setMuted(false)
   }
 
+  // Hiding the panel mid call also hangs up, or our mic would stay live here
+  // with no switch on screen to stop it.
+  useEffect(() => {
+    if (elsewhere && !locked) leave()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elsewhere])
+
   const toggleMute = () => {
     const next = !muted
     localStream.current?.getAudioTracks().forEach((track) => {
@@ -665,6 +689,31 @@ export function RoomVideo({ channel, selfId, peers, watch, screens, handoff, loc
         ? 'border-(--room-ink-4) bg-(--room-inset) text-ink'
         : 'border-line bg-surface text-ink-soft hover:bg-(--room-hover)'
     }`
+
+  // Folded: the header alone, as its own tile, and it is the way back. No
+  // tiles means no media elements, so no sound from this call either.
+  if (elsewhere) {
+    return (
+      <section className="flex min-w-0 items-center gap-2 rounded-lg bg-surface-alt px-3 py-2">
+        <span className="text-muted" aria-hidden>
+          <MicOffIcon />
+        </span>
+        <h2 className="text-[12px] font-semibold text-ink">Call</h2>
+        <span className="truncate text-[11px] text-muted">on another app</span>
+        {onElsewhere && (
+          <button
+            type="button"
+            onClick={() => onElsewhere(false)}
+            title="Show the Arena.vie call"
+            className="press room-focus ml-auto inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink hover:bg-(--room-hover)"
+          >
+            <MicIcon />
+            Use here
+          </button>
+        )}
+      </section>
+    )
+  }
 
   return (
     // A tile of its own, so whatever height the drag gives it, the space
@@ -751,6 +800,17 @@ export function RoomVideo({ channel, selfId, peers, watch, screens, handoff, loc
                 <CameraIcon />
               </button>
             </>
+          )}
+          {onElsewhere && !locked && (
+            <button
+              type="button"
+              onClick={() => onElsewhere(true)}
+              title="Hide the call (on Google Meet, Zoom...)"
+              aria-label="Hide the call"
+              className={iconButton(false)}
+            >
+              <HideIcon />
+            </button>
           )}
         </div>
       </div>
@@ -1079,6 +1139,15 @@ function HangUpIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M1.8 9.4c3.7-3.2 8.7-3.2 12.4 0l-1.5 1.9-2.4-.9v-1.6a8 8 0 0 0-4.6 0v1.6l-2.4.9z" />
+    </svg>
+  )
+}
+
+/** A chevron up into a bar: fold the panel away. */
+function HideIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3 3h10M4.5 10.5 8 7l3.5 3.5" />
     </svg>
   )
 }

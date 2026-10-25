@@ -24,6 +24,8 @@ import type { GradeReport } from '../lib/room/problem'
 import { RoomVideo } from '../components/room/RoomVideo'
 import { ProctorGate } from '../components/room/ProctorGate'
 import { NotesPane } from '../components/room/NotesPane'
+import { CallChoice, recallCallMode, rememberCallMode } from '../components/room/CallChoice'
+import type { CallMode } from '../components/room/CallChoice'
 import { AuthoredStatement } from '../components/room/AuthoredStatement'
 import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
@@ -184,6 +186,7 @@ export function InterviewRoomPage() {
   const [gradeError, setGradeError] = useState<string | null>(null)
   const [authoringOpen, setAuthoringOpen] = useState(false)
   const [sideTab, setSideTab] = useState<'chat' | 'notes'>('chat')
+  const [callMode, setCallMode] = useState<CallMode | null>(() => recallCallMode(roomId))
   const chatEnd = useRef<HTMLDivElement>(null)
 
   const builtin = session.problemSlug ? getProblem(session.problemSlug) : undefined
@@ -433,6 +436,15 @@ export function InterviewRoomPage() {
     text: session.text,
     onNotice: (text) => pushNotice(text, 'var(--color-hard)', 'flag'),
   })
+  // A proctored seat's camera is on the call by rule, so only an unproctored
+  // seat is asked where the call happens, and only it can hide the panel.
+  const callFree = proctor.phase === 'off'
+  const callElsewhere = callFree && callMode === 'elsewhere'
+  const chooseCall = (mode: CallMode) => {
+    rememberCallMode(roomId, mode)
+    setCallMode(mode)
+  }
+
   const { seats: watch, frames: screens } = useProctorWatch({
     enabled: isOwner,
     roomId,
@@ -1595,6 +1607,10 @@ export function InterviewRoomPage() {
         storageKey="room.sidebar"
         label="Resize the camera panel and the chat"
         gutter
+        // Folded rather than dropped: the call keeps its place in the tree,
+        // so its signalling listener is never registered twice.
+        collapse={callElsewhere ? 'first' : 'none'}
+        collapsedSize={46}
         first={
           <RoomVideo
             channel={session.channel}
@@ -1603,7 +1619,11 @@ export function InterviewRoomPage() {
             watch={isOwner ? watch : undefined}
             screens={isOwner ? screens : undefined}
             handoff={proctor.media ? { stream: proctor.media, revision: proctor.mediaRevision } : null}
-            locked={proctor.phase !== 'off'}
+            locked={!callFree}
+            elsewhere={callElsewhere}
+            onElsewhere={
+              callFree ? (next) => chooseCall(next ? 'elsewhere' : 'arena') : undefined
+            }
           />
         }
         second={sidePanel}
@@ -1617,6 +1637,7 @@ export function InterviewRoomPage() {
     // neutral ramp. See the room sections of index.css.
     <div className="room-shell flex h-full min-w-0 flex-col overflow-hidden">
       <ProctorGate proctor={proctor} name={seat.displayName} title={session.title} />
+      {live && callFree && callMode === null && <CallChoice onChoose={chooseCall} />}
       {/* A live session is its own mode, so the room takes a dark band of
           chrome rather than the near white the practice pages use. It is the
           deepest value on the page, which is what makes it the mode signal. */}
