@@ -14,6 +14,8 @@ import { Segmented } from '../components/ui/Segmented'
 import { MODE_PARAM } from '../lib/board/mode'
 import type { RoomMode } from '../lib/board/mode'
 import { ProblemWheel } from '../components/leetcode/ProblemWheel'
+import { ProctorChoice } from '../components/lobby/ProctorChoice'
+import { PROCTOR_PARAM } from '../lib/room/proctorSetting'
 import { ShuffleIcon } from '../components/leetcode/icons'
 import { Owl } from '../components/Owl'
 
@@ -101,6 +103,9 @@ export function InterviewLobbyPage() {
   const [hostName, setHostName] = useState('')
   const [creating, setCreating] = useState(false)
   const [wheelOpen, setWheelOpen] = useState(false)
+  // Open room asks about proctoring first; the room opens from the answer.
+  const [askProctor, setAskProctor] = useState(false)
+  const [proctorPick, setProctorPick] = useState<boolean | null>(null)
 
   const [code, setCode] = useState('')
   const [guestName, setGuestName] = useState('')
@@ -134,9 +139,10 @@ export function InterviewLobbyPage() {
     )
   }
 
-  const open = async () => {
+  const open = async (proctored: boolean) => {
     setError('')
     setCreating(true)
+    setProctorPick(proctored)
     try {
       // The profile's display name, so the room shows the name that goes with
       // the avatar unless the host typed another one for this interview.
@@ -144,11 +150,17 @@ export function InterviewLobbyPage() {
       const design = mode === 'design'
       const room = await createRoom(title, design ? null : slug || null, name)
       rememberSeat({ roomId: room.roomId, role: 'owner', displayName: name, code: room.code })
-      navigate(`/interview/${room.roomId}${design ? `?${MODE_PARAM}=design` : ''}`)
+      const params = new URLSearchParams()
+      if (design) params.set(MODE_PARAM, 'design')
+      if (!proctored) params.set(PROCTOR_PARAM, 'off')
+      const query = params.toString()
+      navigate(`/interview/${room.roomId}${query ? `?${query}` : ''}`)
     } catch (problem) {
       setError((problem as Error).message)
+      setAskProctor(false)
     } finally {
       setCreating(false)
+      setProctorPick(null)
     }
   }
 
@@ -371,7 +383,7 @@ export function InterviewLobbyPage() {
                   <div className="min-h-5 flex-1" aria-hidden />
                   <button
                     type="button"
-                    onClick={() => void open()}
+                    onClick={() => setAskProctor(true)}
                     disabled={creating}
                     className="btn-brand press group h-11 w-full text-[15px]"
                   >
@@ -396,6 +408,13 @@ export function InterviewLobbyPage() {
             setSlug(picked)
             setWheelOpen(false)
           }}
+        />
+      )}
+      {askProctor && (
+        <ProctorChoice
+          pending={proctorPick}
+          onChoose={(proctored) => void open(proctored)}
+          onClose={() => setAskProctor(false)}
         />
       )}
     </div>

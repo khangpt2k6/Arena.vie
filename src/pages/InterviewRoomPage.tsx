@@ -25,6 +25,8 @@ import { RoomVideo } from '../components/room/RoomVideo'
 import { ProctorGate } from '../components/room/ProctorGate'
 import { NotesPane } from '../components/room/NotesPane'
 import { CallChoice, recallCallMode, rememberCallMode } from '../components/room/CallChoice'
+import { SetupCheck } from '../components/room/SetupCheck'
+import { PROCTOR_PARAM, hasProctored, useProctored } from '../lib/room/proctorSetting'
 import type { CallMode } from '../components/room/CallChoice'
 import { AuthoredStatement } from '../components/room/AuthoredStatement'
 import { AuthoringPanel } from '../components/room/AuthoringPanel'
@@ -332,21 +334,26 @@ export function InterviewRoomPage() {
   // room once, the first time the document is live and nobody has set a mode
   // yet, then drops it from the address so a reload cannot undo a later
   // switch. A saved room that already has a mode keeps it.
+  // Proctoring rides along the same way: ?proctor=off opens a room without it.
+  const [proctored, setProctored] = useProctored(session.text?.doc ?? null)
   const [searchParams, setSearchParams] = useSearchParams()
   const wantedMode = searchParams.get(MODE_PARAM)
+  const wantedProctor = searchParams.get(PROCTOR_PARAM)
   useEffect(() => {
     const doc = session.text?.doc
-    if (!wantedMode || !live || !doc) return
+    if ((!wantedMode && !wantedProctor) || !live || !doc) return
     if (isOwner && isRoomMode(wantedMode) && !hasMode(doc)) setMode(wantedMode)
+    if (isOwner && wantedProctor && !hasProctored(doc)) setProctored(wantedProctor !== 'off')
     setSearchParams(
       (prior) => {
         const next = new URLSearchParams(prior)
         next.delete(MODE_PARAM)
+        next.delete(PROCTOR_PARAM)
         return next
       },
       { replace: true },
     )
-  }, [wantedMode, live, isOwner, session.text, setMode, setSearchParams])
+  }, [wantedMode, wantedProctor, live, isOwner, session.text, setMode, setProctored, setSearchParams])
   useEffect(() => {
     const text = session.text
     if (!text) return
@@ -430,10 +437,11 @@ export function InterviewRoomPage() {
     )
   }, [])
 
-  // The candidate's seat is proctored from the moment the room is live. The
-  // interviewer's is not: they get the other half, every flag as it lands.
+  // In a proctored room the candidate's seat is proctored from the moment the
+  // room is live. The interviewer's is not: they get the other half, every
+  // flag as it lands.
   const proctor = useProctor({
-    enabled: Boolean(seat) && !isOwner && live,
+    enabled: Boolean(seat) && !isOwner && live && proctored,
     roomId,
     userId,
     name: seat?.displayName ?? 'Guest',
@@ -441,9 +449,19 @@ export function InterviewRoomPage() {
     text: session.text,
     onNotice: (text) => pushNotice(text, 'var(--color-hard)', 'flag'),
   })
-  // A proctored seat's camera is on the call by rule, so only an unproctored
-  // seat is asked where the call happens, and only it can hide the panel.
-  const callFree = proctor.phase === 'off'
+  // Unproctored, the candidate still checks their camera and mic on the way
+  // in, and the stream it grants joins the call, as the proctor's does. It is
+  // theirs to switch off, and stopped when they leave the room.
+  const needsMediaCheck = Boolean(seat) && !isOwner && live && !proctored
+  const [checkedMedia, setCheckedMedia] = useState<MediaStream | null>(null)
+  useEffect(() => () => checkedMedia?.getTracks().forEach((track) => track.stop()), [checkedMedia])
+
+  // A proctored seat's camera is on the call by rule, so its switches are
+  // locked. Only a seat that came in without a setup check (the interviewer)
+  // is asked where the call happens and can fold the panel away: a candidate
+  // checked their camera and mic for this call.
+  const callLocked = proctor.phase !== 'off'
+  const callFree = !callLocked && !needsMediaCheck
   const callElsewhere = callFree && callMode === 'elsewhere'
   const chooseCall = (mode: CallMode) => {
     rememberCallMode(roomId, mode)
@@ -1626,8 +1644,14 @@ export function InterviewRoomPage() {
             peers={session.peers}
             watch={isOwner ? watch : undefined}
             screens={isOwner ? screens : undefined}
-            handoff={proctor.media ? { stream: proctor.media, revision: proctor.mediaRevision } : null}
-            locked={!callFree}
+            handoff={
+              proctor.media
+                ? { stream: proctor.media, revision: proctor.mediaRevision }
+                : checkedMedia
+                  ? { stream: checkedMedia, revision: 0 }
+                  : null
+            }
+            locked={callLocked}
             elsewhere={callElsewhere}
             onElsewhere={
               callFree ? (next) => chooseCall(next ? 'elsewhere' : 'arena') : undefined
@@ -1646,6 +1670,15 @@ export function InterviewRoomPage() {
     // neutral ramp. See the room sections of index.css.
     <div className="room-shell flex h-full min-w-0 flex-col overflow-hidden">
       <ProctorGate proctor={proctor} name={seat.displayName} title={session.title} peers={session.peers} />
+      {needsMediaCheck && !checkedMedia && (
+        <SetupCheck
+          proctored={false}
+          name={seat.displayName}
+          title={session.title}
+          peers={session.peers}
+          onEnter={async (stream) => setCheckedMedia(stream)}
+        />
+      )}
       {live && callFree && callMode === null && <CallChoice onChoose={chooseCall} />}
       {/* A live session is its own mode, so the room takes a dark band of
           chrome rather than the near white the practice pages use. It is the

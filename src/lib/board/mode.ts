@@ -18,7 +18,8 @@ export type RoomMode = 'coding' | 'design'
 
 /** The Y.Map the board's elements live in. */
 export const BOARD_KEY = 'board'
-const META_KEY = 'room'
+/** The room's settings map, shared with the proctoring choice. */
+export const META_KEY = 'room'
 const MODE_FIELD = 'mode'
 /** An earlier build stored a per-surface view instead. Read, never written. */
 const LEGACY_VIEW_FIELD = 'view'

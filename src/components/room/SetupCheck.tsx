@@ -98,7 +98,8 @@ export function SetupCheck({
   name,
   title,
   peers,
-  sharing,
+  proctored = true,
+  sharing = false,
   onShareScreen,
   onEnter,
 }: {
@@ -106,9 +107,15 @@ export function SetupCheck({
   title: string
   /** Who is in the room already, for the lobby. */
   peers: Peer[]
+  /**
+   * Off, the interviewer opened the room without proctoring: no rules to
+   * agree to, no screen share, no full screen. Camera and mic still have to
+   * work, since the interview runs on the call.
+   */
+  proctored?: boolean
   /** Whether the whole screen is being shared, owned by the proctor. */
-  sharing: boolean
-  onShareScreen: () => Promise<boolean>
+  sharing?: boolean
+  onShareScreen?: () => Promise<boolean>
   onEnter: (stream: MediaStream, report: SetupReport) => Promise<void>
 }) {
   const [agreed, setAgreed] = useState(false)
@@ -129,12 +136,12 @@ export function SetupCheck({
   const [canShare] = useState(screenShareSupported)
 
   const steps: { id: StepId; label: string; done: boolean; skipped?: boolean }[] = [
-    { id: 'rules', label: 'Rules', done: agreed },
-    { id: 'camera', label: 'Camera', done: camera.status === 'ok' },
-    { id: 'mic', label: 'Microphone', done: mic.status === 'ok' },
-    { id: 'screen', label: 'Screen', done: !canShare || sharing, skipped: !canShare },
-    { id: 'fullscreen', label: 'Full screen', done: !canFullscreen || fullscreen, skipped: !canFullscreen },
-  ]
+    { id: 'rules' as const, label: 'Rules', done: agreed },
+    { id: 'camera' as const, label: 'Camera', done: camera.status === 'ok' },
+    { id: 'mic' as const, label: 'Microphone', done: mic.status === 'ok' },
+    { id: 'screen' as const, label: 'Screen', done: !canShare || sharing, skipped: !canShare },
+    { id: 'fullscreen' as const, label: 'Full screen', done: !canFullscreen || fullscreen, skipped: !canFullscreen },
+  ].filter((entry) => proctored || entry.id === 'camera' || entry.id === 'mic')
   const [index, setIndex] = useState(0)
   const step = steps[index]
   const ready = steps.every((entry) => entry.done)
@@ -243,7 +250,7 @@ export function SetupCheck({
     setScreenNote('')
     setScreenBusy(true)
     try {
-      const ok = await onShareScreen()
+      const ok = (await onShareScreen?.()) ?? false
       if (!ok) {
         setScreenNote(
           'That was not the entire screen. In the picker, choose the Entire screen tab, pick your screen, then Share.',
@@ -428,7 +435,14 @@ export function SetupCheck({
             )}
 
             {step.id === 'camera' && (
-              <Panel heading="Camera" lead="Required. Your interviewer sees you for the whole session.">
+              <Panel
+                heading="Camera"
+                lead={
+                  proctored
+                    ? 'Required. Your interviewer sees you for the whole session.'
+                    : 'Required. Your interviewer sees you on the call.'
+                }
+              >
                 <Preview stream={camera.stream} status={camera.status} />
                 <DeviceRow
                   label="Camera"
