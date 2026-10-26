@@ -8,7 +8,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { Wordmark } from './brand/Wordmark'
 import { useIndicator } from './ui/useIndicator'
 import { usePlan } from '../lib/plan'
-import { LockGlyph } from './vip/Vip'
+import { LockGlyph, VipPill } from './vip/Vip'
 
 const LINKS = [
   { to: '/problems', label: 'Problems', end: true },
@@ -151,16 +151,19 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            {plan.status === 'ready' && (
-              <Link
-                to="/vip"
-                className={`btn-icon press px-3 ${plan.vip ? 'text-brand-dark' : 'border-medium/40 text-medium hover:text-medium'}`}
-                title={plan.vip ? 'You have VIP' : 'Unlock every track'}
-              >
-                {!plan.vip && <LockGlyph className="h-3.5 w-3.5" />}
-                <span className="text-[12.5px] font-bold">{plan.vip ? 'VIP' : 'Go VIP'}</span>
-              </Link>
-            )}
+            {plan.status === 'ready' &&
+              (plan.vip ? (
+                <VipPill />
+              ) : (
+                <Link
+                  to="/vip"
+                  className="btn-icon press border-medium/40 px-3 text-medium hover:text-medium"
+                  title="Unlock every track"
+                >
+                  <LockGlyph className="h-3.5 w-3.5" />
+                  <span className="text-[12.5px] font-bold">Go VIP</span>
+                </Link>
+              ))}
             <Link
               to="/progress"
               className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"

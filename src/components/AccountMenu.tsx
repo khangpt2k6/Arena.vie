@@ -8,6 +8,8 @@ import { SignInPanel } from './SignInPanel'
 import { Owl } from './Owl'
 import { ProfileAvatar } from './ProfileAvatar'
 import { ProfileEditor } from './ProfileEditor'
+import { Sparkle } from './brand/Sparkle'
+import { CrownGlyph, VipAura } from './vip/Vip'
 
 const STATE_LABEL: Record<string, string> = {
   syncing: 'Syncing',
@@ -22,6 +24,7 @@ export function AccountMenu() {
   const [editing, setEditing] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
   const profile = session ? profileOf(session.user) : null
+  const vip = plan.status === 'ready' && (plan.vip || plan.admin)
 
   useEffect(() => {
     if (!open) return
@@ -57,7 +60,9 @@ export function AccountMenu() {
         {session && profile ? (
           <>
             {/* The avatar rather than the address: the menu says the rest. */}
-            <ProfileAvatar profile={profile} size={28} />
+            <VipAura on={vip}>
+              <ProfileAvatar profile={profile} size={28} />
+            </VipAura>
             <span
               aria-hidden="true"
               className={`absolute -right-px -bottom-px h-2.5 w-2.5 rounded-full ring-2 ring-surface ${
@@ -73,6 +78,8 @@ export function AccountMenu() {
       {open && (
         <div
           className={`animate-pop-in absolute right-0 z-40 mt-2 origin-top-right rounded-2xl border border-line bg-surface shadow-float ${
+            vip && !editing ? 'vip-panel' : ''
+          } ${
             session ? 'w-[min(20rem,calc(100vw-2rem))] p-4' : 'w-[min(22.5rem,calc(100vw-2rem))] p-5'
           }`}
         >
@@ -88,10 +95,12 @@ export function AccountMenu() {
                   aria-label="Edit profile"
                   title="Edit profile"
                 >
-                  <ProfileAvatar profile={profile} size={44} />
+                  <VipAura on={vip} ring={3}>
+                    <ProfileAvatar profile={profile} size={44} />
+                  </VipAura>
                 </button>
                 <div className="min-w-0">
-                  <div className="truncate text-[14px] font-bold text-ink">{profile.name}</div>
+                  <div className={`truncate text-[14px] font-bold ${vip ? 'vip-text' : 'text-ink'}`}>{profile.name}</div>
                   <div className="truncate text-[12px] text-muted">{session.user.email}</div>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[12px] font-medium text-muted">
                     <span
@@ -107,23 +116,34 @@ export function AccountMenu() {
                   </p>
                 </div>
               </div>
-              {plan.status === 'ready' && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-alt/80 px-3 py-2 ring-1 ring-inset ring-line">
-                  <span className="flex-1 text-[12.5px] font-semibold text-ink-soft">
-                    {plan.admin ? 'Admin · VIP' : plan.vip ? 'VIP' : 'Free plan'}
+              {vip ? (
+                <div className="vip-card mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5">
+                  <span className="vip-crown h-8 w-8 shrink-0">
+                    <CrownGlyph className="h-4 w-4" />
                   </span>
-                  {plan.admin ? (
-                    <Link to="/admin" onClick={() => setOpen(false)} className="text-[12.5px] font-bold text-brand-dark hover:underline">
+                  <div className="min-w-0 flex-1">
+                    <div className="vip-text text-[13px] font-extrabold tracking-[0.04em] uppercase">
+                      {plan.admin ? 'Admin · VIP' : 'VIP'}
+                    </div>
+                    <div className="text-[11.5px] text-muted">Every track unlocked</div>
+                  </div>
+                  {plan.admin && (
+                    <Link to="/admin" onClick={() => setOpen(false)} className="text-[12.5px] font-bold text-amber-text hover:underline">
                       Manage VIP
                     </Link>
-                  ) : (
-                    !plan.vip && (
-                      <Link to="/vip" onClick={() => setOpen(false)} className="text-[12.5px] font-bold text-brand-dark hover:underline">
-                        Upgrade
-                      </Link>
-                    )
                   )}
+                  <Sparkle size={10} delay={0.3} className="absolute top-1.5 left-[2.6rem] text-(--vip-spark)" />
+                  <Sparkle size={7} delay={1.5} duration={2.2} className="absolute bottom-1.5 left-[2.2rem] text-(--vip-spark)" />
                 </div>
+              ) : (
+                plan.status === 'ready' && (
+                  <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-alt/80 px-3 py-2 ring-1 ring-inset ring-line">
+                    <span className="flex-1 text-[12.5px] font-semibold text-ink-soft">Free plan</span>
+                    <Link to="/vip" onClick={() => setOpen(false)} className="text-[12.5px] font-bold text-brand-dark hover:underline">
+                      Upgrade
+                    </Link>
+                  </div>
+                )
               )}
               <div className="mt-4 flex gap-2">
                 <button

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ADMIN_CONTACT, VIP_PRICE, usePlan } from '../../lib/plan'
 import { Owl } from '../Owl'
@@ -10,6 +10,39 @@ export function LockGlyph({ className = 'h-3 w-3' }: { className?: string }) {
       <rect x="3" y="7" width="10" height="7" rx="1.8" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" />
       <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
+  )
+}
+
+/** Filled, because at 11px a stroked crown turns to mush. */
+export function CrownGlyph({ className = 'h-3 w-3' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden>
+      <path d="M2 5.4l2.4 2 2.1-3.4a.6.6 0 0 1 1 0l2.1 3.4 2.4-2a.6.6 0 0 1 1 .6l-1.2 5.1a.6.6 0 0 1-.6.5H3.8a.6.6 0 0 1-.6-.5L2 6a.6.6 0 0 1 1-.6z" />
+    </svg>
+  )
+}
+
+/** A spinning gold ring and halo around `children` (an avatar) when `on`. */
+export function VipAura({ on, ring = 2, children }: { on: boolean; ring?: number; children: ReactNode }) {
+  if (!on) return <>{children}</>
+  return (
+    <span className="vip-aura" style={{ '--vip-ring': `${ring}px` } as CSSProperties}>
+      {children}
+      <Sparkle size={ring * 4} delay={0.4} className="absolute -top-1 -left-1 text-(--vip-spark)" />
+    </span>
+  )
+}
+
+/** The navbar's loot badge for someone who already has VIP. */
+export function VipPill({ to = '/vip' }: { to?: string }) {
+  return (
+    <Link to={to} className="vip-pill press" title="You have VIP">
+      <span className="vip-sheen" aria-hidden="true" />
+      <CrownGlyph className="relative h-3.5 w-3.5" />
+      <span className="relative">VIP</span>
+      <Sparkle size={9} delay={0.2} className="absolute -top-1 -right-0.5 text-(--vip-spark)" />
+      <Sparkle size={7} delay={1.3} duration={2.2} className="absolute -bottom-0.5 left-1 text-(--vip-spark)" />
+    </Link>
   )
 }
 

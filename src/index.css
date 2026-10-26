@@ -928,6 +928,215 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   }
 }
 
+/* ---------- VIP gold ---------- */
+
+/* The one place gold is allowed to shout: whatever marks the viewer as VIP.
+   Game loot on purpose, a sheen that sweeps across and an aura that breathes.
+   The pill and crown are always gold, so their ink is fixed; the card and the
+   gold text change with the theme. */
+:root {
+  --vip-glow: rgb(255 170 10 / 0.6);
+  --vip-spark: #f0a000;
+  --vip-text-from: #d18a00;
+  --vip-text-to: #8f5300;
+  --vip-card-from: #fffaeb;
+  --vip-card-to: #ffefc4;
+  --vip-card-ring: rgb(226 154 0 / 0.45);
+  --vip-sheen: rgb(255 255 255 / 0.85);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --vip-glow: rgb(255 184 28 / 0.6);
+    --vip-spark: #ffd24a;
+    --vip-text-from: #ffe48f;
+    --vip-text-to: #ffae1a;
+    --vip-card-from: rgb(255 200 60 / 0.14);
+    --vip-card-to: rgb(255 150 20 / 0.06);
+    --vip-card-ring: rgb(255 196 60 / 0.42);
+    --vip-sheen: rgb(255 236 170 / 0.22);
+  }
+}
+:root[data-theme="dark"] {
+  --vip-glow: rgb(255 184 28 / 0.6);
+  --vip-spark: #ffd24a;
+  --vip-text-from: #ffe48f;
+  --vip-text-to: #ffae1a;
+  --vip-card-from: rgb(255 200 60 / 0.14);
+  --vip-card-to: rgb(255 150 20 / 0.06);
+  --vip-card-ring: rgb(255 196 60 / 0.42);
+  --vip-sheen: rgb(255 236 170 / 0.22);
+}
+
+@keyframes vip-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50%      { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes vip-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* Crosses in the first half, then rests off the edge until the next lap. */
+@keyframes vip-sheen {
+  0%       { transform: translateX(-120%) skewX(-20deg); }
+  45%, 100% { transform: translateX(300%) skewX(-20deg); }
+}
+
+/* The fill and the glow are both pseudo layers under the content, so hover
+   can lift the glow without fighting the breathing animation. */
+.vip-pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 2.25rem;
+  padding: 0 0.8rem;
+  border-radius: 9999px;
+  color: #4a2c00;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.vip-pill::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  z-index: -2;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, var(--vip-glow) 40%, transparent);
+  filter: blur(4px);
+  animation: vip-breathe 2.6s ease-in-out infinite;
+  transition: inset 200ms ease;
+}
+.vip-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #fff1b8 0%, #ffd24a 30%, #f5a300 60%, #ffdc6a 85%, #fff1b8 100%);
+  background-size: 220% 220%;
+  box-shadow: inset 0 0 0 1px rgb(184 110 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -2px 3px rgb(150 80 0 / 0.25);
+  animation: vip-flow 5s ease-in-out infinite;
+}
+.vip-pill:hover { transform: translateY(-1px); }
+.vip-pill:hover::before { inset: -9px; }
+.vip-pill:focus-visible { outline: 2px solid var(--color-medium); outline-offset: 3px; }
+
+/* A clipped layer for the glint, so sparkles beside it are not cut off. */
+.vip-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.vip-sheen::after,
+.vip-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, var(--vip-sheen), transparent);
+  animation: vip-sheen 3.4s ease-in-out var(--sheen-delay, 0s) infinite;
+  pointer-events: none;
+}
+.vip-pill .vip-sheen::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8), transparent); }
+
+/* A spinning gold ring and a breathing halo behind whatever sits inside,
+   usually the avatar. --vip-ring is how far the ring shows past the edge. */
+.vip-aura {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9999px;
+}
+.vip-aura::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--vip-ring, 2px) * -1);
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(#fff6c8, #ffc93c, #e08a00, #ffe27a, #fff6c8, #f5a300, #ffd24a, #fff6c8);
+  animation: spin-slow 3.2s linear infinite;
+}
+.vip-aura::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--vip-ring, 2px) * -3.5);
+  z-index: -2;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, var(--vip-glow) 55%, transparent);
+  animation: vip-breathe 2.6s ease-in-out infinite;
+}
+
+.vip-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--vip-card-from), var(--vip-card-to));
+  box-shadow: inset 0 0 0 1px var(--vip-card-ring), 0 8px 22px -12px var(--vip-glow);
+}
+
+/* Gold lettering for a name or a plan, never body copy. */
+.vip-text {
+  background: linear-gradient(90deg, var(--vip-text-from), var(--vip-text-to), var(--vip-text-from));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vip-flow 4s ease-in-out infinite;
+}
+
+/* The crown medal, with slow light rays turning behind it. Not isolated, so
+   the rays sit under the medal in the card's stacking context rather than
+   over the medal's own fill. */
+.vip-crown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  color: #4a2c00;
+  background: radial-gradient(circle at 35% 30%, #fff4c2, #ffc93c 45%, #e08a00);
+  box-shadow: inset 0 0 0 1px rgb(184 110 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 12px -2px var(--vip-glow);
+}
+.vip-crown::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border-radius: inherit;
+  background: repeating-conic-gradient(var(--vip-glow) 0 9deg, transparent 9deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  animation: spin-slow 9s linear infinite;
+}
+
+/* A faint gold dawn in the corner of a panel that belongs to a VIP. */
+.vip-panel {
+  background: radial-gradient(120% 70% at 0% 0%, rgb(255 190 40 / 0.14), transparent 60%), var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vip-pill::before,
+  .vip-pill::after,
+  .vip-aura::before,
+  .vip-aura::after,
+  .vip-text,
+  .vip-crown::before {
+    animation: none !important;
+  }
+  .vip-sheen::after,
+  .vip-card::after {
+    display: none;
+  }
+}
+
 /* ---------- class map ---------- */
 
 /* Both run with fill-mode both and a per hop delay, so a chain lights up one
