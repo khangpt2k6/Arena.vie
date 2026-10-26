@@ -12,6 +12,8 @@ import { CompanyTagMark } from './companies/CompanyTagMark'
 import { COMPANY_TAGS, companiesOf } from '../data/companyTags'
 import type { CompanyTag } from '../problems/types'
 import { coreLevelCount } from '../lib/pacing'
+import { isFreeProblem, useVip } from '../lib/access'
+import { VipChip } from './vip/Vip'
 
 /**
  * The problem list, shared by the list page and the roadmap.
@@ -198,6 +200,7 @@ function Row({
   starred,
   daily = false,
   note,
+  vip,
 }: {
   problem: Problem
   entry: ProblemProgress | undefined
@@ -205,6 +208,8 @@ function Row({
   starred: boolean
   daily?: boolean
   note?: ReactNode
+  /** Company tags are VIP, and a VIP reader sees no locks. */
+  vip: boolean
 }) {
   const number = problems.indexOf(problem) + 1
 
@@ -240,7 +245,8 @@ function Row({
             Design
           </span>
         )}
-        <CompanyMarks ids={companiesOf(problem)} />
+        {!vip && !isFreeProblem(problem) && <VipChip />}
+        {vip && <CompanyMarks ids={companiesOf(problem)} />}
         {note}
       </span>
       <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
@@ -305,6 +311,7 @@ export function ProblemRows({
 }) {
   const progress = useProgress()
   const favorites = useFavorites()
+  const vip = useVip()
   // Nothing to pin above an empty result, or the empty state reads as a match.
   const daily = items.length > 0 ? pinned : undefined
   const offset = daily ? 1 : 0
@@ -319,6 +326,7 @@ export function ProblemRows({
             entry={progress[daily.slug]}
             striped
             starred={favorites.has(daily.slug)}
+            vip={vip}
           />
         )}
         {items.map((problem, index) => (
@@ -329,6 +337,7 @@ export function ProblemRows({
             striped={(index + offset) % 2 === 0}
             starred={favorites.has(problem.slug)}
             note={note?.(problem)}
+            vip={vip}
           />
         ))}
       </ul>

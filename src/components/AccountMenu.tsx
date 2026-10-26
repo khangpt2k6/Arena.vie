@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth, signOut } from '../lib/auth'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { profileOf } from '../lib/profile'
+import { usePlan } from '../lib/plan'
 import { SignInPanel } from './SignInPanel'
 import { Owl } from './Owl'
 import { ProfileAvatar } from './ProfileAvatar'
@@ -15,6 +17,7 @@ const STATE_LABEL: Record<string, string> = {
 
 export function AccountMenu() {
   const { session, state, detail } = useAuth()
+  const plan = usePlan()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
@@ -104,6 +107,24 @@ export function AccountMenu() {
                   </p>
                 </div>
               </div>
+              {plan.status === 'ready' && (
+                <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-alt/80 px-3 py-2 ring-1 ring-inset ring-line">
+                  <span className="flex-1 text-[12.5px] font-semibold text-ink-soft">
+                    {plan.admin ? 'Admin · VIP' : plan.vip ? 'VIP' : 'Free plan'}
+                  </span>
+                  {plan.admin ? (
+                    <Link to="/admin" onClick={() => setOpen(false)} className="text-[12.5px] font-bold text-brand-dark hover:underline">
+                      Manage VIP
+                    </Link>
+                  ) : (
+                    !plan.vip && (
+                      <Link to="/vip" onClick={() => setOpen(false)} className="text-[12.5px] font-bold text-brand-dark hover:underline">
+                        Upgrade
+                      </Link>
+                    )
+                  )}
+                </div>
+              )}
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"

@@ -43,6 +43,16 @@ async function rejectCaller(req: Request): Promise<string | null> {
   const { data } = await client.auth.getUser(token)
   if (!data.user) return 'Sign in to use the assistant.'
   if (data.user.is_anonymous) return 'Sign in with an account to use the assistant.'
+  // The AI round is a VIP track. Asked as the caller, so an admin counts too.
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+  if (anonKey) {
+    const asCaller = createClient(url, anonKey, {
+      auth: { persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    })
+    const { data: plan } = await asCaller.rpc('my_plan')
+    if (!(plan as { vip?: boolean } | null)?.vip) return 'The AI round is part of VIP.'
+  }
   return null
 }
 

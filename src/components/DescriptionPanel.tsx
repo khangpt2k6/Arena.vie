@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import type { LanguageId } from '../lib/runtime/types'
 import { CompanyTagChip } from './companies/CompanyTagMark'
+import { useVip } from '../lib/access'
 import { codeBlock, escapeHtml, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem, TestCase } from '../problems/types'
 import { examplesFor, withExamples } from '../problems/leetcode'
@@ -149,6 +150,8 @@ export function DescriptionPanel({
   const [revealed, setRevealed] = useState(0)
   const [editorialShown, setEditorialShown] = useState(false)
   const ids = useId()
+  // Which companies ask it, and the report it came from, are VIP.
+  const vip = useVip()
 
   // Authored HTML is static per problem, so colour it once rather than per render.
   const description = useMemo(() => {
@@ -262,7 +265,7 @@ export function DescriptionPanel({
                 <DifficultyBadge value={problem.difficulty} />
               </span>
               <CategoryBadge value={problem.category} />
-              {(problem.companies ?? []).map((id) => (
+              {vip && (problem.companies ?? []).map((id) => (
                 <CompanyTagChip key={id} id={id} />
               ))}
               {problem.topics.map((topic) => (
@@ -373,7 +376,7 @@ export function DescriptionPanel({
             {showsPacing(problem) && <PacingNote problem={problem} />}
 
             <div className="mt-8 space-y-2">
-              {problem.source && (
+              {vip && problem.source && (
                 <details className="group rounded-xl bg-surface-alt/60 px-4 py-2.5 ring-1 ring-inset ring-line">
                   <summary className="cursor-pointer text-[12.5px] font-semibold text-ink-soft hover:text-ink">
                     Where this comes from

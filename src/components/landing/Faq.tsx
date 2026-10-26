@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Owl } from '../Owl'
 import { NOT_AFFILIATED } from './copy'
+import { VIP_PRICE } from '../../lib/vipInfo'
 import { ArrowRight, Plus } from './icons'
 import { magnet, reveal } from './motion'
 import { SplitWords } from './SplitWords'
@@ -12,13 +13,14 @@ import { SplitWords } from './SplitWords'
  *
  * The account answer is deliberately exact. With Supabase configured, the
  * editor and the judge sit behind a free sign in (ProblemPage and
- * CodebasePage lock on `isSupabaseConfigured && !session`), while reading,
- * the review and design rounds and joining a room as a guest do not.
+ * CodebasePage lock on `isSupabaseConfigured && !session`), while reading a
+ * free problem and joining a room as a guest do not. Everything outside the
+ * free set (src/lib/access.ts) needs VIP.
  */
 const QUESTIONS = [
   {
     q: 'Is it free?',
-    a: 'Yes. Every problem, track and mock interview room is free today. A Pro tier is planned for extras like AI feedback on every round. It has no price yet, and the waitlist is how you hear about it.',
+    a: `To start, yes. The mock interview rooms, every algorithms problem and 10 classic OOP problems are free. VIP opens everything else (the other OOP and simulation problems, integration, debugging, system design and AI coding rounds, company tags and the companies list) for ${VIP_PRICE}, paid once. The admin can also grant access.`,
   },
   {
     q: 'Do I need to install anything?',
@@ -34,7 +36,7 @@ const QUESTIONS = [
   },
   {
     q: 'Do I need an account?',
-    a: 'Not to look around. You can read every problem, do the PR review and system design rounds, and join a mock interview as a guest without one. Running and submitting code takes a free sign in, which also syncs your progress across machines.',
+    a: 'Not to look around. You can read the free problems and join a mock interview as a guest without one. Running and submitting code takes a free sign in, which also syncs your progress across machines, and VIP is tied to that account.',
   },
 ]
 

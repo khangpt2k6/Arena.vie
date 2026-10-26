@@ -17,8 +17,17 @@ import { InterviewRoomPage } from './pages/InterviewRoomPage'
 import { RoadmapPage } from './pages/RoadmapPage'
 import { LegalPage } from './pages/LegalPage'
 import { Owl } from './components/Owl'
+import { VipGate } from './components/vip/Vip'
 
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
+const VipPage = lazy(() => import('./pages/VipPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+
+const pageFallback = (
+  <div className="grid h-[60vh] place-items-center">
+    <Owl mood="coffee" size={96} motion="bob" eager alt="Loading" />
+  </div>
+)
 
 /**
  * Everything but the landing page: the navbar, banners and every route.
@@ -45,15 +54,29 @@ export default function AppShell() {
             <Route
               path="/companies"
               element={
-                <Suspense
-                  fallback={
-                    <div className="grid h-[60vh] place-items-center">
-                      <Owl mood="coffee" size={96} motion="bob" eager alt="Loading" />
-                    </div>
-                  }
-                >
-                  <CompaniesPage />
+                <VipGate title="Companies is part of VIP">
+                  <Suspense fallback={pageFallback}>
+                    <CompaniesPage />
+                  </Suspense>
+                </VipGate>
+              }
+            />
+            <Route
+              path="/vip"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <VipPage />
                 </Suspense>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <SignedInGate>
+                  <Suspense fallback={pageFallback}>
+                    <AdminPage />
+                  </Suspense>
+                </SignedInGate>
               }
             />
             {/* Reading matter, not a room, so it sits outside the sign in gate. */}

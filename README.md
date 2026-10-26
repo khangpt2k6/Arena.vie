@@ -20,7 +20,7 @@ Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh we
 | PR review | Leave line comments on a diff, graded against the planted issues | none |
 | System design | HubSpot and Gemini style rounds: pasted requirements, a 45 to 60 minute clock, answers written stage by stage next to an Excalidraw board, follow-ups revealed one at a time, a rubric self-check and optional AI feedback | none |
 
-**Company tags.** Problems taken from or mirroring a real round carry the company's logo, and the
+**Company tags (VIP).** Problems taken from or mirroring a real round carry the company's logo, and the
 Companies bar on the list filters by it (`/problems?company=hubspot`). Each statement says which report the
 problem came from.
 
@@ -102,6 +102,29 @@ ones, so the workflow skips itself while the repo stays private. Once the repo i
 then Pages and set the source to GitHub Actions. The site lands at
 `https://<user>.github.io/<repo>/`, and the workflow passes that subpath through `--base`.
 
+## Free and VIP
+
+Free covers the interview rooms (hosting and joining), every algorithms problem and ten classic OOP
+problems (`src/lib/access.ts`). Everything else, company tags and `/companies` included, needs VIP:
+a one time $14.99 Stripe Checkout payment at `/vip`, or a grant from an admin at `/admin`. Admins are
+listed in `private.admin_emails` and are VIP themselves. The lock decides what the app shows; the
+problem files still ship in the bundle, so it is a paywall, not a secret.
+
+Setup, once:
+
+```
+supabase db push                       # 20261025000000_vip_access.sql
+supabase functions deploy vip-checkout
+supabase functions deploy stripe-webhook   # verify_jwt = false comes from config.toml
+supabase secrets set STRIPE_SECRET_KEY=sk_live_... SITE_URL=https://your.site
+# Stripe dashboard: Developers, Webhooks, add <project url>/functions/v1/stripe-webhook
+# with checkout.session.completed and checkout.session.async_payment_succeeded, then:
+supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
+# optional: STRIPE_PRICE_ID=price_... to sell a Price from the dashboard instead of the inline $14.99
+```
+
+Another admin is one insert: `insert into private.admin_emails (email, name) values ('a@b.c', 'Name');`
+
 ## The assistant in AI-assisted rounds
 
 AI-assisted problems put a chat panel next to the editor. It reads the files the solver shares and
@@ -111,7 +134,7 @@ cannot edit anything, the way Meta's AI-enabled round works. It reaches a model 
   model id. OpenRouter is the default and has free models (ids ending in `:free`). The key stays in
   that browser's localStorage and goes only to that endpoint.
 - **The site's key.** The `ai-assist` edge function calls the model on the server and streams the
-  answer back. Signed in accounts only. Deploy it and set its secrets:
+  answer back. VIP accounts only. Deploy it and set its secrets:
 
   ```
   supabase functions deploy ai-assist

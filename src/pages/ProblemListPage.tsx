@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { problems } from '../problems'
 import { DIFFICULTY_ORDER } from '../problems/types'
 import type { Category, CompanyTag, Difficulty, Problem, TopicGroupId } from '../problems/types'
@@ -21,6 +21,8 @@ import { ProgressCard } from '../components/dashboard/ProgressCard'
 import { GroupChips } from '../components/dashboard/GroupChips'
 import { dailyProblem } from '../components/dashboard/dates'
 import { useVisibleProblems } from '../lib/scope'
+import { useCanOpen, useVip } from '../lib/access'
+import { VipChip } from '../components/vip/Vip'
 
 const NO_FILTERS: Filters = { difficulty: 'all', status: 'all', group: 'all' }
 
@@ -54,6 +56,8 @@ export function ProblemListPage() {
   const progress = useProgress()
   const favorites = useFavorites()
   const navigate = useNavigate()
+  const vip = useVip()
+  const canOpen = useCanOpen()
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | Category>('all')
@@ -64,8 +68,9 @@ export function ProblemListPage() {
   // links to /?company=hubspot still land here: the landing page forwards them.
   const [params, setParams] = useSearchParams()
   const companyParam = params.get('company')
+  // Company filters are VIP, so a shared ?company= link opens the plain list for anyone else.
   const company: CompanyTag | null =
-    companyParam && companyParam in COMPANY_TAGS ? (companyParam as CompanyTag) : null
+    vip && companyParam && companyParam in COMPANY_TAGS ? (companyParam as CompanyTag) : null
   const [sort, setSort] = useState<SortState>(() => sortFor(company))
   const internRanked = Boolean(company && INTERN_RANKING[company])
   // An intern sort left over from a company that no longer filters the list means nothing.
@@ -108,7 +113,7 @@ export function ProblemListPage() {
         problem.summary,
         ...problem.topics,
         ...problem.oopFocus,
-        ...companiesOf(problem).map((id) => COMPANY_TAGS[id].name),
+        ...(vip ? companiesOf(problem).map((id) => COMPANY_TAGS[id].name) : []),
       ]
         .join(' ')
         .toLowerCase()
@@ -132,7 +137,7 @@ export function ProblemListPage() {
         sign * compare[sortKey](a, b) ||
         (catalogIndex.get(a.slug) ?? 0) - (catalogIndex.get(b.slug) ?? 0),
     )
-  }, [category, company, favorites, favoritesOnly, filters, progress, query, sort.dir, sortKey, topic, visible])
+  }, [category, company, favorites, favoritesOnly, filters, progress, query, sort.dir, sortKey, topic, visible, vip])
 
   const counts = useMemo(() => {
     const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
@@ -158,8 +163,10 @@ export function ProblemListPage() {
   }, [visible])
 
   const shuffle = () => {
-    const unsolved = (problem: Problem) => progress[problem.slug]?.status !== 'solved'
-    const pool = [rows.filter(unsolved), visible.filter(unsolved), visible].find((list) => list.length) ?? visible
+    const open = (problem: Problem) => canOpen(problem)
+    const unsolved = (problem: Problem) => open(problem) && progress[problem.slug]?.status !== 'solved'
+    const pool =
+      [rows.filter(unsolved), visible.filter(unsolved), visible.filter(open), visible].find((list) => list.length) ?? visible
     navigate(`/problem/${pool[Math.floor(Math.random() * pool.length)].slug}`)
   }
 
@@ -176,6 +183,7 @@ export function ProblemListPage() {
             onFavorites={() => setFavoritesOnly((was) => !was)}
             company={company}
             companyCounts={companyCounts}
+            vip={vip}
             onCompany={(next) => {
               setFavoritesOnly(false)
               setCompany(next)
@@ -195,7 +203,17 @@ export function ProblemListPage() {
           </div>
 
           <div className="animate-fade-up mt-4 [animation-delay:80ms]">
-            <CompanyBar problems={visible} active={company} onPick={setCompany} />
+            {vip ? (
+              <CompanyBar problems={visible} active={company} onPick={setCompany} />
+            ) : (
+              <Link
+                to="/vip"
+                className="press inline-flex h-8 items-center gap-2 rounded-full border border-dashed border-line-strong bg-surface pl-3 pr-3.5 text-[13px] font-semibold text-ink-soft outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <VipChip />
+                Company tags, filters and intern odds
+              </Link>
+            )}
           </div>
 
           <div className="animate-fade-up mt-4 [animation-delay:100ms]">

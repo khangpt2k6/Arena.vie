@@ -3,6 +3,7 @@ import { problems, roomReady } from '../../problems'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Difficulty } from '../../problems/types'
 import { Picker } from '../ui/Picker'
+import { isFreeProblem, useVip } from '../../lib/access'
 import type { PickerGroup, PickerSize, PickerTone } from '../ui/Picker'
 
 const CHIP: Record<Difficulty, string> = {
@@ -47,13 +48,15 @@ export function ProblemPicker({
   disabled?: boolean
   title?: string
 }) {
+  // A room is free to host, but a host without VIP picks from the free problems.
+  const vip = useVip()
   const groups = useMemo<PickerGroup<string>[]>(
     () => [
       { options: [{ value: '', label: 'Blank editor', hint: 'Start from an empty file' }] },
       ...LEVELS.map((level) => ({
         label: level,
         options: problems
-          .filter((problem) => roomReady(problem) && problem.difficulty === level)
+          .filter((problem) => roomReady(problem) && problem.difficulty === level && (vip || isFreeProblem(problem)))
           .map((problem) => ({
             value: problem.slug,
             label: problem.title,
@@ -63,7 +66,7 @@ export function ProblemPicker({
           })),
       })).filter((group) => group.options.length > 0),
     ],
-    [],
+    [vip],
   )
 
   return (

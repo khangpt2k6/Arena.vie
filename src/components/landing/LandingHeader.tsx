@@ -11,7 +11,7 @@ const ANCHORS = [
   { href: '#rounds', label: 'Rounds' },
   { href: '#how', label: 'How it works' },
   { href: '#mock', label: 'Mock interviews' },
-  { href: '#pro', label: 'Pro' },
+  { href: '#pro', label: 'Pricing' },
 ]
 
 /**

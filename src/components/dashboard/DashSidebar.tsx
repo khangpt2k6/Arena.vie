@@ -5,6 +5,7 @@ import { COMPANY_TAGS } from '../../data/companyTags'
 import { toggleSavedCompany, useSavedCompanies } from '../../lib/savedCompanies'
 import type { CompanyTag } from '../../problems/types'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
+import { VipChip } from '../vip/Vip'
 
 const ITEM =
   'press group relative z-[1] flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand'
@@ -30,7 +31,7 @@ function Glyph({ children, on = false }: { children: ReactNode; on?: boolean }) 
   )
 }
 
-const LINKS: { to: string; label: string; icon: ReactNode }[] = [
+const LINKS: { to: string; label: string; icon: ReactNode; vip?: boolean }[] = [
   {
     to: '/roadmap',
     label: 'Roadmap',
@@ -55,6 +56,7 @@ const LINKS: { to: string; label: string; icon: ReactNode }[] = [
   {
     to: '/companies',
     label: 'Companies',
+    vip: true,
     icon: (
       <>
         <path d="M2.5 15.5h13M4 15.5V3.8a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11.7M11 7.5h2a1 1 0 0 1 1 1v7" />
@@ -91,6 +93,7 @@ export function DashSidebar({
   company = null,
   companyCounts,
   onCompany,
+  vip = false,
 }: {
   favoritesOnly: boolean
   favoritesCount: number
@@ -101,8 +104,11 @@ export function DashSidebar({
   /** Problems per company in the current scope. */
   companyCounts?: ReadonlyMap<CompanyTag, number>
   onCompany?: (company: CompanyTag | null) => void
+  /** Saved companies filter the list, which is VIP. */
+  vip?: boolean
 }) {
-  const saved = [...useSavedCompanies()].filter((id) => id in COMPANY_TAGS)
+  const savedIds = useSavedCompanies()
+  const saved = vip ? [...savedIds].filter((id) => id in COMPANY_TAGS) : []
   const activeSaved = company !== null && saved.includes(company)
   // One raised card slides between Library, Favorites and a saved company.
   const { ref, style, ready } = useIndicator<HTMLElement>(
@@ -141,7 +147,8 @@ export function DashSidebar({
       {LINKS.map((link) => (
         <Link key={link.to} to={link.to} className={`${ITEM} text-[15px] ${OFF}`}>
           <Glyph>{link.icon}</Glyph>
-          {link.label}
+          <span className="flex-1">{link.label}</span>
+          {link.vip && !vip && <VipChip />}
         </Link>
       ))}
 
@@ -169,7 +176,13 @@ export function DashSidebar({
 
       <div className="px-3 pb-1 text-[12px] font-semibold text-muted">Saved by me</div>
 
-      {saved.length === 0 && (
+      {!vip && (
+        <Link to="/vip" className="px-3 py-1 text-[12px] leading-5 text-muted hover:text-ink">
+          Company lists come with VIP.
+        </Link>
+      )}
+
+      {vip && saved.length === 0 && (
         <p className="px-3 py-1 text-[12px] leading-5 text-muted">
           Save a company from the Companies bar above the list to keep it here.
         </p>

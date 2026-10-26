@@ -2,6 +2,9 @@ import { Suspense, lazy } from 'react'
 import { useParams } from 'react-router-dom'
 import { getProblem } from '../problems'
 import { ProblemPage } from './ProblemPage'
+import { isFreeProblem } from '../lib/access'
+import { usePlan } from '../lib/plan'
+import { PlanLoading, VipWall } from '../components/vip/Vip'
 
 const CodebasePage = lazy(() =>
   import('../components/codebase/CodebasePage').then((module) => ({ default: module.CodebasePage })),
@@ -33,6 +36,13 @@ const QuizPage = lazy(() =>
 export function ProblemRoute() {
   const { slug = '' } = useParams()
   const problem = getProblem(slug)
+  const plan = usePlan()
+  // A free problem never waits on the plan; a locked one does, so a VIP
+  // reader does not see the wall flash up before their plan arrives.
+  if (problem && !isFreeProblem(problem) && !plan.vip) {
+    if (plan.status === 'loading') return <PlanLoading />
+    return <VipWall key={slug} title={`${problem.title} is a VIP problem`} />
+  }
   if (problem?.review) {
     return (
       <Suspense fallback={null}>

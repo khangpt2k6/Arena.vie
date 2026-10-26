@@ -7,7 +7,7 @@ import { RoundSwitcher } from '../components/landing/RoundSwitcher'
 import { HowItWorks } from '../components/landing/HowItWorks'
 import { MockInterviews } from '../components/landing/MockInterviews'
 import { CompanyPatterns } from '../components/landing/CompanyPatterns'
-import { ProWaitlist } from '../components/landing/ProWaitlist'
+import { Pricing } from '../components/landing/Pricing'
 import { Faq } from '../components/landing/Faq'
 import { LandingFooter } from '../components/landing/LandingFooter'
 import '../components/landing/landing.css'
@@ -61,7 +61,7 @@ export function LandingPage() {
         <HowItWorks />
         <MockInterviews />
         <CompanyPatterns />
-        <ProWaitlist />
+        <Pricing />
         <Faq />
       </main>
       <LandingFooter />

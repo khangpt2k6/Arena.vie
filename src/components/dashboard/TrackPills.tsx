@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { allCategories } from '../../problems'
+import { allCategories, problems } from '../../problems'
+import { isFreeProblem, useVip } from '../../lib/access'
+import { LockGlyph } from '../vip/Vip'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Category } from '../../problems/types'
 import { useIndicator } from '../ui/useIndicator'
@@ -157,6 +159,11 @@ function Nudge({ side, onClick }: { side: 'left' | 'right'; onClick: () => void 
   )
 }
 
+/** Tracks with nothing in them on the free plan, which get a lock. */
+const LOCKED_TRACKS: ReadonlySet<Category> = new Set(
+  allCategories.filter((category) => !problems.some((problem) => problem.category === category && isFreeProblem(problem))),
+)
+
 const PILL =
   'press relative z-[1] flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface'
 const ON = 'text-surface'
@@ -169,6 +176,7 @@ export function TrackPills({
   active: 'all' | Category
   onPick: (category: 'all' | Category) => void
 }) {
+  const vip = useVip()
   const strip = useRef<HTMLDivElement>(null)
   const [fade, setFade] = useState({ left: false, right: false })
   const { ref: track, style: thumb, ready } = useIndicator<HTMLDivElement>('[aria-pressed="true"]', active)
@@ -252,11 +260,16 @@ export function TrackPills({
                 type="button"
                 onClick={() => onPick(on ? 'all' : category)}
                 aria-pressed={on}
-                title={CATEGORY_LABEL[category]}
+                title={
+                  !vip && LOCKED_TRACKS.has(category) ? `${CATEGORY_LABEL[category]} (VIP)` : CATEGORY_LABEL[category]
+                }
                 className={`${PILL} ${on ? ON : OFF}`}
               >
                 <Glyph className={on ? '' : HUE[category]}>{SHAPE[category]}</Glyph>
                 {SHORT[category]}
+                {!vip && LOCKED_TRACKS.has(category) && (
+                  <LockGlyph className={`h-3 w-3 ${on ? '' : 'text-medium'}`} />
+                )}
               </button>
             )
           })}

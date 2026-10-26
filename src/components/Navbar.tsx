@@ -7,6 +7,8 @@ import { openWalkthrough } from '../lib/walkthrough'
 import { ThemeToggle } from './ThemeToggle'
 import { Wordmark } from './brand/Wordmark'
 import { useIndicator } from './ui/useIndicator'
+import { usePlan } from '../lib/plan'
+import { LockGlyph } from './vip/Vip'
 
 const LINKS = [
   { to: '/problems', label: 'Problems', end: true },
@@ -53,6 +55,7 @@ export function Navbar() {
   const progress = useProgress()
   const visible = useVisibleProblems()
   const solved = visible.filter((problem) => progress[problem.slug]?.status === 'solved').length
+  const plan = usePlan()
 
   const { pathname } = useLocation()
   const { ref: strip, style: pill, ready } = useIndicator<HTMLElement>('[aria-current="page"]', pathname)
@@ -148,6 +151,16 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
+            {plan.status === 'ready' && (
+              <Link
+                to="/vip"
+                className={`btn-icon press px-3 ${plan.vip ? 'text-brand-dark' : 'border-medium/40 text-medium hover:text-medium'}`}
+                title={plan.vip ? 'You have VIP' : 'Unlock every track'}
+              >
+                {!plan.vip && <LockGlyph className="h-3.5 w-3.5" />}
+                <span className="text-[12.5px] font-bold">{plan.vip ? 'VIP' : 'Go VIP'}</span>
+              </Link>
+            )}
             <Link
               to="/progress"
               className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/ui/PageHeader'
+import { VIP_PRICE } from '../lib/vipInfo'
 
 /**
  * The privacy policy and the terms, at /privacy and /terms.
@@ -70,7 +71,8 @@ function Privacy() {
       <h3>Where it is kept</h3>
       <p>
         Accounts, progress, rooms and avatars are stored with Supabase. The site is hosted on Vercel. Analytics, when
-        on, goes to PostHog. Your browser also keeps a local copy of your progress so the app works without an account.
+        on, goes to PostHog. VIP payments are handled by Stripe, which keeps your card details; we only keep the email,
+        amount and date of the payment. Your browser also keeps a local copy of your progress so the app works without an account.
       </p>
 
       <h3>Keeping and deleting your data</h3>
@@ -109,6 +111,13 @@ function Terms() {
       <p>
         Keep your sign in details safe; you are responsible for what happens on your account. Give us an email you can
         be reached at.
+      </p>
+
+      <h3>VIP</h3>
+      <p>
+        Some problems and features need VIP. VIP is a one time payment of {VIP_PRICE}, processed by Stripe, and it
+        belongs to the account that paid. An admin can also grant it. Questions about a payment go to the contact
+        below.
       </p>
 
       <h3>Acceptable use</h3>

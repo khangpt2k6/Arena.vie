@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { problems, roomReady } from '../../problems'
+import type { Problem } from '../../problems'
+import { isFreeProblem, useVip } from '../../lib/access'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { shuffleRun } from '../../lib/shuffle'
 import './leetcode.css'
@@ -25,11 +27,15 @@ const SLOW_MS = 300
 // One reel row. The strip is three rows tall and the slide is one row.
 const ROW = 52
 
-const BUILTIN: Entry[] = problems.filter(roomReady).map((problem) => ({
+const toEntry = (problem: Problem): Entry => ({
   key: problem.slug,
   title: problem.title,
   tone: problem.difficulty.toLowerCase() as Tone,
-}))
+})
+
+const BUILTIN: Entry[] = problems.filter(roomReady).map(toEntry)
+// What a host without VIP can draw.
+const FREE_BUILTIN: Entry[] = problems.filter((problem) => roomReady(problem) && isFreeProblem(problem)).map(toEntry)
 
 const TONE_TEXT: Record<Tone, string> = { easy: 'text-easy', medium: 'text-medium', hard: 'text-hard' }
 
@@ -45,10 +51,10 @@ export function ProblemWheel({
   onPickBuiltin: (slug: string) => void
 }) {
   const reduced = useReducedMotion()
-  const entries = BUILTIN
+  const entries = useVip() ? BUILTIN : FREE_BUILTIN
   const count = entries.length
   // The reel is a list of entry indices and `pos` is the one in the window.
-  const [reel, setReel] = useState<number[]>(() => idleReel(BUILTIN.length))
+  const [reel, setReel] = useState<number[]>(() => idleReel(entries.length))
   const [pos, setPos] = useState(1)
   const [gap, setGap] = useState(SLOW_MS)
   const [spinning, setSpinning] = useState(false)
