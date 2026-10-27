@@ -1,0 +1,59 @@
+[
+  {
+    "id": 101,
+    "name": "Ana Ruiz",
+    "state": "CA",
+    "hired": "2023-02-01",
+    "retirement_percent": 5,
+    "salary_history": [{ "effective": "2023-02-01", "annual": "$110,000" }],
+    "bonus": "$19.99"
+  },
+  {
+    "id": 102,
+    "name": "Priya Nair",
+    "state": "NY",
+    "hired": "2025-03-01",
+    "retirement_percent": 6,
+    "salary_history": [
+      { "effective": "2025-03-01", "annual": "$120,000" },
+      { "effective": "2026-09-01", "annual": "$132,000" }
+    ]
+  },
+  {
+    "id": 103,
+    "name": "Marco Bell",
+    "state": "WA",
+    "hired": "2024-01-01",
+    "retirement_percent": "",
+    "salary_history": [
+      { "effective": "2024-01-01", "annual": 90000 },
+      { "effective": "2026-09-16", "annual": 99000 }
+    ]
+  },
+  {
+    "id": "104",
+    "name": "Dana Okafor",
+    "state": "CA",
+    "hired": "2026-09-16",
+    "left": "",
+    "salary_history": [{ "effective": "2026-09-16", "annual": "96,000" }]
+  },
+  {
+    "id": 105,
+    "name": "Sam Lee",
+    "state": "NY",
+    "hired": "2019-06-03",
+    "retirement_percent": 10,
+    "salary_history": [{ "effective": "2019-06-03", "annual": "$180,000" }],
+    "bonus": null
+  },
+  {
+    "id": 106,
+    "name": "Lee Park",
+    "state": " ca",
+    "hired": "2021-11-08",
+    "retirement_percent": 4,
+    "salary_history": [{ "effective": "2021-11-08", "annual": "$84,000" }],
+    "bonus": "1,250.00"
+  }
+]

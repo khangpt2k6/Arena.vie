@@ -141,6 +141,7 @@ import { debugCartTotals } from './codebase/debug-cart-totals/meta'
 import { debugLruEviction } from './codebase/debug-lru-eviction/meta'
 import { debugSnapshotLedger } from './codebase/debug-snapshot-ledger/meta'
 import { debugTaskScheduler } from './codebase/debug-task-scheduler/meta'
+import { debugPayrollRun } from './codebase/debug-payroll-run/meta'
 import { bankingSystem } from './icf/banking-system'
 import { buildScheduler } from './icf/build-scheduler'
 import { documentEditor } from './icf/document-editor'
@@ -415,6 +416,7 @@ export const problems: Problem[] = [
   debugLruEviction,
   debugSnapshotLedger,
   debugTaskScheduler,
+  debugPayrollRun,
   // State & history
   browserHistory,
   stateVendingMachine,
