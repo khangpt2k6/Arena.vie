@@ -42,7 +42,7 @@ for (const dressed of problems) {
   const python =
     format === 'hackerrank'
       ? hackerrankStarter(spec)
-      : coderpadStarter(spec, Math.max(problem.levels.length, 1), original, tests)
+      : coderpadStarter(spec, Math.max(problem.levels.length, 1), original, tests, problem.padClass)
   counts[format] += 1
   entries.push(`  ${JSON.stringify(problem.slug)}: {\n    format: '${format}',\n    python: ${JSON.stringify(python)},\n  },`)
 }

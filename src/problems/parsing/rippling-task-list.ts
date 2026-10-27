@@ -32,8 +32,9 @@ high priority. The mark is <code>[ ]</code> for a pending task and
 <code>(no due date)</code>. Single spaces separate the parts:</p>
 <pre><code>[ ] 2 Write spec (due 2026-06-01)
 [~] 3 Fix login bug (no due date) !</code></pre>
-<p>Each level adds one function. Each takes the list of tasks and returns the
-printed lines in order.</p>
+<p>Each level adds one method to <code>class TaskManager</code> (one function
+in JavaScript). Each takes the list of tasks and returns the printed lines in
+order.</p>
 `
 
 const source = `
@@ -87,6 +88,7 @@ export const ripplingTaskList: Problem = {
   description,
   functional: true,
   leetcode,
+  padClass: 'TaskManager',
   levels: [
     {
       level: 1,

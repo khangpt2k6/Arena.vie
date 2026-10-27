@@ -247,9 +247,12 @@ export function openingCase(tests: TestCase[]): TestCase | undefined {
   return firsts.find((test) => test.sample) ?? firsts[0]
 }
 
-function functionStub(level: LeetCodeFunctionLevel): string {
-  const params = level.params.map((param) => `${param.name}: ${pythonType(param.type)}`).join(', ')
-  return [`def ${level.name}(${params}) -> ${pythonType(level.returns)}:`, '    pass'].join('\n')
+/** A stub as a top level function, or as a method when the pad hands over a class. */
+function functionStub(level: LeetCodeFunctionLevel, method = false): string {
+  const params = level.params.map((param) => `${param.name}: ${pythonType(param.type)}`)
+  const signature = (method ? ['self', ...params] : params).join(', ')
+  const lines = [`def ${level.name}(${signature}) -> ${pythonType(level.returns)}:`, '    pass']
+  return lines.map((line) => (method ? `    ${line}` : line)).join('\n')
 }
 
 function snakeCase(name: string): string {
@@ -259,14 +262,16 @@ function snakeCase(name: string): string {
 const MAX_MAIN_CALLS = 12
 
 /** The `__main__` block a pad starts with: the opening sample, run once, printed. */
-function mainBlock(spec: LeetCodeSpec, test: TestCase | undefined): string {
+function mainBlock(spec: LeetCodeSpec, test: TestCase | undefined, padClass?: string): string {
   const head = 'if __name__ == "__main__":'
   if (!test) return `${head}\n    pass`
   const entry = levelSpec(spec, 1)
   const values = jsonLines(test.input)
   if (entry.kind === 'function') {
     const lines = entry.params.map((param, index) => `    ${param.name} = ${pyLiteral(values[index], 4)}`)
-    const call = `${entry.name}(${entry.params.map((param) => param.name).join(', ')})`
+    const target = padClass ? `${snakeCase(padClass)}.` : ''
+    if (padClass) lines.push(`    ${snakeCase(padClass)} = ${padClass}()`)
+    const call = `${target}${entry.name}(${entry.params.map((param) => param.name).join(', ')})`
     if (entry.returns === 'void') lines.push(`    ${call}`, `    print(${entry.params[0]?.name ?? 'None'})`)
     else lines.push(`    print(${call})`)
     return [head, ...lines].join('\n')
@@ -294,18 +299,29 @@ function mainBlock(spec: LeetCodeSpec, test: TestCase | undefined): string {
  * The `__main__` block sits under a second `level 1` marker so it is visible
  * from the start and stays below every stub as later levels open.
  */
-export function coderpadStarter(spec: LeetCodeSpec, levels: number, originalStarter: string, tests: TestCase[]): string {
+export function coderpadStarter(
+  spec: LeetCodeSpec,
+  levels: number,
+  originalStarter: string,
+  tests: TestCase[],
+  padClass?: string,
+): string {
   const tiered = levels > 1
   const opening = openingCase(tests)
   const parts: string[] = []
   if (spec.levels[0].kind === 'function') {
     const seen = new Set<string>()
+    const stubs: string[] = []
     spec.levels.forEach((entry, index) => {
       if (entry.kind !== 'function' || seen.has(entry.name)) return
       seen.add(entry.name)
-      const stub = functionStub(entry)
-      parts.push(tiered ? `${MARKER(index + 1)}\n${stub}` : stub)
+      const stub = functionStub(entry, Boolean(padClass))
+      const marker = padClass ? `    ${MARKER(index + 1)}` : MARKER(index + 1)
+      stubs.push(tiered ? `${marker}\n${stub}` : stub)
     })
+    // Methods sit one blank line apart inside the class, functions two apart outside.
+    if (padClass) parts.push(`class ${padClass}:\n${stubs.join('\n\n')}`)
+    else parts.push(...stubs)
   } else {
     // LeetCode's "will be instantiated and called as such" footer belongs to LeetCode, not the pad.
     const cleaned = originalStarter
@@ -313,7 +329,7 @@ export function coderpadStarter(spec: LeetCodeSpec, levels: number, originalStar
       .replace(/\n# Your \w+ object will be instantiated[^\n]*(\n#[^\n]*)*/, '')
     parts.push(cleaned.trim())
   }
-  const main = mainBlock(spec, opening)
+  const main = mainBlock(spec, opening, padClass)
   parts.push(tiered ? `${MARKER(1)}\n${main}` : main)
   const body = parts.join('\n\n\n')
   const typing = typingNames(body)
@@ -322,12 +338,12 @@ export function coderpadStarter(spec: LeetCodeSpec, levels: number, originalStar
 }
 
 /** The test file a pad ships: every visible case as one assert, ready to read or paste. */
-export function coderpadTests(spec: LeetCodeSpec, tests: TestCase[], maxLevel: number): string {
+export function coderpadTests(spec: LeetCodeSpec, tests: TestCase[], maxLevel: number, padClass?: string): string {
   const shown = tests.filter((test) => test.sample && !test.perf && test.level <= maxLevel)
   const names = new Set<string>()
   const blocks: string[] = []
   for (const entry of spec.levels.slice(0, maxLevel)) {
-    if (entry.kind === 'function') names.add(entry.name)
+    if (entry.kind === 'function') names.add(padClass ?? entry.name)
     else names.add(entry.className)
   }
   blocks.push(`from solution import ${[...names].join(', ')}`)
@@ -343,7 +359,8 @@ export function coderpadTests(spec: LeetCodeSpec, tests: TestCase[], maxLevel: n
     const expected = JSON.parse(test.expected)
     if (entry.kind === 'function') {
       const assigns = entry.params.map((param, at) => `    ${param.name} = ${pyLiteral(values[at], 4)}`)
-      const call = `${entry.name}(${entry.params.map((param) => param.name).join(', ')})`
+      const target = padClass ? `${padClass}().` : ''
+      const call = `${target}${entry.name}(${entry.params.map((param) => param.name).join(', ')})`
       const lines = [title, comment, ...assigns]
       if (entry.returns === 'void') {
         lines.push(`    ${call}`, `    assert ${entry.params[0].name} == ${pyLiteral(expected, 4)}`)

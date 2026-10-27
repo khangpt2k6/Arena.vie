@@ -247,7 +247,7 @@ function withFormat(problem: Problem): Problem {
     // A pad hands over plain functions, so the analyzer should not ask for a class.
     functional: spec.levels[0].kind === 'function' ? true : problem.functional,
     starter: { ...problem.starter, python: shell.python },
-    runner: { ...problem.runner, python: buildRunner(spec, 'python', 1, shell.format) },
+    runner: { ...problem.runner, python: buildRunner(spec, 'python', 1, shell.format, problem.padClass) },
     reference: reference
       ? { ...problem.reference, python: formatReference(shell.format, spec, reference, shell.python) }
       : problem.reference,

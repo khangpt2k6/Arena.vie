@@ -492,7 +492,7 @@ export function ProblemPage() {
   }, [format, problem, samples])
   const padTests = useMemo(() => {
     const spec = problem?.leetcode
-    return format === 'coderpad' && spec && tests.length ? coderpadTests(spec, tests, activeLevel) : undefined
+    return format === 'coderpad' && spec && tests.length ? coderpadTests(spec, tests, activeLevel, problem?.padClass) : undefined
   }, [activeLevel, format, problem, tests])
 
   // A pad's Run file: the file runs as a script, the way `python solution.py` does.

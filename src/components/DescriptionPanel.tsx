@@ -288,7 +288,9 @@ export function DescriptionPanel({
                 <span className="font-semibold text-ink">{FORMAT_LABEL[problem.format]} format.</span>{' '}
                 {FORMAT_NOTE[problem.format]}
                 {problem.leetcode?.levels[0].kind === 'function' &&
-                  ' Write each function at the top level of the file; where the statement says class Solution, that is the LeetCode version.'}
+                  (problem.format === 'coderpad' && problem.padClass
+                    ? ` Write the methods on class ${problem.padClass}, the class the round hands over.`
+                    : ' Write each function at the top level of the file; where the statement says class Solution, that is the LeetCode version.')}
               </p>
             )}
 

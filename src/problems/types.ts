@@ -598,6 +598,12 @@ export interface Problem {
    * and swaps in the generated Python starter (src/problems/formats.ts).
    */
   format?: RoundFormat
+  /**
+   * The class a pad hands over for a function problem, `TaskManager` say, when
+   * the round wraps its methods in one rather than asking for top level
+   * functions. Pad format only; LeetCode keeps `class Solution`.
+   */
+  padClass?: string
   /** Present only on an output quiz, which has no starter, runner or tests. */
   quiz?: QuizSpec
   /** Present only on a system design round, which has nothing to run. */
