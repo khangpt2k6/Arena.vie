@@ -6,6 +6,8 @@ debug buffer, so `print` is a real debugging tool here rather than a way to
 corrupt your own answer.
 """
 
+import builtins
+import collections
 import io
 import json
 import sys
@@ -16,6 +18,12 @@ RUNNER_FILE = "<runner>"
 DEBUG_LIMIT = 20000
 
 sys.setrecursionlimit(3000)
+
+_BUILTINS = vars(builtins)
+# The __name__ each run gives the solver's file, so their classes carry it.
+_SOLVER_MODULES = ("solution", "__main__")
+# Markers for _plan. _UNSEEN is a type with no plan worked out yet.
+_EMPTY, _ITEMS, _UNSEEN = object(), object(), object()
 
 
 def _is_frame_line(part):
@@ -69,6 +77,98 @@ def _prelude_of(runner_code):
     return ""
 
 
+def _frame_values(exc):
+    """Every local still held by the traceback's frames, then the frames let go.
+
+    A run that raised keeps its frames alive through the traceback, and their
+    locals with them, so those are roots for _release too. Clearing a frame
+    that is still running raises, which clear_frames already ignores.
+    """
+    values = []
+    tb = exc.__traceback__
+    while tb is not None:
+        try:
+            values.extend(tb.tb_frame.f_locals.values())
+        except Exception:  # noqa: BLE001 - a frame that cannot be read is left alone
+            pass
+        tb = tb.tb_next
+    traceback.clear_frames(exc.__traceback__)
+    return values
+
+
+def _plan(kind):
+    """How to take apart an instance of `kind`, worked out once per type.
+
+    _EMPTY for a plain container, _ITEMS for a tuple, (has a __dict__, slot
+    names) for a class the solver wrote, and None for everything else:
+    modules, functions, classes and the rest of the standard library are
+    left whole.
+    """
+    if issubclass(kind, (list, dict, set, collections.deque)):
+        return _EMPTY
+    if issubclass(kind, (tuple, frozenset)):
+        return _ITEMS
+    if issubclass(kind, type) or getattr(kind, "__module__", None) not in _SOLVER_MODULES:
+        return None
+    slots = []
+    for klass in kind.__mro__:
+        names = klass.__dict__.get("__slots__", ())
+        for name in (names,) if isinstance(names, str) else names:
+            if name not in ("__dict__", "__weakref__"):
+                slots.append(name)
+    return kind.__dictoffset__ != 0, tuple(slots)
+
+
+def _release(roots):
+    """Take apart what a run built, one object at a time, before it is freed.
+
+    CPython frees a chain of objects recursively: the list frees its head, the
+    head frees the next node, and so on down. Pyodide runs that recursion on
+    the browser's stack, which a 30,000 node linked list overflows, and the
+    runtime dies with "Maximum call stack size exceeded" after the answer was
+    already right. Here each object is emptied while the worklist still holds
+    its children, so when it goes it has nothing left to free.
+
+    An emptied object holds nothing, so meeting it again through a cycle or a
+    second reference adds nothing to the list, and the walk ends without
+    remembering what it has seen.
+    """
+    todo = list(roots)
+    plans = {}
+    while todo:
+        obj = todo.pop()
+        kind = type(obj)
+        plan = plans.get(kind, _UNSEEN)
+        if plan is _UNSEEN:
+            plan = plans[kind] = _plan(kind)
+        if plan is None or obj is _BUILTINS:
+            continue
+        try:
+            if plan is _ITEMS:
+                todo.extend(obj)
+            elif plan is _EMPTY:
+                if isinstance(obj, dict):
+                    todo.extend(obj.keys())
+                    todo.extend(obj.values())
+                else:
+                    todo.extend(obj)
+                obj.clear()
+            else:
+                has_dict, slots = plan
+                if has_dict:
+                    state = object.__getattribute__(obj, "__dict__")
+                    todo.extend(state.values())
+                    state.clear()
+                for name in slots:
+                    try:
+                        todo.append(object.__getattribute__(obj, name))
+                        object.__delattr__(obj, name)
+                    except AttributeError:
+                        pass
+        except Exception:  # noqa: BLE001 - a solver's odd class is left to the normal free
+            pass
+
+
 def _clip(text):
     if len(text) <= DEBUG_LIMIT:
         return text
@@ -89,6 +189,7 @@ def oop_arena_run(user_code, runner_code, test_input):
     sys.stderr = debug
     ok = True
     error = ""
+    leftovers = []
     try:
         prelude = _prelude_of(runner_code)
         if prelude:
@@ -100,9 +201,13 @@ def oop_arena_run(user_code, runner_code, test_input):
     except BaseException as exc:  # noqa: BLE001 - report everything to the user
         ok = False
         error = _format_error(exc)
+        leftovers = _frame_values(exc)
     finally:
         sys.stdout = saved_out
         sys.stderr = saved_err
+        namespace.pop("__builtins__", None)
+        _release(leftovers + list(namespace.values()))
+        namespace.clear()
 
     return json.dumps(
         {
@@ -136,18 +241,21 @@ def oop_arena_run_io(user_code, stdin_text):
     sys.stdout = judged
     sys.stderr = debug
 
+    namespace = {"__name__": "__main__", "__builtins__": __builtins__}
     ok = True
     error = ""
+    leftovers = []
     try:
-        exec(
-            compile(user_code, SOLUTION_FILE, "exec"),
-            {"__name__": "__main__", "__builtins__": __builtins__},
-        )
+        exec(compile(user_code, SOLUTION_FILE, "exec"), namespace)
     except BaseException as exc:  # noqa: BLE001 - report everything to the user
         ok = False
         error = _format_error(exc)
+        leftovers = _frame_values(exc)
     finally:
         sys.stdin, sys.stdout, sys.stderr = saved_in, saved_out, saved_err
+        namespace.pop("__builtins__", None)
+        _release(leftovers + list(namespace.values()))
+        namespace.clear()
 
     return json.dumps(
         {

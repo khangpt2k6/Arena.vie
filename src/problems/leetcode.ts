@@ -119,7 +119,8 @@ function pythonFunction(level: LeetCodeFunctionLevel): string[] {
     '    args = [_oa_json.loads(line) for line in lines]',
     "    if 'Solution' not in globals():",
     `        raise NameError('class Solution is not defined. Keep the class from the starter and write ${level.name} inside it.')`,
-    `    result = Solution().${level.name}(*args)`,
+    '    solver = Solution()',
+    `    result = solver.${level.name}(*args)`,
     ...(level.returns === 'void' ? ['    result = args[0]'] : []),
     ...(level.prefix
       ? ['    if isinstance(result, int) and not isinstance(result, bool) and result >= 0:', '        result = args[0][:result]']
@@ -127,6 +128,7 @@ function pythonFunction(level: LeetCodeFunctionLevel): string[] {
     '    result = _oa_norm(result)',
     ...(order ? [`    result = _oa_sort(result, ${order === 'deep' ? 'True' : 'False'})`] : []),
     '    _oa_emit(result)',
+    '    return solver, args, result',
   ]
 }
 
@@ -146,6 +148,7 @@ function pythonDesign(level: LeetCodeDesignLevel): string[] {
     '    for op, arg in zip(ops[1:], args[1:]):',
     '        out.append(_oa_norm(getattr(target, op)(*arg)))',
     '    _oa_emit(out)',
+    '    return target',
   ]
 }
 
@@ -161,7 +164,10 @@ function pythonRunner(level: LeetCodeLevel): string {
     '',
     ...(level.kind === 'design' ? pythonDesign(level) : pythonFunction(level)),
     '',
-    '_oa_main()',
+    // Kept in the namespace rather than freed with the frame: the harness
+    // takes it apart node by node, where a long chain freed at once would
+    // overflow Pyodide's stack. See _release in harness.py.
+    '_oa_keep = _oa_main()',
     '',
   ].join('\n')
 }
