@@ -22,6 +22,7 @@ import type {
   LeetCodeLevel,
   LeetCodeSpec,
   Problem,
+  RoundFormat,
   TestCase,
 } from './types'
 
@@ -110,17 +111,41 @@ function pythonLines(count: number, what: string): string[] {
   ]
 }
 
-function pythonFunction(level: LeetCodeFunctionLevel): string[] {
+/**
+ * A LeetCode file keeps the method on `Solution`. A pad or HackerRank file
+ * defines it at the top level, so that is looked up first, and `Solution` is
+ * still accepted after it: a draft written before the format changed, or a
+ * reference written the LeetCode way, keeps working.
+ */
+function pythonCall(level: LeetCodeFunctionLevel, topLevel: boolean): string[] {
+  if (!topLevel) {
+    return [
+      "    if 'Solution' not in globals():",
+      `        raise NameError('class Solution is not defined. Keep the class from the starter and write ${level.name} inside it.')`,
+      '    solver = Solution()',
+      `    result = solver.${level.name}(*args)`,
+    ]
+  }
+  // Only a function the solver's file defined counts: `from itertools import *`
+  // also puts a `compress` in scope.
+  return [
+    `    solver = globals().get('${level.name}')`,
+    "    if not callable(solver) or getattr(solver, '__module__', None) != __name__:",
+    "        if 'Solution' not in globals():",
+    `            raise NameError('${level.name} is not defined. Keep def ${level.name}(...) from the starter.')`,
+    `        solver = getattr(Solution(), '${level.name}')`,
+    '    result = solver(*args)',
+  ]
+}
+
+function pythonFunction(level: LeetCodeFunctionLevel, topLevel: boolean): string[] {
   const names = level.params.map((param) => param.name).join(', ')
   const order = level.unordered
   return [
     'def _oa_main():',
     ...pythonLines(level.params.length, `one JSON value per parameter: ${names}`),
     '    args = [_oa_json.loads(line) for line in lines]',
-    "    if 'Solution' not in globals():",
-    `        raise NameError('class Solution is not defined. Keep the class from the starter and write ${level.name} inside it.')`,
-    '    solver = Solution()',
-    `    result = solver.${level.name}(*args)`,
+    ...pythonCall(level, topLevel),
     ...(level.returns === 'void' ? ['    result = args[0]'] : []),
     ...(level.prefix
       ? ['    if isinstance(result, int) and not isinstance(result, bool) and result >= 0:', '        result = args[0][:result]']
@@ -152,9 +177,14 @@ function pythonDesign(level: LeetCodeDesignLevel): string[] {
   ]
 }
 
-function pythonRunner(level: LeetCodeLevel): string {
+/**
+ * `topLevel` is the runner for a pad or HackerRank file: no prelude, since
+ * those editors import nothing for you, and the function looked up at the top
+ * level. See src/problems/formats.ts.
+ */
+function pythonRunner(level: LeetCodeLevel, topLevel = false): string {
   return [
-    PRELUDE_MARK + PY_IMPORTS,
+    ...(topLevel ? [] : [PRELUDE_MARK + PY_IMPORTS]),
     'import json as _oa_json',
     'import hashlib as _oa_hashlib',
     '',
@@ -162,7 +192,7 @@ function pythonRunner(level: LeetCodeLevel): string {
     '',
     ...pythonEmit(),
     '',
-    ...(level.kind === 'design' ? pythonDesign(level) : pythonFunction(level)),
+    ...(level.kind === 'design' ? pythonDesign(level) : pythonFunction(level, topLevel)),
     '',
     // Kept in the namespace rather than freed with the frame: the harness
     // takes it apart node by node, where a long chain freed at once would
@@ -278,9 +308,14 @@ function jsRunner(level: LeetCodeLevel): string {
 // ---- runners ----------------------------------------------------------------
 
 /** The generated runner for one level, or nothing for a language without one. */
-export function buildRunner(spec: LeetCodeSpec, language: LanguageId, level: number): string | undefined {
+export function buildRunner(
+  spec: LeetCodeSpec,
+  language: LanguageId,
+  level: number,
+  format: RoundFormat = 'leetcode',
+): string | undefined {
   const entry = levelSpec(spec, level)
-  if (language === 'python') return pythonRunner(entry)
+  if (language === 'python') return pythonRunner(entry, format !== 'leetcode')
   if (language === 'javascript') return jsRunner(entry)
   return undefined
 }
@@ -310,7 +345,7 @@ export function leetcodeRunners(
 export function runnerFor(problem: Problem, language: LanguageId, level: number): string | undefined {
   const fixed = problem.runner[language]
   if (!problem.leetcode || !fixed) return fixed
-  return buildRunner(problem.leetcode, language, level)
+  return buildRunner(problem.leetcode, language, level, problem.format)
 }
 
 // ---- judging ----------------------------------------------------------------

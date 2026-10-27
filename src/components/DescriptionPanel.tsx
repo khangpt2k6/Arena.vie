@@ -5,6 +5,7 @@ import { useVip } from '../lib/access'
 import { codeBlock, escapeHtml, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem, TestCase } from '../problems/types'
 import { examplesFor, withExamples } from '../problems/leetcode'
+import { FORMAT_LABEL, FORMAT_NOTE, stdinExamplesFor } from '../problems/formats'
 import { hasVisual } from '../visuals'
 import { STRETCH_NOTE, pacingFor, showsPacing, stretchLevels } from '../lib/pacing'
 import { CategoryBadge, DifficultyBadge } from './badges'
@@ -153,16 +154,17 @@ export function DescriptionPanel({
   // Which companies ask it, and the report it came from, are VIP.
   const vip = useVip()
 
+  // A HackerRank file in Python reads its examples as stdin and stdout.
+  const stdin = language === 'python' && problem.format === 'hackerrank'
   // Authored HTML is static per problem, so colour it once rather than per render.
   const description = useMemo(() => {
     const html = highlightCodeBlocks(problem.description)
     // A single stage LeetCode format problem keeps its examples in the
     // description, unless its one level has a statement: they go at its mark.
     const spec = problem.leetcode
-    return spec && problem.levels.length <= 1 && !singleStatement(problem)
-      ? withExamples(html, examplesFor(spec, tests, 1))
-      : html
-  }, [problem, tests])
+    if (!spec || problem.levels.length > 1 || singleStatement(problem)) return html
+    return withExamples(html, stdin ? stdinExamplesFor(spec, tests) : examplesFor(spec, tests, 1))
+  }, [problem, stdin, tests])
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
   const reference = useMemo(() => {
     // The reference in the editor's language, else whichever one the problem
@@ -184,10 +186,14 @@ export function DescriptionPanel({
           // LeetCode format: the examples are the level's visible cases, laid
           // out the way LeetCode prints them, at the statement's own mark.
           const spec = problem.leetcode
-          return [level.level, spec ? withExamples(html, examplesFor(spec, tests, level.level)) : html]
+          if (!spec) return [level.level, html]
+          const examples = stdin
+            ? stdinExamplesFor(spec, tests.filter((test) => test.level === level.level))
+            : examplesFor(spec, tests, level.level)
+          return [level.level, withExamples(html, examples)]
         }),
       ),
-    [problem, tests],
+    [problem, stdin, tests],
   )
 
   // The Python starter whenever there is one: the traced calls in a sample
@@ -275,7 +281,16 @@ export function DescriptionPanel({
               ))}
             </div>
 
-
+            {/* The statements were written for LeetCode's class Solution. A pad or
+                HackerRank file defines the functions at the top level instead. */}
+            {language === 'python' && problem.format && problem.format !== 'leetcode' && (
+              <p className="mt-4 rounded-xl bg-brand-soft/40 px-3 py-2 text-[12.5px] leading-5 text-ink-soft ring-1 ring-inset ring-brand-ring/50">
+                <span className="font-semibold text-ink">{FORMAT_LABEL[problem.format]} format.</span>{' '}
+                {FORMAT_NOTE[problem.format]}
+                {problem.leetcode?.levels[0].kind === 'function' &&
+                  ' Write each function at the top level of the file; where the statement says class Solution, that is the LeetCode version.'}
+              </p>
+            )}
 
             {description.trim() && (
               <div

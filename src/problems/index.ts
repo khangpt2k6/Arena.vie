@@ -223,6 +223,42 @@ import {
 } from './design'
 import { TOPIC_GROUPS } from './types'
 import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
+import { FORMAT_STARTERS } from './formats.gen'
+import { formatReference } from './formats'
+import { buildRunner } from './leetcode'
+
+/** Each problem as its file wrote it, before `withFormat` dressed it. */
+const AUTHORED = new WeakMap<Problem, Problem>()
+
+/**
+ * A LeetCode format problem dressed as the round its company runs: the
+ * generated Python starter swapped in, the runner and reference that go with
+ * it. JavaScript keeps the LeetCode shell. See src/problems/formats.ts.
+ */
+function withFormat(problem: Problem): Problem {
+  const shell = FORMAT_STARTERS[problem.slug]
+  const spec = problem.leetcode
+  if (!shell || !spec) return problem
+  const reference = problem.reference.python
+  const dressed: Problem = {
+    ...problem,
+    format: shell.format,
+    // A pad hands over plain functions, so the analyzer should not ask for a class.
+    functional: spec.levels[0].kind === 'function' ? true : problem.functional,
+    starter: { ...problem.starter, python: shell.python },
+    runner: { ...problem.runner, python: buildRunner(spec, 'python', 1, shell.format) },
+    reference: reference
+      ? { ...problem.reference, python: formatReference(shell.format, spec, reference, shell.python) }
+      : problem.reference,
+  }
+  AUTHORED.set(dressed, problem)
+  return dressed
+}
+
+/** The problem as authored, for scripts that generate from the source files. */
+export function authoredOf(problem: Problem): Problem {
+  return AUTHORED.get(problem) ?? problem
+}
 
 /**
  * Display order on the problem list, and the order the roadmap reads in.
@@ -467,7 +503,7 @@ export const problems: Problem[] = [
   designHubspotCrm,
   designCryptoPriceDashboard,
   designNetflix,
-]
+].map(withFormat)
 
 /**
  * Whether a problem can be opened in an interview room.

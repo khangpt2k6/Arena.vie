@@ -2,6 +2,7 @@ import { getRuntime } from './runtime'
 import type { LanguageId } from './runtime/types'
 import type { Problem, TestCase } from '../problems/types'
 import { runnerFor, sameAnswer } from '../problems/leetcode'
+import { sameStdout, stdinCase } from '../problems/formats'
 
 export type CaseStatus = 'passed' | 'failed' | 'error' | 'timeout'
 
@@ -132,16 +133,25 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
   const cases: CaseResult[] = []
   let totalTimeMs = 0
 
-  for (const [index, test] of tests.entries()) {
+  // A HackerRank file is judged as a program in Python: each stored case is
+  // turned into stdin and stdout, and a typed one already is stdin.
+  const stdin = problem.format === 'hackerrank' && language === 'python' ? problem.leetcode : undefined
+  for (const [index, stored] of tests.entries()) {
+    const custom = stored.id.startsWith(CUSTOM_PREFIX)
+    const test = stdin && !custom ? stdinCase(stdin, stored) : stored
     // A perf case carries its own budget, so a solution with the wrong
     // complexity times out there without squeezing every other case.
     const budget = test.timeoutMs ?? timeoutMs
     const runner = runnerFor(problem, language, test.level) ?? runnerCode
-    if (test.id.startsWith(CUSTOM_PREFIX)) {
+    // A HackerRank case runs the whole file: stdin in, OUTPUT_PATH judged.
+    const asProgram = Boolean(stdin) && !test.viaFunction
+    const execute = (code: string) =>
+      asProgram
+        ? runtime.runIo({ userCode: code, input: test.input, timeoutMs: budget, outputFile: true })
+        : runtime.run({ userCode: code, runnerCode: runner, input: test.input, timeoutMs: budget })
+    if (custom) {
       const reference = problem.reference[language]
-      const truth = reference
-        ? await runtime.run({ userCode: reference, runnerCode: runner, input: test.input, timeoutMs: budget })
-        : null
+      const truth = reference ? await execute(reference) : null
       if (!truth || !truth.ok) {
         const entry: CaseResult = {
           test,
@@ -160,19 +170,14 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
       }
       test.expected = truth.stdout.replace(/\n+$/, '')
     }
-    const result = await runtime.run({
-      userCode,
-      // A LeetCode format problem generates a runner per level.
-      runnerCode: runner,
-      input: test.input,
-      timeoutMs: budget,
-    })
+    // A LeetCode format problem generates a runner per level.
+    const result = await execute(userCode)
     totalTimeMs += result.timeMs
 
     let status: CaseStatus
     if (result.timedOut) status = 'timeout'
     else if (!result.ok) status = 'error'
-    else status = matches(problem, result.stdout, test.expected) ? 'passed' : 'failed'
+    else status = matches(problem, result.stdout, test.expected, asProgram) ? 'passed' : 'failed'
 
     const entry: CaseResult = {
       test,
@@ -207,8 +212,12 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
   }
 }
 
-/** Canonical JSON for a LeetCode format problem, trimmed text for every other one. */
-function matches(problem: Problem, actual: string, expected: string): boolean {
+/**
+ * Canonical JSON for a LeetCode format problem, stdout with numbers within
+ * 1e-5 for a HackerRank case run as a program, trimmed text for every other one.
+ */
+function matches(problem: Problem, actual: string, expected: string, asProgram: boolean): boolean {
+  if (problem.leetcode && asProgram) return sameStdout(problem.leetcode, actual, expected)
   if (problem.leetcode) return sameAnswer(problem.leetcode, actual, expected)
   return normalize(actual) === normalize(expected)
 }

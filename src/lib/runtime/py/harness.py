@@ -10,6 +10,7 @@ import builtins
 import collections
 import io
 import json
+import os
 import sys
 import traceback
 
@@ -219,7 +220,10 @@ def oop_arena_run(user_code, runner_code, test_input):
     )
 
 
-def oop_arena_run_io(user_code, stdin_text):
+OUTPUT_PATH = "/tmp/oop_arena_output.txt"
+
+
+def oop_arena_run_io(user_code, stdin_text, output_file=False):
     """Run a file the way an online judge does: stdin in, stdout compared.
 
     The built in problems drive the solver's classes from a runner and judge
@@ -232,13 +236,22 @@ def oop_arena_run_io(user_code, stdin_text):
 
         if __name__ == '__main__':
             n = int(input())
+
+    With output_file the answer is what the program writes to the file named
+    by the OUTPUT_PATH environment variable, the way a HackerRank template
+    does, and print goes to the debug buffer, as HackerRank shows it.
     """
     judged = io.StringIO()
     debug = io.StringIO()
 
+    if output_file:
+        os.environ["OUTPUT_PATH"] = OUTPUT_PATH
+        if os.path.exists(OUTPUT_PATH):
+            os.remove(OUTPUT_PATH)
+
     saved_in, saved_out, saved_err = sys.stdin, sys.stdout, sys.stderr
     sys.stdin = io.StringIO(stdin_text)
-    sys.stdout = judged
+    sys.stdout = debug if output_file else judged
     sys.stderr = debug
 
     namespace = {"__name__": "__main__", "__builtins__": __builtins__}
@@ -256,6 +269,10 @@ def oop_arena_run_io(user_code, stdin_text):
         namespace.pop("__builtins__", None)
         _release(leftovers + list(namespace.values()))
         namespace.clear()
+        if output_file and os.path.exists(OUTPUT_PATH):
+            with open(OUTPUT_PATH, encoding="utf-8") as written:
+                judged.write(written.read())
+            os.remove(OUTPUT_PATH)
 
     return json.dumps(
         {

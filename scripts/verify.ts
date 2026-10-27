@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { problems } from '../src/problems'
 import { runnerFor, sameAnswer } from '../src/problems/leetcode'
+import { sameStdout, stdinCase } from '../src/problems/formats'
 import { declaredName, methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
 import type { Problem, TestCase } from '../src/problems/types'
 import { ADVANCED } from '../src/problems/tiers'
@@ -23,7 +24,7 @@ import { runJsCases } from './js_cases'
 import { QUIZ_SETTLE_MS, runQuizSnippet } from '../src/lib/quiz'
 
 const DRIVER = `
-import io, json, sys, time, traceback
+import io, json, os, sys, tempfile, time, traceback
 
 payload = json.load(open(sys.argv[1], encoding="utf-8"))
 results = []
@@ -36,7 +37,43 @@ def emit_into(judged):
     return emit
 
 
+output_path = os.path.join(tempfile.mkdtemp(), "output.txt")
+
+
+def run_program(case):
+    """A HackerRank case: the file runs as __main__, stdin in, OUTPUT_PATH judged."""
+    debug = io.StringIO()
+    saved_in, saved_out = sys.stdin, sys.stdout
+    sys.stdin, sys.stdout = io.StringIO(case["input"]), debug
+    os.environ["OUTPUT_PATH"] = output_path
+    if os.path.exists(output_path):
+        os.remove(output_path)
+    ok, error = True, ""
+    started = time.perf_counter()
+    try:
+        exec(compile(payload["user"], "<solution>", "exec"), {"__name__": "__main__"})
+    except BaseException:
+        ok = False
+        error = traceback.format_exc()
+    finally:
+        sys.stdin, sys.stdout = saved_in, saved_out
+    written = ""
+    if os.path.exists(output_path):
+        with open(output_path, encoding="utf-8") as handle:
+            written = handle.read()
+    return {
+        "id": case["id"],
+        "ok": ok,
+        "stdout": written,
+        "stderr": error,
+        "ms": round((time.perf_counter() - started) * 1000),
+    }
+
+
 for case in payload["cases"]:
+    if case.get("program"):
+        results.append(run_program(case))
+        continue
     judged = io.StringIO()
     debug = io.StringIO()
     # A fresh namespace per case, so nothing one case builds leaks into the next.
@@ -101,7 +138,11 @@ interface CaseRun {
  * Every case for one problem goes through a single interpreter. At a thousand
  * cases the process spawn was costing more than the cases themselves.
  */
-function runProblem(user: string, runner: string, cases: { id: string; input: string; runner?: string }[]) {
+function runProblem(
+  user: string,
+  runner: string,
+  cases: { id: string; input: string; runner?: string; program?: boolean }[],
+) {
   const payloadPath = join(workDir, 'payload.json')
   writeFileSync(payloadPath, JSON.stringify({ user, runner, cases }), 'utf-8')
   const raw = execFileSync(pythonCommand, [driverPath, payloadPath], {
@@ -162,9 +203,11 @@ function judge(problem: Problem, tests: TestCase[], runs: CaseRun[], language: s
       failures.push({ problem: problem.slug, test: tag(test.id), detail: result.stderr.trim() })
       continue
     }
-    const same = problem.leetcode
-      ? sameAnswer(problem.leetcode, result.stdout, test.expected)
-      : normalize(result.stdout) === normalize(test.expected)
+    const same = !problem.leetcode
+      ? normalize(result.stdout) === normalize(test.expected)
+      : asProgram(problem, test, language)
+        ? sameStdout(problem.leetcode, result.stdout, test.expected)
+        : sameAnswer(problem.leetcode, result.stdout, test.expected)
     if (!same) {
       failures.push({
         problem: problem.slug,
@@ -185,6 +228,12 @@ function judge(problem: Problem, tests: TestCase[], runs: CaseRun[], language: s
     passed += 1
   }
   return { passed, slowest }
+}
+
+/** A HackerRank case is judged as a program in Python, see src/lib/judge.ts. */
+function asProgram(problem: Problem, test: TestCase, language: string): boolean {
+  // Only a converted case reaches here as a program; a digest stays JSON.
+  return problem.format === 'hackerrank' && language === 'python' && !test.viaFunction
 }
 
 /** The languages a reference can be judged in here. */
@@ -270,9 +319,19 @@ for (const problem of selected) {
   const cases = tests.map((test) => ({ id: test.id, input: test.input }))
   // A LeetCode format problem generates a runner per level, so each case
   // carries the one its level needs.
+  // A HackerRank problem's Python cases are judged as stdin and stdout.
+  const testsIn = (language: Judgeable) =>
+    problem.format === 'hackerrank' && language === 'python' && problem.leetcode
+      ? tests.map((test) => stdinCase(problem.leetcode!, test))
+      : tests
   const casesIn = (language: Judgeable) =>
     problem.leetcode
-      ? tests.map((test) => ({ id: test.id, input: test.input, runner: runnerFor(problem, language, test.level) }))
+      ? testsIn(language).map((test) => ({
+          id: test.id,
+          input: test.input,
+          runner: runnerFor(problem, language, test.level),
+          program: asProgram(problem, test, language),
+        }))
       : cases
 
   const ids = new Set<string>()
@@ -286,7 +345,7 @@ for (const problem of selected) {
 
   const results: Partial<Record<Judgeable, Judged>> = {}
   if (python) {
-    results.python = judge(problem, tests, runProblem(python.reference, python.runner, casesIn('python')), 'python')
+    results.python = judge(problem, testsIn('python'), runProblem(python.reference, python.runner, casesIn('python')), 'python')
   }
   if (javascript) {
     const runs = await runJsCases(javascript.reference, javascript.runner, casesIn('javascript'))
@@ -323,7 +382,9 @@ for (const problem of selected) {
         language === 'python'
           ? runProblem(starter, runner, casesIn('python'))
           : await runJsCases(starter, runner, casesIn('javascript'))
-      const crashed = runs.find((run) => !run.ok)
+      // HackerRank's own stub has no body, so it cannot load until it is written.
+      const bodiless = language === 'python' && problem.format === 'hackerrank'
+      const crashed = bodiless ? undefined : runs.find((run) => !run.ok)
       if (crashed) {
         failures.push({
           problem: problem.slug,
@@ -332,10 +393,14 @@ for (const problem of selected) {
 ${crashed.stderr.trim()}`,
         })
       }
-      const expected = new Map(tests.map((test) => [test.id, test.expected]))
-      const green = runs.filter(
-        (run) => run.ok && sameAnswer(problem.leetcode!, run.stdout, expected.get(run.id) ?? ''),
-      ).length
+      const byId = new Map(testsIn(language).map((test) => [test.id, test]))
+      const green = runs.filter((run) => {
+        const test = byId.get(run.id)
+        if (!run.ok || !test) return false
+        return asProgram(problem, test, language)
+          ? sameStdout(problem.leetcode!, run.stdout, test.expected)
+          : sameAnswer(problem.leetcode!, run.stdout, test.expected)
+      }).length
       if (green === tests.length) {
         failures.push({
           problem: problem.slug,

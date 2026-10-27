@@ -40,8 +40,12 @@ export interface LanguageRuntime {
    * The built-in problems have a runner that drives the solver's classes and
    * calls emit. A problem an interviewer writes in a room has no runner, so
    * the candidate's own prints are the answer.
+   *
+   * `outputFile` judges what the file named by OUTPUT_PATH ends up holding
+   * instead, and sends prints to `debug`: a HackerRank template writes its
+   * answer there. Python only.
    */
-  runIo(request: { userCode: string; input: string; timeoutMs: number }): Promise<RunResult>
+  runIo(request: { userCode: string; input: string; timeoutMs: number; outputFile?: boolean }): Promise<RunResult>
   /**
    * Runs the static OOP analyzer. Returns null when unsupported.
    *

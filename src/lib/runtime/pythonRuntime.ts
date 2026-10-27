@@ -115,7 +115,7 @@ class PythonRuntime implements LanguageRuntime {
    * Shares the same worker, timeout and teardown as run, so an endless loop in
    * a candidate's answer is killed the same way.
    */
-  async runIo(request: { userCode: string; input: string; timeoutMs: number }): Promise<RunResult> {
+  async runIo(request: { userCode: string; input: string; timeoutMs: number; outputFile?: boolean }): Promise<RunResult> {
     const started = performance.now()
     try {
       await this.ensureReady()
@@ -125,7 +125,7 @@ class PythonRuntime implements LanguageRuntime {
 
     try {
       const raw = await this.dispatch(
-        { type: 'runIo', userCode: request.userCode, input: request.input },
+        { type: 'runIo', userCode: request.userCode, input: request.input, outputFile: request.outputFile },
         request.timeoutMs,
       )
       const parsed = JSON.parse(raw) as {

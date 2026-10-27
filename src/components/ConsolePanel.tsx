@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CaseResult, JudgeResult, SubmissionStatus } from '../lib/judge'
 import type { AnalysisResult, FixReport } from '../lib/analysis'
-import type { LeetCodeSpec, TestCase } from '../problems/types'
+import type { LeetCodeSpec, RoundFormat, TestCase } from '../problems/types'
+import { codeBlock, handleCodeCopy, highlightPython } from '../lib/highlight'
 import { LeetCodeInput } from './LeetCodeInput'
 import type { CustomCase } from '../lib/judge'
 import { levelSpec } from '../problems/leetcode'
@@ -16,7 +17,27 @@ import { PanelTabs, panelId, tabId } from './PanelTabs'
 import type { PanelTab } from './PanelTabs'
 import { AnalysisIcon, ResultIcon, SubmissionsIcon, TestcaseIcon } from './icons'
 
-type Tab = 'cases' | 'result' | 'submissions' | 'analysis'
+type Tab = 'cases' | 'result' | 'submissions' | 'analysis' | 'tests' | 'output'
+
+/** What `python solution.py` printed, for a pad's Run file. */
+export interface FileRun {
+  output: string
+  error: string
+  timeMs: number
+  timedOut: boolean
+}
+
+/** Block labels, in the words each editor uses. HackerRank says stdin and stdout. */
+const LABELS: Record<RoundFormat, { input: string; expected: string; actual: string; debug: string }> = {
+  leetcode: { input: 'Input', expected: 'Expected output', actual: 'Your output', debug: 'Stdout (not judged)' },
+  coderpad: { input: 'Input', expected: 'Expected output', actual: 'Your output', debug: 'Stdout (not judged)' },
+  hackerrank: {
+    input: 'Input (stdin)',
+    expected: 'Expected Output',
+    actual: 'Your Output (stdout)',
+    debug: 'Debug output (print, not judged)',
+  },
+}
 
 const STATUS_TEXT: Record<SubmissionStatus, string> = {
   accepted: 'Accepted',
@@ -146,6 +167,13 @@ interface Props {
   custom?: CustomCase[]
   onCustom?: (next: CustomCase[]) => void
   activeLevel?: number
+  /** The editor the round hands over. Python only; any other language reads as `leetcode`. */
+  format?: RoundFormat
+  /** A pad's test file, every visible case as an assert, shown read only with a copy button. */
+  padTests?: string
+  /** The last `python solution.py`, and whether one is running. */
+  fileRun?: FileRun | null
+  fileRunning?: boolean
   /** Folded down to the tab bar. Picking a tab opens it again. */
   collapsed?: boolean
   /** Shows the fold button. Without it the console is always open. */
@@ -183,9 +211,14 @@ export function ConsolePanel({
   custom = [],
   onCustom,
   activeLevel = 1,
+  format = 'leetcode',
+  padTests,
+  fileRun,
+  fileRunning = false,
   collapsed = false,
   onCollapsedChange,
 }: Props) {
+  const labels = LABELS[format]
   const [tab, setTab] = useState<Tab>('cases')
   const [sampleIndex, setSampleIndex] = useState(0)
   const [resultIndex, setResultIndex] = useState(0)
@@ -218,6 +251,10 @@ export function ConsolePanel({
   useEffect(() => {
     if (running) setTab('result')
   }, [running])
+
+  useEffect(() => {
+    if (fileRunning) setTab('output')
+  }, [fileRunning])
 
   const customAt = sampleIndex - samples.length
   const editing = onCustom && customAt >= 0 && customAt < custom.length ? custom[customAt] : null
@@ -263,6 +300,19 @@ export function ConsolePanel({
     },
     { key: 'analysis', label: 'Analysis', icon: AnalysisIcon },
   ]
+  // A pad has two more things on screen: the test file it ships, and what
+  // running the file printed.
+  if (format === 'coderpad' && padTests) {
+    tabs.splice(1, 0, { key: 'tests', label: 'test_cases.py', icon: TestcaseIcon })
+    tabs.splice(3, 0, {
+      key: 'output',
+      label: 'Output',
+      icon: ResultIcon,
+      badge: fileRun ? (
+        <span className={`animate-pop-in h-1.5 w-1.5 rounded-full ${fileRun.error ? 'bg-hard' : 'bg-easy'}`} />
+      ) : undefined,
+    })
+  }
 
   return (
     <div className="flex h-full flex-col bg-surface">
@@ -397,11 +447,11 @@ export function ConsolePanel({
                 ) : (
                   <>
                     {leetcode ? (
-                      <LeetCodeInput test={sample} spec={leetcode} />
+                      <LeetCodeInput test={sample} spec={leetcode} python={format === 'coderpad'} />
                     ) : (
-                      <Block label="Input" body={sample.input} />
+                      <Block label={labels.input} body={sample.input} />
                     )}
-                    <Block label="Expected output" body={sample.expected} />
+                    <Block label={labels.expected} body={sample.expected} />
                   </>
                 )}
               </div>
@@ -593,7 +643,7 @@ export function ConsolePanel({
                     </div>
                     {selected.stderr && <Block label="Error" body={selected.stderr} tone="bad" />}
                     {selected.debug && (
-                      <Block label="Stdout (not judged)" body={selected.debug} />
+                      <Block label={labels.debug} body={selected.debug} />
                     )}
                     {selected.test.steps ? (
                       <>
@@ -673,12 +723,12 @@ export function ConsolePanel({
                     ) : (
                       <>
                         {leetcode ? (
-                          <LeetCodeInput test={selected.test} spec={leetcode} />
+                          <LeetCodeInput test={selected.test} spec={leetcode} python={format === 'coderpad'} />
                         ) : (
-                          <Block label="Input" body={selected.test.input} />
+                          <Block label={labels.input} body={selected.test.input} />
                         )}
-                        <Block label="Expected output" body={selected.test.expected} />
-                        <Block label="Your output" body={selected.actual} />
+                        <Block label={labels.expected} body={selected.test.expected} />
+                        <Block label={labels.actual} body={selected.actual} />
                       </>
                     )}
                   </div>
@@ -690,6 +740,45 @@ export function ConsolePanel({
                   </p>
                 )}
               </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'tests' && padTests && (
+          <div className="space-y-2 px-4 py-3.5">
+            <p className="text-[12px] text-muted">
+              The visible cases as asserts. Read them, or copy one into your <code>__main__</code> block
+              to run it.
+            </p>
+            <div
+              className="prose-problem"
+              onClick={(event) => handleCodeCopy(event.target)}
+              dangerouslySetInnerHTML={{ __html: codeBlock(highlightPython(padTests)) }}
+            />
+          </div>
+        )}
+
+        {tab === 'output' && (
+          <div className="space-y-2.5 px-4 py-3.5">
+            <div className="font-mono text-[12px] text-muted">$ python solution.py</div>
+            {fileRunning ? (
+              <div className="flex items-center gap-2 text-[12px] text-muted">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-brand" />
+                Running
+              </div>
+            ) : fileRun ? (
+              <>
+                <Block label="Stdout" body={fileRun.output} />
+                {fileRun.error && <Block label="Error" body={fileRun.error} tone="bad" />}
+                <div className="text-[12px] tabular-nums text-muted">
+                  {fileRun.timedOut ? 'Stopped: time limit' : `Finished in ${fileRun.timeMs} ms`}
+                </div>
+              </>
+            ) : (
+              <p className="text-[13px] text-ink-soft">
+                Run file runs <code>solution.py</code> as a script, so your <code>__main__</code> block
+                prints here. Run tests judges the cases.
+              </p>
             )}
           </div>
         )}

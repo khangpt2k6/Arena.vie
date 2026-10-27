@@ -41,6 +41,9 @@ import { ProblemClock } from '../components/ProblemClock'
 import { Celebration } from '../components/Celebration'
 import type { CelebrationDetails } from '../components/Celebration'
 import { ConsolePanel } from '../components/ConsolePanel'
+import type { FileRun } from '../components/ConsolePanel'
+import { FORMAT_LABEL, FORMAT_NOTE, coderpadTests, stdinCase } from '../problems/formats'
+import type { RoundFormat } from '../problems/types'
 import { DescriptionPanel } from '../components/DescriptionPanel'
 import { SplitPane } from '../components/SplitPane'
 import { StepResults } from '../components/StepResults'
@@ -142,6 +145,9 @@ export function ProblemPage() {
   const [result, setResult] = useState<JudgeResult | null>(null)
   const [liveCases, setLiveCases] = useState<CaseResult[]>([])
   const [caseTotal, setCaseTotal] = useState(0)
+  // A pad's Run file: what `python solution.py` printed.
+  const [fileRun, setFileRun] = useState<FileRun | null>(null)
+  const [fileRunning, setFileRunning] = useState(false)
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
   const [analysisRunning, setAnalysisRunning] = useState(false)
   const [fix, setFix] = useState<FixReport | undefined>(undefined)
@@ -187,6 +193,8 @@ export function ProblemPage() {
   const stubbedAt = useRef('')
 
   const runtime = getRuntime(language)
+  // The round's editor applies to the Python file. JavaScript keeps the LeetCode shell.
+  const format: RoundFormat = language === 'python' ? (problem?.format ?? 'leetcode') : 'leetcode'
 
   // The coding page is a workspace, LeetCode style: the site navbar steps
   // aside and this page's own bar carries the logo, the list, Run and Submit,
@@ -230,8 +238,11 @@ export function ProblemPage() {
 
   // A run is asking for its verdict, so a folded console opens to show it.
   useEffect(() => {
-    if (running || analysisRunning) setConsoleCollapsed(false)
-  }, [running, analysisRunning])
+    if (running || analysisRunning || fileRunning) setConsoleCollapsed(false)
+  }, [running, analysisRunning, fileRunning])
+
+  // One problem's script output means nothing on the next.
+  useEffect(() => setFileRun(null), [slug])
 
   const { session } = useAuth()
   // A build with no Supabase credentials has no way to sign anyone in, so it
@@ -474,6 +485,38 @@ export function ProblemPage() {
     () => filterTests(tests, { sampleOnly: true, maxLevel: activeLevel }),
     [activeLevel, tests],
   )
+  // HackerRank shows a case as the stdin it feeds and the stdout it wants.
+  const consoleSamples = useMemo(() => {
+    const spec = problem?.leetcode
+    return format === 'hackerrank' && spec ? samples.map((test) => stdinCase(spec, test)) : samples
+  }, [format, problem, samples])
+  const padTests = useMemo(() => {
+    const spec = problem?.leetcode
+    return format === 'coderpad' && spec && tests.length ? coderpadTests(spec, tests, activeLevel) : undefined
+  }, [activeLevel, format, problem, tests])
+
+  // A pad's Run file: the file runs as a script, the way `python solution.py` does.
+  const runFile = useCallback(async () => {
+    if (fileRunning) return
+    if (locked) {
+      setNotice('Sign in to run code.')
+      return
+    }
+    setNotice('')
+    setFileRunning(true)
+    try {
+      await runtime.ensureReady()
+      const outcome = await runtime.runIo({ userCode: code, input: '', timeoutMs: 8000 })
+      setFileRun({
+        output: outcome.stdout,
+        error: [outcome.debug, outcome.stderr].filter(Boolean).join('\n'),
+        timeMs: outcome.timeMs,
+        timedOut: outcome.timedOut,
+      })
+    } finally {
+      setFileRunning(false)
+    }
+  }, [code, fileRunning, locked, runtime])
 
   const execute = useCallback(
     async (sampleOnly: boolean) => {
@@ -685,7 +728,7 @@ export function ProblemPage() {
       <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-line bg-surface-alt/40 px-2 py-1.5">
         <span className="flex items-center gap-1.5 px-1.5 text-[13px] font-semibold text-ink">
           <CodeGlyph />
-          Code
+          {format === 'coderpad' ? 'solution.py' : 'Code'}
         </span>
         <span className="h-4 w-px bg-line" aria-hidden />
 
@@ -708,6 +751,30 @@ export function ProblemPage() {
             },
           ]}
         />
+
+        {format !== 'leetcode' && (
+          <span
+            title={FORMAT_NOTE[format]}
+            className="chip cursor-help bg-brand-soft py-0.5 text-[11px] font-semibold text-ink ring-1 ring-inset ring-brand-ring/70"
+          >
+            {FORMAT_LABEL[format]} format
+          </span>
+        )}
+
+        {format === 'coderpad' && (
+          <button
+            type="button"
+            onClick={() => void runFile()}
+            disabled={fileRunning || locked}
+            title="Run solution.py as a script, the way the pad's Run button does"
+            className="btn-outline press h-8 gap-1.5 px-2.5 py-0 text-xs"
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+              <path d="M5 3.5v9l7-4.5-7-4.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+            {fileRunning ? 'Running' : 'Run file'}
+          </button>
+        )}
 
         <button
           type="button"
@@ -836,7 +903,7 @@ export function ProblemPage() {
   const consolePane = (
     <div className={CARD}>
       <ConsolePanel
-        samples={samples}
+        samples={consoleSamples}
         tiered={totalLevels > 1}
         result={result}
         running={running}
@@ -850,7 +917,11 @@ export function ProblemPage() {
         onAnalyze={analyze}
         history={progress?.history ?? []}
         onRestore={setCode}
-        leetcode={problem.leetcode}
+        leetcode={format === 'hackerrank' ? undefined : problem.leetcode}
+        format={format}
+        padTests={padTests}
+        fileRun={fileRun}
+        fileRunning={fileRunning}
         custom={customCases}
         onCustom={updateCustomCases}
         activeLevel={activeLevel}

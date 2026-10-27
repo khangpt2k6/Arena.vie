@@ -12,14 +12,14 @@ const MODULE_DIR = '/oop_arena'
 type Incoming =
   | { type: 'init' }
   | { type: 'run'; id: number; userCode: string; runnerCode: string; input: string }
-  | { type: 'runIo'; id: number; userCode: string; input: string }
+  | { type: 'runIo'; id: number; userCode: string; input: string; outputFile?: boolean }
   | { type: 'analyze'; id: number; userCode: string; starterCode?: string; functional?: boolean }
   | { type: 'command'; id: number; files: string; command: string }
   | { type: 'lint'; id: number; userCode: string }
 
 interface PyModule {
   oop_arena_run?: (a: string, b: string, c: string) => string
-  oop_arena_run_io?: (a: string, b: string) => string
+  oop_arena_run_io?: (a: string, b: string, outputFile: boolean) => string
   analyze?: (a: string, functional: boolean) => string
   review_fix?: (starter: string, submission: string) => string
   run_command?: (files: string, command: string) => string
@@ -101,7 +101,7 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
     } else if (message.type === 'runIo') {
       // A problem written in a room has no runner: the file is the whole
       // program, stdin is the case input and stdout is what gets compared.
-      const raw = harness!.oop_arena_run_io!(message.userCode, message.input)
+      const raw = harness!.oop_arena_run_io!(message.userCode, message.input, Boolean(message.outputFile))
       post({ type: 'runResult', id, payload: raw })
     } else {
       const analysis = JSON.parse(analyzer!.analyze!(message.userCode, Boolean(message.functional)))

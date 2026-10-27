@@ -9,28 +9,31 @@ import starterPython from './rippling-task-list.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A task list arrives as rows of strings, one row per task, with eight
-fields in this order:</p>
-<pre><code>[id, description, due_date, create_time, is_high_priority, assignee, status, parent_id]</code></pre>
+<p>A task list arrives as a list of dictionaries, one per task, exported from
+a tool that is not careful. A key can be missing, and a value can be
+<code>""</code> or <code>None</code> (<code>null</code> in JavaScript). Both
+mean the field is not set.</p>
+<pre><code>{"id": 3, "description": "Fix login bug", "due_date": "2026-06-05",
+ "create_time": "1200", "is_high_priority": "true", "status": None}</code></pre>
 <ul>
-  <li><code>id</code>: a positive integer in decimal, unique in the list.</li>
-  <li><code>description</code>: free text. It may contain spaces and punctuation.</li>
-  <li><code>due_date</code>: a date written <code>YYYY-MM-DD</code>.</li>
-  <li><code>create_time</code>: when the task was created, a non-negative integer in decimal.</li>
-  <li><code>is_high_priority</code>: <code>"true"</code> or <code>"false"</code>.</li>
-  <li><code>assignee</code>: who picked the task up, or <code>""</code> when nobody has.</li>
-  <li><code>status</code>: <code>"pending"</code>, <code>"started"</code> or <code>"completed"</code>.</li>
-  <li><code>parent_id</code>: <code>""</code>, or the id of the task this one belongs to.</li>
+  <li><code>id</code>: always present. A positive integer, unique in the list.</li>
+  <li><code>description</code>: always present. Free text, may contain spaces and punctuation.</li>
+  <li><code>due_date</code>: a date written <code>YYYY-MM-DD</code>, or not set: the task has no due date.</li>
+  <li><code>create_time</code>: always present. A non-negative integer, or the same number as a string of digits.</li>
+  <li><code>is_high_priority</code>: <code>True</code> or <code>False</code>, or the strings <code>"true"</code> or <code>"false"</code>. Not set means not high priority.</li>
+  <li><code>assignee</code>: who picked the task up. Not set means nobody has.</li>
+  <li><code>status</code>: <code>"pending"</code>, <code>"started"</code> or <code>"completed"</code>. Not set means pending.</li>
+  <li><code>parent_id</code>: the id of the task this one belongs to, as a number or a string of digits. Not set means it has no parent.</li>
 </ul>
 <p>A printed task is one line: a status mark, the id, the description and
 the due date in brackets, then <code> !</code> at the end when the task is
 high priority. The mark is <code>[ ]</code> for a pending task and
-<code>[~]</code> for a started one. Single spaces separate the parts:</p>
+<code>[~]</code> for a started one. A task with no due date prints
+<code>(no due date)</code>. Single spaces separate the parts:</p>
 <pre><code>[ ] 2 Write spec (due 2026-06-01)
-[~] 3 Fix login bug (due 2026-06-05) !</code></pre>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript. Each takes the rows and returns the printed lines in
-order.</p>
+[~] 3 Fix login bug (no due date) !</code></pre>
+<p>Each level adds one function. Each takes the list of tasks and returns the
+printed lines in order.</p>
 `
 
 const source = `
@@ -54,8 +57,12 @@ every subtask right after its parent. The August report shared the test case
 that is level 3's first example: an assigned grandparent hides its child and
 grandchild. The candidate warned that code taken straight from the AI
 assistant misses that case.</p>
-<p>The string rows, the print format, the status names, the final tie on id,
-what happens under a completed or duplicate parent, and the order of the
+<p>An October 2026 phone screen sent to this site had the tasks as a list of
+dictionaries, with keys missing and values left empty, and the candidate said
+parsing them was the hard part. That is the shape here. The exact defaults
+(which fields can be missing, digit strings, the string
+<code>"false"</code>), the print format, the status names, the final tie on
+id, what happens under a completed or duplicate parent, and the order of the
 filter, the completed check and the dedupe are this problem's choices. Ask
 about each of them in the real round.</p>
 `
@@ -92,19 +99,19 @@ export const ripplingTaskList: Problem = {
 print order.</p>
 <ul>
   <li>Completed tasks are not printed.</li>
-  <li>Print order: the earlier <code>due_date</code> first. On the same due date, high priority tasks come first. Then the smaller <code>create_time</code>, then the smaller <code>id</code>.</li>
-  <li><code>create_time</code> and <code>id</code> compare as numbers, so <code>950</code> comes before <code>1000</code>.</li>
-  <li>Two tasks are duplicates when their <code>description</code> and their <code>due_date</code> are exactly equal. Case and spaces count. Of a set of duplicates, only the first in print order is printed.</li>
+  <li>Print order: the earlier <code>due_date</code> first, and every task with no due date after every task that has one. On the same due date (or none), high priority tasks come first. Then the smaller <code>create_time</code>, then the smaller <code>id</code>.</li>
+  <li><code>create_time</code> and <code>id</code> compare as numbers, so <code>"950"</code> comes before <code>1000</code>.</li>
+  <li>Two tasks are duplicates when their <code>description</code> and their <code>due_date</code> are exactly equal, and two tasks with no due date have equal due dates. Case and spaces count. Of a set of duplicates, only the first in print order is printed.</li>
   <li>Completed tasks are set aside before looking for duplicates, so a completed task never hides an open one.</li>
 </ul>
-<p>In this level every <code>parent_id</code> and every <code>assignee</code>
-is empty.</p>
+<p>In this level no task has a <code>parent_id</code> or an
+<code>assignee</code> set.</p>
 <p>Write <code>printTasks(tasks)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= tasks.length &lt;= 10<sup>4</sup></code></li>
-  <li>Every row has the eight fields above and is well formed. Numbers have no leading zeros.</li>
+  <li>Every task follows the field rules above. Numbers, as numbers or digit strings, have no leading zeros.</li>
   <li><code>1 &lt;= id &lt;= 10<sup>9</sup></code> and <code>0 &lt;= create_time &lt;= 10<sup>9</sup></code></li>
 </ul>
 <p><strong>Follow-up:</strong> the interviewer reads your comparator before
@@ -135,7 +142,7 @@ parent.</p>
 <ul>
   <li><code>0 &lt;= tasks.length &lt;= 10<sup>4</sup></code></li>
   <li>Subtasks are one level deep: a task that has a <code>parent_id</code> is never the parent of another task.</li>
-  <li>Every <code>assignee</code> is empty.</li>
+  <li>No task has an <code>assignee</code> set.</li>
 </ul>
 <p><strong>Follow-up:</strong> a subtask whose parent is not printed has to
 land among the top-level tasks in the right place. Can you get that for free
@@ -152,7 +159,7 @@ from the order you already sorted in?</p>
 <p>Now subtasks can have subtasks of their own, to any depth, and the list
 shows only the work nobody has picked up. Return the lines to print.</p>
 <ul>
-  <li>A task with a non-empty <code>assignee</code> is filtered out, and so is every task below it: its subtasks, their subtasks, and so on to any depth, whatever their own fields say.</li>
+  <li>A task whose <code>assignee</code> is set is filtered out, and so is every task below it: its subtasks, their subtasks, and so on to any depth, whatever their own fields say.</li>
   <li>The filter follows <code>parent_id</code> through completed tasks too. A pending task whose parent is completed and whose grandparent is assigned is filtered out.</li>
   <li>Filtered tasks are removed before looking for duplicates, so a filtered task never hides one that is not filtered.</li>
   <li>Every rule from level 2 still holds, at every depth. A task's printed subtasks follow it in print order, each indented two spaces more than the task, and each one's own subtasks come right after it, before its next sibling.</li>
@@ -175,8 +182,8 @@ recursion?</p>
     },
   ],
   hints: [
-    'Name the eight fields once (constants or unpacking) and convert create_time and id to integers before comparing. As strings, "950" sorts after "1000".',
-    'One sort key gives the whole order: (due_date, 0 if high priority else 1, create_time, id). A YYYY-MM-DD string already sorts like the date.',
+    'Clean each task once, before any rule: a helper that treats a missing key, "" and None the same, int() on id, parent_id and create_time, and a priority test that is True only for True or "true". After that no other code touches the raw dicts.',
+    'One sort key gives the whole order: (no due date, due_date or "", not high priority, create_time, id). A YYYY-MM-DD string already sorts like the date, and the first item sends undated tasks last.',
     'Drop completed tasks, sort, then walk the sorted list with a set of (description, due_date) pairs. The first time a pair shows up, keep the task; after that, skip it.',
     'For nesting, take the ids of the tasks that survived as the printed set. A task whose parent_id is not in that set is a top-level task. Group the rest by parent while walking the sorted list, so every group is already in order.',
     'Print with an explicit stack of (task, depth): pop one, print it with 2 x depth spaces, push its children in reverse so the first child comes off next.',
@@ -190,43 +197,68 @@ them. Write each rule down as you hear it, and turn each into a test.</p>
 <h3>Clarify before you write anything</h3>
 <ul>
   <li><strong>What is the whole order?</strong> Due date, then high priority, then create time. Ask for the last tie too. Without one, two runs can print the same input differently.</li>
-  <li><strong>How are numbers given?</strong> Here every field is a string, so create time and id must become numbers before they are compared.</li>
+  <li><strong>What can be missing, and what does empty mean?</strong> Here a missing key, <code>""</code> and <code>None</code> all mean not set, and each field has its own default. Ask for each one. "What if there is no due date?" is the question that sets the order.</li>
+  <li><strong>How are numbers given?</strong> Here as numbers or digit strings, so create time, id and parent id must become numbers before they are compared.</li>
   <li><strong>What makes two tasks duplicates, and which one stays?</strong> Same description and due date, and the first in print order stays. Ask whether duplicates are judged before or after completed tasks are dropped. The answers differ.</li>
   <li><strong>Where do subtasks go?</strong> Right after the parent, or anywhere after it? The reports have both. This problem nests them.</li>
   <li><strong>What about a subtask whose parent is completed, a duplicate or missing?</strong> Here it moves to the top level. Hiding it is the other reasonable choice.</li>
   <li><strong>Does a filter on a parent reach its descendants?</strong> Yes, at every depth, and through completed tasks.</li>
 </ul>
 
+<h3>Clean once, at the door</h3>
+<p>Most of the time in this round goes on the data, not the rules. Turn every
+raw dict into one clean shape before any rule sees it, and every later line
+gets to assume a field is there and typed:</p>
+<pre><code>def blank(value):
+    return value is None or value == ""
+
+def clean(raw):
+    high = raw.get("is_high_priority")
+    parent = raw.get("parent_id")
+    return {
+        "id": int(raw["id"]),
+        "description": raw["description"],
+        "due": None if blank(raw.get("due_date")) else raw["due_date"],
+        "created": int(raw["create_time"]),
+        "high": high is True or high == "true",
+        "assignee": None if blank(raw.get("assignee")) else raw["assignee"],
+        "status": "pending" if blank(raw.get("status")) else raw["status"],
+        "parent": None if blank(parent) else int(parent),
+    }</code></pre>
+<p><code>raw["due_date"]</code> raises on a missing key, and
+<code>bool("false")</code> is <code>True</code>. Those two lines are where a
+quick solution breaks.</p>
+
 <h3>Level 1: one key, one pass</h3>
-<pre><code>ID, DESCRIPTION, DUE, CREATED, HIGH, ASSIGNEE, STATUS, PARENT = range(8)
-MARK = {"pending": "[ ]", "started": "[~]"}
+<pre><code>MARK = {"pending": "[ ]", "started": "[~]"}
 
 def order_key(task):
-    high_first = 0 if task[HIGH] == "true" else 1
-    return (task[DUE], high_first, int(task[CREATED]), int(task[ID]))
+    return (task["due"] is None, task["due"] or "",
+            not task["high"], task["created"], task["id"])
 
-def line(task):
-    text = MARK[task[STATUS]] + " " + task[ID] + " " + task[DESCRIPTION]
-    text += " (due " + task[DUE] + ")"
-    return text + " !" if task[HIGH] == "true" else text
+def line(task, depth):
+    due = "due " + task["due"] if task["due"] else "no due date"
+    text = ("  " * depth + MARK[task["status"]] + " " + str(task["id"])
+            + " " + task["description"] + " (" + due + ")")
+    return text + " !" if task["high"] else text
 
 def to_print(tasks, hidden):
     open_tasks = [t for t in tasks
-                  if t[STATUS] != "completed" and t[ID] not in hidden]
+                  if t["status"] != "completed" and t["id"] not in hidden]
     seen, kept = set(), []
     for task in sorted(open_tasks, key=order_key):
-        if (task[DESCRIPTION], task[DUE]) not in seen:
-            seen.add((task[DESCRIPTION], task[DUE]))
+        pair = (task["description"], task["due"])
+        if pair not in seen:
+            seen.add(pair)
             kept.append(task)
     return kept</code></pre>
 <p>Sorting first makes the dedupe trivial: the first copy the loop meets is
 the one that sorts first, so a set of seen pairs is all it needs. Dedupe
 before sorting and you keep whichever copy came first in the input.</p>
-<p>In JavaScript the same order is a comparator. Compare the dates as
-strings, then the priority flag, then <code>Number(a[CREATED]) -
-Number(b[CREATED])</code>, then the ids the same way. Subtracting the raw
-strings happens to work in JavaScript, since <code>-</code> converts them,
-but <code>a &lt; b</code> on them does not.</p>
+<p>In JavaScript the same order is a comparator over the cleaned tasks:
+an undated task after a dated one, then the dates as strings, then the
+priority flag, then <code>a.created - b.created</code>, then the ids. Clean
+with <code>Number()</code> first; <code>"950" &lt; "1000"</code> is false.</p>
 
 <h3>Level 2: decide what prints, then nest</h3>
 <p>Run the level 1 pipeline first. The tasks that survive are the printed
@@ -234,22 +266,25 @@ set, and the tree is built only from them. A task whose parent is not in the
 printed set is a top-level task, which covers a completed parent, a duplicate
 parent and a missing one with one test:</p>
 <pre><code>def nested(kept):
-    printed = {task[ID] for task in kept}
+    printed = {task["id"] for task in kept}
     children = defaultdict(list)
     roots = []
     for task in kept:                     # sorted, so each group is too
-        if task[PARENT] in printed:
-            children[task[PARENT]].append(task)
+        if task["parent"] in printed:
+            children[task["parent"]].append(task)
         else:
             roots.append(task)
     out = []
     stack = [(task, 0) for task in reversed(roots)]
     while stack:
         task, depth = stack.pop()
-        out.append("  " * depth + line(task))
+        out.append(line(task, depth))
         stack.extend((child, depth + 1)
-                     for child in reversed(children[task[ID]]))
+                     for child in reversed(children[task["id"]]))
     return out</code></pre>
+<p>The parent check only works because <code>clean</code> made
+<code>parent_id</code> an int. Left raw, <code>"1" in {1}</code> is false
+and every subtask with a string parent id drops to the top level.</p>
 <p>One level deep only needs a loop over the roots with an inner loop over
 each root's children. The stack version costs the same to write and already
 handles level 3's depth.</p>
@@ -262,9 +297,9 @@ the same pipeline with the marked ids hidden:</p>
 <pre><code>def assigned_subtrees(tasks):
     children = defaultdict(list)
     for task in tasks:
-        children[task[PARENT]].append(task[ID])
+        children[task["parent"]].append(task["id"])
     hidden = set()
-    stack = [task[ID] for task in tasks if task[ASSIGNEE]]
+    stack = [task["id"] for task in tasks if task["assignee"]]
     while stack:
         task_id = stack.pop()
         if task_id not in hidden:
@@ -285,6 +320,10 @@ grandchild.</p>
 
 <h3>Common traps</h3>
 <ul>
+  <li><code>task["due_date"]</code> on a task that has no such key: a <code>KeyError</code> on the first messy row. Use <code>.get</code>.</li>
+  <li><code>if task["is_high_priority"]:</code> treats <code>"false"</code> as high priority.</li>
+  <li>Comparing a string <code>parent_id</code> with an int <code>id</code>, so the subtask never finds its parent.</li>
+  <li>Sorting with <code>None</code> due dates in the key: Python 3 cannot compare <code>None</code> with a string.</li>
   <li>Comparing <code>create_time</code> or <code>id</code> as strings.</li>
   <li>Sorting high priority the wrong way. In ascending order <code>"false"</code> comes before <code>"true"</code>, and <code>False</code> before <code>True</code>, so a key made of the flag itself puts high priority last.</li>
   <li>No final tie-break, so equal tasks print in input order and the hidden cases fail.</li>

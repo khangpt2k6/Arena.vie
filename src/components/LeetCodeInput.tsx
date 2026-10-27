@@ -1,4 +1,5 @@
 import { caseParams } from '../problems/leetcode'
+import { pyLiteral } from '../problems/formats'
 import type { LeetCodeSpec, TestCase } from '../problems/types'
 
 /**
@@ -17,8 +18,20 @@ function clip(value: string): string {
   return `${value.slice(0, SHOWN_CHARS)} ... (${rest.toLocaleString('en-US')} more characters)`
 }
 
-export function LeetCodeInput({ test, spec }: { test: TestCase; spec: LeetCodeSpec }) {
-  const params = caseParams(spec, test.level, test.input)
+/** A JSON value as the Python a pad's test file writes it, or the raw line if it is not JSON. */
+function asPython(value: string): string {
+  try {
+    return pyLiteral(JSON.parse(value))
+  } catch {
+    return value
+  }
+}
+
+/** `python` shows each value as a Python literal, the way a pad's test file spells it. */
+export function LeetCodeInput({ test, spec, python = false }: { test: TestCase; spec: LeetCodeSpec; python?: boolean }) {
+  const params = caseParams(spec, test.level, test.input).map((param) =>
+    python ? { ...param, value: asPython(param.value) } : param,
+  )
   return (
     <div>
       <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">Input</div>

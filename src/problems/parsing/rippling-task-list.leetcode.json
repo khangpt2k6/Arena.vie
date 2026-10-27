@@ -3,19 +3,19 @@
     {
       "kind": "function",
       "name": "printTasks",
-      "params": [{ "name": "tasks", "type": "list<list<string>>" }],
+      "params": [{ "name": "tasks", "type": "object[]" }],
       "returns": "list<string>"
     },
     {
       "kind": "function",
       "name": "printTaskTree",
-      "params": [{ "name": "tasks", "type": "list<list<string>>" }],
+      "params": [{ "name": "tasks", "type": "object[]" }],
       "returns": "list<string>"
     },
     {
       "kind": "function",
       "name": "printUnassigned",
-      "params": [{ "name": "tasks", "type": "list<list<string>>" }],
+      "params": [{ "name": "tasks", "type": "object[]" }],
       "returns": "list<string>"
     }
   ]

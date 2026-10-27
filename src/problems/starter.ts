@@ -199,7 +199,12 @@ export function trimDraftTo(source: string, level: number, draft: string): strin
     if (wanted.length === 0) continue
 
     const span = locate(kept, wanted)
-    if (span) kept = [...kept.slice(0, span.from), ...kept.slice(span.to + 1)]
+    if (!span) continue
+    // A band cut from between two others leaves the blank line on each side
+    // of it. One is the gap the scaffold has there; the other goes too.
+    const blank = (at: number) => at >= 0 && at < kept.length && kept[at].trim() === ''
+    const to = blank(span.from - 1) && blank(span.to + 1) ? span.to + 1 : span.to
+    kept = [...kept.slice(0, span.from), ...kept.slice(to + 1)]
   }
   return kept.join('\n').replace(/\n{3,}$/, '\n\n')
 }

@@ -171,13 +171,18 @@ RULES = {
         "forbidden": {1: ["["], 2: ["UNKNOWN"]},
         "required": {2: "[", 3: "UNKNOWN"},
     },
-    # Assignees always start with @, and a row ends in a digit before "]
-    # only when it names a parent.
+    # Assignees always start with @, and a task names a parent only when its
+    # parent_id holds a number or a digit string.
     "rippling-task-list": {
         "forbidden": {},
         "required": {},
-        "input_forbidden": {1: ['"@'] + ['%d"]' % d for d in range(10)], 2: ['"@']},
-        "input_required": {2: '1"]', 3: '"@'},
+        "input_forbidden": {
+            1: ['"assignee":"@']
+            + ['"parent_id":%d' % d for d in range(10)]
+            + ['"parent_id":"%d' % d for d in range(10)],
+            2: ['"assignee":"@'],
+        },
+        "input_required": {2: '"parent_id":', 3: '"assignee":"@'},
     },
     "rippling-logger-handlers": {
         "forbidden": {},

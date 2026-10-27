@@ -100,7 +100,21 @@ export interface TestCase {
    * statement renders it as an example. Plain text, may span lines.
    */
   explanation?: string
+  /**
+   * HackerRank format only. The answer is kept as a digest, which no program
+   * can print back, so this case is judged through the function the way the
+   * LeetCode format judges every case, and its input stays JSON lines.
+   */
+  viaFunction?: boolean
 }
+
+/**
+ * The editor a round hands over, see src/problems/formats.ts. `leetcode` is
+ * `class Solution` with the input parsed for you, `coderpad` a plain file with
+ * a hardcoded sample under `__main__` and a test file beside it, `hackerrank`
+ * an OA template that reads stdin and is judged as a program.
+ */
+export type RoundFormat = 'leetcode' | 'coderpad' | 'hackerrank'
 
 /**
  * One parameter of a LeetCode style method, named the way the statement and
@@ -578,6 +592,12 @@ export interface Problem {
   review?: ReviewSpec
   /** Present on a problem in LeetCode's format, whose runners are generated from it. */
   leetcode?: LeetCodeSpec
+  /**
+   * The editor this problem opens in, for a problem with a `leetcode` spec.
+   * Authored only to override the company default; the registry resolves it
+   * and swaps in the generated Python starter (src/problems/formats.ts).
+   */
+  format?: RoundFormat
   /** Present only on an output quiz, which has no starter, runner or tests. */
   quiz?: QuizSpec
   /** Present only on a system design round, which has nothing to run. */
