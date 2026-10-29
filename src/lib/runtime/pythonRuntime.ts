@@ -222,6 +222,7 @@ class PythonRuntime implements LanguageRuntime {
     id?: number
     payload?: string
     message?: string
+    fatal?: boolean
   }) {
     if (data.type === 'progress' && data.message) {
       for (const listener of this.progressListeners) listener(data.message)
@@ -233,6 +234,10 @@ class PythonRuntime implements LanguageRuntime {
     this.pending.delete(data.id)
     if (data.type === 'failure') {
       pending.reject(new Error(data.message ?? 'The run failed'))
+      // Pyodide hit a fatal error, so the next run gets a fresh worker. Left
+      // alone, it answered the next case with nothing, which surfaced as
+      // "Unexpected end of JSON input".
+      if (data.fatal) this.teardown(new Error('The Python runtime crashed and was restarted'))
     } else {
       pending.resolve(data.payload ?? '')
     }

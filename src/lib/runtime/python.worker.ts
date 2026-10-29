@@ -89,7 +89,7 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
 
   try {
     if (message.type === 'run') {
-      const raw = harness!.oop_arena_run!(message.userCode, message.runnerCode, message.input)
+      const raw = judged(harness!.oop_arena_run!(message.userCode, message.runnerCode, message.input))
       post({ type: 'runResult', id, payload: raw })
     } else if (message.type === 'lint') {
       post({ type: 'lintResult', id, payload: linter!.lint!(message.userCode) })
@@ -101,7 +101,7 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
     } else if (message.type === 'runIo') {
       // A problem written in a room has no runner: the file is the whole
       // program, stdin is the case input and stdout is what gets compared.
-      const raw = harness!.oop_arena_run_io!(message.userCode, message.input, Boolean(message.outputFile))
+      const raw = judged(harness!.oop_arena_run_io!(message.userCode, message.input, Boolean(message.outputFile)))
       post({ type: 'runResult', id, payload: raw })
     } else {
       const analysis = JSON.parse(analyzer!.analyze!(message.userCode, Boolean(message.functional)))
@@ -112,8 +112,34 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
       post({ type: 'analyzeResult', id, payload: JSON.stringify(payload) })
     }
   } catch (error) {
-    post({ type: 'failure', id, message: describe(error) })
+    // A PythonError is Python code raising, and Pyodide is fine afterwards.
+    // Anything else, mostly the browser's RangeError for a stack that ran
+    // out, is a fatal error in Pyodide: every later call into it is suspect,
+    // so the runtime throws this worker away and boots a fresh one.
+    const fatal = (error as Error | null)?.constructor?.name !== 'PythonError'
+    post({ type: 'failure', id, message: fatal ? crashMessage(error) : describe(error), fatal })
   }
+}
+
+/** The harness's JSON, or a throw when a broken runtime handed back nothing. */
+function judged(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw) throw new Error('The Python runtime returned nothing')
+  return raw
+}
+
+const STACK_MESSAGE = `RecursionError: the recursion went deeper than the browser's stack allows.
+sys.setrecursionlimit cannot raise that: it only moves Python's own counter.
+Plain recursion and @cache go tens of thousands of levels deep here, but a
+recursive call made from inside built-in code (sum, max, any or all over a
+generator, sorted or map with a key that recurses, a class whose __init__
+builds the next one) runs out after a few hundred to a few thousand levels.
+Make that call directly, or use a loop with an explicit stack.`
+
+function crashMessage(error: unknown): string {
+  const text = describe(error)
+  const restarted = 'The Python runtime crashed and was restarted, so the next run starts clean.'
+  if (/call stack|too much recursion/i.test(text)) return `${STACK_MESSAGE}\n\n${restarted}`
+  return `${text}\n\n${restarted}`
 }
 
 function describe(error: unknown): string {

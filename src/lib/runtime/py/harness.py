@@ -8,6 +8,8 @@ corrupt your own answer.
 
 import builtins
 import collections
+import functools
+import importlib.util
 import io
 import json
 import os
@@ -170,6 +172,81 @@ def _release(roots):
             pass
 
 
+def _python_lru_wrapper():
+    """CPython's own Python version of the lru_cache wrapper.
+
+    functools writes it in Python and then swaps in the C one from
+    _functools. A second copy of functools, loaded while _functools is
+    hidden, keeps the Python one.
+    """
+    saved = sys.modules.get("_functools")
+    sys.modules["_functools"] = None
+    try:
+        spec = importlib.util.find_spec("functools")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        if saved is None:
+            sys.modules.pop("_functools", None)
+        else:
+            sys.modules["_functools"] = saved
+    return module._lru_cache_wrapper
+
+
+_C_LRU_WRAPPER = functools._lru_cache_wrapper
+_PY_LRU_WRAPPER = _python_lru_wrapper()
+_MISS, _KWD_MARK = object(), object()
+
+
+def _unbounded_cache(user_function, cache_info_type):
+    """@cache and @lru_cache(None) as a plain Python function.
+
+    Kept lean on purpose, since a memoized DP calls it millions of times: it
+    runs about 1.5x the C wrapper, where CPython's general Python version runs
+    about 4x.
+    """
+    cache = {}
+    lookup = cache.get
+    stats = [0, 0]
+
+    def wrapper(*args, **kwds):
+        key = args + (_KWD_MARK,) + tuple(kwds.items()) if kwds else args
+        result = lookup(key, _MISS)
+        if result is not _MISS:
+            stats[0] += 1
+            return result
+        stats[1] += 1
+        result = user_function(*args, **kwds)
+        cache[key] = result
+        return result
+
+    def cache_info():
+        return cache_info_type(stats[0], stats[1], None, len(cache))
+
+    def cache_clear():
+        cache.clear()
+        stats[0] = stats[1] = 0
+
+    wrapper.cache_info = cache_info
+    wrapper.cache_clear = cache_clear
+    return wrapper
+
+
+def _deep_lru_wrapper(user_function, maxsize, typed, cache_info_type):
+    """The lru_cache wrapper a solver's code gets, one that recursion can go deep through.
+
+    The C wrapper calls the function from C, so every level of a memoized
+    recursion uses the browser's stack, and Pyodide dies with "Maximum call
+    stack size exceeded" under 1,000 levels, whatever sys.setrecursionlimit
+    says. A Python wrapper keeps each level a Python frame, which CPython
+    keeps off that stack, so @cache goes 100,000 levels deep like plain
+    recursion does.
+    """
+    if maxsize is None and not typed:
+        return _unbounded_cache(user_function, cache_info_type)
+    return _PY_LRU_WRAPPER(user_function, maxsize, typed, cache_info_type)
+
+
 def _clip(text):
     if len(text) <= DEBUG_LIMIT:
         return text
@@ -195,6 +272,7 @@ def oop_arena_run(user_code, runner_code, test_input):
         prelude = _prelude_of(runner_code)
         if prelude:
             exec(compile(prelude, "<prelude>", "exec"), namespace)
+        functools._lru_cache_wrapper = _deep_lru_wrapper
         exec(compile(user_code, SOLUTION_FILE, "exec"), namespace)
         namespace["TEST_INPUT"] = test_input
         namespace["emit"] = emit
@@ -204,6 +282,7 @@ def oop_arena_run(user_code, runner_code, test_input):
         error = _format_error(exc)
         leftovers = _frame_values(exc)
     finally:
+        functools._lru_cache_wrapper = _C_LRU_WRAPPER
         sys.stdout = saved_out
         sys.stderr = saved_err
         namespace.pop("__builtins__", None)
@@ -259,12 +338,14 @@ def oop_arena_run_io(user_code, stdin_text, output_file=False):
     error = ""
     leftovers = []
     try:
+        functools._lru_cache_wrapper = _deep_lru_wrapper
         exec(compile(user_code, SOLUTION_FILE, "exec"), namespace)
     except BaseException as exc:  # noqa: BLE001 - report everything to the user
         ok = False
         error = _format_error(exc)
         leftovers = _frame_values(exc)
     finally:
+        functools._lru_cache_wrapper = _C_LRU_WRAPPER
         sys.stdin, sys.stdout, sys.stderr = saved_in, saved_out, saved_err
         namespace.pop("__builtins__", None)
         _release(leftovers + list(namespace.values()))
