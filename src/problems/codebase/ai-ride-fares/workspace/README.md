@@ -10,11 +10,14 @@ earlier stages are done.
 
 ## Working with the assistant
 
-The assistant panel can read files you share with it. It cannot edit files or
-run commands, so you make every change and you run the tests.
+The assistant panel has two modes. Chat reads the files you share and answers;
+it cannot edit files or run commands. Agent reads files, runs `pytest` and
+proposes whole-file edits, and an edit lands only when you press Accept.
 
 - Share only what the question needs: the failing test, the code it calls and
   the relevant README section. This usually works better than sharing everything.
+- Give the agent one small task at a time, and read every diff before you
+  accept it. Never let it edit the tests to make them pass.
 - Paste in only the code you decide to keep, and read it before you run it.
 - Run `pytest` after every change. A stage is done when its tests pass, not
   when the code looks right.

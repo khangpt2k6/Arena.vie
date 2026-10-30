@@ -15,7 +15,7 @@ export const aiWarehouseReservations = defineCodebase({
     'Adding a state and a queue that cut across models, ledger and service without breaking the old paths',
   ],
   summary:
-    'Three stages in a multi-warehouse inventory service with an assistant that reads but cannot edit: fix a rollback that leaks held stock, finish the reservation lifecycle, then add backorders filled by restocks.',
+    'Three stages in a multi-warehouse inventory service with an assistant you can chat with or hand small tasks as an agent: fix a rollback that leaks held stock, finish the reservation lifecycle, then add backorders filled by restocks.',
   hints: [
     'Stage 1: reserve() takes a snapshot and restores it. Print snapshot[("EWR", "MUG-01")] after a hold. Did the copy copy the levels?',
     'Stage 1: read the snapshot docstring again. A snapshot that can be restored twice means restore() has to copy as well.',

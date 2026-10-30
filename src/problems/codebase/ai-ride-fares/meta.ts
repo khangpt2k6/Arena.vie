@@ -15,7 +15,7 @@ export const aiRideFares = defineCodebase({
     'Building a feature across service, models and errors from a written spec',
   ],
   summary:
-    'Three stages in a ride pricing service with an assistant that reads but cannot edit: fix a fare bug at its source, finish promo codes, then settle finished trips against their upfront quote.',
+    'Three stages in a ride pricing service with an assistant you can chat with or hand small tasks as an agent: fix a fare bug at its source, finish promo codes, then settle finished trips against their upfront quote.',
   hints: [
     'Stage 1: XL fares are right and standard fares are not. Which amounts in config/rates.json differ between the two, and who turns them into cents?',
     'Stage 1: float("1.15") * 100 is not 115. Fix the helper, not the caller, because the promo loader uses it too.',
