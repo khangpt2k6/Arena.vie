@@ -9,19 +9,19 @@ import starterPython from './doordash-closest-dashmart.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>DashMarts are DoorDash's own small warehouses, and city planners want to
-know how far each spot in town is from the nearest one. The city is a grid
-of cells, and each cell is one character:</p>
+<p>You are given a city map as a grid of cells. Find how far locations are
+from the nearest DashMart (a small DoorDash warehouse). Each cell is one
+character:</p>
 <ul>
   <li><code>' '</code> (a space) is an open road. You can travel over it up, down, left or right.</li>
   <li><code>'X'</code> is a blocked road. You cannot travel through it.</li>
   <li><code>'D'</code> is a DashMart.</li>
   <li><code>'C'</code> is a customer, at level 3 only. A customer stands on an open road, so you can travel through it.</li>
 </ul>
-<p>Each step moves to one of the four neighbouring cells, and the distance
-between two cells is the fewest steps over open cells. Each level adds one
-method to <code>class Solution</code> in Python, or one function in
-JavaScript.</p>
+<p>Each step moves to one of the four neighbouring cells. The
+<strong>distance</strong> between two cells is the minimum number of steps
+over open cells. Each level adds one method to <code>class Solution</code>
+in Python, or one function in JavaScript.</p>
 `
 
 const source = `
@@ -91,14 +91,15 @@ export const doordashClosestDashmart: Problem = {
       description: 'The question as posted: a distance for every location.',
       statement: `
 <p>You are given the <code>city</code> grid and a list of
-<code>locations</code>, each one <code>[row, col]</code>. For every location,
-return the distance to its closest DashMart, in the same order.</p>
+<code>locations</code>, each one <code>[row, col]</code>.</p>
+<p>Implement <code>closestDashMart(city, locations)</code>. For every
+location, return the distance to its closest DashMart, in the same
+order.</p>
 <ul>
   <li>A location on a DashMart has distance 0.</li>
   <li>Return -1 when the location is off the map, when it is a blocked road, or when no DashMart can be reached from it.</li>
-  <li>The same location may be asked more than once.</li>
+  <li>The same location may appear more than once.</li>
 </ul>
-<p>Write <code>closestDashMart(city, locations)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -106,10 +107,10 @@ return the distance to its closest DashMart, in the same order.</p>
   <li>Every cell is <code>' '</code>, <code>'X'</code> or <code>'D'</code>. There may be no DashMart at all.</li>
   <li><code>0 &lt;= locations.length &lt;= 10<sup>4</sup></code>, and a coordinate can be any integer from -10<sup>3</sup> to 10<sup>3</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> one search per location costs
-O(locations * rows * cols), about 10<sup>9</sup> steps at the limits. A
-hidden case asks 2,500 locations in a winding city with a time limit. Can
-you answer every location from a single O(rows * cols) search?</p>
+<p><strong>Follow-up:</strong> an O(locations * rows * cols) solution takes
+about 10<sup>9</sup> steps at the limits. A hidden case asks 2,500
+locations in a winding city with a time limit. Can you answer all locations
+in O(rows * cols) total?</p>
 `,
     },
     {
@@ -119,16 +120,15 @@ you answer every location from a single O(rows * cols) search?</p>
       goal: 'One more step off a blocked cell, nothing else changes',
       description: "The E4 follow-up: blocked locations get a distance too.",
       statement: `
-<p>Same city, same locations. Now a location may be a blocked road, for
-example a dasher parked on a closed street. They can step off it onto an
-open neighbour, but every other blocked cell is still blocked, including a
-blocked neighbour.</p>
+<p>Implement <code>closestDashMartAnywhere(city, locations)</code>. The
+input is the same as level 1, but a location may now be a blocked road. From
+a blocked location you can step onto an open neighbour. Every other blocked
+cell is still blocked, including a blocked neighbour.</p>
 <ul>
-  <li>Open roads and DashMarts get the same answer as at level 1.</li>
-  <li>A blocked location is one step more than its best open neighbour, or -1 if no open neighbour reaches a DashMart.</li>
-  <li>Off the map is still -1.</li>
+  <li>Open roads and DashMarts get the same answer as in level 1.</li>
+  <li>A blocked location gets one more than the distance of its best open neighbour, or -1 if no open neighbour reaches a DashMart.</li>
+  <li>A location off the map is still -1.</li>
 </ul>
-<p>Write <code>closestDashMartAnywhere(city, locations)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> the same as level 1.</p>
 `,
@@ -140,25 +140,26 @@ blocked neighbour.</p>
       goal: 'Carry the owner through the search and let ties spread',
       description: 'The October 2025 follow-up: which DashMart serves the most customers?',
       statement: `
-<p>Now the city also has customers, cells marked <code>'C'</code>. A customer
-stands on an open road, so routes can pass through them. Each customer is
-served by their closest DashMart.</p>
+<p>The city now also has customers, cells marked <code>'C'</code>. A
+customer stands on an open road, so routes can pass through them. Each
+customer is <strong>served</strong> by their closest DashMart.</p>
+<p>Implement <code>busiestDashMart(city)</code>. Return the
+<code>[row, col]</code> of the DashMart that serves the most customers.</p>
 <ul>
   <li>A customer at the same distance from two or more closest DashMarts is not counted for any of them.</li>
   <li>A customer who cannot reach any DashMart is not counted.</li>
-  <li>Return the <code>[row, col]</code> of the DashMart that serves the most customers. When several serve the same number, return the one that comes first reading row by row, top to bottom and left to right.</li>
-  <li>Return <code>[-1, -1]</code> when no DashMart serves anyone.</li>
+  <li>If several DashMarts serve the same number, return the one that comes first in row-major order (top to bottom, then left to right).</li>
+  <li>If no DashMart serves anyone, return <code>[-1, -1]</code>.</li>
 </ul>
-<p>Write <code>busiestDashMart(city)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= rows, cols &lt;= 300</code></li>
   <li>Every cell is <code>' '</code>, <code>'X'</code>, <code>'D'</code> or <code>'C'</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> one search per DashMart is
-O(DashMarts * rows * cols). A hidden case has about 500 DashMarts on a
-100 x 100 grid, with a time limit. Can you do it in one search?</p>
+<p><strong>Follow-up:</strong> an O(DashMarts * rows * cols) solution is too
+slow. A hidden case has about 500 DashMarts on a 100 x 100 grid, with a time
+limit. Can you do it in O(rows * cols)?</p>
 `,
     },
   ],

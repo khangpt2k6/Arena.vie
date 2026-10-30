@@ -9,13 +9,10 @@ import starterPython from './amazon-bought-together.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>An order is a string of product ids separated by single spaces, like
-<code>"B03 B06 B08"</code>. From a list of orders, find what sells and what
-sells together. Each level adds one method to <code>class Solution</code>
-in Python, or one function in JavaScript.</p>
-<p>Level 2 is the question from an Amazon intern online assessment. Level 1
-is the warm-up an intern final round asked, and level 3 is the "customers
-who bought this also bought" list built on the same counting.</p>
+<p>You are given a list of orders. Each order is a string of product ids
+separated by single spaces, like <code>"B03 B06 B08"</code>. Find which
+products sell most and which sell together. Each level adds one method to
+<code>class Solution</code> in Python, or one function in JavaScript.</p>
 `
 
 const source = `
@@ -61,11 +58,12 @@ export const amazonBoughtTogether: Problem = {
       goal: 'Count, then break ties by id',
       description: 'The product that appears in the most orders.',
       statement: `
-<p>Each string in <code>orders</code> is one order: product ids separated
-by single spaces. An order never lists the same product twice.</p>
-<p>Return the product that appears in the most orders. If several are tied,
-return the lexicographically smallest id.</p>
-<p>Write <code>mostPurchased(orders)</code>.</p>
+<p>You are given <code>orders</code>. Each string is one order: product ids
+separated by single spaces. An order never lists the same product
+twice.</p>
+<p>Implement <code>mostPurchased(orders)</code>. Return the product that
+appears in the most orders. If several are tied, return the
+lexicographically smallest id.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -82,23 +80,24 @@ return the lexicographically smallest id.</p>
       goal: 'Count every pair inside each order',
       description: 'The OA question: the pair of products bought together most often.',
       statement: `
-<p>Two products are bought together when they appear in the same order. An
-order of <code>m</code> products holds <code>m(m - 1) / 2</code> unordered
-pairs, and each pair counts once per order it appears in.</p>
-<p>Return the pair bought together in the most orders, as a list
-<code>[a, b]</code> with <code>a &lt; b</code>. If several pairs are tied,
-return the lexicographically smallest: the smallest <code>a</code>, then the
-smallest <code>b</code>. If no order holds two products, return an empty
-list.</p>
-<p>Write <code>mostFrequentPair(orders)</code>.</p>
+<p>Two products are <strong>bought together</strong> when they appear in
+the same order. An order of <code>m</code> products holds
+<code>m(m - 1) / 2</code> unordered pairs. Each pair counts once per order
+it appears in.</p>
+<p>Implement <code>mostFrequentPair(orders)</code>. Return the pair bought
+together in the most orders, as a list <code>[a, b]</code> with
+<code>a &lt; b</code>.</p>
+<ul>
+  <li>If several pairs are tied, return the lexicographically smallest: the smallest <code>a</code>, then the smallest <code>b</code>.</li>
+  <li>If no order holds two products, return an empty list.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 limits still hold, and all orders together hold at most 5 &times; 10<sup>5</sup> pairs.</li>
 </ul>
-<p><strong>Follow-up:</strong> counting each candidate pair by scanning
-every order is O(pairs &times; orders). Hidden cases have 300 orders of 50
-products. Count every pair once instead.</p>
+<p><strong>Follow-up:</strong> hidden cases have 300 orders of 50
+products. Can you avoid an O(pairs &times; orders) solution?</p>
 `,
     },
     {
@@ -108,12 +107,14 @@ products. Count every pair once instead.</p>
       goal: 'Count only the pairs that matter',
       description: 'The top k products bought together with one product.',
       statement: `
-<p>For a product page, list what customers bought together with
-<code>product</code>. For every other product, count the orders that hold
-both. Return up to <code>k</code> products with a count of at least 1, the
-highest count first, ties in lexicographic order. Return an empty list if
-<code>product</code> was never bought with anything.</p>
-<p>Write <code>boughtWith(orders, product, k)</code>.</p>
+<p>Implement <code>boughtWith(orders, product, k)</code>. For every product
+other than <code>product</code>, count the orders that contain both
+products.</p>
+<ul>
+  <li>Return up to <code>k</code> products with a count of at least 1.</li>
+  <li>Order them by highest count first. Break ties in lexicographic order.</li>
+  <li>If <code>product</code> was never bought together with anything, return an empty list.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

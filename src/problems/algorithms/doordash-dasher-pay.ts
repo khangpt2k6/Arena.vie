@@ -9,18 +9,17 @@ import starterPython from './doordash-dasher-pay.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>You are writing the part of a payments service that works out what a
-Dasher earned in a day. Another service hands you that Dasher's order
-activity for the day, and you turn it into an amount.</p>
+<p>You are given one Dasher's order activity for a day. Compute what the
+Dasher earned.</p>
 <p>Each event is <code>[time, orderId, status]</code>. <code>time</code> is
 <code>"HH:MM"</code> on a 24 hour clock, from <code>"00:00"</code> to
 <code>"23:59"</code>. An order is <strong>ongoing</strong> from the minute it
 is <code>ACCEPTED</code> up to, but not including, the minute it is
 <code>FULFILLED</code>. An order accepted at 06:15 and fulfilled at 06:19 is
 ongoing for 4 minutes.</p>
-<p>The pay model is per minute. The base rate is $0.30 a minute, and with
-several orders ongoing the rate is the number of ongoing orders times the
-base rate. A minute with nothing ongoing pays nothing. Return all amounts in
+<p>Pay is per minute. The base rate is $0.30 a minute. With several orders
+ongoing, the rate is the number of ongoing orders times the base rate. A
+minute with nothing ongoing pays nothing. Return all amounts in
 <strong>cents</strong>, so the base rate is 30.</p>
 <p>Each level adds one method to <code>class Solution</code> in Python, or
 one function in JavaScript.</p>
@@ -90,13 +89,13 @@ export const doordashDasherPay: Problem = {
       goal: 'Turn events into ongoing spans and add them up',
       description: 'The rule from the report: 30 cents a minute per ongoing order.',
       statement: `
-<p>Return the Dasher's pay for the day in cents.</p>
+<p>Implement <code>dasherPay(events)</code>. Return the Dasher's pay for the
+day in cents.</p>
 <ul>
   <li>Events are sorted by time. Every order appears exactly twice: one <code>ACCEPTED</code>, then one <code>FULFILLED</code> at the same minute or later.</li>
   <li>Each minute pays 30 cents times the number of orders ongoing in that minute.</li>
   <li>Order ids are any strings. There may be no events at all.</li>
 </ul>
-<p>Write <code>dasherPay(events)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> at most 4,000 events, all within one day.</p>
 `,
@@ -108,17 +107,19 @@ export const doordashDasherPay: Problem = {
       goal: 'Count the ongoing minutes that fall inside a window',
       description: 'Double pay during peak windows.',
       statement: `
-<p>DoorDash now pays double during peak windows. <code>peaks</code> is a list
-of <code>[start, end]</code> times, and a window covers the minutes from
-<code>start</code> up to, but not including, <code>end</code>. Every minute
-inside a window pays 60 cents per ongoing order instead of 30.</p>
+<p>Pay is now doubled during peak windows. You are also given
+<code>peaks</code>, a list of <code>[start, end]</code> times. A
+<strong>peak window</strong> covers the minutes from <code>start</code> up
+to, but not including, <code>end</code>. Every minute inside a window pays
+60 cents per ongoing order instead of 30.</p>
+<p>Implement <code>dasherPayWithPeaks(events, peaks)</code>. Return the pay
+in cents.</p>
 <ul>
-  <li>Windows never overlap, may come in any order, and may be empty as a list.</li>
+  <li>Windows never overlap and may come in any order. The list may be empty.</li>
   <li><code>end</code> can be <code>"24:00"</code>, the end of the day.</li>
   <li>An order that ends at 17:00 gets no peak minutes from a window that starts at 17:00.</li>
   <li>Events follow the level 1 rules.</li>
 </ul>
-<p>Write <code>dasherPayWithPeaks(events, peaks)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> at most 4,000 events and 20 windows.</p>
 `,
@@ -130,16 +131,15 @@ inside a window pays 60 cents per ongoing order instead of 30.</p>
       goal: 'Clean the events, then pay as before',
       description: 'The upstream resends, reorders and cancels.',
       statement: `
-<p>The upstream service turns out to be less tidy than promised. Pay with
-the level 2 rules after handling these cases:</p>
+<p>Implement <code>dasherPayout(events, peaks)</code>. Pay with the level 2
+rules after handling these cases:</p>
 <ul>
   <li>Events can come in any order.</li>
   <li>An event can be sent more than once, sometimes with a later time. For each order and status, use the earliest time seen.</li>
   <li>A <code>CANCELED</code> event means the order pays nothing, whenever it happened.</li>
-  <li>An order with no <code>ACCEPTED</code> or no <code>FULFILLED</code> pays nothing, and so does one fulfilled before it was accepted.</li>
+  <li>An order with no <code>ACCEPTED</code> or no <code>FULFILLED</code> pays nothing, and so does an order fulfilled before it was accepted.</li>
   <li>Any other status, such as <code>PICKED_UP</code>, carries no pay information. Ignore it.</li>
 </ul>
-<p>Write <code>dasherPayout(events, peaks)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> at most 8,000 events and 20 windows.</p>
 `,

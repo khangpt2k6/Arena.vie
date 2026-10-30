@@ -9,13 +9,12 @@ import starterPython from './adobe-unique-logs.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A system writes activity codes to a log. Reading the log from the start,
-each step costs the number of different codes seen so far. You may put the
-logs in any order you like, and the job is to make the total as small as
-possible. Each level adds one method to <code>class Solution</code> in
+<p>You are given a log of activity codes. When you read the logs in some
+order, each step costs the number of distinct codes seen so far. You choose
+the order. Each level adds one method to <code>class Solution</code> in
 Python, or one function in JavaScript.</p>
-<p>Level 1 is the question from the report. Level 2 asks for the order
-itself, which is a good way to check that the greedy is really right.</p>
+<p>Level 1 asks for the minimum cost. Level 2 asks for the order
+itself.</p>
 `
 
 const source = `
@@ -65,16 +64,16 @@ export const adobeUniqueLogs: Problem = {
       goal: 'Most frequent code first, one block per code',
       description: 'The question from the report.',
       statement: `
-<p><code>logs</code> holds activity codes, and the same code usually shows
-up more than once. Read the logs in some order. After each one, note how
-many different codes you have met so far. The cost of that order is the sum
-of all those notes.</p>
-<p>You choose the order. Return the smallest cost any order can reach.</p>
+<p>You are given an array <code>logs</code> of activity codes. A code can
+appear more than once. Read the logs in some order. After each log, count
+the distinct codes read so far. The <strong>cost</strong> of the order is
+the sum of those counts.</p>
+<p>Implement <code>minimumCost(logs)</code>. Return the minimum cost over
+all orders.</p>
 <ul>
   <li>The order <code>[4, 9, 9, 4]</code> has prefixes with 1, 2, 2 and 2 distinct codes, so it costs 7.</li>
-  <li>Every log has to be used exactly once. Only the order changes.</li>
+  <li>Every log is used exactly once. Only the order changes.</li>
 </ul>
-<p>Write <code>minimumCost(logs)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -82,10 +81,8 @@ of all those notes.</p>
   <li><code>1 &lt;= logs[i] &lt;= 10<sup>9</sup></code></li>
   <li>The answer can be larger than 2<sup>31</sup> - 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying orders is hopeless, and even
-computing the cost of one order by recounting each prefix is
-O(n<sup>2</sup>). A hidden case has 20,000 logs with a time limit. Can you do
-it in O(n log n), or O(n) plus a sort of the counts?</p>
+<p><strong>Follow-up:</strong> a hidden case has 20,000 logs with a time
+limit. Can you do it in O(n log n)?</p>
 `,
     },
     {
@@ -95,25 +92,22 @@ it in O(n log n), or O(n) plus a sort of the counts?</p>
       goal: 'Build the cheapest order, ties broken by code',
       description: 'Return an order that reaches the minimum.',
       statement: `
-<p>Same input. Return an order of <code>logs</code> whose cost is the
-minimum from level 1.</p>
-<p>Several orders can tie for the minimum. Return the one that is smallest
-lexicographically: compare two orders at the first position where they
-differ, and the one with the smaller code there comes first.</p>
+<p>Implement <code>arrangeLogs(logs)</code>. The input is the same as level
+1. Return an order of <code>logs</code> whose cost equals the level 1
+minimum.</p>
 <ul>
+  <li>If several orders have the minimum cost, return the lexicographically smallest one: compare two orders at the first position where they differ, and the one with the smaller code there comes first.</li>
   <li><code>[3, 1, 3, 1]</code> has two cheapest orders, <code>[1, 1, 3, 3]</code> and <code>[3, 3, 1, 1]</code>. Return <code>[1, 1, 3, 3]</code>.</li>
-  <li>The result holds every log exactly once.</li>
+  <li>The result contains every log exactly once.</li>
 </ul>
-<p>Write <code>arrangeLogs(logs)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= logs.length &lt;= 10<sup>5</sup></code></li>
   <li><code>1 &lt;= logs[i] &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> say why no cheapest order can split a code
-into two separate runs. That one sentence is the proof that the answer is a
-list of blocks.</p>
+<p><strong>Follow-up:</strong> can a cheapest order ever split one code
+into two separate runs? Why or why not?</p>
 `,
     },
   ],

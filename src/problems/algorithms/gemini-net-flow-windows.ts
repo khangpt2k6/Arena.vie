@@ -9,16 +9,16 @@ import starterPython from './gemini-net-flow-windows.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A Gemini wallet's ledger is an array of balance changes in time order.
+<p>You are given a wallet ledger as an array <code>deltas</code> of balance
+changes in time order, and an integer <code>k</code>.
 <code>deltas[i]</code> is positive for a deposit, negative for a withdrawal,
-and <code>0</code> for an entry that did not move the balance.</p>
-<p>Given <code>deltas</code> and an integer <code>k</code>, return the total
-number of windows whose net flow equals <code>k</code>.</p>
-<p>A window is a contiguous non-empty sequence of entries
-<code>deltas[i..j]</code>, and its net flow is the sum of those entries.
-Windows over different index ranges count separately, even if their entries
-look the same.</p>
-<p>Write <code>countWindows(deltas, k)</code>.</p>
+and <code>0</code> for an entry that did not change the balance.</p>
+<p>A <strong>window</strong> is a contiguous non-empty sequence of entries
+<code>deltas[i..j]</code>. Its <strong>net flow</strong> is the sum of those
+entries.</p>
+<p>Implement <code>countWindows(deltas, k)</code>. Return the number of
+windows whose net flow equals <code>k</code>. Windows over different index
+ranges count separately, even if their entries are the same.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -26,9 +26,8 @@ look the same.</p>
   <li><code>-1000 &lt;= deltas[i] &lt;= 1000</code></li>
   <li><code>-10<sup>7</sup> &lt;= k &lt;= 10<sup>7</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> checking every window is O(n<sup>2</sup>),
-about 1.8 billion windows on the largest hidden ledger. Can you count them in
-one pass?</p>
+<p><strong>Follow-up:</strong> the largest hidden ledger has about 1.8
+billion windows. Can you count them in O(n)?</p>
 `
 
 const source = `

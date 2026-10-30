@@ -9,13 +9,14 @@ import starterPython from './amazon-task-cooldown.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A worker runs one task per time slot, and two runs of the same kind of
-task need a cooldown between them. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is LeetCode 621: how many slots, idle ones included. Level 2
-builds the actual order without idle slots, which is LeetCode 767 when the
-distance is 2 and LeetCode 358 in general, with a fixed tie rule so there is
-exactly one right answer.</p>
+<p>You are given tasks for a worker that runs one task per time slot. Two
+runs of the same kind of task need a cooldown between them. Each level adds
+one method to <code>class Solution</code> in Python, or one function in
+JavaScript.</p>
+<p>Level 1 counts the slots, idle ones included (LeetCode 621). Level 2
+builds the actual order without idle slots (LeetCode 767 when the distance
+is 2, LeetCode 358 in general), with a fixed tie rule so there is exactly
+one correct answer.</p>
 `
 
 const source = `
@@ -63,14 +64,15 @@ export const amazonTaskCooldown: Problem = {
       goal: 'The most frequent task sets the frame',
       description: 'LeetCode 621: tasks with a cooldown, idle slots allowed.',
       statement: `
-<p><code>tasks[i]</code> is an uppercase letter naming the kind of task
+<p>You are given <code>tasks</code> and an integer <code>n</code>.
+<code>tasks[i]</code> is an uppercase letter naming the kind of task
 <code>i</code>. Each slot runs one task or stays idle. Two tasks of the same
 kind need at least <code>n</code> slots between them: if a task runs in slot
 <code>t</code>, the next task of that kind runs in slot
 <code>t + n + 1</code> or later.</p>
-<p>Return the fewest slots that run every task, idle slots included. Tasks
-may run in any order.</p>
-<p>Write <code>leastInterval(tasks, n)</code>.</p>
+<p>Implement <code>leastInterval(tasks, n)</code>. Return the minimum number
+of slots needed to run every task, idle slots included. Tasks may run in any
+order.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -78,9 +80,8 @@ may run in any order.</p>
   <li><code>tasks[i]</code> is an uppercase English letter.</li>
   <li><code>0 &lt;= n &lt;= 100</code></li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case needs about 800,000
-slots. Filling them one at a time works but is slow. Can you count them in
-O(tasks.length)?</p>
+<p><strong>Follow-up:</strong> a hidden case needs about 800,000 slots. Can
+you compute the answer in O(tasks.length)?</p>
 `,
     },
     {
@@ -90,20 +91,20 @@ O(tasks.length)?</p>
       goal: 'Greedy by copies left, among the letters allowed now',
       description: 'LeetCode 767 and 358: no idle slots, return the string or "".',
       statement: `
-<p>Now there are no idle slots. Rearrange the letters of <code>s</code> so
-that equal letters are at least <code>k</code> positions apart: if a letter
-is at index <code>i</code>, its next copy is at index <code>i + k</code> or
-later. With <code>k &lt;= 1</code> there is no constraint.</p>
-<p>Build the string left to right with this rule, and return what it
-builds:</p>
+<p>There are no idle slots now. You are given a string <code>s</code> and
+an integer <code>k</code>. Rearrange the letters of <code>s</code> so that
+equal letters are at least <code>k</code> positions apart: if a letter is at
+index <code>i</code>, its next copy is at index <code>i + k</code> or later.
+If <code>k &lt;= 1</code>, there is no constraint.</p>
+<p>Implement <code>rearrange(s, k)</code>. Build the string left to right
+with the following rule, and return the result:</p>
 <ul>
-  <li>A letter is allowed at index <code>i</code> if it has copies left and none of its copies sits in the previous <code>k - 1</code> positions.</li>
-  <li>Place the allowed letter with the most copies left. On a tie, the letter that comes first in the alphabet.</li>
+  <li>A letter is <strong>allowed</strong> at index <code>i</code> if it has copies left and none of its copies is in the previous <code>k - 1</code> positions.</li>
+  <li>Place the allowed letter with the most copies left. On a tie, place the letter that comes first in the alphabet.</li>
   <li>If no letter is allowed while letters remain, stop and return <code>""</code>.</li>
 </ul>
-<p>The rule only gets stuck when no valid arrangement exists, so
-<code>""</code> also means "impossible".</p>
-<p>Write <code>rearrange(s, k)</code>.</p>
+<p>This rule only gets stuck when no valid arrangement exists, so
+<code>""</code> also means the rearrangement is impossible.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -111,9 +112,8 @@ builds:</p>
   <li><code>s</code> holds lowercase English letters.</li>
   <li><code>0 &lt;= k &lt;= 26</code></li>
 </ul>
-<p><strong>Follow-up:</strong> with 26 letters, scanning all of them per
-position is O(26n), which is fine. Say how a heap and a waiting queue
-generalize it to any alphabet.</p>
+<p><strong>Follow-up:</strong> how would your solution scale to an alphabet
+of any size?</p>
 `,
     },
   ],

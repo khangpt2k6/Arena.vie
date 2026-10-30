@@ -9,26 +9,25 @@ import starterPython from './gemini-exchange-rates.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Gemini quotes some of its currency pairs. You are given
-<code>pairs</code> and <code>rates</code>, where
-<code>pairs[i] = [base, quote]</code> and <code>rates[i]</code> mean that one
-unit of <code>base</code> buys <code>rates[i]</code> units of
-<code>quote</code>. For example, <code>["BTC","USD"]</code> with rate
-<code>65000.5</code> means 1 BTC = 65000.5 USD, so 1 USD = 1 / 65000.5
-BTC.</p>
+<p>You are given quoted currency pairs as <code>pairs</code> and
+<code>rates</code>. <code>pairs[i] = [base, quote]</code> and
+<code>rates[i]</code> mean that one unit of <code>base</code> buys
+<code>rates[i]</code> units of <code>quote</code>. For example,
+<code>["BTC","USD"]</code> with rate <code>65000.5</code> means
+1 BTC = 65000.5 USD, so 1 USD = 1 / 65000.5 BTC.</p>
 <p>You are also given <code>queries</code>, where
 <code>queries[j] = [from, to]</code> asks how many units of <code>to</code>
 one unit of <code>from</code> buys. You may convert through any chain of
 quoted pairs, using each pair in either direction.</p>
-<p>Return the answers to all queries, in order. For each query:</p>
+<p>Implement <code>convert(pairs, rates, queries)</code>. Return the answers
+to all queries, in order. For each query:</p>
 <ul>
-  <li>If a chain of pairs joins the two currencies, answer the rate.</li>
-  <li>If <code>from</code> and <code>to</code> are the same currency and it appears in some pair, answer <code>1.0</code>.</li>
-  <li>If either currency never appears in any pair, or no chain joins them, answer <code>-1.0</code>.</li>
+  <li>If a chain of pairs joins the two currencies, return the rate.</li>
+  <li>If <code>from</code> and <code>to</code> are the same currency and it appears in some pair, return <code>1.0</code>.</li>
+  <li>If either currency never appears in any pair, or no chain joins them, return <code>-1.0</code>.</li>
 </ul>
 <p>Answers within <code>10<sup>-5</sup></code> of the expected value are
 accepted.</p>
-<p>Write <code>convert(pairs, rates, queries)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -40,10 +39,8 @@ accepted.</p>
   <li>Every answer that is not <code>-1.0</code> lies between <code>10<sup>-6</sup></code> and <code>10<sup>6</sup></code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case chains 3,000 currencies end to
-end and asks 3,000 queries across the whole chain. A search per query walks
-the chain every time, and a recursive search goes 3,000 calls deep. Can you
-answer each query in close to constant time after one pass over the
-pairs?</p>
+end and asks 3,000 queries across the whole chain. Can you answer each query
+in close to constant time after one pass over the pairs?</p>
 `
 
 const source = `

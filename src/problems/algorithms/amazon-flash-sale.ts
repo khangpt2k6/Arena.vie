@@ -9,15 +9,13 @@ import starterPython from './amazon-flash-sale.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A flash sale sells one product from several suppliers. The price of a
-unit is the stock its supplier holds at the moment of the sale, so every
-sale from a supplier makes its next unit one cheaper. Each level adds one
+<p>You are given the stock of several suppliers of one product. The price
+of a unit is the stock its supplier holds at the moment of the sale, so
+each sale from a supplier makes its next unit 1 cheaper. Each level adds one
 method to <code>class Solution</code> in Python, or one function in
 JavaScript.</p>
-<p>Level 1 is the question as an Amazon intern candidate reported it, with
-limits that a heap handles. Level 2 is the same sale with a billion orders,
-which is where the real test cases of this kind usually go. It is LeetCode
-1648 without the modulo.</p>
+<p>Level 2 is the same sale with up to a billion orders (LeetCode 1648
+without the modulo).</p>
 `
 
 const source = `
@@ -64,16 +62,17 @@ export const amazonFlashSale: Problem = {
       goal: 'Always sell the most expensive unit on offer',
       description: 'The OA question: the most revenue from a given number of orders.',
       statement: `
-<p><code>supplierStock[i]</code> is the number of units supplier
-<code>i</code> holds. You have to fill exactly <code>orders</code> orders,
-one unit each. The sale follows these rules:</p>
+<p>You are given <code>supplierStock</code>, where
+<code>supplierStock[i]</code> is the number of units supplier
+<code>i</code> holds, and an integer <code>orders</code>. You must fill
+exactly <code>orders</code> orders, one unit each.</p>
 <ul>
   <li>Each order is one unit from one supplier of your choice.</li>
   <li>The revenue for that unit is the supplier's stock just before the sale. A supplier holding 5 sells at 5, then at 4, and so on.</li>
   <li>A supplier with no stock left cannot sell.</li>
 </ul>
-<p>Return the largest total revenue you can make.</p>
-<p>Write <code>maxRevenue(supplierStock, orders)</code>.</p>
+<p>Implement <code>maxRevenue(supplierStock, orders)</code>. Return the
+maximum total revenue.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -81,9 +80,9 @@ one unit each. The sale follows these rules:</p>
   <li><code>1 &lt;= supplierStock[i] &lt;= 10<sup>5</sup></code></li>
   <li><code>1 &lt;= orders &lt;= min(10<sup>5</sup>, sum(supplierStock))</code></li>
 </ul>
-<p><strong>Follow-up:</strong> scanning every supplier for the largest stock
-before each sale is O(orders &times; n), 2 &times; 10<sup>8</sup> steps on
-the hidden cases. Can you make each sale O(log n)?</p>
+<p><strong>Follow-up:</strong> an O(orders &times; n) solution takes
+2 &times; 10<sup>8</sup> steps on the hidden cases. Can each sale cost
+O(log n)?</p>
 `,
     },
     {
@@ -93,19 +92,19 @@ the hidden cases. Can you make each sale O(log n)?</p>
       goal: 'Sell a price band at a time',
       description: 'The same sale with up to 10^9 orders: one unit at a time is too slow.',
       statement: `
-<p>Same rules as level 1, at Prime Day scale. There can be a billion
-orders, so any solution that does work per unit sold runs out of time.</p>
-<p>Write <code>maxRevenueAtScale(supplierStock, orders)</code>.</p>
+<p>Implement <code>maxRevenueAtScale(supplierStock, orders)</code>. All
+level 1 rules still apply, but there can be up to a billion orders. Any
+solution that does work per unit sold is too slow.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= supplierStock.length &lt;= 10<sup>5</sup></code></li>
   <li><code>1 &lt;= supplierStock[i] &lt;= 10<sup>6</sup></code></li>
   <li><code>1 &lt;= orders &lt;= min(10<sup>9</sup>, sum(supplierStock))</code></li>
-  <li>The answer is below 2<sup>53</sup>, so a JavaScript number holds it exactly. The value of a band you end up not selling in full can be larger.</li>
+  <li>The answer is below 2<sup>53</sup>, so a JavaScript number holds it exactly. Intermediate values can be larger.</li>
 </ul>
-<p><strong>Follow-up:</strong> aim for O(n log n), independent of
-<code>orders</code>.</p>
+<p><strong>Follow-up:</strong> can you do it in O(n log n), independent of
+<code>orders</code>?</p>
 `,
     },
   ],

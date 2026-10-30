@@ -9,13 +9,10 @@ import starterPython from './gemini-expand-string.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A Gemini screen question in LeetCode's format, in three levels. Each level
-adds one method to <code>class Solution</code> in Python, or one function in
-JavaScript, and each method takes a string and returns a string.</p>
-
-<p>Level 1 had to pass on the first run in the real screen. Treat Submit the
-same way: say the edge cases out loud, trace one example by hand, then submit
-once.</p>
+<p>You are given strings in run-length and repeat-group encodings. Each
+level adds one method to <code>class Solution</code> in Python, or one
+function in JavaScript. Each method takes a string and returns a
+string.</p>
 `
 
 const source = `
@@ -53,17 +50,17 @@ export const geminiExpandString: Problem = {
       goal: 'Turn a3b1 into aaab',
       description: 'The hiring manager screen question, which had to pass on the first run.',
       statement: `
-<p>Given a run-length encoded string <code>s</code>, return the text it stands for.</p>
-<p><code>s</code> is a sequence of runs. Each run is one letter followed by a
-count written in decimal. In the answer each letter is repeated count times,
-and the runs keep their order.</p>
+<p>You are given a run-length encoded string <code>s</code>. <code>s</code>
+is a sequence of <strong>runs</strong>. Each run is one letter followed by a
+count written in decimal.</p>
+<p>Implement <code>expand(s)</code>. Return the decoded text: each letter
+repeated count times, with the runs in their original order.</p>
 <ul>
   <li>A count can have several digits. <code>"a12"</code> is twelve <code>a</code>.</li>
-  <li>A count can be <code>0</code>, and that letter does not appear in the answer.</li>
+  <li>A count can be <code>0</code>. Then that letter does not appear in the answer.</li>
   <li>A count can have leading zeros. <code>"a03"</code> is three <code>a</code>.</li>
   <li>The same letter can appear in more than one run. <code>"a2b1a2"</code> gives <code>"aabaa"</code>.</li>
 </ul>
-<p>Write <code>expand(s)</code>: a method of <code>class Solution</code> in Python, a function in JavaScript.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -83,18 +80,18 @@ characters. Can you build the answer in time linear in its length?</p>
       goal: 'Turn aaab into a3b1',
       description: 'The inverse, the follow-up an interviewer adds when you finish early.',
       statement: `
-<p>Given a string <code>s</code> of letters, return its run-length encoding,
-the inverse of <code>expand</code>.</p>
-<p>Replace each block of equal adjacent letters with the letter followed by
-the length of the block, written in decimal.</p>
+<p>Implement <code>compress(s)</code>. You are given a string
+<code>s</code> of letters. Return its run-length encoding, the inverse of
+<code>expand</code>: replace each block of equal adjacent letters with the
+letter followed by the length of the block, written in decimal.</p>
 <ul>
   <li>Always write the count, even when it is 1. <code>"abc"</code> gives <code>"a1b1c1"</code>.</li>
   <li>A block can be longer than 9. Twelve <code>a</code> give <code>"a12"</code>.</li>
   <li>Case matters. <code>"aA"</code> is two blocks and gives <code>"a1A1"</code>.</li>
   <li>A letter that comes back later starts a new block. <code>"aabbaa"</code> gives <code>"a2b2a2"</code>.</li>
 </ul>
-<p>Write <code>compress(s)</code>. For any text <code>t</code>,
-<code>expand(compress(t))</code> is <code>t</code> again.</p>
+<p>For any text <code>t</code>, <code>expand(compress(t))</code> is
+<code>t</code> again.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -110,13 +107,17 @@ the length of the block, written in decimal.</p>
       goal: 'Turn 2[ab3[c]] into abcccabccc',
       description: 'LeetCode 394, which prep guides list for Gemini.',
       statement: `
-<p>This time <code>s</code> is built from letters and repeat groups. Expand
-every group and return the text that results.</p>
-<p>A group is a count followed by square brackets, <code>k[...]</code>, and
-it stands for whatever is inside the brackets written <code>k</code> times in
-a row. Letters outside any bracket appear once. Brackets can nest to any
-depth, and groups and plain letters can sit side by side in any order.</p>
-<p>Write <code>decode(s)</code>.</p>
+<p>You are given a string <code>s</code> built from letters and repeat
+groups. A <strong>group</strong> is a count followed by square brackets,
+<code>k[...]</code>. It stands for the contents of the brackets written
+<code>k</code> times in a row.</p>
+<p>Implement <code>decode(s)</code>. Expand every group and return the
+resulting text.</p>
+<ul>
+  <li>Letters outside any bracket appear once.</li>
+  <li>Brackets can nest to any depth.</li>
+  <li>Groups and plain letters can appear side by side in any order.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -125,9 +126,9 @@ depth, and groups and plain letters can sit side by side in any order.</p>
   <li>Digits only appear right before <code>[</code>, and every count <code>k</code> is in <code>[1, 300]</code>.</li>
   <li>The answer is at most <code>2 * 10<sup>5</sup></code> characters long.</li>
 </ul>
-<p><strong>Follow-up:</strong> hidden cases nest seventeen levels deep and
-others place 10,000 groups side by side. Avoid rebuilding the whole answer
-on every bracket.</p>
+<p><strong>Follow-up:</strong> some hidden cases nest seventeen levels deep,
+and others place 10,000 groups side by side. Can you do it in time linear in
+the length of the input plus the answer?</p>
 `,
     },
   ],

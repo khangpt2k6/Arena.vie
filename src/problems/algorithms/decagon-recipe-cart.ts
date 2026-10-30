@@ -9,15 +9,17 @@ import starterPython from './decagon-recipe-cart.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A cooking app lets users put whole recipes in their cart. Each recipe is a
-list of ingredients, and an ingredient that shows up across several recipes
-earns a bulk discount. Build <code>RecipeCart</code>: first the cart and its
-discount, then undoing and redoing changes, then numbered versions you can go back to.
-Each level adds to the same class.</p>
+<p>You are given a sequence of calls to a cooking app cart that holds whole
+recipes. Each recipe is a list of ingredients, and an ingredient that
+appears across several recipes earns a bulk discount. Implement the
+<code>RecipeCart</code> class: first the cart and its discount, then undo
+and redo, then numbered versions you can return to. Each level adds to the
+same class.</p>
 
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in
+order. The expected answer is the list of return values, with
+<code>null</code> for the constructor.</p>
 `
 
 const source = `
@@ -84,23 +86,24 @@ export const decagonRecipeCart: Problem = {
       goal: 'Counts per ingredient and a running total',
       description: 'Add and remove recipes, count ingredients, and total the bulk discounts.',
       statement: `
-<p>Implement the <code>RecipeCart</code> class:</p>
+<p>Implement the following methods in the <code>RecipeCart</code>
+class:</p>
 <ul>
-  <li><code>RecipeCart(int[][] tiers)</code> starts an empty cart. Each tier is <code>[minCount, amount]</code>.</li>
-  <li><code>boolean addRecipe(String name, List&lt;String&gt; ingredients)</code> puts a recipe in the cart. Return <code>false</code> and change nothing if a recipe with that name is already in the cart.</li>
-  <li><code>boolean removeRecipe(String name)</code> takes the recipe out. Return <code>false</code> and change nothing if it is not in the cart.</li>
-  <li><code>int count(String ingredient)</code> returns how many times the ingredient appears across all recipes in the cart.</li>
-  <li><code>int totalDiscount()</code> returns the bulk discount of the whole cart, in cents.</li>
+  <li><code>RecipeCart(int[][] tiers)</code>: starts an empty cart. Each tier is <code>[minCount, amount]</code>.</li>
+  <li><code>boolean addRecipe(String name, List&lt;String&gt; ingredients)</code>: adds a recipe to the cart. If a recipe with that name is already in the cart, return <code>false</code> and change nothing.</li>
+  <li><code>boolean removeRecipe(String name)</code>: removes the recipe from the cart. If it is not in the cart, return <code>false</code> and change nothing.</li>
+  <li><code>int count(String ingredient)</code>: returns how many times the ingredient appears across all recipes in the cart.</li>
+  <li><code>int totalDiscount()</code>: returns the bulk discount of the whole cart, in cents.</li>
 </ul>
-<p>How the discount works:</p>
+<p>Discount rules:</p>
 <ul>
   <li>An ingredient listed twice in one recipe counts twice.</li>
-  <li>An ingredient whose count is <code>c</code> earns the <code>amount</code> of the highest tier with <code>minCount &lt;= c</code>, or nothing if no tier is reached. Tiers do not add up: only the highest one counts.</li>
+  <li>An ingredient with count <code>c</code> earns the <code>amount</code> of the highest tier with <code>minCount &lt;= c</code>, or nothing if no tier is reached. Tiers do not add up: only the highest one counts.</li>
   <li><code>totalDiscount</code> is the sum over all ingredients.</li>
 </ul>
 <p>With tiers <code>[[2, 50], [3, 120]]</code>, garlic in three recipes
 earns 120, chicken in two earns 50, and rice in one earns nothing: 170 in
-all.</p>
+total.</p>
 <p>Names and ingredients are compared exactly, so <code>"Garlic"</code> and
 <code>"garlic"</code> are different. A name that was removed can be added
 again, with any ingredients.</p>
@@ -113,8 +116,7 @@ again, with any ingredients.</p>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 700 recipes of 8
 ingredients each and asks for the total after every add, with a 300 ms
-limit. Recounting the whole cart on each call runs past it. Can
-<code>totalDiscount</code> be O(1)?</p>
+limit. Can <code>totalDiscount</code> run in O(1)?</p>
 `,
     },
     {
@@ -124,26 +126,25 @@ limit. Recounting the whole cart on each call runs past it. Can
       goal: 'A history of changes and their inverses',
       description: 'Undo the latest change, redo what was undone.',
       statement: `
-<p>Add:</p>
+<p>Add two methods. All level 1 methods and rules still apply.</p>
 <ul>
-  <li><code>boolean undo()</code> reverts the most recent change that has not been undone yet. Return <code>false</code> if there is none.</li>
-  <li><code>boolean redo()</code> reapplies the most recently undone change. Return <code>false</code> if there is none.</li>
+  <li><code>boolean undo()</code>: reverts the most recent change that has not been undone. Return <code>false</code> if there is none.</li>
+  <li><code>boolean redo()</code>: reapplies the most recently undone change. Return <code>false</code> if there is none.</li>
 </ul>
 <p>Rules:</p>
 <ul>
-  <li>A change is a call to <code>addRecipe</code> or <code>removeRecipe</code> that returned <code>true</code>. A call that returned <code>false</code> is not in the history and does not affect it.</li>
+  <li>A <strong>change</strong> is a call to <code>addRecipe</code> or <code>removeRecipe</code> that returned <code>true</code>. A call that returned <code>false</code> is not in the history and does not affect it.</li>
   <li>Undoing a remove puts the recipe back with the ingredients it had.</li>
-  <li>A new change after an undo throws away everything that could still be redone.</li>
-  <li><code>count</code> and <code>totalDiscount</code> always reflect the cart as it is after the undo or redo.</li>
+  <li>A new change after an undo discards everything that could still be redone.</li>
+  <li><code>count</code> and <code>totalDiscount</code> always reflect the cart after the undo or redo.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> copying the whole cart for every change costs
-time and memory in proportion to the cart. Can an undo cost only the size
-of the recipe it reverts?</p>
+<p><strong>Follow-up:</strong> can an undo cost only the size of the recipe
+it reverts, rather than the size of the whole cart?</p>
 `,
     },
     {
@@ -153,19 +154,20 @@ of the recipe it reverts?</p>
       goal: 'Go back to any version without snapshots',
       description: 'Number the versions, and check out an earlier one, dropping what came after.',
       statement: `
-<p>Every change now makes a version. Version <code>0</code> is the empty
-cart, and each change makes the version one higher than the current one.
-Add:</p>
+<p>Every change now creates a <strong>version</strong>. Version
+<code>0</code> is the empty cart, and each change creates the version one
+higher than the current one. Add two methods. All earlier methods and rules
+still apply.</p>
 <ul>
-  <li><code>int version()</code> returns the current version.</li>
-  <li><code>boolean checkout(int version)</code> puts the cart back to how it was at <code>version</code> and throws away every version after it. Return <code>false</code> and change nothing unless <code>0 &lt;= version &lt;= version()</code>.</li>
+  <li><code>int version()</code>: returns the current version.</li>
+  <li><code>boolean checkout(int version)</code>: restores the cart to how it was at <code>version</code> and discards every version after it. Unless <code>0 &lt;= version &lt;= version()</code>, return <code>false</code> and change nothing.</li>
 </ul>
-<p>How this fits with level 2:</p>
+<p>Interaction with level 2:</p>
 <ul>
-  <li><code>undo</code> moves back one version and <code>redo</code> forward one. Neither makes a new version.</li>
+  <li><code>undo</code> moves back one version and <code>redo</code> moves forward one. Neither creates a new version.</li>
   <li>A version that was undone and not redone is newer than the current one, so it cannot be checked out.</li>
-  <li>After <code>checkout(v)</code>, <code>version()</code> is <code>v</code>, nothing can be redone, and the next change makes version <code>v + 1</code>.</li>
-  <li><code>checkout(version())</code> is allowed. It only throws away what could have been redone.</li>
+  <li>After <code>checkout(v)</code>, <code>version()</code> is <code>v</code>, nothing can be redone, and the next change creates version <code>v + 1</code>.</li>
+  <li><code>checkout(version())</code> is allowed. It only discards what could have been redone.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -173,9 +175,8 @@ Add:</p>
   <li>The level 1 constraints hold.</li>
   <li><code>-10 &lt;= version &lt;= 10<sup>4</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> the interviewer in the report asked for this
-to be space efficient. Keeping one copy of the cart per version is
-O(versions x cart) memory. What does your history hold instead?</p>
+<p><strong>Follow-up:</strong> keeping one copy of the cart per version
+takes O(versions x cart) memory. Can you use less?</p>
 `,
     },
   ],

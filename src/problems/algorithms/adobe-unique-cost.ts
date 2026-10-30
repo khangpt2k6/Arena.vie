@@ -9,11 +9,12 @@ import starterPython from './adobe-unique-cost.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>An array has repeated values. The only move is to add 1 to one element,
-and you keep moving until no two elements are equal. Level 1 counts the
-moves. Level 2 gives every element its own price per move, and asks for the
-cheapest way to make the array unique. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>You are given an array that may contain repeated values. A
+<strong>move</strong> adds 1 to one element. Make moves until no two
+elements are equal. Level 1 counts the moves. Level 2 gives each element
+its own price per move and asks for the minimum total cost. Each level adds
+one method to <code>class Solution</code> in Python, or one function in
+JavaScript.</p>
 `
 
 const source = `
@@ -62,14 +63,15 @@ export const adobeUniqueCost: Problem = {
       goal: 'Sort, then push each value up to the first free slot',
       description: 'LeetCode 945: every move costs 1.',
       statement: `
-<p>Some values in <code>nums</code> repeat. A move raises one element by
-exactly 1, and you may make as many moves as you like, on any elements. How
-few moves does it take until no two elements hold the same value?</p>
+<p>You are given an integer array <code>nums</code>. A move raises one
+element by exactly 1. You may make any number of moves, on any
+elements.</p>
+<p>Implement <code>minIncrementForUnique(nums)</code>. Return the minimum
+number of moves needed so that no two elements have the same value.</p>
 <ul>
-  <li>Nothing can be lowered. Every move goes up by one.</li>
-  <li>If all values already differ, the answer is 0.</li>
+  <li>Values cannot be lowered. Every move adds 1.</li>
+  <li>If all values are already distinct, return 0.</li>
 </ul>
-<p>Write <code>minIncrementForUnique(nums)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -77,9 +79,9 @@ few moves does it take until no two elements hold the same value?</p>
   <li><code>0 &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>
   <li>The answer can be larger than 2<sup>31</sup> - 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> adding 1 at a time until nothing collides
-can take O(n<sup>2</sup>) moves. A hidden case has 20,000 copies of one
-value with a time limit. Can you count the moves without making them?</p>
+<p><strong>Follow-up:</strong> the number of moves can be
+O(n<sup>2</sup>). A hidden case has 20,000 copies of one value with a time
+limit. Can you compute the answer faster than the number of moves?</p>
 `,
     },
     {
@@ -89,17 +91,16 @@ value with a time limit. Can you count the moves without making them?</p>
       goal: 'The most expensive waiting element keeps the slot',
       description: 'The take home question from the report.',
       statement: `
-<p>Same moves, but now they are not free. Element <code>i</code> sits at
-<code>nums[i]</code>, and each time you raise it by one you pay
-<code>costs[i]</code>. The two arrays have the same length <code>n</code>.
-Find the cheapest total bill that leaves every element on a different
-value.</p>
+<p>Moves now have a cost. You are given <code>nums</code> and
+<code>costs</code>, both of length <code>n</code>. Each time you raise
+element <code>i</code> by 1, you pay <code>costs[i]</code>.</p>
+<p>Implement <code>minCostToMakeUnique(nums, costs)</code>. Return the
+minimum total cost that leaves every element with a different value.</p>
 <ul>
   <li>Raising element <code>i</code> by <code>d</code> in total costs <code>d * costs[i]</code>.</li>
-  <li>Which elements move matters now. With <code>nums = [1, 1]</code> and <code>costs = [5, 2]</code>, moving the second one costs 2, moving the first costs 5.</li>
-  <li>With every cost equal to 1 this is level 1.</li>
+  <li>The choice of which element moves matters. With <code>nums = [1, 1]</code> and <code>costs = [5, 2]</code>, moving the second element costs 2, and moving the first costs 5.</li>
+  <li>If every cost is 1, this is level 1.</li>
 </ul>
-<p>Write <code>minCostToMakeUnique(nums, costs)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -108,10 +109,9 @@ value.</p>
   <li><code>1 &lt;= costs[i] &lt;= 10<sup>4</sup></code></li>
   <li>The answer fits in a 64 bit signed integer, and is below 2<sup>53</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> stepping through every value from the
-smallest to the largest is fine for small values and far too slow when they
-reach 10<sup>9</sup>. Hidden cases have 15,000 equal values, or values 10<sup>9</sup> apart, with a time limit. Can
-you do it in O(n log n)?</p>
+<p><strong>Follow-up:</strong> values can reach 10<sup>9</sup>. Hidden cases
+have 15,000 equal values, or values 10<sup>9</sup> apart, with a time limit.
+Can you do it in O(n log n)?</p>
 `,
     },
   ],

@@ -9,14 +9,15 @@ import starterPython from './adobe-auth-manager.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>An authentication service hands out session tokens that expire a fixed
-time after they are made or renewed. Build <code>AuthenticationManager</code>
-(LeetCode 1797), then let each token carry its own lifetime and make the
-count fast at scale. Each level adds to the same class.</p>
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+<p>You are given a stream of calls to an authentication service that issues
+session tokens. A token expires a fixed time after it is generated or
+renewed. Implement the <code>AuthenticationManager</code> class (LeetCode
+1797). Each level adds to the same class.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in
+order. The expected answer is the list of return values, with
+<code>null</code> for the constructor and for methods that return
+nothing.</p>
 `
 
 const source = `
@@ -65,18 +66,18 @@ export const adobeAuthManager: Problem = {
       goal: 'A map from token to expiry, expired before every call',
       description: 'The LeetCode 1797 class.',
       statement: `
-<p>Every login opens a session with its own token, and a token stays valid
-for a fixed number of seconds. Activity on the session pushes that deadline
-back. Write the class that keeps track:</p>
+<p>Implement the following methods in the <code>AuthenticationManager</code>
+class:</p>
 <ul>
-  <li><code>AuthenticationManager(int timeToLive)</code>: every token lasts <code>timeToLive</code> seconds from the last time it was issued or refreshed.</li>
-  <li><code>void generate(string tokenId, int currentTime)</code>: issue <code>tokenId</code> now. Its deadline is <code>currentTime + timeToLive</code>.</li>
-  <li><code>void renew(string tokenId, int currentTime)</code>: if <code>tokenId</code> is still valid, move its deadline to <code>currentTime + timeToLive</code>. An unknown or dead token is left alone.</li>
-  <li><code>int countUnexpiredTokens(int currentTime)</code>: how many tokens are valid right now.</li>
+  <li><code>AuthenticationManager(int timeToLive)</code>: every token lasts <code>timeToLive</code> seconds from the last time it was generated or renewed.</li>
+  <li><code>void generate(string tokenId, int currentTime)</code>: create token <code>tokenId</code>. It expires at <code>currentTime + timeToLive</code>.</li>
+  <li><code>void renew(string tokenId, int currentTime)</code>: if <code>tokenId</code> is unexpired, set its expiry to <code>currentTime + timeToLive</code>. If the token is unknown or expired, do nothing.</li>
+  <li><code>int countUnexpiredTokens(int currentTime)</code>: return the number of unexpired tokens at <code>currentTime</code>.</li>
 </ul>
-<p>A deadline is exclusive. At the deadline itself the token is already
-dead, before anything else that happens at that second, so a
-<code>renew</code> exactly then is too late and the count leaves it out.</p>
+<p>Expiry is exclusive. A token is already expired at its expiry time,
+before any other action at that time. So a <code>renew</code> at exactly
+the expiry time has no effect, and the count does not include the
+token.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -94,16 +95,15 @@ dead, before anything else that happens at that second, so a
       goal: 'A heap of deadlines, stale entries skipped',
       description: 'Each token can carry its own lifetime, and counting must not scan every token.',
       statement: `
-<p>Add one method and keep the others:</p>
+<p>Add one method. All level 1 methods and rules still apply.</p>
 <ul>
-  <li><code>void generateWithTtl(string tokenId, int currentTime, int ttl)</code> makes a new token that lives <code>ttl</code> seconds: it expires at <code>currentTime + ttl</code>.</li>
+  <li><code>void generateWithTtl(string tokenId, int currentTime, int ttl)</code>: create a new token with lifetime <code>ttl</code>. It expires at <code>currentTime + ttl</code>.</li>
 </ul>
-<p>A token keeps its own lifetime for good. Renewing it sets its expiry to
-<code>currentTime</code> plus that lifetime: <code>ttl</code> if it was made
-by <code>generateWithTtl</code>, <code>timeToLive</code> if it was made by
-<code>generate</code>. The expiry rule from level 1 still holds.</p>
-<p>Tokens no longer expire in the order they were made or renewed, so the
-oldest token is not always the next to go.</p>
+<p>Each token keeps its own lifetime permanently. Renewing a token sets its
+expiry to <code>currentTime</code> plus its lifetime: <code>ttl</code> if it
+was created by <code>generateWithTtl</code>, or <code>timeToLive</code> if it
+was created by <code>generate</code>.</p>
+<p>Tokens no longer expire in the order they were created or renewed.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -112,9 +112,9 @@ oldest token is not always the next to go.</p>
   <li><code>tokenId</code> is 1 to 6 lowercase letters or digits, and every <code>generate</code> or <code>generateWithTtl</code> uses a new one.</li>
   <li>At most 3 * 10<sup>4</sup> calls in total.</li>
 </ul>
-<p><strong>Follow-up:</strong> counting by checking every token is O(n) per
-call, and a hidden case makes 7,000 calls, half of them counts, with thousands of live tokens
-under a time limit. Can each call cost O(log n) amortized?</p>
+<p><strong>Follow-up:</strong> a hidden case makes 7,000 calls, half of them
+counts, with thousands of live tokens under a time limit. Can each call run
+in O(log n) amortized time?</p>
 `,
     },
   ],

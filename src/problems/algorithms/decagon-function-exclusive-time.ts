@@ -9,11 +9,12 @@ import starterPython from './decagon-function-exclusive-time.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A single threaded CPU runs functions that call each other, and writes a log
-line every time a function starts or ends. Turn the log into time per
-function: first the time spent in each function's own body, then the time
-each function was on the stack at all. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>You are given the log of a single threaded CPU that runs functions that
+call each other. It writes a log line every time a function starts or ends.
+Compute the time per function: first the time spent in each function's own
+body, then the time each function was on the call stack at all. Each level
+adds one method to <code>class Solution</code> in Python, or one function in
+JavaScript.</p>
 <p>Level 1 is LeetCode 636, Exclusive Time of Functions.</p>
 `
 
@@ -75,19 +76,21 @@ export const decagonFunctionExclusiveTime: Problem = {
       goal: 'A stack and a cursor, one pass',
       description: 'LeetCode 636: time spent in each function itself.',
       statement: `
-<p>Functions have ids <code>0</code> to <code>n - 1</code>. Each entry of
-<code>logs</code> is <code>"id:start:timestamp"</code> or
-<code>"id:end:timestamp"</code>, in the order they happened.</p>
+<p>You are given <code>n</code> functions with ids <code>0</code> to
+<code>n - 1</code>, and <code>logs</code>. Each entry of <code>logs</code> is
+<code>"id:start:timestamp"</code> or <code>"id:end:timestamp"</code>, in the
+order they happened.</p>
 <ul>
   <li><code>start</code> means the function begins at the <em>start</em> of <code>timestamp</code>.</li>
   <li><code>end</code> means it finishes at the <em>end</em> of <code>timestamp</code>. So a function that starts and ends at 3 ran for 1 unit.</li>
-  <li>Calls nest like a stack: the last function to start is the first to end. While a function is running, the one that called it is paused.</li>
+  <li>Calls nest: the last function to start is the first to end. While a function is running, the function that called it is paused.</li>
 </ul>
-<p>The exclusive time of a function is the time spent in its own body, not
-in the functions it calls. If it is called more than once, the times add up.
-Return an array whose <code>i</code>-th entry is the exclusive time of
-function <code>i</code>.</p>
-<p>Write <code>exclusiveTime(n, logs)</code>.</p>
+<p>The <strong>exclusive time</strong> of a function is the time spent in
+its own body, not in the functions it calls. If it is called more than once,
+the times add up.</p>
+<p>Implement <code>exclusiveTime(n, logs)</code>. Return an array whose
+<code>i</code>-th entry is the exclusive time of function
+<code>i</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -97,9 +100,8 @@ function <code>i</code>.</p>
   <li>Every start has a matching end, and the log is in time order. No two starts share a timestamp, and no two ends do.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is a single chain of 2,500
-nested calls (5,000 log lines), with a 250 ms limit. Searching back through
-the log for each call's children is O(n<sup>2</sup>) on the chain. Can you
-do it in one pass?</p>
+nested calls (5,000 log lines), with a 250 ms limit. An O(n<sup>2</sup>)
+solution is too slow. Can you do it in O(logs.length)?</p>
 `,
     },
     {
@@ -109,24 +111,23 @@ do it in one pass?</p>
       goal: 'Count a recursive function once',
       description: 'Time each function was on the stack, recursion counted once.',
       statement: `
-<p>A profiler also wants the inclusive time of each function: every unit
+<p>Implement <code>inclusiveTime(n, logs)</code>. The log format and rules
+are the same as level 1. Return an array whose <code>i</code>-th entry is
+the <strong>inclusive time</strong> of function <code>i</code>: every unit
 during which the function was on the stack, running or waiting for a
 function it called.</p>
 <ul>
-  <li>The log format and rules are the same as level 1.</li>
   <li>A function that calls itself, directly or through other functions, is on the stack once for those units, not twice. Count each unit at most once per function.</li>
   <li>Separate calls that do not overlap add up.</li>
 </ul>
-<p>Write <code>inclusiveTime(n, logs)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints hold.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is one function recursing
-2,500 deep, with a 250 ms limit. Marking every unit in a set is hopeless
-when timestamps reach 10<sup>9</sup>, and slow here too. Can you charge
-each call in O(1)?</p>
+2,500 deep, with a 250 ms limit, and timestamps can reach 10<sup>9</sup>.
+Can you do it in O(logs.length)?</p>
 `,
     },
   ],

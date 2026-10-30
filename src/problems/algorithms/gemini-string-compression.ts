@@ -9,21 +9,22 @@ import starterPython from './gemini-string-compression.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Gemini's market data feed ships each trade tape as an array of characters,
-<code>chars</code>, one character per tick. Before a tape goes out it is
-compressed with run-length encoding, written over the same array.</p>
-<p>Cut the tape into blocks, where a block is a maximal stretch of equal
-neighbouring characters. Each block is encoded as its character and then,
-only when the block is longer than one character, its length in decimal, one
-digit per array entry. A block of twelve <code>"a"</code> becomes
-<code>"a"</code>, <code>"1"</code>, <code>"2"</code>, and a lone
-<code>"b"</code> stays <code>"b"</code>.</p>
-<p>Write the encoded tape over the front of <code>chars</code> and return the
-number of entries it takes, <code>k</code>. The judge reads
-<code>chars[0]</code> to <code>chars[k - 1]</code> and nothing after them, so
-leftovers past that point can be anything.</p>
-<p>Work in place with O(1) extra memory: no second array.</p>
-<p>Write <code>compress(chars)</code>.</p>
+<p>You are given a trade tape as an array of characters, <code>chars</code>,
+one character per tick. Compress it with run-length encoding, written over
+the same array.</p>
+<p>A <strong>block</strong> is a maximal stretch of equal adjacent
+characters. Encode each block as its character, followed by its length in
+decimal only when the length is greater than 1. Each digit takes its own
+array entry. A block of twelve <code>"a"</code> becomes <code>"a"</code>,
+<code>"1"</code>, <code>"2"</code>, and a lone <code>"b"</code> stays
+<code>"b"</code>.</p>
+<p>Implement <code>compress(chars)</code>. Write the encoded tape over the
+front of <code>chars</code> and return the number of entries it takes,
+<code>k</code>.</p>
+<ul>
+  <li>The judge reads only <code>chars[0]</code> to <code>chars[k - 1]</code>. Entries after that can be anything.</li>
+  <li>Work in place with O(1) extra memory: no second array.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -31,9 +32,8 @@ leftovers past that point can be anything.</p>
   <li>Every entry is one character: a letter in either case, a digit or a symbol. A digit in the input is a character like any other.</li>
   <li>Case matters. <code>"a"</code> and <code>"A"</code> are different characters.</li>
 </ul>
-<p><strong>Follow-up:</strong> before you code, can you show that the write
-index never overtakes the read index? That is why this can be done in
-place.</p>
+<p><strong>Follow-up:</strong> why can the encoded output never overwrite
+characters that have not been read yet?</p>
 `
 
 const source = `

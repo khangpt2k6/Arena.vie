@@ -9,15 +9,18 @@ import starterPython from './gemini-maker-fees.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>You trade one asset on Gemini. Its price on day <code>i</code> is
-<code>prices[i]</code>, and Gemini takes a flat <code>fee</code> out of every
-round trip: one buy, then one sell. A trip that buys at <code>a</code> and
-sells at <code>b</code> nets <code>b - a - fee</code>.</p>
-<p>Make as many round trips as you want, but never hold more than one unit:
-the next buy has to wait until the unit you hold is sold. Return the largest
-total profit you can reach. Sitting out entirely nets <code>0</code>, so the
-answer is never negative.</p>
-<p>Write <code>maxProfit(prices, fee)</code>.</p>
+<p>You are given the daily prices of one asset, where <code>prices[i]</code>
+is the price on day <code>i</code>, and a flat <code>fee</code>. The fee is
+charged once per <strong>round trip</strong>: one buy, then one sell. A trip
+that buys at <code>a</code> and sells at <code>b</code> nets
+<code>b - a - fee</code>.</p>
+<p>Implement <code>maxProfit(prices, fee)</code>. Return the maximum total
+profit.</p>
+<ul>
+  <li>You may make any number of round trips.</li>
+  <li>You can hold at most one unit at a time. You must sell the unit you hold before the next buy.</li>
+  <li>Making no trades nets <code>0</code>, so the answer is never negative.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -25,9 +28,8 @@ answer is never negative.</p>
   <li>Every price is a whole number, at least 1 and below 5 * 10<sup>4</sup>.</li>
   <li><code>fee</code> is a whole number, at least 0 and below 5 * 10<sup>4</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying every buy day against every later sell
-day is O(n<sup>2</sup>) before you even combine trips, and hidden cases have
-30,000 days. Can you do it in one pass with O(1) extra space?</p>
+<p><strong>Follow-up:</strong> hidden cases have 30,000 days. Can you do it
+in O(n) time with O(1) extra space?</p>
 `
 
 const source = `

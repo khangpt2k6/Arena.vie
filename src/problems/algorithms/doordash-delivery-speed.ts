@@ -9,16 +9,18 @@ import starterPython from './doordash-delivery-speed.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A dasher has a queue of delivery orders to prepare, and order
-<code>i</code> has <code>orders[i]</code> items. They work at a fixed speed
-of <code>k</code> items per hour, a positive integer. Each hour they pick
-one order and work only on it: if that order has fewer than <code>k</code>
-items left, they finish it and spend the rest of the hour idle, because an
-order cannot be split across hours with another one. So an order of
-<code>x</code> items takes <code>ceil(x / k)</code> whole hours.</p>
-<p>Return the smallest speed <code>k</code> that finishes every order
-within <code>hours</code> hours, or -1 if no speed can.</p>
-<p>Write <code>minProcessingSpeed(orders, hours)</code>.</p>
+<p>You are given a queue of delivery orders, where order <code>i</code> has
+<code>orders[i]</code> items, and a number of <code>hours</code>. A dasher
+prepares orders at a fixed speed of <code>k</code> items per hour, where
+<code>k</code> is a positive integer.</p>
+<ul>
+  <li>Each hour, the dasher picks one order and works only on it.</li>
+  <li>If that order has fewer than <code>k</code> items left, the dasher finishes it and stays idle for the rest of the hour. An order cannot share an hour with another order.</li>
+  <li>So an order of <code>x</code> items takes <code>ceil(x / k)</code> whole hours.</li>
+</ul>
+<p>Implement <code>minProcessingSpeed(orders, hours)</code>. Return the
+minimum speed <code>k</code> that finishes every order within
+<code>hours</code> hours, or -1 if no speed can.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -26,8 +28,7 @@ within <code>hours</code> hours, or -1 if no speed can.</p>
   <li><code>1 &lt;= orders[i] &lt;= 10<sup>9</sup></code></li>
   <li><code>1 &lt;= hours &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> trying k = 1, 2, 3 and so on until one fits
-can take 10<sup>9</sup> tries, and hidden cases have answers near
+<p><strong>Follow-up:</strong> hidden cases have answers near
 10<sup>9</sup> as well as small ones. Can you do it in
 O(n log(max(orders)))?</p>
 `

@@ -9,11 +9,11 @@ import starterPython from './adobe-processing-time.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>The task of LeetCode 2895, Minimum Processing Time. Machines with four
-cores each become free at different times, and four times as many tasks
-need to run, one per core. Hand out the tasks so the last one finishes as
-early as possible. One method on <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>You are given machines with four cores each that become free at
+different times, and four times as many tasks, one per core. Assign the
+tasks so the last one finishes as early as possible (LeetCode 2895). Implement
+one method on <code>class Solution</code> in Python, or one function in
+JavaScript.</p>
 `
 
 const source = `
@@ -57,29 +57,28 @@ export const adobeProcessingTime: Problem = {
       goal: 'Earliest processor, longest tasks',
       description: 'The LeetCode 2895 task.',
       statement: `
-<p>A batch job runs on <code>n</code> machines. Machine <code>i</code> is
-busy until time <code>processorTime[i]</code>. After that its four cores
-are free, and each core will run one task. The batch has exactly
-<code>4 * n</code> tasks, and task <code>j</code> keeps a core busy for
-<code>tasks[j]</code> time units.</p>
-<p>Decide which machine runs which tasks. Every core gets one task, and
-the four tasks of a machine all start the moment it is free. Return the
-earliest time by which the whole batch can be finished.</p>
+<p>You are given <code>n</code> machines. Machine <code>i</code> is busy
+until time <code>processorTime[i]</code>. After that, its four cores are
+free, and each core runs one task. There are exactly <code>4 * n</code>
+tasks, and task <code>j</code> keeps a core busy for <code>tasks[j]</code>
+time units.</p>
+<p>Implement <code>minProcessingTime(processorTime, tasks)</code>. Assign
+every task to a core and return the earliest time by which all tasks can
+finish.</p>
 <ul>
-  <li>A machine takes exactly 4 tasks, no more and no fewer.</li>
+  <li>Each machine takes exactly 4 tasks.</li>
+  <li>The four tasks of a machine all start the moment it is free.</li>
   <li>A task on machine <code>i</code> ends at <code>processorTime[i] + tasks[j]</code>.</li>
 </ul>
-<p>Write <code>minProcessingTime(processorTime, tasks)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 25,000 machines, and <code>tasks</code> holds exactly four entries per machine.</li>
   <li>Free times are between 0 and 10<sup>9</sup>, task lengths between 1 and 10<sup>9</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying assignments, or matching each
-processor by scanning every task left, is O(n<sup>2</sup>) or worse. A hidden
-case has 20,000 tasks with a time limit. Can you do it with two sorts and
-one pass?</p>
+<p><strong>Follow-up:</strong> an O(n<sup>2</sup>) solution is too slow. A
+hidden case has 20,000 tasks with a time limit. Can you do it in
+O(n log n)?</p>
 `,
     },
   ],

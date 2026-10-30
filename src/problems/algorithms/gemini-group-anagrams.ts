@@ -9,19 +9,18 @@ import starterPython from './gemini-group-anagrams.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Gemini users label their wallets with short lowercase tags. A fraud review
-wants tags that are rearrangements of each other listed together.</p>
-<p>Given an array of strings <code>tags</code>, group the anagrams together.
-An anagram is a string formed by rearranging the letters of another, using
-every original letter exactly once.</p>
+<p>You are given an array of strings <code>tags</code>, the short lowercase
+labels users put on their wallets.</p>
+<p>Implement <code>groupAnagrams(tags)</code>. Group the anagrams together
+and return the groups. An <strong>anagram</strong> is a string formed by
+rearranging the letters of another, using every original letter exactly
+once.</p>
 <ul>
   <li>Every tag belongs to exactly one group. A tag with no anagram partner forms a group of one.</li>
   <li>A tag that appears more than once in the input appears that many times in its group.</li>
   <li>The empty tag <code>""</code> is an anagram only of itself.</li>
+  <li>You may return the groups in any order, and the tags inside each group in any order.</li>
 </ul>
-<p>You may return the groups in any order, and the tags inside each group in
-any order.</p>
-<p>Write <code>groupAnagrams(tags)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -29,9 +28,8 @@ any order.</p>
   <li><code>0 &lt;= tags[i].length &lt;= 100</code></li>
   <li><code>tags[i]</code> consists of lowercase English letters.</li>
 </ul>
-<p><strong>Follow-up:</strong> comparing each tag with one member of every
-group so far is O(n<sup>2</sup>) comparisons when most groups are small. Can
-you place each tag with one hash map lookup?</p>
+<p><strong>Follow-up:</strong> most groups are small. Can you avoid
+O(n<sup>2</sup>) comparisons?</p>
 `
 
 const source = `

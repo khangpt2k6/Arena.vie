@@ -9,17 +9,17 @@ import starterPython from './decagon-csat-tracker.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Decagon's AI agents close support conversations, and each closed
-conversation gets a customer satisfaction (CSAT) score from 1 to 5. Build
-<code>CSATTracker</code>, which keeps the scores of the last
-<code>windowSize</code> time units and answers questions about them: the
-average, then the same after scores are corrected, then a percentile. Each
+<p>You are given a stream of closed support conversations. Each one has a
+customer satisfaction (CSAT) score from 1 to 5. Implement the
+<code>CSATTracker</code> class, which keeps the scores of the last
+<code>windowSize</code> time units and answers queries about them. Each
 level adds to the same class.</p>
 
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in
+order. The expected answer is the list of return values, with
+<code>null</code> for the constructor and for methods that return
+nothing.</p>
 `
 
 const source = `
@@ -90,21 +90,19 @@ export const decagonCsatTracker: Problem = {
       goal: 'A queue and a running sum, O(1) amortized per call',
       description: 'Record scores and return the average of the active ones.',
       statement: `
-<p>Implement the <code>CSATTracker</code> class:</p>
+<p>Implement the following methods in the <code>CSATTracker</code>
+class:</p>
 <ul>
-  <li><code>CSATTracker(int windowSize)</code> starts an empty tracker.</li>
-  <li><code>void record(String conversationId, int score, int timestamp)</code> records a closed conversation and its score.</li>
-  <li><code>double getAverage(int currentTime)</code> returns the average score of the conversations active at <code>currentTime</code>, or <code>0</code> if none is active.</li>
+  <li><code>CSATTracker(int windowSize)</code>: starts an empty tracker.</li>
+  <li><code>void record(String conversationId, int score, int timestamp)</code>: records a closed conversation and its score.</li>
+  <li><code>double getAverage(int currentTime)</code>: returns the average score of the conversations active at <code>currentTime</code>, or <code>0</code> if none is active.</li>
 </ul>
-<p>A conversation recorded at <code>timestamp</code> is active at time
-<code>t</code> while <code>t - timestamp &lt;= windowSize</code>. Both ends
-count: with a window of 10, a conversation recorded at 0 is still active at
-10 and gone at 11.</p>
-<p>Time only moves forward. <code>record</code> timestamps are strictly
-increasing, and every call that takes a time (<code>record</code> and
-<code>getAverage</code>) gets a time at least as large as the one before.
-Return the average as it is, without rounding; the judge compares it to 5
-decimal places.</p>
+<p>Rules:</p>
+<ul>
+  <li>A conversation recorded at <code>timestamp</code> is <strong>active</strong> at time <code>t</code> while <code>t - timestamp &lt;= windowSize</code>. Both ends count: with a window of 10, a conversation recorded at 0 is still active at 10 and expired at 11.</li>
+  <li>Time only moves forward. <code>record</code> timestamps are strictly increasing, and every call that takes a time (<code>record</code> and <code>getAverage</code>) gets a time at least as large as the previous one.</li>
+  <li>Return the average without rounding. The judge compares it to 5 decimal places.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -116,9 +114,8 @@ decimal places.</p>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case keeps 1,000 conversations active
 and asks for the average after each of 1,000 records, with a 300 ms limit.
-Filtering every conversation ever recorded on every call is O(n) per call
-and runs past it. Can <code>getAverage</code> be O(1) apart from the
-expiring?</p>
+An O(n) <code>getAverage</code> is too slow. Can <code>getAverage</code> run
+in O(1), not counting the work to remove expired conversations?</p>
 `,
     },
     {
@@ -128,15 +125,15 @@ expiring?</p>
       goal: 'Correct a score in place, keep the sum right',
       description: 'Change the score of a conversation that is still in the window.',
       statement: `
-<p>A customer can change their rating. Add:</p>
+<p>Add one method. All level 1 methods and rules still apply.</p>
 <ul>
-  <li><code>void update(String conversationId, int score)</code> sets the score of <code>conversationId</code> to <code>score</code>.</li>
+  <li><code>void update(String conversationId, int score)</code>: sets the score of <code>conversationId</code> to <code>score</code>.</li>
 </ul>
 <p>Rules:</p>
 <ul>
   <li><code>update</code> takes no time. It applies only if the conversation is still active at the <em>latest</em> time the tracker has seen, from any earlier <code>record</code> or <code>getAverage</code> call.</li>
   <li>If the conversation has expired, or was never recorded, nothing changes.</li>
-  <li>An update keeps the original timestamp. The conversation expires when it would have without the update.</li>
+  <li>An update keeps the original timestamp. The conversation expires at the same time it would have without the update.</li>
   <li>A later update to the same conversation replaces the earlier one.</li>
 </ul>
 <!-- examples -->
@@ -146,7 +143,7 @@ expiring?</p>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case makes 500 updates against a
 window of 1,000 conversations, with an average after each and a 300 ms
-limit. Can <code>update</code> be O(1)?</p>
+limit. Can <code>update</code> run in O(1)?</p>
 `,
     },
     {
@@ -156,23 +153,22 @@ limit. Can <code>update</code> be O(1)?</p>
       goal: 'Only five scores exist, so count them',
       description: 'Return the score at a given percentile of the active window.',
       statement: `
-<p>Add:</p>
+<p>Add one method. All earlier methods and rules still apply.</p>
 <ul>
-  <li><code>int getPercentile(int currentTime, int p)</code> returns the score at percentile <code>p</code> of the conversations active at <code>currentTime</code>, or <code>-1</code> if none is active. Like <code>getAverage</code>, it moves the clock to <code>currentTime</code>.</li>
+  <li><code>int getPercentile(int currentTime, int p)</code>: returns the score at percentile <code>p</code> of the conversations active at <code>currentTime</code>, or <code>-1</code> if none is active. Like <code>getAverage</code>, it moves the clock to <code>currentTime</code>.</li>
 </ul>
 <p>Use the nearest rank definition. Sort the <code>n</code> active scores
 in ascending order and take the one at rank <code>r = ceil(p * n / 100)</code>,
-counting ranks from 1. So p50 of <code>[3, 5]</code> is rank 1, the score
-3, and p100 is always the highest score.</p>
+counting ranks from 1. For example, p50 of <code>[3, 5]</code> is rank 1,
+the score 3. p100 is always the highest score.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 and level 2 constraints hold.</li>
   <li><code>1 &lt;= p &lt;= 100</code></li>
 </ul>
-<p><strong>Follow-up:</strong> sorting the window per query is
-O(n log n) each time. Scores are whole numbers from 1 to 5. What does that
-buy you?</p>
+<p><strong>Follow-up:</strong> can <code>getPercentile</code> run faster
+than O(n log n) per call?</p>
 `,
     },
   ],

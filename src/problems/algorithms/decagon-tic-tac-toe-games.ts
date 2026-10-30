@@ -9,12 +9,10 @@ import starterPython from './decagon-tic-tac-toe-games.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>How many different games of tic-tac-toe are there? Count them by playing
-every one: place a mark, see if it ends the game, go deeper, take the mark
-back. First from a given 3 by 3 position, then split by who wins, then on
-other board sizes and line lengths, where plain backtracking gets too slow.
-Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>You are given a tic-tac-toe position. Count the distinct games that can
+be played from it: first on a 3 by 3 board, then split by outcome, then on
+other board sizes and line lengths. Each level adds one method to
+<code>class Solution</code> in Python, or one function in JavaScript.</p>
 `
 
 const source = `
@@ -79,20 +77,21 @@ export const decagonTicTacToeGames: Problem = {
       goal: 'Backtracking that stops at the first win',
       description: 'The number of distinct games from a 3 by 3 position.',
       statement: `
-<p><code>board</code> is a 3 by 3 tic-tac-toe position, three strings of
-<code>'X'</code>, <code>'O'</code> and <code>'.'</code> for an empty cell. It
-was reached by legal play: X moved first and the players alternated, so X
-is to move when both have the same number of marks, and O otherwise.</p>
-<p>From this position, play on in every possible way. A game ends the
-moment a player has three in a row (a row, a column or a diagonal), or when
-the board is full. Return the number of different games, where a game is
-the sequence of moves played from <code>board</code> to the end. Two games
-that reach the same final board in a different order are different games.</p>
+<p>You are given <code>board</code>, a 3 by 3 tic-tac-toe position as three
+strings of <code>'X'</code>, <code>'O'</code> and <code>'.'</code> (an empty
+cell). It was reached by legal play: X moved first and the players
+alternated. So X is to move when both have the same number of marks, and O
+is to move otherwise.</p>
+<p>A game ends the moment a player has three in a row (a row, a column or a
+diagonal), or when the board is full. A <strong>game</strong> is the
+sequence of moves played from <code>board</code> to the end. Two games that
+reach the same final board in a different order are different games.</p>
+<p>Implement <code>countGames(board)</code>. Return the number of different
+games that can be played from <code>board</code>.</p>
 <ul>
-  <li>If the game is already over on <code>board</code>, there is exactly one way to finish it, playing no moves. Return 1.</li>
-  <li>From the empty board the answer is 255168.</li>
+  <li>If the game is already over on <code>board</code>, there is exactly one game, with no moves. Return 1.</li>
+  <li>From the empty board, the answer is 255168.</li>
 </ul>
-<p>Write <code>countGames(board)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -109,16 +108,15 @@ the empty board. What is an upper bound, and why is the real count lower?</p>
       goal: 'Three counters instead of one',
       description: 'Split the count into X wins, O wins and draws.',
       statement: `
-<p>Same position and rules as level 1. Return
-<code>[xWins, oWins, draws]</code>: how many of the games end with X
-completing a line, with O completing a line, and with a full board and no
-line.</p>
+<p>Implement <code>countOutcomes(board)</code>. The position and rules are
+the same as level 1. Return <code>[xWins, oWins, draws]</code>: the number
+of games that end with X completing a line, with O completing a line, and
+with a full board and no line.</p>
 <ul>
   <li>The three numbers add up to the level 1 answer.</li>
   <li>A board that is already over counts as one game of its result: <code>[1, 0, 0]</code> if X has a line, <code>[0, 1, 0]</code> if O has one, <code>[0, 0, 1]</code> if it is full with no line.</li>
-  <li>The last move can fill the board and complete a line at once. That is a win, not a draw.</li>
+  <li>The last move can fill the board and complete a line at the same time. That is a win, not a draw.</li>
 </ul>
-<p>Write <code>countOutcomes(board)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -133,18 +131,18 @@ line.</p>
       goal: 'The same search, remembering positions',
       description: 'Other board sizes and line lengths, fast enough to finish.',
       statement: `
-<p>Now the board is <code>board.length</code> rows by
-<code>board[0].length</code> columns, and a player wins with <code>k</code>
-of their marks in a row: <code>k</code> consecutive cells in a row, a
-column, or either diagonal direction. Everything else is as in level 2:
-X moved first, the position is reachable, and the game ends at the first
-line of <code>k</code> or a full board. Return
+<p>The board is now <code>board.length</code> rows by
+<code>board[0].length</code> columns. A player wins with <code>k</code> of
+their marks in a line: <code>k</code> consecutive cells in a row, a column,
+or either diagonal direction. All level 2 rules still apply: X moved first,
+the position is reachable, and the game ends at the first line of
+<code>k</code> or a full board.</p>
+<p>Implement <code>countOutcomesK(board, k)</code>. Return
 <code>[xWins, oWins, draws]</code>.</p>
 <ul>
   <li>A line of <code>k</code> may not fit on the board at all. Then every game ends in a draw.</li>
   <li>On a 4 by 4 board with <code>k = 3</code>, each row holds two lines: columns 0 to 2 and columns 1 to 3.</li>
 </ul>
-<p>Write <code>countOutcomesK(board, k)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -153,10 +151,8 @@ line of <code>k</code> or a full board. Return
   <li><code>1 &lt;= k &lt;= 5</code></li>
 </ul>
 <p><strong>Follow-up:</strong> hidden cases have 10 empty cells, with a 2
-second limit. Backtracking over every move order visits millions of
-sequences and runs past it. But many orders lead to the same position, and
-the games that can follow depend only on the position. What can you
-remember?</p>
+second limit, and there are millions of possible move sequences. Can you
+count the games without visiting every sequence?</p>
 `,
     },
   ],

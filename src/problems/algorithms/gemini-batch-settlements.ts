@@ -9,14 +9,14 @@ import starterPython from './gemini-batch-settlements.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Gemini has a queue of pending settlements to clear over the next
+<p>You are given a queue of pending settlements to clear over the next
 <code>days</code> days. <code>amounts[i]</code> is the size of the
 <code>i</code>-th settlement in the queue.</p>
 <p>The queue clears in order. Split it into exactly <code>days</code>
-non-empty contiguous batches, one batch per day. The load of a day is the sum
-of the amounts in its batch.</p>
-<p>Return the smallest possible value of the largest daily load.</p>
-<p>Write <code>minPeakDay(amounts, days)</code>.</p>
+non-empty contiguous batches, one batch per day. The <strong>load</strong>
+of a day is the sum of the amounts in its batch.</p>
+<p>Implement <code>minPeakDay(amounts, days)</code>. Return the minimum
+possible value of the largest daily load.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -24,10 +24,9 @@ of the amounts in its batch.</p>
   <li><code>0 &lt;= amounts[i] &lt;= 10<sup>6</sup></code></li>
   <li><code>1 &lt;= days &lt;= amounts.length</code></li>
 </ul>
-<p><strong>Follow-up:</strong> a dynamic program over (items settled, days
-used) is O(n<sup>2</sup> x days), too slow for 10,000 items over 5,000 days.
-Checking whether a given daily cap is enough takes one pass. Can you search
-for the smallest cap that is?</p>
+<p><strong>Follow-up:</strong> an O(n<sup>2</sup> x days) solution is too
+slow for 10,000 items over 5,000 days. Can you do it in
+O(n log(sum(amounts)))?</p>
 `
 
 const source = `

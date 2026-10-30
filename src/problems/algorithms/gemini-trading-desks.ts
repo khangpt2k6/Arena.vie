@@ -9,16 +9,17 @@ import starterPython from './gemini-trading-desks.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A Gemini trading floor is drawn as an <code>m x n</code> grid of one
-character strings: <code>"1"</code> marks a desk and <code>"0"</code> marks
-open floor. Two desks that share an edge, up, down, left or right, sit in the
-same pod, and so does every desk you can reach through a chain of such
-neighbours. Desks that meet only at a corner are not linked. Everything past
-the edge of the grid is open floor.</p>
-<p>Return how many pods the floor has.</p>
-<p>You may modify <code>grid</code>. Only the number you return is
+<p>You are given a trading floor as an <code>m x n</code> grid of one
+character strings. <code>"1"</code> marks a desk and <code>"0"</code> marks
+open floor.</p>
+<ul>
+  <li>Two desks that share an edge (up, down, left or right) are in the same <strong>pod</strong>. So is every desk reachable through a chain of such neighbours.</li>
+  <li>Desks that meet only at a corner are not linked.</li>
+  <li>Everything outside the grid is open floor.</li>
+</ul>
+<p>Implement <code>countPods(grid)</code>. Return the number of pods.</p>
+<p>You may modify <code>grid</code>. Only the returned number is
 judged.</p>
-<p>Write <code>countPods(grid)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -26,9 +27,8 @@ judged.</p>
   <li>Every cell holds the string <code>"0"</code> or the string <code>"1"</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> one hidden floor is a single pod that snakes
-through more than 11,000 desks. A recursive flood fill goes that many calls
-deep, past Python's limit of about 1,000. Can you flood fill with a stack or
-queue you manage yourself?</p>
+through more than 11,000 desks, and Python's default recursion limit is
+about 1,000. Does your solution handle it?</p>
 `
 
 const source = `

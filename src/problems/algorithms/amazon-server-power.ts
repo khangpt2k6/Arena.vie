@@ -9,13 +9,12 @@ import starterPython from './amazon-server-power.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A fleet of servers sits in a row behind a load balancer, and each one has
-a computational power. One operation picks a contiguous segment of servers
-and adds the same amount to every server in it. Each level adds one method to
+<p>You are given a row of servers, each with a computational power. One
+operation picks a contiguous segment of servers and adds the same amount to
+every server in it. Each level adds one method to
 <code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is the Amazon online assessment question as candidates reported
-it. Level 2 turns it around: build a target from nothing, one unit at a
-time, which is LeetCode 1526.</p>
+<p>Level 2 builds a target row from all zeros, one unit at a time
+(LeetCode 1526).</p>
 `
 
 const source = `
@@ -67,17 +66,18 @@ export const amazonServerPower: Problem = {
       goal: 'Pay for every drop once',
       description: 'The OA question: the least total power added to sort the row.',
       statement: `
-<p><code>power[i]</code> is the computational power of server
-<code>i</code>. You may apply this operation as many times as you like:</p>
+<p>You are given an array <code>power</code>, where <code>power[i]</code>
+is the computational power of server <code>i</code>. You may apply this
+operation any number of times:</p>
 <ul>
-  <li>choose a contiguous segment <code>[l, r]</code> and a positive integer <code>x</code>,</li>
-  <li>add <code>x</code> to the power of every server from <code>l</code> to <code>r</code>.</li>
+  <li>Choose a contiguous segment <code>[l, r]</code> and a positive integer <code>x</code>.</li>
+  <li>Add <code>x</code> to the power of every server from <code>l</code> to <code>r</code>.</li>
 </ul>
-<p>The goal is a row in non-decreasing order:
-<code>power[0] &lt;= power[1] &lt;= ... &lt;= power[n - 1]</code>. Return the
-smallest possible sum of the <code>x</code> values over all operations you
-apply. A row that is already in order costs 0.</p>
-<p>Write <code>minPowerAdded(power)</code>.</p>
+<p>Implement <code>minPowerAdded(power)</code>. Return the minimum sum of
+the <code>x</code> values over all operations needed to make the row
+non-decreasing:
+<code>power[0] &lt;= power[1] &lt;= ... &lt;= power[n - 1]</code>. If the
+row is already non-decreasing, return 0.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -85,9 +85,9 @@ apply. A row that is already in order costs 0.</p>
   <li><code>1 &lt;= power[i] &lt;= 10<sup>9</sup></code></li>
   <li>The answer fits in a 64 bit integer, and below 2<sup>53</sup>, so a JavaScript number holds it exactly.</li>
 </ul>
-<p><strong>Follow-up:</strong> fixing each drop by adding to everything after
-it is O(n<sup>2</sup>). Hidden cases have 30,000 servers with a time limit.
-Can you do it in one pass?</p>
+<p><strong>Follow-up:</strong> an O(n<sup>2</sup>) solution is too slow.
+Hidden cases have 30,000 servers with a time limit. Can you do it in
+O(n)?</p>
 `,
     },
     {
@@ -97,22 +97,24 @@ Can you do it in one pass?</p>
       goal: 'Count the rises',
       description: 'LeetCode 1526: from all zeros to a target with +1 segment rounds.',
       statement: `
-<p>New servers arrive with power 0. An upgrade round picks a contiguous
-segment of servers and adds exactly 1 to each of them. Return the fewest
-rounds that turn the all zero row into exactly <code>target</code>.</p>
+<p>You are given an array <code>target</code>. All servers start with
+power 0. An <strong>upgrade round</strong> picks a contiguous segment of
+servers and adds exactly 1 to each of them.</p>
+<p>Implement <code>minUpgradeRounds(target)</code>. Return the minimum
+number of rounds that turn the all zero row into exactly
+<code>target</code>.</p>
 <ul>
-  <li>Every round adds 1, never more and never less.</li>
+  <li>Every round adds exactly 1.</li>
   <li>A server with target 0 is never upgraded, so no round may cover it.</li>
 </ul>
-<p>Write <code>minUpgradeRounds(target)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= target.length &lt;= 10<sup>5</sup></code></li>
   <li><code>0 &lt;= target[i] &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> simulating the rounds costs as much as the
-answer, which can be 10<sup>13</sup>. Count them without running them.</p>
+<p><strong>Follow-up:</strong> the answer can be 10<sup>13</sup>. Can you
+compute it without simulating the rounds?</p>
 `,
     },
   ],

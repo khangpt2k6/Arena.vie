@@ -9,11 +9,11 @@ import starterPython from './adobe-rest-day-pay.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A work schedule is a string of <code>1</code> (work) and <code>0</code>
-(rest). Each workday pays a base amount, and a workday right after another
-workday pays a bonus on top. You may turn up to <code>k</code> rest days into
-workdays. Return the most you can earn. One method on
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>You are given a work schedule as a string of <code>1</code> (work) and
+<code>0</code> (rest). Each workday pays a base amount, and a workday right
+after another workday also pays a bonus. You may turn up to <code>k</code>
+rest days into workdays. Return the maximum total pay. Implement one method
+on <code>class Solution</code> in Python, or one function in JavaScript.</p>
 `
 
 const source = `
@@ -61,22 +61,21 @@ export const adobeRestDayPay: Problem = {
       goal: 'Fewest runs of work for a fixed number of workdays',
       description: 'The question as PracHub states it.',
       statement: `
-<p>A contractor's plan for the next <code>n</code> days is the string
-<code>schedule</code>: character <code>i</code> is <code>'1'</code> on a day
-they work and <code>'0'</code> on a day off. They are willing to give up at
-most <code>k</code> days off and work those days too.</p>
-<p>Once the plan is fixed, each day is paid like this:</p>
+<p>You are given a plan for <code>n</code> days as the string
+<code>schedule</code>. Character <code>i</code> is <code>'1'</code> on a
+workday and <code>'0'</code> on a rest day. You may change at most
+<code>k</code> rest days into workdays.</p>
+<p>After the changes, each day is paid as follows:</p>
 <ul>
-  <li>A day of work pays <code>basePay</code>.</li>
-  <li>A day of work that comes right after another day of work pays <code>bonus</code> on top.</li>
+  <li>A workday pays <code>basePay</code>.</li>
+  <li>A workday that comes right after another workday also pays <code>bonus</code>.</li>
 </ul>
-<p>Which days off should they give up? Return the largest total pay
-possible.</p>
+<p>Implement <code>maxPay(basePay, bonus, schedule, k)</code>. Return the
+maximum total pay possible.</p>
 <ul>
   <li>Workdays cannot become rest days.</li>
-  <li>Using fewer than <code>k</code> changes is allowed, including none.</li>
+  <li>You may use fewer than <code>k</code> changes, including none.</li>
 </ul>
-<p>Write <code>maxPay(basePay, bonus, schedule, k)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -84,9 +83,8 @@ possible.</p>
   <li><code>0 &lt;= k &lt;= n</code></li>
   <li><code>0 &lt;= basePay, bonus &lt;= 10<sup>4</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> the hint on PracHub is a DP over the day, the
-flips used and whether the previous day was worked. That is O(n * k) states,
-up to 10<sup>10</sup> here. Hidden cases have 50,000 days with a time
+<p><strong>Follow-up:</strong> an O(n * k) solution is too slow here, with
+up to 10<sup>10</sup> steps. Hidden cases have 50,000 days with a time
 limit. Can you do it in O(n log n)?</p>
 `,
     },

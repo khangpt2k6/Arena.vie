@@ -9,12 +9,11 @@ import starterPython from './doordash-max-calories.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>You are ordering food on DoorDash with a fixed budget, and you want as
-many calories as the budget can buy. Item <code>i</code> on the menu has
-<code>calories[i]</code> calories and costs <code>prices[i]</code> dollars.
-Prices and the budget are dollar amounts with at most two decimal places,
-given as floating point numbers, for example <code>1.25</code> for
-$1.25.</p>
+<p>You are given a menu and a fixed budget. Item <code>i</code> on the menu
+has <code>calories[i]</code> calories and costs <code>prices[i]</code>
+dollars. Find the maximum calories the budget can buy. Prices and the budget
+are dollar amounts with at most two decimal places, given as floating point
+numbers, for example <code>1.25</code> for $1.25.</p>
 <p>Each level adds one method to <code>class Solution</code> in Python, or
 one function in JavaScript.</p>
 `
@@ -67,14 +66,14 @@ export const doordashMaxCalories: Problem = {
       goal: '0/1 knapsack over cents',
       description: 'The question as posted: buy each item at most once.',
       statement: `
-<p>Choose a set of menu items, each one at most once, whose total price is
-at most <code>budget</code>. Return the largest total calories such a set
-can have. Buying nothing is allowed and gives 0.</p>
+<p>Implement <code>maxCalories(calories, prices, budget)</code>. Choose a
+set of menu items, each at most once, whose total price is at most
+<code>budget</code>. Return the maximum total calories of such a set.
+Buying nothing is allowed and gives 0.</p>
 <ul>
   <li>Amounts are exact to the cent: an item at <code>1.15</code> does not fit in a budget of <code>1.14</code>, and two items at <code>2.10</code> and <code>2.25</code> fit exactly in <code>4.35</code>.</li>
-  <li>The same dish may appear twice on the menu; those are two separate items.</li>
+  <li>The same dish may appear twice on the menu. Those are two separate items.</li>
 </ul>
-<p>Write <code>maxCalories(calories, prices, budget)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -82,8 +81,8 @@ can have. Buying nothing is allowed and gives 0.</p>
   <li><code>0 &lt;= calories[i] &lt;= 5000</code></li>
   <li><code>0.01 &lt;= prices[i] &lt;= 100.00</code> and <code>0 &lt;= budget &lt;= 100.00</code>, each with at most two decimal places.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying every subset is 2<sup>100</sup> on the
-hidden cases. Can you make it O(n * budget in cents)?</p>
+<p><strong>Follow-up:</strong> hidden cases have up to 100 items. Can you
+do it in O(n * budget in cents)?</p>
 `,
     },
     {
@@ -93,9 +92,9 @@ hidden cases. Can you make it O(n * budget in cents)?</p>
       goal: 'Unbounded knapsack, one loop turned around',
       description: 'The 2024 wording: you can buy an item more than once.',
       statement: `
-<p>Same menu and budget, but now you may buy any item as many times as you
-like. Return the largest total calories within the budget.</p>
-<p>Write <code>maxCaloriesUnlimited(calories, prices, budget)</code>.</p>
+<p>Implement <code>maxCaloriesUnlimited(calories, prices, budget)</code>.
+The menu and budget are the same as level 1, but you may buy any item any
+number of times. Return the maximum total calories within the budget.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> the same as level 1.</p>
 `,

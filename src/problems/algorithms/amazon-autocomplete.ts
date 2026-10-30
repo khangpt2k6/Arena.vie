@@ -9,13 +9,10 @@ import starterPython from './amazon-autocomplete.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>The search box on a shopping site completes what you type. Implement the
-<code>Autocomplete</code> class behind it. Each level adds methods to the
-same class, and every earlier method keeps working.</p>
-<p>Level 1 is the question a US intern candidate reported: a trie with a
-<code>find</code> for auto-completion. Level 2 is LeetCode 1268, Search
-Suggestions System, which Amazon asks often. Level 3 ranks suggestions by
-how often people picked them, the step toward LeetCode 642.</p>
+<p>You are given a sequence of calls to the search box of a shopping site,
+which completes what the user types. Implement the
+<code>Autocomplete</code> class. Each level adds methods to the same class.
+All earlier methods keep working.</p>
 `
 
 const source = `
@@ -66,11 +63,12 @@ export const amazonAutocomplete: Problem = {
       goal: 'Walk to the prefix, list its subtree',
       description: 'The reported question: a trie with find(prefix) for auto-completion.',
       statement: `
-<p>Implement the <code>Autocomplete</code> class:</p>
+<p>Implement the following methods in the <code>Autocomplete</code>
+class:</p>
 <ul>
-  <li><code>Autocomplete()</code> starts with no words.</li>
-  <li><code>void insert(String word)</code> adds <code>word</code>. Adding a word that is already there changes nothing.</li>
-  <li><code>List&lt;String&gt; find(String prefix)</code> returns every word added so far that starts with <code>prefix</code>, each once, in lexicographic order. A word starts with itself, and every word starts with the empty prefix <code>""</code>. Return an empty list when nothing matches.</li>
+  <li><code>Autocomplete()</code>: starts with no words.</li>
+  <li><code>void insert(String word)</code>: adds <code>word</code>. Adding a word that already exists changes nothing.</li>
+  <li><code>List&lt;String&gt; find(String prefix)</code>: returns every word added so far that starts with <code>prefix</code>, each once, in lexicographic order. A word starts with itself, and every word starts with the empty prefix <code>""</code>. If nothing matches, return an empty list.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -79,10 +77,9 @@ export const amazonAutocomplete: Problem = {
   <li>At most 3 &times; 10<sup>4</sup> calls in total.</li>
   <li>All <code>find</code> calls together return at most 2 &times; 10<sup>5</sup> words.</li>
 </ul>
-<p><strong>Follow-up:</strong> checking every word with
-<code>startswith</code> and sorting the hits costs O(total words) per call.
-Hidden cases make 2,000 calls on 2,000 words. Can a call cost only the
-prefix length plus the size of its answer?</p>
+<p><strong>Follow-up:</strong> hidden cases make 2,000 calls on 2,000
+words. Can each call run in time proportional to the prefix length plus the
+size of its answer?</p>
 `,
     },
     {
@@ -92,21 +89,20 @@ prefix length plus the size of its answer?</p>
       goal: 'The 3 smallest words, per keystroke',
       description: 'LeetCode 1268 on a word list that keeps growing.',
       statement: `
-<p>Add one method:</p>
+<p>Add one method. All level 1 methods and rules still apply.</p>
 <ul>
-  <li><code>List&lt;List&lt;String&gt;&gt; typeAhead(String query)</code> simulates a user typing <code>query</code> one letter at a time. After each letter, the box shows the 3 lexicographically smallest words that start with what has been typed so far, or all of them if fewer than 3 match. Return one list per letter, so <code>query.length</code> lists in total.</li>
+  <li><code>List&lt;List&lt;String&gt;&gt; typeAhead(String query)</code>: simulates a user typing <code>query</code> one letter at a time. After each letter, the box shows the 3 lexicographically smallest words that start with the letters typed so far, or all of them if fewer than 3 match. Return one list per letter, so <code>query.length</code> lists in total.</li>
 </ul>
-<p><code>insert</code> calls can come between <code>typeAhead</code> calls,
-and every call sees the words added before it.</p>
+<p><code>insert</code> calls can come between <code>typeAhead</code> calls.
+Every call sees all words added before it.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= query.length &lt;= 20</code>, lowercase letters.</li>
   <li>The level 1 limits still hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> listing the whole subtree at every keystroke
-is wasteful when a short prefix matches thousands of words. What can each
-trie node remember so that a keystroke is O(1) work beyond the copy?</p>
+<p><strong>Follow-up:</strong> a short prefix can match thousands of words.
+Can each keystroke cost O(1) work beyond copying the result?</p>
 `,
     },
     {
@@ -116,22 +112,22 @@ trie node remember so that a keystroke is O(1) work beyond the copy?</p>
       goal: 'Most picked first, ties in sorted order',
       description: 'Suggestions ranked by how often each word was chosen.',
       statement: `
-<p>Add two methods:</p>
+<p>Add two methods. All earlier methods and rules still apply.</p>
 <ul>
-  <li><code>void select(String word)</code> records that a user picked <code>word</code> from the box. Each call adds 1 to the word's pick count. If the word was never inserted, it is inserted first, and from then on <code>find</code> and <code>typeAhead</code> see it too.</li>
-  <li><code>List&lt;String&gt; top(String prefix, int k)</code> returns up to <code>k</code> words that start with <code>prefix</code>, the most picked first. Words with the same count, including words never picked (count 0), come in lexicographic order.</li>
+  <li><code>void select(String word)</code>: records that a user picked <code>word</code>. Each call adds 1 to the word's <strong>pick count</strong>. If the word was never inserted, insert it first. From then on, <code>find</code> and <code>typeAhead</code> also return it.</li>
+  <li><code>List&lt;String&gt; top(String prefix, int k)</code>: returns up to <code>k</code> words that start with <code>prefix</code>, highest pick count first. Words with the same count, including words never picked (count 0), are in lexicographic order.</li>
 </ul>
-<p><code>typeAhead</code> does not change: it still ranks by letters
-only.</p>
+<p><code>typeAhead</code> does not change. It still ranks by lexicographic
+order only.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= k &lt;= 10</code></li>
   <li>The level 1 limits still hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> this level only asks <code>top</code> for
-prefixes with modest subtrees. Say what you would store per node if
-<code>top("")</code> had to be fast on millions of words.</p>
+<p><strong>Follow-up:</strong> this level only calls <code>top</code> on
+prefixes with a modest number of matching words. How would you make
+<code>top("")</code> fast on millions of words?</p>
 `,
     },
   ],

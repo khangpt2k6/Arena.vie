@@ -9,12 +9,12 @@ import starterPython from './doordash-increasing-path.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A delivery zone is a grid of city blocks, and <code>matrix[r][c]</code> is
-how many orders block <code>[r, c]</code> placed today. A dasher plans a
-route that moves between blocks that share a side (up, down, left or right,
-never diagonally), and every block on the route must have strictly more
-orders than the block before it. A route never needs to revisit a block,
-because the counts only go up.</p>
+<p>You are given a grid of city blocks, where <code>matrix[r][c]</code> is
+the number of orders block <code>[r, c]</code> placed today. A
+<strong>rising route</strong> moves between blocks that share a side (up,
+down, left or right, never diagonally), and every block on the route has
+strictly more orders than the block before it. A route never revisits a
+block, because the counts only go up.</p>
 <p>Each level adds one method to <code>class Solution</code> in Python, or
 one function in JavaScript.</p>
 `
@@ -63,23 +63,22 @@ export const doordashIncreasingPath: Problem = {
       goal: 'Memoise the longest route from each cell',
       description: 'LeetCode 329: the number of blocks on the longest rising route.',
       statement: `
-<p>Return the number of blocks on the longest rising route. A single block
-is a route of length 1.</p>
+<p>Implement <code>longestIncreasingPath(matrix)</code>. Return the number
+of blocks on the longest rising route. A single block is a route of
+length 1.</p>
 <ul>
   <li>Each step goes to a block that shares a side with the current one.</li>
   <li>Each block on the route has strictly more orders than the one before. Equal counts do not continue a route.</li>
 </ul>
-<p>Write <code>longestIncreasingPath(matrix)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= rows, cols &lt;= 200</code></li>
   <li><code>-2<sup>31</sup> &lt;= matrix[r][c] &lt;= 2<sup>31</sup> - 1</code></li>
 </ul>
-<p><strong>Follow-up:</strong> trying every route from every block is
-exponential. A hidden case is a 60 x 60 grid where every value is
-<code>row + col</code>, which has an astronomical number of rising routes.
-Can you do it in O(rows * cols)?</p>
+<p><strong>Follow-up:</strong> a hidden case is a 60 x 60 grid where every
+value is <code>row + col</code>, which has an astronomical number of rising
+routes. Can you do it in O(rows * cols)?</p>
 `,
     },
     {
@@ -89,18 +88,17 @@ Can you do it in O(rows * cols)?</p>
       goal: 'Walk the stored lengths back into a route',
       description: 'The E4 follow-up: return the route, not just its length.',
       statement: `
-<p>Return a longest rising route itself, as a list of
-<code>[row, col]</code> blocks from the fewest orders to the most.</p>
-<p>When several routes are equally long, return the one that comes first
-when routes are compared block by block: compare the first blocks, by row
-and then by column, and if they are the same compare the second blocks, and
-so on.</p>
-<p>Write <code>longestIncreasingRoute(matrix)</code>.</p>
+<p>Implement <code>longestIncreasingRoute(matrix)</code>. Return a longest
+rising route as a list of <code>[row, col]</code> blocks, from the fewest
+orders to the most.</p>
+<p>If several routes are equally long, return the one that comes first when
+routes are compared block by block: compare the first blocks by row and then
+by column. If they are equal, compare the second blocks, and so on.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> the same as level 1.</p>
 <p><strong>Follow-up:</strong> storing a whole route for every block costs
-O((rows * cols)<sup>2</sup>) memory in the worst case. Can you rebuild the
-route from the level 1 numbers alone?</p>
+O((rows * cols)<sup>2</sup>) memory in the worst case. Can you use
+O(rows * cols) memory?</p>
 `,
     },
   ],
