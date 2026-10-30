@@ -1846,7 +1846,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .proctor-veil {
   position: fixed;
   inset: 0;
-  z-index: 45;
+  z-index: 60;
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -1879,7 +1879,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .setup-veil {
   position: fixed;
   inset: 0;
-  z-index: 45;
+  z-index: 60;
   display: grid;
   place-items: center;
   overflow-y: auto;
