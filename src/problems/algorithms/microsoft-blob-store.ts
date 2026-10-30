@@ -9,15 +9,15 @@ import starterPython from './microsoft-blob-store.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a small block blob store, <code>BlobStore</code>, that works the way
-Azure Blob Storage does. A client uploads a blob in pieces, called blocks, and
-then commits a list of block ids to make them the blob's new content. Each
-level adds to the same class.</p>
+<p>Implement a block blob store, <code>BlobStore</code>, modeled on Azure
+Blob Storage. A client uploads a blob in pieces called
+<strong>blocks</strong>, then commits a list of block ids to make them the
+blob's new content. Each level adds methods to the same class.</p>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+builds the object with the first operation and calls the rest in order. The
+expected output is each call's return value, with <code>null</code> for the
+constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -64,18 +64,18 @@ export const microsoftBlobStore: Problem = {
       goal: 'Stage blocks out of sight, then swap a whole version in at once',
       description: 'Stage blocks for a blob and commit a list of them as its new content.',
       statement: `
-<p>Implement the <code>BlobStore</code> class:</p>
+<p>Implement the following methods in the <code>BlobStore</code> class:</p>
 <ul>
   <li><code>BlobStore()</code> starts with no blobs.</li>
-  <li><code>void stageBlock(string blob, string blockId, string data)</code> uploads one block for <code>blob</code>. A staged block is invisible to readers until a commit lists it. Staging an id that is already staged for that blob replaces its data.</li>
-  <li><code>boolean commitBlockList(string blob, string[] blockIds)</code> makes the blob's content the data of the listed blocks, in list order. Each id is looked up first among the blob's staged blocks, then among the blocks of its current committed version. It returns <code>true</code> on success. If any id is found in neither place it returns <code>false</code> and changes nothing.</li>
+  <li><code>void stageBlock(string blob, string blockId, string data)</code> uploads one block for <code>blob</code>. A staged block is not visible to readers until a commit lists it. Staging an id that is already staged for that blob replaces its data.</li>
+  <li><code>boolean commitBlockList(string blob, string[] blockIds)</code> sets the blob's content to the data of the listed blocks, in list order. Each id is looked up first among the blob's staged blocks, then among the blocks of its current committed version. Returns <code>true</code> on success. If any id is found in neither place, returns <code>false</code> and changes nothing.</li>
   <li><code>string read(string blob)</code> returns the blob's committed content, or <code>""</code> if it has never been committed.</li>
 </ul>
 <p>A successful commit replaces the whole blob at once:</p>
 <ul>
-  <li>The listed blocks become the blob's committed blocks. Committed blocks left out of the list are dropped and cannot be listed again.</li>
+  <li>The listed blocks become the blob's committed blocks. Committed blocks not in the list are dropped and cannot be listed again.</li>
   <li>Every staged block of that blob is discarded, listed or not.</li>
-  <li>The same id may appear more than once in a list, and its data then appears that many times.</li>
+  <li>The same id may appear more than once in a list. Its data then appears that many times.</li>
 </ul>
 <p>Blocks belong to one blob: a block staged for <code>"a"</code> cannot be committed to <code>"b"</code>.</p>
 <!-- examples -->
@@ -97,16 +97,17 @@ as thousands of blocks instead of one request?</p>
       goal: 'A conditional write that fails when someone else wrote first',
       description: 'Give every version an ETag and add a commit that only succeeds on a matching one.',
       statement: `
-<p>Two clients that read a blob, change it and commit can overwrite each
-other. Give every version a tag and let a writer say which version it read.
-Add two methods:</p>
+<p>Two clients that each read a blob, change it and commit can overwrite each
+other. To prevent this, every committed version gets an
+<strong>ETag</strong>, and a writer can state which version it read. Add two
+methods. All level 1 rules still apply.</p>
 <ul>
   <li><code>int getEtag(string blob)</code> returns the blob's current ETag, or <code>-1</code> if it has never been committed.</li>
-  <li><code>boolean commitIf(string blob, string[] blockIds, int ifMatch)</code> commits exactly like <code>commitBlockList</code>, but only if the blob's current ETag equals <code>ifMatch</code>. On a mismatch it returns <code>false</code> and changes nothing, staged blocks included. An <code>ifMatch</code> of <code>-1</code> therefore means "only if the blob does not exist yet".</li>
+  <li><code>boolean commitIf(string blob, string[] blockIds, int ifMatch)</code> commits exactly like <code>commitBlockList</code>, but only if the blob's current ETag equals <code>ifMatch</code>. On a mismatch, returns <code>false</code> and changes nothing, staged blocks included. So an <code>ifMatch</code> of <code>-1</code> means "only if the blob does not exist yet".</li>
 </ul>
-<p>The first successful commit of a blob gives it ETag <code>1</code>, and
-every later successful commit, by either method, adds one. A failed commit
-leaves the ETag alone. Each blob counts its own ETags.</p>
+<p>The first successful commit of a blob gives it ETag <code>1</code>. Every
+later successful commit, by either method, adds one. A failed commit leaves
+the ETag unchanged. Each blob has its own ETag counter.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -124,20 +125,22 @@ leaves the ETag alone. Each blob counts its own ETags.</p>
       goal: 'A lock on a blob that runs out on its own',
       description: 'Lease a blob for a while so only the holder can commit, with a clock you advance.',
       statement: `
-<p>A lease is an exclusive write lock on one blob that expires. The store now
-has a clock that starts at <code>0</code>. Add four methods:</p>
+<p>A <strong>lease</strong> is an exclusive write lock on one blob that
+expires. The store now has a clock that starts at <code>0</code>. Add four
+methods. All level 1 and 2 rules still apply.</p>
 <ul>
   <li><code>void advance(int seconds)</code> moves the clock forward by <code>seconds</code>.</li>
-  <li><code>boolean acquireLease(string blob, string leaseId, int duration)</code> leases the blob to <code>leaseId</code> until time <code>now + duration</code>, or forever if <code>duration</code> is <code>-1</code>. It returns <code>false</code> if the blob has never been committed, or if a different lease id holds an active lease on it. If <code>leaseId</code> already holds the lease, the call succeeds and restarts the lease from now.</li>
-  <li><code>boolean releaseLease(string blob, string leaseId)</code> ends the lease and returns <code>true</code> if <code>leaseId</code> holds an active lease on the blob, and returns <code>false</code> otherwise.</li>
+  <li><code>boolean acquireLease(string blob, string leaseId, int duration)</code> leases the blob to <code>leaseId</code> until time <code>now + duration</code>, or forever if <code>duration</code> is <code>-1</code>. Returns <code>false</code> if the blob has never been committed, or if a different lease id holds an active lease on it. If <code>leaseId</code> already holds the lease, the call succeeds and restarts the lease from now.</li>
+  <li><code>boolean releaseLease(string blob, string leaseId)</code> ends the lease and returns <code>true</code> if <code>leaseId</code> holds an active lease on the blob. Returns <code>false</code> otherwise.</li>
   <li><code>boolean commitWithLease(string blob, string[] blockIds, string leaseId)</code> commits like <code>commitBlockList</code>, but only if <code>leaseId</code> holds an active lease on the blob. It ignores ETags.</li>
 </ul>
-<p>A lease taken at time <code>t</code> with duration <code>d</code> is active
-while the clock is below <code>t + d</code>, so at time <code>t + d</code>
-it has expired. While a blob has an active lease, <code>commitBlockList</code>
-and <code>commitIf</code> on it return <code>false</code>, even with the right
-ETag. Staging and reading are not affected. An expired lease behaves as if it
-was never taken.</p>
+<p>Lease rules:</p>
+<ul>
+  <li>A lease taken at time <code>t</code> with duration <code>d</code> is active while the clock is below <code>t + d</code>. At time <code>t + d</code> it has expired.</li>
+  <li>While a blob has an active lease, <code>commitBlockList</code> and <code>commitIf</code> on it return <code>false</code>, even with the right ETag.</li>
+  <li>Staging and reading are not affected.</li>
+  <li>An expired lease behaves as if it was never taken.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

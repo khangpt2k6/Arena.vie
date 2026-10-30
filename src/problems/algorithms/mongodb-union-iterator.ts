@@ -9,19 +9,24 @@ import starterPython from './mongodb-union-iterator.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>The interviewer hands you a <code>ListIterator</code> class with two
-methods, <code>hasNext()</code> and <code>next()</code>. Each one yields its
-values in strictly increasing order, so it never repeats a value. Build an
-iterator over the <strong>union</strong> of several of them: it yields every
+<p>You are given a <code>ListIterator</code> class with two methods,
+<code>hasNext()</code> and <code>next()</code>. Each <code>ListIterator</code>
+yields its values in strictly increasing order, so it never repeats a
+value.</p>
+<p>Implement a <code>UnionIterator</code> class over the
+<strong>union</strong> of several <code>ListIterator</code>s: it yields every
 value that any input holds, once, in strictly increasing order.</p>
-<p>The point is to do it lazily. Do not copy the inputs into a list and sort
-it. Read each input only through its <code>ListIterator</code>, and do a
-small, fixed amount of work per call.</p>
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor. The
-judge only calls <code>next()</code> when <code>hasNext()</code> would
-return <code>true</code>.</p>
+<ul>
+  <li>Work lazily. Do not copy the inputs into a list and sort it.</li>
+  <li>Read each input only through its <code>ListIterator</code>.</li>
+  <li>Do a small, fixed amount of work per call.</li>
+</ul>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with
+<code>null</code> for the constructor. The judge only calls
+<code>next()</code> when <code>hasNext()</code> would return
+<code>true</code>.</p>
 `
 
 const source = `
@@ -79,15 +84,18 @@ export const mongodbUnionIterator: Problem = {
       goal: 'One lookahead per input, O(1) per call',
       description: 'The union of two strictly increasing iterators, lazily.',
       statement: `
-<p>Implement <code>UnionIterator</code>:</p>
+<p>Implement the following methods in the <code>UnionIterator</code>
+class:</p>
 <ul>
-  <li>The constructor gets the lists as separate arguments, <code>UnionIterator(list1, list2)</code>. At this level there are always two. The starter wraps each one in a <code>ListIterator</code>; from then on, read the values only through those iterators.</li>
+  <li><code>UnionIterator(list1, list2)</code> takes the lists as separate arguments. In this level there are always two. The starter wraps each one in a <code>ListIterator</code>. After that, read the values only through those iterators.</li>
   <li><code>hasNext()</code> returns <code>true</code> if the union has a value that has not been returned yet.</li>
-  <li><code>next()</code> returns the smallest value of the union not returned yet. A value that is in both inputs comes out once.</li>
+  <li><code>next()</code> returns the smallest value of the union not returned yet. A value that is in both inputs is returned once.</li>
 </ul>
-<p>Calling <code>hasNext()</code> twice in a row must not skip a value.
-<code>hasNext()</code> and <code>next()</code> should each run in O(1)
-time, and the object should use O(1) memory beyond the inputs.</p>
+<ul>
+  <li>Calling <code>hasNext()</code> twice in a row must not skip a value.</li>
+  <li><code>hasNext()</code> and <code>next()</code> should each run in O(1) time.</li>
+  <li>The object should use O(1) memory beyond the inputs.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -95,9 +103,7 @@ time, and the object should use O(1) memory beyond the inputs.</p>
   <li>Values fit in a 32 bit signed integer and may be negative.</li>
 </ul>
 <p><strong>Follow-up:</strong> the reported examples also merge lists of
-strings. Does your code still work if the values are strings? It should, as
-long as it never uses a number like <code>-1</code> or infinity to mean
-"nothing left".</p>
+strings. Does your code still work if the values are strings?</p>
 `,
     },
     {
@@ -107,16 +113,14 @@ long as it never uses a number like <code>-1</code> or infinity to mean
       goal: 'A heap of lookaheads, O(log k) per call',
       description: 'The same iterator over any number of inputs.',
       statement: `
-<p>The same <code>UnionIterator</code> now gets <em>k</em> lists instead of
-two, each as its own constructor argument:
-<code>UnionIterator(*lists)</code> in Python,
-<code>new UnionIterator(...lists)</code> in JavaScript.</p>
+<p><code>UnionIterator</code> now takes <em>k</em> lists instead of two,
+each as its own constructor argument: <code>UnionIterator(*lists)</code> in
+Python, <code>new UnionIterator(...lists)</code> in JavaScript.</p>
 <ul>
-  <li><em>k</em> may be 0, 1, 2 or thousands, and any of the lists may be empty.</li>
-  <li><code>hasNext()</code> and <code>next()</code> work as at level 1: every value of every input, once, in strictly increasing order.</li>
+  <li><em>k</em> may be 0, 1, 2 or thousands, and any list may be empty.</li>
+  <li><code>hasNext()</code> and <code>next()</code> work as in level 1: every value of every input, once, in strictly increasing order.</li>
+  <li>Aim for O(log k) time per call and O(k) memory.</li>
 </ul>
-<p>Comparing the next value of all <em>k</em> inputs on every call costs
-O(k) per call. Aim for O(log k) per call and O(k) memory.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

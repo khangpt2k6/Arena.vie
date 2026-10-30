@@ -5,8 +5,8 @@ import starterPython from './document-editor.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build a text editor on one class, <code>TextEditor</code>. The requirements
-come in four levels. Each level adds methods and rules to the same class.</p>
+<p>Implement a text editor in one class, <code>TextEditor</code>. Each level
+adds methods and rules to the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -15,13 +15,12 @@ come in four levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
-usually only talk it through. Code it afterwards for extra practice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 
 <h3>Text and cursor</h3>
 <ul>
   <li>The editor works on a document. A document holds one string, its text. A new document has the text <code>""</code>.</li>
-  <li>The cursor is a position between two characters, counted from <code>0</code>. Position <code>0</code> is before the first character and <code>len(text)</code> is after the last one.</li>
+  <li>The <strong>cursor</strong> is a position between two characters, counted from <code>0</code>. Position <code>0</code> is before the first character and <code>len(text)</code> is after the last one.</li>
   <li>A new document has its cursor at <code>0</code>.</li>
   <li>Every character takes one position, spaces included.</li>
 </ul>

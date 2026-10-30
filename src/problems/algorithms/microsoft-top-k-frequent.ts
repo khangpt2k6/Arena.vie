@@ -9,16 +9,15 @@ import starterPython from './microsoft-top-k-frequent.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Find what occurs most often, first in a list you are handed whole, then in
-a stream of words that keeps growing while you answer.</p>
-
-<p>Level 1 is a method of <code>class Solution</code> in Python, or a function
-in JavaScript. Levels 2 and 3 keep state between calls, so they are a design
-problem: a class whose methods the judge calls in sequence.</p>
-
-<p>Every level ranks the same way: more occurrences first, and equal counts
-smallest first (the smaller number, or the word that comes first
-alphabetically). The order of the answer is part of the answer.</p>
+<p>Each level asks for the values that occur most often: first in a list
+given all at once, then in a stream of words that grows between calls.</p>
+<p>Level 1 is a method in the provided <code>Solution</code> class (a
+top-level function in JavaScript). Levels 2 and 3 keep state between calls,
+so they are a class whose methods the judge calls in sequence.</p>
+<p>Every level uses the same <strong>ranking</strong>: more occurrences
+first. Equal counts go smallest first (the smaller number, or the word that
+comes first alphabetically). The order of the answer is part of the
+answer.</p>
 `
 
 const source = `
@@ -74,25 +73,21 @@ export const microsoftTopKFrequent: Problem = {
       goal: 'Count once and rank in linear time',
       description: 'Return the k most frequent numbers, most frequent first.',
       statement: `
-<p>Count how often each value shows up in the integer array
-<code>nums</code>, and return the <code>k</code> values that show up the
-most.</p>
+<p>Implement <code>topKFrequent(nums, k)</code>. Return the <code>k</code>
+values that occur most often in the integer array <code>nums</code>.</p>
 <ul>
   <li>Order the answer by how often each value occurs, most often first.</li>
-  <li>Values that occur equally often go smallest value first. That rule also decides which of several tied values make the cut at position <code>k</code>.</li>
+  <li>Values that occur equally often go smallest value first. This rule also decides which tied values make the cut at position <code>k</code>.</li>
   <li>Each value appears in the answer at most once.</li>
 </ul>
-<p>Write <code>topKFrequent(nums, k)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>nums</code> holds 1 to 5 * 10<sup>4</sup> numbers, each from -10<sup>4</sup> to 10<sup>4</sup>.</li>
   <li><code>k</code> is at least 1 and never more than the count of different values in <code>nums</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case holds 50,000 numbers over 10,000
-distinct values, with a 500 ms limit. Counting each distinct value with a
-fresh pass over the array runs past it. Sorting the distinct values by count
-is fast enough here. Can you get it to O(n) with buckets indexed by count?</p>
+<p><strong>Follow-up:</strong> a hidden case holds 50,000 numbers over
+10,000 distinct values, with a 500 ms limit. Can you solve it in O(n)?</p>
 `,
     },
     {
@@ -102,16 +97,17 @@ is fast enough here. Can you get it to O(n) with buckets indexed by count?</p>
       goal: 'Keep the most frequent word current in O(1) per call',
       description: 'Add words one at a time and report the most frequent so far.',
       statement: `
-<p>Words now arrive one at a time. Implement the <code>WordStream</code>
-class:</p>
+<p>Words now arrive one at a time. Implement the following methods in the
+<code>WordStream</code> class:</p>
 <ul>
-  <li><code>WordStream()</code> starts an empty stream.</li>
-  <li><code>int add(string word)</code> adds one occurrence of <code>word</code> and returns how many times it has been added so far, this one included.</li>
-  <li><code>string leader()</code> returns the word added most often so far. On a tie it returns the word that comes first alphabetically. It returns <code>""</code> if nothing has been added yet.</li>
+  <li><code>WordStream()</code> creates an empty stream.</li>
+  <li><code>int add(string word)</code> adds one occurrence of <code>word</code>. Returns how many times it has been added so far, including this one.</li>
+  <li><code>string leader()</code> returns the word added most often so far. On a tie, returns the word that comes first alphabetically. Returns <code>""</code> if nothing has been added yet.</li>
 </ul>
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with
+<code>null</code> for the constructor.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -120,8 +116,7 @@ is what each call returned, with <code>null</code> for the constructor.</p>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 10,000 words over 2,500
 distinct ones and calls <code>leader()</code> after every add, with a 500 ms
-limit. Scanning every count on each <code>leader()</code> gives the right answer
-and runs past it. Both <code>add</code> and <code>leader</code> can be O(1).</p>
+limit. Can both <code>add</code> and <code>leader</code> run in O(1)?</p>
 `,
     },
     {
@@ -131,21 +126,21 @@ and runs past it. Both <code>add</code> and <code>leader</code> can be O(1).</p>
       goal: 'Rank the whole stream on demand with a bounded heap',
       description: 'Return the k most frequent words added so far.',
       statement: `
-<p>Add one method to <code>WordStream</code>:</p>
+<p>Add the following method to <code>WordStream</code>:</p>
 <ul>
-  <li><code>List[str] topK(int k)</code> returns the <code>k</code> words added most often so far, ranked like <code>leader()</code>: most often first, ties alphabetically. If fewer than <code>k</code> distinct words have been added, it returns all of them, ranked. It returns <code>[]</code> on an empty stream.</li>
+  <li><code>List[str] topK(int k)</code> returns the <code>k</code> words added most often so far, in ranking order: most often first, ties alphabetically. If fewer than <code>k</code> distinct words have been added, returns all of them, ranked. Returns <code>[]</code> on an empty stream.</li>
 </ul>
-<p><code>topK(1)</code> is always <code>[leader()]</code> once a word has been
-added.</p>
+<p>Once a word has been added, <code>topK(1)</code> always equals
+<code>[leader()]</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 2 constraints hold.</li>
   <li><code>1 &lt;= k &lt;= 100</code></li>
 </ul>
-<p><strong>Follow-up:</strong> the interviewer says <code>topK</code> is
-called far more often than <code>add</code>. What would you keep up to date
-on every add so that <code>topK</code> costs O(k)?</p>
+<p><strong>Follow-up:</strong> suppose <code>topK</code> is called far more
+often than <code>add</code>. How would you make <code>topK</code> cost
+O(k)?</p>
 `,
     },
   ],

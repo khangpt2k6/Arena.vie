@@ -9,15 +9,14 @@ import starterPython from './notion-nested-todo-list.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the data model behind a bulleted to-do list, like a Notion page full
-of to-do blocks. Items can go in at any position, get ticked and unticked,
-and later sit nested under other items. Each level adds to the same class,
-<code>TodoList</code>.</p>
-
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+<p>Implement a <code>TodoList</code> class: the data model behind a bulleted
+to-do list, like a Notion page of to-do blocks. Items can be inserted at any
+position, ticked and unticked, and nested under other items. Each level adds
+methods to the same class.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with <code>null</code>
+for the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -82,16 +81,18 @@ export const notionNestedTodoList: Problem = {
       goal: 'Insert at a position, tick by id, print the list',
       description: 'A flat list where new items go in anywhere and get ticked off.',
       statement: `
-<p>Implement the <code>TodoList</code> class:</p>
+<p>Implement the following methods in the <code>TodoList</code> class:</p>
 <ul>
-  <li><code>TodoList()</code> starts an empty list.</li>
-  <li><code>int add(String text, int position)</code> inserts a new, unticked item so that it ends up at index <code>position</code> of the list, counting from <code>0</code>. If <code>position</code> is greater than the number of items, the item goes at the end. Returns the new item's id.</li>
+  <li><code>TodoList()</code> creates an empty list.</li>
+  <li><code>int add(String text, int position)</code> inserts a new, unticked item at index <code>position</code> of the list, counting from <code>0</code>. If <code>position</code> is greater than the number of items, the item goes at the end. Returns the new item's id.</li>
   <li><code>void markDone(int id)</code> ticks the item.</li>
   <li><code>void markUndone(int id)</code> unticks the item.</li>
-  <li><code>String[] render()</code> returns one line per item, in list order. A line is <code>"[x] "</code> for a ticked item or <code>"[ ] "</code> for an unticked one, followed by the item's text.</li>
+  <li><code>String[] render()</code> returns one line per item, in list order. Each line is <code>"[x] "</code> for a ticked item or <code>"[ ] "</code> for an unticked one, followed by the item's text.</li>
 </ul>
-<p>Ids are <code>1, 2, 3, ...</code> in the order items are created. Ticking a
-ticked item, or unticking an unticked one, changes nothing.</p>
+<ul>
+  <li>Ids are <code>1, 2, 3, ...</code> in the order items are created.</li>
+  <li>Ticking a ticked item, or unticking an unticked one, changes nothing.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -101,9 +102,8 @@ ticked item, or unticking an unticked one, changes nothing.</p>
   <li><code>markDone</code> and <code>markUndone</code> are only called with the id of an item in the list.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 2,500 items and then makes
-3,000 calls by id, with a 250 ms limit. Scanning the list for the id on
-every call is O(n) per call, millions of steps here, and that is what the
-case is there to catch. How do you find an item by id in O(1)?</p>
+3,000 calls by id, with a 250 ms limit. Can you find an item by id in
+O(1)?</p>
 `,
     },
     {
@@ -114,14 +114,14 @@ case is there to catch. How do you find an item by id in O(1)?</p>
       description: 'Items can sit under other items, and deleting a bullet takes its children with it.',
       statement: `
 <p>Items can now be nested. Every item has its own ordered list of children,
-and the list from level 1 is the top level. Add two methods:</p>
+and the list from level 1 is the top level. Add the following methods:</p>
 <ul>
   <li><code>int addChild(int parentId, String text, int position)</code> inserts a new, unticked item at index <code>position</code> of item <code>parentId</code>'s children, or at the end of them if <code>position</code> is greater than their number. Returns the new id. Ids keep counting across <code>add</code> and <code>addChild</code>.</li>
-  <li><code>boolean removeItem(int id)</code> deletes the item and everything nested under it, at any depth, and returns <code>true</code>. If there is no item with that id in the list, it changes nothing and returns <code>false</code>. That covers an id never handed out, one already deleted, and one that went away with a deleted ancestor.</li>
+  <li><code>boolean removeItem(int id)</code> deletes the item and everything nested under it, at any depth, and returns <code>true</code>. If no item with that id is in the list, changes nothing and returns <code>false</code>. This covers an id never handed out, one already deleted, and one removed with a deleted ancestor.</li>
 </ul>
 <p><code>render</code> now lists an item, then everything nested under it in
 the same way, then its next sibling. Each line starts with two spaces per
-level of nesting: none for a top level item, two for its children, four for
+level of nesting: none for a top-level item, two for its children, four for
 theirs.</p>
 <ul>
   <li>Ids are never reused after a delete.</li>
@@ -135,9 +135,8 @@ theirs.</p>
   <li>Nesting is at most 500 levels deep.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case builds a tree of 2,500 items
-and then makes 2,500 calls by id, with a 400 ms limit. Walking the tree
-from the top to find each id is O(n) per call and runs past it. Does your id
-lookup from level 1 still work once items are nested?</p>
+and then makes 2,500 calls by id, with a 400 ms limit. Does your id lookup
+from level 1 still run in O(1) once items are nested?</p>
 `,
     },
     {
@@ -148,12 +147,12 @@ lookup from level 1 still work once items are nested?</p>
       goal: 'Move a subtree one level in or out',
       description: 'Move an item in under the item above it, or out next to its parent.',
       statement: `
-<p>In Notion, Tab moves a bullet in under the bullet above it and Shift+Tab
-moves it back out. Add both. An item always moves together with everything
-nested under it, and keeps its tick.</p>
+<p>Add the following methods, which work like Tab and Shift+Tab on a Notion
+bullet. An item always moves together with everything nested under it, and
+keeps its tick.</p>
 <ul>
   <li><code>boolean indent(int id)</code>: if the item is the first among its siblings, return <code>false</code> and change nothing. Otherwise move it to the end of the children of the sibling just before it, and return <code>true</code>.</li>
-  <li><code>boolean outdent(int id)</code>: if the item is at the top level, return <code>false</code> and change nothing. Otherwise take it out of its parent's children and put it right after its parent, among the parent's siblings, and return <code>true</code>. Siblings that came after it stay under the old parent.</li>
+  <li><code>boolean outdent(int id)</code>: if the item is at the top level, return <code>false</code> and change nothing. Otherwise remove it from its parent's children, put it right after its parent among the parent's siblings, and return <code>true</code>. Siblings that came after it stay under the old parent.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>

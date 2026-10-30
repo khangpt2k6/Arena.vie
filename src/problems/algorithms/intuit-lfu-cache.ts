@@ -9,21 +9,22 @@ import starterPython from './intuit-lfu-cache.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a cache that holds at most <code>capacity</code> keys and, when it
-is full, evicts the key that has been used the fewest times. If several keys
-tie on that count, it evicts the one among them whose last use is the
-oldest.</p>
-<p>Implement <code>LFUCache</code>:</p>
+<p>Implement an <code>LFUCache</code> class. The cache holds at most
+<code>capacity</code> keys. When it is full, it evicts the key with the
+lowest <strong>use count</strong>. If several keys tie on that count, it
+evicts the one among them whose last use is the oldest.</p>
 <ul>
   <li><code>LFUCache(int capacity)</code> creates an empty cache.</li>
   <li><code>int get(int key)</code> returns the value stored for <code>key</code>, or <code>-1</code> if it is not in the cache.</li>
   <li><code>void put(int key, int value)</code> sets the value for <code>key</code>. If the key is new and the cache is full, first evict one key by the rule above, then insert the new one.</li>
 </ul>
-<p>A key's use count starts at 1 when it is inserted. A successful
-<code>get</code> and a <code>put</code> on a key already present each add 1
-to that key's count and make it the most recent use. A <code>get</code> that
-misses changes nothing. An evicted key loses its count; if it comes back
-later it starts again at 1.</p>
+<p>Use count rules:</p>
+<ul>
+  <li>A key's use count starts at 1 when it is inserted.</li>
+  <li>A successful <code>get</code>, and a <code>put</code> on a key already present, each add 1 to that key's count and make it the most recent use.</li>
+  <li>A <code>get</code> that misses changes nothing.</li>
+  <li>An evicted key loses its count. If it is inserted again later, its count starts at 1.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

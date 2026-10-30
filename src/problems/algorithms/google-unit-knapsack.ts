@@ -9,11 +9,11 @@ import starterPython from './google-unit-knapsack.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A knapsack where every copy of every item weighs exactly 1. It looks like
-a dynamic programming question and is not one. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is the reported question. Level 2 asks the same thing for many
-bag sizes at once, which changes what the fastest answer is.</p>
+<p>You are given item types for a knapsack in which every copy of every item
+weighs exactly 1.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 answers for one bag size. Level 2 answers for many bag sizes at once.</p>
 `
 
 const source = `
@@ -61,21 +61,21 @@ export const googleUnitKnapsack: Problem = {
       minutes: 15,
       title: 'One bag',
       goal: 'See that the DP is a trap',
-      description: 'The reported question: unit weights, limited copies, one capacity.',
+      description: 'Unit weights, limited copies, one bag capacity.',
       statement: `
 <p>There are <code>n</code> item types. Every copy of type <code>i</code>
-weighs exactly 1 and is worth <code>values[i]</code>, and there are
-<code>counts[i]</code> copies of it. A bag holds a total weight of at most
-<code>capacity</code>.</p>
-<p>Choose how many copies of each type to pack, at most
-<code>counts[i]</code> of type <code>i</code> and at most
-<code>capacity</code> copies in all, and return the largest total value.</p>
+weighs exactly 1 and is worth <code>values[i]</code>. There are
+<code>counts[i]</code> copies of type <code>i</code>. A bag holds a total
+weight of at most <code>capacity</code>.</p>
+<p>Implement <code>maxPackedValue(values, counts, capacity)</code>. Choose
+how many copies of each type to pack, at most <code>counts[i]</code> of type
+<code>i</code> and at most <code>capacity</code> copies in total. Return the
+largest total value.</p>
 <ul>
   <li>The bag does not have to be full. An empty bag is worth 0.</li>
-  <li>The answer can pass 2<sup>31</sup>. It stays below 2<sup>53</sup>, so a
+  <li>The answer can exceed 2<sup>31</sup>. It stays below 2<sup>53</sup>, so a
   JavaScript number holds it exactly.</li>
 </ul>
-<p>Write <code>maxPackedValue(values, counts, capacity)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -84,8 +84,8 @@ weighs exactly 1 and is worth <code>values[i]</code>, and there are
   <li>The capacity is a whole number from 0 to 10<sup>9</sup>.</li>
 </ul>
 <p><strong>Follow-up:</strong> the textbook bounded knapsack is O(n x W) and
-does not finish when W is 10<sup>9</sup>. Can you do O(n log n)? The
-candidate's notes say O(n) is possible. How?</p>
+does not finish when W is 10<sup>9</sup>. Can you do it in O(n log n)? Can
+you do it in O(n)?</p>
 `,
     },
     {
@@ -93,25 +93,26 @@ candidate's notes say O(n) is possible. How?</p>
       minutes: 15,
       title: 'Many bags',
       goal: 'Sort once, answer each bag in O(log n)',
-      description: 'The same items, a list of bag sizes, one answer per bag.',
+      description: 'Same items, a list of bag sizes, one answer per bag.',
       statement: `
-<p>The same items as level 1, and a list of bag sizes
-<code>capacities</code>. For each size, return the largest total value a bag
-of that size can hold, in the same order as <code>capacities</code>.</p>
+<p>The items are the same as level 1. You are also given a list of bag sizes,
+<code>capacities</code>.</p>
+<p>Implement <code>maxValues(values, counts, capacities)</code>. For each
+size, return the largest total value a bag of that size can hold, in the
+same order as <code>capacities</code>.</p>
 <ul>
-  <li>Each bag is packed on its own from the full set of copies. Bags do not
-  share copies.</li>
+  <li>Each bag is packed independently from the full set of copies. Bags do
+  not share copies.</li>
   <li>Sizes can repeat and come in any order. The list can be empty.</li>
 </ul>
-<p>Write <code>maxValues(values, counts, capacities)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>As in level 1, plus up to 5 &times; 10<sup>4</sup> bag sizes, possibly none, each a whole number from 0 to 10<sup>9</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> running level 1 once per bag is O(n) per bag
-even with quickselect, and a hidden case has 5,000 types and 8,000 bags.
-Can each bag cost O(log n) after one O(n log n) step?</p>
+<p><strong>Follow-up:</strong> running level 1 once per bag is O(n) per bag,
+and a hidden case has 5,000 types and 8,000 bags. Can each bag cost
+O(log n) after one O(n log n) step?</p>
 `,
     },
   ],

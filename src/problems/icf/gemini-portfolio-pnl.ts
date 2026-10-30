@@ -5,9 +5,9 @@ import starterPython from './gemini-portfolio-pnl.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Track crypto trades for many users on one class, <code>Portfolio</code>,
-and report prices and profit from them. The requirements come in three
-levels. Each level adds methods and rules to the same class.</p>
+<p>Implement one class, <code>Portfolio</code>, that tracks crypto trades for
+many users and reports prices and profit. Each level adds methods and rules to
+the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -16,9 +16,7 @@ levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds. Every method returns a string.</p>
 
-<p class="note">Levels 1 and 2 are the core of a live round. Level 3 is
-stretch: interviewers usually only talk it through. Code it afterwards for
-extra practice.</p>
+<p class="note">Levels 1 and 2 are the core. Level 3 is a stretch level.</p>
 
 <h3>Commands</h3>
 <p>The runner creates one <code>Portfolio</code>, reads one command per line,
@@ -27,7 +25,7 @@ table names its commands.</p>
 
 <h3>Numbers</h3>
 <ul>
-  <li>Quantities and prices reach your methods as the raw strings from the input, such as <code>"0.00012345"</code> or <code>"65000.5"</code>. Choosing the number type is your job.</li>
+  <li>Quantities and prices are passed to your methods as the raw strings from the input, such as <code>"0.00012345"</code> or <code>"65000.5"</code>. You choose the number type.</li>
   <li>They are positive decimals with at most 8 decimal places, and can carry trailing zeros (<code>"1.50000000"</code>).</li>
   <li>Use <code>Decimal</code>, built from the string. A <code>float</code> fails the tests.</li>
   <li>Keep every value exact and round only when you return it.</li>
@@ -85,7 +83,7 @@ export const geminiPortfolioPnl: Problem = {
       minutes: 15,
       title: 'Average buy price',
       goal: 'Record trades, average the buys',
-      description: "The October 2024 getAverageBuyPrice question.",
+      description: "Record trades and report a user's average buy price.",
       statement: `
 <h3>Objective</h3>
 <p>Record buys and sells, and report a user's average buy price in an
@@ -112,7 +110,7 @@ at <code>price</code> dollars each, and return <code>"OK"</code>.</p>
 <h3>Portfolio.sell(user, asset, qty, price)</h3>
 <p>Record the sale and return <code>"OK"</code>.</p>
 <ul>
-  <li>The tests at this level never sell more than the user holds, so the only check you need here is the asset.</li>
+  <li>The tests at this level never sell more than the user holds. The only check at this level is the asset.</li>
 </ul>
 
 <h3>Portfolio.avg_buy_price(user, asset)</h3>
@@ -125,7 +123,7 @@ that asset, as a dollar amount.</p>
 
 <h3>Important</h3>
 <p>Round the exact quotient once. <code>(10.00 + 10.01) / 2</code> is
-<code>10.005</code> and returns <code>"10.01"</code>. Floats print
+<code>10.005</code> and returns <code>"10.01"</code>, not
 <code>"10.00"</code>.</p>
 
 <h3>Example</h3>
@@ -146,11 +144,12 @@ AVGBUY bob ETH                 3000.11</code></pre>
       minutes: 25,
       title: 'FIFO lots and realized P&L',
       goal: 'Sell oldest first, track profit',
-      description: 'The 2022 phone screen: cumulative profit or loss.',
+      description: 'Sell lots oldest first and report cumulative profit or loss.',
       statement: `
 <h3>Objective</h3>
 <p>Turn every buy into a lot, consume lots oldest first on a sell, and report
-holdings and realized profit.</p>
+holdings and realized profit. All level 1 rules still apply unless replaced
+below.</p>
 
 <p>This level adds:</p>
 
@@ -166,7 +165,7 @@ holdings and realized profit.</p>
 
 <h3>Lots</h3>
 <ul>
-  <li>Every buy opens a lot: its price and its quantity.</li>
+  <li>Every buy opens a <strong>lot</strong>: its price and its quantity.</li>
   <li>A sell consumes that user's open lots of that asset, oldest first. It can use up several lots and take part of the last one.</li>
   <li>If the sell quantity is larger than the user's open quantity in that asset, <code>sell</code> returns <code>"ERROR insufficient ASSET"</code> and changes nothing. This includes a user who never bought it.</li>
   <li>The asset check still comes first.</li>
@@ -178,7 +177,7 @@ holdings and realized profit.</p>
 of that asset.</p>
 <ul>
   <li>Return it as a plain decimal with trailing zeros removed and no exponent: <code>1.50000000</code> returns <code>"1.5"</code> and <code>100</code> returns <code>"100"</code>.</li>
-  <li>Return <code>"0"</code> when nothing is open.</li>
+  <li>If nothing is open, return <code>"0"</code>.</li>
 </ul>
 
 <h3>Portfolio.realized_pnl(user)</h3>
@@ -190,10 +189,9 @@ consumed, across all assets.</p>
 </ul>
 
 <h3>Important</h3>
-<p>Check a sell against the open quantity before you consume any lot. A
-rejected sell must leave every lot as it was.</p>
-<p>In Python, <code>str(Decimal("100").normalize())</code> is
-<code>"1E+2"</code>. Use <code>format(value, "f")</code>.</p>
+<p>A rejected sell leaves every lot as it was.</p>
+<p>A position never uses exponent notation: <code>100</code> returns
+<code>"100"</code>, not <code>"1E+2"</code>.</p>
 
 <h3>Example</h3>
 <pre><code>BUY trader ETH 10 20           OK
@@ -218,7 +216,7 @@ POSITION trader ETH            8</code></pre>
       statement: `
 <h3>Objective</h3>
 <p>Report the average cost of the open lots, and charge a taker fee on every
-trade.</p>
+trade. All level 2 rules still apply.</p>
 
 <p>This level adds:</p>
 
@@ -236,7 +234,7 @@ trade.</p>
 <p>Return sum(lot price * open quantity) / sum(open quantity) over the lots
 still open, as a dollar amount.</p>
 <ul>
-  <li>Return <code>"NONE"</code> when nothing is open.</li>
+  <li>If nothing is open, return <code>"NONE"</code>.</li>
 </ul>
 
 <h3>Portfolio.set_fee(bps)</h3>
@@ -250,8 +248,8 @@ still open, as a dollar amount.</p>
 </ul>
 
 <h3>Important</h3>
-<p>Store the effective cost on the lot when it is bought. Recomputing it from
-the current fee gives old lots the wrong cost once the fee changes.</p>
+<p>A lot's effective cost is fixed when it is bought. A later fee change does
+not change the cost of lots already open.</p>
 
 <h3>Example</h3>
 <pre><code>BUY carol BTC 1 100            OK

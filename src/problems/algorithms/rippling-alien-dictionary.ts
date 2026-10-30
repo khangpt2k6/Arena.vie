@@ -9,32 +9,29 @@ import starterPython from './rippling-alien-dictionary.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>An alien script uses the 26 lowercase English letters, but its alphabet
-runs in some order nobody has told you. What you do have is
-<code>words</code>, a stretch of word list copied out of one of its
-dictionaries, so the words should already be in that alphabet's sorted
-order.</p>
-<p>Two words compare the way a dictionary compares them. Find the first
-position where they differ: the word whose letter there comes earlier in the
-alien alphabet is the smaller one. If one word runs out before any
-difference shows up, the shorter word is the smaller one.</p>
-<p>Return a string holding every distinct letter that appears in
-<code>words</code>, in an order under which the list is sorted. If no order
-makes the list sorted, return <code>""</code>.</p>
-<p>The list may say nothing about some pairs of letters, so several orders
-can be valid. Return the one that comes first in English alphabetical order:
-at each position, place the earliest English letter that the list still
-allows there.</p>
-<p>Write <code>alienOrder(words)</code>.</p>
+<p>You are given <code>words</code>, a list of words copied in order from an
+alien dictionary. The alien script uses the 26 lowercase English letters, but
+in an unknown alphabet order. The words are sorted in that order.</p>
+<p>Two words compare like in a dictionary. Find the first position where
+they differ: the word whose letter there comes earlier in the alien alphabet
+is smaller. If one word ends before any difference, the shorter word is
+smaller.</p>
+<p>Implement <code>alienOrder(words)</code>. Return a string holding every
+distinct letter that appears in <code>words</code>, in an order under which
+the list is sorted.</p>
+<ul>
+  <li>If no order makes the list sorted, return <code>""</code>.</li>
+  <li>The list may say nothing about some pairs of letters, so several orders can be valid. Return the one that comes first in English alphabetical order: at each position, place the earliest English letter that the list still allows there.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>words</code> holds between 1 and 10<sup>4</sup> words.</li>
   <li>Each word is 1 to 100 letters long, every letter lowercase <code>a</code> to <code>z</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> comparing every pair of words is
-O(n<sup>2</sup> &middot; L), and a hidden case has 10,000 words. Can you do it
-with one pass over neighbouring words, and say why that is enough?</p>
+<p><strong>Follow-up:</strong> a hidden case has 10,000 words. Can you do
+better than comparing every pair of words, O(n<sup>2</sup> &middot; L), and
+explain why your approach is correct?</p>
 `
 
 const source = `

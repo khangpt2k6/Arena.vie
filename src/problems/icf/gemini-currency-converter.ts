@@ -5,9 +5,9 @@ import starterPython from './gemini-currency-converter.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build one class, <code>CurrencyConverter</code>, that stores exchange rates
-and turns amounts into other currencies. The requirements come in three
-levels. Each level adds methods and rules to the same class.</p>
+<p>Implement one class, <code>CurrencyConverter</code>, that stores exchange
+rates and converts amounts into other currencies. Each level adds methods and
+rules to the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -17,9 +17,7 @@ levels. Each level adds methods and rules to the same class.</p>
 <p>Each level lists the methods it adds. The starter defines
 <code>PRECISION</code>, the decimal places of every valid currency.</p>
 
-<p class="note">Levels 1 and 2 are the core of a live round. Level 3 is
-stretch: interviewers usually only talk it through. Code it afterwards for
-extra practice.</p>
+<p class="note">Levels 1 and 2 are the core. Level 3 is a stretch level.</p>
 
 <h3>Currencies</h3>
 <table>
@@ -32,7 +30,8 @@ extra practice.</p>
 </ul>
 
 <h3>The output rule</h3>
-<p>Every amount a method returns is a string built like this:</p>
+<p>Every amount a method returns is a string built with the
+<strong>output rule</strong>:</p>
 <ol>
   <li>Compute the exact result. No floats, and no rounding along the way.</li>
   <li>Round once, at the end, to the decimal places of the target currency, rounding half up (<code>ROUND_HALF_UP</code> in Python's <code>decimal</code> module).</li>
@@ -99,7 +98,7 @@ export const geminiCurrencyConverter: Problem = {
       minutes: 15,
       title: 'Direct rates to USD',
       goal: 'Store rates and price an amount in USD',
-      description: 'The onsite question itself, where the formatting is the whole test.',
+      description: 'Store rates and convert an amount to USD with exact formatting.',
       statement: `
 <h3>Objective</h3>
 <p>Store exchange rates and express an amount in USD using a direct rate.</p>
@@ -137,14 +136,11 @@ rule with USD's 2 decimal places.</p>
 
 <h3>Important</h3>
 <p>The tests check every return value, character for character.</p>
-<p>Parse with <code>Decimal(amount)</code>, never <code>float(amount)</code>.
-<code>round(2.675, 2)</code> is <code>2.67</code> because the float is really
-<code>2.67499999...</code>.</p>
-<p>Python's <code>round</code> and the <code>decimal</code> default both round
-half to even. The rule here is half up, so <code>"0.125"</code> USD returns
-<code>"0.13"</code>.</p>
-<p><code>Decimal("100").normalize()</code> is <code>1E+2</code>. Strip the
-zeros from a plain string instead.</p>
+<ul>
+  <li>Floats are not exact: <code>round(2.675, 2)</code> is <code>2.67</code> because the float is really <code>2.67499999...</code>.</li>
+  <li>Python's <code>round</code> and the <code>decimal</code> default both round half to even. The rule here is half up, so <code>"0.125"</code> USD returns <code>"0.13"</code>.</li>
+  <li>The output never uses an exponent: <code>"100"</code>, not <code>"1E+2"</code>.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>c = CurrencyConverter()
@@ -170,7 +166,7 @@ c.to_usd("5", "DOGE")                # "ERROR unknown currency DOGE"</code></pre
       statement: `
 <h3>Objective</h3>
 <p>Use every rate in both directions, and chain rates to reach currencies
-with no direct rate.</p>
+with no direct rate. All level 1 rules still apply.</p>
 
 <p>This level adds:</p>
 
@@ -186,7 +182,7 @@ with no direct rate.</p>
 
 <h3>Chains</h3>
 <ul>
-  <li>Rates chain. With <code>SOL BTC</code> and <code>BTC USD</code> you can go <code>SOL &gt; BTC &gt; USD</code> by multiplying along the path.</li>
+  <li>Rates chain. With <code>SOL BTC</code> and <code>BTC USD</code>, an amount can go <code>SOL &gt; BTC &gt; USD</code> by multiplying along the path.</li>
   <li>Every multiplication is exact. Round only once, at the end, with the output rule.</li>
   <li>In the level 2 tests the rates never form a cycle, so there is at most one path between two currencies and the answer is unique.</li>
 </ul>
@@ -208,10 +204,10 @@ same as <code>convert(amount, frm, "USD")</code>.</p>
 
 <h3>Important</h3>
 <p>The tests check every return value.</p>
-<p>Python's default decimal context keeps 28 significant digits and rounds
-every multiplication to that. A chain of 20 digit inverses is longer than 28
-digits, so multiply in a context with a much larger precision.</p>
-<p>Format with the target currency's places, not the source's.</p>
+<p>Every multiplication along a chain must be exact. Python's default decimal
+context keeps only 28 significant digits and rounds every multiplication to
+that, which is not enough for a chain of 20 digit inverses.</p>
+<p>Format with the target currency's decimal places, not the source's.</p>
 
 <h3>Example</h3>
 <pre><code>c = CurrencyConverter()
@@ -241,7 +237,8 @@ SOL shows 6 places, so <code>6.6666666...</code> becomes
       statement: `
 <h3>Objective</h3>
 <p>The rates can now form cycles, so two currencies can be joined by several
-paths that give different results. Find the path that pays the most.</p>
+paths that give different results. Find the path that pays the most. All
+level 2 rules still apply.</p>
 
 <p>This level adds:</p>
 
@@ -271,9 +268,9 @@ paths that give different results. Find the path that pays the most.</p>
 
 <h3>Important</h3>
 <p>The tests check every return value, including the path.</p>
-<p>The first path a breadth-first search finds is the one with the fewest
-hops, not the one that pays the most. With an amount of <code>0</code> every
-path gives <code>0</code>, but the products still pick one path.</p>
+<p>The best path is the one that pays the most, not the one with the fewest
+hops. With an amount of <code>0</code>, every path gives <code>0</code>, but
+the products of the rates still pick one path.</p>
 
 <h3>Example</h3>
 <pre><code>c = CurrencyConverter()

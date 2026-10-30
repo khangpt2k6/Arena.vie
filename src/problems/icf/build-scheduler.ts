@@ -5,10 +5,9 @@ import starterPython from './build-scheduler.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build the scheduler for a build pipeline. Steps are submitted by name. The
-scheduler picks which step runs next and runs one step at a time to
-completion. The requirements come in four levels. Each level adds methods and
-rules to the same class.</p>
+<p>Implement the scheduler for a build pipeline. Steps are submitted by name.
+The scheduler picks which step runs next and runs one step at a time to
+completion. Each level adds methods and rules to the same class.</p>
 
 <p>You are given a clock by the test harness. You must use this clock as-is:</p>
 
@@ -27,8 +26,7 @@ clock.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
-usually only talk it through. Code it afterwards for extra practice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 
 <h3>Steps</h3>
 <ul>
@@ -286,9 +284,9 @@ value, and return <code>failures</code>.</p>
 <h3>Important</h3>
 <p>The tests check every return value, the clock time, and how many times
 <code>clock.advance</code> was called (against an upper limit).</p>
-<p>Moving the clock to a wait's end one unit at a time reaches the right time
-and still fails, because the number of <code>clock.advance</code> calls is
-over the limit.</p>
+<p>Moving the clock to a wait's end one unit at a time goes over the limit on
+<code>clock.advance</code> calls and fails the test, even though it reaches
+the right time.</p>
 
 <h3>Example</h3>
 <pre><code>scheduler = BuildScheduler(clock)
@@ -317,9 +315,10 @@ clock to 3, and runs <code>build</code> until 5.</p>
       description: 'Take the backoff rule from the caller instead of deciding it yourself.',
       statement: `
 <h3>Objective</h3>
-<p>Take the retry rule for a step from an object the caller hands in.</p>
+<p>Take the retry rule for a step from an object passed in by the caller.
+All level 3 rules still apply unless replaced below.</p>
 
-<p>The tests hand in rule objects of classes you have not seen. A rule has one
+<p>The tests pass in rule objects of classes you have not seen. A rule has one
 method, and it is the only thing you may use:</p>
 
 <pre><code>rule.next_delay(attempt)   # returns an int, or None</code></pre>

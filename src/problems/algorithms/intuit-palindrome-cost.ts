@@ -9,19 +9,20 @@ import starterPython from './intuit-palindrome-cost.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A string is <em>palindrome-like</em> when its letters can be rearranged
-into a palindrome. <code>"aabb"</code> is palindrome-like because it
-rearranges into <code>"abba"</code>. <code>"ab"</code> is not.</p>
-<p>The <em>cost</em> of a string is the smallest number of characters you
-have to change (each one into any other letter) so that the string becomes
+<p>You are given a string <code>s</code> of lowercase letters.</p>
+<p>A string is <strong>palindrome-like</strong> if its letters can be
+rearranged into a palindrome. <code>"aabb"</code> is palindrome-like because
+it rearranges into <code>"abba"</code>. <code>"ab"</code> is not.</p>
+<p>The <strong>cost</strong> of a string is the smallest number of
+characters you must change (each one into any other letter) to make it
 palindrome-like. <code>"ab"</code> costs 1: change the <code>b</code> to an
-<code>a</code> and it reads <code>"aa"</code>.</p>
-<p>Given a string <code>s</code>, return the sum of the costs of all its
-substrings. A substring is a contiguous, non-empty slice, and substrings at
-different positions count separately even when they spell the same thing:
-<code>"aa"</code> has three substrings, <code>"a"</code>, <code>"a"</code>
-and <code>"aa"</code>.</p>
-<p>Write <code>palindromeCostSum(s)</code>.</p>
+<code>a</code> to get <code>"aa"</code>.</p>
+<p>Implement <code>palindromeCostSum(s)</code>. Return the sum of the costs
+of all substrings of <code>s</code>.</p>
+<ul>
+  <li>A substring is a contiguous, non-empty slice.</li>
+  <li>Substrings at different positions count separately, even if they spell the same thing: <code>"aa"</code> has three substrings, <code>"a"</code>, <code>"a"</code> and <code>"aa"</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

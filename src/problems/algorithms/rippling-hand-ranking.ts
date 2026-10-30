@@ -9,11 +9,12 @@ import starterPython from './rippling-hand-ranking.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Camel Cards is a simplified poker for two players. Each card is a digit
-from <code>1</code> to <code>9</code>, where <code>9</code> is the highest and
-<code>1</code> the lowest. There are no suits and no letter cards, and a label
-may appear any number of times. A hand is five cards, written as a string in
-the order they were dealt, so <code>"33322"</code> was dealt 3, 3, 3, 2, 2.</p>
+<p>You are given hands from Camel Cards, a simplified poker for two players.
+Each card is a digit from <code>1</code> to <code>9</code>, where
+<code>9</code> is the highest and <code>1</code> the lowest. There are no
+suits and no letter cards, and a label may appear any number of times. A
+<strong>hand</strong> is five cards, written as a string in the order they
+were dealt, so <code>"33322"</code> was dealt 3, 3, 3, 2, 2.</p>
 <p>Every hand has exactly one type. From strongest to weakest:</p>
 <table>
   <tr><th>Type</th><th>Meaning</th><th>Example</th></tr>
@@ -25,20 +26,21 @@ the order they were dealt, so <code>"33322"</code> was dealt 3, 3, 3, 2, 2.</p>
   <tr><td>One pair</td><td>Two the same, the other three all different</td><td><code>55432</code></td></tr>
   <tr><td>High card</td><td>All five different</td><td><code>97531</code></td></tr>
 </table>
-<p>The order is this game's, not poker's: two pair ranks
-<strong>above</strong> three of a kind. Straights and flushes do not exist, so
-<code>12345</code> is high card.</p>
-<p>One hand is <strong>stronger</strong> than another when:</p>
+<ul>
+  <li>This order is not poker's: two pair ranks <strong>above</strong> three of a kind.</li>
+  <li>Straights and flushes do not exist, so <code>12345</code> is high card.</li>
+</ul>
+<p>One hand is <strong>stronger</strong> than another if:</p>
 <ul>
   <li>its type is stronger, whatever the cards; or</li>
   <li>both have the same type, and comparing the cards position by position
   <strong>from the last card dealt to the first</strong>, the first position
   where they differ holds the higher card. Do not sort the hands.</li>
 </ul>
-<p>Two hands with the same cards in the same order are equal. Any two
-different hands are never equal, since some position tells them apart.</p>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Two hands with the same cards in the same order are equal. Two different
+hands are never equal, since some position tells them apart.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -120,24 +122,23 @@ export const ripplingHandRanking: Problem = {
       minutes: 15,
       title: 'Compare two hands',
       goal: 'Classify each hand once and compare by type, then right to left',
-      description: 'The phone screen question, with more hand types promised later.',
+      description: 'Compare two complete hands.',
       statement: `
-<p>Given two complete hands <code>hand1</code> and <code>hand2</code>, return
-<code>"HAND_1"</code> if <code>hand1</code> is stronger,
+<p>Implement <code>compareHands(hand1, hand2)</code>. Given two complete
+hands, return <code>"HAND_1"</code> if <code>hand1</code> is stronger,
 <code>"HAND_2"</code> if <code>hand2</code> is stronger, or
 <code>"TIE"</code> if they are equal.</p>
-<p>The interviewer adds that many more hand types will be introduced later.
-Adding one, or moving one up or down the order, should change a single place
-in your code, not the comparison.</p>
-<p>Write <code>compareHands(hand1, hand2)</code>.</p>
+<p>More hand types will be added later. Adding a type, or moving one up or
+down the order, should change a single place in your code, not the
+comparison.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>hand1.length == hand2.length == 5</code></li>
   <li>Every character is a digit from <code>1</code> to <code>9</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> how many lines change when the interviewer adds
-a new type between full house and two pair?</p>
+<p><strong>Follow-up:</strong> how many lines change if a new type is added
+between full house and two pair?</p>
 `,
     },
     {
@@ -145,26 +146,29 @@ a new type between full house and two pair?</p>
       minutes: 15,
       title: 'Best and worst completion',
       goal: 'Search every filling with the level 1 ordering',
-      description: 'The second task of the phone screen: some cards are not dealt yet.',
+      description: 'Some cards are not dealt yet. Find the strongest and weakest completion.',
       statement: `
 <p>Some cards have not been dealt yet. <code>partial</code> holds the cards
 dealt so far, between 0 and 5 of them, in the order they were dealt. The
-missing cards fill the remaining positions at the end, and each one can be any
-digit from <code>1</code> to <code>9</code>, independently of the others.</p>
-<p>Return a list of two complete hands: the strongest hand
-<code>partial</code> can become, then the weakest. Both start with
-<code>partial</code>. A complete <code>partial</code> is returned as both.</p>
-<p>Since no two different hands are equal, the strongest and the weakest
-completions are each unique.</p>
-<p>Write <code>bestAndWorst(partial)</code>.</p>
+missing cards fill the remaining positions at the end. Each missing card can
+be any digit from <code>1</code> to <code>9</code>, independently of the
+others.</p>
+<p>Implement <code>bestAndWorst(partial)</code>. Return a list of two
+complete hands: the strongest hand <code>partial</code> can become, then the
+weakest.</p>
+<ul>
+  <li>Both hands start with <code>partial</code>.</li>
+  <li>If <code>partial</code> is complete, return it as both.</li>
+  <li>No two different hands are equal, so the strongest and the weakest completions are each unique.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= partial.length &lt;= 5</code></li>
   <li>Every character is a digit from <code>1</code> to <code>9</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> the interviewer accepts trying every filling.
-How many are there at most, and what does the whole search cost?</p>
+<p><strong>Follow-up:</strong> if you try every filling, how many are there
+at most, and what does the whole search cost?</p>
 `,
     },
     {
@@ -172,30 +176,29 @@ How many are there at most, and what does the whole search cost?</p>
       minutes: 15,
       title: 'Partial against partial',
       goal: 'Decide a sure outcome from each hand\'s extremes',
-      description: 'The onsite follow-up: cards lost on the network.',
+      description: 'Either hand may be partial. Decide the result if it is certain.',
       statement: `
-<p>Now cards can go missing on the network, so either hand, or both, may be
-partial. As in level 2, a partial hand holds the cards that arrived, in
-order, and each missing card at the end can be any digit from
-<code>1</code> to <code>9</code>. The two hands are filled independently.</p>
-<p>Return:</p>
+<p>Either hand, or both, may now be partial. As in level 2, a partial hand
+holds the cards that arrived, in order, and each missing card at the end can
+be any digit from <code>1</code> to <code>9</code>. The two hands are filled
+independently.</p>
+<p>Implement <code>comparePartial(hand1, hand2)</code>. Return:</p>
 <ul>
-  <li><code>"HAND_1"</code> if <code>hand1</code> is stronger for every way to fill both hands,</li>
-  <li><code>"HAND_2"</code> if <code>hand2</code> is stronger for every way,</li>
-  <li><code>"TIE"</code> if they are equal for every way,</li>
+  <li><code>"HAND_1"</code> if <code>hand1</code> is stronger for every way to fill both hands.</li>
+  <li><code>"HAND_2"</code> if <code>hand2</code> is stronger for every way.</li>
+  <li><code>"TIE"</code> if they are equal for every way.</li>
   <li><code>"UNKNOWN"</code> otherwise.</li>
 </ul>
-<p>With two complete hands the answer is the level 1 answer.</p>
-<p>Write <code>comparePartial(hand1, hand2)</code>.</p>
+<p>With two complete hands, the answer is the level 1 answer.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= hand1.length, hand2.length &lt;= 5</code></li>
   <li>Every character is a digit from <code>1</code> to <code>9</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying every pair of fillings is up to
-59,049 squared comparisons when both hands are empty. Can you decide it from
-a handful of hands per side?</p>
+<p><strong>Follow-up:</strong> when both hands are empty, there are 59,049
+squared pairs of fillings. Can you decide the answer without trying every
+pair?</p>
 `,
     },
   ],

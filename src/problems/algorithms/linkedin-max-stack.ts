@@ -9,12 +9,12 @@ import starterPython from './linkedin-max-stack.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a stack that always knows its largest value (level 1), then one that
-can also remove that largest value from wherever it sits (level 2). This is
-LeetCode 716, Max Stack, split at the method that makes it hard.</p>
-<p>It is a design problem: one class, <code>MaxStack</code>, that the judge
-builds and then calls in sequence. Each case is two lines, the operations and
-then their arguments. The answer is what each call returned, with
+<p>Implement a <code>MaxStack</code> class: a stack that can report its
+largest value (level 1) and also remove that largest value from wherever it
+sits (level 2). This is LeetCode 716, Max Stack, split into two levels.</p>
+<p>This is a design problem. The judge builds the object and then calls its
+methods in sequence. Each case is two lines: the operations, then their
+arguments. The expected output is each call's return value, with
 <code>null</code> for the constructor and for <code>push</code>.</p>
 `
 
@@ -71,28 +71,28 @@ export const linkedinMaxStack: Problem = {
       minutes: 15,
       title: 'Peek at the max',
       goal: 'A running maximum next to every value',
-      description: 'push, pop, top and peekMax, with no searching.',
+      description: 'push, pop, top and peekMax.',
       statement: `
-<p>Write a class <code>MaxStack</code> with these methods:</p>
+<p>Implement the following methods in the <code>MaxStack</code> class:</p>
 <ul>
-  <li><code>MaxStack()</code> creates it with nothing on it.</li>
-  <li><code>void push(int x)</code> puts <code>x</code> on top.</li>
-  <li><code>int pop()</code> takes the top value off and gives it back.</li>
-  <li><code>int top()</code> gives back the top value and leaves it in place.</li>
-  <li><code>int peekMax()</code> gives back the largest value anywhere on the stack and leaves it in place.</li>
+  <li><code>MaxStack()</code> creates an empty stack.</li>
+  <li><code>void push(int x)</code> pushes <code>x</code> onto the top.</li>
+  <li><code>int pop()</code> removes the top value and returns it.</li>
+  <li><code>int top()</code> returns the top value without removing it.</li>
+  <li><code>int peekMax()</code> returns the largest value on the stack without removing it.</li>
 </ul>
 <p>The judge never calls <code>pop</code>, <code>top</code> or
-<code>peekMax</code> while the stack is empty.</p>
+<code>peekMax</code> on an empty stack.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>-10<sup>7</sup> &lt;= x &lt;= 10<sup>7</sup></code></li>
-  <li>At most 10<sup>5</sup> calls in the real problem; the hidden cases here have up to 1,500.</li>
+  <li>At most 10<sup>5</sup> calls in the original problem; the hidden cases here have up to 1,500.</li>
 </ul>
 <p><strong>Follow-up:</strong> scanning the stack in <code>peekMax</code>
-is O(n) per call. The hidden cases here are small enough that the judge will
-not catch it, but the interviewer will. Can <code>push</code>,
-<code>pop</code>, <code>top</code> and <code>peekMax</code> all be O(1)?</p>
+is O(n) per call. The hidden cases here are too small to catch that. Can
+<code>push</code>, <code>pop</code>, <code>top</code> and
+<code>peekMax</code> all be O(1)?</p>
 `,
     },
     {
@@ -102,23 +102,21 @@ not catch it, but the interviewer will. Can <code>push</code>,
       goal: 'Two orders over the same values, deleted lazily',
       description: 'LeetCode 716: also remove the largest value from the middle.',
       statement: `
-<p>Add one method:</p>
+<p>Add one method. All level 1 rules still apply.</p>
 <ul>
-  <li><code>int popMax()</code> takes the largest value off the stack, wherever it sits, and gives it back. When that value is on the stack more than once, take the copy nearest the top and leave the rest.</li>
+  <li><code>int popMax()</code> removes the largest value from the stack, wherever it sits, and returns it. If that value appears more than once, remove the copy nearest the top and leave the rest.</li>
 </ul>
-<p>Everything else stays in its order. The judge never calls
+<p>All other values keep their order. The judge never calls
 <code>popMax</code> on an empty stack.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> the level 1 stack of running maxima cannot
-lose a value from the middle without rebuilding, and finding and deleting the
-max in a list is O(n). The judge does not time this level, so hold yourself
-to the interview target: can <code>top</code> stay O(1) and
-<code>push</code>, <code>pop</code>, <code>peekMax</code> and
-<code>popMax</code> be O(log n)?</p>
+<p><strong>Follow-up:</strong> finding and deleting the max in a list is
+O(n), and the judge does not time this level. Can <code>top</code> stay
+O(1) while <code>push</code>, <code>pop</code>, <code>peekMax</code> and
+<code>popMax</code> are O(log n)?</p>
 `,
     },
   ],

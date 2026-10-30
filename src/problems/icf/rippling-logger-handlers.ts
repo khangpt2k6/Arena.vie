@@ -9,19 +9,17 @@ import starterPython from './rippling-logger-handlers.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a logger, <code>Logger</code>, that hands every message it gets to a
-list of handlers. Each handler does its own work with the message: most print
-a changed copy, one keeps it. Each level adds methods or kinds to the same
-class, so write level 1 in a way the next level can build on.</p>
-
-<p>Messages and handler arguments are made of English letters, digits and
-spaces. A message can be empty, start or end with spaces, or have several
+<p>Implement a logger, <code>Logger</code>, that passes every message it
+receives to a list of <strong>handlers</strong>. Each handler processes the
+message on its own: most print a changed copy, and one stores it. Each level
+adds methods or handler kinds to the same class.</p>
+<p>Messages and handler arguments contain only English letters, digits and
+spaces. A message can be empty, start or end with spaces, or contain several
 spaces in a row.</p>
-
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -93,22 +91,22 @@ export const ripplingLoggerHandlers: Problem = {
 <ul>
   <li><code>Logger()</code> creates a logger with no handlers and nothing stored.</li>
   <li><code>void addHandler(string kind, string arg)</code> adds a handler after the ones already added. <code>kind</code> is one of the four kinds below, and <code>arg</code> configures it.</li>
-  <li><code>list&lt;string&gt; log(string message)</code> hands <code>message</code> to every handler, in the order they were added, and returns the lines they printed, in that order. It returns an empty list when no handler printed anything.</li>
+  <li><code>list&lt;string&gt; log(string message)</code> passes <code>message</code> to every handler, in the order they were added, and returns the lines they printed, in that order. If no handler printed anything, return an empty list.</li>
   <li><code>list&lt;string&gt; getStored()</code> returns every stored message, oldest first.</li>
 </ul>
 <p>The handler kinds:</p>
 <ul>
-  <li><code>"REMOVE"</code> prints the message with every occurrence of <code>arg</code> removed, in one left to right pass: removing <code>"ab"</code> from <code>"aabb"</code> prints <code>"ab"</code>. Nothing else changes, spaces included. When <code>arg</code> is <code>""</code> it prints the message unchanged.</li>
-  <li><code>"TRUNCATE"</code> prints the first <code>N</code> characters of the message, where <code>arg</code> is the integer <code>N</code> in decimal, such as <code>"10"</code> or <code>"-3"</code>. A message of <code>N</code> characters or fewer prints whole, and <code>N &lt;= 0</code> prints <code>""</code>.</li>
-  <li><code>"UPPERCASE"</code> prints the message with every letter in upper case. Its <code>arg</code> is <code>""</code> and is ignored.</li>
+  <li><code>"REMOVE"</code> prints the message with every occurrence of <code>arg</code> removed, in one left to right pass. For example, removing <code>"ab"</code> from <code>"aabb"</code> prints <code>"ab"</code>. Nothing else changes, including spaces. If <code>arg</code> is <code>""</code>, it prints the message unchanged.</li>
+  <li><code>"TRUNCATE"</code> prints the first <code>N</code> characters of the message, where <code>arg</code> is the integer <code>N</code> in decimal, such as <code>"10"</code> or <code>"-3"</code>. A message of <code>N</code> characters or fewer prints in full. If <code>N &lt;= 0</code>, it prints <code>""</code>.</li>
+  <li><code>"UPPERCASE"</code> prints the message with every letter in uppercase. Its <code>arg</code> is <code>""</code> and is ignored.</li>
   <li><code>"STORE"</code> keeps the message as it was logged and prints nothing. Its <code>arg</code> is <code>""</code> and is ignored.</li>
 </ul>
-<p>Handlers are independent. Every handler receives the original message,
-never another handler's output, so one handler never changes what another
-prints. A handler sees only the messages logged after it was added. A logger
-can have several handlers of one kind, each with its own <code>arg</code>, and
-every STORE handler keeps its own copy: with two of them, each message is
-stored twice.</p>
+<ul>
+  <li>Handlers are independent. Every handler receives the original message, never another handler's output. One handler never changes what another prints.</li>
+  <li>A handler sees only the messages logged after it was added.</li>
+  <li>A logger can have several handlers of the same kind, each with its own <code>arg</code>.</li>
+  <li>Every STORE handler keeps its own copy. With two of them, each message is stored twice.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -127,32 +125,31 @@ to change to add a fifth kind, say one that writes to a file?</p>
       goal: 'Any-keyword lookup over stored messages with an inverted index',
       description: 'Find the stored messages that contain any of a list of keywords.',
       statement: `
-<p>Stored messages can now be looked up by keyword. Add one method:</p>
+<p>Stored messages can now be searched by keyword. All level 1 rules still
+apply.</p>
+<p>Every stored message has an <strong>id</strong>: its position in
+<code>getStored()</code>, counting from 1. The first message stored gets 1,
+the next one 2, and so on. The same text stored twice is two messages with
+two ids.</p>
+<p>Implement <code>list&lt;integer&gt; search(list&lt;string&gt; keywords)</code>.
+Return the ids of the stored messages that contain at least one of the
+keywords, in ascending order, each id once.</p>
 <ul>
-  <li><code>list&lt;integer&gt; search(list&lt;string&gt; keywords)</code> returns the ids of the stored messages that contain at least one of the keywords, in ascending order, each id once.</li>
+  <li>A message contains a keyword if the keyword is one of its words. The words of a message are the runs of characters between its spaces, so <code>"  a  b "</code> has the words <code>"a"</code> and <code>"b"</code>.</li>
+  <li>Matching is case sensitive and whole word only: <code>"token"</code> does not match <code>"Token"</code> or <code>"tokens"</code>.</li>
+  <li>A message that contains several of the keywords, or one keyword twice, is still returned once. A keyword listed twice changes nothing.</li>
+  <li>If the keyword list is empty, return an empty list.</li>
+  <li>Only stored messages are searched. STORE keeps the original message, regardless of what the other handlers printed.</li>
 </ul>
-<p>Every stored message has an id: its position in <code>getStored()</code>,
-counting from 1. The first message stored gets 1, the next one 2, and so on.
-The same text stored twice is two messages with two ids.</p>
-<p>A message contains a keyword when the keyword is one of its words. The
-words of a message are the runs of characters between its spaces, so
-<code>"  a  b "</code> has the words <code>"a"</code> and <code>"b"</code>.
-Matching is case sensitive and whole word only: <code>"token"</code> does not
-match <code>"Token"</code> or <code>"tokens"</code>. A message holding several
-of the keywords, or one keyword twice, is still returned once, and a keyword
-listed twice changes nothing. An empty keyword list returns an empty list.</p>
-<p>Only stored messages are looked up, and STORE keeps the original message,
-whatever the other handlers printed.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= keywords.length &lt;= 5</code>, and each keyword is 1 to 12 letters and digits.</li>
   <li>The level 1 constraints hold, except that a case can make up to 1,500 calls to <code>log</code> and 1,500 calls to <code>search</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> the interviewers asked for time and space to
-be optimized. A hidden case runs 1,500 lookups over 1,500 stored messages.
-What work can move from the lookup to the moment a message is stored, and
-what does that cost in memory?</p>
+<p><strong>Follow-up:</strong> a hidden case runs 1,500 lookups over 1,500
+stored messages. How would you optimize the time of each lookup, and what
+does that cost in memory?</p>
 `,
     },
     {
@@ -163,24 +160,22 @@ what does that cost in memory?</p>
       goal: 'A handler built from steps that feed each other',
       description: 'Chain handler steps into a pipeline, and add prefix and suffix kinds.',
       statement: `
-<p>Handlers can now be chained, and there are two more kinds.</p>
+<p>Handlers can now be chained, and there are two more kinds. All earlier
+rules still apply.</p>
 <ul>
   <li><code>"PREFIX"</code> prints <code>arg</code> followed by the message.</li>
   <li><code>"SUFFIX"</code> prints the message followed by <code>arg</code>.</li>
-  <li><code>void addChain(list&lt;string&gt; kinds, list&lt;string&gt; args)</code> adds one handler made of steps, after the handlers already added. Step <code>i</code> is the kind <code>kinds[i]</code> configured with <code>args[i]</code>, as in <code>addHandler</code>.</li>
+  <li><code>void addChain(list&lt;string&gt; kinds, list&lt;string&gt; args)</code> adds one handler made of <strong>steps</strong>, after the handlers already added. Step <code>i</code> is the kind <code>kinds[i]</code> configured with <code>args[i]</code>, as in <code>addHandler</code>.</li>
 </ul>
-<p>A chain passes the message through its steps in order. The first step gets
-the original message, and every later step gets the previous step's result
-instead of printing it. After the last step the chain prints the result once.
-If the last step is <code>"STORE"</code>, the chain keeps the result instead
-and prints nothing. <code>"STORE"</code> only ever appears as the last step. A
-chain of one step does exactly what <code>addHandler</code> with that step
-does.</p>
-<p>A chain is one handler among the others. It receives the original message
-like every handler, and no other handler sees its steps' results. A result it
-stores gets the next id like any stored message, and <code>search</code>
-matches the words of that stored text: after <code>["UPPERCASE",
-"STORE"]</code>, only upper case keywords find it.</p>
+<p>A chain passes the message through its steps in order:</p>
+<ul>
+  <li>The first step gets the original message. Every later step gets the previous step's result instead of printing it.</li>
+  <li>After the last step, the chain prints the result once.</li>
+  <li>If the last step is <code>"STORE"</code>, the chain stores the result instead and prints nothing. <code>"STORE"</code> only appears as the last step.</li>
+  <li>A chain of one step behaves exactly like <code>addHandler</code> with that step.</li>
+  <li>A chain is one handler among the others. It receives the original message like every handler. No other handler sees its steps' results.</li>
+  <li>A result it stores gets the next id like any stored message. <code>search</code> matches the words of that stored text: after <code>["UPPERCASE", "STORE"]</code>, only uppercase keywords find it.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -188,10 +183,10 @@ matches the words of that stored text: after <code>["UPPERCASE",
   <li>A PREFIX or SUFFIX <code>arg</code> has at most 10 characters.</li>
   <li>The earlier constraints hold, with chains counted as handlers.</li>
 </ul>
-<p><strong>Follow-up:</strong> messages may now contain punctuation, and a
-lookup for <code>"ok"</code> should find <code>"ok,"</code>. Where does the
-text get split into words, and how do you keep stored messages and keywords
-split the same way?</p>
+<p><strong>Follow-up:</strong> if messages could contain punctuation, and a
+search for <code>"ok"</code> should find <code>"ok,"</code>, how would you
+split text into words so that stored messages and keywords are split the same
+way?</p>
 `,
     },
   ],

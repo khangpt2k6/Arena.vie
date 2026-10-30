@@ -9,14 +9,13 @@ import starterPython from './microsoft-external-sort.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Sort more numbers than fit in memory. The classic answer has two phases.
-First read the input one memory-sized chunk at a time, sort each chunk and
-write it back to disk as a sorted <em>run</em>. Then merge the runs. Each
-level is one piece of that, as one method on <code>class Solution</code> in
-Python, or one function in JavaScript.</p>
-<p>Every level uses a min-heap. Python has <code>heapq</code>. JavaScript has
-no heap built in, so write a small one first: it pays for itself three
-times.</p>
+<p>An external sort sorts more numbers than fit in memory. It has two phases.
+First, read the input one memory-sized chunk at a time, sort each chunk, and
+write it back to disk as a sorted <strong>run</strong>. Then merge the
+runs.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method and
+covers one piece of the process.</p>
 `
 
 const source = `
@@ -66,23 +65,22 @@ export const microsoftExternalSort: Problem = {
       description: 'LeetCode 23 with arrays: the merge phase of an external sort.',
       statement: `
 <p><code>lists</code> holds <code>k</code> runs. Each run is an array of
-integers, smallest first. Return a single array with every number from every
-run, also smallest first.</p>
-<p>Think of each run as a file on disk that you can only read from the front.
-Write <code>mergeKSorted(lists)</code>.</p>
+integers in ascending order. Treat each run as a file on disk that can only
+be read from the front.</p>
+<p>Implement <code>mergeKSorted(lists)</code>. Return a single array with
+every number from every run, in ascending order.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are up to 10<sup>3</sup> runs, possibly none, and each run holds up to 500 numbers, possibly none.</li>
-  <li>Every number is from -10<sup>5</sup> to 10<sup>5</sup>, and every run is already smallest first.</li>
+  <li>Every number is from -10<sup>5</sup> to 10<sup>5</sup>, and every run is already in ascending order.</li>
   <li>All the runs together hold at most 10<sup>5</sup> numbers.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 800 runs of 40 numbers and
 a 300 ms limit. Merging the runs into an accumulator one at a time rewrites
-the accumulator k times and runs far past it. Can you do it in
-O(N log k) for N numbers in total? Concatenating and sorting also passes
-here, but in a real external sort the runs are on disk and do not fit in
-memory together, so the interviewer will ask for the heap.</p>
+the accumulator k times and is far too slow. Concatenating and sorting also
+passes here, but in a real external sort the runs are on disk and do not fit
+in memory together. Can you do it in O(N log k) for N numbers in total?</p>
 `,
     },
     {
@@ -93,16 +91,18 @@ memory together, so the interviewer will ask for the heap.</p>
       description: 'Only fanIn runs fit in one merge, so plan the merges to write as little as possible.',
       statement: `
 <p>Memory has room for one input buffer per run being merged, so one merge
-can combine at most <code>fanIn</code> runs. Merging runs writes every number
-in them again, so the cost of a merge is the sum of the sizes of the runs it
-combines. The merged run goes back into the pool and can be merged again
-later.</p>
-<p>You are given the sizes of the runs the first phase wrote,
-<code>runSizes</code>. Merge runs until exactly one is left. Each merge
-combines between 2 and <code>fanIn</code> runs, any of them, in any order you
-choose. Return the smallest possible total cost. One run needs no merge and
-costs <code>0</code>.</p>
-<p>Write <code>mergeCost(runSizes, fanIn)</code>.</p>
+can combine at most <code>fanIn</code> runs. A merge writes every number in
+its runs again, so the <strong>cost</strong> of a merge is the sum of the
+sizes of the runs it combines. The merged run goes back into the pool and
+can be merged again later.</p>
+<p>You are given <code>runSizes</code>, the sizes of the runs written by the
+first phase.</p>
+<p>Implement <code>mergeCost(runSizes, fanIn)</code>. Merge runs until
+exactly one is left, and return the smallest possible total cost.</p>
+<ul>
+  <li>Each merge combines between 2 and <code>fanIn</code> runs, any of them, in any order you choose.</li>
+  <li>A single run needs no merge and costs <code>0</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -124,17 +124,17 @@ O(k<sup>2</sup> log k). Can you make each merge O(fanIn log k)?</p>
       description: 'Make the first phase write fewer, longer runs, using the same memory.',
       statement: `
 <p>Cutting the input into chunks of <code>memory</code> numbers makes runs of
-exactly <code>memory</code> numbers. <em>Replacement selection</em> uses the
-same memory to make longer ones. Simulate it and return the runs it writes,
-in order.</p>
+exactly <code>memory</code> numbers. <strong>Replacement selection</strong>
+uses the same memory to make longer runs.</p>
+<p>Implement <code>replacementSelection(data, memory)</code>. Simulate the
+following process and return the runs it writes, in order.</p>
 <ol>
   <li>Read the first <code>memory</code> numbers of <code>data</code> into memory (all of them if there are fewer). Start an empty current run.</li>
-  <li>While there is input left: write the smallest number in memory that belongs to the current run to the end of the current run, and call it <code>last</code>. Then read the next number <code>x</code>. If <code>x &gt;= last</code>, it belongs to the current run too. Otherwise it is <em>frozen</em>: it stays in memory but waits for the next run.</li>
+  <li>While there is input left: write the smallest number in memory that belongs to the current run to the end of the current run, and call it <code>last</code>. Then read the next number <code>x</code>. If <code>x &gt;= last</code>, it belongs to the current run too. Otherwise it is <strong>frozen</strong>: it stays in memory but waits for the next run.</li>
   <li>When memory holds no number that belongs to the current run, close the current run. Every frozen number now belongs to a new current run, which starts empty.</li>
-  <li>When the input is used up, write out the numbers of the current run in ascending order and close it, then do the same with the frozen numbers, if any, as one more run.</li>
+  <li>When the input is used up, write out the numbers of the current run in ascending order and close it. Then do the same with the frozen numbers, if any, as one more run.</li>
 </ol>
-<p>Write <code>replacementSelection(data, memory)</code>. Every run it
-returns is sorted, and together they hold every number of
+<p>Every returned run is sorted, and together the runs hold every number of
 <code>data</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -145,9 +145,8 @@ returns is sorted, and together they hold every number of
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 40,000 numbers, memory for
 1,000 and a 300 ms limit. Scanning memory for its smallest number on every
-step costs O(memory) per number. Can you make it O(log memory)? Then: on
-random input, how long is a run on average, compared with
-<code>memory</code>?</p>
+step costs O(memory) per number. Can you make it O(log memory)? On random
+input, how long is a run on average, compared with <code>memory</code>?</p>
 `,
     },
   ],

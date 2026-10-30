@@ -9,16 +9,14 @@ import starterPython from './microsoft-stream-stats.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Integers arrive one at a time and never stop. Build
-<code>StreamStats</code>, which takes them in and answers questions about
-everything seen so far: the mean, the mode, and then the middle value. The
-stream is too long to sort on every question. Each level adds to the same
-class.</p>
-
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing. Decimal answers are compared to 5 places.</p>
+<p>Implement a <code>StreamStats</code> class. Integers arrive one at a time
+with no end. The class takes them in and answers questions about every
+number seen so far. Each level adds methods to the same class.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with <code>null</code>
+for the constructor and for methods that return nothing. Decimal answers are
+compared to 5 places.</p>
 `
 
 const source = `
@@ -81,12 +79,13 @@ export const microsoftStreamStats: Problem = {
       goal: 'Running totals and a count per value',
       description: 'Add numbers and report their mean and their most frequent value.',
       statement: `
-<p>Implement the <code>StreamStats</code> class:</p>
+<p>Implement the following methods in the <code>StreamStats</code>
+class:</p>
 <ul>
-  <li><code>StreamStats()</code> starts with no numbers.</li>
+  <li><code>StreamStats()</code> creates an empty stream.</li>
   <li><code>void add(int num)</code> adds <code>num</code> to the stream.</li>
   <li><code>double mean()</code> returns the mean of every number added so far.</li>
-  <li><code>int mode()</code> returns the number added the most times. On a tie, it returns the smallest of the tied numbers.</li>
+  <li><code>int mode()</code> returns the number added the most times. On a tie, returns the smallest of the tied numbers.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -96,10 +95,8 @@ export const microsoftStreamStats: Problem = {
   <li>At most <code>2 * 10<sup>4</sup></code> calls per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 6,000 different numbers
-and asks for the mode after every one, with a 500 ms limit. Counting the
-stream again, or scanning every count, on each <code>mode</code> call gives
-the right answers and runs past the limit. Can you make <code>mean</code>
-and <code>mode</code> O(1) each?</p>
+and asks for the mode after every one, with a 500 ms limit. Can you make
+<code>mean</code> and <code>mode</code> O(1) each?</p>
 `,
     },
     {
@@ -109,9 +106,9 @@ and <code>mode</code> O(1) each?</p>
       goal: 'Two heaps that meet in the middle',
       description: 'Report the median of everything added so far.',
       statement: `
-<p>Add one method:</p>
+<p>Add the following method:</p>
 <ul>
-  <li><code>double median()</code> returns the median of every number added so far. With an odd count it is the middle number once they are sorted. With an even count it is the mean of the two middle numbers.</li>
+  <li><code>double median()</code> returns the median of every number added so far. With an odd count, it is the middle number in sorted order. With an even count, it is the mean of the two middle numbers.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -120,8 +117,7 @@ and <code>mode</code> O(1) each?</p>
   <li>A case can now have up to <code>2.5 * 10<sup>4</sup></code> calls.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 12,000 random numbers and
-asks for the median after every one, with a 500 ms limit. Sorting the stream
-on every <code>median</code> call runs past it. Can you make
+asks for the median after every one, with a 500 ms limit. Can you make
 <code>add</code> O(log n) and <code>median</code> O(1)?</p>
 `,
     },
@@ -133,14 +129,15 @@ on every <code>median</code> call runs past it. Can you make
       goal: 'Lazy deletion from a heap',
       description: 'Take one copy of a number back out and keep all three answers right.',
       statement: `
-<p>A number can now be taken back out of the stream. Add one method:</p>
+<p>Numbers can now be removed from the stream. Add the following
+method:</p>
 <ul>
-  <li><code>boolean remove(int num)</code> removes one copy of <code>num</code>. It returns <code>true</code> if there was a copy to remove, and <code>false</code> if <code>num</code> is not in the stream, in which case nothing changes.</li>
+  <li><code>boolean remove(int num)</code> removes one copy of <code>num</code>. Returns <code>true</code> if there was a copy to remove. Returns <code>false</code> if <code>num</code> is not in the stream, and nothing changes.</li>
 </ul>
-<p>After a remove, <code>mean</code>, <code>mode</code> and
-<code>median</code> answer for the numbers still in the stream, as if the
-removed copy had never been added. The stream can become empty, and the
-queries are still only called when it is not.</p>
+<ul>
+  <li>After a remove, <code>mean</code>, <code>mode</code> and <code>median</code> answer for the numbers still in the stream, as if the removed copy had never been added.</li>
+  <li>The stream can become empty. The queries are still only called when it is not empty.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -148,8 +145,8 @@ queries are still only called when it is not.</p>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 6,000 numbers, then
 removes 5,000 of them one at a time, asking for the median and the mode after
-each remove, with a 500 ms limit. Removing from a heap by searching for the
-value is O(n). Can you keep every call at O(log n), amortized?</p>
+each remove, with a 500 ms limit. Can you keep every call at O(log n),
+amortized?</p>
 `,
     },
   ],

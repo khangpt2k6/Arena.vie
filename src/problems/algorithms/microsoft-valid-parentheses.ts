@@ -9,11 +9,10 @@ import starterPython from './microsoft-valid-parentheses.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Three questions about brackets in a string. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript, and
-each one takes a string.</p>
-<p>Level 1 is LeetCode 20 and should take five minutes. Microsoft
-interviewers rarely stop there, so most of the round is the follow-ups.</p>
+<p>You are given a string <code>s</code> that contains brackets. Each level
+asks a different question about whether the brackets match.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const glassdoor = (id: string, label: string) =>
@@ -89,19 +88,19 @@ export const microsoftValidParentheses: Problem = {
       minutes: 5,
       title: 'Valid or not',
       goal: 'Every closer matches the innermost open bracket',
-      description: 'LeetCode 20, the warm up.',
+      description: 'LeetCode 20: are the brackets matched?',
       statement: `
-<p><code>s</code> is made of brackets and nothing else: round
-<code>()</code>, square <code>[]</code> and curly <code>{}</code>. Return
-<code>true</code> if the brackets are properly matched, and
-<code>false</code> if they are not.</p>
-<p>Read <code>s</code> from left to right. It is matched when:</p>
+<p>The string <code>s</code> contains only brackets: round <code>()</code>,
+square <code>[]</code> and curly <code>{}</code>.</p>
+<p>Implement <code>isValid(s)</code>. Return <code>true</code> if the
+brackets are properly matched, <code>false</code> otherwise.</p>
+<p>Reading <code>s</code> from left to right, the brackets are
+<strong>matched</strong> if:</p>
 <ul>
   <li>Every closing bracket closes the most recent opening bracket that is still open.</li>
   <li>That opening bracket is of the same kind.</li>
   <li>Nothing is left open at the end.</li>
 </ul>
-<p>Write <code>isValid(s)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -117,26 +116,26 @@ export const microsoftValidParentheses: Problem = {
       goal: 'Skip everything else and return a position',
       description: 'Brackets inside code or text, and the index of the first error.',
       statement: `
-<p>Now <code>s</code> is a line of code or text: the three kinds of brackets
-sit among letters, digits, spaces and other symbols. Every character that is
-not one of <code>()[]{}</code> is ignored, including <code>&lt;</code> and
-<code>&gt;</code>.</p>
-<p>Return <code>-1</code> if the brackets in <code>s</code> are valid under
-the level 1 rules. Otherwise return the index in <code>s</code> of the first
-error, the way an editor would underline it:</p>
+<p>The string <code>s</code> is now a line of code or text. The three kinds
+of brackets appear among letters, digits, spaces and other symbols. Every
+character that is not one of <code>()[]{}</code> is ignored, including
+<code>&lt;</code> and <code>&gt;</code>.</p>
+<p>Implement <code>firstErrorIndex(s)</code>. Return <code>-1</code> if the
+brackets in <code>s</code> are matched under the level 1 rules. Otherwise
+return the index in <code>s</code> of the first error:</p>
 <ul>
   <li>Read <code>s</code> from left to right. A closing bracket with nothing open, or with the wrong kind of bracket innermost, is an error at its own index. Stop at the first one.</li>
-  <li>If the scan reaches the end with no such error but brackets are still open, the error is the oldest of them: return the index of the leftmost opening bracket never closed.</li>
+  <li>If the scan reaches the end with no such error but brackets are still open, return the index of the leftmost opening bracket that was never closed.</li>
 </ul>
-<p>Write <code>firstErrorIndex(s)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= s.length &lt;= 10<sup>4</sup></code></li>
   <li><code>s</code> holds printable ASCII characters (codes 32 to 126).</li>
 </ul>
-<p><strong>Follow-up:</strong> the level 1 stack of characters can tell you
-that the string is broken. What does it need to hold to tell you where?</p>
+<p><strong>Follow-up:</strong> what extra information does your level 1
+solution need to report where the string breaks, not just whether it
+does?</p>
 `,
     },
     {
@@ -146,27 +145,23 @@ that the string is broken. What does it need to hold to tell you where?</p>
       goal: 'Turn the check into a repair',
       description: 'LeetCode 1249: delete the fewest parentheses so the string is valid.',
       statement: `
-<p>Now <code>s</code> mixes lowercase letters with round brackets only.
-Delete as few <code>(</code> and <code>)</code> as you can so that what is
-left is balanced, and return what is left. Letters always stay.</p>
-<p>A string is valid when every <code>(</code> is matched by a later
-<code>)</code> and every <code>)</code> matches an earlier <code>(</code>.
-The empty string and a string of letters only are valid.</p>
-<p>Several strings can be equally short. To make the answer unique, pair each
-<code>)</code> with the closest <code>(</code> before it that is not paired
-yet. Remove every <code>)</code> that finds none, and every <code>(</code>
-still unpaired at the end. That always removes the minimum number.</p>
-<p>Write <code>minRemoveToMakeValid(s)</code>.</p>
+<p>The string <code>s</code> now contains lowercase letters and round
+brackets only.</p>
+<p>Implement <code>minRemoveToMakeValid(s)</code>. Delete as few
+<code>(</code> and <code>)</code> as possible so that the result is valid,
+and return the result. Letters are never deleted.</p>
+<ul>
+  <li>A string is <strong>valid</strong> if every <code>(</code> is matched by a later <code>)</code> and every <code>)</code> matches an earlier <code>(</code>. The empty string and a string of only letters are valid.</li>
+  <li>Several results can be equally short. To make the answer unique, pair each <code>)</code> with the closest unpaired <code>(</code> before it. Remove every <code>)</code> that finds none, and every <code>(</code> still unpaired at the end. This always removes the minimum number.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> has 1 to 10<sup>5</sup> characters.</li>
   <li>Each of them is a lowercase letter, <code>(</code> or <code>)</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> hidden cases have 100,000 characters and half
-of them to delete. Keeping the indexes to delete in a list and checking
-<code>i in drop</code> for every character is O(n<sup>2</sup>) and runs out
-of time. Can you mark and build the answer in O(n)?</p>
+<p><strong>Follow-up:</strong> hidden cases have 100,000 characters, half
+of them to delete. Can you solve it in O(n)?</p>
 `,
     },
   ],

@@ -9,11 +9,13 @@ import starterPython from './google-non-decreasing-run.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A run is a contiguous stretch of an array that never goes down: each
-number is at least the one before it. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 finds the longest run. Level 2, the reported question, may change
-one number first. Level 3 may delete one number instead.</p>
+<p>You are given an integer array <code>nums</code>. A <strong>run</strong>
+is a contiguous subarray in which each number is greater than or equal to
+the one before it.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 finds the longest run. Level 2 may change one number first. Level 3 may
+delete one number instead.</p>
 `
 
 const source = `
@@ -65,14 +67,12 @@ export const googleNonDecreasingRun: Problem = {
       goal: 'One pass with a running length',
       description: 'The longest contiguous non-decreasing subarray.',
       statement: `
-<p>Return the length of the longest contiguous subarray of
-<code>nums</code> in which every number is greater than or equal to the one
-before it.</p>
+<p>Implement <code>longestRun(nums)</code>. Return the length of the longest
+run in <code>nums</code>.</p>
 <ul>
-  <li>Equal neighbours are allowed: <code>[3, 3]</code> is a run of 2.</li>
+  <li>Equal neighbors are allowed: <code>[3, 3]</code> is a run of 2.</li>
   <li>A single number is a run of 1.</li>
 </ul>
-<p>Write <code>longestRun(nums)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -86,17 +86,17 @@ before it.</p>
       minutes: 15,
       title: 'Change one number',
       goal: 'Join the runs on either side of one position',
-      description: 'The reported question: you may change one number to any value first.',
+      description: 'Change at most one number to any value, then find the longest run.',
       statement: `
 <p>Before measuring, you may change at most one element of
-<code>nums</code> to any integer you like. Return the length of the longest
-contiguous non-decreasing subarray you can end up with.</p>
+<code>nums</code> to any integer.</p>
+<p>Implement <code>longestRunOneChange(nums)</code>. Return the length of
+the longest run you can get.</p>
 <ul>
   <li>Changing nothing is allowed.</li>
-  <li>The new value does not have to be in the array or inside the range of
+  <li>The new value does not have to be in the array or within the range of
   the constraints.</li>
 </ul>
-<p>Write <code>longestRunOneChange(nums)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -112,16 +112,17 @@ Can you do it in O(n)?</p>
       minutes: 10,
       title: 'Delete one number',
       goal: 'The same join, without counting the removed number',
-      description: 'You may delete one number instead of changing it.',
+      description: 'Delete at most one number, then find the longest run.',
       statement: `
-<p>This time you may delete at most one element of <code>nums</code> (the
-rest close up, keeping their order). Return the length of the longest
-contiguous non-decreasing subarray you can end up with.</p>
+<p>Instead of changing an element, you may now delete at most one element of
+<code>nums</code>. The remaining elements close up and keep their
+order.</p>
+<p>Implement <code>longestRunOneDelete(nums)</code>. Return the length of the
+longest run you can get.</p>
 <ul>
-  <li>Deleting nothing is allowed, so the answer is never less than level 1's.</li>
+  <li>Deleting nothing is allowed, so the answer is never less than the level 1 answer.</li>
   <li>The deleted number does not count toward the length.</li>
 </ul>
-<p>Write <code>longestRunOneDelete(nums)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

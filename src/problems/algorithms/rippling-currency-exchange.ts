@@ -9,20 +9,20 @@ import starterPython from './rippling-currency-exchange.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>An exchange desk publishes one-way quotes. You are given
-<code>pairs</code> and <code>values</code>, where
-<code>pairs[i] = [from, to]</code> and <code>values[i]</code> mean that one
-unit of <code>from</code> buys <code>values[i]</code> units of
-<code>to</code>. For example, <code>["USD","CNY"]</code> with value
-<code>7.2</code> means 1 USD buys 7.2 CNY.</p>
+<p>You are given one-way exchange quotes as <code>pairs</code> and
+<code>values</code>. <code>pairs[i] = [from, to]</code> and
+<code>values[i]</code> mean that one unit of <code>from</code> buys
+<code>values[i]</code> units of <code>to</code>. For example,
+<code>["USD","CNY"]</code> with value <code>7.2</code> means 1 USD buys 7.2
+CNY.</p>
 <ul>
   <li>A quote works in one direction only. <code>["USD","CNY"]</code> says nothing about converting CNY back into USD, not even at <code>1 / 7.2</code>.</li>
-  <li>A <strong>route</strong> from <code>source</code> to <code>target</code> is a sequence of quotes where each one starts at the currency the one before it ended at. Its rate is the product of their values.</li>
-  <li>Following quotes from any currency never comes back to that currency: the quotes form no cycle.</li>
+  <li>A <strong>route</strong> from <code>source</code> to <code>target</code> is a sequence of quotes where each one starts at the currency the previous one ended at. Its <strong>rate</strong> is the product of their values.</li>
+  <li>Following quotes from any currency never returns to that currency: the quotes form no cycle.</li>
   <li>Currencies are codes of 1 to 5 uppercase letters or digits.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -86,17 +86,14 @@ export const ripplingCurrencyExchange: Problem = {
       goal: 'Walk the quotes forwards and multiply',
       description: 'Convert one currency into another along the only route.',
       statement: `
-<p>Given <code>pairs</code>, <code>values</code> and two currencies
-<code>source</code> and <code>target</code>, return how many units of
-<code>target</code> one unit of <code>source</code> buys.</p>
+<p>Implement <code>convert(pairs, values, source, target)</code>. Return how
+many units of <code>target</code> one unit of <code>source</code> buys.</p>
 <ul>
   <li>In this level there is at most one route between any two currencies, so the answer is that route's rate.</li>
-  <li>If <code>source</code> and <code>target</code> are the same currency, return <code>1.0</code>, even when no quote names it.</li>
-  <li>Otherwise, if no route leads from <code>source</code> to <code>target</code>, return <code>-1.0</code>. That includes a currency that appears in no quote, and quotes that only lead the other way.</li>
+  <li>If <code>source</code> and <code>target</code> are the same currency, return <code>1.0</code>, even if no quote names it.</li>
+  <li>Otherwise, if no route leads from <code>source</code> to <code>target</code>, return <code>-1.0</code>. This includes a currency that appears in no quote, and quotes that only lead the other way.</li>
+  <li>Answers within <code>10<sup>-5</sup></code> of the expected value are accepted.</li>
 </ul>
-<p>Answers within <code>10<sup>-5</sup></code> of the expected value are
-accepted.</p>
-<p>Write <code>convert(pairs, values, source, target)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -118,27 +115,26 @@ route 799 quotes long. Can you answer with one walk over the quotes?</p>
       goal: 'The largest product over every route, without trying every route',
       description: 'Several routes may lead to the target at different rates. Find the best one.',
       statement: `
-<p>Now several routes can lead from <code>source</code> to
-<code>target</code>, and nothing keeps their rates consistent with each other.
-Return the <strong>best rate</strong>: the largest rate over all routes from
+<p>Several routes can now lead from <code>source</code> to
+<code>target</code>, and their rates need not be consistent with each
+other.</p>
+<p>Implement <code>bestRate(pairs, values, source, target)</code>. Return the
+<strong>best rate</strong>: the largest rate over all routes from
 <code>source</code> to <code>target</code>.</p>
 <ul>
   <li>The same currency still gives <code>1.0</code>, and no route still gives <code>-1.0</code>.</li>
   <li>Values can be above 1, so a worse first quote can lead to a better route (example 2).</li>
+  <li>Answers within <code>10<sup>-5</sup></code> of the expected value are accepted.</li>
 </ul>
-<p>Answers within <code>10<sup>-5</sup></code> of the expected value are
-accepted.</p>
-<p>Write <code>bestRate(pairs, values, source, target)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>As in level 1, except that two currencies can have any number of routes between them</li>
 </ul>
 <p><strong>Follow-up:</strong> hidden cases include forty layers of two
-currencies each, where both currencies in a layer quote both in the next, which
-is 2<sup>40</sup> routes, and a chain of 5,000 currencies, deeper than Python's
-recursion limit here. Can you find the best rate in time linear in the number
-of quotes, without recursion?</p>
+currencies each, where both currencies in a layer quote both in the next
+(2<sup>40</sup> routes), and a chain of 5,000 currencies. Can you find the
+best rate in time linear in the number of quotes?</p>
 `,
     },
     {
@@ -148,14 +144,14 @@ of quotes, without recursion?</p>
       goal: 'Remember where each best rate came from',
       description: 'Return the currencies along the route with the best rate.',
       statement: `
-<p>Return the route with the best rate, as the list of currencies it passes
-through, from <code>source</code> to <code>target</code> inclusive.</p>
+<p>Implement <code>bestRoute(pairs, values, source, target)</code>. Return
+the route with the best rate, as the list of currencies it passes through,
+from <code>source</code> to <code>target</code> inclusive.</p>
 <ul>
-  <li>Return <code>[source]</code> when <code>source</code> and <code>target</code> are the same currency, even when no quote names it.</li>
-  <li>Return <code>[]</code> when no route leads from <code>source</code> to <code>target</code>.</li>
+  <li>Return <code>[source]</code> if <code>source</code> and <code>target</code> are the same currency, even if no quote names it.</li>
+  <li>Return <code>[]</code> if no route leads from <code>source</code> to <code>target</code>.</li>
   <li>The best route is unique: every other route from <code>source</code> to <code>target</code> has a rate below <code>0.999999</code> times the best one, so floating point rounding cannot change which route wins.</li>
 </ul>
-<p>Write <code>bestRoute(pairs, values, source, target)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -163,8 +159,7 @@ through, from <code>source</code> to <code>target</code> inclusive.</p>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is a chain of 3,200 currencies
 with shortcuts, whose best route passes through 2,040 of them. Can you build
-the route from the same pass that finds the best rate, without searching
-again?</p>
+the route in the same pass that finds the best rate?</p>
 `,
     },
   ],

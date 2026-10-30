@@ -9,18 +9,18 @@ import starterPython from './intuit-student-lineup.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Students numbered <code>0</code> to <code>n - 1</code> are lining up.
-<code>parent[i]</code> is the student who has to stand somewhere ahead of
-student <code>i</code> in the line, not necessarily right in front, or
-<code>-1</code> when student <code>i</code> waits for nobody.</p>
-<p>The rules form one or more family trees: following
-<code>parent</code> from any student always ends at a student with
-<code>-1</code>, and never loops.</p>
-<p>Return the lineup, as the list of student numbers from front to back,
-that obeys every rule and is the smallest in lexicographic order: it has the
-smallest possible first student, then among those the smallest possible
-second student, and so on.</p>
-<p>Write <code>studentLineup(parent)</code>.</p>
+<p>You are given an array <code>parent</code> for students numbered
+<code>0</code> to <code>n - 1</code> who are lining up.
+<code>parent[i]</code> is the student who must stand somewhere ahead of
+student <code>i</code> (not necessarily directly in front), or
+<code>-1</code> if student <code>i</code> waits for nobody.</p>
+<p>The rules form one or more family trees: following <code>parent</code>
+from any student always ends at a student with <code>-1</code> and never
+loops.</p>
+<p>Implement <code>studentLineup(parent)</code>. Return the lineup, as a list
+of student numbers from front to back, that obeys every rule and is the
+smallest in lexicographic order: the smallest possible first student, then
+among those the smallest possible second student, and so on.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

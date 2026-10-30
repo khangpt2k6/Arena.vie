@@ -9,15 +9,16 @@ import starterPython from './microsoft-block-allocator.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the free space manager of a disk, <code>BlockAllocator</code>. The
-disk has <code>n</code> blocks numbered <code>0</code> to <code>n - 1</code>,
-all free at the start. Files take blocks and give them back, and the
-allocator decides which blocks each request gets. Each level adds to the same
-class.</p>
+<p>Implement the free space manager of a disk, <code>BlockAllocator</code>.
+The disk has <code>n</code> blocks numbered <code>0</code> to
+<code>n - 1</code>, all free at the start. Files take blocks and give them
+back, and the allocator decides which blocks each request gets. Each level
+adds methods to the same class.</p>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+builds the object with the first operation and calls the rest in order. The
+expected output is each call's return value, with <code>null</code> for the
+constructor.</p>
 `
 
 const source = `
@@ -62,16 +63,18 @@ export const microsoftBlockAllocator: Problem = {
       minutes: 20,
       title: 'Allocate and free',
       goal: 'First fit over contiguous free blocks, free everything a file owns',
-      description: 'Give a file the leftmost run of free blocks long enough, and free all of a file\'s blocks at once.',
+      description: 'Give a file the leftmost long enough run of free blocks, and free all of a file\'s blocks at once.',
       statement: `
-<p>Implement the <code>BlockAllocator</code> class:</p>
+<p>Implement the following methods in the <code>BlockAllocator</code>
+class:</p>
 <ul>
   <li><code>BlockAllocator(int n)</code> creates a disk of <code>n</code> free blocks, numbered <code>0</code> to <code>n - 1</code>.</li>
-  <li><code>int allocate(int size, int fileId)</code> finds the leftmost run of <code>size</code> consecutive free blocks, gives them to file <code>fileId</code>, and returns the number of the first block. If no such run exists it returns <code>-1</code> and changes nothing.</li>
-  <li><code>int free(int fileId)</code> frees every block file <code>fileId</code> owns and returns how many there were. A file that owns nothing returns <code>0</code>.</li>
+  <li><code>int allocate(int size, int fileId)</code> finds the leftmost run of <code>size</code> consecutive free blocks, gives them to file <code>fileId</code>, and returns the number of the first block. If no such run exists, returns <code>-1</code> and changes nothing.</li>
+  <li><code>int free(int fileId)</code> frees every block file <code>fileId</code> owns and returns how many there were. Returns <code>0</code> if the file owns nothing.</li>
 </ul>
-<p>A file can call <code>allocate</code> more than once, and owns every block
-it got. After <code>free</code>, the id can be used again for a new file.</p>
+<p>A file can call <code>allocate</code> more than once and owns every block
+it received. After <code>free</code>, the id can be reused for a new
+file.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -83,9 +86,8 @@ it got. After <code>free</code>, the id can be used again for a new file.</p>
 <p><strong>Follow-up:</strong> a hidden case has a 50,000 block disk with 25
 holes of 1,000 blocks and makes 640 <code>allocate</code> calls, most of them
 for a run no hole can hold, with a 300 ms limit. Scanning the disk one block
-at a time on every <code>allocate</code> gives the right answers and runs
-past the limit. Can you make <code>allocate</code> cost the number of free
-runs instead of the number of blocks?</p>
+at a time on every <code>allocate</code> gives the right answers but exceeds
+the limit. Can your <code>allocate</code> pass this case?</p>
 `,
     },
     {
@@ -95,20 +97,21 @@ runs instead of the number of blocks?</p>
       goal: 'Free space against the longest free run',
       description: 'Report how many blocks are free and the longest run of them.',
       statement: `
-<p>An operator wants to see how fragmented the disk is. Add two methods:</p>
+<p>Add two methods to report how fragmented the disk is. All level 1 rules
+still apply.</p>
 <ul>
   <li><code>int freeBlocks()</code> returns how many blocks are free.</li>
-  <li><code>int largestFreeRun()</code> returns the length of the longest run of consecutive free blocks, or <code>0</code> when the disk is full.</li>
+  <li><code>int largestFreeRun()</code> returns the length of the longest run of consecutive free blocks, or <code>0</code> if the disk is full.</li>
 </ul>
-<p>The gap between the two numbers is the fragmentation. A disk can have
-half its blocks free and still refuse an <code>allocate</code> of two.</p>
+<p>The gap between the two numbers shows fragmentation. A disk can have half
+its blocks free and still refuse an <code>allocate</code> of two.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> can <code>freeBlocks</code> be O(1)? What
-would it take to make <code>largestFreeRun</code> O(1) or O(log r) as well?</p>
+<p><strong>Follow-up:</strong> can <code>freeBlocks</code> be O(1)? Can
+<code>largestFreeRun</code> be O(1) or O(log r) as well?</p>
 `,
     },
     {
@@ -118,13 +121,14 @@ would it take to make <code>largestFreeRun</code> O(1) or O(log r) as well?</p>
       goal: 'Fill the lowest free blocks, across as many runs as it takes',
       description: 'Allocate a file across several holes, all or nothing.',
       statement: `
-<p>A file no longer needs one contiguous run. Add one method:</p>
+<p>A file no longer needs one contiguous run. Add one method. All level 1 and
+2 rules still apply.</p>
 <ul>
-  <li><code>int[][] allocateExtents(int size, int fileId)</code> gives file <code>fileId</code> the <code>size</code> lowest numbered free blocks and returns them as extents <code>[start, length]</code>, one per run of consecutive blocks, in increasing order of <code>start</code>.</li>
-  <li>If fewer than <code>size</code> blocks are free, it returns <code>[]</code> and changes nothing.</li>
+  <li><code>int[][] allocateExtents(int size, int fileId)</code> gives file <code>fileId</code> the <code>size</code> lowest numbered free blocks. Returns them as <strong>extents</strong> <code>[start, length]</code>, one per run of consecutive blocks, in increasing order of <code>start</code>.</li>
+  <li>If fewer than <code>size</code> blocks are free, returns <code>[]</code> and changes nothing.</li>
 </ul>
 <p>The rule is the lowest blocks, not first fit: if the first free run is
-too short, it is used up and the rest comes from the runs after it.
+too short, all of it is used and the rest comes from the runs after it.
 <code>free</code> frees these blocks like any others, and a file can own
 blocks from both kinds of call.</p>
 <!-- examples -->

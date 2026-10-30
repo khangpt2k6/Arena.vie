@@ -9,12 +9,11 @@ import starterPython from './microsoft-longest-substring.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Three sliding window questions on one string, each harder than the last.
-Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
-<p>Level 1 is the question the reports name. Levels 2 and 3 are the
-follow-ups an interviewer reaches for once it is done: the same window with a
-different rule for when it is allowed to grow.</p>
+<p>You are given a string <code>s</code>. Each level asks for the longest or
+shortest substring of <code>s</code> that follows a different rule.</p>
+<p>A <strong>substring</strong> is a contiguous part of <code>s</code>.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -89,24 +88,24 @@ export const microsoftLongestSubstring: Problem = {
       minutes: 10,
       title: 'No repeats',
       goal: 'One pass, with the last index of each character',
-      description: 'LeetCode 3, the question in the reports.',
+      description: 'LeetCode 3: the longest substring with no repeated character.',
       statement: `
-<p>Find the longest run of consecutive characters in <code>s</code> where
-every character is different, and return how many characters it has.</p>
-<p>A substring is a contiguous part of <code>s</code>. Characters are compared
-exactly: <code>'a'</code> and <code>'A'</code> are different, and a space is a
-character like any other.</p>
-<p>Write <code>lengthOfLongestSubstring(s)</code>.</p>
+<p>Implement <code>lengthOfLongestSubstring(s)</code>. Return the length of
+the longest substring of <code>s</code> in which every character is
+different.</p>
+<ul>
+  <li>Characters compare exactly: <code>'a'</code> and <code>'A'</code> are different.</li>
+  <li>A space is a character like any other.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> is empty or up to 5 * 10<sup>4</sup> characters long.</li>
   <li><code>s</code> holds characters from the Basic Multilingual Plane: English letters, digits, symbols, spaces, and in one hidden case CJK characters.</li>
 </ul>
-<p><strong>Follow-up:</strong> with only printable ASCII, no answer is longer
-than 95, so scanning forward from every start is fast enough. One hidden case
-cycles through 5,000 different characters, and that scan then takes minutes.
-Can you do it in O(n)?</p>
+<p><strong>Follow-up:</strong> with printable ASCII only, no answer is longer
+than 95. One hidden case cycles through 5,000 different characters. Can you
+solve it in O(n)?</p>
 `,
     },
     {
@@ -116,10 +115,10 @@ Can you do it in O(n)?</p>
       goal: 'A window that shrinks until a character leaves completely',
       description: 'LeetCode 340, the same window with a count rule.',
       statement: `
-<p>Now a character may show up any number of times in the substring, but
-the substring may hold no more than <code>k</code> different characters.
-Return the length of the longest such substring of <code>s</code>.</p>
-<p>Write <code>lengthOfLongestSubstringKDistinct(s, k)</code>.</p>
+<p>Implement <code>lengthOfLongestSubstringKDistinct(s, k)</code>. Return the
+length of the longest substring of <code>s</code> that contains at most
+<code>k</code> different characters. Each character may appear any number of
+times.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -127,8 +126,8 @@ Return the length of the longest such substring of <code>s</code>.</p>
   <li><code>k</code> is between 0 and 50.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 50,000 letters and
-<code>k = 26</code>, so the answer is the whole string. Growing a set from
-every start is then O(n<sup>2</sup>) and runs for minutes.</p>
+<code>k = 26</code>, so the answer is the whole string. Can you solve it in
+better than O(n<sup>2</sup>)?</p>
 `,
     },
     {
@@ -136,24 +135,25 @@ every start is then O(n<sup>2</sup>) and runs for minutes.</p>
       minutes: 20,
       title: 'Minimum window',
       goal: 'Grow until the window covers t, then shrink while it still does',
-      description: 'LeetCode 76, the hard end of the same idea.',
+      description: 'LeetCode 76: the shortest substring that covers t.',
       statement: `
-<p>A second string, <code>t</code>, lists characters the window has to
-hold. Return the shortest substring of <code>s</code> that holds all of them,
-repeats included: if <code>t</code> has two <code>'a'</code>, the window
-needs at least two.</p>
+<p>You are also given a string <code>t</code>. A substring of <code>s</code>
+<strong>covers</strong> <code>t</code> if it contains every character of
+<code>t</code>, including repeats: if <code>t</code> has two
+<code>'a'</code>, the substring needs at least two.</p>
+<p>Implement <code>minWindow(s, t)</code>. Return the shortest substring of
+<code>s</code> that covers <code>t</code>.</p>
 <ul>
-  <li>If no substring of <code>s</code> covers <code>t</code>, return the empty string <code>""</code>.</li>
+  <li>If no substring covers <code>t</code>, return the empty string <code>""</code>.</li>
   <li>If several shortest substrings cover <code>t</code>, return the one that starts first.</li>
 </ul>
-<p>Write <code>minWindow(s, t)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> and <code>t</code> are each 1 to 5 * 10<sup>4</sup> English letters long, case sensitive.</li>
 </ul>
-<p><strong>Follow-up:</strong> can you do it in O(m + n), where m and n are
-the lengths of <code>s</code> and <code>t</code>?</p>
+<p><strong>Follow-up:</strong> can you solve it in O(m + n), where m and n
+are the lengths of <code>s</code> and <code>t</code>?</p>
 `,
     },
   ],

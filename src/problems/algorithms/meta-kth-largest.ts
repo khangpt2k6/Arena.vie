@@ -9,12 +9,10 @@ import starterPython from './meta-kth-largest.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>The k-th largest value, three ways. The levels are LeetCode 215, 973 and
-703. Levels 1 and 2 are methods on <code>class Solution</code> in Python,
-or functions in JavaScript; level 3 is a small class of its own.</p>
-<p>All three are the same idea: keep the best k seen so far in a heap whose
-root is the one that falls out next. Meta interviewers ask for the heap,
-then ask what quickselect would change, so be ready to say both.</p>
+<p>Find the k-th largest value in three settings: LeetCode 215, 973 and
+703.</p>
+<p>Levels 1 and 2 are methods of the provided <code>Solution</code> class
+(top-level functions in JavaScript). Level 3 is a separate class.</p>
 `
 
 const source = `
@@ -75,13 +73,14 @@ export const metaKthLargest: Problem = {
       goal: 'A size k heap, or quickselect',
       description: 'LeetCode 215: the k-th largest value of an array.',
       statement: `
-<p>Sort <code>nums</code> from largest to smallest and count down to
-position k: that value is the answer. Write
-<code>findKthLargest(nums, k)</code> to return it, ideally without
-actually sorting.</p>
+<p>You are given an integer array <code>nums</code> and an integer
+<code>k</code>.</p>
+<p>Implement <code>findKthLargest(nums, k)</code>. Return the value at
+position <code>k</code> when <code>nums</code> is sorted from largest to
+smallest.</p>
 <ul>
   <li>Repeated values each take their own position: in <code>[3, 3, 2]</code> the second largest is 3, not 2.</li>
-  <li>With <code>k = 1</code> the answer is the maximum, and with <code>k</code> equal to the length it is the minimum.</li>
+  <li>With <code>k = 1</code> the answer is the maximum. With <code>k</code> equal to the length, it is the minimum.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -89,11 +88,9 @@ actually sorting.</p>
   <li><code>nums</code> has 1 to 10<sup>5</sup> values, each from -10<sup>4</sup> to 10<sup>4</sup>.</li>
   <li><code>k</code> is at least 1 and at most the length of <code>nums</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> a full sort is O(n log n) and a heap that
-holds k values is O(n log k). Quickselect averages O(n), but a version
-that always takes the first element as pivot, or splits only into "less"
-and "not less", turns quadratic. Hidden cases have 12,000 copies of one
-value and 10,000 values already sorted, with a 1 second limit.</p>
+<p><strong>Follow-up:</strong> a full sort is O(n log n). Can you do it
+without sorting? Hidden cases have 12,000 copies of one value and 10,000
+values already sorted, with a 1 second limit.</p>
 `,
     },
     {
@@ -104,12 +101,13 @@ value and 10,000 values already sorted, with a 1 second limit.</p>
       description: 'LeetCode 973: the k points nearest the origin.',
       statement: `
 <p>Each entry of <code>points</code> is a point <code>[x, y]</code> on the
-plane. Write <code>kClosest(points, k)</code>, which returns the
-<code>k</code> points nearest to the origin, measuring distance the usual
-way, <code>sqrt(x<sup>2</sup> + y<sup>2</sup>)</code>.</p>
+plane.</p>
+<p>Implement <code>kClosest(points, k)</code>. Return the <code>k</code>
+points nearest to the origin, by Euclidean distance
+<code>sqrt(x<sup>2</sup> + y<sup>2</sup>)</code>.</p>
 <ul>
   <li>The order of the returned points does not matter.</li>
-  <li>The cases are built so there is exactly one right set: the k-th nearest point is strictly nearer than the next one. A point listed twice in <code>points</code> can appear twice in the answer.</li>
+  <li>Every case has exactly one correct set: the k-th nearest point is strictly nearer than the next one. A point listed twice in <code>points</code> can appear twice in the answer.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -117,8 +115,8 @@ way, <code>sqrt(x<sup>2</sup> + y<sup>2</sup>)</code>.</p>
   <li><code>points</code> has 1 to 10<sup>4</sup> points, with coordinates from -10<sup>4</sup> to 10<sup>4</sup>.</li>
   <li><code>k</code> is at least 1 and at most the number of points.</li>
 </ul>
-<p><strong>Follow-up:</strong> min heap or max heap, and how big? Sorting
-every point is O(n log n); keeping only k of them is O(n log k).</p>
+<p><strong>Follow-up:</strong> sorting every point is O(n log n). Can you do
+it in O(n log k)?</p>
 `,
     },
     {
@@ -128,17 +126,17 @@ every point is O(n log n); keeping only k of them is O(n log k).</p>
       goal: 'Keep the answer current as values arrive',
       description: 'LeetCode 703: the k-th largest after every new value.',
       statement: `
-<p>Now the values come in one at a time. Build a class
-<code>KthLargest</code>:</p>
+<p>Values now arrive one at a time. Implement the <code>KthLargest</code>
+class:</p>
 <ul>
-  <li><code>KthLargest(k, nums)</code> remembers <code>k</code> and starts out holding every value in <code>nums</code>.</li>
-  <li><code>add(val)</code> takes in one more value and returns the k-th largest of everything held so far, the starting values included.</li>
+  <li><code>KthLargest(k, nums)</code> stores <code>k</code> and starts out holding every value in <code>nums</code>.</li>
+  <li><code>add(val)</code> adds one value and returns the k-th largest of all values held so far, including the starting values.</li>
 </ul>
-<p>By the time any <code>add</code> returns, at least k values are held.
-So <code>nums</code> can start one short of k, or empty when k is 1.</p>
-<p>A case is two lines, the operations and then their arguments. The judge
-constructs the object from the first pair and calls the others in order;
-the expected output lists each call's return value, <code>null</code> for
+<p>By the time any <code>add</code> returns, at least k values are held. So
+<code>nums</code> can start one short of k, or empty when k is 1.</p>
+<p>Each case is two lines: the operations, then their arguments. The judge
+constructs the object from the first pair and calls the others in order. The
+expected output lists each call's return value, with <code>null</code> for
 the constructor.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -148,8 +146,8 @@ the constructor.</p>
   <li>A case makes at most 10<sup>4</sup> calls to <code>add</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> re-sorting on every <code>add</code> costs
-O(n log n) per call, and <code>add</code> can be O(log k). A hidden case
-starts with 3,000 values and adds 3,000 more, with a 1 second limit.</p>
+O(n log n) per call. A hidden case starts with 3,000 values and adds 3,000
+more, with a 1 second limit. Can <code>add</code> be O(log k)?</p>
 `,
     },
   ],

@@ -9,16 +9,15 @@ import starterPython from './microsoft-linked-list.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a singly linked list from scratch, <code>LinkedList</code>, on top
-of the <code>ListNode</code> class the starter gives you. Values are
-integers and indexes start at 0. Each level adds methods to the same
-class.</p>
+<p>Implement a singly linked list, <code>LinkedList</code>, from scratch on
+top of the <code>ListNode</code> class in the starter. Values are integers
+and indexes start at 0. Each level adds methods to the same class.</p>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing. <code>toList()</code> is how the judge looks
-inside, so it has to walk the nodes you built.</p>
+builds the object with the first operation and calls the rest in order. The
+expected output is each call's return value, with <code>null</code> for the
+constructor and for methods that return nothing. The judge inspects the list
+through <code>toList()</code>, so it must walk the nodes you built.</p>
 `
 
 const glassdoor = (id: string, label: string) =>
@@ -82,15 +81,15 @@ export const microsoftLinkedList: Problem = {
       goal: 'Index based operations on nodes, with a sentinel and a tail',
       description: 'Get, insert and delete by index, and add at either end.',
       statement: `
-<p>Implement the <code>LinkedList</code> class:</p>
+<p>Implement the following methods in the <code>LinkedList</code> class:</p>
 <ul>
   <li><code>LinkedList()</code> starts empty.</li>
   <li><code>int get(int index)</code> returns the value at <code>index</code>, or <code>-1</code> if the index is not in the list.</li>
-  <li><code>void addAtHead(int val)</code> puts a node with <code>val</code> before the first node, so it becomes the first node.</li>
-  <li><code>void addAtTail(int val)</code> puts a node with <code>val</code> after the last node.</li>
-  <li><code>void addAtIndex(int index, int val)</code> puts a node with <code>val</code> before the node at <code>index</code>. If <code>index</code> equals the length, the node goes at the end. If it is greater than the length, or negative, nothing happens.</li>
-  <li><code>void deleteAtIndex(int index)</code> deletes the node at <code>index</code> if that index is in the list, and does nothing otherwise.</li>
-  <li><code>int[] toList()</code> returns the values from first to last, an empty list when there are none.</li>
+  <li><code>void addAtHead(int val)</code> inserts a node with <code>val</code> before the first node, so it becomes the first node.</li>
+  <li><code>void addAtTail(int val)</code> appends a node with <code>val</code> after the last node.</li>
+  <li><code>void addAtIndex(int index, int val)</code> inserts a node with <code>val</code> before the node at <code>index</code>. If <code>index</code> equals the length, the node goes at the end. If it is greater than the length, or negative, nothing happens.</li>
+  <li><code>void deleteAtIndex(int index)</code> deletes the node at <code>index</code> if that index is in the list. Otherwise does nothing.</li>
+  <li><code>int[] toList()</code> returns the values from first to last, or an empty list if there are none.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -102,8 +101,9 @@ export const microsoftLinkedList: Problem = {
 </ul>
 <p><strong>Follow-up:</strong> a hidden case adds 15,000 nodes at the tail
 and then 15,000 at the head, with a 400 ms limit. Walking from the head to
-find the end on every <code>addAtTail</code> is O(n) per call and runs out of
-time. Can you make <code>addAtHead</code> and <code>addAtTail</code> O(1)?</p>
+find the end on every <code>addAtTail</code> is O(n) per call and is too
+slow. Can <code>addAtHead</code> and <code>addAtTail</code> both be
+O(1)?</p>
 `,
     },
     {
@@ -113,16 +113,16 @@ time. Can you make <code>addAtHead</code> and <code>addAtTail</code> O(1)?</p>
       goal: 'Rewire next pointers in place',
       description: 'Reverse the whole list, then only the nodes between two indexes.',
       statement: `
-<p>Add two methods. Both change the list in place by moving
-<code>next</code> pointers. Do not read the values into an array and write
+<p>Add two methods. Both must change the list in place by relinking
+<code>next</code> pointers. Do not copy the values into an array and write
 them back.</p>
 <ul>
   <li><code>void reverse()</code> reverses the whole list. The old last node becomes the first.</li>
-  <li><code>void reverseBetween(int left, int right)</code> reverses the nodes from index <code>left</code> to index <code>right</code>, both included, and leaves every other node where it was.</li>
+  <li><code>void reverseBetween(int left, int right)</code> reverses the nodes from index <code>left</code> to index <code>right</code>, inclusive, and leaves every other node in place.</li>
 </ul>
-<p>Every level 1 method keeps working afterwards. In particular
-<code>addAtTail</code> has to add after the node that is last now, not the
-one that was last before the reverse.</p>
+<p>All level 1 methods must keep working afterward. In particular,
+<code>addAtTail</code> must add after the current last node, not the one that
+was last before the reverse.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -138,12 +138,12 @@ pass with O(1) extra memory?</p>
       minutes: 10,
       title: 'Middle and rotate',
       goal: 'Fast and slow pointers, and cutting a list in two',
-      description: 'Find the middle value with two pointers, and rotate the list right by k.',
+      description: 'Find the middle value, and rotate the list right by k.',
       statement: `
-<p>Add two more methods:</p>
+<p>Add two methods. All level 1 and 2 rules still apply.</p>
 <ul>
   <li><code>int middle()</code> returns the value of the middle node, or <code>-1</code> if the list is empty. With an even length there are two middle nodes; return the second one, the node at index <code>length / 2</code>.</li>
-  <li><code>void rotate(int k)</code> rotates the list to the right by <code>k</code> places: the last <code>k</code> nodes, in order, move to the front. <code>k</code> may be larger than the length, and rotating by the length changes nothing.</li>
+  <li><code>void rotate(int k)</code> rotates the list right by <code>k</code> places: the last <code>k</code> nodes, in order, move to the front. <code>k</code> may be larger than the length, and rotating by the length changes nothing.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -151,9 +151,8 @@ pass with O(1) extra memory?</p>
   <li>The level 1 and 2 constraints hold.</li>
   <li><code>0 &lt;= k &lt;= 2 * 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> find the middle in one pass without using the
-length you store. That is the version an interviewer asks for when the
-list is handed to you as a bare head node.</p>
+<p><strong>Follow-up:</strong> if the list were given to you as a bare head
+node with no stored length, could you find the middle in one pass?</p>
 `,
     },
   ],

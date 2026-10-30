@@ -9,16 +9,16 @@ import starterPython from './persona-billing-cycle.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Persona verifies documents such as bank statements. One useful signal in a
-statement is a subscription: the same merchant charging on a regular cycle.
-Given the dates of charges, work out the cycle.</p>
+<p>You are given the dates of charges from one merchant on a bank statement.
+A subscription shows up as the same merchant charging on a regular cycle.
+Each level asks you to find that cycle.</p>
 <ul>
   <li>A date is a string <code>"YYYY-MM-DD"</code> in the Gregorian calendar, with years from 1970 to 2100. 2000 is a leap year, 2100 is not.</li>
   <li>Dates have no time of day and no time zone. <code>"2025-01-31"</code> and <code>"2025-02-01"</code> are 1 day apart.</li>
   <li>You may use your language's date library. In JavaScript, build dates with <code>Date.UTC</code> so daylight saving time cannot shift a day.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -66,10 +66,10 @@ export const personaBillingCycle: Problem = {
       goal: 'Turn dates into day numbers and compare consecutive gaps',
       description: 'Are the charges a fixed number of days apart?',
       statement: `
-<p>Given the dates of a merchant's charges, sorted from oldest to newest,
-return the number of days between consecutive charges if that number is the
-same for every pair. Otherwise return <code>-1</code>.</p>
-<p>Write <code>cycleDays(dates)</code>.</p>
+<p>Implement <code>cycleDays(dates)</code>. <code>dates</code> is sorted from
+oldest to newest. If the number of days between consecutive charges is the
+same for every pair, return that number. Otherwise return
+<code>-1</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -85,20 +85,19 @@ same for every pair. Otherwise return <code>-1</code>.</p>
       goal: 'Fixed gaps for weeks, the calendar for months and years',
       description: 'Weekly, biweekly, monthly, yearly or none?',
       statement: `
-<p>Most subscriptions are monthly, and a month is not a fixed number of days.
-Name the cycle instead. Return:</p>
-<ul>
-  <li><code>"weekly"</code> when every gap is 7 days;</li>
-  <li><code>"biweekly"</code> when every gap is 14 days;</li>
-  <li><code>"monthly"</code> when the dates fall in consecutive calendar months and all of them are on one <em>anchor day</em> D;</li>
-  <li><code>"yearly"</code> when the dates fall in the same month of consecutive years and all of them are on one anchor day D;</li>
-  <li><code>"none"</code> otherwise.</li>
-</ul>
-<p>A date is on anchor day D when its day of the month is D, or when its
-month has fewer than D days and it is that month's last day. So a
+<p>A month is not a fixed number of days, so cycles are now named.</p>
+<p>A date is on <strong>anchor day</strong> D if its day of the month is D,
+or if its month has fewer than D days and it is that month's last day. So a
 subscription started on January 31 is charged on February 28 (February 29 in
 a leap year), March 31 and April 30.</p>
-<p>Write <code>billingCycle(dates)</code>.</p>
+<p>Implement <code>billingCycle(dates)</code>. Return:</p>
+<ul>
+  <li><code>"weekly"</code> if every gap is 7 days.</li>
+  <li><code>"biweekly"</code> if every gap is 14 days.</li>
+  <li><code>"monthly"</code> if the dates fall in consecutive calendar months and all of them are on one anchor day D.</li>
+  <li><code>"yearly"</code> if the dates fall in the same month of consecutive years and all of them are on one anchor day D.</li>
+  <li><code>"none"</code> otherwise.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -114,25 +113,27 @@ a leap year), March 31 and April 30.</p>
       goal: 'Group by merchant, filter, classify, predict',
       description: 'Find every subscription in a statement and its next charge.',
       statement: `
-<p>A statement is a list of transactions <code>[date, merchant, amount]</code>,
-in any order. The amount is a string with two decimals, such as
-<code>"15.99"</code>. A merchant is a <em>subscription</em> when all of these
-hold for its transactions:</p>
+<p>You are now given a statement: a list of transactions
+<code>[date, merchant, amount]</code>, in any order. The amount is a string
+with two decimals, such as <code>"15.99"</code>.</p>
+<p>A merchant is a <strong>subscription</strong> if all of these hold for its
+transactions:</p>
 <ul>
-  <li>there are at least 3 of them;</li>
-  <li>they all have the same amount;</li>
-  <li>no two of them are on the same date;</li>
-  <li>their dates, sorted, have a cycle other than <code>"none"</code> under the level 2 rules.</li>
+  <li>There are at least 3 of them.</li>
+  <li>They all have the same amount.</li>
+  <li>No two of them are on the same date.</li>
+  <li>Their dates, sorted, have a cycle other than <code>"none"</code> under the level 2 rules.</li>
 </ul>
-<p>For each subscription return <code>[merchant, cycle, nextDate]</code>,
-sorted by merchant name (plain string order, so capitals come first).
-<code>nextDate</code> is when the next charge is due: 7 or 14 days after the
-last charge for a weekly or biweekly cycle; for a monthly cycle, the anchor
-day of the month after the last charge; for a yearly cycle, the anchor day in
-the same month one year later. The anchor day is the largest day of the month
-among the merchant's charges, and a month too short for it uses its last
-day.</p>
-<p>Write <code>recurringCharges(transactions)</code>.</p>
+<p>Implement <code>recurringCharges(transactions)</code>. For each
+subscription, return <code>[merchant, cycle, nextDate]</code>, sorted by
+merchant name (plain string order, so capitals come first).</p>
+<p><code>nextDate</code> is when the next charge is due:</p>
+<ul>
+  <li>Weekly or biweekly: 7 or 14 days after the last charge.</li>
+  <li>Monthly: the anchor day of the month after the last charge.</li>
+  <li>Yearly: the anchor day in the same month one year later.</li>
+  <li>The anchor day is the largest day of the month among the merchant's charges. A month too short for it uses its last day.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -140,10 +141,9 @@ day.</p>
   <li>A merchant name is 1 to 20 letters, digits and spaces, compared exactly.</li>
   <li>Every date is valid, and every next date is at most 2100-12-31.</li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case has 4,000 merchants, most of them
-one-off purchases. Scanning the whole statement once per merchant is 4,000
-passes over 6,500 rows. How do you
-get every merchant's charges in one pass?</p>
+<p><strong>Follow-up:</strong> a hidden case has 4,000 merchants over 6,500
+rows, most of them one-off purchases. Can you collect every merchant's
+charges in one pass?</p>
 `,
     },
   ],

@@ -9,17 +9,17 @@ import starterPython from './hubspot-frequent-substring.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Report which substrings of a text occur most often, in three levels.</p>
-
-<p>Levels 1 and 2 are methods of <code>class Solution</code> in Python, or
-functions in JavaScript. Level 3 lets the text grow between questions, so it is
-a design problem: a class whose methods the judge calls in sequence.</p>
-
-<p>Throughout, a substring of length <code>k</code> is <code>k</code>
-consecutive characters of the text, and occurrences may overlap: in
-<code>"aaaa"</code> the substring <code>"aa"</code> occurs 3 times, starting at
-positions 0, 1 and 2. The first occurrence of a substring is the one with the
-smallest start position.</p>
+<p>You are given a string <code>text</code>. Report which substrings of it
+occur most often.</p>
+<p>A <strong>substring of length <code>k</code></strong> is <code>k</code>
+consecutive characters of the text. Occurrences may overlap: in
+<code>"aaaa"</code>, <code>"aa"</code> occurs 3 times, starting at positions
+0, 1 and 2. The <strong>first occurrence</strong> of a substring is the one
+with the smallest start position.</p>
+<p>Levels 1 and 2 are methods of the provided <code>Solution</code> class
+(top-level functions in JavaScript). In level 3 the text grows between
+queries, so it is a design problem: a class whose methods the judge calls in
+sequence.</p>
 `
 
 const source = `
@@ -56,15 +56,13 @@ export const hubspotFrequentSubstring: Problem = {
       goal: 'Count overlapping windows and break ties by first occurrence',
       description: 'Return the most frequent substring of length k.',
       statement: `
-<p>Given a string <code>text</code> and an integer <code>k</code>, return the
-substring of length <code>k</code> that occurs most often in
-<code>text</code>.</p>
+<p>Implement <code>mostFrequent(text, k)</code>. Return the substring of
+length <code>k</code> that occurs most often in <code>text</code>.</p>
 <ul>
-  <li>Every occurrence counts, including ones that overlap.</li>
-  <li>When several substrings share the highest count, return the one whose first occurrence starts earliest in the text. The tie-break is about position, not the alphabet.</li>
-  <li>Return <code>""</code> when the text is shorter than <code>k</code>.</li>
+  <li>Every occurrence counts, including overlapping ones.</li>
+  <li>If several substrings share the highest count, return the one whose first occurrence starts earliest. The tie-break is by position, not alphabetical order.</li>
+  <li>Return <code>""</code> if the text is shorter than <code>k</code>.</li>
 </ul>
-<p>Write <code>mostFrequent(text, k)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -81,17 +79,16 @@ substring of length <code>k</code> that occurs most often in
       goal: 'Rank every substring with the same rule',
       description: 'Return up to n substrings of length k, most frequent first.',
       statement: `
-<p>Given <code>text</code>, <code>k</code> and an integer <code>n</code>,
-return up to <code>n</code> distinct substrings of length <code>k</code>, most
-frequent first.</p>
+<p>Implement <code>topFrequent(text, k, n)</code>. Return up to
+<code>n</code> distinct substrings of length <code>k</code>, most frequent
+first. The order of the list is judged.</p>
 <ul>
   <li>A higher count comes first.</li>
-  <li>Substrings with equal counts come in order of their first occurrence, earliest first. This is the level 1 tie-break applied to the whole list.</li>
-  <li>Return every distinct substring of length <code>k</code> when there are fewer than <code>n</code>.</li>
-  <li>Return an empty list when <code>n</code> is 0 or the text is shorter than <code>k</code>.</li>
-  <li>When <code>n</code> is at least 1, the first entry is always <code>mostFrequent(text, k)</code>.</li>
+  <li>Substrings with equal counts are ordered by first occurrence, earliest first. This is the level 1 tie-break applied to the whole list.</li>
+  <li>If there are fewer than <code>n</code> distinct substrings of length <code>k</code>, return all of them.</li>
+  <li>Return an empty list if <code>n</code> is 0 or the text is shorter than <code>k</code>.</li>
+  <li>If <code>n</code> is at least 1, the first entry is always <code>mostFrequent(text, k)</code>.</li>
 </ul>
-<p>Write <code>topFrequent(text, k, n)</code>. The order of the list is judged.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -108,31 +105,31 @@ frequent first.</p>
       description: 'Let text arrive in chunks and keep every answer current.',
       statement: `
 <p>The text now arrives in chunks. Implement the <code>SubstringStream</code>
-class, which answers the same two questions over everything read so far
-without reading the whole text again for every question:</p>
+class. It answers the same two queries over all text read so far, without
+rereading the whole text for every query.</p>
 <ul>
   <li><code>SubstringStream(string text)</code> starts a stream whose text is <code>text</code>, which may be empty.</li>
-  <li><code>int add(string chunk)</code> appends <code>chunk</code> to the end of the text and returns the length of the whole text after the append. A substring may start in one chunk and end in a later one, and it counts like any other occurrence.</li>
-  <li><code>string leader(int k)</code> returns what <code>mostFrequent</code> returns for the whole text read so far.</li>
-  <li><code>List[str] ranking(int k, int n)</code> returns what <code>topFrequent</code> returns for the whole text read so far.</li>
+  <li><code>int add(string chunk)</code> appends <code>chunk</code> to the end of the text. Returns the length of the whole text after the append. A substring may start in one chunk and end in a later one, and it counts like any other occurrence.</li>
+  <li><code>string leader(int k)</code> returns what <code>mostFrequent</code> returns for all text read so far.</li>
+  <li><code>List[str] ranking(int k, int n)</code> returns what <code>topFrequent</code> returns for all text read so far.</li>
 </ul>
-<p>Positions for the tie-break are positions in the whole text, so a substring
-first seen in an earlier chunk beats one first seen in a later chunk.</p>
+<p>Tie-break positions are positions in the whole text, so a substring first
+seen in an earlier chunk beats one first seen in a later chunk.</p>
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+builds the object with the first operation and calls the rest in order. The
+expected output is each call's return value, with <code>null</code> for the
+constructor.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>Each chunk is non-empty and holds only the letters <code>a</code> to <code>z</code>.</li>
   <li>At most <code>5 * 10<sup>3</sup></code> calls in total, over at most 5 distinct values of <code>k</code>.</li>
   <li><code>add</code> runs in time proportional to the length of its chunk.</li>
-  <li>After the first <code>leader(k)</code> for a given <code>k</code>, the next one runs in time proportional to <code>k</code> times the characters appended since. It must not read the earlier text again. <code>ranking</code> may also sort the distinct substrings.</li>
+  <li>After the first <code>leader(k)</code> for a given <code>k</code>, the next one runs in time proportional to <code>k</code> times the characters appended since. It must not reread the earlier text. <code>ranking</code> may also sort the distinct substrings.</li>
 </ul>
 <p><strong>Follow-up:</strong> two hidden cases append 1,300 and 1,500 chunks
-and ask for the <code>leader</code> twice after every one of them. A solution
-that recounts the whole text on each query is correct and still times out
-there.</p>
+and call <code>leader</code> twice after each one. A solution that recounts
+the whole text on each query is correct but times out. Can yours pass?</p>
 `,
     },
   ],

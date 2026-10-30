@@ -9,14 +9,14 @@ import starterPython from './microsoft-file-system.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build an in-memory file system, <code>FileSystem</code>. It holds
+<p>Implement an in-memory file system, <code>FileSystem</code>. It holds
 directories and files under one root, <code>"/"</code>, and every path is
-absolute. Each level adds to the same class.</p>
+absolute. Each level adds methods to the same class.</p>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+builds the object with the first operation and calls the rest in order. The
+expected output is each call's return value, with <code>null</code> for the
+constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -69,18 +69,14 @@ export const microsoftFileSystem: Problem = {
       goal: 'A tree of nodes, one path walk per call',
       description: 'List a directory, make directories, append to a file and read it back.',
       statement: `
-<p>Implement the <code>FileSystem</code> class. The constructor,
-<code>FileSystem()</code>, starts with nothing but the root directory,
+<p>Implement the following methods in the <code>FileSystem</code> class. The
+constructor, <code>FileSystem()</code>, starts with only the root directory,
 <code>"/"</code>.</p>
-<p>Two methods write:</p>
 <ul>
-  <li><code>void mkdir(string path)</code> creates the directory <code>path</code>, along with any directory above it that is missing. On a directory that is already there it does nothing.</li>
-  <li><code>void addContentToFile(string filePath, string content)</code> writes <code>content</code> at the end of the file. A file that is not there yet counts as empty, so the first call creates it holding exactly <code>content</code>, plus any directory above it that is missing.</li>
-</ul>
-<p>Two methods read:</p>
-<ul>
+  <li><code>void mkdir(string path)</code> creates the directory <code>path</code>, along with any missing parent directories. Does nothing if the directory already exists.</li>
+  <li><code>void addContentToFile(string filePath, string content)</code> appends <code>content</code> to the file. A file that does not exist yet counts as empty, so the first call creates it holding exactly <code>content</code>, along with any missing parent directories.</li>
   <li><code>string readContentFromFile(string filePath)</code> returns the whole content of the file.</li>
-  <li><code>List&lt;string&gt; ls(string path)</code> lists what is at <code>path</code>. For a directory, that is the name of everything directly inside it, files and directories together, sorted as plain strings. For a file, it is a list with one entry: the file's own name.</li>
+  <li><code>List&lt;string&gt; ls(string path)</code> lists what is at <code>path</code>. For a directory, returns the names of everything directly inside it, files and directories together, sorted as plain strings. For a file, returns a list with one entry: the file's own name.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -93,11 +89,11 @@ export const microsoftFileSystem: Problem = {
   <li>At most <code>1.2 * 10<sup>4</sup></code> calls per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case writes 6,000 files under
-directories up to six levels deep, then makes 3,000 <code>ls</code> and
-3,000 reads, with a 400 ms limit. Keeping one flat map from full path to
-content gives right answers, but then every <code>ls</code> has to scan every
-path for the ones under it. Can you make each call cost the length of its
-path, plus sorting the names for <code>ls</code>?</p>
+directories up to six levels deep, then makes 3,000 <code>ls</code> calls and
+3,000 reads, with a 400 ms limit. A flat map from full path to content gives
+correct answers, but then every <code>ls</code> scans every path. Can each
+call cost the length of its path, plus sorting the names for
+<code>ls</code>?</p>
 `,
     },
     {
@@ -107,13 +103,13 @@ path, plus sorting the names for <code>ls</code>?</p>
       goal: 'Unlink a subtree, then add up a subtree',
       description: 'Remove a file or a whole directory, and report how much content sits under a path.',
       statement: `
-<p>Add two methods:</p>
+<p>Add two methods. All level 1 rules still apply.</p>
 <ul>
-  <li><code>boolean rm(string path)</code> removes the file or directory at <code>path</code>. A directory goes with everything inside it. Returns <code>true</code> if something was removed, and <code>false</code> if nothing was at <code>path</code>.</li>
-  <li><code>int du(string path)</code> returns the total length of the content of every file at or under <code>path</code>: the file's own length for a file, the sum over everything inside for a directory, and <code>0</code> for a directory with no files. Returns <code>-1</code> if nothing is at <code>path</code>.</li>
+  <li><code>boolean rm(string path)</code> removes the file or directory at <code>path</code>. A directory is removed with everything inside it. Returns <code>true</code> if something was removed, and <code>false</code> if nothing was at <code>path</code>.</li>
+  <li><code>int du(string path)</code> returns the total content length of every file at or under <code>path</code>: the file's own length for a file, the sum over everything inside for a directory, and <code>0</code> for a directory with no files. Returns <code>-1</code> if nothing is at <code>path</code>.</li>
 </ul>
-<p>After a remove, the path is free again. It can be made again as either a
-file or a directory.</p>
+<p>After a removal, the path is free again. It can be created again as
+either a file or a directory.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -121,8 +117,8 @@ file or a directory.</p>
   <li><code>rm</code> is never called on <code>"/"</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> <code>du</code> here walks the whole
-subtree. How would you make <code>du</code> O(depth), and what would each
-write then have to update?</p>
+subtree. Could <code>du</code> be O(depth), and what would each write then
+have to update?</p>
 `,
     },
     {
@@ -133,14 +129,14 @@ write then have to update?</p>
       goal: 'Rename by relinking one node',
       description: 'Move or rename a file or directory, refusing the moves that would break the tree.',
       statement: `
-<p>Add one method:</p>
+<p>Add one method. All level 1 and 2 rules still apply.</p>
 <ul>
-  <li><code>boolean mv(string src, string dst)</code> moves the file or directory at <code>src</code> so that it lives at <code>dst</code>, taking everything inside it along. The last name of <code>dst</code> becomes its new name, so a move within one directory is a rename. Returns <code>true</code> if it moved.</li>
+  <li><code>boolean mv(string src, string dst)</code> moves the file or directory at <code>src</code> to <code>dst</code>, with everything inside it. The last name in <code>dst</code> becomes its new name, so a move within one directory is a rename. Returns <code>true</code> if it moved.</li>
 </ul>
-<p>Nothing changes and <code>mv</code> returns <code>false</code> when:</p>
+<p><code>mv</code> returns <code>false</code> and changes nothing if:</p>
 <ul>
   <li>nothing is at <code>src</code>;</li>
-  <li>the directory that should hold <code>dst</code> does not exist, or is a file;</li>
+  <li>the parent directory of <code>dst</code> does not exist, or is a file;</li>
   <li>something is already at <code>dst</code> (a move never overwrites, and moving a path onto itself counts);</li>
   <li><code>dst</code> is inside <code>src</code>, since a directory cannot move into itself.</li>
 </ul>

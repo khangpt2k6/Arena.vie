@@ -9,12 +9,10 @@ import starterPython from './meta-valid-palindrome.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Three palindrome checks on one string, each a step up from the last. Each
-level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
-<p>The levels are LeetCode 125, 680 and 1216 as they stand. A Meta coding
-round is two problems in 45 minutes, so the first two levels are worth doing
-against the clock: about 10 minutes each, talking the whole way.</p>
+<p>You are given a string <code>s</code>. Check whether it is a palindrome
+under three increasingly loose rules: LeetCode 125, 680 and 1216.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -71,25 +69,24 @@ export const metaValidPalindrome: Problem = {
       minutes: 10,
       title: 'Letters and digits only',
       goal: 'Two pointers that skip what does not count',
-      description: 'LeetCode 125: ignore case and anything that is not a letter or digit.',
+      description: 'LeetCode 125: ignore case and non-alphanumeric characters.',
       statement: `
-<p>Lowercase every letter of <code>s</code> and throw away everything that
-is not a letter or a digit. If what is left is the same read backwards,
-<code>s</code> counts as a palindrome.</p>
-<p>Write <code>isPalindrome(s)</code>, returning <code>true</code> or
-<code>false</code>.</p>
+<p>Implement <code>isPalindrome(s)</code>. Lowercase every letter of
+<code>s</code> and remove every character that is not a letter or a digit.
+Return <code>true</code> if the result reads the same backward, and
+<code>false</code> otherwise.</p>
 <ul>
-  <li>Letters are <code>a</code> to <code>z</code> in either case, and digits are <code>0</code> to <code>9</code>. Spaces, punctuation and every other symbol are skipped.</li>
+  <li>Letters are <code>a</code> to <code>z</code> in either case, and digits are <code>0</code> to <code>9</code>. Spaces, punctuation and all other symbols are removed.</li>
   <li>Digits are kept and compared like letters, so <code>"4G"</code> is not a palindrome: 4 and g differ.</li>
-  <li>If nothing is left after filtering, the answer is <code>true</code>.</li>
+  <li>If nothing is left after filtering, return <code>true</code>.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> has 0 to 2 * 10<sup>5</sup> characters, all printable ASCII.</li>
 </ul>
-<p><strong>Follow-up:</strong> the filtered, lowercased copy costs O(n)
-extra memory. Can you compare in place with O(1) extra space?</p>
+<p><strong>Follow-up:</strong> a filtered, lowercased copy costs O(n) extra
+memory. Can you do it with O(1) extra space?</p>
 `,
     },
     {
@@ -97,16 +94,15 @@ extra memory. Can you compare in place with O(1) extra space?</p>
       minutes: 10,
       title: 'One deletion',
       goal: 'Branch once at the first mismatch',
-      description: 'LeetCode 680: may deleting at most one character make it a palindrome?',
+      description: 'LeetCode 680: can deleting at most one character make it a palindrome?',
       statement: `
-<p>From here on <code>s</code> is lowercase letters only. You may delete
-one character of <code>s</code>, or none. Write
-<code>validPalindrome(s)</code>: return <code>true</code> if that is enough
-to make <code>s</code> a palindrome, and <code>false</code> if it is
-not.</p>
+<p>From this level on, <code>s</code> contains lowercase letters only.</p>
+<p>Implement <code>validPalindrome(s)</code>. Return <code>true</code> if
+deleting at most one character makes <code>s</code> a palindrome, and
+<code>false</code> otherwise.</p>
 <ul>
-  <li>A string that is a palindrome already needs no deletion, so it returns <code>true</code>.</li>
-  <li>The deleted character can sit anywhere, the first and last positions included.</li>
+  <li>A string that is already a palindrome needs no deletion, so return <code>true</code>.</li>
+  <li>The deleted character can be anywhere, including the first and last positions.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -123,15 +119,13 @@ a 1 second limit. Can you do it in O(n)?</p>
       minutes: 15,
       title: 'k deletions',
       goal: 'The cheapest fix for every substring',
-      description: 'LeetCode 1216: may deleting at most k characters make it a palindrome?',
+      description: 'LeetCode 1216: can deleting at most k characters make it a palindrome?',
       statement: `
-<p>Now you may delete up to <code>k</code> characters. Write
-<code>isValidPalindrome(s, k)</code>: return <code>true</code> if some set of
-at most <code>k</code> deletions leaves a palindrome, and
+<p>Implement <code>isValidPalindrome(s, k)</code>. Return <code>true</code>
+if deleting at most <code>k</code> characters can leave a palindrome, and
 <code>false</code> otherwise.</p>
 <ul>
-  <li>With <code>k = 0</code>, <code>s</code> has to be a palindrome as it stands.</li>
-  <li>Level 2's move, skipping one side at the first mismatch, is not enough on its own any more: with several deletions, an early choice can turn out wrong later.</li>
+  <li>With <code>k = 0</code>, <code>s</code> must already be a palindrome.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -140,10 +134,9 @@ at most <code>k</code> deletions leaves a palindrome, and
   <li><code>k</code> is between 0 and the length of <code>s</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> branching both ways at every mismatch is
-exponential. Hidden cases have 1,000 characters with an 8 second limit, so
-the answer has to be O(n<sup>2</sup>). A memoized recursion can go 1,000
-calls deep, which is the default Python recursion limit, so raise the limit
-or fill a table bottom up.</p>
+exponential. Hidden cases have 1,000 characters with an 8 second limit. Can
+you do it in O(n<sup>2</sup>)? Note that 1,000 nested calls reaches the
+default Python recursion limit.</p>
 `,
     },
   ],

@@ -9,35 +9,33 @@ import starterPython from './mongodb-avoid-flood.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A city keeps a calendar of <code>rains</code>, one entry per day. An
-entry above zero names the lake that it rains on that day: an empty lake
-fills up, and a lake that is already full overflows. An entry of
-<code>0</code> is a sunny day, when one lake of your choice can be pumped
-out. Pumping a lake that is already empty changes nothing. Every lake starts
-empty, and lake numbers can be any positive integer.</p>
-<p>Plan the pumping so that no lake ever overflows, and return the plan as
-an array of the same length:</p>
+<p>You are given an array <code>rains</code>, one entry per day.</p>
+<ul>
+  <li>An entry above zero is a rainy day on that numbered lake. If the lake is empty, it fills up. If the lake is already full, it <strong>overflows</strong>.</li>
+  <li>An entry of <code>0</code> is a sunny day. On a sunny day you pump out one lake of your choice. Pumping an empty lake changes nothing.</li>
+  <li>Every lake starts empty. Lake numbers can be any positive integer.</li>
+</ul>
+<p>Implement <code>avoidFlood(rains)</code>. Plan the pumping so that no lake
+ever overflows. Return the plan as an array of the same length:</p>
 <ul>
   <li><code>-1</code> for every rainy day.</li>
   <li>For a sunny day, the lake pumped that day.</li>
-  <li>If every plan lets some lake overflow, an empty array.</li>
+  <li>If every plan lets some lake overflow, return an empty array.</li>
 </ul>
-<p>Many plans can work. The judge compares exactly, so build this one:</p>
+<p>Many plans can work. The judge compares exactly, so return this one:</p>
 <ul>
   <li>Go through the days in order. When it rains on day <code>j</code> on a lake that is already full, that lake must have been pumped on a sunny day after its last rain and before <code>j</code>. Use the <strong>earliest</strong> such sunny day that no other lake has claimed.</li>
   <li>A sunny day that no lake needs pumps lake <code>1</code>.</li>
 </ul>
-<p>Write <code>avoidFlood(rains)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= rains.length &lt;= 20,000</code></li>
   <li><code>0 &lt;= rains[i] &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> walking forward day by day from a lake's last
-rain to find a free sunny day is O(n<sup>2</sup>) in the worst case. A hidden
-case fills 6,000 lakes, then has 6,000 sunny days, then fills every lake
-again, with a tight time limit. Can you find each sunny day in O(log n)?</p>
+<p><strong>Follow-up:</strong> a hidden case fills 6,000 lakes, then has
+6,000 sunny days, then fills every lake again, with a tight time limit. Can
+you find each sunny day in O(log n)?</p>
 `
 
 const source = `

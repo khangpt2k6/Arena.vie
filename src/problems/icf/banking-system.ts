@@ -5,8 +5,8 @@ import starterPython from './banking-system.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build the backend of a bank on one class, <code>Bank</code>. The requirements
-come in four levels. Each level adds methods and rules to the same class.</p>
+<p>Implement a simple banking system in one class, <code>Bank</code>. Each
+level adds methods and rules to the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -15,8 +15,7 @@ come in four levels. Each level adds methods and rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
-usually only talk it through. Code it afterwards for extra practice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 
 <h3>Accounts</h3>
 <p>An account has a string id and an integer balance. A new account has a
@@ -164,8 +163,8 @@ bank.transfer(5, "alice", "bob", 200)    # 500</code></pre>
 <p>Every account has an outgoing total. It is the sum of all amounts the
 account has sent with a successful <code>transfer</code>. A new account has an
 outgoing total of <code>0</code>.</p>
-<p>Deposits and money received from other accounts do not change the outgoing
-total.</p>
+<p>Deposits and money received from other accounts do not change the
+outgoing total.</p>
 
 <h3>Bank.top_spenders(timestamp, n)</h3>
 <p>Return the <code>n</code> accounts with the largest outgoing totals.</p>
@@ -254,8 +253,8 @@ credited yet, and <code>"CASHBACK_RECEIVED"</code> if it has.</p>
 <p>The tests check every return value. They read balances with
 <code>deposit(timestamp, account_id, 0)</code>, including after a cashback is
 due.</p>
-<p>A method that does not credit due cashback before it works returns a stale
-balance. This applies to <code>deposit</code>, <code>transfer</code> and
+<p>Every method must credit due cashback before it does its own work. This
+applies to <code>deposit</code>, <code>transfer</code> and
 <code>top_spenders</code> as well as the new methods.</p>
 
 <h3>Example</h3>
@@ -322,9 +321,8 @@ time.</p>
 
 <h3>Important</h3>
 <p>The tests check every return value.</p>
-<p>A cashback recorded at the timestamp of the call that credited it, instead
-of at its due time, gives the right current balance and a wrong
-<code>get_balance</code> result for the times in between.</p>
+<p>In the balance history, a cashback takes effect at its due time, not at
+the timestamp of the call that credited it.</p>
 
 <h3>Example</h3>
 <pre><code>bank = Bank()

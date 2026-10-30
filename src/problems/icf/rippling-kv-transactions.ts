@@ -9,17 +9,14 @@ import starterPython from './rippling-kv-transactions.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build an in-memory key-value store, <code>KeyValueStore</code>, in three
-levels. Each level adds methods or rules to the same class, so write level 1
-in a way the next level can build on.</p>
-
-<p>Keys and values are strings. Keys are case sensitive, and the empty string
-is a valid key and a valid value.</p>
-
+<p>Implement an in-memory key-value store, <code>KeyValueStore</code>. Each
+level adds methods or rules to the same class.</p>
+<p>Keys and values are strings. Keys are case sensitive. The empty string is a
+valid key and a valid value.</p>
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -71,8 +68,8 @@ export const ripplingKvTransactions: Problem = {
 <ul>
   <li><code>KeyValueStore()</code> creates an empty store.</li>
   <li><code>void set(string key, string value)</code> stores <code>value</code> under <code>key</code>, replacing any value already there.</li>
-  <li><code>string get(string key)</code> returns the value stored under <code>key</code>, or <code>null</code> when the key is not in the store (<code>None</code> in Python).</li>
-  <li><code>boolean delete(string key)</code> removes <code>key</code> and returns <code>true</code> if it was in the store. If it was not, it changes nothing and returns <code>false</code>.</li>
+  <li><code>string get(string key)</code> returns the value stored under <code>key</code>. If the key is not in the store, return <code>null</code> (<code>None</code> in Python).</li>
+  <li><code>boolean delete(string key)</code> removes <code>key</code> and returns <code>true</code> if it was in the store. Otherwise, change nothing and return <code>false</code>.</li>
 </ul>
 <p>A key set to <code>""</code> exists: <code>get</code> returns <code>""</code>
 for it, not <code>null</code>, and <code>delete</code> returns
@@ -92,22 +89,23 @@ for it, not <code>null</code>, and <code>delete</code> returns
       goal: 'Changes that can be kept or thrown away together',
       description: 'Group changes so they can be applied or discarded at once.',
       statement: `
-<p>Add transactions. A transaction groups changes so that they are kept or
-thrown away together.</p>
+<p>A <strong>transaction</strong> groups changes so that they are kept or
+discarded together. All level 1 rules still apply. Implement three more
+methods:</p>
 <ul>
   <li><code>void begin()</code> opens a transaction.</li>
-  <li><code>boolean commit()</code> applies every change made in the open transaction to the store, closes the transaction and returns <code>true</code>. With no transaction open it does nothing and returns <code>false</code>.</li>
-  <li><code>boolean rollback()</code> throws away every change made in the open transaction, closes it and returns <code>true</code>. With no transaction open it does nothing and returns <code>false</code>.</li>
+  <li><code>boolean commit()</code> applies every change made in the open transaction to the store, closes the transaction and returns <code>true</code>. If no transaction is open, do nothing and return <code>false</code>.</li>
+  <li><code>boolean rollback()</code> discards every change made in the open transaction, closes it and returns <code>true</code>. If no transaction is open, do nothing and return <code>false</code>.</li>
 </ul>
 <p>While a transaction is open:</p>
 <ul>
   <li><code>set</code> and <code>delete</code> change only the transaction. The store is untouched until <code>commit</code>.</li>
   <li><code>get</code> sees the transaction's own writes and deletes first. A key the transaction has not touched is read from the store.</li>
-  <li><code>delete</code> returns <code>true</code> when <code>get</code> would have returned a value just before it. Deleting a key the store has returns <code>true</code> the first time and <code>false</code> the second time, and after a <code>commit</code> the key is gone from the store.</li>
+  <li><code>delete</code> returns <code>true</code> if <code>get</code> would have returned a value just before it. Deleting a key the store has returns <code>true</code> the first time and <code>false</code> the second time. After a <code>commit</code>, the key is gone from the store.</li>
 </ul>
 <p>With no transaction open, <code>set</code> and <code>delete</code> change the
-store at once, as in level 1. In this level a case never calls
-<code>begin</code> while a transaction is already open.</p>
+store immediately, as in level 1. In this level, <code>begin</code> is never
+called while a transaction is already open.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -123,15 +121,16 @@ store at once, as in level 1. In this level a case never calls
       goal: 'A transaction inside a transaction, with deletes that stay deleted',
       description: 'Let transactions nest, each one committing into its parent.',
       statement: `
-<p>Transactions now nest. Calling <code>begin</code> while a transaction is
-open opens a child transaction inside it, and children can have children of
-their own.</p>
+<p>Transactions can now nest. Calling <code>begin</code> while a transaction
+is open opens a child transaction inside it. Children can have children of
+their own. All level 2 rules still apply to the innermost open
+transaction.</p>
 <ul>
-  <li><code>get</code> reads from the innermost open transaction outwards. The innermost transaction that set or deleted the key decides the answer, and the store decides only when no open transaction touched the key.</li>
+  <li><code>get</code> reads from the innermost open transaction outwards. The innermost transaction that set or deleted the key decides the answer. The store decides only if no open transaction touched the key.</li>
   <li><code>set</code> and <code>delete</code> change only the innermost open transaction.</li>
-  <li><code>commit</code> closes the innermost transaction and merges its changes into its parent. Only committing the outermost transaction writes to the store. A change merged into a parent is still thrown away if the parent is rolled back later.</li>
-  <li><code>rollback</code> closes the innermost transaction only and throws away its changes. The transactions around it keep theirs.</li>
-  <li>A <code>delete</code> inside a transaction hides the key even when a parent transaction or the store has it, and the key stays hidden after that transaction is committed into its parent.</li>
+  <li><code>commit</code> closes the innermost transaction and merges its changes into its parent. Only committing the outermost transaction writes to the store. A change merged into a parent is still discarded if the parent is rolled back later.</li>
+  <li><code>rollback</code> closes only the innermost transaction and discards its changes. The enclosing transactions keep theirs.</li>
+  <li>A <code>delete</code> inside a transaction hides the key even if a parent transaction or the store has it. The key stays hidden after that transaction is committed into its parent.</li>
   <li><code>commit</code> and <code>rollback</code> still return <code>false</code> when no transaction is open.</li>
 </ul>
 <!-- examples -->
@@ -140,11 +139,10 @@ their own.</p>
   <li>At most 10 transactions are open at once.</li>
   <li>At most <code>10<sup>3</sup></code> calls per case.</li>
 </ul>
-<p><strong>Follow-up:</strong> the senior version of this round asks what
-changes when several threads call the store at once, each with its own
-transactions. Talk it through: where a lock goes, what one thread may see of
-another's open transaction, and how a <code>commit</code> detects that someone
-else changed a key it read.</p>
+<p><strong>Follow-up:</strong> what changes if several threads call the store
+at once, each with its own transactions? What may one thread see of another's
+open transaction, and what should a <code>commit</code> do if another thread
+changed a key it read?</p>
 `,
     },
   ],

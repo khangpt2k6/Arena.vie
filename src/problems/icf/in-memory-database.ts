@@ -5,10 +5,9 @@ import starterPython from './in-memory-database.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build an in-memory key-value store on one class, <code>Database</code>. Each
-key holds a set of named fields, and each field holds one string value. The
-requirements come in four levels. Each level adds methods and rules to the
-same class.</p>
+<p>Implement an in-memory key-value store in one class, <code>Database</code>.
+Each key holds a set of named <strong>fields</strong>, and each field holds one
+string value. Each level adds methods and rules to the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -17,8 +16,7 @@ same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">The whole solution is short, so all four levels count as
-core.</p>
+<p class="note">All four levels are core.</p>
 
 <h3>Records</h3>
 <ul>
@@ -242,8 +240,7 @@ db.scan_by_prefix(2, "k", "al")    # ["alpha(1)"]</code></pre>
 
 <h3>Important</h3>
 <p>The tests check every return value.</p>
-<p>A field is already gone at exactly <code>t + ttl</code>. Treating that
-second as alive fails the test.</p>
+<p>A field is already gone at exactly <code>t + ttl</code>.</p>
 
 <h3>Example</h3>
 <pre><code>db = Database()
@@ -302,7 +299,8 @@ it.</p>
 <h3>Important</h3>
 <p>The tests check every return value.</p>
 <p>A snapshot stores the time each field had left, not the time it was going
-to expire. Restoring the old expiry time makes a field expire too early.</p>
+to expire. On restore, that remaining time counts from the restore call's
+<code>timestamp</code>.</p>
 
 <h3>Example</h3>
 <pre><code>db = Database()

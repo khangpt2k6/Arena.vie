@@ -9,15 +9,16 @@ import starterPython from './mongodb-document-query.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a small piece of a document database. A <strong>document</strong>
-is a JSON object: its values are strings, numbers, booleans, other objects
-and arrays, nested to any depth. No value is ever <code>null</code>.</p>
-<p>Level 1 finds a key anywhere in a document. Level 2 follows a dotted
-path, the way MongoDB names nested fields. Levels 3 and 4 match documents
-against a filter written in MongoDB's query language, such as
-<code>{"status": "A", "qty": {"$lt": 30}}</code>. Levels 1 to 3 each add
-one method to <code>class Solution</code> in Python, or one function in
-JavaScript. Level 4 adds no new method; it widens what level 3 accepts.</p>
+<p>You are given JSON documents. A <strong>document</strong> is a JSON
+object whose values are strings, numbers, booleans, other objects and
+arrays, nested to any depth. No value is ever <code>null</code>.</p>
+<p>Each level adds a way to read or match documents: find a key anywhere,
+follow a dotted path (the way MongoDB names nested fields), then match
+documents against a filter written in MongoDB's query language, such as
+<code>{"status": "A", "qty": {"$lt": 30}}</code>.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Levels 1 to 3 each add one
+method. Level 4 adds no new method and extends what level 3 accepts.</p>
 `
 
 const source = `
@@ -73,9 +74,10 @@ export const mongodbDocumentQuery: Problem = {
       goal: 'Depth first search over objects and arrays',
       description: 'Return the value stored under a key, wherever it is in the document.',
       statement: `
-<p>Return the value stored under <code>key</code> anywhere in
-<code>document</code>, or <code>null</code> (<code>None</code> in Python)
-if no field has that name.</p>
+<p>Implement <code>findKey(document, key)</code>. Return the value stored
+under <code>key</code> anywhere in <code>document</code>, or
+<code>null</code> (<code>None</code> in Python) if no field has that
+name.</p>
 <p>If the key appears more than once, return the first one in document
 order, searching depth first:</p>
 <ul>
@@ -83,10 +85,10 @@ order, searching depth first:</p>
   <li>Otherwise, if the field's value is an object or an array, search inside it before moving on to the next field.</li>
   <li>Search an array's elements in order. Elements that are objects or arrays are searched the same way.</li>
 </ul>
-<p>Only field names match. A string value equal to <code>key</code> is not a
-match. The value can be anything, including an object, an array,
-<code>false</code>, <code>0</code> or an empty string.</p>
-<p>Write <code>findKey(document, key)</code>.</p>
+<ul>
+  <li>Only field names match. A string value equal to <code>key</code> is not a match.</li>
+  <li>The returned value can be anything, including an object, an array, <code>false</code>, <code>0</code> or an empty string.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -102,18 +104,17 @@ match. The value can be anything, including an object, an array,
       goal: 'Walk one segment at a time',
       description: 'Follow a path like store_details.address.city, with array indexes.',
       statement: `
-<p>MongoDB names a nested field with a dotted path. Return the value at
-<code>path</code> in <code>document</code>, or <code>null</code> if the path
-leads nowhere.</p>
+<p>Implement <code>getPath(document, path)</code>. Return the value at the
+dotted <code>path</code> in <code>document</code>, or <code>null</code> if
+the path <strong>leads nowhere</strong>.</p>
 <ul>
-  <li>Split <code>path</code> on <code>"."</code>. Start at the document and take one segment at a time.</li>
+  <li>Split <code>path</code> on <code>"."</code>. Start at the document and follow one segment at a time.</li>
   <li>On an object, a segment is a field name. The field must exist.</li>
-  <li>On an array, a segment must be a whole number written in digits, such as <code>0</code> or <code>12</code>, and picks that element, counting from 0. It must be inside the array.</li>
+  <li>On an array, a segment must be a whole number written in digits, such as <code>0</code> or <code>12</code>. It picks that element, counting from 0, and must be inside the array.</li>
   <li>Anything else leads nowhere: a field name on an array, a number on an object, a missing field, an index past the end, or any segment after a plain value such as a string.</li>
 </ul>
 <p>Unlike level 1, nothing is searched. <code>"city"</code> only finds a
-field called <code>city</code> at the top of the document.</p>
-<p>Write <code>getPath(document, path)</code>.</p>
+field called <code>city</code> at the top level of the document.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -129,35 +130,36 @@ field called <code>city</code> at the top of the document.</p>
       goal: 'One predicate per operator, all must hold',
       description: 'Return the documents that match a MongoDB style filter.',
       statement: `
-<p>Return the indexes of the documents in <code>documents</code> that match
-<code>query</code>, in increasing order. <code>query</code> is an object
-whose keys are paths (as in level 2) and whose values are conditions. A
-document matches when <strong>every</strong> condition holds. An empty
-<code>query</code> matches every document.</p>
+<p>Implement <code>find(documents, query)</code>. Return the indexes of the
+documents in <code>documents</code> that match <code>query</code>, in
+increasing order.</p>
+<p><code>query</code> is an object whose keys are paths (as in level 2) and
+whose values are conditions. A document matches if <strong>every</strong>
+condition holds. An empty <code>query</code> matches every document.</p>
 <p>A condition is either a plain value, which means equality, or an
 <strong>operator object</strong>: an object whose keys all start with
 <code>$</code>. Every operator in it must hold.</p>
 <ul>
   <li><code>$eq</code>: the field equals the value. A plain value is short for <code>$eq</code>.</li>
   <li><code>$ne</code>: not <code>$eq</code>. A missing field matches.</li>
-  <li><code>$gt</code>, <code>$gte</code>, <code>$lt</code>, <code>$lte</code>: compare. Only two numbers or two strings compare; anything else, a missing field included, does not match.</li>
+  <li><code>$gt</code>, <code>$gte</code>, <code>$lt</code>, <code>$lte</code>: compare. Only two numbers or two strings compare. Anything else, including a missing field, does not match.</li>
   <li><code>$in</code>: the field equals one of the values in the array. <code>$nin</code>: not <code>$in</code>, so a missing field matches.</li>
-  <li><code>$exists</code>: <code>true</code> matches when the path leads somewhere, <code>false</code> when it does not.</li>
+  <li><code>$exists</code>: <code>true</code> matches if the path leads somewhere, <code>false</code> if it does not.</li>
 </ul>
-<p>Equality is JSON equality. The types must match, so <code>true</code> is
-not <code>1</code> and <code>"12"</code> is not <code>12</code>, while
-<code>8</code> and <code>8.0</code> are equal. Arrays are equal when they
-hold equal elements in the same order. Objects are equal when they have the
-same keys with equal values, in any order. Strings compare character by
-character, as they do in Python and JavaScript.</p>
-<p>At this level a filter's path never leads to an array, except to compare
-it whole with <code>$eq</code> or a plain value.</p>
-<p>Write <code>find(documents, query)</code>.</p>
+<p>Equality is JSON equality:</p>
+<ul>
+  <li>Types must match: <code>true</code> is not <code>1</code>, and <code>"12"</code> is not <code>12</code>. <code>8</code> and <code>8.0</code> are equal.</li>
+  <li>Arrays are equal if they hold equal elements in the same order.</li>
+  <li>Objects are equal if they have the same keys with equal values, in any order.</li>
+  <li>Strings compare character by character, as they do in Python and JavaScript.</li>
+</ul>
+<p>In this level, a filter's path never leads to an array, except to compare
+the whole array with <code>$eq</code> or a plain value.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>At most 300 documents, each like the ones in levels 1 and 2.</li>
-  <li>Operators other than the ones above never appear at this level.</li>
+  <li>Operators other than the ones above never appear in this level.</li>
 </ul>
 `,
     },
@@ -169,14 +171,16 @@ it whole with <code>$eq</code> or a plain value.</p>
       goal: 'Recurse on the filter, then any element of an array',
       description: '$and, $or, $nor and $not, and fields that hold arrays.',
       statement: `
-<p>Extend <code>find</code> with logic and with MongoDB's rule for arrays.</p>
+<p>Extend <code>find</code> with logic operators and with MongoDB's rule for
+arrays. All level 3 rules still apply.</p>
 <ul>
-  <li><code>{"$and": [q1, q2, ...]}</code> matches when every <code>q</code> matches, <code>{"$or": [...]}</code> when at least one does, and <code>{"$nor": [...]}</code> when none does. Each <code>q</code> is a whole query, so these nest. They can sit next to ordinary path conditions in the same object, and all of them must hold.</li>
-  <li><code>{"path": {"$not": {...}}}</code> matches exactly when the operator object inside does not. A missing field therefore matches <code>$not</code>.</li>
-  <li>When a path leads to an array, <code>$eq</code>, a plain value, <code>$gt</code>, <code>$gte</code>, <code>$lt</code>, <code>$lte</code> and <code>$in</code> match if the array as a whole matches, <strong>or</strong> if at least one element matches. Each operator is checked on its own, so <code>{"$gt": 80, "$lt": 85}</code> may be met by two different elements.</li>
-  <li><code>$ne</code> and <code>$nin</code> stay the opposite of <code>$eq</code> and <code>$in</code>: on an array, <code>{"$ne": "db"}</code> means no element is <code>"db"</code>. <code>$exists</code> does not look inside arrays.</li>
+  <li><code>{"$and": [q1, q2, ...]}</code> matches if every <code>q</code> matches. <code>{"$or": [...]}</code> matches if at least one does. <code>{"$nor": [...]}</code> matches if none does. Each <code>q</code> is a whole query, so these nest. They can appear next to ordinary path conditions in the same object, and all of them must hold.</li>
+  <li><code>{"path": {"$not": {...}}}</code> matches exactly when the operator object inside does not. So a missing field matches <code>$not</code>.</li>
+  <li>When a path leads to an array, <code>$eq</code>, a plain value, <code>$gt</code>, <code>$gte</code>, <code>$lt</code>, <code>$lte</code> and <code>$in</code> match if the whole array matches, <strong>or</strong> if at least one element matches. Each operator is checked on its own, so <code>{"$gt": 80, "$lt": 85}</code> may be met by two different elements.</li>
+  <li><code>$ne</code> and <code>$nin</code> stay the opposite of <code>$eq</code> and <code>$in</code>: on an array, <code>{"$ne": "db"}</code> means no element is <code>"db"</code>.</li>
+  <li><code>$exists</code> does not look inside arrays.</li>
 </ul>
-<p>An index in a path still picks one element, as at level 2. A path never
+<p>An index in a path still picks one element, as in level 2. A path never
 needs to go through an array without an index.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>

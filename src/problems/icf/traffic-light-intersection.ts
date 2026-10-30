@@ -5,10 +5,9 @@ import starterPython from './traffic-light-intersection.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build the traffic light controller for one road junction. The approaches
-take the green one at a time. Time moves only when the caller ticks the
-junction. The requirements come in four levels. Each level adds methods and
-rules to the same class.</p>
+<p>Implement the traffic light controller for one road junction. The
+approaches take the green one at a time. Time moves only when the caller
+ticks the junction. Each level adds methods and rules to the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -17,13 +16,12 @@ rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
-usually only talk it through. Code it afterwards for extra practice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 
 <h3>Approaches</h3>
 <ul>
   <li><code>directions</code> lists the approaches, for example <code>["north", "east"]</code>. The list order is the order in which the approaches take the green.</li>
-  <li>Each approach shows one colour: <code>"green"</code>, <code>"yellow"</code> or <code>"red"</code>.</li>
+  <li>Each approach shows one color: <code>"green"</code>, <code>"yellow"</code> or <code>"red"</code>.</li>
   <li>At most one approach is green or yellow at any tick. Every other approach is red.</li>
   <li>Direction names are compared exactly.</li>
 </ul>
@@ -110,7 +108,7 @@ again at tick 6.</p>
 </ul>
 
 <h3>Intersection.light(direction)</h3>
-<p>Return the colour of the approach now: <code>"green"</code>,
+<p>Return the current color of the approach: <code>"green"</code>,
 <code>"yellow"</code> or <code>"red"</code>.</p>
 
 <h3>Intersection.green()</h3>

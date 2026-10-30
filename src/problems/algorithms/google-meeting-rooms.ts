@@ -9,14 +9,14 @@ import starterPython from './google-meeting-rooms.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Meetings are given as <code>[start, end]</code>. A meeting holds its room
-from <code>start</code> up to <code>end</code> but not at <code>end</code>,
-so a meeting that starts at 5 can use the room of one that ended at 5. Each
-level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
-<p>Level 1 is LeetCode 253, Meeting Rooms II. Level 2 names the room each
-meeting gets. Level 3 is LeetCode 2402, Meeting Rooms III: a fixed number of
-rooms and meetings that have to wait.</p>
+<p>You are given meetings as <code>[start, end]</code> pairs. A meeting holds
+its room from <code>start</code> up to, but not including, <code>end</code>.
+A meeting that starts at 5 can use the room of one that ends at 5.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 is LeetCode 253, Meeting Rooms II. Level 2 assigns a room to each meeting.
+Level 3 is LeetCode 2402, Meeting Rooms III: a fixed number of rooms, and
+meetings that have to wait.</p>
 `
 
 const source = `
@@ -74,15 +74,16 @@ export const googleMeetingRooms: Problem = {
       description: 'LeetCode 253, Meeting Rooms II.',
       statement: `
 <p>Each entry of <code>intervals</code> is a meeting
-<code>[start, end]</code>. Return the smallest number of rooms that can hold
-all of them, with no two meetings in the same room at the same time.</p>
+<code>[start, end]</code>.</p>
+<p>Implement <code>minMeetingRooms(intervals)</code>. Return the smallest
+number of rooms that can hold all meetings, with no two meetings in the same
+room at the same time.</p>
 <ul>
   <li>A meeting uses its room from <code>start</code> up to, but not
   including, <code>end</code>. <code>[1, 5]</code> and <code>[5, 9]</code>
   can share a room.</li>
-  <li>Meetings come in any order, and the same meeting may appear twice.</li>
+  <li>Meetings are in any order, and the same meeting may appear twice.</li>
 </ul>
-<p>Write <code>minMeetingRooms(intervals)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -101,23 +102,21 @@ meetings with a time limit. Can you do it in O(n log n)?</p>
       goal: 'Name the room, lowest number first',
       description: 'Assign every meeting a room number, reusing the lowest free one.',
       statement: `
-<p>Now give every meeting a room. Rooms are numbered from 0. Go through the
-meetings by start time, and on equal start times by their position in
-<code>intervals</code>. When a meeting starts:</p>
+<p>Implement <code>assignRooms(intervals)</code>. Return the room number of
+each meeting, in the order of <code>intervals</code>.</p>
+<p>Rooms are numbered from 0. Process meetings by start time. Break ties by
+position in <code>intervals</code>. When a meeting starts:</p>
 <ol>
-  <li>every room whose meeting has ended (its end is at or before this start) is free again;</li>
-  <li>the meeting takes the lowest-numbered free room;</li>
-  <li>if no room is free, it opens a new room, numbered one more than the highest so far.</li>
+  <li>Every room whose meeting has ended (end at or before this start) becomes free.</li>
+  <li>The meeting takes the lowest-numbered free room.</li>
+  <li>If no room is free, it opens a new room, numbered one more than the highest so far.</li>
 </ol>
-<p>Return the room number of each meeting, in the order of
-<code>intervals</code>.</p>
-<p>Write <code>assignRooms(intervals)</code>.</p>
+<p>The number of rooms opened equals the level 1 answer.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>Same as level 1.</li>
 </ul>
-<p>The number of rooms opened is the level 1 answer.</p>
 <p><strong>Follow-up:</strong> scanning every room for a free one is O(n)
 per meeting, and a hidden case opens thousands of rooms. Can you keep each
 meeting at O(log n)?</p>
@@ -131,16 +130,17 @@ meeting at O(log n)?</p>
       description: 'LeetCode 2402, Meeting Rooms III: n rooms, delays, the busiest room.',
       statement: `
 <p>There are exactly <code>n</code> rooms, numbered <code>0</code> to
-<code>n - 1</code>, and every start time in <code>meetings</code> is
-different. Go through the meetings by start time:</p>
+<code>n - 1</code>. Every start time in <code>meetings</code> is
+different.</p>
+<p>Implement <code>mostBooked(n, meetings)</code>. Return the room that held
+the most meetings. On a tie, return the lowest room number.</p>
+<p>Process meetings by start time:</p>
 <ol>
-  <li>rooms whose meeting has ended are free again;</li>
-  <li>if a room is free, the meeting takes the lowest-numbered free room and runs at its own time;</li>
-  <li>if none is free, the meeting waits for the room that frees up first (the lowest-numbered one if several free at the same moment), then runs there for its original length. A meeting that waited still keeps its place in the order: it goes before any meeting with a later original start.</li>
+  <li>Rooms whose meeting has ended become free.</li>
+  <li>If a room is free, the meeting takes the lowest-numbered free room and runs at its own time.</li>
+  <li>If no room is free, the meeting waits for the room that frees up first (the lowest-numbered one if several free at the same moment). It then runs there for its original length.</li>
+  <li>A meeting that waited keeps its place in the order: it goes before any meeting with a later original start.</li>
 </ol>
-<p>Return the room that held the most meetings. On a tie, return the lowest
-room number.</p>
-<p>Write <code>mostBooked(n, meetings)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

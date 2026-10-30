@@ -9,26 +9,21 @@ import starterPython from './notion-top-errors.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A service writes one log record per request. Each record is a JSON
-object with these fields:</p>
+<p>You are given the logs of a service that writes one record per request.
+Each record is a JSON object with these fields:</p>
 <ul>
-  <li><code>"timestamp"</code>: an integer, seconds.</li>
+  <li><code>"timestamp"</code>: an integer, in seconds.</li>
   <li><code>"status"</code>: an integer, the HTTP status of the response.</li>
   <li><code>"error"</code>: a string naming what went wrong. It may be missing or <code>null</code>.</li>
-  <li>Any other fields, such as <code>"path"</code>, which you ignore.</li>
+  <li>Other fields, such as <code>"path"</code>, which you ignore.</li>
 </ul>
-<p>A record is an <em>error</em> when its status is <code>400</code> or more
-and its <code>"error"</code> is a non-empty string. A window
-<code>[startTime, endTime)</code> holds the records with
-<code>startTime &lt;= timestamp &lt; endTime</code>: the start is in, the end
-is out.</p>
-<p>The answer to "top <code>k</code> errors in a window" is a list of
-<code>[error, count]</code> pairs, one per distinct error name among the
-error records in the window: highest count first, equal counts by name in
-ascending character order, and only the first <code>k</code>. If there are
-fewer than <code>k</code> names, list them all.</p>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<ul>
+  <li>A record is an <strong>error record</strong> if its status is <code>400</code> or more and its <code>"error"</code> is a non-empty string.</li>
+  <li>A <strong>window</strong> <code>[startTime, endTime)</code> holds the records with <code>startTime &lt;= timestamp &lt; endTime</code>. The start is included and the end is not.</li>
+  <li>The <strong>top <code>k</code> errors</strong> in a window is a list of <code>[error, count]</code> pairs, one per distinct error name among the error records in the window. Sort by count, highest first. Break ties by name in ascending character order. Keep only the first <code>k</code>. If there are fewer than <code>k</code> names, list them all.</li>
+</ul>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -80,16 +75,16 @@ export const notionTopErrors: Problem = {
       statement: `
 <p><code>logs</code> is a string holding a JSON array of records. Every
 record has an integer <code>"timestamp"</code> and an integer
-<code>"status"</code>. Return the top <code>k</code> errors in the window
-<code>[startTime, endTime)</code>, as described above.</p>
+<code>"status"</code>.</p>
+<p>Implement <code>topErrors(logs, startTime, endTime, k)</code>. Return the
+top <code>k</code> errors in the window <code>[startTime, endTime)</code>.
+In Python, <code>json.loads</code> parses the string. In JavaScript, use
+<code>JSON.parse</code>.</p>
 <ul>
   <li>Records are in no particular order.</li>
   <li>A record with a status below 400 never counts, even if it has an error string. A record with a status of 400 or more counts only if its error is a non-empty string.</li>
-  <li>With no error records in the window, return an empty list.</li>
+  <li>If there are no error records in the window, return an empty list.</li>
 </ul>
-<p>Write <code>topErrors(logs, startTime, endTime, k)</code>. In Python,
-<code>json.loads</code> parses the string; in JavaScript,
-<code>JSON.parse</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -106,20 +101,21 @@ record has an integer <code>"timestamp"</code> and an integer
       goal: 'Skip what does not parse or does not fit',
       description: 'The logs arrive as lines from a file, and some lines are broken.',
       statement: `
-<p>The logs now come straight from a file: <code>lines</code> is a list of
-strings, and each one should be a single JSON object. Some are not. Skip a
-line, without failing, when:</p>
+<p>The logs now come from a file. <code>lines</code> is a list of strings,
+and each one should be a single JSON object. Some are not.</p>
+<p>Implement <code>topErrorsFromLines(lines, startTime, endTime, k)</code>.
+Return the top <code>k</code> errors in <code>[startTime, endTime)</code>
+over the usable lines, the same way as level 1.</p>
+<p>Skip a line, without failing, if:</p>
 <ul>
-  <li>it is not valid JSON: cut off, blank, text after the object, single quotes;</li>
-  <li>it is valid JSON but not an object, such as an array, a number or <code>null</code>;</li>
-  <li>its <code>"timestamp"</code> or its <code>"status"</code> is missing or is not an integer. A string such as <code>"103"</code>, a decimal such as <code>500.5</code>, <code>null</code> and <code>true</code> are not integers.</li>
+  <li>It is not valid JSON: cut off, blank, text after the object, or single quotes.</li>
+  <li>It is valid JSON but not an object, such as an array, a number or <code>null</code>.</li>
+  <li>Its <code>"timestamp"</code> or <code>"status"</code> is missing or is not an integer. A string such as <code>"103"</code>, a decimal such as <code>500.5</code>, <code>null</code> and <code>true</code> are not integers.</li>
 </ul>
-<p>Spaces around an object are fine. A usable line whose <code>"error"</code>
-is missing, <code>null</code>, empty or not a string is a record without an
-error: it is not skipped, it just does not count.</p>
-<p>Return the top <code>k</code> errors in <code>[startTime, endTime)</code>
-over the usable lines, the same way as level 1. Write
-<code>topErrorsFromLines(lines, startTime, endTime, k)</code>.</p>
+<ul>
+  <li>Spaces around an object are allowed.</li>
+  <li>A usable line whose <code>"error"</code> is missing, <code>null</code>, empty or not a string is a record without an error. It is not skipped, but it does not count.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -136,12 +132,12 @@ over the usable lines, the same way as level 1. Write
       goal: 'Prepare once, answer each window fast',
       description: 'A dashboard asks for the top errors in many windows over the same logs.',
       statement: `
-<p>A dashboard shows the top errors for many time ranges over the same
-logs. <code>logs</code> is a JSON array string as in level 1, and each entry
-of <code>queries</code> is <code>[startTime, endTime, k]</code>. Return one
-answer per query, in order, each the same as level 1 would give for that
+<p>You now answer many windows over the same logs. <code>logs</code> is a
+JSON array string as in level 1, and each entry of <code>queries</code> is
+<code>[startTime, endTime, k]</code>.</p>
+<p>Implement <code>topErrorsMany(logs, queries)</code>. Return one answer per
+query, in order. Each answer is the same as level 1 would return for that
 window.</p>
-<p>Write <code>topErrorsMany(logs, queries)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -150,9 +146,8 @@ window.</p>
   <li>Each query follows the level 1 constraints.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 1,500 records and 2,500
-wide windows, with a 400 ms limit. Running level 1 once per query looks at
-every record each time and runs past it. With at most 50 names, can you
-count one name in one window with two binary searches?</p>
+wide windows, with a 400 ms limit. With at most 50 names, can you answer each
+query without looking at every record?</p>
 `,
     },
   ],

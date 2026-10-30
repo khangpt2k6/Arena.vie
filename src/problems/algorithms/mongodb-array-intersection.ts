@@ -9,14 +9,13 @@ import starterPython from './mongodb-array-intersection.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Find the values two integer arrays have in common, three ways. Level 1
-is LeetCode 349 (each shared value once), level 2 is LeetCode 350 (repeats
-count), and level 3 hands you <em>k</em> lists that are already sorted and
-asks for the values every one of them holds. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 3 is how a database answers a query with two conditions on two
+<p>You are given integer arrays. Each level asks for the values they have
+in common, under a different rule.</p>
+<p>Level 3 models how a database answers a query with conditions on two
 indexed fields: each index scan returns record ids in sorted order, and the
 query needs the ids that every scan returned.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -67,20 +66,22 @@ export const mongodbArrayIntersection: Problem = {
       goal: 'One hash set, each value reported once',
       description: 'LeetCode 349: every value in both arrays, once each.',
       statement: `
-<p>You have two lists of whole numbers, <code>nums1</code> and
-<code>nums2</code>. List the numbers that both of them contain. A number
-goes in your list once, even if it repeats in the inputs, and the list can
-be in any order.</p>
-<p>Write <code>intersection(nums1, nums2)</code>.</p>
+<p>You are given two integer arrays, <code>nums1</code> and
+<code>nums2</code>.</p>
+<p>Implement <code>intersection(nums1, nums2)</code>. Return the values that
+appear in both arrays.</p>
+<ul>
+  <li>Each value appears in the result once, even if it repeats in the inputs.</li>
+  <li>The result can be in any order.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= nums1.length, nums2.length &lt;= 7,000</code></li>
   <li><code>0 &lt;= nums1[i], nums2[i] &lt;= 10<sup>5</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> checking each value of one array against the
-whole other array is O(m &middot; n). A hidden case has 7,000 values on each
-side with a tight time limit. Can you do it in O(m + n)?</p>
+<p><strong>Follow-up:</strong> a hidden case has 7,000 values on each side
+with a tight time limit. Can you solve it in O(m + n)?</p>
 `,
     },
     {
@@ -90,11 +91,12 @@ side with a tight time limit. Can you do it in O(m + n)?</p>
       goal: 'Count one side, spend the counts on the other',
       description: 'LeetCode 350: a value appears as many times as it does in both arrays.',
       statement: `
-<p>Same inputs, but now repeats matter. Pair up equal numbers across the
-two lists, each copy used at most once: a number that <code>nums1</code>
-holds <code>a</code> times and <code>nums2</code> holds <code>b</code> times
-goes in the answer <code>min(a, b)</code> times. Any order is fine.</p>
-<p>Write <code>intersect(nums1, nums2)</code>.</p>
+<p>Implement <code>intersect(nums1, nums2)</code>. The inputs are the same
+as in level 1, but repeats now count.</p>
+<ul>
+  <li>A value that appears <code>a</code> times in <code>nums1</code> and <code>b</code> times in <code>nums2</code> appears <code>min(a, b)</code> times in the result.</li>
+  <li>The result can be in any order.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -102,7 +104,7 @@ goes in the answer <code>min(a, b)</code> times. Any order is fine.</p>
   <li><code>0 &lt;= nums1[i], nums2[i] &lt;= 10<sup>5</sup></code></li>
 </ul>
 <p><strong>Follow-up:</strong> what if both arrays are already sorted? What if
-<code>nums2</code> lives on disk and only a chunk of it fits in memory at a
+<code>nums2</code> is stored on disk and only part of it fits in memory at a
 time?</p>
 `,
     },
@@ -113,25 +115,25 @@ time?</p>
       goal: 'k cursors that only move forward',
       description: 'The values that every one of k sorted lists contains.',
       statement: `
-<p><code>lists</code> holds <em>k</em> lists of integers. Each list is sorted
-in ascending order and may repeat a value. Return every value that appears
-in all <em>k</em> lists, once each, in ascending order.</p>
+<p>You are given <code>lists</code>, which holds <em>k</em> lists of
+integers. Each list is sorted in ascending order and may repeat a
+value.</p>
+<p>Implement <code>intersectSorted(lists)</code>. Return every value that
+appears in all <em>k</em> lists, once each, in ascending order.</p>
 <ul>
-  <li>If any list is empty, nothing is in all of them, so return an empty list.</li>
-  <li>With one list, the answer is that list's distinct values.</li>
+  <li>If any list is empty, return an empty list.</li>
+  <li>If there is one list, return its distinct values.</li>
   <li>Values may be negative.</li>
 </ul>
-<p>Write <code>intersectSorted(lists)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= k &lt;= 300</code>, and the lists hold at most 15,000 values in total.</li>
   <li>Each list is sorted ascending, and every value fits in a 32 bit signed integer.</li>
 </ul>
-<p><strong>Follow-up:</strong> a hash set per list works, but the input is
-sorted, so you can do it with no extra memory beyond the output and one
-cursor per list. A hidden case has three lists of 5,000 values each with a
-tight time limit, which rules out scanning a whole list for every value.</p>
+<p><strong>Follow-up:</strong> a hidden case has three lists of 5,000 values
+each, with a tight time limit. Can you solve it with O(k) extra memory beyond
+the output?</p>
 `,
     },
   ],

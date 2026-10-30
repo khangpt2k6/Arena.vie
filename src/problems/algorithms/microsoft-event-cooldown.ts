@@ -9,16 +9,17 @@ import starterPython from './microsoft-event-cooldown.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build <code>EventCooldown</code>, a gate in front of a stream of events.
-Every event has a type, and each type has a cooldown: once an event of that
-type gets through, the next one of the same type has to wait. Later levels
-add a limit across all types and a way to ask when a type will be free.
-Each level adds to the same class.</p>
+<p>Implement <code>EventCooldown</code>, a gate in front of a stream of
+events. Every event has a type, and each type has a
+<strong>cooldown</strong>: after an event of that type is accepted, the next
+one of the same type must wait. Later levels add a limit across all types
+and a way to ask when a type will be free. Each level adds methods to the
+same class.</p>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+builds the object with the first operation and calls the rest in order. The
+expected output is each call's return value, with <code>null</code> for the
+constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -65,20 +66,21 @@ export const microsoftEventCooldown: Problem = {
       goal: 'One timestamp per type, updated only on success',
       description: 'Accept or reject each event by its type\'s cooldown.',
       statement: `
-<p>Implement the <code>EventCooldown</code> class:</p>
+<p>Implement the following methods in the <code>EventCooldown</code>
+class:</p>
 <ul>
   <li><code>EventCooldown(int defaultCooldown)</code> starts with no events seen. Every type uses <code>defaultCooldown</code> until it is given its own.</li>
   <li><code>void setCooldown(string type, int cooldown)</code> sets the cooldown of <code>type</code>. A later call for the same type replaces it.</li>
-  <li><code>boolean tryFire(string type, int time)</code> reports an event of <code>type</code> at <code>time</code>. It returns <code>true</code> and accepts the event if the type is not cooling down, and returns <code>false</code> otherwise.</li>
+  <li><code>boolean tryFire(string type, int time)</code> reports an event of <code>type</code> at <code>time</code>. If the type is not cooling down, accepts the event and returns <code>true</code>. Otherwise returns <code>false</code>.</li>
 </ul>
-<p>An event of type <code>t</code> at time <code>x</code> is accepted if no
-event of type <code>t</code> has been accepted yet, or if
-<code>x &gt;= last + cooldown</code>, where <code>last</code> is the time of
-the last accepted event of type <code>t</code> and <code>cooldown</code> is
-the cooldown <code>t</code> has now. So an event exactly one cooldown later
-gets through, and a cooldown of <code>0</code> never blocks.</p>
-<p>A rejected event changes nothing. In particular, it does not restart the
-cooldown.</p>
+<p>An event of type <code>t</code> at time <code>x</code> is accepted if:</p>
+<ul>
+  <li>no event of type <code>t</code> has been accepted yet, or</li>
+  <li><code>x &gt;= last + cooldown</code>, where <code>last</code> is the time of the last accepted event of type <code>t</code> and <code>cooldown</code> is the current cooldown of <code>t</code>.</li>
+</ul>
+<p>So an event exactly one cooldown later is accepted, and a cooldown of
+<code>0</code> never blocks. A rejected event changes nothing. In
+particular, it does not restart the cooldown.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -96,18 +98,18 @@ cooldown.</p>
       goal: 'A sliding window of accepted times across every type',
       description: 'Also cap how many events of any type get through per window.',
       statement: `
-<p>The service behind the gate can only take so much. Add one method:</p>
+<p>Add one method. All level 1 rules still apply.</p>
 <ul>
   <li><code>void setGlobalLimit(int limit, int window)</code> allows at most <code>limit</code> accepted events, of all types together, in any window of <code>window</code> time units.</li>
 </ul>
-<p>Once it is set, an event at time <code>x</code> is accepted only if its
-type's cooldown allows it, as in level 1, and fewer than <code>limit</code>
-accepted events have a time in <code>(x - window, x]</code>. An event
-accepted at time <code>t</code> stops counting at time
-<code>t + window</code>.</p>
+<p>Once the limit is set, an event at time <code>x</code> is accepted only
+if its type's cooldown allows it (as in level 1) and fewer than
+<code>limit</code> accepted events have a time in
+<code>(x - window, x]</code>. An event accepted at time <code>t</code> stops
+counting at time <code>t + window</code>.</p>
 <ul>
-  <li>An event either limit rejects is not accepted, so it starts no cooldown and takes no slot in the window.</li>
-  <li>Without a call to <code>setGlobalLimit</code>, only the cooldowns apply.</li>
+  <li>An event rejected by either limit is not accepted, so it starts no cooldown and takes no slot in the window.</li>
+  <li>If <code>setGlobalLimit</code> is never called, only the cooldowns apply.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -118,8 +120,8 @@ accepted at time <code>t</code> stops counting at time
 </ul>
 <p><strong>Follow-up:</strong> a hidden case fires 20,000 events into a
 window that holds 12,000 of them, with a 300 ms limit. Counting the accepted
-events in the window on every call gives the right answers and runs past
-the limit. Can you make each call O(1) amortized?</p>
+events in the window on every call gives the right answers but exceeds the
+limit. Can you make each call O(1) amortized?</p>
 `,
     },
     {
@@ -130,14 +132,13 @@ the limit. Can you make each call O(1) amortized?</p>
       goal: 'Turn both limits into a retry time',
       description: 'Report the earliest time a type would be accepted.',
       statement: `
-<p>Callers that get rejected want to know when to come back. Add one
-method:</p>
+<p>Add one method. All level 1 and 2 rules still apply.</p>
 <ul>
   <li><code>int nextAllowed(string type, int time)</code> returns the earliest time <code>y &gt;= time</code> at which <code>tryFire(type, y)</code> would return <code>true</code>, assuming no other event is accepted in between. It accepts nothing and changes nothing.</li>
 </ul>
-<p>If the type would be accepted at <code>time</code> itself, the answer is
-<code>time</code>. Both limits apply: the type's cooldown and, if it is set,
-the global window.</p>
+<p>If the type would be accepted at <code>time</code> itself, return
+<code>time</code>. Both limits apply: the type's cooldown and, if set, the
+global window.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

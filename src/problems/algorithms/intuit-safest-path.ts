@@ -9,17 +9,17 @@ import starterPython from './intuit-safest-path.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A square map has <code>n</code> rows and <code>n</code> columns. A cell
-with <code>grid[r][c] = 1</code> has a thief in it, and a cell with
-<code>0</code> is empty. You walk from the top-left cell
-<code>(0, 0)</code> to the bottom-right cell <code>(n - 1, n - 1)</code>,
-one step up, down, left or right at a time, and any cell may be crossed,
-even one with a thief.</p>
-<p>Judge a route by its closest call: the smallest Manhattan distance
-<code>|r1 - r2| + |c1 - c2|</code> from a cell you stand on (the first and
-last included) to any thief anywhere on the map. Return the best closest
-call any route can achieve.</p>
-<p>Write <code>maximumSafenessFactor(grid)</code>.</p>
+<p>You are given an <code>n</code> x <code>n</code> grid. A cell with
+<code>grid[r][c] = 1</code> holds a thief, and a cell with <code>0</code> is
+empty.</p>
+<p>You walk from the top-left cell <code>(0, 0)</code> to the bottom-right
+cell <code>(n - 1, n - 1)</code>, one step up, down, left or right at a
+time. Any cell may be crossed, including one with a thief.</p>
+<p>The <strong>safeness</strong> of a route is the smallest Manhattan
+distance <code>|r1 - r2| + |c1 - c2|</code> from any cell on the route (the
+first and last included) to any thief anywhere on the grid.</p>
+<p>Implement <code>maximumSafenessFactor(grid)</code>. Return the largest
+safeness any route can achieve.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -28,8 +28,7 @@ call any route can achieve.</p>
 </ul>
 <p><strong>Follow-up:</strong> measuring each cell against every thief is
 O(n<sup>2</sup> &middot; thieves), and a hidden case is 160 x 160 with
-about 2,500 thieves. Can you get every cell's distance in O(n<sup>2</sup>),
-then find the best path without trying paths one by one?</p>
+about 2,500 thieves. Can you do better?</p>
 `
 
 const source = `

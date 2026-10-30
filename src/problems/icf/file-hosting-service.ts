@@ -5,9 +5,9 @@ import starterPython from './file-hosting-service.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build an in-memory file hosting service on one class,
-<code>FileHostingService</code>. The requirements come in four levels. Each
-level adds methods and rules to the same class.</p>
+<p>Implement an in-memory file hosting service in one class,
+<code>FileHostingService</code>. Each level adds methods and rules to the same
+class.</p>
 
 <p>Implement the following class:</p>
 
@@ -18,8 +18,7 @@ level adds methods and rules to the same class.</p>
 <code>File</code> class that holds a file's name and size. Using it is
 optional.</p>
 
-<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
-usually only talk it through. Code it afterwards for extra practice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 
 <h3>Files</h3>
 <ul>
@@ -162,8 +161,7 @@ service.get_file_size("/a/c.txt")      # None</code></pre>
 
 <h3>Important</h3>
 <p>The tests check every return value, including the order of the list.</p>
-<p>The list is cut to 10 entries after sorting. Cutting before sorting returns
-the wrong files.</p>
+<p>The list is limited to 10 entries after sorting, not before.</p>
 
 <h3>Example</h3>
 <pre><code>service = FileHostingService()
@@ -310,9 +308,8 @@ of files restored.</p>
 
 <h3>Important</h3>
 <p>The tests check every return value.</p>
-<p>A restore removes the files the user added after the backup. Restoring the
-backed up files on top of the current ones leaves those files in place and
-uses the wrong amount of capacity.</p>
+<p>A restore removes the files the user added after the backup. Those files
+do not stay in place, and they no longer use the user's capacity.</p>
 
 <h3>Example</h3>
 <pre><code>service = FileHostingService()

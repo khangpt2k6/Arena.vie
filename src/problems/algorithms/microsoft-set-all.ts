@@ -9,14 +9,13 @@ import starterPython from './microsoft-set-all.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a map from string keys to non-negative integers, <code>SetAllMap</code>,
-that can overwrite every key at once in O(1). Each level adds to the same
-class.</p>
-
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+<p>Implement a <code>SetAllMap</code> class: a map from string keys to
+non-negative integers that can overwrite every key at once in O(1). Each
+level adds methods to the same class.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with <code>null</code>
+for the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -65,16 +64,18 @@ export const microsoftSetAll: Problem = {
       goal: 'A version per write, compared on read',
       description: 'Set and get keys, and overwrite every key with one setAll call in O(1).',
       statement: `
-<p>Implement the <code>SetAllMap</code> class:</p>
+<p>Implement the following methods in the <code>SetAllMap</code> class:</p>
 <ul>
-  <li><code>SetAllMap()</code> starts with no keys.</li>
+  <li><code>SetAllMap()</code> creates an empty map.</li>
   <li><code>void set(string key, int value)</code> sets <code>key</code> to <code>value</code>, adding the key if it is new.</li>
   <li><code>int get(string key)</code> returns the value of <code>key</code>, or <code>-1</code> if the key is not in the map.</li>
   <li><code>void setAll(int value)</code> sets every key currently in the map to <code>value</code>.</li>
 </ul>
-<p><code>setAll</code> only changes keys that exist when it is called. It
-does not add keys, and a key set after it keeps its own value. Every method
-must run in O(1).</p>
+<ul>
+  <li><code>setAll</code> only changes keys that exist when it is called. It does not add keys.</li>
+  <li>A key set after a <code>setAll</code> keeps its own value.</li>
+  <li>Every method must run in O(1).</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -83,9 +84,8 @@ must run in O(1).</p>
   <li>At most <code>2 * 10<sup>4</sup></code> calls per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case sets 8,000 keys and then makes
-3,000 <code>setAll</code> calls between gets, with a 300 ms limit. A
-<code>setAll</code> that loops over the keys gives the right answers and runs
-past it.</p>
+3,000 <code>setAll</code> calls between gets, with a 300 ms limit. Does
+every call in your solution stay O(1)?</p>
 `,
     },
     {
@@ -95,15 +95,15 @@ past it.</p>
       goal: 'A running total that later reads add back',
       description: 'Add a delta to every key in O(1), and remove keys.',
       statement: `
-<p>Add two methods:</p>
+<p>Add the following methods:</p>
 <ul>
   <li><code>void addAll(int delta)</code> adds <code>delta</code> to the value of every key currently in the map.</li>
-  <li><code>boolean remove(string key)</code> removes <code>key</code>. It returns <code>true</code> if the key was in the map and <code>false</code> if it was not.</li>
+  <li><code>boolean remove(string key)</code> removes <code>key</code>. Returns <code>true</code> if the key was in the map, <code>false</code> otherwise.</li>
 </ul>
-<p>The level 1 rules still hold, and every method is still O(1):</p>
 <ul>
+  <li>All level 1 rules still apply, and every method must still run in O(1).</li>
   <li>Like <code>setAll</code>, <code>addAll</code> only changes keys that exist when it is called. A key set later starts from the value it was set to.</li>
-  <li>A <code>setAll</code> replaces every value, including whatever earlier adds built up. Adds after it apply on top of it.</li>
+  <li><code>setAll</code> replaces every value, including any amount added by earlier <code>addAll</code> calls. Later <code>addAll</code> calls apply on top of it.</li>
   <li>A removed key reads <code>-1</code>, and later <code>setAll</code> and <code>addAll</code> calls skip it. Setting it again brings it back with the new value.</li>
 </ul>
 <!-- examples -->

@@ -9,13 +9,11 @@ import starterPython from './microsoft-course-schedule.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Three questions about things that have to happen in order. The first two
-are deploy jobs on a fleet of servers, where a job can only run after the
-jobs it depends on. The third is a race, where you only know who beat whom.
-Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
-<p>All three are the same algorithm underneath. Write it once properly at
-level 1 and the other two are small changes.</p>
+<p>Three problems about events that must happen in order. Levels 1 and 2 are
+deploy jobs on a fleet of servers, where a job can run only after the jobs it
+depends on. Level 3 is a race where you only know who beat whom.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -96,11 +94,11 @@ export const microsoftCourseSchedule: Problem = {
       statement: `
 <p>A deploy has <code>numJobs</code> jobs, numbered <code>0</code> to
 <code>numJobs - 1</code>. You are given <code>dependencies</code>, where
-<code>dependencies[i] = [a, b]</code> means job <code>a</code> can only start
-after job <code>b</code> has finished.</p>
-<p>Return <code>true</code> if there is some order that runs every job, and
-<code>false</code> if there is not.</p>
-<p>Write <code>canFinish(numJobs, dependencies)</code>.</p>
+<code>dependencies[i] = [a, b]</code> means job <code>a</code> can start
+only after job <code>b</code> has finished.</p>
+<p>Implement <code>canFinish(numJobs, dependencies)</code>. Return
+<code>true</code> if some order runs every job, and <code>false</code>
+otherwise.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -110,8 +108,8 @@ after job <code>b</code> has finished.</p>
   <li>A pair may repeat, and <code>a</code> may equal <code>b</code>: a job that waits for itself can never run.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is a single chain of 8,000
-jobs. A recursive DFS in Python hits the default recursion limit of 1,000
-long before the end. Can you do it without recursion?</p>
+jobs. Python's default recursion limit is 1,000. Can your solution handle
+this case?</p>
 `,
     },
     {
@@ -121,13 +119,15 @@ long before the end. Can you do it without recursion?</p>
       goal: 'Return the order, smallest ready job first',
       description: 'LeetCode 210, made deterministic.',
       statement: `
-<p>Same input. Now return the order the scheduler runs the jobs in, or an
-empty list if no order runs them all.</p>
-<p>The scheduler runs one job at a time. Whenever it picks the next job, it
-takes the smallest job id among the jobs whose dependencies have all
-finished. That makes the answer unique, so the judge can check it
-exactly.</p>
-<p>Write <code>jobOrder(numJobs, dependencies)</code>.</p>
+<p>The input is the same as level 1.</p>
+<p>Implement <code>jobOrder(numJobs, dependencies)</code>. Return the order
+in which the scheduler runs the jobs, or an empty list if no order runs them
+all.</p>
+<ul>
+  <li>The scheduler runs one job at a time.</li>
+  <li>Each time it picks the next job, it takes the smallest job id among the jobs whose dependencies have all finished.</li>
+  <li>This makes the answer unique, so the judge checks it exactly.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -135,8 +135,8 @@ exactly.</p>
 </ul>
 <p><strong>Follow-up:</strong> one hidden case has 6,000 jobs and only
 3,000 dependencies, so thousands of jobs are ready at once. Scanning every
-job to find the smallest ready one at each step is O(n<sup>2</sup>). What
-structure hands you the smallest ready id in O(log n)?</p>
+job to find the smallest ready one at each step is O(n<sup>2</sup>). Can you
+find the smallest ready id in O(log n)?</p>
 `,
     },
     {
@@ -146,19 +146,18 @@ structure hands you the smallest ready id in O(log n)?</p>
       goal: 'Tell a contradiction from a gap from a full answer',
       description: 'Pairwise results: valid, complete, and the finishing order.',
       statement: `
-<p>A race is over, and the results come in as pairs.
+<p>A race is over, and the results are given as pairs.
 <code>results[i] = [x, y]</code> means racer <code>x</code> finished before
 racer <code>y</code>. The racers are exactly the names that appear in
 <code>results</code>, and there were no ties.</p>
-<p>Return:</p>
+<p>Implement <code>finishOrder(results)</code>. Return:</p>
 <ul>
   <li><code>["INVALID"]</code> if the results contradict each other, so that no finishing order agrees with all of them.</li>
-  <li>Otherwise <code>["INCOMPLETE"]</code> if more than one finishing order agrees with all of them.</li>
-  <li>Otherwise the one finishing order, first place first.</li>
+  <li>Otherwise, <code>["INCOMPLETE"]</code> if more than one finishing order agrees with all of them.</li>
+  <li>Otherwise, the one finishing order, first place first.</li>
 </ul>
-<p>A contradiction wins over a gap: results that are both contradictory and
-incomplete are <code>["INVALID"]</code>.</p>
-<p>Write <code>finishOrder(results)</code>.</p>
+<p>A contradiction takes priority: results that are both contradictory and
+incomplete return <code>["INVALID"]</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -166,10 +165,9 @@ incomplete are <code>["INVALID"]</code>.</p>
   <li>Names are 1 to 10 lowercase English letters, so they never clash with the two uppercase answers.</li>
   <li>In each pair the two names differ. A pair may repeat.</li>
 </ul>
-<p><strong>Follow-up:</strong> the report also asked who came first and
-last. When the order is unique those are its two ends. When it is not, can
-you still name the winner? There is one only if exactly one racer was never
-beaten.</p>
+<p><strong>Follow-up:</strong> who came first and who came last? When the
+order is unique, those are its two ends. When it is not, can you still name
+the winner?</p>
 `,
     },
   ],

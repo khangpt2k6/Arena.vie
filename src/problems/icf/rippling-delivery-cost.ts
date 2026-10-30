@@ -9,21 +9,21 @@ import starterPython from './rippling-delivery-cost.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A food delivery company pays its drivers by the hour. Build the class that
-tracks what their deliveries cost, in four levels. Each level adds methods to
-the same class, <code>DeliveryCostTracker</code>. Level 4 is stretch.</p>
-
-<p>Throughout:</p>
+<p>A food delivery company pays its drivers by the hour. Implement
+<code>DeliveryCostTracker</code>, which tracks the cost of deliveries. Each
+level adds methods to the same class. Level 4 is a stretch level.</p>
+<p>These rules apply to every level:</p>
 <ul>
   <li>Every driver has an integer id and an hourly rate in cents. <code>1500</code> means $15.00 an hour.</li>
   <li>Times are integers, in seconds. A delivery runs from <code>startTime</code> to <code>endTime</code>.</li>
-  <li>A delivery costs <code>hourlyRateCents * (endTime - startTime) / 3600</code> cents. That is usually a fraction of a cent, and the fraction is kept exactly.</li>
-  <li>Every amount a method returns is a string in dollars with exactly two decimals and no other symbols, such as <code>"25.00"</code>, <code>"0.07"</code> or <code>"1234.50"</code>. It is the exact amount rounded to the nearest cent, and an exact half cent rounds up.</li>
+  <li>A delivery costs <code>hourlyRateCents * (endTime - startTime) / 3600</code> cents. This is usually a fraction of a cent. The fraction is kept exactly.</li>
+  <li>Every amount a method returns is a string in dollars with exactly two decimals and no other symbols, such as <code>"25.00"</code>, <code>"0.07"</code> or <code>"1234.50"</code>. It is the exact amount rounded to the nearest cent. An exact half cent rounds up.</li>
 </ul>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor.</p>
 `
 
 const source = `
@@ -82,13 +82,14 @@ export const ripplingDeliveryCost: Problem = {
 <p>Implement the <code>DeliveryCostTracker</code> class:</p>
 <ul>
   <li><code>DeliveryCostTracker()</code> starts with no drivers and no deliveries.</li>
-  <li><code>boolean addDriver(int driverId, int hourlyRateCents)</code> adds a driver and returns <code>true</code>. If a driver with that id already exists, it returns <code>false</code> and nothing changes: the driver keeps the rate it was added with.</li>
-  <li><code>boolean recordDelivery(int driverId, int startTime, int endTime)</code> records a delivery by that driver and returns <code>true</code>. It returns <code>false</code> and records nothing when the driver does not exist or when <code>endTime &lt;= startTime</code>.</li>
-  <li><code>string getTotalCost()</code> returns the cost of every delivery recorded so far, in dollars with two decimals, or <code>"0.00"</code> when there are none.</li>
+  <li><code>boolean addDriver(int driverId, int hourlyRateCents)</code> adds a driver and returns <code>true</code>. If a driver with that id already exists, return <code>false</code> and change nothing. The driver keeps the rate it was added with.</li>
+  <li><code>boolean recordDelivery(int driverId, int startTime, int endTime)</code> records a delivery by that driver and returns <code>true</code>. If the driver does not exist or <code>endTime &lt;= startTime</code>, return <code>false</code> and record nothing.</li>
+  <li><code>string getTotalCost()</code> returns the cost of every delivery recorded so far. If there are none, return <code>"0.00"</code>.</li>
 </ul>
-<p>The total is the exact sum of the exact costs, rounded to the cent once, at
-the end. Never round a single delivery. Half a cent rounds up, so an exact
-total of 100.5 cents is <code>"1.01"</code>.</p>
+<ul>
+  <li>The total is the exact sum of the exact costs, rounded to the cent once, at the end. Never round a single delivery.</li>
+  <li>Half a cent rounds up, so an exact total of 100.5 cents is <code>"1.01"</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -98,7 +99,7 @@ total of 100.5 cents is <code>"1.01"</code>.</p>
   <li>At most <code>10<sup>4</sup></code> calls in total.</li>
 </ul>
 <p><strong>Follow-up:</strong> what does your total come to with a
-<code>double</code>? Try 201 cents an hour for 1800 seconds.</p>
+<code>double</code>, for 201 cents an hour over 1800 seconds?</p>
 `,
     },
     {
@@ -108,20 +109,18 @@ total of 100.5 cents is <code>"1.01"</code>.</p>
       goal: 'Settle what ended by a time, each delivery once',
       description: 'Pay every delivery that ended by a time, and report what is still owed.',
       statement: `
-<p>Deliveries now get paid. Add two methods:</p>
+<p>Deliveries can now be paid. All level 1 rules still apply. Implement two
+more methods:</p>
 <ul>
-  <li><code>string payUpTo(int upToTime)</code> marks every unpaid delivery with <code>endTime &lt;= upToTime</code> as paid, and returns the amount this call paid: the exact sum of those deliveries, rounded once. It returns <code>"0.00"</code> when there is nothing to pay.</li>
+  <li><code>string payUpTo(int upToTime)</code> marks every unpaid delivery with <code>endTime &lt;= upToTime</code> as paid. Return the amount this call paid: the exact sum of those deliveries, rounded once. If there is nothing to pay, return <code>"0.00"</code>.</li>
   <li><code>string getTotalCostUnpaid()</code> returns the exact cost of every delivery not yet paid, rounded once.</li>
 </ul>
-<p>A delivery is paid at most once. <code>getTotalCost</code> still counts
-every delivery, paid or not.</p>
-<p>Deliveries can be recorded in any order of end time, including after a
-<code>payUpTo</code> whose time has already passed their end. Such a delivery
-is not paid by the earlier call. It stays unpaid until a later
-<code>payUpTo</code> covers its end, even one with an earlier
-<code>upToTime</code> than before.</p>
-<p>Every returned amount is rounded from its own exact value, so the payments
-need not add up to the rounded total.</p>
+<ul>
+  <li>A delivery is paid at most once.</li>
+  <li><code>getTotalCost</code> still counts every delivery, paid or not.</li>
+  <li>Deliveries can be recorded in any order of end time, including after a <code>payUpTo</code> whose time is already past their end. The earlier call does not pay such a delivery. It stays unpaid until a later <code>payUpTo</code> covers its end, even one with a smaller <code>upToTime</code> than before.</li>
+  <li>Every returned amount is rounded from its own exact value, so the payments need not add up to the rounded total.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -130,8 +129,8 @@ need not add up to the rounded total.</p>
   <li><code>payUpTo</code> runs in <code>O(k log n)</code> when it pays <code>k</code> of <code>n</code> unpaid deliveries, and <code>getTotalCostUnpaid</code> runs in <code>O(1)</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case makes 2,400 <code>payUpTo</code>
-calls while 1,200 deliveries wait unpaid. Interviewers asked for better than a
-scan of every delivery on each call.</p>
+calls while 1,200 deliveries wait unpaid. Can you do better than scanning
+every delivery on each call?</p>
 `,
     },
     {
@@ -141,18 +140,20 @@ scan of every delivery on each call.</p>
       goal: 'Sweep the deliveries that touch a 24 hour window',
       description: 'Report the most drivers on a delivery at the same moment in the last day.',
       statement: `
-<p>Operations want to know how busy the fleet gets. Add one method:</p>
+<p>All earlier rules still apply.</p>
+<p>Implement <code>int maxActiveDrivers(int currentTime)</code>. Return the
+largest number of deliveries in progress at the same instant <code>t</code>,
+over every <code>t</code> with
+<code>currentTime - 86400 &lt;= t &lt;= currentTime</code>. If no delivery is
+in progress anywhere in that window, return <code>0</code>.</p>
 <ul>
-  <li><code>int maxActiveDrivers(int currentTime)</code> returns the largest number of deliveries in progress at the same instant <code>t</code>, over every <code>t</code> with <code>currentTime - 86400 &lt;= t &lt;= currentTime</code>. It returns <code>0</code> when no delivery is in progress anywhere in that window.</li>
+  <li>A delivery is <strong>in progress</strong> at <code>t</code> when <code>startTime &lt;= t &lt; endTime</code>. A delivery that ends exactly when another starts does not overlap it.</li>
+  <li>Both ends of the window count.</li>
+  <li>A driver's own deliveries never overlap, so the answer is also the most drivers out at once.</li>
+  <li>Paid and unpaid deliveries count the same.</li>
+  <li>Rejected calls to <code>recordDelivery</code> recorded nothing, so they do not count.</li>
+  <li><code>currentTime</code> need not increase from call to call. Deliveries after it are outside the window.</li>
 </ul>
-<p>A delivery is in progress at <code>t</code> when
-<code>startTime &lt;= t &lt; endTime</code>. So a delivery that ends exactly
-when another starts does not overlap it. Both ends of the window count.</p>
-<p>A driver's own deliveries never overlap, so the answer is also the most
-drivers out at once. Paid and unpaid deliveries count the same. Rejected
-calls to <code>recordDelivery</code> recorded nothing, so they count for
-nothing. <code>currentTime</code> need not grow from call to call, and
-deliveries after it are outside the window.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -160,10 +161,8 @@ deliveries after it are outside the window.</p>
   <li><code>0 &lt;= currentTime &lt;= 10<sup>9</sup></code></li>
   <li>At most <code>100</code> calls to <code>maxActiveDrivers</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> the operations team wants this on a dashboard
-that refreshes every minute. What would you keep up to date on each
-<code>recordDelivery</code> so the question gets cheaper than a sort of the
-window?</p>
+<p><strong>Follow-up:</strong> if this value were shown on a dashboard that
+refreshes every minute, how would you make each query cheaper?</p>
 `,
     },
     {
@@ -174,31 +173,30 @@ window?</p>
       goal: 'Keep a rate history per driver and price each delivery at its start',
       description: 'Drivers get new rates from an effective time on, without re-pricing the past.',
       statement: `
-<p>Drivers get raises, and payroll records them ahead of time. Add one
-method:</p>
-<ul>
-  <li><code>boolean updateDriverRate(int driverId, int hourlyRateCents, int effectiveTime)</code> gives the driver a new hourly rate from <code>effectiveTime</code> on and returns <code>true</code>. It returns <code>false</code> and changes nothing when the driver does not exist.</li>
-</ul>
-<p>From now on a delivery is priced at the rate in effect at its
+<p>Driver rates can now change, and changes can be recorded ahead of time.
+All earlier rules still apply.</p>
+<p>Implement <code>boolean updateDriverRate(int driverId, int hourlyRateCents, int effectiveTime)</code>.
+It gives the driver a new hourly rate from <code>effectiveTime</code> on and
+returns <code>true</code>. If the driver does not exist, return
+<code>false</code> and change nothing.</p>
+<p>A delivery is now priced at the rate in effect at its
 <code>startTime</code>:</p>
 <ul>
   <li>That is the rate of the update with the latest <code>effectiveTime</code> that is at most <code>startTime</code>. The rate the driver was added with counts as effective from time 0.</li>
   <li>The whole delivery is billed at that one rate, even if a change takes effect while it is in progress.</li>
   <li>A delivery is priced when it is recorded and keeps that cost. An update never re-prices a delivery already recorded, even when its <code>effectiveTime</code> is earlier.</li>
-  <li>Updates may arrive in any order of <code>effectiveTime</code>. Two updates with the same <code>effectiveTime</code>: the later call wins.</li>
+  <li>Updates may arrive in any order of <code>effectiveTime</code>. If two updates have the same <code>effectiveTime</code>, the later call wins.</li>
+  <li>The totals, <code>payUpTo</code> and <code>maxActiveDrivers</code> use each delivery's recorded cost and times.</li>
 </ul>
-<p>Everything else is unchanged: the totals, <code>payUpTo</code> and
-<code>maxActiveDrivers</code> use each delivery's recorded cost and times.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The earlier constraints hold.</li>
   <li><code>1 &lt;= hourlyRateCents &lt;= 10<sup>5</sup></code> and <code>0 &lt;= effectiveTime &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> the reports ask you to name, unprompted, where
-this differs from a production payroll system. Retroactive corrections are
-one: what would you store so a rate fixed after the fact can re-price the
-deliveries it covers?</p>
+<p><strong>Follow-up:</strong> where does this design differ from a
+production payroll system? For example, how would you support a rate
+corrected after the fact that re-prices the deliveries it covers?</p>
 `,
     },
   ],

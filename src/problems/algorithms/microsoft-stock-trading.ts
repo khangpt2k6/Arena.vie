@@ -9,13 +9,15 @@ import starterPython from './microsoft-stock-trading.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>One array of daily stock prices, three questions about it. Each level adds
-one method to <code>class Solution</code> in Python, or one function in
-JavaScript, and each one returns the largest profit you can make.</p>
-<p>In every level you hold at most one share at a time: you must sell before
-you buy again. Making no trade at all is allowed and earns <code>0</code>.</p>
-<p>The first two levels are short. A report had all three in one 30 minute
-slot, so practise saying the idea and writing it fast.</p>
+<p>You are given an array <code>prices</code>, where <code>prices[i]</code>
+is the price of one share on day <code>i</code>. Each level asks for the
+largest profit you can make under a different trading rule.</p>
+<ul>
+  <li>In every level you hold at most one share at a time: you must sell before you buy again.</li>
+  <li>Making no trade at all is allowed and earns <code>0</code>.</li>
+</ul>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -78,22 +80,19 @@ export const microsoftStockTrading: Problem = {
       minutes: 5,
       title: 'One trade',
       goal: 'The cheapest day so far is the only buy worth remembering',
-      description: 'LeetCode 121, the warm up.',
+      description: 'LeetCode 121: the best single trade.',
       statement: `
-<p>On day <code>i</code>, one share costs <code>prices[i]</code>. Pick a day
-to buy a single share and a later day to sell it. Return the most that one
-trade can earn, or <code>0</code> when every trade would lose money or break
-even.</p>
-<p>Write <code>maxProfit(prices)</code>.</p>
+<p>Implement <code>maxProfit(prices)</code>. Choose one day to buy a single
+share and a later day to sell it. Return the largest profit from that one
+trade, or <code>0</code> if every trade would lose money or break even.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 10<sup>5</sup> days.</li>
   <li>Every price is a whole number from 0 to 10<sup>4</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying every buy and sell pair is
-O(n<sup>2</sup>). Hidden cases have 50,000 days and a 500 ms limit. Can you do
-it in one pass with O(1) extra space?</p>
+<p><strong>Follow-up:</strong> hidden cases have 50,000 days and a 500 ms
+limit. Can you solve it in one pass with O(1) extra space?</p>
 `,
     },
     {
@@ -101,19 +100,21 @@ it in one pass with O(1) extra space?</p>
       minutes: 10,
       title: 'Any number of trades',
       goal: 'Every daily rise is profit you can take',
-      description: 'LeetCode 122.',
+      description: 'LeetCode 122: any number of trades.',
       statement: `
-<p>Same prices, but now you may trade as many times as you like. You still
-hold at most one share at a time, and you may sell and buy again on the same
-day. Return the largest total profit.</p>
-<p>Write <code>maxProfitMany(prices)</code>.</p>
+<p>Implement <code>maxProfitMany(prices)</code>. You may now trade as many
+times as you like. Return the largest total profit.</p>
+<ul>
+  <li>You still hold at most one share at a time.</li>
+  <li>You may sell and buy again on the same day.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 3 * 10<sup>4</sup> days, and every price is from 0 to 10<sup>4</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> explain in one sentence why taking every
-increase from one day to the next can never lose to a smarter plan.</p>
+<p><strong>Follow-up:</strong> can you explain in one sentence why your
+answer is optimal?</p>
 `,
     },
     {
@@ -121,22 +122,23 @@ increase from one day to the next can never lose to a smarter plan.</p>
       minutes: 20,
       title: 'At most k trades',
       goal: 'A DP over trades used and whether you hold a share',
-      description: 'LeetCode 188, the question that ends the round.',
+      description: 'LeetCode 188: at most k trades.',
       statement: `
-<p>Now the number of trades is capped at <code>k</code>. A trade is one buy
-together with the sale that closes it. You still hold at most one share at a time. Return
-the largest total profit.</p>
-<p>Write <code>maxProfitK(k, prices)</code>.</p>
+<p>Implement <code>maxProfitK(k, prices)</code>. You may now make at most
+<code>k</code> trades. Return the largest total profit.</p>
+<ul>
+  <li>A <strong>trade</strong> is one buy together with the sale that closes it.</li>
+  <li>You still hold at most one share at a time.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>k</code> is from 1 to 100.</li>
   <li>There are 1 to 1000 days, and every price is from 0 to 1000.</li>
 </ul>
-<p><strong>Follow-up:</strong> a DP that, for each trade, tries every buy day
-against every sell day is O(k n<sup>2</sup>), about 10<sup>8</sup> steps on
-the hidden cases with 1,000 days and <code>k = 100</code>, and they have a
-500 ms limit. Can you make it O(k n) time and O(k) space?</p>
+<p><strong>Follow-up:</strong> hidden cases have 1,000 days and
+<code>k = 100</code>, with a 500 ms limit. Can you solve it in O(k n) time
+and O(k) space?</p>
 `,
     },
   ],

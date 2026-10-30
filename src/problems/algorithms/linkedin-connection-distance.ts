@@ -9,20 +9,21 @@ import starterPython from './linkedin-connection-distance.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>LinkedIn shows how far apart two members are: 1st for a direct
-connection, 2nd for a connection of a connection, and so on. The graph comes
-as a map from each user to the users they are connected to:</p>
+<p>You are given a social graph as a map from each user to the users they are
+connected to:</p>
 <pre><code>Bob:   ["Alice", "John"]
 Alice: ["Bob", "Frank", "Lucy"]
 Frank: ["Alice"]
 John:  ["Bob", "Jenny"]
 Jenny: ["John", "Lucy"]
 Lucy:  ["Jenny", "Alice"]</code></pre>
-<p>Connections go both ways: if Bob lists Alice, Alice lists Bob. Level 1
-finds the distance between two users, level 2 the chain of users itself, and
-level 3 suggests new connections by counting mutual ones.</p>
-<p>Each level is a method of <code>class Solution</code> in Python, or a
-function in JavaScript.</p>
+<p>Connections are mutual: if Bob lists Alice, Alice lists Bob. A direct
+connection is 1st degree, a connection of a connection is 2nd degree, and so
+on.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 finds the distance between two users. Level 2 returns the chain of users.
+Level 3 suggests new connections by counting mutual ones.</p>
 `
 
 const source = `
@@ -90,15 +91,14 @@ export const linkedinConnectionDistance: Problem = {
       goal: 'Breadth first search, one level at a time',
       description: 'The fewest connections between two users.',
       statement: `
-<p>Given <code>graph</code> and two users, return their connection
-distance: the fewest steps along connections from <code>userA</code> to
-<code>userB</code>.</p>
+<p>Implement <code>connectionDistance(graph, userA, userB)</code>. Return the
+<strong>connection distance</strong>: the fewest steps along connections from
+<code>userA</code> to <code>userB</code>.</p>
 <ul>
-  <li>A user is 0 away from themself, even a user the graph does not list.</li>
-  <li>Return <code>-1</code> when there is no chain between them, including when either user is not in <code>graph</code>.</li>
+  <li>A user is 0 away from themself, even a user not listed in the graph.</li>
+  <li>Return <code>-1</code> if there is no chain between them, including when either user is not in <code>graph</code>.</li>
   <li>A user may have an empty list.</li>
 </ul>
-<p>Write <code>connectionDistance(graph, userA, userB)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -107,10 +107,9 @@ distance: the fewest steps along connections from <code>userA</code> to
   <li>Every name in a list is also a key of <code>graph</code>, and connections are mutual.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case asks for opposite corners of a 14
-by 14 grid of users, with a 1 second limit. A depth first search that tries
-every chain and keeps the shortest explores an astronomical number of them.
-Why does breadth first search find the answer the first time it reaches
-<code>userB</code>?</p>
+by 14 grid of users, with a 1 second limit. Trying every chain and keeping
+the shortest explores an astronomical number of chains. Can your solution
+pass this case?</p>
 `,
     },
     {
@@ -120,21 +119,21 @@ Why does breadth first search find the answer the first time it reaches
       goal: 'Parents at discovery, neighbours in name order',
       description: 'Return the users along a shortest chain.',
       statement: `
-<p>Return the chain itself: the list of users from <code>userA</code> to
-<code>userB</code>, both included, along a shortest chain.</p>
+<p>Implement <code>connectionPath(graph, userA, userB)</code>. Return the
+users along a shortest chain from <code>userA</code> to <code>userB</code>,
+both included.</p>
 <ul>
-  <li>When several chains are equally short, return the one that comes first alphabetically: compare the chains name by name from <code>userA</code>, and the first name that differs decides. Names compare by character code, so <code>"B"</code> comes before <code>"b"</code>.</li>
-  <li>Return <code>[userA]</code> when the two users are the same, and <code>[]</code> when there is no chain.</li>
+  <li>If several chains are equally short, return the one that comes first alphabetically: compare the chains name by name from <code>userA</code>, and the first differing name decides. Names compare by character code, so <code>"B"</code> comes before <code>"b"</code>.</li>
+  <li>Return <code>[userA]</code> if the two users are the same, and <code>[]</code> if there is no chain.</li>
   <li>The lists in <code>graph</code> are in no particular order.</li>
 </ul>
-<p>Write <code>connectionPath(graph, userA, userB)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> can you get the tie-break for free from the order
-of the search, without collecting every shortest chain and sorting them?</p>
+<p><strong>Follow-up:</strong> can you meet the tie-break without collecting
+every shortest chain and sorting them?</p>
 `,
     },
     {
@@ -144,15 +143,15 @@ of the search, without collecting every shortest chain and sorting them?</p>
       goal: 'Count mutual connections two steps out',
       description: 'Suggest new connections ranked by mutual connections.',
       statement: `
-<p>Suggest up to <code>k</code> new connections for <code>user</code>. A
-candidate is anyone exactly 2 steps away: connected to at least one of
-<code>user</code>'s connections, but neither <code>user</code> nor already
-connected to them.</p>
+<p>Implement <code>suggestFriends(graph, user, k)</code>. Return up to
+<code>k</code> suggested new connections for <code>user</code>.</p>
+<p>A <strong>candidate</strong> is anyone exactly 2 steps away: connected to
+at least one of <code>user</code>'s connections, but not <code>user</code>
+and not already connected to <code>user</code>.</p>
 <ul>
-  <li>Rank the candidates by how many of <code>user</code>'s connections they are connected to, most first. Break ties by name, alphabetically by character code.</li>
+  <li>Rank candidates by how many of <code>user</code>'s connections they are connected to, most first. Break ties by name, alphabetically by character code.</li>
   <li>Return the first <code>k</code>, or all of them if there are fewer. Return <code>[]</code> for a user with no connections or not in <code>graph</code>.</li>
 </ul>
-<p>Write <code>suggestFriends(graph, user, k)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

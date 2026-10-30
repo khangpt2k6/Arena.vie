@@ -9,12 +9,13 @@ import starterPython from './google-word-ladder.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Turn one word into another by changing one letter at a time, where every
-word along the way has to be in a given list. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 counts the changes (LeetCode 127, counted in changes rather than
-in words). Level 2 returns the words themselves, which is the reported
-follow-up.</p>
+<p>You are given a <code>source</code> word, a <code>target</code> word and a
+list of allowed words. Each step changes one letter, and every word along
+the way must be in the list.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 counts the changes (LeetCode 127, counted in changes rather than in
+words). Level 2 returns the words themselves.</p>
 `
 
 const source = `
@@ -64,30 +65,31 @@ export const googleWordLadder: Problem = {
       minutes: 15,
       title: 'How many changes',
       goal: 'Breadth first search on an implicit graph',
-      description: 'The reported question: the minimum number of one-letter changes.',
+      description: 'The minimum number of one-letter changes.',
       statement: `
 <p>You are given a <code>source</code> word, a <code>target</code> word and a
-list <code>words</code>. In one step you change exactly one letter of the
-current word, and the word you get must be in <code>words</code>. Return the
-fewest steps that turn <code>source</code> into <code>target</code>, or
+list <code>words</code>. A <strong>step</strong> changes exactly one letter
+of the current word, and the resulting word must be in
+<code>words</code>.</p>
+<p>Implement <code>minSteps(source, target, words)</code>. Return the fewest
+steps that turn <code>source</code> into <code>target</code>, or
 <code>-1</code> if it cannot be done.</p>
 <ul>
   <li>All words are lowercase and have the same length.</li>
   <li><code>source</code> does not have to be in <code>words</code>.</li>
-  <li>If <code>source == target</code>, the answer is 0.</li>
+  <li>If <code>source == target</code>, return 0.</li>
   <li>If <code>target</code> is not in <code>words</code>, it cannot be reached.</li>
   <li>The answer counts changes, not words: one change is 1.</li>
 </ul>
-<p>Write <code>minSteps(source, target, words)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>Words are 1 to 8 letters long, and <code>source</code> and <code>target</code> share that length.</li>
   <li><code>words</code> holds up to 4,000 words, possibly none and possibly with repeats, all of that same length.</li>
 </ul>
-<p><strong>Follow-up:</strong> comparing every pair of words to build the
-graph is O(n<sup>2</sup> L). Hidden cases have 4,000 words with a time
-limit. Can you find a word's neighbours in O(26 L) set lookups instead?</p>
+<p><strong>Follow-up:</strong> comparing every pair of words is
+O(n<sup>2</sup> L). Hidden cases have 4,000 words with a time limit. Can you
+do better?</p>
 `,
     },
     {
@@ -95,26 +97,27 @@ limit. Can you find a word's neighbours in O(26 L) set lookups instead?</p>
       minutes: 20,
       title: 'The path',
       goal: 'Return the words, and break ties the same way every time',
-      description: 'The reported follow-up: return the transformation path.',
+      description: 'Return the transformation path.',
       statement: `
-<p>Same rules. Return the words of a shortest transformation, from
-<code>source</code> to <code>target</code>, both included.</p>
+<p>Implement <code>shortestPath(source, target, words)</code>. Return the
+words of a shortest transformation from <code>source</code> to
+<code>target</code>, both included.</p>
 <ul>
+  <li>All level 1 rules still apply.</li>
   <li>If several shortest transformations exist, return the smallest one,
   compared word by word: the one whose first differing word comes first in
   alphabetical order.</li>
   <li>If <code>source == target</code>, return <code>[source]</code>.</li>
   <li>If <code>target</code> cannot be reached, return an empty list.</li>
 </ul>
-<p>Write <code>shortestPath(source, target, words)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>Same as level 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> keeping one predecessor per word gives a
-shortest path, but not always the smallest. Can you get the smallest without
-listing every shortest path, which can be exponentially many?</p>
+<p><strong>Follow-up:</strong> there can be exponentially many shortest
+transformations. Can you find the smallest one without listing them
+all?</p>
 `,
     },
   ],

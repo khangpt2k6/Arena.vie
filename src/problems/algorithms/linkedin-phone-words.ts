@@ -9,17 +9,17 @@ import starterPython from './linkedin-phone-words.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A phone keypad puts three or four letters on each of the keys 2 to 9:</p>
+<p>A phone keypad has three or four letters on each of the keys 2 to 9:</p>
 <pre><code>2 abc   3 def   4 ghi   5 jkl
 6 mno   7 pqrs  8 tuv   9 wxyz</code></pre>
-<p>Keys 1 and 0 carry no letters. Given a list of known words, find the ones
-a phone number spells. Level 1 answers one number. Level 2 answers many
-numbers against the same words, and level 3 lets words come and go between
-lookups.</p>
-<p>Level 1 is a method of <code>class Solution</code> in Python, or a
-function in JavaScript. Levels 2 and 3 are a design class that the judge builds once and then calls in
-sequence. A level 2 or 3 case is two lines: the operations, then their
-arguments.</p>
+<p>Keys 1 and 0 have no letters. You are given a list of known words. Find
+the ones a phone number spells.</p>
+<p>Level 1 answers one number and is a method of the provided
+<code>Solution</code> class (a top-level function in JavaScript). Level 2
+answers many numbers against the same words. Level 3 lets words be added and
+removed between lookups. Levels 2 and 3 are a design class that the judge
+builds once and then calls in sequence. A level 2 or 3 case is two lines:
+the operations, then their arguments.</p>
 `
 
 const source = `
@@ -82,16 +82,16 @@ export const linkedinPhoneWords: Problem = {
       goal: 'Turn words into digits, not digits into letters',
       description: 'Return the known words that a phone number spells.',
       statement: `
-<p>Given a list of distinct lowercase words <code>knownWords</code> and a
-string of digits <code>phoneNumber</code>, return every word in
-<code>knownWords</code> that you can type by pressing the keys of
+<p>You are given a list of distinct lowercase words <code>knownWords</code>
+and a string of digits <code>phoneNumber</code>.</p>
+<p>Implement <code>wordsFor(knownWords, phoneNumber)</code>. Return every
+word in <code>knownWords</code> that you can type by pressing the keys of
 <code>phoneNumber</code> in order, one key per letter.</p>
 <ul>
-  <li>A word matches when it has exactly as many letters as the number has digits and each letter sits on the key in the same position. <code>good</code> matches <code>4663</code>; <code>goods</code> does not.</li>
-  <li>Keys <code>1</code> and <code>0</code> have no letters, so a number that contains either one matches no word.</li>
-  <li>Return the matches in the order they appear in <code>knownWords</code>. Return <code>[]</code> when nothing matches.</li>
+  <li>A word <strong>matches</strong> if it has exactly as many letters as the number has digits, and each letter is on the key at the same position. <code>good</code> matches <code>4663</code>; <code>goods</code> does not.</li>
+  <li>Keys <code>1</code> and <code>0</code> have no letters, so a number containing either one matches no word.</li>
+  <li>Return matches in the order they appear in <code>knownWords</code>. Return <code>[]</code> if nothing matches.</li>
 </ul>
-<p>Write <code>wordsFor(knownWords, phoneNumber)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -102,7 +102,7 @@ string of digits <code>phoneNumber</code>, return every word in
 <p><strong>Follow-up:</strong> LeetCode 17 lists every letter combination of
 the number, then checks each against the words. On keys 7 and 9 an 18 digit
 number has 4<sup>18</sup> combinations, and a hidden case is exactly that,
-with a 1 second limit. Can you make the cost depend on the words instead?</p>
+with a 1 second limit. Can your solution pass it?</p>
 `,
     },
     {
@@ -110,9 +110,9 @@ with a 1 second limit. Can you make the cost depend on the words instead?</p>
       minutes: 15,
       title: 'Many numbers',
       goal: 'Build the index once, then each lookup is one hash',
-      description: 'The same words answer thousands of numbers: precompute.',
+      description: 'The same words answer thousands of numbers.',
       statement: `
-<p>Now the words are fixed and the numbers keep coming. Implement the
+<p>The words are now fixed, and many numbers are looked up. Implement the
 <code>PhoneWords</code> class:</p>
 <ul>
   <li><code>PhoneWords(String[] knownWords)</code> takes the distinct known words.</li>
@@ -125,10 +125,9 @@ with a 1 second limit. Can you make the cost depend on the words instead?</p>
   <li>At most 2 * 10<sup>4</sup> calls to <code>lookup</code> per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> calling level 1 for every number reads all the
-words each time. A hidden case has 5,000 words and 2,200 numbers, with a 300
-ms limit, and that costs 10<sup>7</sup> word checks. What can the
-constructor compute so that <code>lookup</code> only costs the size of its
-answer?</p>
+words each time. A hidden case has 5,000 words and 2,200 numbers with a 300
+ms limit, which is 10<sup>7</sup> word checks that way. Can
+<code>lookup</code> cost only the size of its answer?</p>
 `,
     },
     {
@@ -138,14 +137,15 @@ answer?</p>
       goal: 'Keep the index current in O(word length) per change',
       description: 'Add and remove known words between lookups.',
       statement: `
-<p>Add two methods to <code>PhoneWords</code>:</p>
+<p>Add two methods to <code>PhoneWords</code>. All level 2 rules still
+apply.</p>
 <ul>
   <li><code>boolean addWord(String word)</code> adds <code>word</code> to the known words and returns <code>true</code>. If it is already known, nothing changes and it returns <code>false</code>.</li>
   <li><code>boolean removeWord(String word)</code> removes <code>word</code> and returns <code>true</code>. If it is not known, nothing changes and it returns <code>false</code>.</li>
 </ul>
-<p><code>lookup</code> now returns its words in the order they became known:
-the constructor's words first, in their order, then later additions. A word
-that is removed and added again goes to the end.</p>
+<p><code>lookup</code> now returns words in the order they became known: the
+constructor's words first, in their order, then later additions. A word that
+is removed and added again goes to the end.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -153,9 +153,9 @@ that is removed and added again goes to the end.</p>
   <li>At most 4 * 10<sup>4</sup> calls in total per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case starts with 4,000 words and
-makes 2,000 adds, removes and lookups, with a 300 ms limit. Rebuilding the
-index after every change, or keeping one flat list and filtering it on every
-lookup, runs past it. What does each change have to touch?</p>
+makes 2,000 adds, removes and lookups, with a 300 ms limit. Rebuilding
+everything after every change, or filtering every word on every lookup, is
+too slow. Can your solution pass it?</p>
 `,
     },
   ],

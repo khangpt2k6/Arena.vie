@@ -9,18 +9,16 @@ import starterPython from './rippling-access-manager.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the access control behind a company's internal tools,
-<code>AccessManager</code>. Employees get access to resources, and there are
-three types of access: <code>"READ"</code>, <code>"WRITE"</code> and
-<code>"ADMIN"</code>. Each level adds methods to the same class.</p>
-
-<p>Employee ids and resource ids are strings of letters and digits. Nothing
-has to be registered first: an id exists as soon as access is granted on
-it.</p>
-
+<p>Implement an access control system, <code>AccessManager</code>. Employees
+are granted access to resources. There are three <strong>access types</strong>:
+<code>"READ"</code>, <code>"WRITE"</code> and <code>"ADMIN"</code>. Each level
+adds methods to the same class.</p>
+<p>Employee ids and resource ids are strings of letters and digits. Ids are
+never registered: an id exists as soon as access is granted on it.</p>
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor.</p>
 `
 
 const source = `
@@ -85,17 +83,14 @@ export const ripplingAccessManager: Problem = {
 <ul>
   <li><code>AccessManager()</code> starts with no access granted to anyone.</li>
   <li><code>boolean grantAccess(string employeeId, string resourceId, string accessType)</code> gives the employee that type of access to the resource and returns <code>true</code>. It returns <code>false</code> and changes nothing when the employee already holds that type on that resource, or when <code>accessType</code> is not one of <code>"READ"</code>, <code>"WRITE"</code> and <code>"ADMIN"</code>.</li>
-  <li><code>list&lt;string&gt; retrieveAccess(string employeeId, string resourceId)</code> returns the types the employee holds on the resource, always in the order <code>"READ"</code>, <code>"WRITE"</code>, <code>"ADMIN"</code>, or an empty list when there are none.</li>
-  <li><code>list&lt;string&gt; retrieveResources(string employeeId)</code> returns every resource on which the employee holds at least one type, sorted by id, or an empty list when there are none.</li>
+  <li><code>list&lt;string&gt; retrieveAccess(string employeeId, string resourceId)</code> returns the types the employee holds on the resource, always in the order <code>"READ"</code>, <code>"WRITE"</code>, <code>"ADMIN"</code>. If there are none, return an empty list.</li>
+  <li><code>list&lt;string&gt; retrieveResources(string employeeId)</code> returns every resource on which the employee holds at least one type, sorted by id. If there are none, return an empty list.</li>
 </ul>
-<p>The types are independent. An employee can hold any mix of the three on
-one resource, and holding <code>"ADMIN"</code> does not give
-<code>"READ"</code> or <code>"WRITE"</code>. Ids and types are case sensitive:
-<code>"read"</code> is not a type, and <code>"E1"</code> and
-<code>"e1"</code> are two employees.</p>
-<p>Resource ids sort as strings, comparing character codes, so
-<code>"R10"</code> comes before <code>"R2"</code> and capital letters before
-lower case ones.</p>
+<ul>
+  <li>The types are independent. An employee can hold any mix of the three on one resource. Holding <code>"ADMIN"</code> does not give <code>"READ"</code> or <code>"WRITE"</code>.</li>
+  <li>Ids and types are case sensitive: <code>"read"</code> is not a type, and <code>"E1"</code> and <code>"e1"</code> are two employees.</li>
+  <li>Resource ids sort as strings by character code, so <code>"R10"</code> comes before <code>"R2"</code> and capital letters come before lowercase ones.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -103,9 +98,10 @@ lower case ones.</p>
   <li><code>0 &lt;= accessType.length &lt;= 10</code>, printable ASCII.</li>
   <li>At most <code>10<sup>3</sup></code> calls per case.</li>
 </ul>
-<p><strong>Follow-up:</strong> <code>retrieveResources</code> sorts on every
-call. When would you keep each employee's resources sorted as they are
-granted instead, and what does that cost the other methods?</p>
+<p><strong>Follow-up:</strong> when would you keep each employee's resources
+sorted as they are granted, instead of sorting on every
+<code>retrieveResources</code> call? What does that cost the other
+methods?</p>
 `,
     },
     {
@@ -115,21 +111,17 @@ granted instead, and what does that cost the other methods?</p>
       goal: 'Take access away, one type or all of them',
       description: 'Remove one access type, or every type on a resource.',
       statement: `
-<p>Access can now be taken away. Add one method:</p>
+<p>Access can now be revoked. All level 1 rules still apply.</p>
+<p>Implement <code>boolean revokeAccess(string employeeId, string resourceId, string accessType)</code>.
+<code>accessType</code> may be <code>null</code> (<code>None</code> in Python).</p>
 <ul>
-  <li><code>boolean revokeAccess(string employeeId, string resourceId, string accessType)</code>, where <code>accessType</code> may be <code>null</code> (<code>None</code> in Python).</li>
+  <li>If <code>accessType</code> is <code>"READ"</code>, <code>"WRITE"</code> or <code>"ADMIN"</code>, remove that type from what the employee holds on the resource. Return <code>true</code> if the employee held it.</li>
+  <li>If <code>accessType</code> is <code>null</code>, remove every type the employee holds on the resource. Return <code>true</code> if there was at least one.</li>
+  <li>In every other case, return <code>false</code> and change nothing. This covers an employee who did not hold what was asked for, and any other <code>accessType</code> string, including <code>""</code>. Only <code>null</code> means every type.</li>
+  <li>A revoke affects one employee on one resource.</li>
+  <li>Once an employee holds nothing on a resource, that resource no longer appears in <code>retrieveResources</code>, and <code>retrieveAccess</code> returns an empty list for it.</li>
+  <li>Revoked access can be granted again. <code>grantAccess</code> then returns <code>true</code>.</li>
 </ul>
-<p>It works like this:</p>
-<ul>
-  <li>When <code>accessType</code> is <code>"READ"</code>, <code>"WRITE"</code> or <code>"ADMIN"</code>, it removes that type from what the employee holds on the resource, and returns <code>true</code> if the employee held it.</li>
-  <li>When <code>accessType</code> is <code>null</code>, it removes every type the employee holds on the resource, and returns <code>true</code> if there was at least one.</li>
-  <li>In every other case it returns <code>false</code> and changes nothing: the employee did not hold what was asked for, or <code>accessType</code> is some other string. That includes <code>""</code>: only <code>null</code> means every type.</li>
-</ul>
-<p>A revoke touches one employee on one resource. Once an employee holds
-nothing on a resource, that resource no longer appears in
-<code>retrieveResources</code>, and <code>retrieveAccess</code> returns an
-empty list for it. Revoked access can be granted again, and
-<code>grantAccess</code> then returns <code>true</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -137,8 +129,8 @@ empty list for it. Revoked access can be granted again, and
   <li><code>accessType</code> is <code>null</code> or a string of at most 10 printable ASCII characters.</li>
 </ul>
 <p><strong>Follow-up:</strong> how would you answer "who has access to this
-resource?" without looking at every employee, and keep that answer right on
-every grant and revoke?</p>
+resource?" without looking at every employee, and keep that answer correct
+on every grant and revoke?</p>
 `,
     },
   ],

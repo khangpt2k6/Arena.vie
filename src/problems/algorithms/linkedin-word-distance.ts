@@ -9,14 +9,15 @@ import starterPython from './linkedin-word-distance.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Given a list of words, find how close two words come to each other: the
-smallest difference between an index of one and an index of the other.
-Level 1 answers one pair (LeetCode 243). Level 2 answers many pairs against
-the same list (LeetCode 244). Level 3 lets both words be the same word
-(LeetCode 245).</p>
-<p>Level 1 is a method of <code>class Solution</code> in Python, or a
-function in JavaScript. Levels 2 and 3 are a design class that the judge builds once and then queries. A
-level 2 or 3 case is two lines: the operations, then their arguments.</p>
+<p>You are given a list of words. The <strong>distance</strong> between two
+words is the smallest difference between an index of one and an index of the
+other.</p>
+<p>Level 1 answers one pair (LeetCode 243) and is a method of the provided
+<code>Solution</code> class (a top-level function in JavaScript). Level 2
+answers many pairs against the same list (LeetCode 244). Level 3 allows both
+words to be the same word (LeetCode 245). Levels 2 and 3 are a design class
+that the judge builds once and then queries. A level 2 or 3 case is two
+lines: the operations, then their arguments.</p>
 `
 
 const source = `
@@ -62,18 +63,18 @@ export const linkedinWordDistance: Problem = {
       minutes: 10,
       title: 'One pair',
       goal: 'One pass, remembering the last index of each word',
-      description: 'LeetCode 243: the closest an occurrence of one word gets to the other.',
+      description: 'LeetCode 243: the distance between two different words.',
       statement: `
-<p><code>wordsDict</code> is a list of words, and <code>word1</code> and
-<code>word2</code> are two different words that each occur in it at least
-once. Choose one position holding <code>word1</code> and one holding
-<code>word2</code> as close together as you can, and return how many places
-apart they are.</p>
+<p>You are given a list <code>wordsDict</code> and two different words
+<code>word1</code> and <code>word2</code>, each occurring in it at least
+once.</p>
+<p>Implement <code>shortestDistance(wordsDict, word1, word2)</code>. Return
+the smallest number of positions between an occurrence of
+<code>word1</code> and an occurrence of <code>word2</code>.</p>
 <ul>
   <li>Either word can come first in the list.</li>
   <li>Words are compared exactly, case included.</li>
 </ul>
-<p>Write <code>shortestDistance(wordsDict, word1, word2)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -84,7 +85,7 @@ apart they are.</p>
 <p><strong>Follow-up:</strong> a hidden case has 14,000 words in which each
 of the two appears about 3,500 times, with a 300 ms limit. Comparing every
 position of one with every position of the other is about 10<sup>7</sup>
-pairs. Can you do it in one pass and O(1) extra space?</p>
+pairs. Can you do it in O(n) time and O(1) extra space?</p>
 `,
     },
     {
@@ -92,13 +93,13 @@ pairs. Can you do it in one pass and O(1) extra space?</p>
       minutes: 15,
       title: 'Many pairs',
       goal: 'Index once, then merge two sorted lists per query',
-      description: 'LeetCode 244: the same list, queried again and again.',
+      description: 'LeetCode 244: the same list, queried many times.',
       statement: `
-<p>The list stays the same while pairs of words keep arriving. Write a class
-<code>WordDistance</code>:</p>
+<p>The list is now fixed, and many pairs are queried. Implement the
+<code>WordDistance</code> class:</p>
 <ul>
   <li><code>WordDistance(String[] wordsDict)</code> receives the list once.</li>
-  <li><code>int shortest(String word1, String word2)</code> answers one pair with the level 1 rule.</li>
+  <li><code>int shortest(String word1, String word2)</code> returns the distance between the two words by the level 1 rule.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -108,8 +109,8 @@ pairs. Can you do it in one pass and O(1) extra space?</p>
 </ul>
 <p><strong>Follow-up:</strong> running level 1 for every query reads the whole
 list each time. A hidden case has 7,000 words over a vocabulary of 400 and
-1,800 queries, with a 300 ms limit. What can the constructor store so a
-query costs only the number of times its two words appear?</p>
+1,800 queries, with a 300 ms limit. Can a query cost only the number of
+times its two words appear?</p>
 `,
     },
     {
@@ -120,18 +121,18 @@ query costs only the number of times its two words appear?</p>
       description: 'LeetCode 245: word1 and word2 may be equal.',
       statement: `
 <p><code>shortest(word1, word2)</code> must now also handle
-<code>word1 == word2</code>. Then it returns the smallest distance between
-two <em>different</em> positions of that word, or <code>-1</code> if the word
-appears only once.</p>
-<p>Pairs of different words work as before.</p>
+<code>word1 == word2</code>. In that case, return the smallest distance
+between two <em>different</em> positions of that word, or <code>-1</code> if
+the word appears only once.</p>
+<p>Pairs of different words work as in level 2.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 2 constraints hold, except that <code>word1</code> may equal <code>word2</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> run the level 2 merge on one word's position
-list against itself and every position pairs with itself, so it returns 0.
-Where does the answer for a single word come from?</p>
+<p><strong>Follow-up:</strong> comparing a word's positions against
+themselves pairs every position with itself and gives 0. Can you handle
+<code>word1 == word2</code> correctly at the same cost as level 2?</p>
 `,
     },
   ],

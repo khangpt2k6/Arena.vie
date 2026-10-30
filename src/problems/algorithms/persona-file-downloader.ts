@@ -9,18 +9,21 @@ import starterPython from './persona-file-downloader.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A downloader fetches one file of <code>fileSize</code> bytes, numbered
-<code>0</code> to <code>fileSize - 1</code>, over several connections at once.
-Pieces come back as byte ranges <code>[start, end]</code> that hold both ends,
-like an HTTP <code>Range: bytes=0-499</code> header. They arrive in any order,
-may overlap pieces that came earlier, and may repeat.</p>
-<p>The file is also split into fixed chunks of <code>chunkSize</code> bytes:
-chunk <code>i</code> is bytes <code>i * chunkSize</code> to
-<code>min((i + 1) * chunkSize, fileSize) - 1</code>, so only the last chunk can
-be shorter. Level 1 does not use the chunks yet.</p>
-<p>Build the class that keeps track of what has arrived,
-<code>FileDownloader</code>. Each level adds methods to it, and every earlier
-method keeps working.</p>
+<p>Implement a <code>FileDownloader</code> class that tracks which bytes of a
+file have arrived. The file has <code>fileSize</code> bytes, numbered
+<code>0</code> to <code>fileSize - 1</code>, and is downloaded over several
+connections at once.</p>
+<ul>
+  <li>Pieces arrive as byte ranges <code>[start, end]</code> that include both ends, like an HTTP <code>Range: bytes=0-499</code> header.</li>
+  <li>Pieces arrive in any order, may overlap earlier pieces, and may repeat.</li>
+</ul>
+<p>The file is also split into fixed <strong>chunks</strong> of
+<code>chunkSize</code> bytes: chunk <code>i</code> is bytes
+<code>i * chunkSize</code> to
+<code>min((i + 1) * chunkSize, fileSize) - 1</code>, so only the last chunk
+can be shorter. Level 1 does not use chunks.</p>
+<p>Each level adds methods to the same class, and every earlier method keeps
+working.</p>
 `
 
 const source = `
@@ -73,13 +76,14 @@ export const personaFileDownloader: Problem = {
       goal: 'Count only new bytes, and keep the held ranges disjoint',
       description: 'Record each piece and say when the file is whole.',
       statement: `
-<p>Implement the <code>FileDownloader</code> class:</p>
+<p>Implement the following methods in the <code>FileDownloader</code>
+class:</p>
 <ul>
   <li><code>FileDownloader(fileSize, chunkSize)</code> starts with no bytes received.</li>
-  <li><code>receive(start, end)</code> records that bytes <code>start</code> to <code>end</code>, both included, have arrived, and returns how many of them were not held before.</li>
+  <li><code>receive(start, end)</code> records that bytes <code>start</code> to <code>end</code>, both included, have arrived. Returns how many of them were not held before.</li>
   <li><code>isComplete()</code> returns <code>true</code> once every byte of the file has arrived.</li>
 </ul>
-<p>A byte counts once, however many pieces bring it.</p>
+<p>A byte counts once, no matter how many pieces bring it.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -88,9 +92,7 @@ export const personaFileDownloader: Problem = {
   <li>At most 3 * 10<sup>4</sup> calls in total.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case downloads a 1 GB file in 4,000
-pieces with a time limit. One flag per byte needs a gigabyte, and keeping
-every piece and merging them all again on each call is quadratic. What do you
-keep instead?</p>
+pieces with a time limit. How would you store what has arrived?</p>
 `,
     },
     {
@@ -100,20 +102,20 @@ keep instead?</p>
       goal: 'Read the chunks off the gaps, not off every byte',
       description: 'Which chunks still lack at least one byte?',
       statement: `
-<p>The downloader verifies and writes whole chunks, so it needs to know which
-ones it cannot write yet.</p>
+<p>Add the following method. The downloader verifies and writes whole
+chunks, so it needs to know which chunks are not ready yet.</p>
 <ul>
-  <li><code>missingChunks()</code> returns, in ascending order, the index of every chunk that is missing at least one byte. It returns an empty list when the file is complete.</li>
+  <li><code>missingChunks()</code> returns, in ascending order, the index of every chunk that is missing at least one byte. Returns an empty list if the file is complete.</li>
 </ul>
-<p>A chunk with several holes in it still appears once.</p>
+<p>A chunk with several holes still appears once.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The constraints of level 1 still hold, and <code>missingChunks</code> is called at most 50 times.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 50,000 chunks and about a
-thousand separate held ranges. Checking every chunk against every range is too
-slow. Can one call cost O(r + c) for r held ranges and c chunks?</p>
+thousand separate held ranges. Can one call cost O(r + c) for r held ranges
+and c chunks?</p>
 `,
     },
     {
@@ -123,14 +125,16 @@ slow. Can one call cost O(r + c) for r held ranges and c chunks?</p>
       goal: 'Walk the gaps in order and cut each one at chunk boundaries',
       description: 'Which byte ranges should the next requests ask for?',
       statement: `
-<p>The downloader asks a server for byte ranges, and it never asks for a byte
-it already holds or for a range that crosses a chunk boundary.</p>
+<p>Add the following method. The downloader requests byte ranges from a
+server. It never requests a byte it already holds, or a range that crosses a
+chunk boundary.</p>
 <ul>
-  <li><code>nextRequests(k)</code> returns up to <code>k</code> ranges <code>[start, end]</code> to request next. Take the missing bytes from lowest to highest, cut them wherever a held byte or a chunk boundary interrupts, and return the first <code>k</code> of the resulting ranges, lowest first. Each range is as long as those two rules allow.</li>
+  <li><code>nextRequests(k)</code> returns up to <code>k</code> ranges <code>[start, end]</code> to request next. Take the missing bytes from lowest to highest, split them wherever a held byte or a chunk boundary interrupts, and return the first <code>k</code> of the resulting ranges, lowest first. Each range is as long as those two rules allow.</li>
 </ul>
-<p>Asking changes nothing. A range is held only once <code>receive</code>
-brings it. The answer is shorter than <code>k</code> only when fewer ranges
-are left, and empty when the file is complete or <code>k</code> is 0.</p>
+<ul>
+  <li>Requesting changes nothing. A range is held only after <code>receive</code> brings it.</li>
+  <li>The result has fewer than <code>k</code> ranges only if fewer ranges are left. It is empty if the file is complete or <code>k</code> is 0.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

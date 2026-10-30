@@ -9,18 +9,17 @@ import starterPython from './rippling-article-votes.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the vote tracker behind an internal news feed, <code>ArticleVotes</code>,
-in three levels. Each level adds methods to the same class, so write level 1
-in a way the next levels can build on.</p>
-
-<p>Articles get ids <code>1, 2, 3, ...</code> in the order they are added.
-Users are identified by a positive integer and never need to be registered:
-a user exists once they are mentioned. Every article id passed to a method
-belongs to an article that was already added.</p>
-
+<p>Implement an article vote tracker, <code>ArticleVotes</code>. Each level adds
+methods to the same class.</p>
+<ul>
+  <li>Articles get ids <code>1, 2, 3, ...</code> in the order they are added.</li>
+  <li>Users are identified by a positive integer. Users are never registered: a user exists once mentioned.</li>
+  <li>Every article id passed to a method belongs to an article that was already added.</li>
+</ul>
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor.</p>
 `
 
 const source = `
@@ -96,15 +95,16 @@ export const ripplingArticleVotes: Problem = {
       description: "Report the articles a user most recently switched their vote on.",
       statement: `
 <p>A <strong>flip</strong> is a vote that switches a user's existing vote on
-an article: up to down, or down to up. A user's first vote on an article is
-not a flip, and neither is a repeated vote that changes nothing.</p>
+an article, from up to down or from down to up. A user's first vote on an
+article is not a flip. A repeated vote that changes nothing is not a flip.</p>
+<p>Implement <code>List[int] getLastFlips(int userId, int k)</code>. Return the
+article ids of the user's last <code>k</code> flips, most recent first.</p>
 <ul>
-  <li><code>List[int] getLastFlips(int userId, int k)</code> returns the article ids of the user's last <code>k</code> flips, most recent first.</li>
-  <li>An article appears once per flip, so a user who flipped the same article twice sees it twice.</li>
-  <li>When the user has fewer than <code>k</code> flips, return all of them. A user with none gets <code>[]</code>.</li>
+  <li>An article appears once per flip. If a user flipped the same article twice, it appears twice.</li>
+  <li>If the user has fewer than <code>k</code> flips, return all of them. If the user has none, return <code>[]</code>.</li>
   <li>Only the user's own flips count.</li>
 </ul>
-<p>The interview asks for <code>k = 3</code>, the last three flips.</p>
+<p>The common case is <code>k = 3</code>, the last three flips.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -120,10 +120,10 @@ not a flip, and neither is a repeated vote that changes nothing.</p>
       goal: 'Order every article by score, and remember each user\'s last vote',
       description: "Rank every article by score and return a user's last vote.",
       statement: `
-<p>Add two methods:</p>
+<p>Implement two more methods:</p>
 <ul>
-  <li><code>List[int] getArticlesByScore()</code> returns the id of every article, highest score first. Articles with equal scores come in increasing id order. With no articles it returns <code>[]</code>.</li>
-  <li><code>string getUserLastVote(int userId)</code> returns the user's most recent vote that changed something, written <code>"up &lt;articleId&gt;"</code> or <code>"down &lt;articleId&gt;"</code>, like <code>"up 3"</code>. A first vote and a flip both count. A repeated vote that changed nothing does not. A user who never voted gets <code>""</code>.</li>
+  <li><code>List[int] getArticlesByScore()</code> returns the id of every article, highest score first. Ties are broken by increasing id. If there are no articles, return <code>[]</code>.</li>
+  <li><code>string getUserLastVote(int userId)</code> returns the user's most recent vote that changed something, as <code>"up &lt;articleId&gt;"</code> or <code>"down &lt;articleId&gt;"</code> (for example <code>"up 3"</code>). A first vote and a flip both count. A repeated vote that changed nothing does not. If the user never voted, return <code>""</code>.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -131,9 +131,8 @@ not a flip, and neither is a repeated vote that changes nothing.</p>
   <li>At most 50 articles.</li>
   <li>At most <code>2 * 10<sup>3</sup></code> calls per case.</li>
 </ul>
-<p><strong>Follow-up:</strong> sorting on every call is fine at this size.
-How would you serve the ranking if it were read far more often than votes
-change, over millions of articles?</p>
+<p><strong>Follow-up:</strong> how would you serve the ranking if it were read
+far more often than votes change, over millions of articles?</p>
 `,
     },
   ],

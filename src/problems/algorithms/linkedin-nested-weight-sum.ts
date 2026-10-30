@@ -9,18 +9,20 @@ import starterPython from './linkedin-nested-weight-sum.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A nested list mixes integers with more nested lists, as deep as you
-like. Count the brackets that enclose an integer and call that its depth: in
-<code>[5, [7, [9]]]</code> the 5 has depth 1, the 7 depth 2 and the 9 depth
-3. Level 1 scores every integer by its depth (LeetCode 339). Level 2 flips
-the scoring so the deepest integers count least (LeetCode 364).</p>
-<p>Each level is a method of <code>class Solution</code> in Python, or a
-function in JavaScript.</p>
+<p>You are given a nested list. Each item is an integer or another nested
+list, to any depth.</p>
+<p>The <strong>depth</strong> of an integer is the number of lists that
+enclose it. In <code>[5, [7, [9]]]</code>, 5 has depth 1, 7 has depth 2 and
+9 has depth 3.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 weights each integer by its depth (LeetCode 339). Level 2 reverses the
+weights so the deepest integers count least (LeetCode 364).</p>
 <p>LeetCode passes a list of <code>NestedInteger</code> objects with
 <code>isInteger()</code>, <code>getInteger()</code> and
-<code>getList()</code>. This judge passes the same structure as plain
-lists: an item is either an integer or a list. The starter shows how the
-three calls translate.</p>
+<code>getList()</code>. This judge passes the same structure as plain lists:
+each item is either an integer or a list. The starter shows how the three
+calls translate.</p>
 `
 
 const source = `
@@ -80,14 +82,13 @@ export const linkedinNestedWeightSum: Problem = {
       goal: 'Visit every integer once and know its depth',
       description: 'LeetCode 339: each integer times its depth.',
       statement: `
-<p>Multiply each integer in <code>nestedList</code> by its depth and return
-the total.</p>
+<p>Implement <code>depthSum(nestedList)</code>. Multiply each integer in
+<code>nestedList</code> by its depth and return the total.</p>
 <ul>
-  <li>Integers directly in <code>nestedList</code> are at depth 1. An integer inside one more list is one level deeper.</li>
+  <li>Integers directly in <code>nestedList</code> have depth 1. Each enclosing list adds 1.</li>
   <li>Lists may be empty. An empty list adds nothing.</li>
   <li>Integers may be negative.</li>
 </ul>
-<p>Write <code>depthSum(nestedList)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -104,23 +105,23 @@ the total.</p>
       goal: 'Combine per-level sums once the deepest level is known',
       description: 'LeetCode 364: the deepest integers weigh 1.',
       statement: `
-<p>Flip the scoring. Find the depth of the deepest integer and call it
-<code>maxDepth</code>. An integer at depth <code>d</code> now counts
-<code>maxDepth - d + 1</code> times: once at the very bottom, and
-<code>maxDepth</code> times at the outermost level. Return the new total.</p>
+<p>Let <code>maxDepth</code> be the depth of the deepest integer. An integer
+at depth <code>d</code> now has weight <code>maxDepth - d + 1</code>: 1 at
+the deepest level, and <code>maxDepth</code> at the outermost level.</p>
+<p>Implement <code>depthSumInverse(nestedList)</code>. Return the sum of each
+integer times its weight.</p>
 <ul>
   <li><code>maxDepth</code> counts integers only. In <code>[[[[]]], 3]</code> the empty lists go three levels deeper than the 3, but the 3 is the deepest integer, so <code>maxDepth</code> is 1 and the answer is 3.</li>
-  <li>A zero is an integer: in <code>[1, [0]]</code>, <code>maxDepth</code> is 2.</li>
-  <li>With no integers at all the answer is 0.</li>
+  <li>Zero is an integer: in <code>[1, [0]]</code>, <code>maxDepth</code> is 2.</li>
+  <li>If there are no integers, return 0.</li>
 </ul>
-<p>Write <code>depthSumInverse(nestedList)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints hold.</li>
 </ul>
-<p><strong>Follow-up:</strong> can you do it in one pass over the list,
-without first walking it to find <code>maxDepth</code>?</p>
+<p><strong>Follow-up:</strong> can you do it without first walking the list
+to find <code>maxDepth</code>?</p>
 `,
     },
   ],

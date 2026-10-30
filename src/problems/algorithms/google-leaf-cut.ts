@@ -9,13 +9,14 @@ import starterPython from './google-leaf-cut.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A tree has a weight on every edge. Removing an edge costs its weight.
-Remove a set of edges so that no leaf can still reach the root, and pay as
-little as possible. Each level adds one method to <code>class Solution</code>
-in Python, or one function in JavaScript.</p>
-<p>Level 1 is the question as reported, on a binary tree. Level 2 is the
-reported follow-up, any number of children, on a tree deep enough that a
-recursive walk falls over. Level 3 asks to cut off a chosen set of nodes
+<p>You are given a tree with a weight on every edge. Removing an edge costs
+its weight.</p>
+<p>Remove a set of edges so that no leaf is connected to the root, at the
+smallest total cost.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method. Level
+1 uses a binary tree. Level 2 allows any number of children and includes
+trees too deep for a recursive walk. Level 3 cuts off a chosen set of nodes
 instead of the leaves.</p>
 `
 
@@ -70,23 +71,22 @@ export const googleLeafCut: Problem = {
       minutes: 15,
       title: 'Binary tree',
       goal: 'Cut above a subtree or inside it, whichever is cheaper',
-      description: 'The reported question: a weighted binary tree, every leaf cut off the root.',
+      description: 'Cut every leaf off the root of a weighted binary tree.',
       statement: `
-<p>A binary tree has <code>n</code> nodes numbered <code>0</code> to
-<code>n - 1</code>, and node <code>0</code> is the root. Each entry of
-<code>edges</code> is <code>[parent, child, weight]</code>: <code>child</code>
-hangs under <code>parent</code>, and removing that edge costs
-<code>weight</code>.</p>
-<p>A leaf is a node other than the root with no children. Remove edges so
-that no leaf is connected to the root any more, and return the smallest total
-cost that does it.</p>
+<p>You are given a binary tree with <code>n</code> nodes numbered
+<code>0</code> to <code>n - 1</code>. Node <code>0</code> is the root. Each
+entry of <code>edges</code> is <code>[parent, child, weight]</code>:
+<code>child</code> is a child of <code>parent</code>, and removing that edge
+costs <code>weight</code>.</p>
+<p>A <strong>leaf</strong> is a node other than the root with no
+children.</p>
+<p>Implement <code>minCut(n, edges)</code>. Return the smallest total cost of
+edges to remove so that no leaf is connected to the root.</p>
 <ul>
   <li>Every node has at most two children.</li>
   <li>Edges may be listed in any order.</li>
-  <li>Removing an edge cuts off everything below it, so one edge high up can
-  replace several lower down.</li>
+  <li>Removing an edge disconnects everything below it from the root.</li>
 </ul>
-<p>Write <code>minCut(n, edges)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -95,7 +95,7 @@ cost that does it.</p>
   <li><code>1 &lt;= weight &lt;= 10<sup>4</sup></code></li>
 </ul>
 <p><strong>Follow-up:</strong> trying every subset of edges is
-O(2<sup>n</sup>). Can you do it in one pass over the tree?</p>
+O(2<sup>n</sup>). Can you do better?</p>
 `,
     },
     {
@@ -103,22 +103,22 @@ O(2<sup>n</sup>). Can you do it in one pass over the tree?</p>
       minutes: 15,
       title: 'Any tree, any depth',
       goal: 'Any number of children, and no recursion',
-      description: 'The reported follow-up: an N-ary tree, given as undirected edges.',
+      description: 'Same question on an N-ary tree given as undirected edges.',
       statement: `
-<p>The same question on a general tree. There are <code>n</code> nodes
-numbered <code>0</code> to <code>n - 1</code> and the root is
-<code>root</code>, which need not be <code>0</code>. Each entry of
-<code>edges</code> is <code>[u, v, weight]</code>, an undirected edge: which
-end is the parent depends on where the root is.</p>
+<p>The tree is now a general tree. There are <code>n</code> nodes numbered
+<code>0</code> to <code>n - 1</code>, and the root is <code>root</code>
+(not necessarily <code>0</code>). Each entry of <code>edges</code> is
+<code>[u, v, weight]</code>, an undirected edge. Which end is the parent
+depends on where the root is.</p>
+<p>Implement <code>minCutTree(n, edges, root)</code>. Return the smallest
+total weight of edges to remove so that no leaf is connected to the
+root.</p>
 <ul>
   <li>A node may have any number of children.</li>
-  <li>A leaf is a node other than the root with exactly one neighbour. The
-  root is never a leaf, even when it has only one neighbour.</li>
-  <li>A tree of one node has no leaves, so the answer is 0.</li>
+  <li>A <strong>leaf</strong> is a node other than the root with exactly one
+  neighbor. The root is never a leaf, even if it has only one neighbor.</li>
+  <li>A tree with one node has no leaves, so the answer is 0.</li>
 </ul>
-<p>Return the smallest total weight of edges to remove so that no leaf is
-connected to the root.</p>
-<p>Write <code>minCutTree(n, edges, root)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -126,9 +126,9 @@ connected to the root.</p>
   <li>The edges form one tree. <code>0 &lt;= root &lt; n</code></li>
   <li><code>1 &lt;= weight &lt;= 10<sup>4</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case is a chain of 4,000 nodes.
+<p><strong>Follow-up:</strong> one hidden case is a chain of 4,000 nodes.
 Python here stops recursing at about 3,000 frames, and deep recursion is not
-safe in JavaScript either. Can you do it in O(n) with no recursion?</p>
+safe in JavaScript either. Can your O(n) solution handle that case?</p>
 `,
     },
     {
@@ -136,15 +136,15 @@ safe in JavaScript either. Can you do it in O(n) with no recursion?</p>
       minutes: 10,
       title: 'Marked nodes',
       goal: 'Cut off a chosen set of nodes instead of the leaves',
-      description: 'Only the marked nodes have to be cut off, and they need not be leaves.',
+      description: 'Cut only the marked nodes off the root. They need not be leaves.',
       statement: `
-<p>Same tree format as level 2. This time the nodes that must lose their
-connection to the root are the ones listed in <code>marked</code>, not the
-leaves. A marked node can be anywhere below the root, leaf or not. Nodes that
-are not marked may stay connected or not, it does not matter.</p>
-<p>Return the smallest total weight of edges to remove so that no marked
-node is connected to the root. If nothing is marked, the answer is 0.</p>
-<p>Write <code>minCutMarked(n, edges, root, marked)</code>.</p>
+<p>The tree format is the same as level 2. Now the nodes that must be
+disconnected from the root are the ones listed in <code>marked</code>, not
+the leaves. A marked node can be anywhere below the root, leaf or not.
+Unmarked nodes may stay connected or not.</p>
+<p>Implement <code>minCutMarked(n, edges, root, marked)</code>. Return the
+smallest total weight of edges to remove so that no marked node is connected
+to the root. If <code>marked</code> is empty, return 0.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

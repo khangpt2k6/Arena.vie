@@ -9,18 +9,19 @@ import starterPython from './microsoft-network-delay.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A storage cluster has <code>n</code> nodes numbered <code>1</code> to
-<code>n</code>. A write lands on node <code>k</code> and is copied to the
-other nodes along replication links. Each entry <code>[u, v, w]</code> in
-<code>times</code> is a link that copies data from node <code>u</code> to node
-<code>v</code> in <code>w</code> milliseconds.</p>
+<p>You are given a storage cluster of <code>n</code> nodes numbered
+<code>1</code> to <code>n</code>. A write lands on node <code>k</code> and is
+copied to the other nodes along replication links. Each entry
+<code>[u, v, w]</code> in <code>times</code> is a <strong>link</strong> that
+copies data from node <code>u</code> to node <code>v</code> in
+<code>w</code> milliseconds.</p>
 <ul>
   <li>A link works in one direction only, from <code>u</code> to <code>v</code>.</li>
-  <li>A node forwards a copy as soon as it has one, along every link out of it, all at once.</li>
-  <li>The same pair can have more than one link, with different times.</li>
+  <li>As soon as a node has a copy, it forwards it along every outgoing link at once.</li>
+  <li>The same pair of nodes can have more than one link, with different times.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -69,10 +70,10 @@ export const microsoftNetworkDelay: Problem = {
       goal: 'Dijkstra with a binary heap',
       description: 'LeetCode 743: when does the last node get its copy?',
       statement: `
-<p>A write lands on node <code>k</code> at time <code>0</code>. Return the
-time at which the last node receives its copy, or <code>-1</code> if some node
-never receives one.</p>
-<p>Write <code>networkDelayTime(times, n, k)</code>.</p>
+<p>Implement <code>networkDelayTime(times, n, k)</code>. A write lands on
+node <code>k</code> at time <code>0</code>. Return the time at which the last
+node receives its copy, or <code>-1</code> if some node never receives
+one.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -81,11 +82,8 @@ never receives one.</p>
   <li><code>times[i] = [u, v, w]</code> with <code>1 &lt;= u, v &lt;= n</code>, <code>u != v</code> and <code>0 &lt;= w &lt;= 100</code></li>
   <li><code>1 &lt;= k &lt;= n</code></li>
 </ul>
-<p><strong>Follow-up:</strong> LeetCode caps <code>n</code> at 100, where
-scanning every node for the closest unvisited one is fine. A hidden case here
-has 5,000 nodes and 9,000 links with a 1.5 second limit. The O(n<sup>2</sup>)
-scan takes about 4 seconds on it in Python, and a heap takes about 20 ms. Can
-you get to O((n + m) log m)?</p>
+<p><strong>Follow-up:</strong> a hidden case has 5,000 nodes and 9,000 links
+with a 1.5 second limit. Can you solve it in O((n + m) log m)?</p>
 `,
     },
     {
@@ -95,15 +93,16 @@ you get to O((n + m) log m)?</p>
       goal: 'A path, with a tie rule the heap can enforce',
       description: 'Return the route itself, with a strict rule for ties.',
       statement: `
-<p>Return the fastest route the copy can take from node <code>k</code> to
-node <code>target</code>, as the list of nodes it passes through, starting
-with <code>k</code> and ending with <code>target</code>.</p>
+<p>Implement <code>fastestRoute(times, n, k, target)</code>. Return the
+fastest route from node <code>k</code> to node <code>target</code>, as the
+list of nodes it passes through, starting with <code>k</code> and ending with
+<code>target</code>.</p>
 <ul>
   <li>If several routes are equally fast, return the one with the fewest links.</li>
-  <li>If they also tie on links, compare them node by node from the start and return the one with the smaller node at the first place they differ.</li>
-  <li>Return <code>[k]</code> when <code>target == k</code>, and <code>[]</code> when the copy never reaches <code>target</code>.</li>
+  <li>If they also tie on links, compare them node by node from the start. Return the one with the smaller node at the first position where they differ.</li>
+  <li>Return <code>[k]</code> if <code>target == k</code>.</li>
+  <li>Return <code>[]</code> if the copy never reaches <code>target</code>.</li>
 </ul>
-<p>Write <code>fastestRoute(times, n, k, target)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -111,9 +110,8 @@ with <code>k</code> and ending with <code>target</code>.</p>
   <li><code>0 &lt;= times.length &lt;= 2000</code></li>
   <li>Links follow the level 1 rules, and <code>1 &lt;= target &lt;= n</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> a parent array, where each node remembers the
-node it was first reached from, gives a fastest route but not always this one.
-Find a case where it picks the wrong route before you write anything.</p>
+<p><strong>Follow-up:</strong> can you build a small test case where some
+fastest route is not the one these tie rules select?</p>
 `,
     },
     {
@@ -124,13 +122,13 @@ Find a case where it picks the wrong route before you write anything.</p>
       goal: 'Relax every link once per allowed hop',
       description: 'LeetCode 787: the fastest time when the copy may pass through at most a few nodes.',
       statement: `
-<p>Each node a copy passes through on its way adds a hop of risk, so the
-copy may pass through at most <code>stops</code> nodes between
+<p>The copy may now pass through at most <code>stops</code> nodes between
 <code>k</code> and <code>target</code>, which means at most
-<code>stops + 1</code> links. Return the fastest time to reach
-<code>target</code> under that rule, or <code>-1</code> if no route
-qualifies. The answer is <code>0</code> when <code>target == k</code>.</p>
-<p>Write <code>cheapestWithinStops(times, n, k, target, stops)</code>.</p>
+<code>stops + 1</code> links.</p>
+<p>Implement <code>cheapestWithinStops(times, n, k, target, stops)</code>.
+Return the fastest time to reach <code>target</code> under that rule, or
+<code>-1</code> if no route qualifies. Return <code>0</code> if
+<code>target == k</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -140,10 +138,9 @@ qualifies. The answer is <code>0</code> when <code>target == k</code>.</p>
   <li><code>times[i] = [u, v, w]</code> with <code>1 &lt;= u, v &lt;= n</code>, <code>u != v</code> and <code>0 &lt;= w &lt;= 10<sup>4</sup></code></li>
   <li><code>1 &lt;= k, target &lt;= n</code></li>
 </ul>
-<p><strong>Follow-up:</strong> plain Dijkstra settles each node once at its
-fastest time, and the fastest route to a middle node may already use too many
-links. Why does that break it, and what would you add to the heap entry to fix
-it?</p>
+<p><strong>Follow-up:</strong> the fastest route to a middle node may already
+use too many links. Why does a search that settles each node once, at its
+fastest time, give wrong answers here?</p>
 `,
     },
   ],

@@ -9,17 +9,17 @@ import starterPython from './rippling-common-ancestors.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A family graph is given as <code>pairs</code>. Each pair
-<code>[parent, child]</code> says that <code>parent</code> is a parent of
+<p>You are given a family graph as <code>pairs</code>. Each pair
+<code>[parent, child]</code> means <code>parent</code> is a parent of
 <code>child</code>.</p>
 <ul>
-  <li>People are labelled with positive integers. Labels say nothing about age: <code>9</code> can be a parent of <code>2</code>.</li>
+  <li>People are labeled with positive integers. Labels say nothing about age: <code>9</code> can be a parent of <code>2</code>.</li>
   <li>A person is in the data only if they appear in at least one pair.</li>
   <li>Everyone has at most two parents.</li>
-  <li>No pair appears twice, and following parents upwards from anyone never comes back to the same person.</li>
+  <li>No pair appears twice, and following parents upward from anyone never returns to the same person.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -72,22 +72,21 @@ export const ripplingCommonAncestors: Problem = {
       goal: 'Count parents per person in one pass',
       description: 'List the people with no parents and the people with exactly one.',
       statement: `
-<p>Given <code>pairs</code>, return two lists: the people with no parents,
-and the people with exactly one parent. Return them as
-<code>[zero, one]</code>, each sorted in ascending order.</p>
+<p>Implement <code>findZeroAndOneParent(pairs)</code>. Return two lists: the
+people with no parents, and the people with exactly one parent. Return them
+as <code>[zero, one]</code>, each sorted in ascending order.</p>
 <ul>
   <li>Only people who appear in the data count. Someone who is only ever a parent has zero parents.</li>
   <li>Someone with two parents is in neither list.</li>
-  <li>With no pairs, both lists are empty.</li>
+  <li>If there are no pairs, both lists are empty.</li>
 </ul>
-<p>Write <code>findZeroAndOneParent(pairs)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= pairs.length &lt;= 10<sup>4</sup></code></li>
   <li><code>pairs[i] = [parent, child]</code> with <code>1 &lt;= parent, child &lt;= 10<sup>5</sup></code> and <code>parent != child</code></li>
 </ul>
-<p><strong>Follow-up:</strong> can you do it in one pass over the pairs,
+<p><strong>Follow-up:</strong> can you solve it in one pass over the pairs,
 plus the sort?</p>
 `,
     },
@@ -100,15 +99,14 @@ plus the sort?</p>
       statement: `
 <p>An <strong>ancestor</strong> of a person is one of their parents, or an
 ancestor of one of their parents. A person is not their own ancestor.</p>
-<p>Given <code>pairs</code> and two people <code>a</code> and
-<code>b</code>, return <code>true</code> if some person is an ancestor of
-both, and <code>false</code> otherwise.</p>
+<p>Implement <code>hasCommonAncestor(pairs, a, b)</code>. Return
+<code>true</code> if some person is an ancestor of both <code>a</code> and
+<code>b</code>, <code>false</code> otherwise.</p>
 <ul>
   <li>A person who does not appear in the data has no ancestors.</li>
   <li><code>a</code> and <code>b</code> can be the same person. Then the answer is whether that person has any ancestor.</li>
-  <li>When <code>a</code> is a parent of <code>b</code>, <code>a</code> itself does not count: it is an ancestor of <code>b</code> but not of <code>a</code>.</li>
+  <li>If <code>a</code> is a parent of <code>b</code>, <code>a</code> itself does not count: it is an ancestor of <code>b</code> but not of <code>a</code>.</li>
 </ul>
-<p>Write <code>hasCommonAncestor(pairs, a, b)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -116,9 +114,9 @@ both, and <code>false</code> otherwise.</p>
   <li><code>1 &lt;= a, b &lt;= 10<sup>5</sup></code></li>
 </ul>
 <p><strong>Follow-up:</strong> hidden cases include a line 2,000 generations
-deep and forty generations where everyone is the child of both people above
-them, which is 2<sup>40</sup> paths from the bottom to the top. Can you visit
-each person at most once, without recursion?</p>
+deep, and forty generations where everyone is the child of both people above
+them (2<sup>40</sup> paths from the bottom to the top). Can you visit each
+person at most once?</p>
 `,
     },
     {
@@ -131,26 +129,25 @@ each person at most once, without recursion?</p>
 <p>Count the steps from a person <code>x</code> up to one of their ancestors
 <code>y</code>, one step per parent link. Several chains can lead from
 <code>x</code> to <code>y</code>. The <strong>generation</strong> of
-<code>y</code> is the largest count over all of them. A parent is generation
-1 and a grandparent generation 2, unless a longer chain also leads to
-them.</p>
-<p>Given <code>pairs</code> and a person <code>x</code>, return
-<code>x</code>'s earliest ancestor: the ancestor with the largest generation.
-When several share it, return the smallest label. Return <code>-1</code> when
-<code>x</code> has no parents, including when <code>x</code> is not in the
-data.</p>
-<p>Write <code>earliestAncestor(pairs, x)</code>.</p>
+<code>y</code> is the largest step count over all of them. A parent is
+generation 1 and a grandparent generation 2, unless a longer chain also leads
+to them.</p>
+<p>Implement <code>earliestAncestor(pairs, x)</code>. Return
+<code>x</code>'s <strong>earliest ancestor</strong>: the ancestor with the
+largest generation.</p>
+<ul>
+  <li>If several ancestors share the largest generation, return the smallest label.</li>
+  <li>Return <code>-1</code> if <code>x</code> has no parents, including if <code>x</code> is not in the data.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= pairs.length &lt;= 10<sup>4</sup></code>, with pairs as in level 1</li>
   <li><code>1 &lt;= x &lt;= 10<sup>5</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> a breadth first search that marks people as
-seen finds the shortest chain to each ancestor, and answers 2 on example 2.
-Trying every chain finds the longest but takes 2<sup>40</sup> steps on a
-hidden case. Can you find every ancestor's generation in time linear in the
-number of pairs?</p>
+<p><strong>Follow-up:</strong> a hidden case has 2<sup>40</sup> chains from
+the bottom to the top. Can you find every ancestor's generation in time
+linear in the number of pairs?</p>
 `,
     },
   ],

@@ -9,13 +9,12 @@ import starterPython from './microsoft-merge-intervals.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A blob in cloud storage is written in byte ranges. Several uploads write
-pieces of it in parallel, each one a range <code>[start, end]</code> that
-holds both ends, the same way an HTTP <code>Range: bytes=0-499</code> header
-does. Each level adds one method to <code>class Solution</code> in Python, or
-one function in JavaScript.</p>
-<p>The first two levels are LeetCode 56 and 57 with the story painted on.
-The third asks which bytes no upload wrote.</p>
+<p>You are given byte ranges of a blob in cloud storage. Several uploads
+write pieces of the blob in parallel. Each piece is a range
+<code>[start, end]</code> that includes both ends, like an HTTP
+<code>Range: bytes=0-499</code> header.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -103,26 +102,25 @@ export const microsoftMergeIntervals: Problem = {
       goal: 'Sort by start, then extend or append',
       description: 'LeetCode 56 on byte ranges.',
       statement: `
-<p>Each entry of <code>intervals</code> is a byte range
-<code>[start<sub>i</sub>, end<sub>i</sub>]</code> that some upload wrote.
-Combine the ranges that overlap and return the smallest list of separate
-ranges that covers the same bytes as the input, no more and no fewer.</p>
+<p>Implement <code>merge(intervals)</code>. Each entry of
+<code>intervals</code> is a byte range
+<code>[start<sub>i</sub>, end<sub>i</sub>]</code> written by an upload.
+Merge the ranges that overlap. Return the smallest list of separate ranges
+that covers exactly the same bytes as the input.</p>
 <ul>
-  <li>A range holds both of its ends: <code>[2, 4]</code> is bytes 2, 3 and 4.</li>
-  <li>Two ranges overlap when they share at least one byte. <code>[3, 7]</code> and <code>[7, 9]</code> share byte 7 and merge into <code>[3, 9]</code>.</li>
-  <li><code>[1, 2]</code> and <code>[3, 4]</code> share no byte, so they stay apart, as LeetCode 56 has it.</li>
+  <li>A range includes both ends: <code>[2, 4]</code> is bytes 2, 3 and 4.</li>
+  <li>Two ranges <strong>overlap</strong> if they share at least one byte. <code>[3, 7]</code> and <code>[7, 9]</code> share byte 7 and merge into <code>[3, 9]</code>.</li>
+  <li><code>[1, 2]</code> and <code>[3, 4]</code> share no byte, so they stay separate.</li>
   <li>Return the ranges sorted by start.</li>
 </ul>
-<p>Write <code>merge(intervals)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 10<sup>4</sup> ranges, in any order, and the same range may appear more than once.</li>
   <li>Every range has <code>0 &lt;= start &lt;= end &lt;= 10<sup>9</sup></code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> merging pairs until nothing changes is
-O(n<sup>2</sup>) or worse. Hidden cases have 4,000 ranges with a time limit.
-Can you do it in O(n log n)?</p>
+<p><strong>Follow-up:</strong> hidden cases have 4,000 ranges with a time
+limit. Can you solve it in O(n log n)?</p>
 `,
     },
     {
@@ -132,26 +130,25 @@ Can you do it in O(n log n)?</p>
       goal: 'One pass over a list that is already merged',
       description: 'LeetCode 57: a new write lands in an already merged list.',
       statement: `
-<p>You are given <code>intervals</code>, ranges that do not overlap, sorted by
-start: the output of level 1. A new upload writes
-<code>newInterval = [start, end]</code>. Add it to the list, folding in every
-range it overlaps, and return the result: still sorted by start, and still
-with no two ranges sharing a byte.</p>
+<p>You are given <code>intervals</code>, a list of non-overlapping ranges
+sorted by start (the output of level 1), and a new range
+<code>newInterval = [start, end]</code>.</p>
+<p>Implement <code>insert(intervals, newInterval)</code>. Add the new range
+to the list, merging it with every range it overlaps. Return the result,
+sorted by start, with no two ranges overlapping.</p>
 <ul>
-  <li>Overlap means the same as at level 1: at least one shared byte.</li>
+  <li>Overlap means the same as in level 1: at least one shared byte.</li>
   <li><code>intervals</code> may be empty.</li>
-  <li>You may build a new list rather than change the input in place.</li>
+  <li>You may build a new list instead of changing the input in place.</li>
 </ul>
-<p>Write <code>insert(intervals, newInterval)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>intervals</code> holds up to 10<sup>4</sup> ranges, possibly none, sorted by start with no two overlapping.</li>
   <li>Every range, <code>newInterval</code> included, has <code>0 &lt;= start &lt;= end &lt;= 10<sup>9</sup></code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> appending the new range and calling level 1
-again works, and costs O(n log n). The list is already sorted, so it can be
-O(n). How?</p>
+<p><strong>Follow-up:</strong> the input list is already sorted. Can you
+solve it in O(n)?</p>
 `,
     },
     {
@@ -161,18 +158,16 @@ O(n). How?</p>
       goal: 'The gaps, without touching the bytes',
       description: 'Which bytes of the blob has no upload written yet?',
       statement: `
-<p>A blob is <code>size</code> bytes long, numbered <code>0</code> to
-<code>size - 1</code>. The uploads so far wrote <code>ranges</code>, in any
-order, and they may overlap. A resumed upload only needs to send the bytes
-no range covers.</p>
-<p>Return those bytes as ranges <code>[start, end]</code>, sorted by start,
-each one as long as it can be. Return an empty list when every byte has been
-written.</p>
+<p>You are given a blob of <code>size</code> bytes, numbered <code>0</code>
+to <code>size - 1</code>, and <code>ranges</code>, the ranges written so
+far. The ranges are in any order and may overlap.</p>
+<p>Implement <code>missingRanges(ranges, size)</code>. Return the bytes that
+no range covers, as ranges <code>[start, end]</code> sorted by start, each as
+long as possible. Return an empty list if every byte has been written.</p>
 <ul>
-  <li>Here a gap only exists if at least one byte is in it. <code>[0, 4]</code> and <code>[5, 9]</code> share no byte, but together they leave nothing missing in a 10 byte blob.</li>
-  <li>The missing bytes can sit before the first range, between ranges, or after the last one.</li>
+  <li>A gap exists only if it contains at least one byte. <code>[0, 4]</code> and <code>[5, 9]</code> share no byte, but together they leave nothing missing in a 10 byte blob.</li>
+  <li>Missing bytes can be before the first range, between ranges, or after the last one.</li>
 </ul>
-<p>Write <code>missingRanges(ranges, size)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -181,9 +176,8 @@ written.</p>
   <li><code>0 &lt;= start &lt;= end &lt; size</code> for every range.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is a 1 GB blob with three
-writes. A bitmap with one entry per byte gives the right answer and runs out
-of time and memory. Can your answer cost O(n log n) for n ranges, no matter
-how big <code>size</code> is?</p>
+writes. Can your solution run in O(n log n) for n ranges, regardless of
+<code>size</code>?</p>
 `,
     },
   ],

@@ -5,11 +5,10 @@ import starterPython from './overheat-controller.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build an overheat controller for a processor with several cores. The cores
-share one passive cooling budget. Each call to <code>tick</code> advances a
-thermal simulation. The requirements come in four levels. All four levels use
-the same class and the same methods. Each level changes the work inside a
-tick.</p>
+<p>Implement an overheat controller for a processor with several cores. The
+cores share one passive cooling budget. Each call to <code>tick</code>
+advances a thermal simulation. All four levels use the same class and the
+same methods. Each level changes the work inside a tick.</p>
 
 <p>Implement the following class:</p>
 
@@ -18,8 +17,7 @@ tick.</p>
 
 <p>Level 1 lists its methods. No later level adds a method.</p>
 
-<p class="note">Levels 1 to 3 are the core. Level 4 is stretch: interviewers
-usually only talk it through. Code it afterwards for extra practice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 
 <h3>Constructor</h3>
 <ul>
@@ -211,8 +209,8 @@ changes are reported.</p>
 <p>The tests print every <code>tick</code> result, every status, and every
 temperature rounded to 3 decimal places.</p>
 <p>Each chosen core raises the penalty and shrinks every other core's
-allocation. The allocation has to be recomputed after every choice, because a
-core below the threshold at first can rise above it.</p>
+allocation. A core below the threshold at first can rise above it after
+another core is chosen.</p>
 
 <h3>Example</h3>
 <pre><code>controller = Controller(545.0, 60.0, ["coreA", "coreB", "coreC"])
@@ -265,8 +263,7 @@ is <code>0.205</code>.</p>
 <h3>Important</h3>
 <p>The tests print every <code>tick</code> result, every status, and every
 temperature rounded to 3 decimal places.</p>
-<p>A shut down core keeps its <code>2.0</code> watt demand. Dropping it from
-the total gives every other core a larger share than it should get.</p>
+<p>A shut down core keeps its <code>2.0</code> watt demand in the total.</p>
 
 <h3>Example</h3>
 <pre><code>controller = Controller(545.0, 60.0, ["coreA", "coreB", "coreC"])

@@ -9,20 +9,18 @@ import starterPython from './rippling-spreadsheet.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the core of a spreadsheet library, <code>Spreadsheet</code>, in three
-levels. A frontend team will draw the grid; your class stores what each cell
-holds and works out what it is worth. Every level keeps the same four methods
-and changes what a cell may hold.</p>
-
+<p>Implement the core of a spreadsheet library, <code>Spreadsheet</code>.
+The class stores the <strong>raw text</strong> of each cell and computes its
+<strong>value</strong>. Every level keeps the same four methods and changes
+what a cell may hold.</p>
 <p>A cell is named by a column letter <code>A</code> to <code>Z</code> and a
-row <code>1</code> to <code>99</code>: <code>A1</code>, <code>C7</code>,
-<code>Z99</code>. Every cell starts empty. An empty cell's raw text is
-<code>""</code> and its value is <code>0</code>.</p>
-
+row <code>1</code> to <code>99</code>, for example <code>A1</code>,
+<code>C7</code> or <code>Z99</code>. Every cell starts empty. An empty cell's
+raw text is <code>""</code> and its value is <code>0</code>.</p>
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -77,15 +75,16 @@ export const ripplingSpreadsheet: Problem = {
   <li><code>boolean setCell(string cell, string value)</code> stores <code>value</code> in <code>cell</code>, replacing what was there, and returns <code>true</code>. An empty <code>value</code> (<code>""</code>) empties the cell, the same as <code>resetCell</code>.</li>
   <li><code>int getCell(string cell)</code> returns the computed value of <code>cell</code>.</li>
   <li><code>void resetCell(string cell)</code> empties <code>cell</code>. Resetting an empty cell does nothing.</li>
-  <li><code>string getRaw(string cell)</code> returns exactly the text last stored in <code>cell</code>, or <code>""</code> when it is empty.</li>
+  <li><code>string getRaw(string cell)</code> returns exactly the text last stored in <code>cell</code>. If the cell is empty, return <code>""</code>.</li>
 </ul>
-<p>A non-empty value is one of two things:</p>
+<p>A non-empty value is one of the following:</p>
 <ul>
   <li>An integer, like <code>"42"</code> or <code>"-7"</code>. Its computed value is that integer.</li>
-  <li>A formula: <code>"="</code> followed by one or more integers joined by <code>"+"</code>, like <code>"=9+10"</code>, <code>"=-1+-10+2"</code> or <code>"=5"</code>. Its computed value is the sum. There is no minus operator: a negative number is a term written with its sign, after a <code>"+"</code>.</li>
+  <li>A <strong>formula</strong>: <code>"="</code> followed by one or more integers joined by <code>"+"</code>, like <code>"=9+10"</code>, <code>"=-1+-10+2"</code> or <code>"=5"</code>. Its computed value is the sum. There is no minus operator: a negative number is a term written with its sign, after a <code>"+"</code>.</li>
 </ul>
-<p>So after <code>setCell("B2", "=9+10")</code>, <code>getRaw("B2")</code>
-is <code>"=9+10"</code> and <code>getCell("B2")</code> is <code>19</code>.</p>
+<p>For example, after <code>setCell("B2", "=9+10")</code>,
+<code>getRaw("B2")</code> is <code>"=9+10"</code> and
+<code>getCell("B2")</code> is <code>19</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -102,17 +101,18 @@ is <code>"=9+10"</code> and <code>getCell("B2")</code> is <code>19</code>.</p>
       goal: 'Formulas that read other cells and follow their changes',
       description: 'Let a formula term name another cell.',
       statement: `
-<p>A formula term may now also be the name of another cell:
-<code>"=A1+10"</code>, <code>"=A1+B2+-3"</code>, or just <code>"=A1"</code>.
-The methods and their signatures stay the same.</p>
+<p>A formula term can now also be the name of another cell, called a
+<strong>reference</strong>: <code>"=A1+10"</code>, <code>"=A1+B2+-3"</code>,
+or just <code>"=A1"</code>. The methods and their signatures are unchanged.
+All level 1 rules still apply.</p>
 <ul>
-  <li>A reference adds the computed value of the cell it names, so a formula can read a cell that is itself a formula.</li>
+  <li>A reference adds the computed value of the cell it names. A formula can read a cell that is itself a formula.</li>
   <li>A reference to an empty cell adds <code>0</code>.</li>
   <li>Values are live: <code>getCell</code> always reflects the current contents of every cell a formula reads, directly or through other formulas. Changing, resetting or emptying <code>A1</code> changes every cell that depends on it.</li>
   <li>A formula may name the same cell more than once, and each mention counts: <code>"=A1+A1"</code> is twice <code>A1</code>.</li>
-  <li><code>getRaw</code> still returns the text as it was stored, references and all.</li>
+  <li><code>getRaw</code> still returns the text as it was stored, including references.</li>
 </ul>
-<p>In this level no formula ever leads back to its own cell.</p>
+<p>In this level, no formula ever leads back to its own cell.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -130,14 +130,15 @@ The methods and their signatures stay the same.</p>
       goal: 'Refuse a formula that would make a cell depend on itself',
       description: 'Detect a circular reference before storing a formula.',
       statement: `
-<p>A formula could now lead back to its own cell, directly
-(<code>"=A1+5"</code> in <code>A1</code>) or through other cells
-(<code>A1</code> reads <code>B1</code>, <code>B1</code> reads <code>C1</code>,
-and <code>C1</code> is set to <code>"=A1"</code>). Such a cell has no value,
-so the sheet refuses it.</p>
+<p>A formula can now lead back to its own cell. This is a
+<strong>circular reference</strong>. It can be direct (<code>"=A1+5"</code>
+in <code>A1</code>) or go through other cells (<code>A1</code> reads
+<code>B1</code>, <code>B1</code> reads <code>C1</code>, and <code>C1</code> is
+set to <code>"=A1"</code>). Such a cell has no value, so the sheet refuses
+it. All level 2 rules still apply.</p>
 <ul>
-  <li><code>setCell</code> returns <code>false</code> when the new value would create a circular reference, and leaves the cell exactly as it was: same raw text, same value, and no trace of the refused formula in any later answer.</li>
-  <li>Otherwise it stores the value and returns <code>true</code> as before. An integer or an empty value never creates a circular reference.</li>
+  <li>If the new value would create a circular reference, <code>setCell</code> returns <code>false</code> and leaves the cell exactly as it was: same raw text, same value, and no trace of the refused formula in any later answer.</li>
+  <li>Otherwise, it stores the value and returns <code>true</code> as before. An integer or an empty value never creates a circular reference.</li>
   <li>Only the cell's new value counts. A reference the cell's old formula had is gone once the cell is overwritten or reset.</li>
   <li>A reference to an empty cell is still allowed. If that cell later gets a formula that reads back, that later call is the one refused.</li>
 </ul>
@@ -150,8 +151,9 @@ so the sheet refuses it.</p>
 </ul>
 <p><strong>Follow-up:</strong> one hidden case builds a ladder 60 rows tall
 where every cell reads both cells in the row below it. There are about
-2<sup>59</sup> paths from the top to the bottom. Walking every path, to check
-for a loop or to add up a value, times out. Visit each cell once.</p>
+2<sup>59</sup> paths from the top to the bottom. Does your solution, for both
+the circular reference check and computing a value, finish in time on this
+case?</p>
 `,
     },
   ],

@@ -9,19 +9,19 @@ import starterPython from './rippling-music-analytics.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the analytics behind a music player, in three levels. Each level adds
-methods to the same class, <code>MusicPlayer</code>.</p>
-
-<p>Throughout:</p>
+<p>Implement play analytics for a music player, <code>MusicPlayer</code>.
+Each level adds methods to the same class.</p>
+<p>These rules apply to every level:</p>
 <ul>
   <li>Songs get integer ids in the order they are added, starting at 1. Two songs may share a name and are still different songs.</li>
-  <li>Users are integer ids. A user exists as soon as some call names them; there is no call to add one.</li>
-  <li>Song names are compared as plain strings, character by character by character code. Every uppercase letter sorts before every lowercase one, so <code>"Zebra"</code> comes before <code>"apple"</code>, and a name comes before any longer name that begins with it.</li>
+  <li>Users are integer ids. A user exists as soon as a call names them. There is no call to add a user.</li>
+  <li>Song names are compared as plain strings, character by character, by character code. Every uppercase letter sorts before every lowercase one, so <code>"Zebra"</code> comes before <code>"apple"</code>. A name comes before any longer name that begins with it.</li>
 </ul>
 
 <p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor.</p>
+creates the object with the first operation and calls the rest in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor.</p>
 `
 
 const source = `
@@ -78,15 +78,14 @@ export const ripplingMusicAnalytics: Problem = {
 <ul>
   <li><code>MusicPlayer()</code> starts with no songs.</li>
   <li><code>int addSong(string name)</code> adds a song and returns its id: 1 for the first song, 2 for the second, and so on.</li>
-  <li><code>string playSong(int songId, int userId)</code> records that the user played the song and returns <code>""</code>. If no song has that id, it records nothing and returns exactly <code>"Error: Song ID &lt;songId&gt; does not exist."</code>, with the id written as a plain integer.</li>
-  <li><code>List[str] getAnalytics()</code> returns one line per song, every song included: <code>"&lt;name&gt; (&lt;count&gt; unique listeners)"</code>, where count is the number of distinct users who have played it.</li>
+  <li><code>string playSong(int songId, int userId)</code> records that the user played the song and returns <code>""</code>. If no song has that id, record nothing and return exactly <code>"Error: Song ID &lt;songId&gt; does not exist."</code>, with the id written as a plain integer.</li>
+  <li><code>List[str] getAnalytics()</code> returns one line per song, for every song: <code>"&lt;name&gt; (&lt;count&gt; unique listeners)"</code>, where count is the number of distinct users who have played it.</li>
 </ul>
-<p>A user who plays the same song many times counts once for it. The line
-always says <code>unique listeners</code>, as the original prints it, even for
-1 or 0.</p>
-<p>The lines are sorted by count, highest first. Equal counts are sorted by
-name in ascending order, and songs with the same name and count by id,
-smallest first.</p>
+<ul>
+  <li>A user who plays the same song many times counts once for it.</li>
+  <li>The line always says <code>unique listeners</code>, even for 1 or 0.</li>
+  <li>Lines are sorted by count, highest first. Equal counts are sorted by name in ascending order. Songs with the same name and count are sorted by id, smallest first.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -104,17 +103,17 @@ smallest first.</p>
       goal: "Keep each user's distinct songs in order of last play",
       description: 'Return the last k distinct songs a user played.',
       statement: `
-<p>Add one method:</p>
+<p>All level 1 rules still apply.</p>
+<p>Implement <code>List[str] recentSongs(int userId, int k)</code>. Return the
+names of the last <code>k</code> distinct songs the user played, most recently
+played first.</p>
 <ul>
-  <li><code>List[str] recentSongs(int userId, int k)</code> returns the names of the last <code>k</code> distinct songs the user played, the most recently played first.</li>
+  <li>Each song appears at most once, at the position of its latest play. Playing a song again moves it to the front.</li>
+  <li>Two different songs with the same name are two entries.</li>
+  <li>A failed <code>playSong</code> recorded nothing, so it is not in the history.</li>
+  <li>If the user played fewer than <code>k</code> distinct songs, return all of them.</li>
+  <li>If <code>k</code> is 0 or the user has never played a song, return <code>[]</code>.</li>
 </ul>
-<p>Each song appears at most once, at the place of its latest play: playing a
-song again moves it to the front. Two different songs with the same name are
-two entries. A failed <code>playSong</code> recorded nothing, so it is not in
-the history.</p>
-<p>Return every distinct song the user played when there are fewer than
-<code>k</code>, and <code>[]</code> when <code>k</code> is 0 or the user has
-never played a song.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -131,17 +130,19 @@ never played a song.</p>
       goal: 'Star and unstar songs, newest star first',
       description: 'Let users star songs and list their latest favourites.',
       statement: `
-<p>Users can now star songs. Add three methods:</p>
+<p>Users can now star songs. All earlier rules still apply. Implement three
+more methods:</p>
 <ul>
-  <li><code>boolean starSong(int userId, int songId)</code> stars the song for that user and returns <code>true</code>. It returns <code>false</code> and changes nothing when no song has that id or the user has already starred it.</li>
-  <li><code>boolean unstarSong(int userId, int songId)</code> removes the user's star from the song and returns <code>true</code>. It returns <code>false</code> when the user has not starred that song.</li>
-  <li><code>List[str] lastStarred(int userId, int n)</code> returns the names of the user's currently starred songs, the most recently starred first, at most <code>n</code> of them.</li>
+  <li><code>boolean starSong(int userId, int songId)</code> stars the song for that user and returns <code>true</code>. If no song has that id or the user has already starred it, return <code>false</code> and change nothing.</li>
+  <li><code>boolean unstarSong(int userId, int songId)</code> removes the user's star from the song and returns <code>true</code>. If the user has not starred that song, return <code>false</code>.</li>
+  <li><code>List[str] lastStarred(int userId, int n)</code> returns the names of the user's currently starred songs, most recently starred first, at most <code>n</code> of them.</li>
 </ul>
-<p>Starring does not require having played the song. A star is not a play: it
-changes neither <code>getAnalytics</code> nor <code>recentSongs</code>. A song
-that is unstarred and starred again counts as starred at the later time.</p>
-<p>Return <code>[]</code> when <code>n</code> is 0 or the user has no
-starred songs.</p>
+<ul>
+  <li>A user can star a song without having played it.</li>
+  <li>A star is not a play. It changes neither <code>getAnalytics</code> nor <code>recentSongs</code>.</li>
+  <li>A song that is unstarred and starred again counts as starred at the later time.</li>
+  <li>If <code>n</code> is 0 or the user has no starred songs, return <code>[]</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

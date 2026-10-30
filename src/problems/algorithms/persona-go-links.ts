@@ -9,17 +9,17 @@ import starterPython from './persona-go-links.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build the logic of an internal go-link tool, the kind where typing
-<code>go/ifd</code> in a browser lands you on a Notion page. It serves one
-company of about 100 people, so everything lives in memory and nothing has to
-scale. The namespace is global: there is one <code>ifd</code> for everyone.</p>
-<p>The real round asks for a small web service. Here the routes are methods on
-one class, <code>GoLinks</code>, so the rules can be judged. Each level adds
+<p>Implement a <code>GoLinks</code> class: the logic of an internal go-link
+tool, where typing <code>go/ifd</code> in a browser opens a saved URL. It
+serves one company of about 100 people, so everything lives in memory and
+nothing has to scale. The namespace is global: there is one
+<code>ifd</code> for everyone.</p>
+<p>Each route of the service is a method on the class. Each level adds
 methods to the same class, and every earlier method keeps working.</p>
-<p>Two rules hold at every level:</p>
+<p>These rules apply in every level:</p>
 <ul>
-  <li><strong>Aliases ignore letter case.</strong> <code>IFD</code>, <code>Ifd</code> and <code>ifd</code> are the same link. Wherever an alias comes back from a method, it comes back in lowercase.</li>
-  <li><strong>A URL must start with <code>http://</code> or <code>https://</code></strong>, exactly as written, lowercase. Anything else is refused.</li>
+  <li><strong>Aliases ignore letter case.</strong> <code>IFD</code>, <code>Ifd</code> and <code>ifd</code> are the same link. Any alias a method returns is in lowercase.</li>
+  <li><strong>A URL must start with <code>http://</code> or <code>https://</code></strong>, exactly as written, in lowercase. Any other URL is refused.</li>
 </ul>
 `
 
@@ -76,15 +76,15 @@ export const personaGoLinks: Problem = {
       goal: 'A map from alias to URL, with the two rules applied every time',
       description: 'Store a link, follow it, delete it.',
       statement: `
-<p>Implement the <code>GoLinks</code> class:</p>
+<p>Implement the following methods in the <code>GoLinks</code> class:</p>
 <ul>
   <li><code>GoLinks()</code> starts with no links.</li>
-  <li><code>create(alias, url)</code> stores a link from <code>alias</code> to <code>url</code> and returns <code>true</code>. It returns <code>false</code> and changes nothing when the alias is already taken (in any letter case) or when the URL does not start with <code>http://</code> or <code>https://</code>.</li>
-  <li><code>visit(alias)</code> returns the URL of the link, or <code>""</code> when there is no such link. Every visit to an existing link counts as one visit; later levels report those counts.</li>
-  <li><code>remove(alias)</code> deletes the link and returns <code>true</code>, or returns <code>false</code> when there is no such link.</li>
+  <li><code>create(alias, url)</code> stores a link from <code>alias</code> to <code>url</code> and returns <code>true</code>. Returns <code>false</code> and changes nothing if the alias is already taken (in any letter case) or the URL does not start with <code>http://</code> or <code>https://</code>.</li>
+  <li><code>visit(alias)</code> returns the URL of the link, or <code>""</code> if there is no such link. Every visit to an existing link counts as one visit. Later levels report these counts.</li>
+  <li><code>remove(alias)</code> deletes the link and returns <code>true</code>. Returns <code>false</code> if there is no such link.</li>
 </ul>
-<p>An alias that was removed is free again. Creating it again makes a new
-link, which starts from zero visits.</p>
+<p>A removed alias is free again. Creating it again makes a new link, which
+starts from zero visits.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -93,8 +93,8 @@ link, which starts from zero visits.</p>
   <li>At most 5 * 10<sup>4</sup> calls in total.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case creates 3,000 links and then
-makes 5,000 calls with a time limit. A list of links searched one by one on
-every call does not finish. What gives O(1) average time per call?</p>
+makes 5,000 calls with a time limit. Can each call run in O(1) average
+time?</p>
 `,
     },
     {
@@ -104,23 +104,22 @@ every call does not finish. What gives O(1) average time per call?</p>
       goal: 'Resolve the session to a user first, then check the owner',
       description: 'Only signed-in users create links, and only the owner deletes one.',
       statement: `
-<p>Unauthenticated users can no longer create links. Add sessions, and record
-who owns each link:</p>
+<p>Users must now be signed in to create links. Add sessions, and record who
+owns each link. Add the following methods:</p>
 <ul>
-  <li><code>signIn(user)</code> starts a session for <code>user</code> and returns its token. Tokens are <code>"s1"</code>, <code>"s2"</code>, <code>"s3"</code> and so on, numbered across every sign in of every user, starting at 1. A user may hold several sessions at once.</li>
-  <li><code>signOut(session)</code> ends the session and returns <code>true</code>. It returns <code>false</code> for a token that was never issued or has already ended.</li>
-  <li><code>createAs(session, alias, url)</code> works like <code>create</code>, and the new link is owned by the session's user. It returns <code>false</code> and changes nothing when the session is not active.</li>
-  <li><code>removeAs(session, alias)</code> deletes the link and returns <code>true</code> only when the session is active, the link exists and the session's user owns it. Otherwise it returns <code>false</code> and changes nothing.</li>
-  <li><code>ownerOf(alias)</code> returns the user who owns the link, <code>""</code> when the link has no owner, and <code>""</code> when there is no such link.</li>
+  <li><code>signIn(user)</code> starts a session for <code>user</code> and returns its token. Tokens are <code>"s1"</code>, <code>"s2"</code>, <code>"s3"</code> and so on, numbered across every sign-in of every user, starting at 1. A user may hold several sessions at once.</li>
+  <li><code>signOut(session)</code> ends the session and returns <code>true</code>. Returns <code>false</code> for a token that was never issued or has already ended.</li>
+  <li><code>createAs(session, alias, url)</code> works like <code>create</code>, and the new link is owned by the session's user. Returns <code>false</code> and changes nothing if the session is not active.</li>
+  <li><code>removeAs(session, alias)</code> deletes the link and returns <code>true</code> only if the session is active, the link exists, and the session's user owns it. Otherwise returns <code>false</code> and changes nothing.</li>
+  <li><code>ownerOf(alias)</code> returns the user who owns the link. Returns <code>""</code> if the link has no owner or there is no such link.</li>
 </ul>
-<p>Ownership belongs to the user, not to the session: any active session of
-the owner may remove the link. Tokens are compared exactly, letter case
-included.</p>
-<p>Visiting needs no session; anyone can visit any link. The level 1
-<code>create</code> and <code>remove</code> stay as the admin path, used by an
-import script: <code>create</code> makes a link with no owner, and
-<code>remove</code> deletes any link. <code>removeAs</code> never deletes a
-link that has no owner.</p>
+<ul>
+  <li>Ownership belongs to the user, not to the session: any active session of the owner may remove the link.</li>
+  <li>Tokens compare exactly, including letter case.</li>
+  <li><code>visit</code> needs no session. Anyone can visit any link.</li>
+  <li>The level 1 <code>create</code> and <code>remove</code> remain as the admin path, used by an import script: <code>create</code> makes a link with no owner, and <code>remove</code> deletes any link.</li>
+  <li><code>removeAs</code> never deletes a link that has no owner.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -137,22 +136,23 @@ link that has no owner.</p>
       goal: 'Rank the records you already keep, with a full tie rule',
       description: 'Most visited links, and the links each user owns.',
       statement: `
-<p>Add the two reports the team asked for:</p>
+<p>Add the following report methods:</p>
 <ul>
-  <li><code>topLinks(k)</code> returns up to <code>k</code> aliases of links that exist now, most visits first. Links with the same number of visits come in ascending alias order. A link with zero visits still counts, so the answer is shorter than <code>k</code> only when fewer than <code>k</code> links exist.</li>
+  <li><code>topLinks(k)</code> returns up to <code>k</code> aliases of links that exist now, most visits first. Links with the same number of visits come in ascending alias order. A link with zero visits still counts, so the result has fewer than <code>k</code> aliases only if fewer than <code>k</code> links exist.</li>
   <li><code>linksBy(user)</code> returns the aliases of the links <code>user</code> owns now, in ascending order, or an empty list.</li>
 </ul>
-<p>Aliases come back in lowercase. Only <code>visit</code> counts visits, and a
-link removed and created again starts from zero.</p>
+<ul>
+  <li>Aliases are returned in lowercase.</li>
+  <li>Only <code>visit</code> counts visits. A link that is removed and created again starts from zero.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= k &lt;= 10<sup>4</sup></code></li>
   <li>At most 5 * 10<sup>4</sup> calls in total, of which at most 1,000 are reports.</li>
 </ul>
-<p><strong>Follow-up:</strong> the report scopes this to 100 users, so a
-sort per call is fine. If <code>topLinks</code> were called on every page
-load, what would you keep instead?</p>
+<p><strong>Follow-up:</strong> if <code>topLinks</code> were called on every
+page load, how would you change your solution?</p>
 `,
     },
   ],

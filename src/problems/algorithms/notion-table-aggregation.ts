@@ -9,15 +9,15 @@ import starterPython from './notion-table-aggregation.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A Notion database can show a calculation under each column: a sum, a
-count, an average. Here the database is a plain table of rows, and each row
-is a pair <code>[key, value]</code>: a string naming a group and an integer.</p>
+<p>You are given a table of rows, like a Notion database that shows a
+calculation under each column. Each row is a pair <code>[key, value]</code>:
+a string naming a group, and an integer.</p>
 <ul>
-  <li>Keys are compared exactly. <code>"Eng"</code>, <code>"eng"</code> and <code>"Eng "</code> are three different keys.</li>
-  <li>Every answer is a list of rows sorted by key in ascending order, comparing character codes. So <code>"B"</code> comes before <code>"a"</code>, and <code>"10"</code> before <code>"9"</code>.</li>
+  <li>Keys compare exactly. <code>"Eng"</code>, <code>"eng"</code> and <code>"Eng "</code> are three different keys.</li>
+  <li>Every answer is a list of rows sorted by key in ascending order of character codes. So <code>"B"</code> comes before <code>"a"</code>, and <code>"10"</code> before <code>"9"</code>.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -71,14 +71,13 @@ export const notionTableAggregation: Problem = {
       goal: 'One pass with a dictionary, one sort',
       description: 'For each distinct key, the sum of its values.',
       statement: `
-<p>Given <code>rows</code>, return one row <code>[key, sum]</code> for every
-distinct key, where <code>sum</code> is the total of that key's values. Sort
-the result by key as described above.</p>
+<p>Implement <code>aggregateTable(rows)</code>. Return one row
+<code>[key, sum]</code> for every distinct key, where <code>sum</code> is the
+total of that key's values. Sort the result by key as described above.</p>
 <ul>
   <li>A key whose values add up to <code>0</code> is still listed.</li>
-  <li>With no rows, return an empty list.</li>
+  <li>If there are no rows, return an empty list.</li>
 </ul>
-<p>Write <code>aggregateTable(rows)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -87,9 +86,7 @@ the result by key as described above.</p>
   <li><code>-10<sup>6</sup> &lt;= value &lt;= 10<sup>6</sup></code>. A sum may not fit in 32 bits.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 6,000 rows over 3,000
-keys, with a 300 ms limit. Finding the distinct keys first and then
-summing each one with a pass over all rows is O(rows &times; keys) and runs
-past it. Do it in one pass.</p>
+keys, with a 300 ms limit. Can you solve it in one pass over the rows?</p>
 `,
     },
     {
@@ -99,18 +96,17 @@ past it. Do it in one pass.</p>
       goal: 'One running state per key, many answers',
       description: 'Compute any mix of SUM, COUNT, MIN, MAX and AVG per key.',
       statement: `
-<p>The interviewer asks how you would support MAX as well as SUM. Support
-five operations, named by these strings:</p>
+<p>Implement <code>aggregateMany(rows, ops)</code>. <code>ops</code> is a
+list of operation names. Return one row per distinct key, sorted by key: the
+key, then one value for each name in <code>ops</code>, in the order
+<code>ops</code> lists them.</p>
+<p>The five operations are:</p>
 <ul>
   <li><code>"SUM"</code>: the total of the key's values.</li>
-  <li><code>"COUNT"</code>: how many rows have the key.</li>
+  <li><code>"COUNT"</code>: the number of rows with the key.</li>
   <li><code>"MIN"</code> and <code>"MAX"</code>: the smallest and the largest of its values.</li>
-  <li><code>"AVG"</code>: the mean of its values, <code>SUM / COUNT</code>, as a decimal. Return the plain division; the judge rounds every number to 5 decimal places before comparing.</li>
+  <li><code>"AVG"</code>: the mean of its values, <code>SUM / COUNT</code>, as a decimal. Return the plain division. The judge rounds every number to 5 decimal places before comparing.</li>
 </ul>
-<p>Given <code>rows</code> and a list <code>ops</code> of operation names,
-return one row per distinct key, sorted by key: the key, then one value for
-each name in <code>ops</code>, in the order <code>ops</code> lists them.</p>
-<p>Write <code>aggregateMany(rows, ops)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -118,7 +114,7 @@ each name in <code>ops</code>, in the order <code>ops</code> lists them.</p>
   <li><code>1 &lt;= ops.length &lt;= 5</code>. Each entry is one of the five names, and a name may appear more than once.</li>
 </ul>
 <p><strong>Follow-up:</strong> what would you change to add a sixth
-operation, say the number of distinct values? Which of the six could you
+operation, such as the number of distinct values? Which of the six could you
 not compute from a fixed amount of state per key?</p>
 `,
     },
@@ -130,18 +126,17 @@ not compute from a fixed amount of state per key?</p>
       goal: 'Fold each batch into the running state',
       description: 'The table arrives in batches, and the totals update after each one.',
       statement: `
-<p>Then the follow-up: the table is too large to hold in memory. Rows now
-arrive in <code>batches</code>, and after each batch the column footer has
-to show the aggregations over every row seen so far, as a Notion database
-does while it loads.</p>
-<p>Return a list with one table per batch: the table after batch
-<code>i</code> is what level 2 returns for all rows of batches
-<code>0</code> to <code>i</code>, with the same <code>ops</code>.</p>
+<p>The table is now too large to hold in memory. Rows arrive in
+<code>batches</code>. After each batch, the result must show the
+aggregations over every row seen so far.</p>
+<p>Implement <code>aggregateBatches(batches, ops)</code>. Return a list with
+one table per batch. The table after batch <code>i</code> is what level 2
+returns for all rows of batches <code>0</code> to <code>i</code>, with the
+same <code>ops</code>.</p>
 <ul>
   <li>A batch may be empty. Its table is then the same as the one before it, or an empty table if nothing has arrived yet.</li>
-  <li>With no batches, return an empty list.</li>
+  <li>If there are no batches, return an empty list.</li>
 </ul>
-<p>Write <code>aggregateBatches(batches, ops)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -150,9 +145,8 @@ does while it loads.</p>
   <li>Keys, values and <code>ops</code> follow the level 2 rules.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 300 batches of 20 rows,
-with a 250 ms limit. Running level 2 again on every row so far after each
-batch is O(batches &times; rows) and runs past it. What is
-the least you can keep per key, without keeping the rows?</p>
+with a 250 ms limit. What is the least you can keep per key, without keeping
+the rows?</p>
 `,
     },
   ],

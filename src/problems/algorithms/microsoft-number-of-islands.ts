@@ -9,13 +9,12 @@ import starterPython from './microsoft-number-of-islands.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Three questions about islands on a grid. A cell is land or water, and an
-island is a group of land cells joined up, down, left or right. Cells that
-only touch at a corner are not joined. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is the question as reported. Level 2 is the "change the
-constraints" follow-up, and level 3 is the one that ends a strong round:
-the grid changes, and the count has to keep up.</p>
+<p>You are given a grid where each cell is land or water. An
+<strong>island</strong> is a group of land cells joined up, down, left or
+right. Cells that only touch at a corner are not joined. Everything outside
+the grid counts as water.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -101,15 +100,17 @@ export const microsoftNumberOfIslands: Problem = {
       minutes: 10,
       title: 'Count the islands',
       goal: 'One flood fill per island',
-      description: 'LeetCode 200, the question as reported.',
+      description: 'LeetCode 200: count the islands.',
       statement: `
-<p><code>grid</code> is a map with <code>m</code> rows and <code>n</code>
-columns. Each cell holds the character <code>'1'</code> for land or
-<code>'0'</code> for water. Count the islands on it.</p>
-<p>Two land cells are on the same island when you can walk from one to the
-other in steps up, down, left or right without leaving land. Everything
-outside the grid counts as water.</p>
-<p>Write <code>numIslands(grid)</code>. You may change <code>grid</code>.</p>
+<p>You are given <code>grid</code>, with <code>m</code> rows and
+<code>n</code> columns. Each cell holds the character <code>'1'</code> for
+land or <code>'0'</code> for water.</p>
+<p>Implement <code>numIslands(grid)</code>. Return the number of
+islands.</p>
+<ul>
+  <li>Two land cells are on the same island if you can walk from one to the other in steps up, down, left or right without leaving land.</li>
+  <li>You may change <code>grid</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -117,9 +118,8 @@ outside the grid counts as water.</p>
   <li>Every cell is the character <code>'0'</code> or <code>'1'</code>.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case is a 150 by 150 grid that is
-all land. A recursive DFS goes 22,500 calls deep on it, which is past
-Python's default recursion limit and close to what a JavaScript stack holds.
-Can you flood fill without recursion?</p>
+all land, one island of 22,500 cells. Does your solution handle it within
+Python's default recursion limit and the JavaScript call stack?</p>
 `,
     },
     {
@@ -127,24 +127,25 @@ Can you flood fill without recursion?</p>
       minutes: 10,
       title: 'The largest island',
       goal: 'The same flood fill, returning a size',
-      description: 'LeetCode 695, the changed constraint.',
+      description: 'LeetCode 695: the area of the largest island.',
       statement: `
-<p>This time the cells are numbers, <code>1</code> for land and
-<code>0</code> for water, and the question is size rather than count. An
-island's area is how many land cells it has.</p>
-<p>Return the area of the biggest island, or <code>0</code> when the grid has
-no land at all.</p>
-<p>Write <code>maxAreaOfIsland(grid)</code>. You may change
-<code>grid</code>.</p>
+<p>The cells are now numbers: <code>1</code> for land and <code>0</code> for
+water. The <strong>area</strong> of an island is the number of land cells in
+it.</p>
+<p>Implement <code>maxAreaOfIsland(grid)</code>. Return the area of the
+largest island, or <code>0</code> if the grid has no land.</p>
+<ul>
+  <li>You may change <code>grid</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The grid has 1 to 50 rows and 1 to 50 columns.</li>
   <li>Every cell is the number <code>0</code> or <code>1</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> say you could not change the grid, because
-another thread reads it. What would you use to mark cells as seen, and what
-does it cost?</p>
+<p><strong>Follow-up:</strong> suppose you cannot change the grid because
+another thread reads it. How would you track which cells you have seen, and
+what does it cost?</p>
 `,
     },
     {
@@ -154,24 +155,24 @@ does it cost?</p>
       goal: 'Union find, one merge at a time',
       description: 'LeetCode 305: keep the count while cells turn into land.',
       statement: `
-<p>Now the grid has <code>m</code> rows and <code>n</code> columns of water
-and nothing else. Land arrives one cell at a time:
-<code>positions[i] = [r, c]</code> turns the cell in row <code>r</code>,
-column <code>c</code> into land. After each one, note how many islands the
-grid has. Return those counts in order, one per position.</p>
-<p>A position may repeat. Land added on land changes nothing, and the count
-stays the same.</p>
-<p>Write <code>numIslands2(m, n, positions)</code>.</p>
+<p>The grid now starts as <code>m</code> rows and <code>n</code> columns of
+water. Land is added one cell at a time: <code>positions[i] = [r, c]</code>
+turns the cell in row <code>r</code>, column <code>c</code> into land.</p>
+<p>Implement <code>numIslands2(m, n, positions)</code>. Return a list with
+one entry per position: the number of islands after that position is
+added.</p>
+<ul>
+  <li>A position may repeat. Adding land to a land cell changes nothing, and the count stays the same.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>m</code> and <code>n</code> are at least 1, and the grid has at most 10<sup>4</sup> cells.</li>
   <li>There are 1 to 10<sup>4</sup> positions, and each one is inside the grid.</li>
 </ul>
-<p><strong>Follow-up:</strong> counting the islands from scratch after every
-addition is O(k * m * n). Two hidden cases add 10,000 cells to a grid of
-10,000 cells with a 500 ms limit, so that is around 10<sup>8</sup> steps and
-runs out of time. Can you make each addition close to O(1)?</p>
+<p><strong>Follow-up:</strong> two hidden cases add 10,000 cells to a grid
+of 10,000 cells, with a 500 ms limit. Can you make each addition close to
+O(1)?</p>
 `,
     },
   ],

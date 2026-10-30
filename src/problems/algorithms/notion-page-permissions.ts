@@ -9,18 +9,18 @@ import starterPython from './notion-page-permissions.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Notion pages nest: a page can hold sub-pages, which hold their own. When a
-page is shared, everything under it is shared too. Build the permission
-check behind that, in one class, <code>PagePermissions</code>. Each level adds
-to it.</p>
-<p>There are five access levels, from weakest to strongest:
+<p>Implement a <code>PagePermissions</code> class: the permission check for
+nested Notion pages. A page can hold sub-pages, which can hold their own.
+When a page is shared, every page under it is shared too. Each level adds
+methods to the same class.</p>
+<p>There are five <strong>access levels</strong>, from weakest to strongest:
 <code>"NONE"</code>, <code>"VIEW"</code>, <code>"COMMENT"</code>,
 <code>"EDIT"</code> and <code>"FULL_ACCESS"</code>. A grant gives one of the
-last four; <code>"NONE"</code> is only ever an answer.</p>
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+last four. <code>"NONE"</code> is only ever returned, never granted.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with <code>null</code>
+for the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -73,16 +73,18 @@ export const notionPagePermissions: Problem = {
       goal: 'Ranks, a parent map, a walk to the top',
       description: 'A grant on a page covers every page under it, and the strongest grant wins.',
       statement: `
-<p>Implement the <code>PagePermissions</code> class:</p>
+<p>Implement the following methods in the <code>PagePermissions</code>
+class:</p>
 <ul>
-  <li><code>PagePermissions()</code> starts a workspace with no pages.</li>
-  <li><code>void addPage(int pageId, int parentId)</code> adds a page under page <code>parentId</code>, or at the top level of the workspace when <code>parentId</code> is <code>0</code>.</li>
+  <li><code>PagePermissions()</code> creates a workspace with no pages.</li>
+  <li><code>void addPage(int pageId, int parentId)</code> adds a page under page <code>parentId</code>, or at the top level of the workspace if <code>parentId</code> is <code>0</code>.</li>
   <li><code>void grant(int pageId, String user, String level)</code> gives <code>user</code> the access <code>level</code> on that page. It replaces any earlier grant to the same user on the same page, even a stronger one.</li>
-  <li><code>String access(int pageId, String user)</code> returns the user's access on the page: the strongest level granted to that user on the page itself or on any page above it, up to the top level. <code>"NONE"</code> if there is no such grant.</li>
+  <li><code>String access(int pageId, String user)</code> returns the user's access on the page: the strongest level granted to that user on the page itself or on any page above it, up to the top level. Returns <code>"NONE"</code> if there is no such grant.</li>
 </ul>
-<p>A grant covers the page and everything under it, never the pages above it
-or beside it. Since the strongest grant wins, a weaker grant on a sub-page
-cannot lower what it inherits.</p>
+<ul>
+  <li>A grant covers the page and every page under it, never the pages above it or beside it.</li>
+  <li>The strongest grant wins, so a weaker grant on a sub-page cannot lower what it inherits.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -101,18 +103,18 @@ cannot lower what it inherits.</p>
       goal: 'Two kinds of grant on the same walk',
       description: 'Pages can be shared with a group, and a user gets what their groups get.',
       statement: `
-<p>Pages can also be shared with groups, such as a teamspace. Add three
-methods:</p>
+<p>Pages can now also be shared with groups, such as a teamspace. Add the
+following methods:</p>
 <ul>
   <li><code>void addToGroup(String user, String group)</code> makes the user a member. Adding a member twice changes nothing.</li>
   <li><code>void removeFromGroup(String user, String group)</code> ends that membership. If the user is not a member, nothing happens.</li>
   <li><code>void grantGroup(int pageId, String group, String level)</code> gives the group <code>level</code> on the page, replacing any earlier grant to that group on that page.</li>
 </ul>
-<p><code>access</code> now takes the strongest of the user's own grants and
+<p><code>access</code> now returns the strongest of the user's own grants and
 the grants to every group the user is in at the time of the call, on the
 page and every page above it.</p>
 <ul>
-  <li>User names and group names are separate. A user and a group may share a name and have nothing to do with each other.</li>
+  <li>User names and group names are separate. A user and a group may share a name and are unrelated.</li>
   <li>A group may get grants before it has any members.</li>
 </ul>
 <!-- examples -->
@@ -132,25 +134,24 @@ page and every page above it.</p>
       description: 'A page can stop inheriting from above, and pages can move with their sub-pages.',
       statement: `
 <p>A sub-page sometimes needs less access than its parent, such as a
-salaries page inside an HR page. Since the strongest grant wins, a grant
-cannot do that, so add a switch. Pages can also move. Add two methods:</p>
+salaries page inside an HR page. The strongest grant wins, so a grant cannot
+do that. Pages can also move. Add the following methods:</p>
 <ul>
   <li><code>void stopInheriting(int pageId)</code>: from now on, grants on pages above this page no longer count for it or for any page under it. Grants on the page itself and on pages between it and the page being checked still count. Calling it again changes nothing.</li>
   <li><code>boolean movePage(int pageId, int newParentId)</code> moves the page, with every page under it, so that its parent is <code>newParentId</code> (<code>0</code> for the top level). If <code>newParentId</code> is the page itself or any page under it, return <code>false</code> and change nothing. Otherwise return <code>true</code>.</li>
 </ul>
 <ul>
-  <li>Grants stay on the pages they were made on. After a move, a page inherits from its new parent and the pages above that.</li>
+  <li>Grants stay on the pages they were made on. After a move, a page inherits from its new parent and the pages above it.</li>
   <li>A page that stopped inheriting keeps that setting when it moves.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 2 constraints hold, and moves never make pages nested more than 100 deep.</li>
-  <li><code>stopInheriting</code> and <code>movePage</code> are only called with pages that exist; <code>newParentId</code> is <code>0</code> or a page that exists.</li>
+  <li><code>stopInheriting</code> and <code>movePage</code> are only called with pages that exist. <code>newParentId</code> is <code>0</code> or a page that exists.</li>
 </ul>
-<p><strong>Follow-up:</strong> list every page a user can view, sorted by id.
-Calling <code>access</code> on every page costs O(pages &times; depth). Can you
-do it in one walk down from the top?</p>
+<p><strong>Follow-up:</strong> how would you list every page a user can view,
+sorted by id, faster than calling <code>access</code> on every page?</p>
 `,
     },
   ],

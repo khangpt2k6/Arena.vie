@@ -9,16 +9,15 @@ import starterPython from './meta-vertical-order.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A binary tree seen from the right, then read column by column. The levels
-are LeetCode 199, 314 and 987.</p>
-<p>Arena has no tree type, so each method receives the tree the way LeetCode
-prints it: a level order list with <code>null</code> for a missing child,
-<code>[5,3,8,null,4]</code>. The starter already has a
-<code>TreeNode</code> class and a <code>build_tree</code>
-(<code>buildTree</code> in JavaScript) helper that turns the list into nodes,
-so the code you write is the same tree code you would write on LeetCode or
-in the interview. Each level adds one method to <code>class Solution</code>
-in Python, or one function in JavaScript.</p>
+<p>You are given a binary tree. View it from the right, then read it column
+by column. The levels are LeetCode 199, 314 and 987.</p>
+<p>Each method receives the tree in LeetCode's level order form, with
+<code>null</code> for a missing child: <code>[5,3,8,null,4]</code>. The
+starter has a <code>TreeNode</code> class and a <code>build_tree</code>
+(<code>buildTree</code> in JavaScript) helper that turns the list into
+nodes.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -75,14 +74,12 @@ export const metaVerticalOrder: Problem = {
       minutes: 10,
       title: 'Right side view',
       goal: 'The last node of every row',
-      description: 'LeetCode 199: what you see standing on the right of the tree.',
+      description: 'LeetCode 199: the view from the right side of the tree.',
       statement: `
-<p><code>root</code> is a binary tree in level order form; the starter's
-helper turns it into nodes. Look at the tree from its right-hand side and
-list what you can see, top row first. Write
-<code>rightSideView(root)</code> to return that list.</p>
+<p>Implement <code>rightSideView(root)</code>. Return the values visible
+when looking at the tree from its right side, top row first.</p>
 <ul>
-  <li>Each row shows exactly one node, the one furthest right in that row, no matter which subtree it hangs from.</li>
+  <li>Each row shows exactly one node: the rightmost node in that row, regardless of which subtree it belongs to.</li>
   <li>For an empty tree, <code>[]</code>, return <code>[]</code>.</li>
 </ul>
 <!-- examples -->
@@ -100,13 +97,13 @@ list what you can see, top row first. Write
       goal: 'Columns, top to bottom, left to right',
       description: 'LeetCode 314: read the tree column by column.',
       statement: `
-<p>Number the columns: the root is in column 0, every left child is one
-column left of its parent, and every right child one column right. Write
-<code>verticalOrder(root)</code>, which returns one list of values per
+<p>Columns are numbered as follows: the root is in column 0, a left child is
+one column left of its parent, and a right child is one column right.</p>
+<p>Implement <code>verticalOrder(root)</code>. Return one list of values per
 column, leftmost column first.</p>
 <ul>
-  <li>A column lists its nodes from the top row down.</li>
-  <li>Two nodes in one row and one column keep the order they have in that row, left one first.</li>
+  <li>Each column lists its nodes from the top row down.</li>
+  <li>Nodes in the same row and column keep their left to right order in that row.</li>
   <li>For an empty tree, return <code>[]</code>.</li>
 </ul>
 <!-- examples -->
@@ -115,9 +112,8 @@ column, leftmost column first.</p>
   <li>The tree has at most 5,000 nodes and at most 500 rows.</li>
   <li>Node values are integers from -1000 to 1000, and they can repeat.</li>
 </ul>
-<p><strong>Follow-up:</strong> a depth first walk gets the columns right and
-the order inside a column wrong. Which traversal visits nodes in exactly the
-order the output wants, so that nothing needs sorting?</p>
+<p><strong>Follow-up:</strong> can you produce this order without sorting
+the nodes?</p>
 `,
     },
     {
@@ -127,14 +123,13 @@ order the output wants, so that nothing needs sorting?</p>
       goal: 'Sort only where the order is not given',
       description: 'LeetCode 987: nodes in the same row and column are sorted by value.',
       statement: `
-<p>The columns are the same as at level 2, and one tie rule changes. Write
-<code>verticalTraversal(root)</code>: columns from left to right, each from
-the top row down, but when several nodes share both a row
-<strong>and</strong> a column, they are listed by value, smallest
-first.</p>
+<p>Implement <code>verticalTraversal(root)</code>. Columns are the same as
+level 2: left to right, each from the top row down. One tie rule changes:
+nodes that share both a row <strong>and</strong> a column are listed by
+value, smallest first.</p>
 <ul>
   <li>The row still decides first: a small value in a lower row stays below a large value in a higher row.</li>
-  <li>Equal values in one cell simply sit next to each other.</li>
+  <li>Equal values in the same row and column appear next to each other.</li>
   <li>For an empty tree, return <code>[]</code>.</li>
 </ul>
 <!-- examples -->

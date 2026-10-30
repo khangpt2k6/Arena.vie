@@ -9,14 +9,13 @@ import starterPython from './mongodb-valid-sudoku.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Check a Sudoku board for repeats, then report every cell that breaks a
-rule on a board of any size, then fill a board in. Level 1 is LeetCode 36,
-level 3 is LeetCode 37. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>The rules are the usual ones. A board of side <code>n = k &times; k</code>
-is split into <code>n</code> rows, <code>n</code> columns and
-<code>n</code> boxes of <code>k &times; k</code> cells. A value may appear
-at most once in each row, each column and each box.</p>
+<p>You are given a Sudoku board. A board of side
+<code>n = k &times; k</code> is split into <code>n</code> rows,
+<code>n</code> columns and <code>n</code> <strong>boxes</strong> of
+<code>k &times; k</code> cells. A value may appear at most once in each row,
+each column and each box.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -65,24 +64,23 @@ export const mongodbValidSudoku: Problem = {
       goal: 'One pass, three sets',
       description: 'LeetCode 36: is a partly filled 9 x 9 board free of repeats?',
       statement: `
-<p><code>board</code> is a 9 &times; 9 grid of one character strings: a
+<p><code>board</code> is a 9 &times; 9 grid of one-character strings: a
 digit from <code>"1"</code> to <code>"9"</code>, or <code>"."</code> for a
-blank. Decide whether the digits written so far break a Sudoku rule. Return
-<code>false</code> if some digit shows up twice in one row, one column or
-one of the nine 3 &times; 3 boxes, and <code>true</code> if none does.</p>
+blank.</p>
+<p>Implement <code>isValidSudoku(board)</code>. Return <code>false</code> if
+some digit appears twice in one row, one column or one of the nine
+3 &times; 3 boxes. Return <code>true</code> otherwise.</p>
 <ul>
   <li>Blanks are ignored.</li>
-  <li>Whether the blanks can be filled in is not your problem here. A grid with no repeats is valid even if it has no way to finish.</li>
+  <li>Do not check whether the blanks can be filled in. A grid with no repeats is valid even if it cannot be finished.</li>
 </ul>
-<p>Write <code>isValidSudoku(board)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>board</code> is 9 &times; 9, and each cell is a digit <code>"1"</code> to <code>"9"</code> or <code>"."</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> the Karat interviewer asks for the time
-complexity. What is it for a 9 &times; 9 board, and for an
-n &times; n one?</p>
+<p><strong>Follow-up:</strong> what is the time complexity for a
+9 &times; 9 board, and for an n &times; n one?</p>
 `,
     },
     {
@@ -92,29 +90,28 @@ n &times; n one?</p>
       goal: 'Count per unit, then judge each cell',
       description: 'List every cell that repeats a value in its row, column or box, on an n x n board.',
       statement: `
-<p>Now the board is a square of numbers. Its side is
-<code>n = k &times; k</code> for some <code>k &gt;= 1</code>, so it splits
-into <code>n</code> boxes of <code>k &times; k</code> cells. A cell holds
-<code>0</code> when it is empty, or a value from <code>1</code> to
+<p>The board is now a square of numbers with side
+<code>n = k &times; k</code> for some <code>k &gt;= 1</code>. A cell holds
+<code>0</code> if it is empty, or a value from <code>1</code> to
 <code>n</code>.</p>
-<p>A filled cell <strong>clashes</strong> when some other filled cell in the
-same row, the same column or the same box holds the same value. Return the
-position <code>[row, col]</code> of every clashing cell, sorted by row and
-then by column. Return an empty list when nothing clashes.</p>
+<p>A filled cell <strong>clashes</strong> if another filled cell in the same
+row, column or box holds the same value.</p>
+<p>Implement <code>findConflicts(board)</code>. Return the position
+<code>[row, col]</code> of every clashing cell, sorted by row and then by
+column. Return an empty list if nothing clashes.</p>
 <ul>
-  <li>Both cells of a clash are reported, and a cell is reported once even if it clashes in more than one way.</li>
+  <li>Both cells of a clash are reported.</li>
+  <li>A cell is reported once, even if it clashes in more than one way.</li>
   <li>Rows and columns are numbered from 0.</li>
 </ul>
-<p>Write <code>findConflicts(board)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>n</code> is 1, 4, 9, 16 or 25.</li>
   <li><code>0 &lt;= board[r][c] &lt;= n</code></li>
 </ul>
-<p><strong>Follow-up:</strong> comparing every cell with every other cell
-in its row, column and box costs O(n<sup>3</sup>). Can you do it in
-O(n<sup>2</sup>), one look at each cell?</p>
+<p><strong>Follow-up:</strong> can you solve it in O(n<sup>2</sup>),
+looking at each cell once?</p>
 `,
     },
     {
@@ -125,24 +122,22 @@ O(n<sup>2</sup>), one look at each cell?</p>
       goal: 'Backtrack over the empty cells',
       description: 'LeetCode 37: fill in a 9 x 9 board in place.',
       statement: `
-<p>Now finish the puzzle. <code>board</code> has the level 1 format. Write a
-digit into every blank so that no row, column or 3 &times; 3 box holds a
-digit twice. Once every blank is filled, each row, column and box holds all
-nine digits.</p>
+<p><code>board</code> has the level 1 format.</p>
+<p>Implement <code>solveSudoku(board)</code>. Write a digit into every blank
+so that no row, column or 3 &times; 3 box holds a digit twice. When every
+blank is filled, each row, column and box holds all nine digits.</p>
 <ul>
   <li>Change <code>board</code> in place and return nothing. The judge prints the board after the call.</li>
-  <li>Each board here can be finished in exactly one way.</li>
+  <li>Each board can be finished in exactly one way.</li>
 </ul>
-<p>Write <code>solveSudoku(board)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>board</code> is 9 &times; 9, and each cell is a digit or <code>"."</code>.</li>
   <li>There is exactly one way to finish the board.</li>
 </ul>
-<p><strong>Follow-up:</strong> plain backtracking in row order is fast on
-these boards. On a hard one, filling the empty cell with the fewest options
-first prunes far more. Why?</p>
+<p><strong>Follow-up:</strong> on a hard board, does the order in which you
+fill the empty cells matter? Why?</p>
 `,
     },
   ],

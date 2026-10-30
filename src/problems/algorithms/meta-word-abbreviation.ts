@@ -9,14 +9,10 @@ import starterPython from './meta-word-abbreviation.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Two short string scans that are mostly edge cases, as one Meta intern
-interview paired them: LeetCode 408, Valid Word Abbreviation, then
-LeetCode 8, String to Integer (atoi). Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>A Meta round is two questions in 45 minutes. These two are short enough
-that the interviewer is grading speed and the edge cases you name before
-you are asked, so try both in under 25 minutes, saying each case out
-loud.</p>
+<p>Two short string scans with many edge cases: LeetCode 408, Valid Word
+Abbreviation, then LeetCode 8, String to Integer (atoi).</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -63,19 +59,19 @@ export const metaWordAbbreviation: Problem = {
       goal: 'Two indexes, one of them jumping',
       description: 'LeetCode 408: does the abbreviation match the word?',
       statement: `
-<p>One way to shorten a word is to swap some stretches of its letters for
-how many letters they hold, the way <code>"kubernetes"</code> becomes
-<code>"k8s"</code>. The stretches must be non-empty and must not touch each
-other. <code>"database"</code> can be shortened to <code>"d6e"</code>,
-<code>"data4"</code>, <code>"2t1b3"</code> or <code>"8"</code>, or left
-as it is.</p>
-<p>Write <code>validWordAbbreviation(word, abbr)</code>, which returns
-<code>true</code> when <code>abbr</code> is a correct shortening of
-<code>word</code> and <code>false</code> when it is not.</p>
+<p>A word can be <strong>abbreviated</strong> by replacing some stretches of
+its letters with the number of letters they contain, the way
+<code>"kubernetes"</code> becomes <code>"k8s"</code>. The stretches must be
+non-empty and must not touch each other. <code>"database"</code> can be
+abbreviated to <code>"d6e"</code>, <code>"data4"</code>,
+<code>"2t1b3"</code> or <code>"8"</code>, or left as it is.</p>
+<p>Implement <code>validWordAbbreviation(word, abbr)</code>. Return
+<code>true</code> if <code>abbr</code> is a valid abbreviation of
+<code>word</code>, and <code>false</code> otherwise.</p>
 <ul>
-  <li>Consecutive digits in <code>abbr</code> are read as one number: <code>"d33e"</code> means skip 33 letters, not 3 and then 3.</li>
-  <li>A number never starts with 0, and a skip of 0 letters is not allowed: <code>"d06e"</code> and <code>"d0atabase"</code> are both wrong.</li>
-  <li>Each letter in <code>abbr</code> must be the letter at that spot in <code>word</code>, and the two must end at the same time.</li>
+  <li>Consecutive digits in <code>abbr</code> form one number: <code>"d33e"</code> means skip 33 letters, not 3 and then 3.</li>
+  <li>A number never starts with 0, and a skip of 0 letters is not allowed: <code>"d06e"</code> and <code>"d0atabase"</code> are both invalid.</li>
+  <li>Each letter in <code>abbr</code> must match the letter at that position in <code>word</code>, and both must end at the same point.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -92,16 +88,16 @@ as it is.</p>
       goal: 'Four phases, each with its own edge cases',
       description: 'LeetCode 8: read a 32 bit integer out of a messy string.',
       statement: `
-<p>Write <code>myAtoi(s)</code>, which pulls a signed 32 bit integer off
-the front of <code>s</code> in four steps:</p>
+<p>Implement <code>myAtoi(s)</code>. Read a signed 32 bit integer from the
+start of <code>s</code> in four steps:</p>
 <ol>
-  <li>Step over any spaces at the start. Only the space character counts, not tabs or newlines.</li>
+  <li>Skip any leading spaces. Only the space character counts, not tabs or newlines.</li>
   <li>If the next character is <code>+</code> or <code>-</code>, it sets the sign. Without one, the number is positive.</li>
-  <li>Take digits for as long as they last. Zeros at the front are fine. If not a single digit is found, return 0.</li>
-  <li>If the value falls outside -2<sup>31</sup> to 2<sup>31</sup> - 1, return the nearer end of that range.</li>
+  <li>Read digits until a non-digit or the end. Leading zeros are allowed. If no digit is found, return 0.</li>
+  <li>If the value is outside -2<sup>31</sup> to 2<sup>31</sup> - 1, return the nearer end of that range.</li>
 </ol>
 <ul>
-  <li>Whatever follows the digits is ignored: <code>"-12.5e3"</code> gives -12, and <code>"5-3"</code> gives 5.</li>
+  <li>Anything after the digits is ignored: <code>"-12.5e3"</code> gives -12, and <code>"5-3"</code> gives 5.</li>
   <li>If anything other than spaces comes before the sign or digits, there is no number: <code>"page 42"</code> gives 0, and so does <code>"-+7"</code>.</li>
 </ul>
 <!-- examples -->
@@ -109,8 +105,8 @@ the front of <code>s</code> in four steps:</p>
 <ul>
   <li><code>s</code> has 0 to 200 characters: letters, digits, spaces, <code>+</code>, <code>-</code> and <code>.</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> in a language with fixed width integers,
-how do you see an overflow coming before it happens?</p>
+<p><strong>Follow-up:</strong> in a language with fixed width integers, how
+do you detect an overflow before it happens?</p>
 `,
     },
   ],

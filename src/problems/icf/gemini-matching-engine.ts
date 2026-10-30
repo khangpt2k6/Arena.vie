@@ -5,10 +5,10 @@ import starterPython from './gemini-matching-engine.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build the matching engine of a crypto exchange on one class,
+<p>Implement the matching engine of a crypto exchange in one class,
 <code>MatchingEngine</code>. Orders arrive one line at a time. The engine
-matches them against the orders already resting in the book and reports every
-trade. The requirements come in two levels.</p>
+matches each order against the orders already <strong>resting</strong> in the
+book and reports every trade.</p>
 
 <p>Implement the following class:</p>
 
@@ -19,9 +19,7 @@ trade. The requirements come in two levels.</p>
 
 <p>How you split the work into classes is up to you.</p>
 
-<p class="note">Level 1 is the core, about 45 minutes of a live round once
-you clarify and test. Level 2 is stretch: interviewers usually only talk it
-through. Code it afterwards for extra practice.</p>
+<p class="note">Level 1 is the core. Level 2 is a stretch level.</p>
 
 <h3>Order lines</h3>
 <p>An order line has five fields:</p>
@@ -34,7 +32,7 @@ through. Code it afterwards for extra practice.</p>
   <li><code>Quantity</code> and <code>Price</code> are positive integers up to 10^9.</li>
 </ul>
 
-<h3>How the tests drive it</h3>
+<h3>How the tests run</h3>
 <ul>
   <li>The runner creates one <code>MatchingEngine</code> and calls <code>process(line)</code> for every non-blank input line, in order.</li>
   <li>It prints each string <code>process</code> returns, one per line.</li>
@@ -77,7 +75,7 @@ export const geminiMatchingEngine: Problem = {
       minutes: 45,
       title: 'Limit orders',
       goal: 'Match with price-time priority',
-      description: 'The original take-home: match, trade at the resting price, print the book.',
+      description: 'Match orders, trade at the resting price, print the book.',
       statement: `
 <h3>Objective</h3>
 <p>Match limit orders with price-time priority and report what is left in the
@@ -85,7 +83,7 @@ book.</p>
 
 <h3>MatchingEngine.process(line)</h3>
 <p>Take one order line, match it, and return the trades it caused, in the order
-they happened. Return <code>[]</code> when nothing trades.</p>
+they happened. If nothing trades, return <code>[]</code>.</p>
 <p>Requirements:</p>
 <ul>
   <li>Each instrument has its own book. Orders never match across instruments.</li>
@@ -109,10 +107,10 @@ they happened. Return <code>[]</code> when nothing trades.</p>
 </ul>
 
 <h3>Important</h3>
-<p>The book is ranked by price for matching but printed by arrival. Printing
-it in price order, or buys before sells, fails the tests.</p>
-<p>Scanning every resting order to find the best one is too slow for the
-20,000 order test.</p>
+<p>The book is ranked by price for matching but printed in arrival order,
+sells before buys.</p>
+<p>The 20,000 order test is too large to scan every resting order to find the
+best one.</p>
 
 <h3>Example</h3>
 <pre><code>12345 BUY BTCUSD 5 10000       (rests)
@@ -141,8 +139,9 @@ there, then 2 at the next bid, 9971.</p>
       description: "The order options Gemini's own API supports, plus cancelling a resting order.",
       statement: `
 <h3>Objective</h3>
-<p>Support the execution options Gemini's order API takes, and cancels. No new
-methods: <code>process</code> accepts two new kinds of line.</p>
+<p>Support the execution options of Gemini's order API, and cancels. There
+are no new methods: <code>process</code> accepts two new kinds of line. All
+level 1 rules still apply.</p>
 
 <h3>Execution options</h3>
 <p>Gemini has no market orders. Every order carries a limit price, plus an
@@ -171,9 +170,9 @@ optional execution option. An order line may now have a sixth field:</p>
 </ul>
 
 <h3>Important</h3>
-<p>A <code>FOK</code> decides before it touches the book. Quantity priced beyond
-its limit, and quantity that was cancelled, does not count toward filling
-it.</p>
+<p>A <code>FOK</code> decides before it changes the book. Quantity priced
+beyond its limit, and quantity that was cancelled, does not count toward
+filling it.</p>
 
 <h3>Example</h3>
 <pre><code>a1 SELL BTCUSD 5 100           (rests)

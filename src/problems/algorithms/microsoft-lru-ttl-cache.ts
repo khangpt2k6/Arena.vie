@@ -9,14 +9,13 @@ import starterPython from './microsoft-lru-ttl-cache.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a fixed size cache, <code>LRUCache</code>, that evicts the least
-recently used entry when it is full. Then give entries a time to live, and
-then count what the cache did. Each level adds to the same class.</p>
-
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+<p>Implement an <code>LRUCache</code> class: a fixed-size cache that evicts
+the least recently used entry when it is full. Each level adds methods to the
+same class.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+judge builds the object with the first operation and calls the rest in order.
+The expected output is the return value of each call, with <code>null</code>
+for the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -111,14 +110,16 @@ export const microsoftLruTtlCache: Problem = {
       goal: 'A hash map plus a recency order, O(1) per call',
       description: 'Get and put with least recently used eviction.',
       statement: `
-<p>Implement the <code>LRUCache</code> class:</p>
+<p>Implement the following methods in the <code>LRUCache</code> class:</p>
 <ul>
-  <li><code>LRUCache(int capacity)</code> starts an empty cache that holds at most <code>capacity</code> entries.</li>
+  <li><code>LRUCache(int capacity)</code> creates an empty cache that holds at most <code>capacity</code> entries.</li>
   <li><code>int get(int key)</code> returns the value of <code>key</code>, or <code>-1</code> if it is not in the cache. A hit makes the key the most recently used.</li>
   <li><code>void put(int key, int value)</code> sets the value of <code>key</code> and makes it the most recently used. If the key is new and the cache is full, first evict the least recently used entry.</li>
 </ul>
-<p>Updating a key that is already there never evicts anything. A miss does
-not change the order.</p>
+<ul>
+  <li>Updating a key that is already in the cache never evicts anything.</li>
+  <li>A miss does not change the order.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -128,10 +129,8 @@ not change the order.</p>
   <li>At most <code>4 * 10<sup>4</sup></code> calls per case.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case fills a cache of 3,000 and then
-makes 37,000 more calls, with a 600 ms limit. Keeping the order in a plain
-list and removing a key from the middle on every hit is O(capacity) per call
-and runs past it. Can you make both <code>get</code> and <code>put</code>
-O(1)?</p>
+makes 37,000 more calls, with a 600 ms limit. Can you make both
+<code>get</code> and <code>put</code> O(1)?</p>
 `,
     },
     {
@@ -141,18 +140,22 @@ O(1)?</p>
       goal: 'Expire on a clock, expiry before eviction',
       description: 'Entries put with a TTL disappear when their time is up and stop taking space.',
       statement: `
-<p>The cache now has a clock that starts at <code>0</code>. Add two methods:</p>
+<p>The cache now has a clock that starts at <code>0</code>. Add the following
+methods:</p>
 <ul>
   <li><code>void advance(int seconds)</code> moves the clock forward by <code>seconds</code>.</li>
-  <li><code>void putWithTtl(int key, int value, int ttl)</code> works like <code>put</code>, and the entry expires <code>ttl</code> seconds from now. Put at time <code>t</code>, it is live while the clock is below <code>t + ttl</code> and gone once the clock reaches it.</li>
+  <li><code>void putWithTtl(int key, int value, int ttl)</code> works like <code>put</code>, and the entry expires <code>ttl</code> seconds from now.</li>
 </ul>
-<p>The rules for expiry:</p>
+<p>An entry put with a TTL at time <code>t</code> is <strong>live</strong>
+while the clock is below <code>t + ttl</code>. It is <strong>expired</strong>
+once the clock reaches <code>t + ttl</code>.</p>
 <ul>
+  <li>All level 1 rules still apply.</li>
   <li>An expired entry is gone. <code>get</code> returns <code>-1</code> for it, and it no longer counts against the capacity. So when a full cache holds an expired entry, a new put takes that space and evicts nothing live.</li>
   <li>A plain <code>put</code> stores an entry that never expires, even if the key had a TTL before.</li>
-  <li><code>putWithTtl</code> on a key that is already there replaces the value and the deadline.</li>
-  <li>A <code>get</code> makes the key the most recently used but does not move its deadline.</li>
-  <li>An entry with a TTL can still be evicted as the least recently used before its time is up.</li>
+  <li><code>putWithTtl</code> on a key that is already in the cache replaces both the value and the deadline.</li>
+  <li><code>get</code> makes the key the most recently used but does not change its deadline.</li>
+  <li>An entry with a TTL can still be evicted as the least recently used before it expires.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -161,9 +164,8 @@ O(1)?</p>
   <li><code>0 &lt;= seconds &lt;= 10<sup>4</sup></code>, <code>1 &lt;= ttl &lt;= 10<sup>4</sup></code></li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case keeps about 3,000 entries with
-a TTL and makes 40,000 calls, with an 800 ms limit. Scanning every entry for
-expired ones on every call is O(capacity) per call and runs past it. Can you
-find the next entry to expire in O(log n)?</p>
+a TTL and makes 40,000 calls, with an 800 ms limit. Can you find the next
+entry to expire in O(log n)?</p>
 `,
     },
     {
@@ -174,17 +176,16 @@ find the next entry to expire in O(log n)?</p>
       goal: 'Count what the cache did, and change its size live',
       description: 'Report hits, misses, evictions and expirations, and resize the cache.',
       statement: `
-<p>To tell whether a cache is too small or just badly tuned, you need
-numbers. Add two methods:</p>
+<p>Add the following methods. All level 2 rules still apply.</p>
 <ul>
-  <li><code>int[] stats()</code> returns <code>[hits, misses, evictions, expirations]</code> counted since the cache was built.
+  <li><code>int[] stats()</code> returns <code>[hits, misses, evictions, expirations]</code>, counted since the cache was created.
     <ul>
-      <li>A hit is a <code>get</code> that returned a value, and a miss is one that returned <code>-1</code>.</li>
-      <li>An eviction is a live entry removed to make room, by a put or by a resize.</li>
-      <li>An expiration is an entry whose deadline the clock reached while it was still in the cache, whether or not anyone read it afterwards. An entry that was evicted, overwritten or given a new deadline first does not count.</li>
+      <li>A <strong>hit</strong> is a <code>get</code> that returned a value. A <strong>miss</strong> is a <code>get</code> that returned <code>-1</code>.</li>
+      <li>An <strong>eviction</strong> is a live entry removed to make room, by a put or by a resize.</li>
+      <li>An <strong>expiration</strong> is an entry whose deadline the clock reached while it was still in the cache, whether or not it was read afterwards. An entry that was evicted, overwritten or given a new deadline first does not count.</li>
     </ul>
   </li>
-  <li><code>int resize(int capacity)</code> sets a new capacity. If the cache holds more live entries than that, evict the least recently used ones until it fits. Return how many were evicted.</li>
+  <li><code>int resize(int capacity)</code> sets a new capacity. If the cache holds more live entries than that, evict the least recently used ones until it fits. Return the number of entries evicted.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>

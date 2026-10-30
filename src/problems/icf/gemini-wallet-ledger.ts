@@ -5,8 +5,8 @@ import starterPython from './gemini-wallet-ledger.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build a small coin ledger on one class, <code>Ledger</code>. The requirements
-come in three levels. Each level adds methods or rules to the same class.</p>
+<p>Implement a small coin ledger in one class, <code>Ledger</code>. Each level
+adds methods or rules to the same class.</p>
 
 <p>Implement the following class:</p>
 
@@ -15,12 +15,7 @@ come in three levels. Each level adds methods or rules to the same class.</p>
 
 <p>Each level lists the methods it adds.</p>
 
-<p class="note">Levels 1 and 2 are the core of a live round. Level 3 is
-stretch: interviewers usually only talk it through. Code it afterwards for
-extra practice.</p>
-
-<p>Test your class yourself before you submit: an exact balance, one unit
-short, an address nobody has used.</p>
+<p class="note">Levels 1 and 2 are the core. Level 3 is a stretch level.</p>
 
 <h3>Addresses and txids</h3>
 <ul>
@@ -30,15 +25,15 @@ short, an address nobody has used.</p>
 
 <h3>Amounts</h3>
 <ul>
-  <li>Every amount arrives as a string: a positive decimal with at most 8 decimal places, such as <code>"50"</code>, <code>"0.00000001"</code>, <code>"30.10"</code> or <code>"1.50000000"</code>. Input is always well formed.</li>
+  <li>Every amount is passed as a string: a positive decimal with at most 8 decimal places, such as <code>"50"</code>, <code>"0.00000001"</code>, <code>"30.10"</code> or <code>"1.50000000"</code>. Input is always well formed.</li>
   <li>Use exact decimal arithmetic, <code>decimal.Decimal</code> in Python. <code>0.1 + 0.2</code> must come out as <code>0.3</code>.</li>
   <li>Every amount a method returns is a string in plain decimal form: trailing zeros removed, no exponent. <code>30.10</code> is <code>"30.1"</code>, <code>100</code> is <code>"100"</code> and never <code>"1E+2"</code>, and zero is <code>"0"</code>.</li>
 </ul>
 
 <h3>Return values</h3>
 <p>No method raises an exception. A request that cannot be done returns an
-error string that starts with <code>ERROR</code>, and the exact strings are
-listed with each method.</p>
+error string that starts with <code>ERROR</code>. The exact strings are listed
+with each method.</p>
 `
 
 const source = `
@@ -148,18 +143,17 @@ ledger.history("carol")                           # []</code></pre>
       description: 'The same txid twice must never move money twice.',
       statement: `
 <h3>Objective</h3>
-<p>Make <code>mint</code> and <code>transfer</code> safe to retry.</p>
-<p>A client that times out cannot tell whether its request went through, so
-it sends the same request again with the same txid. Gemini's public API works
-the same way: an order carries a <code>client_order_id</code>, and every
-private request carries a nonce, so a retry cannot be applied twice.</p>
+<p>Make <code>mint</code> and <code>transfer</code> safe to retry. A client
+that times out cannot tell whether its request went through, so it sends the
+same request again with the same txid. A retry must never be applied
+twice.</p>
 
 <p>This level adds no methods. It changes the rules of <code>mint</code> and
 <code>transfer</code>.</p>
 
 <h3>Replays</h3>
 <ul>
-  <li>If a txid was already used by the same method with the same arguments, the request is a replay. Return exactly what the first request returned and change nothing.</li>
+  <li>If a txid was already used by the same method with the same arguments, the request is a <strong>replay</strong>. Return exactly what the first request returned and change nothing.</li>
   <li>That includes an error. A transfer that failed with <code>"ERROR insufficient funds"</code> returns the same error on replay, even if coins have arrived since.</li>
   <li>A replay writes no history line.</li>
 </ul>
@@ -208,9 +202,9 @@ ledger.history("bob")                             # ["p2 +25"]</code></pre>
       description: 'A pending withdrawal that completes or is cancelled later.',
       statement: `
 <h3>Objective</h3>
-<p>Support pending withdrawals. A withdrawal first reserves funds with a hold,
-and later either settles, when the funds leave, or is released, when they are
-free again.</p>
+<p>Support pending withdrawals. A withdrawal first reserves funds with a
+<strong>hold</strong>. Later the hold either settles (the funds leave) or is
+released (the funds are free again). All level 2 rules still apply.</p>
 
 <p>This level adds:</p>
 

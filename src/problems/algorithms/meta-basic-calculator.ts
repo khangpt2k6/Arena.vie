@@ -9,13 +9,14 @@ import starterPython from './meta-basic-calculator.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Evaluate an arithmetic expression given as a string, without
-<code>eval</code>. There is one method, <code>calculate(s)</code>, and each
-level widens what <code>s</code> may contain: first <code>+ - * /</code>,
-then parentheses, then a minus sign used as negation. A solution to a later
-level must still pass the earlier ones.</p>
+<p>You are given an arithmetic expression as a string. Implement
+<code>calculate(s)</code> to evaluate it without <code>eval</code>.</p>
+<p>There is one method, and each level widens what <code>s</code> may
+contain: first <code>+ - * /</code>, then parentheses, then a minus sign used
+as negation. A solution to a later level must still pass the earlier
+ones.</p>
 <p>Level 1 is LeetCode 227. Parentheses make it LeetCode 772, and the unary
-minus is LeetCode 224's rule.</p>
+minus follows LeetCode 224's rule.</p>
 `
 
 const source = `
@@ -68,27 +69,26 @@ export const metaBasicCalculator: Problem = {
       goal: 'One scan, one stack of terms',
       description: 'LeetCode 227: + - * / with the usual precedence.',
       statement: `
-<p><code>s</code> is an arithmetic expression. Write
-<code>calculate(s)</code>, which works out its value and returns it as an
-integer. Anything that evaluates a string for you, <code>eval</code> and
-the like, is off limits.</p>
+<p>You are given an arithmetic expression <code>s</code>.</p>
+<p>Implement <code>calculate(s)</code>. Return its value as an integer.
+Anything that evaluates a string for you (<code>eval</code> and the like)
+is not allowed.</p>
 <ul>
-  <li>The expression is made of non-negative whole numbers, the four operators <code>+ - * /</code>, and spaces, which are ignored wherever they appear.</li>
-  <li><code>*</code> and <code>/</code> are applied before <code>+</code> and <code>-</code>. Between operators of the same rank, the left one goes first: <code>8/2*2</code> is 8, and <code>5-2+1</code> is 4.</li>
-  <li>Division drops the fractional part, moving toward zero: <code>7/2</code> is 3.</li>
-  <li>The value of the whole expression may be negative.</li>
+  <li>The expression contains non-negative whole numbers, the four operators <code>+ - * /</code>, and spaces. Spaces are ignored wherever they appear.</li>
+  <li><code>*</code> and <code>/</code> are applied before <code>+</code> and <code>-</code>. Operators of the same precedence apply left to right: <code>8/2*2</code> is 8, and <code>5-2+1</code> is 4.</li>
+  <li>Division truncates toward zero: <code>7/2</code> is 3.</li>
+  <li>The result may be negative.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> has 1 to 10<sup>5</sup> characters and is always a well formed expression.</li>
   <li>Each number is between 0 and 2<sup>31</sup> - 1, and nothing is ever divided by zero.</li>
-  <li>The answer, and every value computed on the way to it, fits in a signed 32 bit integer.</li>
+  <li>The answer, and every intermediate value, fits in a signed 32 bit integer.</li>
 </ul>
 <p><strong>Follow-up:</strong> repeatedly finding the first <code>*</code>
-and rewriting the string is O(n<sup>2</sup>). One left to right pass is
-enough. The longest hidden case has about 25,000 characters, with a 1
-second limit.</p>
+and rewriting the string is O(n<sup>2</sup>). The longest hidden case has
+about 25,000 characters, with a 1 second limit. Can you do it in O(n)?</p>
 `,
     },
     {
@@ -98,23 +98,23 @@ second limit.</p>
       goal: 'Save the state at "(", restore it at ")"',
       description: 'LeetCode 772: the same operators, now with parentheses.',
       statement: `
-<p>Round brackets join the mix, always correctly paired. Whatever sits
-inside a pair is worked out first, and from outside the pair the result
-behaves like one number.</p>
+<p>The expression may now contain parentheses, always correctly paired. The
+contents of a pair are evaluated first, and the result acts as a single
+number from outside. All level 1 rules still apply.</p>
 <ul>
-  <li>Groups may sit inside other groups, and may be multiplied or divided like any number: <code>3*(4-1)</code> is 9.</li>
-  <li>A group can come out negative, so division now meets negative values. It still cuts toward zero: <code>(2-9)/2</code> is -3, not -4.</li>
-  <li>Every expression that was valid at level 1 is still valid and has the same value.</li>
+  <li>Groups may be nested, and may be multiplied or divided like any number: <code>3*(4-1)</code> is 9.</li>
+  <li>A group can be negative, so division can now see negative values. It still truncates toward zero: <code>(2-9)/2</code> is -3, not -4.</li>
+  <li>Every expression valid at level 1 is still valid and has the same value.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> has 1 to 10<sup>5</sup> characters. Brackets are balanced, never empty, and nest at most 100 deep.</li>
-  <li>Each number is between 0 and 2<sup>31</sup> - 1, nothing is divided by zero, and every value on the way fits in a signed 32 bit integer.</li>
+  <li>Each number is between 0 and 2<sup>31</sup> - 1, nothing is divided by zero, and every intermediate value fits in a signed 32 bit integer.</li>
 </ul>
 <p><strong>Follow-up:</strong> finding the innermost group, evaluating it
 and splicing the result back in is O(n<sup>2</sup>). A hidden case has
-3,000 groups, with a 1 second limit.</p>
+3,000 groups, with a 1 second limit. Can your solution pass it?</p>
 `,
     },
     {
@@ -124,21 +124,22 @@ and splicing the result back in is O(n<sup>2</sup>). A hidden case has
       goal: 'A minus with nothing before it',
       description: 'LeetCode 224\'s rule: - may negate what follows.',
       statement: `
-<p>A <code>-</code> can now also mean "negate": when it has nothing to
-subtract from, it flips the sign of what follows. That only happens at the
-very beginning of <code>s</code> or straight after a <code>(</code>,
-possibly with spaces in between.</p>
+<p>A <code>-</code> can now also mean <strong>negation</strong>: when it has
+nothing to subtract from, it flips the sign of what follows. This happens
+only at the very beginning of <code>s</code> or directly after a
+<code>(</code>, possibly with spaces in between. All level 1 and 2 rules
+still apply.</p>
 <ul>
-  <li>So <code>-8</code> is minus eight, <code>-(4+6)</code> is -10, and <code>5-(-2)*3</code> is 11.</li>
-  <li>It behaves like subtracting from zero: <code>-2*3+10</code> means <code>0 - 2*3 + 10</code>, which is 4.</li>
-  <li><code>+</code> never acts as a sign, and two operators never stand next to each other, so <code>2*-3</code> will not appear.</li>
+  <li><code>-8</code> is minus eight, <code>-(4+6)</code> is -10, and <code>5-(-2)*3</code> is 11.</li>
+  <li>Negation behaves like subtracting from zero: <code>-2*3+10</code> means <code>0 - 2*3 + 10</code>, which is 4.</li>
+  <li><code>+</code> is never a sign, and two operators never appear next to each other, so <code>2*-3</code> will not appear.</li>
   <li>Everything valid at levels 1 and 2 is still valid and keeps its value.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> has 1 to 10<sup>5</sup> characters. Brackets are balanced and nest at most 100 deep.</li>
-  <li>Each number is between 0 and 2<sup>31</sup> - 1, nothing is divided by zero, and every value on the way fits in a signed 32 bit integer.</li>
+  <li>Each number is between 0 and 2<sup>31</sup> - 1, nothing is divided by zero, and every intermediate value fits in a signed 32 bit integer.</li>
 </ul>
 `,
     },

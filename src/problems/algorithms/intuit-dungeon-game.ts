@@ -9,17 +9,17 @@ import starterPython from './intuit-dungeon-game.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A grid game has <code>m</code> rows and <code>n</code> columns of cells.
-The player starts in the top-left cell and wins on reaching the bottom-right
-cell. Each step goes one cell to the right or one cell down, nothing
-else.</p>
-<p>Every cell holds a number that is added to the player's health on
-entering it: a trap is negative, a potion is positive, and 0 changes
-nothing. The start cell and the goal cell count too.</p>
-<p>Health has to stay at least 1 at every moment. As soon as it reaches 0
-the game is lost. Return the least starting health that still lets the
-player win, assuming they pick the best route.</p>
-<p>Write <code>calculateMinimumHP(dungeon)</code>.</p>
+<p>You are given a dungeon as an <code>m</code> x <code>n</code> grid. The
+player starts in the top-left cell and wins on reaching the bottom-right
+cell. Each step moves one cell right or one cell down.</p>
+<p>Each cell holds a number that is added to the player's health on entering
+it: a trap is negative, a potion is positive, and 0 changes nothing. The
+start cell and the goal cell count too.</p>
+<p>Implement <code>calculateMinimumHP(dungeon)</code>. Return the smallest
+starting health that lets the player win on the best route.</p>
+<ul>
+  <li>Health must stay at least 1 at every moment. If it reaches 0, the game is lost.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

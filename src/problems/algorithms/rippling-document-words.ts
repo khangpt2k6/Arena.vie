@@ -9,16 +9,17 @@ import starterPython from './rippling-document-words.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A document is one string that holds words, delimiter characters, spaces,
-tabs and line breaks. Each question also gives you <code>delimiters</code>, a
-string whose characters separate words. Throughout this problem:</p>
+<p>You are given a <code>document</code>: one string that holds words,
+delimiter characters, spaces, tabs and line breaks. You are also given
+<code>delimiters</code>, a string whose characters separate words.</p>
 <ul>
   <li>A <strong>separator</strong> is a space, a tab (<code>\\t</code>), a newline (<code>\\n</code>), a carriage return (<code>\\r</code>), or any character that appears in <code>delimiters</code>.</li>
-  <li>A <strong>word</strong> is a maximal run of characters that are not separators. Separators in a row, or at either end of the document, never make an empty word.</li>
+  <li>A <strong>word</strong> is a maximal run of characters that are not separators. Consecutive separators, or separators at either end of the document, never make an empty word.</li>
   <li>Delimiters match exactly as given. With <code>delimiters = "x"</code>, a lowercase <code>x</code> separates words and an uppercase <code>X</code> does not.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript. All of them read the document the same way.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method, and
+all of them split the document the same way.</p>
 `
 
 const source = `
@@ -64,14 +65,14 @@ export const ripplingDocumentWords: Problem = {
       goal: 'Count words, never separators',
       description: 'How many words the document holds.',
       statement: `
-<p>Given a string <code>document</code> and a string <code>delimiters</code>,
-return the number of words in <code>document</code>.</p>
+<p>Implement <code>countWords(document, delimiters)</code>. Return the number
+of words in <code>document</code>.</p>
 <ul>
-  <li>Only words count. A separator is never part of the answer, however many of them there are.</li>
-  <li>Return <code>0</code> when the document holds no words, including when it is empty.</li>
-  <li><code>delimiters</code> may be empty, and then only whitespace separates words. Punctuation that is not a delimiter stays inside its word: with no delimiters, <code>"well-known"</code> is one word.</li>
+  <li>Only words count. Separators are never counted.</li>
+  <li>Return <code>0</code> if the document holds no words, including if it is empty.</li>
+  <li><code>delimiters</code> may be empty. Then only whitespace separates words.</li>
+  <li>Punctuation that is not a delimiter stays inside its word: with no delimiters, <code>"well-known"</code> is one word.</li>
 </ul>
-<p>Write <code>countWords(document, delimiters)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -79,9 +80,8 @@ return the number of words in <code>document</code>.</p>
   <li><code>document</code> holds printable ASCII characters (codes 32 to 126), tabs, newlines and carriage returns.</li>
   <li><code>0 &lt;= delimiters.length &lt;= 20</code>, and <code>delimiters</code> holds printable ASCII characters other than the space. A character may appear in it more than once, and letters and digits are allowed.</li>
 </ul>
-<p><strong>Follow-up:</strong> the interviewer asked for more than one way to
-count. Split and take the length is one. Can you count in a single pass
-without building a list of the words?</p>
+<p><strong>Follow-up:</strong> can you count in a single pass without
+building a list of the words?</p>
 `,
     },
     {
@@ -91,17 +91,16 @@ without building a list of the words?</p>
       goal: 'Count each word, ignoring case',
       description: 'The word that occurs most often.',
       statement: `
-<p>Given <code>document</code> and <code>delimiters</code>, return the word
-that occurs most often.</p>
+<p>Implement <code>mostFrequentWord(document, delimiters)</code>. Return the
+word that occurs most often.</p>
 <ul>
   <li>Split the document into words exactly as in level 1.</li>
-  <li>Words are compared without case: <code>"Apple"</code>, <code>"apple"</code> and <code>"APPLE"</code> are the same word. Only the letters <code>A</code> to <code>Z</code> have a case; digits and punctuation inside a word stay as they are.</li>
+  <li>Words compare without case: <code>"Apple"</code>, <code>"apple"</code> and <code>"APPLE"</code> are the same word. Only the letters <code>A</code> to <code>Z</code> have a case. Digits and punctuation inside a word stay as they are.</li>
   <li>Split first, then ignore case. With <code>delimiters = "x"</code>, <code>"boXes"</code> is one word, <code>boxes</code>, because the uppercase <code>X</code> is not a delimiter.</li>
   <li>Return the word in lowercase.</li>
-  <li>When several words share the highest count, return the one that comes first alphabetically. Compare the lowercase words character by character by character code, the way <code>&lt;</code> compares strings in Python and JavaScript. A word comes before any longer word it is a prefix of.</li>
-  <li>Return <code>""</code> when the document holds no words.</li>
+  <li>If several words share the highest count, return the one that comes first alphabetically. Compare the lowercase words character by character by character code, the way <code>&lt;</code> compares strings in Python and JavaScript. A word comes before any longer word it is a prefix of.</li>
+  <li>Return <code>""</code> if the document holds no words.</li>
 </ul>
-<p>Write <code>mostFrequentWord(document, delimiters)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -118,26 +117,24 @@ counts, without sorting them?</p>
       goal: 'Rank every word by count, then alphabetically',
       description: 'The k most frequent words, in order.',
       statement: `
-<p>Given <code>document</code>, <code>delimiters</code> and an integer
-<code>k</code>, return the <code>k</code> most frequent words.</p>
+<p>Implement <code>topKFrequentWords(document, delimiters, k)</code>. Return
+the <code>k</code> most frequent words. The order of the list is
+judged.</p>
 <ul>
-  <li>Words and case work exactly as in level 2, and every word comes back in lowercase.</li>
+  <li>Words and case work exactly as in level 2, and every word is returned in lowercase.</li>
   <li>A higher count comes first. Words with equal counts come in alphabetical order, compared the same way as in level 2.</li>
   <li>If there are fewer than <code>k</code> distinct words, return all of them in that order.</li>
-  <li>Return an empty list when <code>k</code> is 0 or the document holds no words.</li>
-  <li>When <code>k</code> is at least 1, the first entry is always <code>mostFrequentWord(document, delimiters)</code>.</li>
+  <li>Return an empty list if <code>k</code> is 0 or the document holds no words.</li>
+  <li>If <code>k</code> is at least 1, the first entry is always <code>mostFrequentWord(document, delimiters)</code>.</li>
 </ul>
-<p>Write <code>topKFrequentWords(document, delimiters, k)</code>. The order of
-the list is judged.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The same as level 1 for <code>document</code> and <code>delimiters</code>.</li>
   <li><code>0 &lt;= k &lt;= 10<sup>5</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> sorting every distinct word is
-O(m log m) for m distinct words. Can you do it in O(m log k) with a heap that
-never holds more than k words?</p>
+<p><strong>Follow-up:</strong> can you solve it in O(m log k) for m distinct
+words?</p>
 `,
     },
   ],

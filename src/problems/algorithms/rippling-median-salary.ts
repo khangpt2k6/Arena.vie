@@ -9,8 +9,9 @@ import starterPython from './rippling-median-salary.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Teams send their payroll as exports: a list of strings, one per employee,
-sorted by salary from highest to lowest. Every export uses the same format:</p>
+<p>You are given payroll exports from teams. Each export is a list of
+strings, one per employee, sorted by salary from highest to lowest. Every
+export uses the same format:</p>
 <ul>
   <li>An entry is three fields separated by commas: salary, employee name, designation. For example <code>"185000,Priya Shah,Account Executive"</code>.</li>
   <li>Spaces around a field are not part of it. <code>"  $150000 , Grace Kim ,VP Marketing  "</code> is a valid entry.</li>
@@ -18,11 +19,11 @@ sorted by salary from highest to lowest. Every export uses the same format:</p>
   <li>Names and designations never contain a comma. They may contain digits, spaces, periods, apostrophes and hyphens: <code>"SDR 2"</code>, <code>"Sean O'Neil"</code>.</li>
   <li>Equal salaries may appear, in any order among themselves.</li>
 </ul>
-<p>The median of a set of salaries is the middle one in sorted order when
-there is an odd number of them, and the mean of the two middle ones when
-there is an even number, which may end in <code>.5</code>.</p>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>The <strong>median</strong> of a set of salaries is the middle one in
+sorted order if there is an odd number of them. If there is an even number,
+it is the mean of the two middle ones, which may end in <code>.5</code>.</p>
+<p>Implement the following methods in the provided <code>Solution</code>
+class (top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -74,17 +75,15 @@ export const ripplingMedianSalary: Problem = {
       minutes: 30,
       title: 'Sales and marketing',
       goal: 'Parse the salary and run the median search on a list sorted the other way',
-      description: 'The first question of the round: two exports, one median.',
+      description: 'Two exports, one median.',
       statement: `
-<p>Given the exports of two teams, <code>sales</code> and
-<code>marketing</code>, return the median salary of everyone on both
-teams.</p>
+<p>Implement <code>medianSalary(sales, marketing)</code>. Given the exports
+of two teams, return the median salary of everyone on both teams.</p>
 <ul>
   <li>Each export is sorted by salary from highest to lowest.</li>
   <li>Either team may be empty, but not both.</li>
-  <li>Only the salaries matter. Names and designations are there to be parsed past.</li>
+  <li>Only the salaries matter. Names and designations must still be parsed past.</li>
 </ul>
-<p>Write <code>medianSalary(sales, marketing)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -92,9 +91,7 @@ teams.</p>
   <li><code>0 &lt;= salary &lt;= 10<sup>7</sup></code></li>
   <li>Every entry follows the format above and is at most 100 characters long.</li>
 </ul>
-<p><strong>Follow-up:</strong> parsing every entry first and merging is
-<code>O(m + n)</code>, and it passes. The interviewer will ask for the
-complexity. Can you find the median while reading only
+<p><strong>Follow-up:</strong> can you find the median while reading only
 <code>O(log(m + n))</code> entries?</p>
 `,
     },
@@ -103,16 +100,16 @@ complexity. Can you find the median while reading only
       minutes: 20,
       title: 'Every team',
       goal: 'Binary search the salary when one cut no longer fixes the rest',
-      description: 'The second question of the round: the same median across n teams.',
+      description: 'The same median across n teams.',
       statement: `
-<p>Now every team sends its export. Given <code>teams</code>, a list of
-exports in the same format, each sorted by salary from highest to lowest,
-return the median salary of everyone on every team.</p>
+<p>Implement <code>medianSalaryAcrossTeams(teams)</code>. Given
+<code>teams</code>, a list of exports in the same format, each sorted by
+salary from highest to lowest, return the median salary of everyone on every
+team.</p>
 <ul>
   <li>Any team may be empty, but there is at least one employee in total.</li>
-  <li>With two teams the answer is the level 1 answer.</li>
+  <li>With two teams, the answer is the level 1 answer.</li>
 </ul>
-<p>Write <code>medianSalaryAcrossTeams(teams)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -120,8 +117,7 @@ return the median salary of everyone on every team.</p>
   <li>The total number of employees <code>N</code> is between 1 and <code>5 * 10<sup>4</sup></code></li>
   <li><code>0 &lt;= salary &lt;= 10<sup>7</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> parsing everything and sorting is
-<code>O(N log N)</code>. Can you do it in about
+<p><strong>Follow-up:</strong> can you solve it in about
 <code>O(k log N log V)</code> for <code>k</code> teams and a salary range
 <code>V</code>, parsing only the entries you look at?</p>
 `,
