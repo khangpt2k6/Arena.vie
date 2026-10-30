@@ -9,29 +9,31 @@ import starterPython from './rippling-expense-rules.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A company gives its employees corporate cards, and managers set policies
-on them. Build the rules engine that checks a list of expenses against a
-policy: <code>evaluateRules(rules, expenses)</code>, in two levels.</p>
+<p>Employees pay with corporate cards, and managers set spending policies on
+those cards. You are given a policy and a list of expenses.</p>
+<p>Implement <code>evaluateRules(rules, expenses)</code>. Return the violations
+of the policy. Each level adds new kinds of rules.</p>
 
 <p>Each expense is a list of six strings:</p>
 <pre><code>[expense_id, trip_id, amount_usd, expense_type, vendor_type, vendor_name]
 ["003", "002", "153.00", "meals", "restaurant", "Olive Yurt"]</code></pre>
 <ul>
-  <li><code>amount_usd</code> is a non-negative decimal with at most two decimal places: <code>"49.99"</code>, <code>"120"</code>, <code>"0.1"</code>. <code>"0.1"</code> and <code>"0.10"</code> are the same amount. Compare money exactly, in whole cents, never as floats.</li>
-  <li>Every other field is matched exactly and case sensitively: <code>"Staples"</code> and <code>"staples"</code> are different vendors.</li>
+  <li><code>amount_usd</code> is a non-negative decimal with at most two decimal places: <code>"49.99"</code>, <code>"120"</code>, <code>"0.1"</code>. <code>"0.1"</code> and <code>"0.10"</code> are the same amount. Amounts must be compared exactly, with no floating point error.</li>
+  <li>Every other field matches exactly and is case sensitive: <code>"Staples"</code> and <code>"staples"</code> are different vendors.</li>
   <li><code>expense_id</code> is unique within a call.</li>
 </ul>
 
-<p>A policy is a list of rules. Each rule is a list of strings whose first item
-names the kind of rule and whose other items are its arguments, such as
-<code>["max_expense", "250"]</code>. A rule's index is its position in
-<code>rules</code>, starting at 0. A limit is an amount in the same format as
-<code>amount_usd</code>, and only going strictly over it is a violation.</p>
+<p>A <strong>policy</strong> is a list of rules. Each rule is a list of
+strings. The first item names the kind of rule, and the other items are its
+arguments, for example <code>["max_expense", "250"]</code>.</p>
+<ul>
+  <li>A rule's <strong>index</strong> is its position in <code>rules</code>, starting at 0.</li>
+  <li>A <strong>limit</strong> is an amount in the same format as <code>amount_usd</code>. Only an amount strictly greater than the limit is a violation.</li>
+</ul>
 
-<p>The judge compares one list of strings, but the interview grades the
-design too: the prompt warns that more kinds of rules are coming and that rules
-will later be created through an API. Adding a kind of rule should mean adding
-code, not editing a chain of branches.</p>
+<p>The output is a list of strings, but the design matters too. More kinds of
+rules are planned, and rules will later be created through an API. Adding a
+kind of rule should mean adding code, not editing a chain of branches.</p>
 `
 
 const source = `
@@ -82,8 +84,9 @@ export const ripplingExpenseRules: Problem = {
       goal: 'Bans and caps judged one expense at a time',
       description: 'Flag every expense that breaks a ban or a cap.',
       statement: `
-<p>Write <code>evaluateRules(rules, expenses)</code> for six kinds of rule,
-each judged on one expense at a time. An expense violates a rule when:</p>
+<p>Implement <code>evaluateRules(rules, expenses)</code> for six kinds of
+rule. Each rule is checked against one expense at a time. An expense violates a
+rule when:</p>
 <table>
   <thead><tr><th>Rule</th><th>Violated by an expense whose</th></tr></thead>
   <tbody>
@@ -95,10 +98,13 @@ each judged on one expense at a time. An expense violates a rule when:</p>
     <tr><td><code>["ban_vendor", vendor_name]</code></td><td><code>vendor_name</code> matches</td></tr>
   </tbody>
 </table>
-<p>Return one string <code>"&lt;expense_id&gt;:&lt;i&gt;"</code> for every
-expense and every rule <code>i</code> it violates. List them by expense in
-input order, and for one expense by rule index. One expense can break several
-rules. Return an empty list when nothing is violated.</p>
+<p>Return one string <code>"&lt;expense_id&gt;:&lt;i&gt;"</code> for each
+expense and each rule <code>i</code> it violates.</p>
+<ul>
+  <li>Order by expense, in input order. For one expense, order by rule index.</li>
+  <li>One expense can violate several rules.</li>
+  <li>Return an empty list if there are no violations.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -116,9 +122,9 @@ rules. Return an empty list when nothing is violated.</p>
       goal: 'Limits on the sum of a trip, reported after the expenses',
       description: 'Add limits on what a whole trip spends.',
       statement: `
-<p>Managers can now cap whole trips. Two new kinds of rule are judged on all
-the expenses of one trip together, meaning every expense with the same
-<code>trip_id</code>:</p>
+<p>Rules can now limit whole trips. A <strong>trip</strong> is every expense
+with the same <code>trip_id</code>. Two new kinds of rule are checked against
+all the expenses of one trip together:</p>
 <table>
   <thead><tr><th>Rule</th><th>Violated by a trip whose</th></tr></thead>
   <tbody>
@@ -126,22 +132,23 @@ the expenses of one trip together, meaning every expense with the same
     <tr><td><code>["max_trip_type_total", expense_type, amount]</code></td><td>expenses of that <code>expense_type</code> sum to more than <code>amount</code>. A trip with none of them sums to 0.</td></tr>
   </tbody>
 </table>
-<p>For every trip and every trip rule <code>i</code> it violates, add
-<code>"trip:&lt;trip_id&gt;:&lt;i&gt;"</code>. These come after all the
-expense violations, ordered by trip in the order each trip first appears in
-<code>expenses</code>, then by rule index. The six expense rules work as
-before, and one policy can mix both kinds.</p>
-<p>Sums are exact: <code>"0.1"</code> plus <code>"0.2"</code> is exactly
-<code>0.30</code>, so it does not go over a limit of <code>"0.3"</code>.</p>
+<p>For each trip and each trip rule <code>i</code> it violates, add
+<code>"trip:&lt;trip_id&gt;:&lt;i&gt;"</code>.</p>
+<ul>
+  <li>All level 1 rules still apply. One policy can mix both kinds of rule.</li>
+  <li>Trip violations come after all expense violations.</li>
+  <li>Order trip violations by trip, in the order each trip first appears in <code>expenses</code>, then by rule index.</li>
+  <li>Sums are exact: <code>"0.1"</code> plus <code>"0.2"</code> is exactly <code>0.30</code>, so it does not go over a limit of <code>"0.3"</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The level 1 constraints still hold, with these two kinds of rule added.</li>
 </ul>
-<p><strong>Follow-up:</strong> the next rule an interviewer asks for is
-usually another aggregate, such as a monthly limit per employee. Say how your
-design takes it without touching <code>evaluateRules</code>, and what a client
-of the API would want back instead of a string.</p>
+<p><strong>Follow-up:</strong> how would your design support another
+aggregate rule, such as a monthly limit per employee, without changing
+<code>evaluateRules</code>? What should a client of the API get back instead of
+a string?</p>
 `,
     },
   ],

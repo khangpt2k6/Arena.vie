@@ -1,13 +1,12 @@
 # Job Scheduler
 
-The scheduler behind a small build system. Jobs have a priority and can wait
-on other jobs. Four bug reports came in. Find the cause of each one and fix it
-without breaking anything that works today.
+You are given the scheduler for a small build system. Jobs have a priority
+and can wait on other jobs. There are four bug reports. Find the cause of each
+one and fix it without breaking anything that works now.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py     # run a sample build pipeline

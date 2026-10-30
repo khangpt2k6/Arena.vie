@@ -5,9 +5,9 @@ import starterPython from './atm-cash-dispenser.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a cash machine that holds notes in a fixed set of denominations. It pays exact amounts only, using as many large notes as it can.</p>
+<p>You are building a cash machine that holds notes in a fixed set of denominations. It pays exact amounts only, and it uses as many large notes as possible.</p>
 
-<p>Implement the following class:</p>
+<p>Implement the following methods in the provided <code>ATM</code> class:</p>
 
 <pre><code>class ATM:
     def __init__(self, denominations)
@@ -21,16 +21,20 @@ const description = `
     def empty(self) -&gt; int</code></pre>
 
 <h3>Note entries</h3>
-<p><code>inventory()</code> and <code>withdraw()</code> return a list of entries, one per denomination, in this format:</p>
+<p><code>inventory()</code> and <code>withdraw()</code> return a list of <strong>entries</strong>, one per denomination, in this format:</p>
 <pre><code>'&lt;denomination&gt; x&lt;count&gt;'</code></pre>
-<p>Three notes of 50 is <code>'50 x3'</code>. Both lists are ordered from the largest denomination to the smallest. An entry never has a count of 0.</p>
+<p>For example, three notes of 50 is <code>'50 x3'</code>.</p>
+<ul>
+  <li>Both lists are ordered from the largest denomination to the smallest.</li>
+  <li>An entry never has a count of 0.</li>
+</ul>
 
 <h3>Dispensing rule</h3>
 <ul>
-  <li>A withdrawal is exact. The machine pays a combination of the notes it holds that sums to the amount, or it pays nothing.</li>
-  <li>When several combinations work, the machine takes as many notes of the largest denomination as possible. If that ties, as many of the next largest, and so on down.</li>
-  <li>This is not the same as paying with the fewest notes. Holding one 6, two 5s and ten 1s, paying 10 takes the 6 and four 1s.</li>
-  <li>The largest note is not always part of a working combination. Holding one 4 and two 3s, paying 6 takes the two 3s.</li>
+  <li>A withdrawal is exact. The machine pays a combination of held notes that sums to the amount, or it pays nothing.</li>
+  <li>If several combinations work, take as many notes of the largest denomination as possible. On a tie, take as many of the next largest, and so on down.</li>
+  <li>This is not the same as paying with the fewest notes. Holding one 6, two 5s and ten 1s, paying 10 uses the 6 and four 1s.</li>
+  <li>The largest note is not always part of a working combination. Holding one 4 and two 3s, paying 6 uses the two 3s.</li>
 </ul>
 
 <h3>ATM(denominations)</h3>
@@ -42,7 +46,7 @@ const description = `
 </ul>
 
 <h3>ATM.load(denomination, count)</h3>
-<p>Add <code>count</code> notes of one denomination. Return how many notes of that denomination the machine now holds.</p>
+<p>Add <code>count</code> notes of <code>denomination</code>. Return how many notes of that denomination the machine now holds.</p>
 <p>Requirements:</p>
 <ul>
   <li>If the machine does not accept <code>denomination</code>, raise <code>ValueError('unknown denomination')</code>.</li>
@@ -50,7 +54,7 @@ const description = `
 </ul>
 
 <h3>ATM.count(denomination)</h3>
-<p>Return how many notes of that denomination the machine holds.</p>
+<p>Return how many notes of <code>denomination</code> the machine holds.</p>
 <p>Requirements:</p>
 <ul>
   <li>If the machine does not accept <code>denomination</code>, raise <code>ValueError('unknown denomination')</code>.</li>
@@ -59,8 +63,8 @@ const description = `
 
 <h3>ATM.total(), ATM.notes(), ATM.inventory()</h3>
 <ul>
-  <li><code>total()</code> returns the value of all notes held: the sum of denomination times count.</li>
-  <li><code>notes()</code> returns the number of notes held across every denomination.</li>
+  <li><code>total()</code> returns the value of all held notes: the sum of denomination times count.</li>
+  <li><code>notes()</code> returns the number of held notes across all denominations.</li>
   <li><code>inventory()</code> returns one entry per denomination with at least one note held, largest first. An empty machine returns <code>[]</code>.</li>
 </ul>
 
@@ -68,17 +72,17 @@ const description = `
 <p>Return <code>True</code> if <code>withdraw(amount)</code> would succeed, otherwise <code>False</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>It never raises for an amount that cannot be paid. It returns <code>False</code>.</li>
-  <li>It does not change the notes held.</li>
+  <li>For an amount that cannot be paid, return <code>False</code>. Never raise.</li>
+  <li>Do not change the held notes.</li>
 </ul>
 
 <h3>ATM.withdraw(amount)</h3>
 <p>Remove the notes for <code>amount</code> and return them as entries, largest denomination first.</p>
 <p>Requirements:</p>
 <ul>
-  <li>The notes paid follow the dispensing rule above.</li>
+  <li>The notes paid follow the dispensing rule.</li>
   <li>If no combination of held notes sums to <code>amount</code>, raise <code>ValueError('cannot dispense that amount')</code>.</li>
-  <li>A refused withdrawal leaves every count exactly as it was.</li>
+  <li>A refused withdrawal leaves every count unchanged.</li>
 </ul>
 
 <h3>ATM.empty()</h3>
@@ -86,7 +90,7 @@ const description = `
 <p>Requirements:</p>
 <ul>
   <li>An empty machine returns <code>0</code>.</li>
-  <li>The machine still accepts the same denominations afterwards and can be loaded again.</li>
+  <li>Afterwards, the machine still accepts the same denominations and can be loaded again.</li>
 </ul>
 
 <h3>Constraints</h3>
@@ -97,7 +101,7 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every call and the exact message of every <code>ValueError</code>.</p>
-<p>A plain greedy loop is wrong. Holding one 4 and two 3s, it takes the 4, cannot make the remaining 2, and refuses 6. The machine must be able to take fewer notes of a larger denomination and try again.</p>
+<p>Taking the largest note first does not always work. Holding one 4 and two 3s, taking the 4 leaves 2, which cannot be paid. The correct result for 6 is the two 3s.</p>
 
 <h3>Example</h3>
 <pre><code>atm = ATM([50, 20, 10])

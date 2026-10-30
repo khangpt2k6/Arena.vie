@@ -5,9 +5,9 @@ import starterPython from './expense-splitter.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement an expense sharing ledger for a group. Split rules decide how an expense is divided. The ledger records who owes whom and never loses a cent to rounding.</p>
+<p>Implement an expense sharing ledger for a group. A <strong>split rule</strong> decides how an expense is divided. The ledger records who owes whom and never loses a cent to rounding.</p>
 
-<p>The judge also hands in its own split rule. It inherits from nothing in the starter and has exactly one method:</p>
+<p>The tests also pass in their own split rule. It does not inherit from any class in the starter and has exactly one method:</p>
 
 <pre><code>strategy.shares(amount, participants)   # returns list[int]</code></pre>
 
@@ -44,7 +44,7 @@ class ExpenseSharing:
 <ul>
   <li>All money is an integer number of cents. <code>1000</code> is ten dollars.</li>
   <li><code>shares(amount, participants)</code> returns one share per participant, in the same order as <code>participants</code>.</li>
-  <li>Handing out leftover cents from the front means: the first <code>leftover</code> participants each get 1 extra cent.</li>
+  <li><strong>Handing out leftover cents from the front</strong> means the first <code>leftover</code> participants each get 1 extra cent.</li>
 </ul>
 
 <h3>EqualSplit.shares(amount, participants)</h3>
@@ -142,7 +142,7 @@ class ExpenseSharing:
 
 <h3>Important</h3>
 <p>The tests check the output of <code>balances</code>, <code>net</code> and <code>simplify</code>, and the exact message of every <code>ValueError</code>.</p>
-<p>One case passes a split rule written by the judge. An <code>add_expense</code> that checks which class the strategy is, or reads its fields, fails that case.</p>
+<p>One test passes a split rule defined by the tests. <code>add_expense</code> must not check the strategy's class or read its fields.</p>
 
 <h3>Example</h3>
 <pre><code>app = ExpenseSharing()

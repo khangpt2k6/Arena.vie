@@ -8,10 +8,10 @@ import starterPython from './hubspot-find-spammer.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Find the spammer among <code>n</code> users of a messaging product, asking
-the message log as few questions as possible.</p>
+<p>You are given the message log of a messaging product with <code>n</code>
+users. Find the spammer while making as few calls to the log as possible.</p>
 
-<p>You are given a message log by the test harness. You must use it as-is:</p>
+<p>The test harness provides the log. You must use it as-is:</p>
 
 <pre><code># Python
 log.has_messaged(a, b)   # True if user a ever messaged user b
@@ -19,8 +19,8 @@ log.has_messaged(a, b)   # True if user a ever messaged user b
 // JavaScript
 log.hasMessaged(a, b)    // true if user a ever messaged user b</code></pre>
 
-<p>Write one function, the way the interviewer asks for it. Nothing is kept
-between searches, so there is no class to build:</p>
+<p>Implement the following function. No state is kept between searches, so
+there is no class to build:</p>
 
 <pre><code># Python
 def find_spammer(log, users: int) -&gt; int
@@ -50,7 +50,7 @@ spammer's number, or <code>-1</code> when there is no spammer.</p>
 <p>Requirements:</p>
 <ul>
   <li>Make at most <code>3 * (users - 1)</code> calls to <code>has_messaged</code> (<code>hasMessaged</code> in JavaScript). With one user that is 0 calls.</li>
-  <li>The answer has to be proved by the calls you made. Returning a user you have not checked against everyone is a guess, and some cases are built so that the obvious guess is wrong.</li>
+  <li>The answer must be proved by the calls you made. Do not return a user you have not checked against every other user. Some tests are built so that an unchecked guess is wrong.</li>
 </ul>
 
 <h3>Constraints</h3>

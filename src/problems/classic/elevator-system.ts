@@ -5,9 +5,9 @@ import starterPython from './elevator-system.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a bank of elevators for one building. The system assigns hallway calls to cabins, and each tick every cabin opens its door or moves one floor.</p>
+<p>You are building a bank of elevators for one building. The system assigns hallway calls to cabins. On each tick, every cabin opens its door or moves one floor.</p>
 
-<p>Implement the following class:</p>
+<p>Implement the following methods in the provided <code>ElevatorSystem</code> class:</p>
 
 <pre><code>class ElevatorSystem:
     def __init__(self, elevators, floors)
@@ -17,19 +17,19 @@ const description = `
     def step(self) -&gt; list[str]
     def status(self) -&gt; str</code></pre>
 
-<p>The starter also has an <code>Elevator</code> class for one cabin, with <code>__init__(self, elevator_id, floor=1)</code>. The tests never call it directly. Its other methods are up to you.</p>
+<p>The starter also includes an <code>Elevator</code> class for one cabin, with <code>__init__(self, elevator_id, floor=1)</code>. The tests never call it directly. Its other methods are up to you.</p>
 
 <h3>Cabins</h3>
 <ul>
   <li>Cabins are numbered from <code>0</code> to <code>elevators - 1</code>. Floors run from <code>1</code> to <code>floors</code>.</li>
-  <li>Each cabin has a floor, a direction, a set of stops and an in service flag.</li>
+  <li>Each cabin has a floor, a direction, a set of <strong>stops</strong>, and an in-service flag.</li>
   <li>Direction is <code>'up'</code>, <code>'down'</code> or <code>'idle'</code>.</li>
   <li>A new cabin is on floor 1, idle, in service, with no stops.</li>
   <li>Adding a floor that is already a stop changes nothing.</li>
 </ul>
 
 <h3>Direction rule</h3>
-<p>When a cabin recomputes its direction, it applies these rules in order:</p>
+<p>To recompute its direction, a cabin applies these rules in order:</p>
 <ol>
   <li>If the direction is <code>'up'</code> and some stop is above the current floor, it stays <code>'up'</code>.</li>
   <li>If the direction is <code>'down'</code> and some stop is below the current floor, it stays <code>'down'</code>.</li>
@@ -37,27 +37,33 @@ const description = `
   <li>Otherwise, if some stop is below the current floor, it becomes <code>'down'</code>.</li>
   <li>Otherwise it becomes <code>'idle'</code>.</li>
 </ol>
-<p>The direction is recomputed after a stop is added, after a door opens, and before a move. It is not recomputed after a move, so a cabin that just arrived at its last stop still shows the direction it moved in.</p>
+<p>The direction is recomputed after a stop is added, after a door opens, and before a move. It is not recomputed after a move. A cabin that just arrived at its last stop still shows the direction it moved in.</p>
 
 <h3>ElevatorSystem(elevators, floors)</h3>
 <p>Create <code>elevators</code> cabins in a building with <code>floors</code> floors. The constructor does no validation.</p>
 
 <h3>ElevatorSystem.request_external(floor, direction)</h3>
-<p>A hallway call at <code>floor</code> going <code>direction</code>. Add <code>floor</code> as a stop of one cabin and return that cabin's id.</p>
+<p>Handle a hallway call at <code>floor</code> going <code>direction</code>. Add <code>floor</code> as a stop of one cabin and return that cabin's id.</p>
 <p>Requirements:</p>
 <ul>
   <li>If <code>floor</code> is not in <code>1..floors</code>, raise <code>ValueError('bad floor: &lt;floor&gt;')</code>, for example <code>'bad floor: 6'</code>. This check comes first.</li>
   <li>If <code>direction</code> is not <code>'up'</code> or <code>'down'</code>, raise <code>ValueError('bad direction: &lt;direction&gt;')</code>, for example <code>'bad direction: sideways'</code>.</li>
   <li>If no cabin is in service, return <code>-1</code>. The call is dropped.</li>
-  <li>Otherwise score every cabin in service and give the call to the lowest score. A tie goes to the lowest id.</li>
-  <li>For a cabin on floor <code>c</code>, let <code>d = abs(floor - c)</code>. The score is <code>d</code> when the cabin is idle, or when it is going <code>'up'</code>, the call is <code>'up'</code> and <code>floor &gt;= c</code>, or when it is going <code>'down'</code>, the call is <code>'down'</code> and <code>floor &lt;= c</code>. In every other case the score is <code>d + floors</code>.</li>
+  <li>Otherwise, score every cabin in service and give the call to the lowest score. A tie goes to the lowest id.</li>
+  <li>For a cabin on floor <code>c</code>, let <code>d = abs(floor - c)</code>. The <strong>score</strong> is <code>d</code> if any of these hold:
+    <ul>
+      <li>the cabin is idle,</li>
+      <li>the cabin is going <code>'up'</code>, the call is <code>'up'</code>, and <code>floor &gt;= c</code>,</li>
+      <li>the cabin is going <code>'down'</code>, the call is <code>'down'</code>, and <code>floor &lt;= c</code>.</li>
+    </ul>
+    In every other case, the score is <code>d + floors</code>.</li>
 </ul>
 
 <h3>ElevatorSystem.request_internal(elevator_id, floor)</h3>
-<p>A button pressed inside cabin <code>elevator_id</code>. Add <code>floor</code> as a stop of that cabin only.</p>
+<p>Handle a button pressed inside cabin <code>elevator_id</code>. Add <code>floor</code> as a stop of that cabin only.</p>
 <p>Requirements:</p>
 <ul>
-  <li>If <code>floor</code> is not in <code>1..floors</code>, raise <code>ValueError('bad floor: &lt;floor&gt;')</code>. This check applies even when the cabin is out of service.</li>
+  <li>If <code>floor</code> is not in <code>1..floors</code>, raise <code>ValueError('bad floor: &lt;floor&gt;')</code>. This check applies even if the cabin is out of service.</li>
   <li>If the cabin is out of service, ignore the request.</li>
   <li>The stop is never given to another cabin by this call.</li>
 </ul>
@@ -68,21 +74,21 @@ const description = `
 <ul>
   <li>If the cabin is already in the requested state, do nothing.</li>
   <li>Taking a cabin out removes all its stops and sets it idle. Its floor does not change.</li>
-  <li>Each removed stop, in ascending floor order, goes to the in service cabin with the smallest <code>abs(stop - cabin floor)</code>. A tie goes to the lowest id. The receiving cabin recomputes its direction.</li>
+  <li>Each removed stop, in ascending floor order, goes to the in-service cabin with the smallest <code>abs(stop - cabin floor)</code>. A tie goes to the lowest id. The receiving cabin recomputes its direction.</li>
   <li>If no cabin is left in service, the removed stops are lost.</li>
   <li>Putting a cabin back makes it idle with no stops, on the floor where it was taken out.</li>
-  <li>A cabin out of service takes no calls, ignores internal requests and does nothing on a tick.</li>
+  <li>A cabin out of service takes no calls, ignores internal requests, and does nothing on a tick.</li>
 </ul>
 
 <h3>ElevatorSystem.step()</h3>
-<p>Run one tick. Return the events it produced, in cabin id order, or <code>[]</code> when nothing happened.</p>
+<p>Run one tick. Return the events it produced, in cabin id order, or <code>[]</code> if nothing happened.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Each cabin in service does exactly one of the following, checked in order. A cabin out of service is skipped.</li>
+  <li>Each cabin in service does exactly one of the following, checked in order. Cabins out of service are skipped.</li>
   <li>If the current floor is a stop: remove that stop, recompute the direction, and produce <code>'E&lt;id&gt; open &lt;floor&gt;'</code>. The cabin does not move this tick.</li>
   <li>Otherwise, if the cabin has stops: recompute the direction, move one floor in that direction, and produce <code>'E&lt;id&gt; move &lt;new floor&gt; &lt;direction&gt;'</code>, for example <code>'E0 move 4 up'</code>.</li>
   <li>Otherwise: set the direction to idle and produce nothing.</li>
-  <li>Arriving at a stop and opening the door happen on two separate ticks.</li>
+  <li>Arriving at a stop and opening the door happen on separate ticks.</li>
 </ul>
 
 <h3>ElevatorSystem.status()</h3>

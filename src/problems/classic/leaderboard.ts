@@ -27,7 +27,7 @@ const description = `
 <ul>
   <li>Higher totals rank first. The highest total has rank 1.</li>
   <li>A player's rank is 1 plus the number of players on the board with a strictly higher total.</li>
-  <li>Players with equal totals therefore share the best rank among them, and the next rank skips the shared places. Totals 50, 30, 30, 10 give ranks 1, 2, 2, 4.</li>
+  <li>Players with equal totals share the best rank among them. The next rank skips the shared places. Totals 50, 30, 30, 10 give ranks 1, 2, 2, 4.</li>
 </ul>
 
 <h3>Leaderboard.add_score(player, points)</h3>
@@ -75,7 +75,7 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every <code>add_score</code>, <code>top</code> and <code>rank</code> call.</p>
-<p>Taking a player's position in a sorted list of totals gives ranks 1, 2, 3, 4 for totals 50, 30, 30, 10. The expected ranks are 1, 2, 2, 4.</p>
+<p>Tied totals share a rank. For totals 50, 30, 30, 10 the expected ranks are 1, 2, 2, 4, not 1, 2, 3, 4.</p>
 
 <h3>Example</h3>
 <pre><code>board = Leaderboard()

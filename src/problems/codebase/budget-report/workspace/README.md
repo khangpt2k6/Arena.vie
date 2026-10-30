@@ -1,12 +1,11 @@
 # Budget Tracker
 
-A small command line tool that reads bank transactions from a CSV file and
-prints a monthly report.
+You are given a small command line tool that reads bank transactions from a
+CSV file and prints a monthly report.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py 2026-03     # print the report for March 2026
@@ -78,8 +77,8 @@ Top categories:
 
 ### 2. Fix a bug in the parser
 
-Categories are typed by hand in the CSV, so the same category shows up as
-`groceries`, `Groceries` and ` groceries `. Today these are counted as three
+Categories in the CSV are typed by hand, so the same category can appear as
+`groceries`, `Groceries` and ` groceries `. Currently these count as three
 different categories.
 
 Change `parse_csv` so every category is stored in lowercase with surrounding

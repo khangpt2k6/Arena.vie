@@ -1,14 +1,14 @@
 # Payroll
 
-Monthly payroll for a small company. It reads the HR export, works out each
-person's gross pay, 401(k), federal and state withholding and net pay, and
-prints a register. Finance runs a preview before every payday, and the
-September preview has a pile of complaints against it. Find the cause of each
-one and fix it without breaking anything that works today.
+You are given the monthly payroll for a small company. It reads the HR
+export, computes each person's gross pay, 401(k), federal and state
+withholding and net pay, and prints a register. A preview runs before every
+payday, and the September preview has the bug reports below. Find the cause of
+each one and fix it without breaking anything that works now.
 
 ## Setup
 
-Everything here is standard library Python. There is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py            # preview September 2026 from data/
@@ -38,8 +38,8 @@ tests/                   tests you can run with pytest
 
 All amounts are integer cents inside the program.
 
-**The export.** Each employee is a dict. The old HR system wrote some of them
-by hand, so `id` can be a number or a string, an amount can be `"$1,250.00"`,
+**The export.** Each employee is a dict. Some records were entered by hand, so
+`id` can be a number or a string, an amount can be `"$1,250.00"`,
 `"96,000"`, `"19.99"` or a bare number, a state code can have stray spaces or
 lower case letters, and an empty string or `null` means the field is not set.
 Amounts are parsed to the exact cent.
@@ -70,8 +70,8 @@ and always gives the same answer.
 
 **Withholding.** Taxable pay is gross minus 401(k). Federal tax runs taxable
 pay times 12 through the brackets in `payroll/tax.py` and withholds a twelfth
-of the result. State tax is a flat rate on taxable pay by state code. The
-tables are simplified on purpose. They are not one of the bugs.
+of the result. State tax is a flat rate on taxable pay by state code. The tax
+tables are simplified on purpose and are not one of the bugs.
 
 **Net pay** is gross minus 401(k), federal and state.
 

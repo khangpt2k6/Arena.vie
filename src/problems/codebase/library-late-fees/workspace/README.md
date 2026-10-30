@@ -1,12 +1,11 @@
 # Library Loans
 
-The lending code for a small library: a catalog of books, registered members,
-and a service that checks books out and takes them back.
+You are given the lending code for a small library: a catalog of books,
+registered members, and a service that checks books out and takes them back.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 pytest                 # run the tests in tests/
@@ -34,16 +33,15 @@ Every refusal is a `LoanError` with a short message.
 
 ### 1. Bug: returning a loan twice
 
-Reported by a librarian: returning the same loan a second time puts another
-copy back on the shelf, so the catalog shows more copies than the library owns.
+Returning the same loan a second time puts another copy back on the shelf, so
+the catalog shows more copies than the library owns.
 
 A second `return_book` for the same loan must raise
 `LoanError("loan already returned")` and change nothing.
 
 ### 2. Bug: due dates depend on the real date
 
-Reported by a developer: `test_due_date_for_a_standard_member` passes on some
-days and fails on others.
+`test_due_date_for_a_standard_member` passes on some days and fails on others.
 
 Due dates must be computed from the clock the service was given. Find where
 the real date is used instead and fix it.

@@ -1,11 +1,10 @@
 # Orders Sync
 
-We sell through a commerce platform that keeps our orders, and we keep a copy
-of them in our own store for reporting. `shopsync` pulls new orders from the
-platform's Orders API into that store.
+You are given `shopsync`, which pulls new orders from a commerce platform's
+Orders API into a local store used for reporting.
 
-The API is documented in `API.md`. Like any real API it rate limits you,
-fails now and then, and expires your access token while you are using it.
+The API is documented in `API.md`. It rate limits requests, fails
+occasionally, and expires the access token while it is in use.
 
 There is no network here. `vendor/` holds a fake copy of the API that runs in
 this process, with a clock that only moves when your code sleeps on it. Its
@@ -13,7 +12,7 @@ failures are seeded, so the same seed fails the same requests every time.
 
 ## Setup
 
-Everything is in the Python standard library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py         # sync a sandbox account with chaos on (seed 7)
@@ -54,15 +53,15 @@ other. `transport.sleep(seconds)` waits on the sandbox clock.
 ### 1. Errors and retries in `OrdersClient.request`
 
 `request(method, path, params=None)` sends one API request and returns the
-JSON body of the 2xx response. Today it sends once and raises on anything
-else. Make it handle every response like this:
+JSON body of the 2xx response. Currently it sends once and raises on anything
+else. Handle every response as follows:
 
 | Response | What to do |
 |---|---|
 | 2xx | Return `response.json`. |
 | 401 with code `token_expired` | Get a new token with `TokenSource.refresh()`, then send the same request again with it. |
 | 401 with any other code | Raise `AuthError`. Do not refresh. |
-| 401 on the send right after a refresh | Raise `AuthError`. A token fetched a moment ago being refused will not get better. |
+| 401 on the send right after a refresh | Raise `AuthError`. |
 | 429 | Wait exactly the number of seconds in the `Retry-After` header, then send again. |
 | 500, 502, 503, any 5xx | Wait `policy.backoff(n)` seconds, then send again. |
 | any other 4xx (400, 404, 409, ...) | Raise `ApiError` at once. Never retry it. |
@@ -83,7 +82,7 @@ else. Make it handle every response like this:
 ### 2. Pagination in `OrdersClient.list_orders`
 
 `list_orders(since)` returns every order created at or after `since` (a Unix
-timestamp), oldest first, as one list. Today it returns the first page only.
+timestamp), oldest first, as one list. Currently it returns only the first page.
 
 - Ask for pages of `PAGE_SIZE` (100), the largest the API allows.
 - Let the API do the filtering: send `since` as `created[gte]`.

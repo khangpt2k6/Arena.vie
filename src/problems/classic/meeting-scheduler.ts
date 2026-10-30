@@ -18,7 +18,7 @@ const description = `
     def availability(self, start, end, attendees) -&gt; list[str]
     def schedule(self, room_id) -&gt; list[str]</code></pre>
 
-<p>The starter also has a <code>Room</code> class with <code>__init__(self, room_id, capacity)</code>. The tests never call it directly. Its other methods are up to you.</p>
+<p>The starter also has a <code>Room</code> class with <code>__init__(self, room_id, capacity)</code>. The tests never call it directly. You can add any other methods to it.</p>
 
 <h3>Intervals</h3>
 <ul>
@@ -29,8 +29,8 @@ const description = `
 
 <h3>Room selection</h3>
 <ul>
-  <li>A room is a candidate for an interval and an attendee count when its capacity is at least the attendee count and none of its meetings overlaps the interval.</li>
-  <li>The chosen room is the candidate with the smallest capacity. A tie goes to the room id that sorts first.</li>
+  <li>A room is a <strong>candidate</strong> for an interval and an attendee count when its capacity is at least the attendee count and none of its meetings overlaps the interval.</li>
+  <li>The <strong>chosen room</strong> is the candidate with the smallest capacity. On a tie, the room id that sorts first wins.</li>
 </ul>
 
 <h3>Scheduler.add_room(room_id, capacity)</h3>
@@ -49,7 +49,7 @@ const description = `
   <li>Return <code>None</code> and change nothing if <code>end &lt;= start</code>.</li>
   <li>Return <code>None</code> and change nothing if <code>attendees &lt;= 0</code>.</li>
   <li>Return <code>None</code> and change nothing if there is no candidate room.</li>
-  <li>Otherwise book the meeting into the chosen room by the room selection rule.</li>
+  <li>Otherwise book the meeting into the chosen room.</li>
   <li>The meeting id of a cancelled meeting can be booked again.</li>
 </ul>
 
@@ -76,7 +76,7 @@ const description = `
 <p>Requirements:</p>
 <ul>
   <li>Return <code>[]</code> if <code>end &lt;= start</code> or <code>attendees &lt;= 0</code>.</li>
-  <li>It changes nothing.</li>
+  <li>This method does not change any state.</li>
 </ul>
 
 <h3>Scheduler.schedule(room_id)</h3>

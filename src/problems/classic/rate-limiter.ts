@@ -5,13 +5,13 @@ import starterPython from './rate-limiter.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement three rate limiting algorithms behind one interface, and a
-gateway that applies a limiter per route without knowing which algorithm it
+<p>Implement three rate limiting algorithms behind one interface. Then implement
+a gateway that applies a limiter per route without knowing which algorithm it
 holds.</p>
 
-<p>The test harness also builds its own limiter and installs it into your
-gateway with <code>add_rule</code>. It does not inherit from any class in the
-starter. It has exactly these two methods:</p>
+<p>The tests also build their own <strong>harness limiter</strong> and install
+it into your gateway with <code>add_rule</code>. It does not inherit from any
+class in the starter. It has exactly these two methods:</p>
 
 <pre><code>limiter.allow(key, timestamp)       # returns bool
 limiter.remaining(key, timestamp)   # returns int</code></pre>
@@ -132,11 +132,10 @@ rule.</p>
   <li>The <code>stats</code> string</li>
   <li>That the gateway works with the harness limiter</li>
 </ol>
-<p>The harness limiter inherits from nothing in the starter. A gateway that
-checks for a concrete limiter class, or reads a limit, window or token field,
-fails every case that installs it.</p>
-<p>The large cases run up to 40,000 calls. A sliding log that never removes
-old entries gets slower on every call.</p>
+<ul>
+  <li>The harness limiter inherits from nothing in the starter. A gateway that checks for a concrete limiter class, or reads a limit, window or token field, fails every case that installs it.</li>
+  <li>The large cases run up to 40,000 calls.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>f = FixedWindow(2, 60)

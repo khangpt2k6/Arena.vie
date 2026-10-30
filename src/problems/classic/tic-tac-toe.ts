@@ -5,8 +5,8 @@ import starterPython from './tic-tac-toe.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a square tic tac toe board of any size. The board owns the turn
-order, starts with X, and decides when the game is won or drawn.</p>
+<p>Implement a square tic tac toe board of any size. The board tracks the
+turn order, starting with X. It decides when the game is won or drawn.</p>
 
 <p>Implement the following class:</p>
 
@@ -34,7 +34,7 @@ it is free. <code>"-"</code> means no player.</p>
 <ul>
   <li>X moves first on a new board and after every <code>reset</code>. The players then alternate.</li>
   <li>The turn passes only when a move is accepted. A refused move leaves the board and the turn unchanged.</li>
-  <li>A line is a full row, a full column, the main diagonal (<code>row == col</code>) or the anti diagonal (<code>row + col == size - 1</code>). On a board of size <code>n</code> a line is <code>n</code> cells long.</li>
+  <li>A <strong>line</strong> is a full row, a full column, the main diagonal (<code>row == col</code>) or the anti diagonal (<code>row + col == size - 1</code>). On a board of size <code>n</code> a line is <code>n</code> cells long.</li>
   <li>The game is won the moment a move fills a line with one mark. That mark is the winner.</li>
   <li>The game is drawn when a move fills the last free cell without completing a line. A move that fills the last free cell and completes a line is a win, not a draw.</li>
   <li>Once the game is won or drawn it is over. Nobody is on turn and every <code>play</code> is refused until <code>reset</code>.</li>
@@ -86,13 +86,10 @@ marks that were removed.</p>
 </ul>
 
 <h3>Important</h3>
-<p>The tests verify the return value of every call, the exact
-<code>ValueError</code> messages, and the <code>rows()</code> strings.</p>
-<p>The large case plays about 250,000 moves on a 500 by 500 board. Checking
-for a win by rescanning the row, the column and the diagonals after each move
-costs <code>size</code> steps per move and is too slow. <code>play</code> must
-settle a move in constant time, for example by keeping a running count for
-every row, column and diagonal.</p>
+<ul>
+  <li>The tests check the return value of every call, the exact <code>ValueError</code> messages, and the <code>rows()</code> strings.</li>
+  <li>The large case plays about 250,000 moves on a 500 by 500 board. <code>play</code> must run in constant time. Taking <code>size</code> steps per move is too slow.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>game = TicTacToe(3)

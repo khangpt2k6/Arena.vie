@@ -73,8 +73,8 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the list returned by every <code>feed</code> call, including its order.</p>
-<p>Sorting tweets by id gives the wrong order, because ids are not posted in increasing order. Keep a post counter shared by all users instead.</p>
-<p>Collecting every tweet from every source and sorting them gives the right answer but costs O(T log T) for T tweets on every <code>feed</code> call.</p>
+<p>Tweet ids are not posted in increasing order, so order by id is not order by recency.</p>
+<p>A <code>feed</code> call whose cost grows with the total number of tweets does not meet the constraints.</p>
 
 <h3>Example</h3>
 <pre><code>twitter = Twitter()

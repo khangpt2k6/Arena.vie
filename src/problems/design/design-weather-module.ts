@@ -34,7 +34,7 @@ export const designWeatherModule: Problem = defineSystemDesign({
   it can be late, and an hour can be skipped.</li>
   <li>The dump is a zip file of XML files, one per location, covering about 2,000 locations.</li>
 </ul>
-<h3>Scale (assume these if the interviewer does not say)</h3>
+<h3>Scale (assume these numbers unless told otherwise)</h3>
 <ul>
   <li>200,000 published pages carry the module, across about 30,000 distinct zip codes.</li>
   <li>Pages with the module get 5,000 views a second at peak.</li>
@@ -107,7 +107,7 @@ scale numbers, every follow-up other than the cost one, and the rubric are fille
     },
     'follow-ups': {
       guidance:
-        'Say what breaks first under load and what you would change, then take the interviewer\'s follow-ups one at a time.',
+        'Say what breaks first under load and what you would change, then answer the follow-ups one at a time.',
       rubric: [
         'Reduces cost by noticing the dataset is under 1 MB: hold the whole snapshot in each server\'s memory or publish it as static JSON files on a CDN, and drop the always-on database read path',
         'Puts a CDN in front of the weather API with max-age of a few minutes, so a traffic spike is absorbed at the edge rather than by the servers',

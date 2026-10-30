@@ -1,13 +1,13 @@
 # Ledger
 
-A ledger that records posted entries, keeps a running balance, and can save
-named snapshots to go back to later. Three bug reports came in. Find the cause
-of each one and fix it without breaking anything that works today.
+You are given a ledger that records posted entries, keeps a running balance,
+and can save named snapshots to restore later. There are three bug reports.
+Find the cause of each one and fix it without breaking anything that works
+now.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py     # post a few entries, restore a snapshot, print the statement

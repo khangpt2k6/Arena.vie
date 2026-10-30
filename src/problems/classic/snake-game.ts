@@ -5,7 +5,7 @@ import starterPython from './snake-game.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement the snake game. A snake moves around a grid, eats food that appears one piece at a time, grows by one cell for each piece it eats, and the game ends when the snake leaves the grid or runs into its own body.</p>
+<p>Implement the snake game. A snake moves around a grid and eats food that appears one piece at a time. It grows by one cell for each piece it eats. The game ends when the snake leaves the grid or runs into its own body.</p>
 
 <p>Implement the following class:</p>
 
@@ -82,9 +82,11 @@ const description = `
 </ul>
 
 <h3>Important</h3>
-<p>The tests check the return value of every <code>move</code>, <code>score</code> and <code>length</code> call.</p>
-<p>The tail rule decides several cases. A snake that checks for a collision before its tail has left treats the tail cell as body, and ends the game on a move that is legal. A snake of length 2 can turn straight back onto its tail. A snake of length 3 that turns back runs into its own body.</p>
-<p>Finding out whether a cell is part of the body by scanning a list of cells makes <code>move</code> O(L) for a snake of length L.</p>
+<ul>
+  <li>The tests check the return value of every <code>move</code>, <code>score</code> and <code>length</code> call.</li>
+  <li>The tail rule decides several cases. If the tail cell is treated as body, a legal move wrongly ends the game.</li>
+  <li>A snake of length 2 can turn straight back onto its tail. A snake of length 3 that turns back runs into its own body.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>game = SnakeGame(3, 2, [[1, 2], [0, 1]])

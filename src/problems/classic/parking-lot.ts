@@ -5,9 +5,8 @@ import starterPython from './parking-lot.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a parking lot with three spot sizes. A vehicle parks in a spot of
-its own size or larger, never a smaller one, and pays by the hour when it
-leaves.</p>
+<p>A parking lot has spots of three sizes. A vehicle parks in a spot of its own
+size or larger, never a smaller one. It pays by the hour when it leaves.</p>
 
 <p>Implement the following class:</p>
 
@@ -25,11 +24,11 @@ leaves.</p>
 are used for vehicles and for spots.</p>
 <p><code>ParkingLot(small, medium, large)</code> builds that many spots of each
 size. Any of the three counts can be <code>0</code>.</p>
-<p>A spot label is the uppercase first letter of its size followed by a 1 based
-index within that size: <code>"S1"</code>, <code>"S2"</code>,
-<code>"M1"</code>, <code>"L1"</code>.</p>
-<p>A spot of size X fits a vehicle of size Y when X is the same size as Y or
-larger:</p>
+<p>A <strong>spot label</strong> is the uppercase first letter of the spot's size
+followed by its 1-based index within that size: <code>"S1"</code>,
+<code>"S2"</code>, <code>"M1"</code>, <code>"L1"</code>.</p>
+<p>A spot <strong>fits</strong> a vehicle when the spot's size is the same as
+the vehicle's size or larger:</p>
 <ul>
   <li>A small vehicle fits small, medium and large spots.</li>
   <li>A medium vehicle fits medium and large spots.</li>
@@ -98,13 +97,12 @@ for example <code>"S 1/2 M 0/2 L 1/1"</code>.</p>
 </ul>
 
 <h3>Important</h3>
-<p>The tests verify the return value of every call. Labels, fees and
-occupancy strings must match the formats above exactly. Fees and counts are
-ints, so a fee is <code>20</code>, never <code>20.0</code>. No method raises
-and no method returns <code>None</code>: every failure has its own string.</p>
-<p>A small vehicle that takes a large spot while a small spot is free parks
-successfully but fails the test, because the label, the later fee and the
-occupancy are all wrong.</p>
+<ul>
+  <li>The return value of every call is checked. Labels, fees and occupancy strings must match the formats above exactly.</li>
+  <li>Fees and counts are ints: a fee is <code>20</code>, never <code>20.0</code>.</li>
+  <li>No method raises and no method returns <code>None</code>. Every failure returns its own string.</li>
+  <li>A vehicle must take the smallest fitting free spot. A small vehicle placed in a large spot while a small spot is free gets the wrong label, the wrong fee and the wrong occupancy.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>lot = ParkingLot(1, 1, 1)

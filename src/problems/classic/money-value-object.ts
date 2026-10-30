@@ -6,8 +6,8 @@ import starterPython from './money-value-object.starter.py?raw'
 const description = `
 <h3>Objective</h3>
 <p>Implement an immutable <code>Money</code> value object. A Money holds an
-amount in whole cents and a currency code. It never changes after it is built,
-and every operation returns a new Money.</p>
+amount in whole cents and a currency code. It never changes after it is
+created. Every operation returns a new Money.</p>
 
 <p>Implement the following class:</p>
 
@@ -140,8 +140,7 @@ two decimals.</p>
   <li>That assigning to <code>amount</code> raises <code>AttributeError</code></li>
   <li>That equal Money objects count as one dictionary key</li>
 </ol>
-<p>Defining <code>__eq__</code> without <code>__hash__</code> makes the class
-unhashable in Python, so using a Money as a dictionary key raises
+<p>Using a Money as a dictionary key must not raise
 <code>TypeError</code>.</p>
 
 <h3>Example</h3>

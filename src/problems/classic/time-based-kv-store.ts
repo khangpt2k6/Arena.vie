@@ -5,9 +5,9 @@ import starterPython from './time-based-kv-store.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a key-value store that keeps every value a key has held, each with the
-timestamp it was set at. The store can read the value a key had at any
-timestamp.</p>
+<p>Implement a key-value store that keeps every value a key has held, each
+with the timestamp it was set at. The store can return the value a key had at
+any timestamp.</p>
 
 <p>Implement the following class:</p>
 
@@ -19,7 +19,7 @@ timestamp.</p>
 
 <h3>Versions</h3>
 <ul>
-  <li>Each call to <code>set</code> stores one version of <code>key</code>: a value and the timestamp it was set at.</li>
+  <li>Each call to <code>set</code> stores one <strong>version</strong> of <code>key</code>: a value and the timestamp it was set at.</li>
   <li>A <code>set</code> never replaces or removes an earlier version. A key keeps every version it was given.</li>
   <li>Keys are independent. The versions of one key never affect another key.</li>
   <li>The empty string <code>""</code> means no value. It is never a stored value.</li>
@@ -66,12 +66,12 @@ timestamp.</p>
 </ul>
 
 <h3>Important</h3>
-<p>The tests check the string returned by every <code>get</code> and
-<code>latest</code> call. No method raises.</p>
-<p><code>get</code> never returns a version set after <code>timestamp</code>. When
-<code>timestamp</code> falls between two versions, the answer is the earlier one,
-even when the later one is closer. A linear scan over a key's versions returns
-the right values but runs in O(n) time per <code>get</code>.</p>
+<ul>
+  <li>The tests check the string returned by every <code>get</code> and <code>latest</code> call.</li>
+  <li>No method raises.</li>
+  <li><code>get</code> never returns a version set after <code>timestamp</code>. When <code>timestamp</code> falls between two versions, the answer is the earlier one, even when the later one is closer.</li>
+  <li>A <code>get</code> that takes O(n) time per call does not meet the time limit above.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>store = TimeMap()

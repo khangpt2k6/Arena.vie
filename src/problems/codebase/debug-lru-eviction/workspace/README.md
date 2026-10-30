@@ -1,13 +1,12 @@
 # Profile Cache
 
-A profile service with a least recently used (LRU) cache in front of a slow
-database. Three bug reports came in from the team that runs it. Find the
-cause of each one and fix it without breaking anything that works today.
+You are given a profile service with a least recently used (LRU) cache in
+front of a slow database, and three bug reports. Find the cause of each one
+and fix it without breaking anything that works now.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py     # replay some traffic and count database reads

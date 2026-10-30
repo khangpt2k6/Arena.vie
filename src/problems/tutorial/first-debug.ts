@@ -5,9 +5,9 @@ import starterPython from './first-debug.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>A guided debugging round in five steps. The editor holds a complete
-<code>WordCount</code> class. It runs, but it has two bugs.</p>
-<p>Fix the class by changing the existing code. Do not rewrite it.</p>
+<p>You are given a complete <code>WordCount</code> class. It runs, but it has
+two bugs. You work through it in five guided steps.</p>
+<p>Fix the bugs by changing the existing code. Do not rewrite the class.</p>
 
 <p>The class has the following methods:</p>
 
@@ -28,28 +28,28 @@ const description = `
 </ul>
 
 <h3>WordCount.add_line(line)</h3>
-<p>Count every word on <code>line</code>. Return how many different words have
-been seen so far, over all lines.</p>
+<p>Count every word on <code>line</code>. Return the number of distinct words
+seen so far, across all lines.</p>
 
 <h3>WordCount.count(word)</h3>
 <p>Return how many times <code>word</code> has been seen, or <code>0</code> if it
-has never been seen. <code>word</code> can be typed in any case:
+has never been seen. <code>word</code> can be in any case:
 <code>count("Cat")</code> and <code>count("cat")</code> return the same
 number.</p>
 
 <h3>WordCount.lines(), WordCount.total(), WordCount.distinct()</h3>
 <ul>
   <li><code>lines()</code> returns how many lines have been added.</li>
-  <li><code>total()</code> returns how many words have been seen in all, counting repeats.</li>
-  <li><code>distinct()</code> returns how many different words have been seen.</li>
+  <li><code>total()</code> returns how many words have been seen in total, counting repeats.</li>
+  <li><code>distinct()</code> returns how many distinct words have been seen.</li>
 </ul>
 
 <h3>WordCount.top(size)</h3>
 <p>Return the <code>size</code> most common words, in lowercase.</p>
 <p>Requirements:</p>
 <ul>
-  <li>A word with a higher count comes first.</li>
-  <li>Words with the same count come in alphabetical order.</li>
+  <li>Higher count first.</li>
+  <li>Words with the same count are in alphabetical order.</li>
   <li>If fewer than <code>size</code> words are known, return all of them.</li>
 </ul>
 `
@@ -114,13 +114,13 @@ class, because this step's inputs do not reach either bug.</p>`,
       description: 'Use the tests that pass to shrink where a bug can hide.',
       statement: `
 <h3>Objective</h3>
-<p>Run the starter again and use this step's passing tests to rule out part of
+<p>Run the starter again. Use this step's passing tests to rule out part of
 the class.</p>
 
 <h3>Rules</h3>
 <ul>
   <li>Change nothing in the file.</li>
-  <li>This step's tests add words in mixed case. Several of them type the same word in more than one case.</li>
+  <li>This step's tests add words in mixed case. Several of them use the same word in more than one case.</li>
   <li>They check <code>lines()</code>, <code>total()</code>, <code>distinct()</code>, <code>top()</code> and <code>count()</code>. Every <code>count()</code> call asks in lowercase.</li>
   <li>They pass on the starter.</li>
 </ul>
@@ -161,7 +161,7 @@ about <code>_counts</code>. Look at <code>count</code> and <code>top</code>.</p>
 <h3>Rules</h3>
 <ul>
   <li>This step's tests call <code>count()</code> with words that contain a capital letter. On the starter those calls return <code>0</code>.</li>
-  <li><code>count(word)</code> returns the same number whatever case <code>word</code> is typed in.</li>
+  <li><code>count(word)</code> returns the same number regardless of the case of <code>word</code>.</li>
   <li>Change only the method responsible.</li>
   <li>The tests of steps 1 and 2 must still pass.</li>
 </ul>
@@ -197,12 +197,12 @@ is, and only one of them did.</p>`,
       description: 'A bug that needs the right input before it says anything.',
       statement: `
 <h3>Objective</h3>
-<p>Fix the bug that returns words with the same count in the wrong order.</p>
+<p>Fix the bug that returns words with equal counts in the wrong order.</p>
 
 <h3>Rules</h3>
 <ul>
   <li>This step's tests call <code>top()</code> on text where several words were seen the same number of times.</li>
-  <li>Words with the same count come out in alphabetical order.</li>
+  <li>Words with the same count are returned in alphabetical order.</li>
   <li>Do not change the method fixed in step 3.</li>
   <li>The tests of steps 1 to 3 must still pass.</li>
 </ul>
@@ -257,8 +257,8 @@ down.</p>`,
 </ul>
 
 <h3>Important</h3>
-<p>This step's other four tests run the whole class with both fixes in place.
-They pass once steps 3 and 4 are done. This step does not change the class.</p>
+<p>This step's other four tests run the whole class and need both fixes.
+They pass once steps 3 and 4 are done. Do not change the class in this step.</p>
 
 <h3>Example</h3>
 <pre><code>BUGS = [

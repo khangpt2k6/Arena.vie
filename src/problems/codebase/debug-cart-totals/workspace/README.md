@@ -1,13 +1,12 @@
 # Shop Cart
 
-The cart behind a small online shop. It works for most orders, but two bug
-reports came in this week. Find the cause of each one and fix it without
-breaking anything that works today.
+You are given the cart for a small online shop. It works for most orders, but
+there are two bug reports. Find the cause of each one and fix it without
+breaking anything that works now.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py     # print a receipt for a sample order

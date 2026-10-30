@@ -5,9 +5,9 @@ import starterPython from './autocomplete-system.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement an autocomplete index. It keeps a count for each phrase and, given a prefix, suggests the most counted phrases that start with it.</p>
+<p>You are building an autocomplete index. It keeps a count for each phrase. Given a prefix, it suggests the phrases with the highest counts that start with that prefix.</p>
 
-<p>Implement the following class:</p>
+<p>Implement the following methods in the provided <code>Autocomplete</code> class:</p>
 
 <pre><code>class Autocomplete:
     def __init__(self)
@@ -15,22 +15,22 @@ const description = `
     def suggest(self, prefix) -&gt; list[str]
     def remove(self, phrase) -&gt; bool</code></pre>
 
-<p>The starter also includes a <code>TrieNode</code> class for one node of a trie. What it stores is up to you. The tests never create one.</p>
+<p>The starter also includes a <code>TrieNode</code> class for one node of a trie. Its fields are up to you. The tests never create one.</p>
 
 <h3>Phrases</h3>
 <ul>
   <li><code>Autocomplete()</code> creates an index with no phrases.</li>
-  <li>A phrase is a string of lowercase letters <code>a</code> to <code>z</code> and spaces, for example <code>'i love you'</code>.</li>
+  <li>A <strong>phrase</strong> is a string of lowercase letters <code>a</code> to <code>z</code> and spaces, for example <code>'i love you'</code>.</li>
   <li>A stored phrase has a count of 1 or more. A phrase that is not stored has no count.</li>
 </ul>
 
 <h3>Matching and order</h3>
 <ul>
-  <li>A stored phrase matches a prefix if it starts with that prefix, character for character, spaces included.</li>
-  <li>A phrase matches a prefix equal to itself: <code>'car'</code> matches the prefix <code>'car'</code>.</li>
+  <li>A stored phrase <strong>matches</strong> a prefix if it starts with that prefix, character for character, spaces included.</li>
+  <li>A phrase matches itself: <code>'car'</code> matches the prefix <code>'car'</code>.</li>
   <li>The empty prefix <code>''</code> matches every stored phrase.</li>
   <li>Matches are ordered by count, highest first.</li>
-  <li>Equal counts are ordered by comparing the phrases as plain strings, smallest first. A space sorts before every letter, so <code>'i love coding'</code> comes before <code>'ironman'</code>.</li>
+  <li>Ties are broken by plain string comparison, smallest first. A space sorts before every letter, so <code>'i love coding'</code> comes before <code>'ironman'</code>.</li>
 </ul>
 
 <h3>Autocomplete.add(phrase, count=1)</h3>
@@ -39,26 +39,26 @@ const description = `
 <ul>
   <li>If the phrase is not stored, store it with a count of <code>count</code>.</li>
   <li>If the phrase is stored, add <code>count</code> to its count.</li>
-  <li>When <code>count</code> is not passed, it is 1.</li>
+  <li><code>count</code> defaults to 1.</li>
 </ul>
 
 <h3>Autocomplete.suggest(prefix)</h3>
-<p>Return up to 3 stored phrases that match <code>prefix</code>, in the order above.</p>
+<p>Return up to 3 stored phrases that match <code>prefix</code>, ordered as described above.</p>
 <p>Requirements:</p>
 <ul>
   <li>If more than 3 phrases match, return the first 3 in that order.</li>
   <li>If 3 or fewer match, return all of them. If none match, return <code>[]</code>.</li>
-  <li><code>suggest</code> never changes a count.</li>
+  <li><code>suggest</code> does not change any count.</li>
 </ul>
 
 <h3>Autocomplete.remove(phrase)</h3>
-<p>Delete the phrase and its count. Return <code>True</code> if the phrase was stored, <code>False</code> if it was not.</p>
+<p>Delete the phrase and its count. Return <code>True</code> if the phrase was stored, otherwise <code>False</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>A removed phrase never appears in <code>suggest</code> until it is added again.</li>
+  <li>A removed phrase does not appear in <code>suggest</code> until it is added again.</li>
   <li>Adding a removed phrase again starts its count from 0, so <code>add(phrase, 2)</code> returns <code>2</code>.</li>
   <li>Every other phrase stays stored with its count. Removing <code>'car'</code> keeps <code>'cart'</code>, and removing <code>'cart'</code> keeps <code>'car'</code>.</li>
-  <li>The start of a stored phrase is not itself stored. With only <code>'cart'</code> stored, <code>remove('car')</code> returns <code>False</code> and changes nothing.</li>
+  <li>A prefix of a stored phrase is not itself stored. With only <code>'cart'</code> stored, <code>remove('car')</code> returns <code>False</code> and changes nothing.</li>
 </ul>
 
 <h3>Constraints</h3>
@@ -72,8 +72,8 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every <code>add</code>, <code>suggest</code> and <code>remove</code> call, including the order of the list <code>suggest</code> returns.</p>
-<p>Checking every stored phrase with <code>startswith</code> costs O(n * p) per <code>suggest</code> call for n stored phrases, however few of them match. A trie reaches the node for a prefix in p steps, and only the phrases below that node match. The trie makes <code>suggest</code> cheaper, and <code>add</code> and <code>remove</code> pay O(L) to keep it up to date.</p>
-<p>Removing a phrase must not delete trie nodes that another phrase still passes through. Removing <code>'car'</code> must leave <code>'cart'</code> suggestible.</p>
+<p>Checking every stored phrase with <code>startswith</code> costs O(n * p) per <code>suggest</code> call for n stored phrases, however few of them match. That does not meet the time limit for <code>suggest</code>.</p>
+<p>Removing a phrase must not break any other stored phrase. Removing <code>'car'</code> must leave <code>'cart'</code> suggestible.</p>
 
 <h3>Example</h3>
 <pre><code>auto = Autocomplete()

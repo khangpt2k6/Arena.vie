@@ -5,8 +5,8 @@ import starterPython from './shopping-cart.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a shopping cart that holds one line per sku. The cart owns its
-lines: quantities and prices change only through its methods.</p>
+<p>Implement a shopping cart that holds one line per sku. Quantities and
+prices change only through the cart's methods.</p>
 
 <p>Implement the following class:</p>
 
@@ -21,8 +21,9 @@ lines: quantities and prices change only through its methods.</p>
     def clear(self) -&gt; int</code></pre>
 
 <h3>Lines</h3>
-<p>A line holds a sku, a quantity and a unit price. The cart has at most one
-line per sku. Prices are ints in cents, so <code>150</code> means 1.50.</p>
+<p>A <strong>line</strong> holds a sku, a quantity and a unit price. The cart
+has at most one line per sku. Prices are ints in cents, so <code>150</code>
+means 1.50.</p>
 <p>Lines are kept in the order their sku was first added:</p>
 <ul>
   <li>Adding to a sku that already has a line keeps that line in its place.</li>
@@ -76,12 +77,10 @@ empty cart returns <code>0</code>.</p>
 </ul>
 
 <h3>Important</h3>
-<p>The tests verify the return value of every call, the exact
-<code>ValueError</code> messages, and the order and text of
-<code>lines()</code>.</p>
-<p>A line removed down to zero must be deleted, not kept with quantity
-<code>0</code>. A zero line still appears in <code>lines()</code>, and when the
-sku is added again it keeps its old place instead of going on the end.</p>
+<ul>
+  <li>The tests check the return value of every call, the exact <code>ValueError</code> messages, and the order and text of <code>lines()</code>.</li>
+  <li>A line removed down to zero must be deleted, not kept with quantity <code>0</code>. A kept zero line would still appear in <code>lines()</code>, and if the sku were added again it would keep its old place instead of going to the end.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>cart = Cart()

@@ -1,12 +1,11 @@
 # Refund Runner
 
-Support collects refund requests all week. On Fridays their tool exports
-them to a CSV, and this job sends each one to our payment provider's
-Payments API and writes a reconciliation report for finance.
+You are given a job that reads refund requests from a CSV export, sends each
+one to a payment provider's Payments API, and writes a reconciliation report.
 
-Last Friday the API had a bad hour, the job retried, and some customers were
-refunded twice. Finance found out from the bank statement. This week the job
-has to be safe to retry, and safe to run again from the top after a crash.
+When the API fails and the job retries, some customers can be refunded twice.
+Make the job safe to retry, and safe to run again from the start after a
+crash.
 
 The API is documented in `API.md`. Read the section on idempotency first.
 
@@ -16,7 +15,7 @@ failures are seeded, so the same seed fails the same requests every time.
 
 ## Setup
 
-Everything is in the Python standard library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py         # run data/refunds.csv against a flaky sandbox (seed 7)
@@ -62,8 +61,8 @@ client = PaymentsClient(sandbox.transport, sandbox.api_key)
 ### 1. `PaymentsClient.create_refund`: send safely
 
 `create_refund(charge, amount, idempotency_key=None, reason=...)` posts one
-refund and returns the refund object. Today it only survives a 5xx, and it
-does even that unsafely. Make it work like this:
+refund and returns the refund object. Currently it only retries a 5xx, and it
+does so unsafely. Implement the following:
 
 - Every send of one call carries the same `Idempotency-Key` header: the one
   passed in, or, if none was passed, one key made for the whole call.
@@ -111,9 +110,9 @@ per row, in the same order. Each row gets one status and one detail:
 - One row's failure never stops the job. Every row gets a result.
 
 A `failed` row may or may not have been refunded: its last send may have gone
-through and only the answer been lost. That is all right. Running the job
-again settles it, and that is only safe because the keys from task 2 survive
-a rerun.
+through with only the answer lost. This is acceptable. Running the job again
+settles it, which is safe only because the keys from task 2 stay the same on a
+rerun.
 
 ### 4. `Report.summary()` in `refunds/report.py`
 
@@ -125,7 +124,7 @@ that status (0 if none), plus `refunded_cents`: the sum of `amount` over the
 {"refunded": 9, "rejected": 5, "conflict": 0, "duplicate": 1, "failed": 0, "refunded_cents": 39000}
 ```
 
-That is the summary for `data/refunds.csv` on a good day.
+This is the summary for `data/refunds.csv` when no request fails.
 
 ## Rules
 

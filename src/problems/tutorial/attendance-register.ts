@@ -5,14 +5,14 @@ import starterPython from './attendance-register.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build a <code>Register</code> class that tracks which names are in a room. The
-class is built in seven steps. Each step adds methods to the same class, and the
+<p>Implement a <code>Register</code> class that tracks which names are in a
+room. You build it in seven steps. Each step adds methods to the same class. The
 next step opens when the current one passes.</p>
 
 <h3>State</h3>
-<p>The register keeps the names in one private list, <code>self._present</code>.
+<p>The register stores the names in one private list, <code>self._present</code>.
 The starter's <code>__init__</code> already creates it. Code outside the class
-never reads or changes this list directly.</p>
+must never read or change this list directly.</p>
 
 <h3>Names</h3>
 <ul>
@@ -20,8 +20,8 @@ never reads or changes this list directly.</p>
   <li>Names are compared exactly. <code>"Ana"</code> and <code>"ana"</code> are different names, and so are <code>"ana"</code> and <code>"anabel"</code>.</li>
 </ul>
 
-<p class="note">After three runs that do not pass a step, a Show answer button
-appears. Using it is recorded, and the next step still opens only on a passing
+<p class="note">After three failed runs on a step, a Show answer button
+appears. Using it is recorded. The next step still opens only on a passing
 run.</p>
 `
 
@@ -55,7 +55,7 @@ export const tutorialAttendanceRegister: Problem = {
     def check_in(self, name) -&gt; bool</code></pre>
 
 <h3>Register()</h3>
-<p>A new register has nobody in the room. The starter already does this.</p>
+<p>Create an empty register (nobody in the room). The starter already does this.</p>
 
 <h3>Register.check_in(name)</h3>
 <p>Add <code>name</code> to the room. Return whether it was added.</p>
@@ -102,7 +102,7 @@ That is the shape every method here will have.</p>`,
 
 <h3>Register.is_present(name)</h3>
 <p>Return <code>True</code> if <code>name</code> is in the room, otherwise
-<code>False</code>. The register is not changed.</p>
+<code>False</code>. Do not change the register.</p>
 
 <h3>Example</h3>
 <pre><code>register = Register()
@@ -137,7 +137,7 @@ on a set or a dict, so the day the storage changes, this method does not.</p>`,
 
 <h3>Register.count()</h3>
 <p>Return the number of names in the room. An empty room returns <code>0</code>.
-The register is not changed.</p>
+Do not change the register.</p>
 
 <h3>Example</h3>
 <pre><code>register = Register()
@@ -225,15 +225,15 @@ register's own list.</p>
 <p>Return the names in the room, in the order they checked in.</p>
 <p>Requirements:</p>
 <ul>
-  <li>A name that checked out and checked in again is placed at its latest check-in.</li>
+  <li>A name that checked out and checked in again is ordered by its latest check-in.</li>
   <li>An empty room returns an empty list.</li>
   <li>Return a new list. Changing the returned list must not change the register.</li>
 </ul>
 
 <h3>Important</h3>
-<p>Some tests change the list that <code>roll()</code> returned, then call
-<code>roll()</code> and <code>count()</code> again. Both must report the register
-as it was before the change.</p>
+<p>Some tests modify the list returned by <code>roll()</code>, then call
+<code>roll()</code> and <code>count()</code> again. Both must still reflect the
+register as it was before the modification.</p>
 
 <h3>Example</h3>
 <pre><code>register = Register()
@@ -316,7 +316,7 @@ this method wrong.</p>`,
       description: 'The caller hands in a roster, the register answers, and the list still never leaves.',
       statement: `
 <h3>Objective</h3>
-<p>Given a roster, return the names on it that are not in the room.</p>
+<p>You are given a roster. Return the names on it that are not in the room.</p>
 <p>This level adds:</p>
 <pre><code>class Register:
     def absent(self, roster) -&gt; list[str]</code></pre>
@@ -328,7 +328,7 @@ this method wrong.</p>`,
   <li><code>roster</code> is a list of names.</li>
   <li>Keep the order of <code>roster</code>, not the order the names checked in.</li>
   <li>If every name in <code>roster</code> is in the room, return an empty list.</li>
-  <li>The register is not changed.</li>
+  <li>Do not change the register.</li>
 </ul>
 
 <h3>Example</h3>

@@ -1,31 +1,30 @@
 # Warehouse Reservations
 
-The inventory service behind an online store with three warehouses. When a
-customer checks out, the store reserves stock for the order: units are held
-on the shelf so nobody else can buy them, until the order ships, is cancelled,
-or the hold runs out.
+You are given the inventory service for an online store with three
+warehouses. At checkout, the store reserves stock for the order: units are
+held on the shelf so nobody else can buy them, until the order ships, is
+cancelled, or the hold runs out.
 
-This round has three stages. Do them in order, because each stage's tests
-assume the stages before it are done.
+There are three stages. Do them in order. Each stage's tests assume the
+earlier stages are done.
 
 ## Working with the assistant
 
 The assistant panel can read files you share with it. It cannot edit files or
 run commands, so you make every change and you run the tests.
 
-- Share what the question needs: the failing test, the code it calls and the
-  README section it is about. That usually beats sharing everything.
+- Share only what the question needs: the failing test, the code it calls and
+  the relevant README section. This usually works better than sharing everything.
 - Paste in only the code you decide to keep, and read it before you run it.
 - Run `pytest` after every change. A stage is done when its tests pass, not
   when the code looks right.
-- Be ready to explain any line the assistant wrote, and why it sits in the
-  file it does. This README and the docstrings are the spec. When the
-  assistant and the spec disagree, the spec wins.
+- Be ready to explain any line the assistant wrote, and why it is in that
+  file. This README and the docstrings are the spec. If the assistant and the
+  spec disagree, the spec wins.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 pytest                        # every visible test
@@ -63,7 +62,7 @@ line ships from:
 - Warehouses are tried in preference order: lowest `rank` first, equal ranks A
   to Z by code. Newark (rank 1) comes first, then Dallas, then Chicago.
 - If one warehouse can cover the whole line, the most preferred such warehouse
-  takes all of it. One shipment beats several.
+  takes all of it.
 - Otherwise the line is split, taking everything each warehouse has, in
   preference order, until it is covered.
 - A quantity of zero or less raises `InvalidQuantity`, a SKU no warehouse has
@@ -80,9 +79,9 @@ hold lasts `ttl` seconds: it lapses at `created_at + ttl` exactly.
 > checkout failed with `InsufficientStock`, which is right. But the 3 mugs
 > stayed held. No reservation holds them and nobody can buy them.
 
-`test_stage1_failed_reservation_holds_nothing` reproduces it, and so does
-`python main.py`. `reserve()` already rolls back when a line fails. Find out
-why the rollback does not work and fix it at the cause. The docstrings in the
+`test_stage1_failed_reservation_holds_nothing` and `python main.py` both
+reproduce it. `reserve()` already rolls back when a line fails. Find out why
+the rollback does not work and fix it at the cause. The docstrings in the
 code you change are part of the spec.
 
 ## Stage 2: release, commit and expire
@@ -122,7 +121,7 @@ code you change are part of the spec.
 
 ## Stage 3: backorders
 
-Sales wants to take orders for stock that is on its way. Add backorders.
+Add backorders, so orders can be taken for stock that is on its way.
 
 1. Add a keyword argument: `reserve(order_id, lines, ttl=DEFAULT_TTL,
    backorder=False)`. With `backorder=False`, nothing changes.

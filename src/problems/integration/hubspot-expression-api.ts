@@ -8,10 +8,11 @@ import starterPython from './hubspot-expression-api.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Fetch a set of expression trees as JSON from an endpoint, parse them into
-node objects of your own design, and evaluate them in four parts that build on
-each other. Each part is a method the judge calls. Solve it in Python or in
-JavaScript; the client and the class have the same shape in both.</p>
+<p>You are given an endpoint that returns a set of expression trees as JSON.
+Fetch them, parse them into node objects of your own design, and evaluate them
+in four parts. Each part extends the previous one and is a method the judge
+calls. You can solve it in Python or JavaScript. The client and the class have
+the same shape in both.</p>
 
 <h3>The client</h3>
 <p>You are given an API client by the test harness. You must use this client
@@ -80,10 +81,10 @@ yours to invent.</p>
 <code>part2()</code> returns the same kind of dict for every <code>b</code> id.</p>
 
 <h3>Core and stretch</h3>
-<p class="note">Parts 1 and 2 are the core of the 60 minute round: about 30
-minutes for the fetch, the node classes and part 1, then about 15 for part 2.
-Parts 3 and 4 are stretch. Interviewers usually only talk them through, so code
-them afterwards for extra practice, about 20 and 10 minutes more.</p>
+<p class="note">Parts 1 and 2 are the core of a 60 minute round: about 30
+minutes for the fetch, the node classes and part 1, then about 15 minutes for
+part 2. Parts 3 and 4 are stretch parts for extra practice, about 20 and 10
+minutes more.</p>
 
 <h3>Part 3 (stretch)</h3>
 <p>Ids starting with <code>c</code> can also use <code>max</code>,

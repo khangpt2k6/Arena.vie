@@ -81,7 +81,7 @@ it out.</p>
       ],
     },
     'high-level': {
-      guidance: 'Keep this short: the minimum set of boxes the API and DB need. The reported round scoped the wider architecture out.',
+      guidance: 'Keep this short: the minimum set of boxes the API and DB need. The wider architecture is out of scope.',
       rubric: [
         'A consumer reads the trade stream and updates the current candle and the ticker for each pair',
         'Candles go to a time series friendly store (Postgres with TimescaleDB, or a partitioned table), tickers and movers to Redis',

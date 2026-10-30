@@ -5,7 +5,7 @@ import starterPython from './underground-system.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a system that records when travel cards check in and check out at stations, and reports the average trip time between two stations.</p>
+<p>Implement a system that records when travel cards check in and check out at stations. It reports the average trip time between two stations.</p>
 
 <p>Implement the following class:</p>
 
@@ -17,8 +17,8 @@ const description = `
 
 <h3>Trips</h3>
 <ul>
-  <li>A card is checked in from a successful <code>check_in</code> until its next successful <code>check_out</code>.</li>
-  <li>A trip starts at the station and time of the check in, and ends at the station and time of the check out.</li>
+  <li>A card is <strong>checked in</strong> from a successful <code>check_in</code> until its next successful <code>check_out</code>.</li>
+  <li>A <strong>trip</strong> starts at the station and time of the check in, and ends at the station and time of the check out.</li>
   <li>The trip time is the check out time minus the check in time. It can be <code>0</code>.</li>
   <li>A trip belongs to the route <code>(start, end)</code>. Direction matters: a trip from <code>"Leyton"</code> to <code>"Waterloo"</code> is not a trip from <code>"Waterloo"</code> to <code>"Leyton"</code>.</li>
   <li>A trip can start and end at the same station. It belongs to the route <code>(station, station)</code>.</li>
@@ -64,8 +64,11 @@ const description = `
 </ul>
 
 <h3>Important</h3>
-<p>The tests check the return value of every <code>check_in</code>, <code>check_out</code> and <code>average_time</code> call. The runner prints each average with exactly 2 decimals, so <code>11.5</code> prints as <code>11.50</code> and <code>10 / 3</code> prints as <code>3.33</code>. <code>None</code> prints as <code>None</code>.</p>
-<p>A refused call changes nothing. A second <code>check_in</code> for a card that is already checked in must not move its start station or reset its start time.</p>
+<ul>
+  <li>The tests check the return value of every <code>check_in</code>, <code>check_out</code> and <code>average_time</code> call.</li>
+  <li>Each average is printed with exactly 2 decimals: <code>11.5</code> prints as <code>11.50</code> and <code>10 / 3</code> prints as <code>3.33</code>. <code>None</code> prints as <code>None</code>.</li>
+  <li>A refused call changes nothing. A second <code>check_in</code> for a card that is already checked in must not change its start station or start time.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>system = UndergroundSystem()

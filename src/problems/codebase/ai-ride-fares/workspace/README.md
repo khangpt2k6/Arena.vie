@@ -1,30 +1,30 @@
 # Ride Fares
 
-The pricing service behind a ride share app. It turns a ride request into an
-upfront quote: a fare from the product's rate card, a surge multiplier from
-live demand in the pickup zone, an optional promo code, and a booking fee.
+You are given the pricing service for a ride share app. It turns a ride
+request into an upfront quote: a fare from the product's rate card, a surge
+multiplier from live demand in the pickup zone, an optional promo code, and a
+booking fee.
 
-This round has three stages. Do them in order, because each stage's tests
-assume the stages before it are done.
+There are three stages. Do them in order. Each stage's tests assume the
+earlier stages are done.
 
 ## Working with the assistant
 
 The assistant panel can read files you share with it. It cannot edit files or
 run commands, so you make every change and you run the tests.
 
-- Share what the question needs: the failing test, the code it calls and the
-  README section it is about. That usually beats sharing everything.
+- Share only what the question needs: the failing test, the code it calls and
+  the relevant README section. This usually works better than sharing everything.
 - Paste in only the code you decide to keep, and read it before you run it.
 - Run `pytest` after every change. A stage is done when its tests pass, not
   when the code looks right.
-- Be ready to explain any line the assistant wrote, and why it sits in the
-  file it does. This README is the spec. When the assistant and the README
-  disagree, the README wins.
+- Be ready to explain any line the assistant wrote, and why it is in that
+  file. This README is the spec. If the assistant and the README disagree, the
+  README wins.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 pytest                        # every visible test
@@ -53,7 +53,7 @@ python main.py --promo SAVE15 --surge 30 10
 
 All money is whole cents in an `int`. Every rounding step is half up to the
 cent (`2.5` becomes `3`) and goes through `rides.money.round_half_up`.
-Python's `round()` sends halves to the even neighbour and is wrong here.
+Do not use Python's `round()`: it rounds halves to the even neighbor.
 
 ## How a quote is priced
 
@@ -77,14 +77,15 @@ fee = 2000.
 > `config/rates.json`. Most fares come out a few cents low, and the gap grows
 > with the length of the trip. XL fares look right.
 
-`test_stage1_standard_fare_breakdown` reproduces the report. Find the cause
-and fix it where it starts, not where it shows up. Other code reads amounts
-from config the same way, so a patch in `pricing.py` is not a fix.
+`test_stage1_standard_fare_breakdown` reproduces the report. Fix the bug at
+its cause, not where it shows up. Other code reads amounts from config the same
+way, so a patch in `pricing.py` does not count as a fix.
 
 ## Stage 2: finish promo codes
 
-`rides/promos.py` is half written. Loading, lookup and use counting work.
-Finish `Promo.discount` and `PromoBook.check`. `quote()` already calls both.
+`rides/promos.py` is partly written. Loading, lookup and use counting already
+work. Implement `Promo.discount` and `PromoBook.check`. `quote()` already calls
+both.
 
 `Promo.discount(fare_cents) -> int`
 
@@ -114,8 +115,8 @@ stage 3.
 
 ## Stage 3: settle a finished trip
 
-A quote is an estimate. When the trip ends, the app reports how far and how
-long it really was, and the rider is charged. Add
+A quote is an estimate. When the trip ends, the app reports the actual
+distance and duration, and the rider is charged. Implement
 `PricingService.complete_trip(quote_id, distance_m, duration_s) -> Receipt`.
 
 Add `Receipt` to `rides/models.py` as a frozen dataclass with these fields:

@@ -5,9 +5,9 @@ import starterPython from './date-range.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement an immutable value object for a span of days. Every operation returns a new range and leaves both operands unchanged.</p>
+<p>You are building an immutable value object for a span of days. Every operation returns a new range and leaves both operands unchanged.</p>
 
-<p>Implement the following class:</p>
+<p>Implement the following methods in the provided <code>DateRange</code> class:</p>
 
 <pre><code>class DateRange:
     def __init__(self, start, end)
@@ -33,7 +33,7 @@ const description = `
 <h3>Ranges</h3>
 <ul>
   <li>A day is an integer. Days can be negative.</li>
-  <li>A range is half open: <code>[start, end)</code> holds every day <code>d</code> with <code>start &lt;= d &lt; end</code>. The end day is not included.</li>
+  <li>A <strong>range</strong> is half open: <code>[start, end)</code> holds every day <code>d</code> with <code>start &lt;= d &lt; end</code>. The end day is not included.</li>
   <li><code>[1,4)</code> and <code>[4,9)</code> share no day. They meet at day 4.</li>
   <li>A range always holds at least one day.</li>
 </ul>
@@ -47,17 +47,17 @@ const description = `
 
 <h3>start, end, days(), format()</h3>
 <ul>
-  <li><code>start</code> and <code>end</code> are read only properties that return the bounds.</li>
-  <li>Assigning to <code>start</code> on an instance raises <code>AttributeError</code>, and the range keeps its bounds.</li>
+  <li><code>start</code> and <code>end</code> are read-only properties that return the bounds.</li>
+  <li>Assigning to <code>start</code> on an instance raises <code>AttributeError</code>. The range keeps its bounds.</li>
   <li><code>days()</code> returns <code>end - start</code>.</li>
   <li><code>format()</code> returns <code>'[&lt;start&gt;,&lt;end&gt;)'</code> with no spaces, for example <code>'[3,7)'</code> or <code>'[-5,-1)'</code>.</li>
 </ul>
 
 <h3>DateRange.contains(day)</h3>
-<p>Return <code>True</code> when <code>start &lt;= day &lt; end</code>, otherwise <code>False</code>.</p>
+<p>Return <code>True</code> if <code>start &lt;= day &lt; end</code>, otherwise <code>False</code>.</p>
 
 <h3>DateRange.covers(other)</h3>
-<p>Return <code>True</code> when every day of <code>other</code> is in this range: <code>start &lt;= other.start</code> and <code>other.end &lt;= end</code>.</p>
+<p>Return <code>True</code> if every day of <code>other</code> is in this range: <code>start &lt;= other.start</code> and <code>other.end &lt;= end</code>.</p>
 <p>Requirements:</p>
 <ul>
   <li>A range covers itself.</li>
@@ -65,31 +65,31 @@ const description = `
 </ul>
 
 <h3>DateRange.overlaps(other)</h3>
-<p>Return <code>True</code> when the two ranges share at least one day: <code>start &lt; other.end</code> and <code>other.start &lt; end</code>.</p>
+<p>Return <code>True</code> if the two ranges share at least one day: <code>start &lt; other.end</code> and <code>other.start &lt; end</code>.</p>
 <p>Requirements:</p>
 <ul>
   <li><code>[1,4)</code> and <code>[4,9)</code> do not overlap.</li>
 </ul>
 
 <h3>DateRange.touches(other)</h3>
-<p>Return <code>True</code> when one range ends exactly where the other starts: <code>end == other.start</code> or <code>other.end == start</code>.</p>
+<p>Return <code>True</code> if one range ends exactly where the other starts: <code>end == other.start</code> or <code>other.end == start</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>The order does not matter. <code>[1,4)</code> touches <code>[4,9)</code> and <code>[4,9)</code> touches <code>[1,4)</code>.</li>
+  <li>Order does not matter. <code>[1,4)</code> touches <code>[4,9)</code>, and <code>[4,9)</code> touches <code>[1,4)</code>.</li>
 </ul>
 
 <h3>DateRange.intersect(other)</h3>
-<p>Return the range of days shared by both, from <code>max(start, other.start)</code> to <code>min(end, other.end)</code>.</p>
+<p>Return the range of days shared by both ranges, from <code>max(start, other.start)</code> to <code>min(end, other.end)</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Return <code>None</code> when the ranges do not overlap, including when they only touch.</li>
+  <li>Return <code>None</code> if the ranges do not overlap, including if they only touch.</li>
 </ul>
 
 <h3>DateRange.union(other)</h3>
 <p>Return one range from <code>min(start, other.start)</code> to <code>max(end, other.end)</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Return <code>None</code> when the ranges neither overlap nor touch. <code>[1,3)</code> and <code>[8,9)</code> give <code>None</code>.</li>
+  <li>Return <code>None</code> if the ranges neither overlap nor touch. <code>[1,3)</code> and <code>[8,9)</code> give <code>None</code>.</li>
   <li>Touching ranges join: <code>[1,4)</code> and <code>[4,9)</code> give <code>[1,9)</code>.</li>
 </ul>
 
@@ -97,7 +97,7 @@ const description = `
 <p>Return the days of this range that are not in <code>other</code>, as a list of 0, 1 or 2 ranges, earliest first.</p>
 <p>Requirements:</p>
 <ul>
-  <li>If the ranges do not overlap, return a list holding one range equal to this one.</li>
+  <li>If the ranges do not overlap, return a list with one range equal to this one.</li>
   <li>If <code>other</code> covers this range, return <code>[]</code>.</li>
   <li><code>[1,10)</code> minus <code>[4,6)</code> is <code>[[1,4), [6,10)]</code>. <code>[1,10)</code> minus <code>[1,4)</code> is <code>[[4,10)]</code>.</li>
 </ul>
@@ -110,7 +110,7 @@ const description = `
 </ul>
 
 <h3>DateRange.merge_all(ranges)</h3>
-<p>A classmethod, called as <code>DateRange.merge_all(ranges)</code>. Return the fewest ranges that hold exactly the days of the input, earliest first.</p>
+<p>A class method, called as <code>DateRange.merge_all(ranges)</code>. Return the fewest ranges that hold exactly the days of the input, earliest first.</p>
 <p>Requirements:</p>
 <ul>
   <li>Ranges that overlap or touch are merged into one.</li>
@@ -121,9 +121,9 @@ const description = `
 
 <h3>Equality and hashing</h3>
 <ul>
-  <li>Two ranges are equal when both <code>start</code> and <code>end</code> are equal. <code>!=</code> is the opposite of <code>==</code>.</li>
+  <li>Two ranges are equal if both <code>start</code> and <code>end</code> are equal. <code>!=</code> is the opposite of <code>==</code>.</li>
   <li>Comparing a range with a value that is not a <code>DateRange</code> returns <code>False</code> and does not raise.</li>
-  <li>Equal ranges have equal hashes, so they are the same dictionary key. A range built by <code>shift</code>, <code>intersect</code> or <code>union</code> keys the same as an equal range built by the constructor.</li>
+  <li>Equal ranges have equal hashes, so they act as the same dictionary key. A range built by <code>shift</code>, <code>intersect</code> or <code>union</code> is the same key as an equal range built by the constructor.</li>
 </ul>
 
 <h3>Constraints</h3>
@@ -135,7 +135,7 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every call, printed through <code>format()</code> for ranges, and the exact message of the <code>ValueError</code>. Boolean methods must return <code>True</code> or <code>False</code>, not another truthy value.</p>
-<p>The end day is not in the range. <code>[3,7)</code> does not contain 7, and two ranges that meet at a day touch but do not overlap.</p>
+<p>The end day is not in the range. <code>[3,7)</code> does not contain 7. Two ranges that meet at a day touch but do not overlap.</p>
 
 <h3>Example</h3>
 <pre><code>a = DateRange(3, 7)

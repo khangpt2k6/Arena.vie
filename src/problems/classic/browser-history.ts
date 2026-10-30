@@ -5,10 +5,10 @@ import starterPython from './browser-history.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement the history of one browser tab. The tab starts on a homepage, visits
-new pages, and moves back and forward through the pages it has visited.</p>
+<p>You are modeling the history of one browser tab. The tab starts on a
+homepage, visits new pages, and moves back and forward through visited pages.</p>
 
-<p>Implement the following class:</p>
+<p>Implement the following methods in the provided <code>BrowserHistory</code> class:</p>
 
 <pre><code>class BrowserHistory:
     def __init__(self, homepage)
@@ -20,11 +20,11 @@ new pages, and moves back and forward through the pages it has visited.</p>
 
 <h3>History</h3>
 <ul>
-  <li>The history is an ordered list of urls with one current page.</li>
+  <li>The <strong>history</strong> is an ordered list of urls with one <strong>current page</strong>.</li>
   <li>A new history holds only <code>homepage</code>, and <code>homepage</code> is the current page.</li>
-  <li>The pages before the current page are the back entries. The pages after it are the forward entries.</li>
-  <li>Only <code>visit</code> adds or removes entries. <code>back</code> and <code>forward</code> only change which page is current.</li>
-  <li>The first entry is always <code>homepage</code>. It is never removed.</li>
+  <li>Pages before the current page are <strong>back entries</strong>. Pages after it are <strong>forward entries</strong>.</li>
+  <li>Only <code>visit</code> adds or removes entries. <code>back</code> and <code>forward</code> only change the current page.</li>
+  <li>The first entry is always <code>homepage</code> and is never removed.</li>
 </ul>
 
 <h3>BrowserHistory(homepage)</h3>
@@ -34,14 +34,14 @@ new pages, and moves back and forward through the pages it has visited.</p>
 <p>Open <code>url</code> from the current page. Return nothing.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Remove every forward entry first. A removed entry can never be reached again.</li>
-  <li>Then add <code>url</code> right after the current page and make it the current page.</li>
+  <li>First, remove every forward entry. A removed entry can never be reached again.</li>
+  <li>Then add <code>url</code> directly after the current page and make it the current page.</li>
   <li>The back entries do not change.</li>
-  <li><code>url</code> is added even when it equals the current page. Visiting the current page again adds a second entry for it.</li>
+  <li><code>url</code> is added even if it equals the current page, which creates a second entry for it.</li>
 </ul>
 
 <h3>BrowserHistory.back(steps)</h3>
-<p>Move back up to <code>steps</code> pages and return the url of the new current page.</p>
+<p>Move back up to <code>steps</code> pages. Return the url of the new current page.</p>
 <p>Requirements:</p>
 <ul>
   <li>If there are fewer than <code>steps</code> back entries, move to the first entry and stop there.</li>
@@ -50,7 +50,7 @@ new pages, and moves back and forward through the pages it has visited.</p>
 </ul>
 
 <h3>BrowserHistory.forward(steps)</h3>
-<p>Move forward up to <code>steps</code> pages and return the url of the new current page.</p>
+<p>Move forward up to <code>steps</code> pages. Return the url of the new current page.</p>
 <p>Requirements:</p>
 <ul>
   <li>If there are fewer than <code>steps</code> forward entries, move to the last entry and stop there.</li>
@@ -61,7 +61,7 @@ new pages, and moves back and forward through the pages it has visited.</p>
 <h3>BrowserHistory.current(), BrowserHistory.can_forward()</h3>
 <ul>
   <li><code>current()</code> returns the url of the current page.</li>
-  <li><code>can_forward()</code> returns <code>True</code> when there is at least one forward entry, and <code>False</code> otherwise. It is always <code>False</code> right after a <code>visit</code>.</li>
+  <li><code>can_forward()</code> returns <code>True</code> if there is at least one forward entry, otherwise <code>False</code>. It is always <code>False</code> directly after a <code>visit</code>.</li>
 </ul>
 
 <h3>Constraints</h3>
@@ -75,9 +75,9 @@ new pages, and moves back and forward through the pages it has visited.</p>
 <p>The tests check the url returned by every <code>back</code>, <code>forward</code>
 and <code>current</code> call, and the bool returned by every
 <code>can_forward</code> call. No method raises.</p>
-<p>A <code>visit</code> after <code>back</code> that keeps the old forward entries
-lets a later <code>forward</code> return a page that should be gone, and makes
-<code>can_forward()</code> return <code>True</code> where it must return
+<p>If a <code>visit</code> after <code>back</code> keeps the old forward entries,
+a later <code>forward</code> returns a page that should be gone, and
+<code>can_forward()</code> returns <code>True</code> where it must return
 <code>False</code>.</p>
 
 <h3>Example</h3>

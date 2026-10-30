@@ -17,7 +17,7 @@ const description = `
     def keys(self) -&gt; list[str]
     def stats(self) -&gt; dict[str, int]</code></pre>
 
-<p>The starter also includes a <code>Node</code> class with <code>key</code>, <code>value</code>, <code>prev</code> and <code>next</code> fields, for a doubly linked list. The tests never call it.</p>
+<p>The starter also includes a <code>Node</code> class with <code>key</code>, <code>value</code>, <code>prev</code> and <code>next</code> fields. The tests never use it.</p>
 
 <h3>Recency</h3>
 <ul>
@@ -76,7 +76,7 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every <code>get</code>, <code>keys</code>, <code>size</code> and <code>stats</code> call. Three scale cases run tens of thousands of <code>get</code> and <code>put</code> calls under a time limit.</p>
-<p>Finding the least recently used key by scanning all keys, or keeping the order in a Python list and removing from its middle, makes <code>get</code> and <code>put</code> O(n) per call.</p>
+<p>A <code>get</code> or <code>put</code> that takes O(n) time per call is too slow for the scale cases.</p>
 
 <h3>Example</h3>
 <pre><code>cache = LRUCache(2)

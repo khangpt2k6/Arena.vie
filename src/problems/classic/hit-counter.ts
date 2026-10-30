@@ -54,7 +54,7 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every <code>get_hits</code> call.</p>
-<p>The boundary is exclusive at the old end. A hit at <code>timestamp - window</code> is not counted. Keeping it counts every hit for one second too long.</p>
+<p>The window excludes its old end. A hit at <code>timestamp - window</code> is not counted.</p>
 
 <h3>Example</h3>
 <pre><code>counter = HitCounter()

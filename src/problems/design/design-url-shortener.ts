@@ -13,8 +13,8 @@ export const designUrlShortener: Problem = defineSystemDesign({
   summary:
     'Short links for a marketing tool: create, redirect, custom aliases, expiry and click counts. Read heavy at 100 to 1, and the redirect has to stay fast.',
   prompt: `
-<p>Design a URL shortener, frontend and backend. Marketers use it to share short links in emails
-and social posts.</p>
+<p>Design a URL shortener, including the frontend and the backend. Marketers use it to share
+short links in emails and social posts.</p>
 <h3>Functional requirements</h3>
 <ul>
   <li>A signed-in user pastes a long URL and gets back a short link such as

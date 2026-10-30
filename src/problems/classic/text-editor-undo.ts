@@ -5,8 +5,8 @@ import starterPython from './text-editor-undo.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement a text editor with typing, backspace, cursor movement, undo and
-redo. The editor holds one document and one cursor position.</p>
+<p>Implement a text editor that supports typing, backspace, cursor movement,
+undo and redo. The editor holds one document and one cursor position.</p>
 
 <p>Implement the following class:</p>
 
@@ -21,15 +21,15 @@ redo. The editor holds one document and one cursor position.</p>
     def cursor(self) -&gt; int</code></pre>
 
 <h3>Document and cursor</h3>
-<p>The document is one string. A new editor has the empty document and the
+<p>The document is one string. A new editor has an empty document and the
 cursor at <code>0</code>.</p>
-<p>The cursor is a position between characters, counted from <code>0</code>.
+<p>The <strong>cursor</strong> is a position between characters, counted from <code>0</code>.
 Position <code>0</code> is before the first character and
 <code>len(text)</code> is after the last one.</p>
 
 <h3>History</h3>
 <ul>
-  <li>Every call to <code>type</code> or <code>delete</code> is recorded as one change, even when it changes nothing. <code>type("")</code> and <code>delete(0)</code> are changes, and each one takes one <code>undo</code> to reverse.</li>
+  <li>Every call to <code>type</code> or <code>delete</code> is recorded as one <strong>change</strong>, even when it changes nothing. <code>type("")</code> and <code>delete(0)</code> are changes, and each one takes one <code>undo</code> to reverse.</li>
   <li><code>move</code> is not a change. It is not recorded and it does not affect the redo list.</li>
   <li><code>undo</code> reverses the most recent change that has not been undone.</li>
   <li><code>redo</code> applies again the change that was most recently undone.</li>
@@ -93,12 +93,11 @@ backspace, and return the text.</p>
 </ul>
 
 <h3>Important</h3>
-<p>The tests verify the text and the cursor position after every
-<code>type</code>, <code>delete</code>, <code>move</code>, <code>undo</code>
-and <code>redo</code>. No method raises.</p>
-<p>Restoring the text on <code>undo</code> without restoring the cursor gives
-the right document but fails the test, and so does the next
-<code>type</code>, which inserts at the wrong place.</p>
+<ul>
+  <li>The tests check the text and the cursor position after every <code>type</code>, <code>delete</code>, <code>move</code>, <code>undo</code> and <code>redo</code>.</li>
+  <li>No method raises.</li>
+  <li><code>undo</code> must restore the cursor as well as the text. If only the text is restored, the result is wrong, and the next <code>type</code> inserts at the wrong place.</li>
+</ul>
 
 <h3>Example</h3>
 <pre><code>editor = TextEditor()

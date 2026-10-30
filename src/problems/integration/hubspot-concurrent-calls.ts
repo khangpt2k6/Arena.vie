@@ -8,12 +8,12 @@ import starterPython from './hubspot-concurrent-calls.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Many companies use HubSpot to make phone calls to prospects. HubSpot wants
-to bill each customer on their peak calling load: the maximum number of calls
-that customer had running at the same moment, for each day.</p>
+<p>You are given phone call records for many customers. A customer's
+<strong>peak</strong> for a day is the maximum number of that customer's calls
+running at the same moment during that day.</p>
 <p>Fetch the call records, compute the peak for every customer and every UTC
-date, and post the result. Solve it in Python or in JavaScript; the client and
-the class have the same shape in both.</p>
+date, and post the result. You can solve it in Python or JavaScript. The client
+and the class have the same shape in both.</p>
 
 <h3>The client</h3>
 <p>You are given an API client by the test harness. You must use this client

@@ -1,12 +1,11 @@
 # Checkout Pricing
 
-Prices a shopping cart. Discounts are rules, configured in
-`config/rules.json`, and each rule type is its own class.
+You are given a service that prices a shopping cart. Discounts are
+**rules**, configured in `config/rules.json`. Each rule type is its own class.
 
 ## Setup
 
-The environment is ready. Everything used here is in the Python standard
-library, so there is nothing to install.
+Everything here uses the Python standard library. There is nothing to install.
 
 ```
 python main.py        # price a sample cart with config/rules.json
@@ -46,11 +45,11 @@ All amounts are integer cents.
 - Rules must be applied in ascending `priority`. Rules with the same priority
   keep the order they have in the list.
 - Each rule must receive the **running total**: the subtotal minus every
-  discount applied before it. Today every rule receives the original subtotal.
+  discount applied before it. Currently every rule receives the original subtotal.
 - A discount can never take the running total below 0. If a rule returns more
   than the running total, use the running total instead.
 
-The receipt is unchanged otherwise:
+Everything else about the receipt stays the same:
 
 - `discounts` lists `(rule.name, cents)` in the order the rules were applied.
 - A rule whose discount is 0 is left out of `discounts`.
