@@ -22,6 +22,11 @@ import { MarkdownView } from './MarkdownView'
 import { ResultsPanel } from './ResultsPanel'
 import { Terminal } from './Terminal'
 import { AssistantPanel } from './AssistantPanel'
+import type { AgentWorkspace } from './AgentPanel'
+import { ScorecardPanel } from './ScorecardPanel'
+import { gradeRequest } from '../../lib/ai/grade'
+import { loadChat } from '../../lib/ai/assistant'
+import { loadAgentChat } from '../../lib/ai/agent'
 import type { TerminalRequest } from './Terminal'
 import { changes, decodeDraft, encodeDraft } from './workspaceState'
 import type { Files } from './workspaceState'
@@ -34,7 +39,7 @@ const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y
 const SOLUTION = 'solution:'
 const COMMAND_TIMEOUT_MS = 10000
 
-type Panel = 'terminal' | 'results' | 'notes' | 'assistant'
+type Panel = 'terminal' | 'results' | 'notes' | 'assistant' | 'scorecard'
 
 function basename(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1)
@@ -74,7 +79,8 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const locked = isSupabaseConfigured && !session
   const runtime = getRuntime('python')
   // An AI-assisted round puts the assistant beside the editor, the way the
-  // interview does. It reads files and answers, and cannot edit anything.
+  // interview does. In chat it reads files and answers; as an agent it can
+  // edit, but only through diffs the solver accepts.
   const assisted = problem.category === 'ai'
 
   const [files, setFiles] = useState<Files>(() => decodeDraft(starter, getDraft(problem.slug, 'python')))
@@ -99,6 +105,12 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const [assistantOpen, setAssistantOpen] = useState(true)
   const saveTimer = useRef<number | undefined>(undefined)
   const requestSeq = useRef(0)
+  // The agent reads and runs against the files as they are this instant, not
+  // as they were when its run began, so it keeps its own pointer to them.
+  const filesRef = useRef(files)
+  filesRef.current = files
+  // Runs of pytest or python this sitting, for the scorecard's verification read.
+  const testRuns = useRef(0)
 
   useEffect(() => {
     prewarm('python')
@@ -172,9 +184,46 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     async (line: string) => {
       if (locked) return { output: 'Sign in to run code.\n', code: 1 }
       if (!runtime.runCommand) return { output: 'This runtime has no terminal.\n', code: 1 }
+      testRuns.current += 1
       return runtime.runCommand({ files, command: line, timeoutMs: COMMAND_TIMEOUT_MS })
     },
     [files, locked, runtime],
+  )
+
+  const agentWorkspace = useMemo<AgentWorkspace>(
+    () => ({
+      paths: () => Object.keys(filesRef.current),
+      read: (path) => filesRef.current[path],
+      write: (path, content) => {
+        filesRef.current = { ...filesRef.current, [path]: content }
+        setFiles((current) => ({ ...current, [path]: content }))
+        setTabs((current) => (current.includes(path) ? current : [...current, path]))
+        setActive(path)
+      },
+      run: async (command) => {
+        if (locked) return { output: 'Sign in to run code.\n', code: 1 }
+        if (!runtime.runCommand) return { output: 'This runtime has no terminal.\n', code: 1 }
+        return runtime.runCommand({ files: filesRef.current, command, timeoutMs: COMMAND_TIMEOUT_MS })
+      },
+    }),
+    [locked, runtime],
+  )
+
+  const buildGrade = useCallback(
+    (outcome: JudgeResult) =>
+      gradeRequest({
+        problem: problem.title,
+        starter,
+        files: filesRef.current,
+        result: outcome,
+        spentMs: progress?.spentMs ?? 0,
+        budgetMinutes: problem.budgetMinutes,
+        testRuns: testRuns.current,
+        assisted,
+        chat: loadChat(problem.slug),
+        agent: loadAgentChat(problem.slug),
+      }),
+    [assisted, problem, progress?.spentMs, starter],
   )
 
   const runInTerminal = useCallback((line: string) => {
@@ -508,6 +557,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       files={files}
       tabs={tabs.filter((key) => !key.startsWith(SOLUTION))}
       signedIn={Boolean(session)}
+      workspace={agentWorkspace}
     />
   ) : null
 
@@ -527,6 +577,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       <div className="flex h-9 shrink-0 items-stretch gap-1 border-b border-line px-1.5">
         {panelTab('terminal', 'Terminal')}
         {panelTab('results', 'Results', result ? `${result.passed}/${result.total}` : undefined)}
+        {panelTab('scorecard', 'Scorecard')}
         {solutionShown && panelTab('notes', 'Solution notes')}
         {assisted && phone && panelTab('assistant', 'Assistant')}
         {panel === 'terminal' && (
@@ -559,6 +610,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         </div>
         {panel === 'results' && <ResultsPanel result={result} live={live} running={judging} progress={progressLabel} />}
         {panel === 'assistant' && assistant}
+        {panel === 'scorecard' && (
+          <ScorecardPanel slug={problem.slug} assisted={assisted} signedIn={Boolean(session)} result={result} build={buildGrade} />
+        )}
         {panel === 'notes' && (
           <div className="h-full overflow-y-auto px-5 py-4">
             <div className="prose-problem max-w-3xl" onClick={(event) => handleCodeCopy(event.target)} dangerouslySetInnerHTML={{ __html: editorial }} />

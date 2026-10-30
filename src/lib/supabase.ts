@@ -5,8 +5,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * before: everything lives in localStorage and nothing leaves the browser.
  * Signing in only adds a copy that travels between machines.
  */
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// Optional chaining so Node scripts (no Vite, so no import.meta.env) can load the AI client.
+const url = import.meta.env?.VITE_SUPABASE_URL as string | undefined
+const anonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export const supabase: SupabaseClient | null =
   url && anonKey

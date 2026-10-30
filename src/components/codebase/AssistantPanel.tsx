@@ -13,6 +13,8 @@ import {
 } from '../../lib/ai/assistant'
 import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
 import type { Files } from './workspaceState'
+import { AgentChat } from './AgentPanel'
+import type { AgentWorkspace } from './AgentPanel'
 
 const FENCE = /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g
 
@@ -59,6 +61,17 @@ function renderAnswer(source: string): string {
 }
 
 type Share = 'open' | 'all'
+type Mode = 'chat' | 'agent'
+
+const MODE_KEY = 'oop-arena.ai-mode'
+
+function loadMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'agent' ? 'agent' : 'chat'
+  } catch {
+    return 'chat'
+  }
+}
 
 const STARTERS = [
   'Walk me through how this repo is laid out.',
@@ -144,9 +157,10 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
 }
 
 /**
- * The assistant in an AI-assisted round, set up the way Meta's round sets it
- * up: it reads the files you share and answers in chat, and it cannot touch
- * the editor. Whatever it writes, you paste, run and own.
+ * The assistant in an AI-assisted round, in two modes. Chat is set up the way
+ * Meta's round sets it up: it reads the files you share and answers, and it
+ * cannot touch the editor. Agent works the repository itself through tools,
+ * with every write waiting for your Accept.
  */
 export function AssistantPanel({
   slug,
@@ -154,6 +168,7 @@ export function AssistantPanel({
   files,
   tabs,
   signedIn,
+  workspace,
 }: {
   slug: string
   title: string
@@ -161,6 +176,7 @@ export function AssistantPanel({
   /** Files open in the editor, the ones shared by default. */
   tabs: string[]
   signedIn: boolean
+  workspace: AgentWorkspace
 }) {
   const [messages, setMessages] = useState<AssistMessage[]>(() => loadChat(slug))
   const [input, setInput] = useState('')
@@ -171,6 +187,8 @@ export function AssistantPanel({
   const [editingSettings, setEditingSettings] = useState(false)
   const [share, setShare] = useState<Share>('open')
   const [confirmClear, setConfirmClear] = useState(false)
+  const [mode, setMode] = useState<Mode>(loadMode)
+  const [agentClears, setAgentClears] = useState(0)
   const abort = useRef<AbortController | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
 
@@ -239,8 +257,21 @@ export function AssistantPanel({
       return
     }
     setConfirmClear(false)
+    if (mode === 'agent') {
+      setAgentClears((count) => count + 1)
+      return
+    }
     setMessages([])
     setError('')
+  }
+
+  const pickMode = (next: Mode) => {
+    setMode(next)
+    try {
+      localStorage.setItem(MODE_KEY, next)
+    } catch {
+      /* Blocked. The choice lasts for this visit. */
+    }
   }
 
   return (
@@ -249,10 +280,24 @@ export function AssistantPanel({
         <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-brand" fill="none" aria-hidden>
           <path d="M8 1.8 9.4 6.6 14.2 8 9.4 9.4 8 14.2 6.6 9.4 1.8 8l4.8-1.4L8 1.8Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
         </svg>
-        <span className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-ink">Assistant</span>
+        <div className="flex rounded-md bg-surface-alt p-0.5" role="tablist" aria-label="Assistant mode">
+          {(['chat', 'agent'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={mode === value}
+              onClick={() => pickMode(value)}
+              className={`press rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] ${mode === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
+              title={value === 'chat' ? 'Answers in chat. Cannot touch your files.' : 'Reads files, runs tests and proposes edits you accept.'}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
         {model && <span className="truncate font-mono text-[10.5px] text-muted" title={model}>{model}</span>}
         <span className="ml-auto flex items-center gap-0.5">
-          {messages.length > 0 && (
+          {(mode === 'agent' || messages.length > 0) && (
             <button
               type="button"
               onClick={clear}
@@ -290,111 +335,126 @@ export function AssistantPanel({
         />
       )}
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3.5 py-3">
-        {messages.length === 0 && !busy ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-[12.5px] leading-[1.55] text-muted">
-              It reads the files you share and answers here. It cannot edit your files or run the tests: paste what you keep, run the tests, and be ready to explain every line.
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {STARTERS.map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  onClick={() => setInput(starter)}
-                  className="press rounded-lg border border-line px-3 py-2 text-left text-[12.5px] text-ink-soft hover:border-brand-ring hover:bg-brand-soft/40 hover:text-ink"
-                >
-                  {starter}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {messages.map((message, index) =>
-              message.role === 'user' ? (
-                <div key={index} className="ml-6 self-end rounded-xl rounded-br-sm bg-brand-soft px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap text-ink">
-                  {message.content}
-                </div>
-              ) : (
-                <Answer key={index} text={message.content} />
-              ),
-            )}
-            {busy &&
-              (partial ? (
-                <Answer text={partial} />
-              ) : (
-                <div className="flex items-center gap-1.5 text-[12px] text-muted">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />
-                  Thinking
-                </div>
-              ))}
-          </div>
-        )}
-        {error && (
-          <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
-            {error}
-          </p>
-        )}
+      {/* Both modes stay mounted, so switching never cuts off a run in progress. */}
+      <div className={`${mode === 'agent' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col`}>
+        <AgentChat
+          slug={slug}
+          title={title}
+          workspace={workspace}
+          settings={settings}
+          blocked={blocked}
+          onModel={setModel}
+          clearSignal={agentClears}
+        />
       </div>
 
-      <div className="shrink-0 border-t border-line p-2.5">
-        <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted">
-          <span>Share</span>
-          {(['open', 'all'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setShare(value)}
-              aria-pressed={share === value}
-              className={`press rounded-full px-2 py-0.5 font-semibold ring-1 ring-inset ${share === value ? 'bg-brand-soft text-ink ring-brand-ring' : 'ring-line hover:text-ink'}`}
-            >
-              {value === 'open' ? 'open tabs' : 'every file'}
-            </button>
-          ))}
-          <span className={`ml-auto font-mono ${tooBig ? 'text-hard' : ''}`} title={Object.keys(shared).join('\n')}>
-            {Object.keys(shared).length} files, {Math.ceil(sharedChars / 1000)}k chars
-          </span>
+      <div className={`${mode === 'chat' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col`}>
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3.5 py-3">
+          {messages.length === 0 && !busy ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-[12.5px] leading-[1.55] text-muted">
+                It reads the files you share and answers here. It cannot edit your files or run the tests: paste what you keep, run the tests, and be ready to explain every line.
+              </p>
+              <div className="flex flex-col gap-1.5">
+                {STARTERS.map((starter) => (
+                  <button
+                    key={starter}
+                    type="button"
+                    onClick={() => setInput(starter)}
+                    className="press rounded-lg border border-line px-3 py-2 text-left text-[12.5px] text-ink-soft hover:border-brand-ring hover:bg-brand-soft/40 hover:text-ink"
+                  >
+                    {starter}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {messages.map((message, index) =>
+                message.role === 'user' ? (
+                  <div key={index} className="ml-6 self-end rounded-xl rounded-br-sm bg-brand-soft px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap text-ink">
+                    {message.content}
+                  </div>
+                ) : (
+                  <Answer key={index} text={message.content} />
+                ),
+              )}
+              {busy &&
+                (partial ? (
+                  <Answer text={partial} />
+                ) : (
+                  <div className="flex items-center gap-1.5 text-[12px] text-muted">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />
+                    Thinking
+                  </div>
+                ))}
+            </div>
+          )}
+          {error && (
+            <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
+              {error}
+            </p>
+          )}
         </div>
-        {blocked ? (
-          <button
-            type="button"
-            onClick={() => setEditingSettings(true)}
-            className="press w-full rounded-lg border border-dashed border-line px-3 py-2.5 text-left text-[12.5px] text-muted hover:text-ink"
-          >
-            {blocked}
-          </button>
-        ) : (
-          <div className="flex items-end gap-1.5">
-            <textarea
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault()
-                  void send(input)
-                }
-              }}
-              rows={2}
-              placeholder={tooBig ? 'Too much shared. Switch to open tabs.' : 'Ask the assistant (Enter to send)'}
-              className="min-h-[2.5rem] flex-1 resize-none rounded-lg border border-line bg-surface-alt/60 px-2.5 py-2 text-[13px] leading-[1.45] text-ink outline-none placeholder:text-muted focus:border-brand"
-            />
-            {busy ? (
-              <button type="button" onClick={() => abort.current?.abort()} className="btn-outline press h-9 px-3 text-[12px]">
-                Stop
-              </button>
-            ) : (
+
+        <div className="shrink-0 border-t border-line p-2.5">
+          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted">
+            <span>Share</span>
+            {(['open', 'all'] as const).map((value) => (
               <button
+                key={value}
                 type="button"
-                onClick={() => void send(input)}
-                disabled={!input.trim() || tooBig}
-                className="btn-amber press h-9 px-3 text-[12px]"
+                onClick={() => setShare(value)}
+                aria-pressed={share === value}
+                className={`press rounded-full px-2 py-0.5 font-semibold ring-1 ring-inset ${share === value ? 'bg-brand-soft text-ink ring-brand-ring' : 'ring-line hover:text-ink'}`}
               >
-                Send
+                {value === 'open' ? 'open tabs' : 'every file'}
               </button>
-            )}
+            ))}
+            <span className={`ml-auto font-mono ${tooBig ? 'text-hard' : ''}`} title={Object.keys(shared).join('\n')}>
+              {Object.keys(shared).length} files, {Math.ceil(sharedChars / 1000)}k chars
+            </span>
           </div>
-        )}
+          {blocked ? (
+            <button
+              type="button"
+              onClick={() => setEditingSettings(true)}
+              className="press w-full rounded-lg border border-dashed border-line px-3 py-2.5 text-left text-[12.5px] text-muted hover:text-ink"
+            >
+              {blocked}
+            </button>
+          ) : (
+            <div className="flex items-end gap-1.5">
+              <textarea
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault()
+                    void send(input)
+                  }
+                }}
+                rows={2}
+                placeholder={tooBig ? 'Too much shared. Switch to open tabs.' : 'Ask the assistant (Enter to send)'}
+                className="min-h-[2.5rem] flex-1 resize-none rounded-lg border border-line bg-surface-alt/60 px-2.5 py-2 text-[13px] leading-[1.45] text-ink outline-none placeholder:text-muted focus:border-brand"
+              />
+              {busy ? (
+                <button type="button" onClick={() => abort.current?.abort()} className="btn-outline press h-9 px-3 text-[12px]">
+                  Stop
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void send(input)}
+                  disabled={!input.trim() || tooBig}
+                  className="btn-amber press h-9 px-3 text-[12px]"
+                >
+                  Send
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

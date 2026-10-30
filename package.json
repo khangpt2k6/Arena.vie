@@ -32,7 +32,8 @@
     "check-system-design": "tsx --import ./scripts/register-hooks.mjs scripts/check_system_design.ts",
     "gen-codebase": "py scripts/gen_codebase.py",
     "gen-quiz": "tsx --import ./scripts/register-hooks.mjs scripts/gen_quiz.ts",
-    "gen-formats": "tsx --import ./scripts/register-hooks.mjs scripts/gen_formats.ts"
+    "gen-formats": "tsx --import ./scripts/register-hooks.mjs scripts/gen_formats.ts",
+    "check-ai": "tsx --import ./scripts/register-hooks.mjs scripts/check_ai.ts"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",

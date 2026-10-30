@@ -1,16 +1,19 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { assistantMessages, validateAssist } from '../_shared/assistant.ts'
+import { streams, upstreamBody, validateAssist } from '../_shared/assistant.ts'
 
 /**
  * The assistant for AI-assisted rounds, on the server's key.
  *
- * Streams the upstream server-sent events straight through, so the browser
- * parses one format whichever path it took. Models are tried in order and the
- * first one that answers is piped back; a free model that is rate limited or
- * gone just moves the call to the next.
+ * Pipes the upstream answer straight through, so the browser parses one
+ * format whichever path it took: server-sent events for chat and design
+ * feedback, one JSON completion for agent steps and scorecards. Models are
+ * tried in order and the first one that answers is piped back; a model that
+ * is rate limited or gone just moves the call to the next.
  *
  * Secrets: LLM_API_KEY (required), LLM_BASE_URL (OpenAI compatible, defaults
  * to OpenRouter), ASSIST_MODELS (comma separated, falls back to LLM_MODELS).
+ * For OpenAI: LLM_BASE_URL=https://api.openai.com/v1 and
+ * ASSIST_MODELS=gpt-5.4-mini,gpt-4.1-mini.
  */
 
 const CORS = {
@@ -23,8 +26,9 @@ const CORS = {
 const DEFAULT_MODELS =
   'qwen/qwen3.8-27b:free,z-ai/glm-5.2:free,nvidia/nemotron-3-ultra-550b-a55b:free,poolside/laguna-s-2.1:free'
 // How long a model gets to start answering. Once it streams, it may take longer.
+// A whole agent step or scorecard arrives at once, so those get longer.
 const FIRST_BYTE_MS = 30_000
-const MAX_TOKENS = 4_000
+const WHOLE_ANSWER_MS = 90_000
 
 function fail(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), {
@@ -84,7 +88,7 @@ Deno.serve(async (req) => {
   const reasons: string[] = []
   for (const model of models) {
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), FIRST_BYTE_MS)
+    const timer = setTimeout(() => controller.abort(), streams(request) ? FIRST_BYTE_MS : WHOLE_ANSWER_MS)
     try {
       const upstream = await fetch(`${baseUrl}/chat/completions`, {
         method: 'POST',
@@ -94,21 +98,22 @@ Deno.serve(async (req) => {
           'HTTP-Referer': 'https://github.com/khangpt2k6/OOP',
           'X-Title': 'Arena.vie',
         },
-        body: JSON.stringify({
-          model,
-          messages: assistantMessages(request),
-          stream: true,
-          temperature: 0.2,
-          max_tokens: MAX_TOKENS,
-          reasoning: { effort: 'low', exclude: true },
-        }),
+        body: JSON.stringify(upstreamBody(baseUrl, model, request)),
         signal: controller.signal,
       })
-      clearTimeout(timer)
       if (!upstream.ok || !upstream.body) {
-        reasons.push(`${model}: ${upstream.status}`)
+        clearTimeout(timer)
+        const detail = (await upstream.text().catch(() => '')).slice(0, 200)
+        reasons.push(`${model}: ${upstream.status}${detail ? ` ${detail}` : ''}`)
         continue
       }
+      if (!streams(request)) {
+        // Read before the timer is cleared, so a hung model falls through to the next.
+        const text = await upstream.text()
+        clearTimeout(timer)
+        return new Response(text, { headers: { ...CORS, 'Content-Type': 'application/json', 'x-model': model } })
+      }
+      clearTimeout(timer)
       return new Response(upstream.body, {
         headers: { ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'x-model': model },
       })

@@ -10,11 +10,11 @@
  * The key is kept in this browser's localStorage and sent only to the endpoint
  * the solver typed. It never goes to Supabase.
  */
-import { assistantMessages } from '../../../supabase/functions/_shared/assistant'
-import type { AssistMessage, AssistRequest } from '../../../supabase/functions/_shared/assistant'
+import { upstreamBody } from '../../../supabase/functions/_shared/assistant'
+import type { AssistMessage, AssistRequest, ToolCall } from '../../../supabase/functions/_shared/assistant'
 import { supabase } from '../supabase'
 
-export type { AssistMessage, AssistRequest }
+export type { AssistMessage, AssistRequest, ToolCall }
 export { ASSIST_LIMITS } from '../../../supabase/functions/_shared/assistant'
 
 export interface AiSettings {
@@ -110,19 +110,15 @@ async function errorText(response: Response): Promise<string> {
 
 async function open(request: AssistRequest, settings: AiSettings, signal?: AbortSignal): Promise<Response> {
   if (settings.mode === 'custom') {
-    return fetch(`${settings.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`, {
+    const baseUrl = settings.baseUrl.trim().replace(/\/+$/, '')
+    return fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${settings.apiKey.trim()}`,
         'Content-Type': 'application/json',
         'X-Title': 'Arena.vie',
       },
-      body: JSON.stringify({
-        model: settings.model.trim(),
-        messages: assistantMessages(request),
-        stream: true,
-        temperature: 0.2,
-      }),
+      body: JSON.stringify(upstreamBody(baseUrl, settings.model.trim(), request)),
       signal,
     })
   }
@@ -201,4 +197,30 @@ export async function streamAssist(
   if (buffer.trim()) take(buffer.trim())
   if (!text) throw new Error('The model sent back an empty answer. Try again, or pick another model.')
   return { model, text }
+}
+
+/**
+ * Asks for one whole answer, not streamed: an agent step (text, tool calls or
+ * both) or a scorecard. Resolves with the model that answered.
+ */
+export async function completeAssist(
+  request: AssistRequest,
+  settings: AiSettings,
+  signal?: AbortSignal,
+): Promise<{ model: string; content: string; toolCalls: ToolCall[] }> {
+  const response = await open(request, settings, signal)
+  if (!response.ok) throw new Error(await errorText(response))
+  const body = (await response.json().catch(() => null)) as {
+    model?: string
+    error?: { message?: string }
+    choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[]
+  } | null
+  if (!body) throw new Error('The model sent back something that is not JSON.')
+  if (body.error) throw new Error(body.error.message ?? 'The model stopped with an error.')
+  const message = body.choices?.[0]?.message
+  const content = message?.content ?? ''
+  const toolCalls = (message?.tool_calls ?? []).filter((call) => call.type === 'function')
+  if (!content && toolCalls.length === 0) throw new Error('The model sent back an empty answer. Try again, or pick another model.')
+  const model = body.model ?? response.headers.get('x-model') ?? (settings.mode === 'custom' ? settings.model : '')
+  return { model, content, toolCalls }
 }

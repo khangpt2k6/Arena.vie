@@ -11,10 +11,31 @@
  * No imports, so Deno and Vite can both load it as is.
  */
 
-export interface AssistMessage {
-  role: 'user' | 'assistant'
-  content: string
+export interface ToolCall {
+  id: string
+  type: 'function'
+  function: { name: string; arguments: string }
 }
+
+export interface AssistMessage {
+  role: 'user' | 'assistant' | 'tool'
+  content: string
+  /** Agent rounds only: the tools an assistant turn asked for. */
+  tool_calls?: ToolCall[]
+  /** Agent rounds only: the call a tool message answers. */
+  tool_call_id?: string
+}
+
+/**
+ * Which instructions the model gets. Absent means the chat assistant.
+ * - `design`: a system design round asking for feedback, so the shared
+ *   "files" are the prompt, the rubric and the answer.
+ * - `agent`: the coding agent, which works the repository through tools the
+ *   browser runs. Not streamed: each step is one tool call or the final word.
+ * - `grade`: the interviewer scoring a finished codebase round. Answers with
+ *   one JSON scorecard, not streamed.
+ */
+export type AssistKind = 'design' | 'agent' | 'grade'
 
 export interface AssistRequest {
   /** The problem title, for the model's bearings. */
@@ -23,12 +44,9 @@ export interface AssistRequest {
   files: Record<string, string>
   /** The conversation so far, ending with the solver's newest message. */
   messages: AssistMessage[]
-  /**
-   * Which instructions the model gets. Absent means the coding assistant. A
-   * `design` request is a system design round asking for feedback on an
-   * answer, so the shared "files" are the prompt, the rubric and the answer.
-   */
-  kind?: 'design'
+  kind?: AssistKind
+  /** Agent rounds: every path in the repository, so it knows what to read. */
+  paths?: string[]
 }
 
 export const ASSIST_LIMITS = {
@@ -38,7 +56,73 @@ export const ASSIST_LIMITS = {
   messages: 30,
   /** Characters in one message. */
   messageChars: 8_000,
+  /** An agent turn is a run of tool calls, so its history is longer. */
+  agentMessages: 120,
+  /** One agent message: a whole file written or a test run's output. */
+  agentMessageChars: 24_000,
+  /** Every agent message together. */
+  agentChars: 160_000,
+  paths: 500,
 }
+
+export const AGENT_TOOLS = [
+  {
+    type: 'function',
+    function: {
+      name: 'list_files',
+      description: 'List every file path in the repository.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'read_file',
+      description: 'Read one file from the repository, as the candidate has it right now.',
+      parameters: {
+        type: 'object',
+        properties: { path: { type: 'string', description: 'Path from the repository root, for example src/report.py' } },
+        required: ['path'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'write_file',
+      description:
+        'Replace a file with new contents, or create it. The candidate sees the diff and accepts or rejects it. Always send the whole file.',
+      parameters: {
+        type: 'object',
+        properties: {
+          path: { type: 'string' },
+          content: { type: 'string', description: 'The complete new contents of the file.' },
+          reason: { type: 'string', description: 'One line on why, shown to the candidate with the diff.' },
+        },
+        required: ['path', 'content', 'reason'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'run_command',
+      description:
+        'Run a command in the repository and get its output. Only pytest (pytest, pytest -k <word>, pytest <file>, pytest -x) and python <file> are allowed.',
+      parameters: {
+        type: 'object',
+        properties: { command: { type: 'string' } },
+        required: ['command'],
+        additionalProperties: false,
+      },
+    },
+  },
+] as const
+
+export type AgentToolName = (typeof AGENT_TOOLS)[number]['function']['name']
+const TOOL_NAMES = new Set<string>(AGENT_TOOLS.map((tool) => tool.function.name))
 
 const SYSTEM = `You are the AI assistant in a practice coding interview on Arena.vie, set up like the AI-assisted rounds Meta, Canva and Shopify run.
 
@@ -52,6 +136,19 @@ Be the pair programmer a strong engineer would want:
 - If an answer depends on a file you were not shown, name the file and ask for it instead of guessing.
 - Never claim the tests pass. You cannot run them.`
 
+const AGENT_SYSTEM = `You are the coding agent in a practice AI-assisted coding interview on Arena.vie. You work in the candidate's small Python repository through tools: list_files, read_file, write_file and run_command.
+
+The candidate is driving. Every write_file shows them a diff, and they accept or reject it. Act like a careful senior engineer pairing with them:
+- Read before you write. Start from the README spec and the files the task touches. Never guess at a file you have not read.
+- Make the smallest change that does the job, reusing what the repository already has. Send whole files to write_file.
+- After a change, run pytest (narrowed with -k or a file when that is enough) and read the output before saying anything works.
+- Do not edit tests to make them pass unless the candidate asks for exactly that.
+- If a write is rejected, stop and ask what they want instead. Do not retry the same change.
+- If the request is a question, answer it. Use tools only when they help.
+- Stay inside the task the candidate gave. No drive-by refactors.
+
+When you are done, reply in a few lines of markdown: what you changed and why, what the tests said, and anything the candidate should check or be ready to explain. No preamble.`
+
 const DESIGN_SYSTEM = `You are the interviewer in a practice system design round on Arena.vie, giving feedback after the round, the way a HubSpot or Gemini interviewer would debrief an intern or new grad candidate.
 
 You are shown the requirements the candidate was given, the rubric for each stage, and what the candidate wrote for each stage. You cannot see their diagram.
@@ -64,26 +161,123 @@ Give feedback a candidate can act on:
 - Be direct and specific. No preamble, no praise padding. Use short markdown headings and lists.
 - Never invent requirements that are not in the prompt.`
 
+const GRADE_SYSTEM = `You are the interviewer scoring a finished practice codebase round on Arena.vie, the way a Meta, Canva or Shopify interviewer scores an intern or new grad coding round.
+
+You are shown the README spec, the diff the candidate made against the starter, the files they changed, and a round report: the hidden test results, the time spent, and (in AI-assisted rounds) every prompt they sent the assistant and what the agent did.
+
+Score each dimension from 1 to 4:
+- correctness: does the code meet the spec? Anchor on the hidden tests. Under half passing is 1, most passing is 2 or 3, all passing with the edge cases handled is 4.
+- quality: readable, idiomatic Python that fits the existing code. Small focused changes over rewrites.
+- problem_solving: did they find the real cause and pick a sound approach, judged from the diff and their prompts.
+- verification: did they run tests and check results before submitting, or ship blind.
+- ai_use: AI-assisted rounds only, otherwise leave it out. High scores go to specific prompts, reviewing and rejecting bad output, and owning the code. Low scores go to pasting the task wholesale, accepting everything unread, or letting the agent edit tests.
+
+A 3 is a solid pass at intern or new grad level. Give a 4 only for work you would point to as an example. Be honest. Inflated scores teach nothing.
+
+Answer with one JSON object and nothing else:
+{
+  "verdict": "Strong hire" | "Hire" | "Lean hire" | "Lean no hire" | "No hire",
+  "summary": "two or three sentences an interviewer would write in the debrief",
+  "dimensions": [{ "key": "correctness", "score": 3, "evidence": "one or two sentences quoting the code or the report" }],
+  "strengths": ["specific thing done well"],
+  "improvements": ["specific thing to do differently next time, and how"]
+}
+Keep strengths and improvements to at most three items each. Quote file names, functions and the candidate's own prompts as evidence. Never invent requirements that are not in the README.`
+
+function fence(files: Record<string, string>): string {
+  return Object.keys(files)
+    .sort()
+    .map((path) => `### ${path}\n\`\`\`\n${files[path]}\n\`\`\``)
+    .join('\n\n')
+}
+
+type WireMessage =
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string | null; tool_calls?: ToolCall[] }
+  | { role: 'tool'; content: string; tool_call_id: string }
+
 /** The messages sent to the model: instructions, the shared files, then the conversation. */
-export function assistantMessages(
-  request: AssistRequest,
-): { role: 'system' | 'user' | 'assistant'; content: string }[] {
-  const paths = Object.keys(request.files).sort()
-  const shared = paths.length
-    ? paths.map((path) => `### ${path}\n\`\`\`\n${request.files[path]}\n\`\`\``).join('\n\n')
-    : '(No files shared yet. Ask the candidate to share the files you need.)'
-  const system = request.kind === 'design' ? DESIGN_SYSTEM : SYSTEM
+export function assistantMessages(request: AssistRequest): WireMessage[] {
+  const shared = fence(request.files)
+  let system: string
+  if (request.kind === 'agent') {
+    const paths = (request.paths ?? []).join('\n') || '(call list_files)'
+    system = `${AGENT_SYSTEM}\n\nProblem: ${request.problem}\n\nFiles in the repository:\n${paths}${shared ? `\n\n${shared}` : ''}`
+  } else if (request.kind === 'grade') {
+    system = `${GRADE_SYSTEM}\n\nProblem: ${request.problem}\n\n${shared}`
+  } else {
+    const body = shared || '(No files shared yet. Ask the candidate to share the files you need.)'
+    system = `${request.kind === 'design' ? DESIGN_SYSTEM : SYSTEM}\n\nProblem: ${request.problem}\n\nFiles shared with you:\n\n${body}`
+  }
   return [
-    { role: 'system', content: `${system}\n\nProblem: ${request.problem}\n\nFiles shared with you:\n\n${shared}` },
-    ...request.messages.map((message) => ({ role: message.role, content: message.content })),
+    { role: 'system', content: system },
+    ...request.messages.map((message): WireMessage => {
+      if (message.role === 'tool') return { role: 'tool', content: message.content, tool_call_id: message.tool_call_id ?? '' }
+      if (message.role === 'assistant' && message.tool_calls?.length) {
+        return { role: 'assistant', content: message.content || null, tool_calls: message.tool_calls }
+      }
+      return { role: message.role, content: message.content }
+    }),
   ]
+}
+
+/** Chat and design feedback stream as they are written. Agent steps and scorecards come back whole. */
+export function streams(request: AssistRequest): boolean {
+  return request.kind !== 'agent' && request.kind !== 'grade'
+}
+
+const MAX_TOKENS: Record<AssistKind | 'chat', number> = { chat: 4_000, design: 4_000, agent: 8_000, grade: 3_000 }
+
+// Reasoning models that take no temperature: o3, o4-mini, gpt-5, gpt-5-mini and the like.
+const NO_TEMPERATURE = /(^|\/)(o\d(-mini|-pro)?|gpt-5(-mini|-nano|-pro|-codex)?)(-\d{4}-\d\d-\d\d)?$/i
+
+/**
+ * The body for an OpenAI compatible /chat/completions call. Smooths over the
+ * differences that matter: OpenRouter takes `reasoning` and `max_tokens`,
+ * OpenAI wants `max_completion_tokens` and rejects parameters it does not know.
+ */
+export function upstreamBody(baseUrl: string, model: string, request: AssistRequest): Record<string, unknown> {
+  const openRouter = /openrouter\.ai/i.test(baseUrl)
+  const openAi = /api\.openai\.com/i.test(baseUrl)
+  const body: Record<string, unknown> = {
+    model,
+    messages: assistantMessages(request),
+    stream: streams(request),
+  }
+  if (!NO_TEMPERATURE.test(model)) body.temperature = 0.2
+  body[openAi ? 'max_completion_tokens' : 'max_tokens'] = MAX_TOKENS[request.kind ?? 'chat']
+  if (openRouter) body.reasoning = { effort: 'low', exclude: true }
+  if (request.kind === 'agent') {
+    body.tools = AGENT_TOOLS
+    body.tool_choice = 'auto'
+    // One call at a time, so a write the candidate rejects stops the run.
+    body.parallel_tool_calls = false
+  }
+  if (request.kind === 'grade') body.response_format = { type: 'json_object' }
+  return body
+}
+
+function validToolCalls(value: unknown): value is ToolCall[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= 8 &&
+    value.every((call) => {
+      if (typeof call !== 'object' || call === null) return false
+      const { id, type, function: fn } = call as Record<string, unknown>
+      if (typeof id !== 'string' || type !== 'function' || typeof fn !== 'object' || fn === null) return false
+      const { name, arguments: args } = fn as Record<string, unknown>
+      return typeof name === 'string' && TOOL_NAMES.has(name) && typeof args === 'string'
+    })
+  )
 }
 
 /** The request if it is well formed and inside the limits, otherwise why not. */
 export function validateAssist(body: unknown): AssistRequest | string {
   if (typeof body !== 'object' || body === null) return 'The request is not an object.'
-  const { problem, files, messages, kind } = body as Record<string, unknown>
-  if (kind !== undefined && kind !== 'design') return 'The request kind is unknown.'
+  const { problem, files, messages, kind, paths } = body as Record<string, unknown>
+  if (kind !== undefined && kind !== 'design' && kind !== 'agent' && kind !== 'grade') return 'The request kind is unknown.'
+  const agent = kind === 'agent'
   if (typeof problem !== 'string' || problem.length > 200) return 'The problem title is missing.'
   if (typeof files !== 'object' || files === null || Array.isArray(files)) return 'The files are missing.'
   let chars = 0
@@ -92,19 +286,35 @@ export function validateAssist(body: unknown): AssistRequest | string {
     chars += text.length
   }
   if (chars > ASSIST_LIMITS.fileChars) return 'The shared files are too large. Share fewer of them.'
+  if (paths !== undefined) {
+    if (!agent || !Array.isArray(paths) || paths.length > ASSIST_LIMITS.paths) return 'The path list is malformed.'
+    if (!paths.every((path) => typeof path === 'string' && path.length <= 300)) return 'The path list is malformed.'
+  }
   if (!Array.isArray(messages) || messages.length === 0) return 'There is no message to answer.'
-  if (messages.length > ASSIST_LIMITS.messages) return 'The conversation is too long. Clear it and start again.'
+  const maxMessages = agent ? ASSIST_LIMITS.agentMessages : ASSIST_LIMITS.messages
+  const maxChars = agent ? ASSIST_LIMITS.agentMessageChars : ASSIST_LIMITS.messageChars
+  if (messages.length > maxMessages) return 'The conversation is too long. Clear it and start again.'
+  let total = 0
   for (const message of messages) {
     if (typeof message !== 'object' || message === null) return 'A message is malformed.'
-    const { role, content } = message as Record<string, unknown>
-    if (role !== 'user' && role !== 'assistant') return 'A message has an unknown role.'
-    if (typeof content !== 'string' || content.length > ASSIST_LIMITS.messageChars) return 'A message is too long.'
+    const { role, content, tool_calls, tool_call_id } = message as Record<string, unknown>
+    if (role !== 'user' && role !== 'assistant' && !(agent && role === 'tool')) return 'A message has an unknown role.'
+    if (typeof content !== 'string' || content.length > maxChars) return 'A message is too long.'
+    total += content.length
+    if (tool_calls !== undefined) {
+      if (!agent || role !== 'assistant' || !validToolCalls(tool_calls)) return 'A tool call is malformed.'
+      for (const call of tool_calls) total += call.function.arguments.length
+    }
+    if (role === 'tool' && (typeof tool_call_id !== 'string' || tool_call_id.length > 100)) return 'A tool result is malformed.'
   }
-  if ((messages[messages.length - 1] as AssistMessage).role !== 'user') return 'The last message must be yours.'
+  if (agent && total > ASSIST_LIMITS.agentChars) return 'The agent conversation is too long. Clear it and start again.'
+  const last = (messages[messages.length - 1] as AssistMessage).role
+  if (last !== 'user' && !(agent && last === 'tool')) return 'The last message must be yours.'
   return {
     problem,
     files: files as Record<string, string>,
     messages: messages as AssistMessage[],
-    ...(kind === 'design' ? { kind: 'design' as const } : {}),
+    ...(kind ? { kind: kind as AssistKind } : {}),
+    ...(paths ? { paths: paths as string[] } : {}),
   }
 }
