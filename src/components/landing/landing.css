@@ -21,9 +21,84 @@ html:has(.landing) {
   scroll-padding-top: 5rem;
 }
 
-/* :root in front so this wins over the theme blocks in index.css whichever
-   stylesheet the bundler puts first. */
+/* The page is one ground per theme, never bands of both. Sections were
+   written against two palettes: the night tokens for the hero and pricing
+   bands, the paper tokens for the rest. Both are pointed at the same ground
+   here, so a light page is light from the hero to the footer and a dark page
+   is dark the whole way. --l-glass is the colour of glass and hairlines: white
+   on the night, violet ink on paper. :root in front so these win over the
+   theme blocks in index.css whichever stylesheet the bundler puts first. */
 :root .landing {
+  --color-night: #faf9ff;
+  --color-night-2: #efe9ff;
+  --color-night-raised: #ffffff;
+  --color-night-ink: var(--color-ink);
+  --color-night-muted: var(--color-muted);
+  --color-night-line: rgb(60 40 120 / 0.12);
+  --color-sky: #0891b2;
+  --l-glass: 60 40 120;
+  --l-mark-2: #7c3aed;
+  --l-mark-3: #c026d3;
+
+  --color-surface: var(--color-night);
+  --color-surface-alt: #f4f1fc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .landing {
+    --color-night: #0a0812;
+    --color-night-2: #1b1433;
+    --color-night-raised: #151024;
+    --color-night-ink: #f5f3ff;
+    --color-night-muted: #b7b0cc;
+    --color-night-line: rgb(183 176 204 / 0.18);
+    --color-sky: #67e8f9;
+    --l-glass: 255 255 255;
+    --l-mark-2: #a78bfa;
+    --l-mark-3: #f0abfc;
+
+    --color-brand: #a78bfa;
+    --color-brand-dark: #8b5cf6;
+    --color-brand-soft: #1e1638;
+    --color-brand-ring: #4c3a8a;
+    --color-on-brand: #0d0820;
+    --color-amber-text: #f0abfc;
+
+    --color-ink: var(--color-night-ink);
+    --color-ink-soft: #d6d0ea;
+    --color-muted: var(--color-night-muted);
+    --color-line: rgb(183 176 204 / 0.12);
+    --color-line-strong: rgb(183 176 204 / 0.22);
+    --color-surface: var(--color-night);
+    --color-surface-alt: #110d1d;
+    --owl-shadow: rgb(0 0 0 / 0.55);
+
+    --color-easy: #2dd4bf;
+    --color-medium: #fbbf24;
+    --color-hard: #f87171;
+    --color-grade-pass: #2dd4bf;
+    --color-grade-part: #fbbf24;
+    --color-grade-fail: #f87171;
+
+    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
+    --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
+    --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
+    --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
+
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .landing {
+  --color-night: #0a0812;
+  --color-night-2: #1b1433;
+  --color-night-raised: #151024;
+  --color-night-ink: #f5f3ff;
+  --color-night-muted: #b7b0cc;
+  --color-night-line: rgb(183 176 204 / 0.18);
+  --color-sky: #67e8f9;
+  --l-glass: 255 255 255;
+  --l-mark-2: #a78bfa;
+  --l-mark-3: #f0abfc;
+
   --color-brand: #a78bfa;
   --color-brand-dark: #8b5cf6;
   --color-brand-soft: #1e1638;
@@ -36,8 +111,6 @@ html:has(.landing) {
   --color-muted: var(--color-night-muted);
   --color-line: rgb(183 176 204 / 0.12);
   --color-line-strong: rgb(183 176 204 / 0.22);
-  /* The page itself is the hero's own night, so a band edge never shows. A
-     raised panel is one step up, the scoreboard's colour. */
   --color-surface: var(--color-night);
   --color-surface-alt: #110d1d;
   --owl-shadow: rgb(0 0 0 / 0.55);
@@ -54,15 +127,6 @@ html:has(.landing) {
   --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
   --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
 
-  --vip-glow: rgb(255 184 28 / 0.6);
-  --vip-spark: #ffd24a;
-  --vip-text-from: #ffe48f;
-  --vip-text-to: #ffae1a;
-  --vip-card-from: rgb(255 200 60 / 0.14);
-  --vip-card-to: rgb(255 150 20 / 0.06);
-  --vip-card-ring: rgb(255 196 60 / 0.42);
-  --vip-sheen: rgb(255 236 170 / 0.22);
-
   color-scheme: dark;
 }
 
@@ -72,8 +136,6 @@ html:has(.landing) {
   background: var(--color-surface);
   color: var(--color-ink);
 }
-/* The body shows past the last section on an overscroll bounce. */
-html:has(.landing) body { background: var(--color-night); }
 
 /* ---------- type ---------- */
 
@@ -96,7 +158,7 @@ html:has(.landing) body { background: var(--color-night); }
 /* The amber stroke under the hero's last words. It draws in once, left to
    right, and clones per line so a wrapped phrase is underlined on both. */
 .l-mark .l-word {
-  background-image: linear-gradient(90deg, var(--color-sky), #a78bfa, var(--color-amber), var(--color-sky));
+  background-image: linear-gradient(90deg, var(--color-sky), var(--l-mark-2), var(--l-mark-3), var(--color-sky));
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -206,12 +268,12 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 /* The second action on a night band. */
 .l-ghost {
   border-color: var(--color-night-line);
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(var(--l-glass) / 0.04);
   color: var(--color-night-ink);
 }
 .l-ghost:hover {
-  border-color: rgb(255 255 255 / 0.3);
-  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(var(--l-glass) / 0.3);
+  background: rgb(var(--l-glass) / 0.1);
 }
 .l-ghost:focus-visible {
   outline: 2px solid var(--color-sky);
@@ -280,7 +342,7 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 }
 .l-navlink:hover {
   color: var(--color-night-ink);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--l-glass) / 0.06);
 }
 .l-navlink:focus-visible {
   outline: 2px solid var(--color-sky);
@@ -292,12 +354,12 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
    control and not the tokens. */
 .landing-header .btn-icon {
   border-color: var(--color-night-line);
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(var(--l-glass) / 0.05);
   color: var(--color-night-ink);
 }
 .landing-header .btn-icon:hover:not(:disabled) {
-  border-color: rgb(255 255 255 / 0.3);
-  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(var(--l-glass) / 0.3);
+  background: rgb(var(--l-glass) / 0.12);
   color: #fff;
 }
 .landing-header .btn-icon:focus-visible { outline-color: var(--color-sky); }
@@ -487,7 +549,7 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 /* On a night band the chrome is night too, so a light screenshot is the only
    bright thing on the stage. */
 .l-frame[data-tone="night"] {
-  border-color: rgb(255 255 255 / 0.12);
+  border-color: rgb(var(--l-glass) / 0.12);
   background: var(--color-night-raised);
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.2),
@@ -495,10 +557,10 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
     0 0 120px -30px color-mix(in srgb, var(--color-royal) 70%, transparent);
 }
 .l-frame[data-tone="night"] .l-frame-bar {
-  border-bottom-color: rgb(255 255 255 / 0.08);
+  border-bottom-color: rgb(var(--l-glass) / 0.08);
   background: var(--color-night-raised);
 }
-.l-frame[data-tone="night"] .l-frame-dots > span { background: rgb(255 255 255 / 0.18); }
+.l-frame[data-tone="night"] .l-frame-dots > span { background: rgb(var(--l-glass) / 0.18); }
 .l-frame[data-tone="night"] .l-frame-title { color: var(--color-night-muted); }
 
 /* ---------- scoreboard ---------- */
@@ -509,7 +571,7 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--l-glass) / 0.1);
   border-radius: 18px;
   background: var(--color-night-raised);
   color: var(--color-night-ink);
@@ -536,7 +598,7 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   width: 2.4ch;
   border-radius: 6px;
   vertical-align: -0.02em;
-  background-color: rgb(255 255 255 / 0.08);
+  background-color: rgb(var(--l-glass) / 0.08);
   background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-amber) 35%, transparent) 50%, transparent 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
@@ -549,7 +611,7 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--color-amber);
+  color: var(--color-amber-text);
 }
 
 /* ---------- fight card ---------- */
@@ -697,8 +759,8 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 }
 .l-step:focus { outline: none; }
 
-/* Light captures on a dark page: a paper frame gets a night bezel and the
-   picture is dimmed a step, so a white app screen is no longer the brightest
+/* A paper frame gets a bezel in the page's raised colour, and on the dark
+   page the picture is dimmed a step, so a white app screen is no longer the brightest
    thing in view. Night frames already sit in the dark. */
 .l-frame:not([data-tone="night"]) {
   border-color: var(--color-night-line);
@@ -714,7 +776,10 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   overflow: hidden;
   border-radius: 8px;
 }
-.l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
+}
+:root[data-theme="dark"] .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 
 /* ---------- how it works ---------- */
 
@@ -750,18 +815,18 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   width: 100%;
   border: 1px solid var(--color-night-line);
   border-radius: 0.8rem;
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--l-glass) / 0.06);
   color: var(--color-night-ink);
   padding: 0 1rem;
   font-size: 15px;
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 .l-field::placeholder { color: var(--color-night-muted); opacity: 0.8; }
-.l-field:hover { border-color: rgb(255 255 255 / 0.3); }
+.l-field:hover { border-color: rgb(var(--l-glass) / 0.3); }
 .l-field:focus {
   outline: none;
   border-color: var(--color-amber);
-  background: rgb(255 255 255 / 0.09);
+  background: rgb(var(--l-glass) / 0.09);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber) 30%, transparent);
 }
 .l-field[aria-invalid="true"] { border-color: var(--color-hard); }
@@ -1239,9 +1304,9 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 /* Pro: the plans are cards that turn a little toward the cursor (motion.ts
    writes --tilt-x and --tilt-y), and the amber buttons catch a passing glint. */
 .l-plan {
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--l-glass) / 0.1);
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.03);
+  background: rgb(var(--l-glass) / 0.03);
   padding: 1.25rem;
 }
 [data-tilt] {

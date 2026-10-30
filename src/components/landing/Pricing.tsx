@@ -52,7 +52,7 @@ export function Pricing() {
               <ul className="mt-4 grid gap-3">
                 {free(stats?.algorithms ?? null).map((item) => (
                   <li key={item} className="flex gap-3 text-[15px] leading-6 text-night-muted">
-                    <span className="l-check bg-white/10 text-night-ink">
+                    <span className="l-check bg-night-ink/10 text-night-ink">
                       <Check className="h-3 w-3" />
                     </span>
                     {item}
@@ -85,7 +85,7 @@ export function Pricing() {
           <div className="l-perch right-2 top-20 -translate-y-[66%] sm:right-6">
             <Owl mood="graduate" size={124} motion="idle" alt="The owl in a graduation cap" />
           </div>
-          <div ref={tilt} className="rounded-[20px] border border-white/10 bg-night-raised p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
+          <div ref={tilt} className="rounded-[20px] border border-night-line bg-night-raised p-6 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
             <h3 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-night-ink max-sm:pr-24">
               Get VIP
             </h3>
@@ -99,7 +99,7 @@ export function Pricing() {
               Rather not pay by card? Ask the admin,{' '}
               <a
                 href={`mailto:${ADMIN_CONTACT.email}?subject=${encodeURIComponent('Arena.vie VIP access')}`}
-                className="font-semibold text-night-ink underline decoration-white/30 underline-offset-2"
+                className="font-semibold text-night-ink underline decoration-night-ink/30 underline-offset-2"
               >
                 {ADMIN_CONTACT.name}
               </a>
