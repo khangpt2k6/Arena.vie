@@ -9,36 +9,36 @@
    a second copy of the stylesheet. The two blocks under it are the only places
    a colour is stated twice.
 
-   Paper and ink with a little of the owl's navy in them. The owl's royal
-   blue is the one accent, kept rare so it reads; its amber eye is a spark,
+   Neutral zinc paper and ink. Violet is the one accent, kept rare so it
+   reads; the aurora runs cyan to violet to purple, and pink is a spark,
    never a fill. Green is left to mean a passing test, so the brand never
    competes with a verdict. */
 @theme {
-  --color-brand: #1f55d0;
-  --color-brand-dark: #173f9e;
-  --color-brand-soft: #e8eefc;
-  --color-brand-ring: #a6bcf2;
+  --color-brand: #6d3cf5;
+  --color-brand-dark: #5320d6;
+  --color-brand-soft: #f1ecff;
+  --color-brand-ring: #c7b5fb;
 
   /* The aurora ramp. Gradients and SVG stops only, never text. */
-  --color-aurora-1: #3a9bf2;
-  --color-aurora-2: #1f62e0;
-  --color-aurora-3: #2d4fc8;
-  --color-aurora-4: #1a3487;
+  --color-aurora-1: #22d3ee;
+  --color-aurora-2: #7c5cff;
+  --color-aurora-3: #a855f7;
+  --color-aurora-4: #4c1d95;
 
   /* The owl's eyes. Sparkles and small warm accents beside the blue. */
-  --color-owl-eye: #f29a0e;
-  --color-owl-navy: #0f2a6b;
+  --color-owl-eye: #f472b6;
+  --color-owl-navy: #1e1145;
 
-  --color-ink: #0f1729;
-  --color-ink-soft: #3c475a;
-  --color-muted: #636e83;
-  --color-line: #e0e6ef;
-  --color-line-strong: #ccd5e2;
+  --color-ink: #0b0b12;
+  --color-ink-soft: #3f3f4a;
+  --color-muted: #6b6b78;
+  --color-line: #e7e7ec;
+  --color-line-strong: #d4d4dc;
   --color-surface: #ffffff;
-  --color-surface-alt: #f1f5fb;
+  --color-surface-alt: #f6f6f9;
   /* The owl's drop shadow. Navy on the light paper so it reads as the owl's
      own colour, plain black on the dark surface where navy would vanish. */
-  --owl-shadow: rgb(15 42 107 / 0.22);
+  --owl-shadow: rgb(30 17 69 / 0.22);
 
   --color-easy: #0f9f8f;
   --color-medium: #e29a00;
@@ -70,8 +70,8 @@
   --color-accent-3: #b45309;
   --color-accent-4: #57534a;
 
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
 }
 
 /* The landing page's night arena (src/components/landing). Kept as its own
@@ -84,41 +84,41 @@
    on night 8.3:1, navy on amber 8.3:1, sky on night 8.0:1, amber text on
    white 5.5:1. Royal is a glow, never text. */
 @theme {
-  --color-night: #0a1a3f;
-  --color-night-2: #13306f;
-  --color-night-raised: #10275a;
-  --color-night-ink: #f4f7fd;
-  --color-night-muted: #aebce0;
-  --color-night-line: rgb(174 188 224 / 0.18);
-  --color-royal: #1f5fd6;
-  --color-sky: #8fb0ff;
-  --color-amber: #f4a422;
-  --color-amber-hover: #ffb84d;
-  --color-on-amber: #0a1a3f;
+  --color-night: #0a0812;
+  --color-night-2: #1b1433;
+  --color-night-raised: #151024;
+  --color-night-ink: #f5f3ff;
+  --color-night-muted: #b7b0cc;
+  --color-night-line: rgb(183 176 204 / 0.18);
+  --color-royal: #7c3aed;
+  --color-sky: #67e8f9;
+  --color-amber: #f0abfc;
+  --color-amber-hover: #f5c6fd;
+  --color-on-amber: #0a0812;
   /* Amber that can carry small text on the paper. The dark blocks below lift
      it back to the eye colour. */
-  --color-amber-text: #9a5a00;
+  --color-amber-text: #a21caf;
 
-  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --color-amber-text: #f4a422; }
+  :root:not([data-theme="light"]) { --color-amber-text: #f0abfc; }
 }
-:root[data-theme="dark"] { --color-amber-text: #f4a422; }
+:root[data-theme="dark"] { --color-amber-text: #f0abfc; }
 
 /* Everything below was a literal hex somewhere in this file. Naming them is
    what makes a second theme a list of values rather than a second stylesheet.
    Grouped by what they belong to, not by colour. */
 :root {
-  --scroll-thumb: #ccd5e2;
+  --scroll-thumb: #d4d4dc;
   --scroll-thumb-hover: #b5bfcb;
 
   /* Depth. Shadows carry a little slate so they sit on the paper. */
   --shadow-card: 0 1px 0 rgb(18 24 32 / 0.04), 0 10px 30px -18px rgb(24 35 48 / 0.25);
   --shadow-pop: 0 1px 0 rgb(18 24 32 / 0.05), 0 18px 36px -18px rgb(24 35 48 / 0.34);
   --shadow-float: 0 2px 6px rgb(18 24 32 / 0.06), 0 16px 40px -14px rgb(24 35 48 / 0.3);
-  --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.2);
+  --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.2);
 
   /* The dot grid on the page ground. */
   --ground-dot: rgb(18 24 32 / 0.08);
@@ -128,9 +128,9 @@
 
   /* A live session's chrome. See the room section further down for why it is
      a dark band even in the light theme. */
-  --room-bar: #0b1838;
-  --room-bar-raised: #14254f;
-  --room-bar-disc: #1d305e;
+  --room-bar: #0f0c1a;
+  --room-bar-raised: #1a1528;
+  --room-bar-disc: #261f38;
   --room-bar-line: rgb(255 255 255 / 0.1);
   --room-bar-text: #eaeff6;
   --room-bar-dim: #96a0ad;
@@ -138,7 +138,7 @@
   /* The band separates itself by being darker than the page. In the dark theme
      that is no longer available, so the signal moves to this edge. */
   --room-bar-edge: transparent;
-  --room-code-hover: #1b2d5a;
+  --room-code-hover: #241c36;
   --room-code-text: #ffffff;
 
   /* The room's neutral ramp: the shell's cool slate paper and ink,
@@ -192,19 +192,19 @@
      dark page is one night palette with the landing's navy bands. Measured on
      the card surface: ink 15.3, secondary ink 10.0, muted 6.1, brand 7.1. */
   :root:not([data-theme="light"]) {
-    --color-brand: #6aa5ff;
-    --color-brand-dark: #4b88f5;
-    --color-brand-soft: #13224a;
-    --color-brand-ring: #29468c;
-    --color-on-brand: #071637;
+    --color-brand: #a78bfa;
+    --color-brand-dark: #8b5cf6;
+    --color-brand-soft: #1e1638;
+    --color-brand-ring: #4c3a8a;
+    --color-on-brand: #0d0820;
 
-    --color-ink: #eaf0fa;
-    --color-ink-soft: #b8c4dc;
-    --color-muted: #8a99b8;
-    --color-line: #1c2a4d;
-    --color-line-strong: #2a3b63;
-    --color-surface: #0d1833;
-    --color-surface-alt: #081127;
+    --color-ink: #ececf1;
+    --color-ink-soft: #bdbdc9;
+    --color-muted: #8e8e9c;
+    --color-line: #24242e;
+    --color-line-strong: #33333f;
+    --color-surface: #131318;
+    --color-surface-alt: #0b0b0f;
     --owl-shadow: rgb(0 0 0 / 0.55);
 
     /* Lifted, because the light theme's teal, amber and red are all too dark
@@ -213,21 +213,21 @@
     --color-medium: #fbbf24;
     --color-hard: #f87171;
 
-    --scroll-thumb: #2a3b63;
-    --scroll-thumb-hover: #3a4d7a;
+    --scroll-thumb: #33333f;
+    --scroll-thumb-hover: #45455a;
 
     --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
     --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
     --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-    --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.22);
+    --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
 
     --ground-dot: rgb(234 239 246 / 0.06);
 
-    --room-bar: #081330;
-    --room-bar-raised: #112043;
-    --room-bar-disc: #1c2b54;
+    --room-bar: #0c0a14;
+    --room-bar-raised: #17131f;
+    --room-bar-disc: #221c30;
     --room-bar-under: rgb(255 255 255 / 0.06);
-    --room-bar-edge: rgb(31 85 208 / 0.55);
+    --room-bar-edge: rgb(109 60 245 / 0.55);
 
     --room-ground: #020406;
     --room-inset: #090c10;
@@ -264,40 +264,40 @@
    on purpose: both selectors carry the same specificity, so source order is
    what makes the toggle beat the operating system. */
 :root[data-theme="dark"] {
-  --color-brand: #6aa5ff;
-  --color-brand-dark: #4b88f5;
-  --color-brand-soft: #13224a;
-  --color-brand-ring: #29468c;
-  --color-on-brand: #071637;
+  --color-brand: #a78bfa;
+  --color-brand-dark: #8b5cf6;
+  --color-brand-soft: #1e1638;
+  --color-brand-ring: #4c3a8a;
+  --color-on-brand: #0d0820;
 
-  --color-ink: #eaf0fa;
-  --color-ink-soft: #b8c4dc;
-  --color-muted: #8a99b8;
-  --color-line: #1c2a4d;
-  --color-line-strong: #2a3b63;
-  --color-surface: #0d1833;
-  --color-surface-alt: #081127;
+  --color-ink: #ececf1;
+  --color-ink-soft: #bdbdc9;
+  --color-muted: #8e8e9c;
+  --color-line: #24242e;
+  --color-line-strong: #33333f;
+  --color-surface: #131318;
+  --color-surface-alt: #0b0b0f;
   --owl-shadow: rgb(0 0 0 / 0.55);
 
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
   --color-hard: #f87171;
 
-  --scroll-thumb: #2a3b63;
-  --scroll-thumb-hover: #3a4d7a;
+  --scroll-thumb: #33333f;
+  --scroll-thumb-hover: #45455a;
 
   --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
   --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
   --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-  --glow-brand: 0 0 0 4px rgb(31 85 208 / 0.22);
+  --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
 
   --ground-dot: rgb(234 239 246 / 0.06);
 
-  --room-bar: #081330;
-  --room-bar-raised: #112043;
-  --room-bar-disc: #1c2b54;
+  --room-bar: #0c0a14;
+  --room-bar-raised: #17131f;
+  --room-bar-disc: #221c30;
   --room-bar-under: rgb(255 255 255 / 0.06);
-  --room-bar-edge: rgb(31 85 208 / 0.55);
+  --room-bar-edge: rgb(109 60 245 / 0.55);
 
   --room-ground: #020406;
   --room-inset: #090c10;
@@ -341,8 +341,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* JetBrains Mono draws != as a single not-equal glyph (and >=, ->, ...) by
-   default. Code here is meant to be typed back in an interview, so it shows
+/* Coding fonts can draw != as a single not-equal glyph (and >=, ->, ...). Code here is meant to be typed back in an interview, so it shows
    the characters that are actually in the source. */
 code, pre, kbd, samp, .font-mono, .grade-diff-body { font-variant-ligatures: none; }
 
@@ -451,7 +450,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .btn-amber:hover:not(:disabled) {
     transform: translateY(-1px);
     background: var(--color-brand-dark);
-    box-shadow: var(--glow-brand), inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 18px -10px rgb(29 78 216 / 0.6);
+    box-shadow: var(--glow-brand), inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 18px -10px rgb(83 32 214 / 0.6);
   }
 
   .btn-outline {
@@ -594,7 +593,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   }
 }
 
-/* The statement. Jakarta sets wide, so the leading is a little shorter than a
+/* The statement. Geist sets wide, so the leading is a little shorter than a
    serif would want and inline code steps down to sit level with the words. */
 .prose-problem { @apply text-[15px] leading-[1.72] text-ink-soft; }
 .prose-problem > :first-child { @apply mt-0; }
@@ -739,9 +738,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 @keyframes ring-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(31 85 208 / 0.45); }
-  70%  { box-shadow: 0 0 0 10px rgb(31 85 208 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(31 85 208 / 0); }
+  0%   { box-shadow: 0 0 0 0 rgb(109 60 245 / 0.45); }
+  70%  { box-shadow: 0 0 0 10px rgb(109 60 245 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(109 60 245 / 0); }
 }
 
 @keyframes bar-grow {
@@ -1142,9 +1141,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* Both run with fill-mode both and a per hop delay, so a chain lights up one
    class at a time and then stays lit. */
 @keyframes class-map-node {
-  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(31 85 208 / 0); }
-  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(31 85 208 / 0.18); }
-  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(31 85 208 / 0.35); }
+  from { opacity: 0.4; transform: none; box-shadow: 0 0 0 0 rgb(109 60 245 / 0); }
+  60%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px rgb(109 60 245 / 0.18); }
+  to   { opacity: 1; transform: none; box-shadow: 0 0 0 2px rgb(109 60 245 / 0.35); }
 }
 
 @keyframes class-map-edge {
@@ -1378,9 +1377,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 /* Live means the channel is subscribed and the document is syncing. */
 @keyframes room-live-pulse {
-  0%   { box-shadow: 0 0 0 0 rgb(31 85 208 / 0.55); }
-  70%  { box-shadow: 0 0 0 7px rgb(31 85 208 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(31 85 208 / 0); }
+  0%   { box-shadow: 0 0 0 0 rgb(109 60 245 / 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgb(109 60 245 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(109 60 245 / 0); }
 }
 
 @keyframes room-blink {
@@ -1520,7 +1519,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* A quiet status chip on a tile: proctoring with no flags, setting up. The
    tile is a picture or the white sheet, so the chip brings its own navy. */
 .room-chip {
-  background: rgb(10 26 63 / 0.78);
+  background: rgb(10 8 18 / 0.78);
   color: var(--color-night-ink);
 }
 
@@ -1630,8 +1629,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   overflow-y: auto;
   padding: 1rem;
   background:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(31 95 214 / 0.35), transparent 70%),
-    radial-gradient(40rem 24rem at 110% 110%, rgb(244 164 34 / 0.12), transparent 70%),
+    radial-gradient(60rem 30rem at 15% -10%, rgb(124 58 237 / 0.35), transparent 70%),
+    radial-gradient(40rem 24rem at 110% 110%, rgb(240 171 252 / 0.12), transparent 70%),
     var(--color-night);
 }
 

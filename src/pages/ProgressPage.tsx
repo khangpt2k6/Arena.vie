@@ -74,9 +74,9 @@ function AuroraGradient({ id }: { id: string }) {
   return (
     <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
       <stop offset="0" stopColor="#7cc4ff" />
-      <stop offset="0.45" stopColor="#3a9bf2" />
-      <stop offset="0.8" stopColor="#1f62e0" />
-      <stop offset="1" stopColor="#f29a0e" />
+      <stop offset="0.45" stopColor="#22d3ee" />
+      <stop offset="0.8" stopColor="#7c5cff" />
+      <stop offset="1" stopColor="#f472b6" />
     </linearGradient>
   )
 }
@@ -128,7 +128,7 @@ function SolvedHero({
                 strokeDasharray="100"
                 strokeDashoffset={100 - percent}
                 className="animate-ring-draw"
-                style={{ filter: 'drop-shadow(0 0 6px rgb(58 155 242 / 0.5))' }}
+                style={{ filter: 'drop-shadow(0 0 6px rgb(34 211 238 / 0.5))' }}
               />
             )}
           </svg>

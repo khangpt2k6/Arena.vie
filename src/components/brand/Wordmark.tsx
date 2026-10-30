@@ -2,9 +2,9 @@
  * The brand lockup for the app's own chrome: the owl logo with "Arena.vie"
  * beside it, the same lockup the landing page uses.
  *
- * The name is set in Bricolage Grotesque at its heaviest, tracked tight,
+ * The name is set in Geist at its heaviest, tracked tight,
  * because the owl is drawn the same way: flat, bold and angular. ".vie" takes
- * the owl's royal blue and the dot takes its amber eyes.
+ * the brand violet and the dot takes the pink spark.
  *
  * The image is decorative because the name is right next to it. Wrap the
  * lockup in a link with `wordmark-link` and an accessible name; the owl tips

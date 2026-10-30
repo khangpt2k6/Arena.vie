@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Owl } from './Owl'
 import { Sparkle } from './brand/Sparkle'
 
-const COLORS = ['#3a9bf2', '#1f55d0', '#0f2a6b', '#f29a0e', '#ffb938', '#bfd3fb']
+const COLORS = ['#22d3ee', '#6d3cf5', '#1e1145', '#f472b6', '#f0abfc', '#ddd6fe']
 
 function Confetti({ pieces = 40 }: { pieces?: number }) {
   const items = useMemo(

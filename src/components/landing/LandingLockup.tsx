@@ -2,10 +2,10 @@
  * The owl logo with "Arena.vie" set beside it, for the landing page's header
  * and footer.
  *
- * The name is in Bricolage Grotesque at its heaviest, tracked tight, because
+ * The name is in Geist at its heaviest, tracked tight, because
  * the owl is drawn the same way: flat, bold and angular. ".vie" takes the
- * owl's royal blue and the dot takes its amber eyes. On a night band the
- * blue lifts to sky so it still reads.
+ * brand violet and the dot takes the pink spark. On a night band the
+ * violet lifts to cyan so it still reads.
  *
  * The image is decorative (alt="") because the words are right next to it;
  * the link around the lockup carries the accessible name.
