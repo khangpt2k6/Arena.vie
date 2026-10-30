@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { streams, upstreamBody, validateAssist } from '../_shared/assistant.ts'
 
 /**
- * The assistant for AI-assisted rounds, on the server's key.
+ * The assistant for AI-assisted rounds and Ask Owl, on the server's key.
  *
  * Pipes the upstream answer straight through, so the browser parses one
  * format whichever path it took: server-sent events for chat and design
@@ -47,7 +47,7 @@ async function rejectCaller(req: Request): Promise<string | null> {
   const { data } = await client.auth.getUser(token)
   if (!data.user) return 'Sign in to use the assistant.'
   if (data.user.is_anonymous) return 'Sign in with an account to use the assistant.'
-  // The AI round is a VIP track. Asked as the caller, so an admin counts too.
+  // Every AI feature is VIP. Asked as the caller, so an admin counts too.
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
   if (anonKey) {
     const asCaller = createClient(url, anonKey, {
@@ -55,7 +55,7 @@ async function rejectCaller(req: Request): Promise<string | null> {
       global: { headers: { Authorization: `Bearer ${token}` } },
     })
     const { data: plan } = await asCaller.rpc('my_plan')
-    if (!(plan as { vip?: boolean } | null)?.vip) return 'The AI round is part of VIP.'
+    if (!(plan as { vip?: boolean } | null)?.vip) return 'The AI assistant is part of VIP.'
   }
   return null
 }

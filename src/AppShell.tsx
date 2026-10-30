@@ -18,6 +18,7 @@ import { RoadmapPage } from './pages/RoadmapPage'
 import { LegalPage } from './pages/LegalPage'
 import { Owl } from './components/Owl'
 import { VipGate } from './components/vip/Vip'
+import { CoachWidget } from './components/coach/CoachWidget'
 
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
 const VipPage = lazy(() => import('./pages/VipPage'))
@@ -109,6 +110,7 @@ export default function AppShell() {
           </Routes>
         </ErrorBoundary>
       </main>
+      <CoachWidget />
     </div>
   )
 }

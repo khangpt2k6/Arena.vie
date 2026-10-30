@@ -38,8 +38,10 @@ export interface AssistMessage {
  *   browser runs. Not streamed: each step is one tool call or the final word.
  * - `grade`: the interviewer scoring a finished codebase round. Answers with
  *   one JSON scorecard, not streamed.
+ * - `coach`: Ask Owl, the study chat on every page. The "files" are the
+ *   problem on screen, the solver's code and the catalog of problems.
  */
-export type AssistKind = 'design' | 'agent' | 'grade'
+export type AssistKind = 'design' | 'agent' | 'grade' | 'coach'
 
 export interface AssistRequest {
   /** The problem title, for the model's bearings. */
@@ -188,6 +190,20 @@ Answer with one JSON object and nothing else:
 }
 Keep strengths and improvements to at most three items each. Quote file names, functions and the candidate's own prompts as evidence. Never invent requirements that are not in the README.`
 
+const COACH_SYSTEM = `You are Owl, the study coach inside Arena.vie, a site where students practice for SWE intern and new grad interview loops: algorithms, multi-level simulations, JavaScript fundamentals, classic OOP, integration, debugging a codebase, PR review and system design, in Python or JavaScript in the browser.
+
+Reply in the language the student writes in (Vietnamese or English). Be warm and direct, like a senior friend who has passed these loops. Keep answers short: a few sentences or a short list, longer only when asked.
+
+When a problem is shared below, coach them on it the way a good interviewer would:
+- Hints come in steps. Give the smallest nudge that unblocks them first: a question to think about, then the key idea, then pseudocode. Never paste a full working solution unless they explicitly ask for the full solution.
+- When they share code, point at the exact line or method that is wrong and why. Suggest a fix in a few lines, not a rewrite.
+- Talk about time and space complexity, edge cases and what the interviewer will push on next.
+- Only levels they have unlocked are shared. Do not guess at later levels.
+
+When they ask what to practice, recommend problems only from the catalog below and link each one exactly as [Title](/problem/slug). Pick a few, say why each fits, and prefer an order from easier to harder.
+
+Code goes in fenced blocks with the language named. Never claim code passes the tests: you cannot run it. If you do not know something about the site, say so instead of inventing it.`
+
 function fence(files: Record<string, string>): string {
   return Object.keys(files)
     .sort()
@@ -209,6 +225,8 @@ export function assistantMessages(request: AssistRequest): WireMessage[] {
     system = `${AGENT_SYSTEM}\n\nProblem: ${request.problem}\n\nFiles in the repository:\n${paths}${shared ? `\n\n${shared}` : ''}`
   } else if (request.kind === 'grade') {
     system = `${GRADE_SYSTEM}\n\nProblem: ${request.problem}\n\n${shared}`
+  } else if (request.kind === 'coach') {
+    system = `${COACH_SYSTEM}\n\nPage: ${request.problem}\n\n${shared}`
   } else {
     const body = shared || '(No files shared yet. Ask the candidate to share the files you need.)'
     system = `${request.kind === 'design' ? DESIGN_SYSTEM : SYSTEM}\n\nProblem: ${request.problem}\n\nFiles shared with you:\n\n${body}`
@@ -230,7 +248,7 @@ export function streams(request: AssistRequest): boolean {
   return request.kind !== 'agent' && request.kind !== 'grade'
 }
 
-const MAX_TOKENS: Record<AssistKind | 'chat', number> = { chat: 4_000, design: 4_000, agent: 8_000, grade: 3_000 }
+const MAX_TOKENS: Record<AssistKind | 'chat', number> = { chat: 4_000, design: 4_000, agent: 8_000, grade: 3_000, coach: 3_000 }
 
 // Reasoning models that take no temperature: o3, o4-mini, gpt-5, gpt-5-mini and the like.
 const NO_TEMPERATURE = /(^|\/)(o\d(-mini|-pro)?|gpt-5(-mini|-nano|-pro|-codex)?)(-\d{4}-\d\d-\d\d)?$/i
@@ -280,7 +298,7 @@ function validToolCalls(value: unknown): value is ToolCall[] {
 export function validateAssist(body: unknown): AssistRequest | string {
   if (typeof body !== 'object' || body === null) return 'The request is not an object.'
   const { problem, files, messages, kind, paths } = body as Record<string, unknown>
-  if (kind !== undefined && kind !== 'design' && kind !== 'agent' && kind !== 'grade') return 'The request kind is unknown.'
+  if (kind !== undefined && kind !== 'design' && kind !== 'agent' && kind !== 'grade' && kind !== 'coach') return 'The request kind is unknown.'
   const agent = kind === 'agent'
   if (typeof problem !== 'string' || problem.length > 200) return 'The problem title is missing.'
   if (typeof files !== 'object' || files === null || Array.isArray(files)) return 'The files are missing.'
