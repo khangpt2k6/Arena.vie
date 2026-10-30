@@ -5,8 +5,9 @@ import type { AgentHost, ProposedWrite } from '../../lib/ai/agent'
 import { ASSIST_LIMITS } from '../../lib/ai/assistant'
 import type { AiSettings, AssistMessage, ToolCall } from '../../lib/ai/assistant'
 import { lineDiff } from './diff'
-import { Answer } from './AssistantPanel'
-import { Chip, Composer, TimelineItem, UserPrompt, shortModel } from './assistantUi'
+import { Answer, modelLabel } from './AssistantPanel'
+import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, TimelineItem, UserPrompt } from './assistantUi'
+import type { Starter } from './assistantUi'
 import type { Dot } from './assistantUi'
 
 /** The page's side of the agent: its files and its runtime. Writes land only after Accept. */
@@ -17,10 +18,10 @@ export interface AgentWorkspace {
   run(command: string): Promise<{ output: string; code: number }>
 }
 
-const STARTERS = [
-  'Read the README and run the tests. What fails, and why?',
-  'Fix the first failing test with the smallest change you can.',
-  'Explain how the code for Stage 1 fits together before we change it.',
+const STARTERS: Starter[] = [
+  { icon: ICONS.search, label: 'Why are the tests failing?', prompt: 'Read the README and run the tests. What fails, and why?' },
+  { icon: ICONS.wrench, label: 'Fix the first failing test', prompt: 'Fix the first failing test with the smallest change you can.' },
+  { icon: ICONS.book, label: 'Explain Stage 1 first', prompt: 'Explain how the code for Stage 1 fits together before we change it.' },
 ]
 
 /** Lines shown of a tool's output before "+N lines". */
@@ -205,6 +206,7 @@ export function AgentChat({
   model,
   onModel,
   onOpenSettings,
+  onBusyChange,
   clearSignal,
 }: {
   slug: string
@@ -217,6 +219,7 @@ export function AgentChat({
   model: string
   onModel: (model: string) => void
   onOpenSettings: () => void
+  onBusyChange?: (busy: boolean) => void
   /** Bumped by the panel's Clear button. */
   clearSignal: number
 }) {
@@ -239,6 +242,7 @@ export function AgentChat({
   autoRef.current = autoAccept
 
   useEffect(() => saveAgentChat(slug, messages), [messages, slug])
+  useEffect(() => onBusyChange?.(busy), [busy, onBusyChange])
   useEffect(
     () => () => {
       abort.current?.abort()
@@ -258,7 +262,7 @@ export function AgentChat({
   useEffect(() => {
     const box = scroller.current
     if (box) box.scrollTop = box.scrollHeight
-  }, [messages, pending, busy])
+  }, [messages, pending, busy, error])
   useEffect(() => {
     if (!busy) return
     const timer = window.setInterval(() => tick((n) => n + 1), 1000)
@@ -402,63 +406,53 @@ export function AgentChat({
     })
   })
 
-  const modelLabel = shortModel(model || (settings.mode === 'custom' ? settings.model : 'server model'))
-
   return (
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3.5 py-3">
-        {messages.length === 0 && !busy ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-[12.5px] leading-[1.55] text-muted">
-              The agent reads your files, runs the tests and proposes edits. Each edit waits for your yes unless you turn on auto-accept, and every step stays on the timeline. You own the code: be ready to explain each change.
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {STARTERS.map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  onClick={() => {
-                    setInput(starter)
-                    field.current?.focus()
-                  }}
-                  className="press rounded-lg border border-line px-3 py-2 text-left text-[12.5px] text-ink-soft hover:border-brand-ring hover:bg-brand-soft/40 hover:text-ink"
-                >
-                  {starter}
-                </button>
-              ))}
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className={`${COLUMN} h-full`}>
+          {messages.length === 0 && !busy ? (
+            <EmptyState
+              title="Hand the agent a task"
+              hint="It reads, runs tests and asks before editing."
+              starters={STARTERS}
+              onPick={(prompt) => {
+                setInput(prompt)
+                field.current?.focus()
+              }}
+            />
+          ) : (
+            <div className="flex flex-col gap-3 pb-2">
+              {rows}
+              {pending && (
+                <TimelineItem dot="ask" last>
+                  <Permission change={pending.change} onDecide={decide} />
+                </TimelineItem>
+              )}
+              {busy && !pending && (
+                <TimelineItem dot="busy" last>
+                  <span className="text-[12px] text-muted">
+                    <span className="mr-1 inline-block animate-spin text-brand">*</span>
+                    Working {seconds(Date.now() - startedAt)}
+                    <span className="ml-1.5 rounded border border-line px-1 font-mono text-[10px]">esc</span> to stop
+                  </span>
+                </TimelineItem>
+              )}
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2.5">
-            {rows}
-            {pending && (
-              <TimelineItem dot="ask" last>
-                <Permission change={pending.change} onDecide={decide} />
-              </TimelineItem>
-            )}
-            {busy && !pending && (
-              <TimelineItem dot="busy" last>
-                <span className="text-[12px] text-muted">
-                  <span className="mr-1 inline-block animate-spin text-brand">*</span>
-                  Working... {seconds(Date.now() - startedAt)} <span className="text-muted/80">(esc to stop)</span>
-                </span>
-              </TimelineItem>
-            )}
-          </div>
-        )}
-        {error && (
-          <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
-            {error}
-          </p>
-        )}
+          )}
+          {error && (
+            <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="shrink-0 p-2.5 pt-1">
+      <div className={`${COLUMN} shrink-0 px-3 pt-1 pb-3`}>
         {blocked ? (
           <button
             type="button"
             onClick={onOpenSettings}
-            className="press w-full rounded-xl border border-dashed border-line px-3 py-2.5 text-left text-[12.5px] text-muted hover:text-ink"
+            className="press w-full rounded-2xl border border-dashed border-line px-3 py-3 text-left text-[12.5px] text-muted hover:text-ink"
           >
             {blocked}
           </button>
@@ -470,21 +464,19 @@ export function AgentChat({
             onStop={stop}
             busy={busy}
             inputRef={field}
-            placeholder={busy ? 'The agent is working...' : 'Give the agent a task (Enter to send)'}
+            placeholder={busy ? 'Working...' : 'Ask the agent...'}
             chips={
               <>
                 <Chip
                   active={autoAccept}
                   onClick={() => setAutoAccept((value) => !value)}
-                  title={autoAccept ? 'Edits apply without asking. The scorecard sees this.' : 'Every edit waits for your yes.'}
+                  title={autoAccept ? 'Edits apply without asking. The scorecard sees this.' : 'Every edit waits for your yes. Click to auto-accept.'}
                 >
-                  <svg viewBox="0 0 16 16" className="h-3 w-3 shrink-0" fill="none" aria-hidden>
-                    <path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8l1-5.5Z" fill={autoAccept ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                  </svg>
-                  {autoAccept ? 'Auto-accept edits' : 'Ask before edits'}
+                  <Icon path={autoAccept ? ICONS.bolt : ICONS.hand} className="h-3 w-3" filled={autoAccept} />
+                  {autoAccept ? 'Auto-edit' : 'Ask first'}
                 </Chip>
                 <Chip onClick={onOpenSettings} title="Model and key settings">
-                  <span className="truncate font-mono font-normal">{modelLabel}</span>
+                  <span className="truncate">{modelLabel(model, settings)}</span>
                 </Chip>
               </>
             }

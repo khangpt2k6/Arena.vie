@@ -14,7 +14,8 @@ import {
 import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
 import type { Files } from './workspaceState'
 import { AgentChat } from './AgentPanel'
-import { Chip, Composer, TimelineItem, UserPrompt, shortModel } from './assistantUi'
+import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, IconButton, TimelineItem, UserPrompt, shortModel } from './assistantUi'
+import type { Starter } from './assistantUi'
 import type { AgentWorkspace } from './AgentPanel'
 
 const FENCE = /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g
@@ -74,11 +75,17 @@ function loadMode(): Mode {
   }
 }
 
-const STARTERS = [
-  'Walk me through how this repo is laid out.',
-  'Which file should I read first for Stage 1, and why?',
-  'Here is the failing test output. What is the root cause?',
+const STARTERS: Starter[] = [
+  { icon: ICONS.book, label: 'How is this repo laid out?', prompt: 'Walk me through how this repo is laid out.' },
+  { icon: ICONS.search, label: 'Where do I start for Stage 1?', prompt: 'Which file should I read first for Stage 1, and why?' },
+  { icon: ICONS.wrench, label: 'Explain a failing test', prompt: 'Here is the failing test output. What is the root cause?\n\n' },
 ]
+
+/** The model chip's text: the model that last answered, or where answers will come from. */
+export function modelLabel(model: string, settings: AiSettings): string {
+  if (model) return shortModel(model)
+  return settings.mode === 'custom' ? shortModel(settings.model) : 'Arena.vie AI'
+}
 
 export function Answer({ text }: { text: string }) {
   const html = useMemo(() => renderAnswer(text), [text])
@@ -93,10 +100,12 @@ export function Answer({ text }: { text: string }) {
 
 export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; onSave: (next: AiSettings) => void; onCancel: () => void }) {
   const [draft, setDraft] = useState(initial)
-  const field = 'w-full rounded-md border border-line bg-surface-alt/60 px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-brand'
+  const field =
+    'w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-brand-ring focus:shadow-[0_0_0_3px_var(--color-brand-soft)]'
+  const label = 'flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted'
   return (
-    <div className="animate-slide-in flex flex-col gap-3 border-b border-line px-3.5 py-3">
-      <div className="flex gap-1.5" role="radiogroup" aria-label="Where the assistant runs">
+    <div className="animate-slide-in mx-3 mt-2 flex flex-col gap-3 rounded-xl border border-line bg-surface-alt/50 p-3">
+      <div className="flex rounded-lg bg-surface-alt p-0.5" role="radiogroup" aria-label="Where the assistant runs">
         {(['server', 'custom'] as const).map((mode) => (
           <button
             key={mode}
@@ -104,52 +113,44 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
             role="radio"
             aria-checked={draft.mode === mode}
             onClick={() => setDraft({ ...draft, mode })}
-            className={`press flex-1 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ring-1 ring-inset ${draft.mode === mode ? 'bg-brand-soft text-ink ring-brand-ring' : 'text-muted ring-line hover:text-ink'}`}
+            className={`press flex-1 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${draft.mode === mode ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
           >
-            {mode === 'server' ? 'Arena.vie server' : 'My own key'}
+            {mode === 'server' ? 'Arena.vie' : 'Own key'}
           </button>
         ))}
       </div>
       {draft.mode === 'server' ? (
-        <p className="text-[12px] leading-[1.5] text-muted">Uses the site's key when the server has one. Needs a signed in account.</p>
+        <p className="text-[12px] text-muted">Runs on the site's key. Needs a signed in VIP account.</p>
       ) : (
         <>
-          <label className="flex flex-col gap-1 text-[11.5px] font-semibold text-ink-soft">
-            Endpoint (OpenAI compatible)
+          <label className={label}>
+            Endpoint
             <input className={field} value={draft.baseUrl} onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })} spellCheck={false} />
           </label>
-          <label className="flex flex-col gap-1 text-[11.5px] font-semibold text-ink-soft">
+          <label className={label}>
             API key
             <input
               className={field}
               type="password"
               value={draft.apiKey}
               onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
-              placeholder="sk-or-..."
+              placeholder="sk-..."
               autoComplete="off"
               spellCheck={false}
             />
           </label>
-          <label className="flex flex-col gap-1 text-[11.5px] font-semibold text-ink-soft">
+          <label className={label}>
             Model
-            <input
-              className={field}
-              value={draft.model}
-              onChange={(event) => setDraft({ ...draft, model: event.target.value })}
-              placeholder="openrouter/auto"
-              spellCheck={false}
-            />
+            <input className={field} value={draft.model} onChange={(event) => setDraft({ ...draft, model: event.target.value })} placeholder="gpt-5.4-mini" spellCheck={false} />
           </label>
-          <p className="text-[11.5px] leading-[1.5] text-muted">
-            The key stays in this browser and goes only to that endpoint. OpenRouter has free models (ids ending in <code>:free</code>).
-          </p>
+          <p className="text-[11.5px] text-muted">Any OpenAI compatible endpoint. The key never leaves this browser.</p>
         </>
       )}
       <div className="flex justify-end gap-1.5">
-        <button type="button" onClick={onCancel} className="press rounded-md px-2.5 py-1 text-[12px] font-semibold text-muted hover:text-ink">
+        <button type="button" onClick={onCancel} className="press rounded-lg px-3 py-1 text-[12px] font-semibold text-muted hover:text-ink">
           Cancel
         </button>
-        <button type="button" onClick={() => onSave(draft)} className="btn-amber press h-7 px-3 text-[12px]">
+        <button type="button" onClick={() => onSave(draft)} className="btn-amber press h-7 px-3.5 text-[12px]">
           Save
         </button>
       </div>
@@ -161,7 +162,7 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
  * The assistant in an AI-assisted round, in two modes. Chat is set up the way
  * Meta's round sets it up: it reads the files you share and answers, and it
  * cannot touch the editor. Agent works the repository itself through tools,
- * with every write waiting for your Accept.
+ * with every write waiting for your yes. Either can go fullscreen.
  */
 export function AssistantPanel({
   slug,
@@ -170,6 +171,7 @@ export function AssistantPanel({
   tabs,
   signedIn,
   workspace,
+  onBusyChange,
 }: {
   slug: string
   title: string
@@ -178,6 +180,8 @@ export function AssistantPanel({
   tabs: string[]
   signedIn: boolean
   workspace: AgentWorkspace
+  /** Whether the agent is mid-run, for the page's leave warning. */
+  onBusyChange?: (busy: boolean) => void
 }) {
   const [messages, setMessages] = useState<AssistMessage[]>(() => loadChat(slug))
   const [input, setInput] = useState('')
@@ -190,8 +194,10 @@ export function AssistantPanel({
   const [confirmClear, setConfirmClear] = useState(false)
   const [mode, setMode] = useState<Mode>(loadMode)
   const [agentClears, setAgentClears] = useState(0)
+  const [full, setFull] = useState(false)
   const abort = useRef<AbortController | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => saveChat(slug, messages), [messages, slug])
   useEffect(() => () => abort.current?.abort(), [])
@@ -199,7 +205,7 @@ export function AssistantPanel({
   useEffect(() => {
     const box = scroller.current
     if (box) box.scrollTop = box.scrollHeight
-  }, [messages, partial])
+  }, [messages, partial, error])
 
   const shared = useMemo(() => {
     const paths =
@@ -276,12 +282,16 @@ export function AssistantPanel({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
-        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-brand" fill="none" aria-hidden>
-          <path d="M8 1.8 9.4 6.6 14.2 8 9.4 9.4 8 14.2 6.6 9.4 1.8 8l4.8-1.4L8 1.8Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-        </svg>
-        <div className="flex rounded-md bg-surface-alt p-0.5" role="tablist" aria-label="Assistant mode">
+    <div
+      data-full={full}
+      onKeyDown={(event) => {
+        // The agent's own Esc (stop a run) goes first and marks the event handled.
+        if (event.key === 'Escape' && full && !event.defaultPrevented) setFull(false)
+      }}
+      className={`group flex min-h-0 flex-col bg-surface ${full ? 'animate-backdrop-in fixed inset-0 z-50' : 'h-full'}`}
+    >
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-2.5">
+        <div className="flex rounded-lg bg-surface-alt p-0.5" role="tablist" aria-label="Assistant mode">
           {(['chat', 'agent'] as const).map((value) => (
             <button
               key={value}
@@ -289,50 +299,34 @@ export function AssistantPanel({
               role="tab"
               aria-selected={mode === value}
               onClick={() => pickMode(value)}
-              className={`press rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] ${mode === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
-              title={value === 'chat' ? 'Answers in chat. Cannot touch your files.' : 'Reads files, runs tests and proposes edits you accept.'}
+              className={`press flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${mode === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
+              title={value === 'chat' ? 'Answers questions. Cannot touch your files.' : 'Reads files, runs tests, edits with your yes.'}
             >
-              {value}
+              <Icon path={value === 'chat' ? ICONS.spark : ICONS.bolt} className="h-3.5 w-3.5" />
+              {value === 'chat' ? 'Chat' : 'Agent'}
             </button>
           ))}
         </div>
         <span className="ml-auto flex items-center gap-0.5">
-          {(mode === 'agent' || messages.length > 0) && (
-            <button
-              type="button"
-              onClick={clear}
-              className={`press rounded-md px-2 py-1 text-[11.5px] font-semibold ${confirmClear ? 'bg-hard/10 text-hard' : 'text-muted hover:text-ink'}`}
-            >
-              {confirmClear ? 'Clear chat?' : 'Clear'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setEditingSettings((value) => !value)}
-            className={`press grid h-7 w-7 place-items-center rounded-md ${editingSettings ? 'bg-surface-alt text-ink' : 'text-muted hover:text-ink'}`}
-            title="Assistant settings"
-            aria-label="Assistant settings"
-          >
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden>
-              <path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              <circle cx="10" cy="4.5" r="1.6" stroke="currentColor" strokeWidth="1.4" />
-              <circle cx="6" cy="11.5" r="1.6" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </button>
+          <IconButton label={confirmClear ? 'Click again to clear' : 'New conversation'} path={ICONS.plus} onClick={clear} danger={confirmClear} />
+          <IconButton label="Settings" path={ICONS.sliders} onClick={() => setEditingSettings((value) => !value)} active={editingSettings} />
+          <IconButton label={full ? 'Exit fullscreen (Esc)' : 'Fullscreen'} path={full ? ICONS.collapse : ICONS.expand} onClick={() => setFull((value) => !value)} />
         </span>
       </div>
 
       {editingSettings && (
-        <Settings
-          initial={settings}
-          onCancel={() => setEditingSettings(false)}
-          onSave={(next) => {
-            setSettings(next)
-            saveAiSettings(next)
-            setEditingSettings(false)
-            setError('')
-          }}
-        />
+        <div className={COLUMN}>
+          <Settings
+            initial={settings}
+            onCancel={() => setEditingSettings(false)}
+            onSave={(next) => {
+              setSettings(next)
+              saveAiSettings(next)
+              setEditingSettings(false)
+              setError('')
+            }}
+          />
+        </div>
       )}
 
       {/* Both modes stay mounted, so switching never cuts off a run in progress. */}
@@ -346,61 +340,56 @@ export function AssistantPanel({
           model={model}
           onModel={setModel}
           onOpenSettings={() => setEditingSettings(true)}
+          onBusyChange={onBusyChange}
           clearSignal={agentClears}
         />
       </div>
 
       <div className={`${mode === 'chat' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col`}>
-        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3.5 py-3">
-          {messages.length === 0 && !busy ? (
-            <div className="flex flex-col gap-3">
-              <p className="text-[12.5px] leading-[1.55] text-muted">
-                It reads the files you share and answers here. It cannot edit your files or run the tests: paste what you keep, run the tests, and be ready to explain every line.
-              </p>
-              <div className="flex flex-col gap-1.5">
-                {STARTERS.map((starter) => (
-                  <button
-                    key={starter}
-                    type="button"
-                    onClick={() => setInput(starter)}
-                    className="press rounded-lg border border-line px-3 py-2 text-left text-[12.5px] text-ink-soft hover:border-brand-ring hover:bg-brand-soft/40 hover:text-ink"
-                  >
-                    {starter}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2.5">
-              {messages.map((message, index) =>
-                message.role === 'user' ? (
-                  <UserPrompt key={index} text={message.content} at={message.at} />
-                ) : (
-                  <TimelineItem key={index} dot="text" last>
-                    <Answer text={message.content} />
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <div className={`${COLUMN} h-full`}>
+            {messages.length === 0 && !busy ? (
+              <EmptyState
+                title="Ask about the code"
+                hint="Reads the files you share. Never edits."
+                starters={STARTERS}
+                onPick={(prompt) => {
+                  setInput(prompt)
+                  field.current?.focus()
+                }}
+              />
+            ) : (
+              <div className="flex flex-col gap-3 pb-2">
+                {messages.map((message, index) =>
+                  message.role === 'user' ? (
+                    <UserPrompt key={index} text={message.content} at={message.at} />
+                  ) : (
+                    <TimelineItem key={index} dot="text" last>
+                      <Answer text={message.content} />
+                    </TimelineItem>
+                  ),
+                )}
+                {busy && (
+                  <TimelineItem dot={partial ? 'text' : 'busy'} last>
+                    {partial ? <Answer text={partial} /> : <span className="text-[12px] text-muted">Thinking...</span>}
                   </TimelineItem>
-                ),
-              )}
-              {busy && (
-                <TimelineItem dot={partial ? 'text' : 'busy'} last>
-                  {partial ? <Answer text={partial} /> : <span className="text-[12px] text-muted">Thinking...</span>}
-                </TimelineItem>
-              )}
-            </div>
-          )}
-          {error && (
-            <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
-              {error}
-            </p>
-          )}
+                )}
+              </div>
+            )}
+            {error && (
+              <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="shrink-0 p-2.5 pt-1">
+        <div className={`${COLUMN} shrink-0 px-3 pt-1 pb-3`}>
           {blocked ? (
             <button
               type="button"
               onClick={() => setEditingSettings(true)}
-              className="press w-full rounded-xl border border-dashed border-line px-3 py-2.5 text-left text-[12.5px] text-muted hover:text-ink"
+              className="press w-full rounded-2xl border border-dashed border-line px-3 py-3 text-left text-[12.5px] text-muted hover:text-ink"
             >
               {blocked}
             </button>
@@ -412,21 +401,22 @@ export function AssistantPanel({
               onStop={() => abort.current?.abort()}
               busy={busy}
               disabled={tooBig}
-              placeholder={tooBig ? 'Too much shared. Switch to open tabs.' : 'Ask the assistant (Enter to send)'}
+              inputRef={field}
+              placeholder={tooBig ? 'Too much shared. Share open tabs only.' : 'Ask anything...'}
               chips={
                 <>
                   <Chip
                     onClick={() => setShare(share === 'open' ? 'all' : 'open')}
                     active={share === 'all'}
-                    title={`Shared with the assistant:\n${Object.keys(shared).join('\n')}`}
+                    title={`${share === 'open' ? 'Sharing open tabs. Click to share every file.' : 'Sharing every file. Click to share open tabs only.'}\n\n${Object.keys(shared).join('\n')}`}
                   >
-                    {share === 'open' ? 'Open tabs' : 'Every file'}
-                    <span className={`font-mono font-normal ${tooBig ? 'text-hard' : ''}`}>
-                      {Object.keys(shared).length} files, {Math.ceil(sharedChars / 1000)}k
+                    <Icon path={ICONS.files} className="h-3 w-3" />
+                    <span className={tooBig ? 'text-hard' : ''}>
+                      {Object.keys(shared).length} {share === 'open' ? 'open' : 'all'}
                     </span>
                   </Chip>
                   <Chip onClick={() => setEditingSettings(true)} title="Model and key settings">
-                    <span className="truncate font-mono font-normal">{shortModel(model || (settings.mode === 'custom' ? settings.model : 'server model'))}</span>
+                    <span className="truncate">{modelLabel(model, settings)}</span>
                   </Chip>
                 </>
               }

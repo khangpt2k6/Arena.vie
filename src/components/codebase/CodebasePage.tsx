@@ -8,6 +8,7 @@ import { judge } from '../../lib/judge'
 import type { CaseResult, JudgeResult } from '../../lib/judge'
 import { clearDraft, getDraft, getProgress, recordSubmission, saveDraft } from '../../lib/storage'
 import { useProblemProgress } from '../../hooks/useProgress'
+import { useLeaveGuard } from '../../hooks/useLeaveGuard'
 import { useAuth } from '../../lib/auth'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { highlightCodeBlocks, handleCodeCopy } from '../../lib/highlight'
@@ -103,6 +104,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.innerWidth < 760)
   const [explorerOpen, setExplorerOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 760)
   const [assistantOpen, setAssistantOpen] = useState(true)
+  const [agentBusy, setAgentBusy] = useState(false)
+  // The files as last submitted this sitting, so the leave warning knows what is new.
+  const [submittedDraft, setSubmittedDraft] = useState<string | null>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const requestSeq = useRef(0)
   // The agent reads and runs against the files as they are this instant, not
@@ -137,6 +141,12 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   }, [files, problem.slug, starter])
 
   const changed = useMemo(() => changes(starter, files), [files, starter])
+  const draftNow = useMemo(() => encodeDraft(starter, files), [files, starter])
+  const unsubmitted = changed.size > 0 && draftNow !== submittedDraft
+  const leaveDialog = useLeaveGuard(
+    agentBusy || unsubmitted,
+    agentBusy ? 'The agent is still working and will stop. Your code is saved.' : 'Your code is saved, but these changes are not submitted yet.',
+  )
   const paths = useMemo(() => Object.keys(files), [files])
   const index = problems.findIndex((entry) => entry.slug === problem.slug)
   const previousProblem = index > 0 ? problems[index - 1] : undefined
@@ -241,6 +251,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     setNotice('')
     setPanel('results')
     setJudging(true)
+    setSubmittedDraft(encodeDraft(starter, files))
     setResult(null)
     setLive([])
     setProgressLabel('Booting Python')
@@ -558,6 +569,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       tabs={tabs.filter((key) => !key.startsWith(SOLUTION))}
       signedIn={Boolean(session)}
       workspace={agentWorkspace}
+      onBusyChange={setAgentBusy}
     />
   ) : null
 
@@ -704,6 +716,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         />
       </div>
 
+      {leaveDialog}
       <Celebration
         details={celebration}
         onClose={() => setCelebration(null)}
