@@ -289,7 +289,7 @@ export function DescriptionPanel({
                 {FORMAT_NOTE[problem.format]}
                 {problem.leetcode?.levels[0].kind === 'function' &&
                   (problem.format === 'coderpad' && problem.padClass
-                    ? ` Write the methods on class ${problem.padClass}, the class the round hands over.`
+                    ? ` Implement the methods in the provided ${problem.padClass} class.`
                     : ' Write each function at the top level of the file; where the statement says class Solution, that is the LeetCode version.')}
               </p>
             )}

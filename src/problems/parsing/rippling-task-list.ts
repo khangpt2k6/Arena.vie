@@ -9,32 +9,34 @@ import starterPython from './rippling-task-list.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A task list arrives as a list of dictionaries, one per task, exported from
-a tool that is not careful. A key can be missing, and a value can be
-<code>""</code> or <code>None</code> (<code>null</code> in JavaScript). Both
-mean the field is not set.</p>
+<p>You are given a list of tasks. Each task is represented as a dictionary.</p>
+<p>A field is <strong>unset</strong> when its key is missing or its value is
+<code>None</code> (<code>null</code> in JavaScript) or <code>""</code>.</p>
 <pre><code>{"id": 3, "description": "Fix login bug", "due_date": "2026-06-05",
  "create_time": "1200", "is_high_priority": "true", "status": None}</code></pre>
 <ul>
-  <li><code>id</code>: always present. A positive integer, unique in the list.</li>
-  <li><code>description</code>: always present. Free text, may contain spaces and punctuation.</li>
-  <li><code>due_date</code>: a date written <code>YYYY-MM-DD</code>, or not set: the task has no due date.</li>
-  <li><code>create_time</code>: always present. A non-negative integer, or the same number as a string of digits.</li>
-  <li><code>is_high_priority</code>: <code>True</code> or <code>False</code>, or the strings <code>"true"</code> or <code>"false"</code>. Not set means not high priority.</li>
-  <li><code>assignee</code>: who picked the task up. Not set means nobody has.</li>
-  <li><code>status</code>: <code>"pending"</code>, <code>"started"</code> or <code>"completed"</code>. Not set means pending.</li>
-  <li><code>parent_id</code>: the id of the task this one belongs to, as a number or a string of digits. Not set means it has no parent.</li>
+  <li><code>id</code>: always set. A positive integer, unique in the list.</li>
+  <li><code>description</code>: always set. Free text that may contain spaces and punctuation.</li>
+  <li><code>due_date</code>: a <code>YYYY-MM-DD</code> date. Unset means the task has no due date.</li>
+  <li><code>create_time</code>: always set. A non-negative integer, given as a number or a string of digits.</li>
+  <li><code>is_high_priority</code>: <code>True</code>, <code>False</code>, <code>"true"</code> or <code>"false"</code>. Unset means not high priority.</li>
+  <li><code>assignee</code>: the person working on the task. Unset means unassigned.</li>
+  <li><code>status</code>: <code>"pending"</code>, <code>"started"</code> or <code>"completed"</code>. Unset means <code>"pending"</code>.</li>
+  <li><code>parent_id</code>: the id of this task's parent, given as a number or a string of digits. Unset means no parent.</li>
 </ul>
-<p>A printed task is one line: a status mark, the id, the description and
-the due date in brackets, then <code> !</code> at the end when the task is
-high priority. The mark is <code>[ ]</code> for a pending task and
-<code>[~]</code> for a started one. A task with no due date prints
-<code>(no due date)</code>. Single spaces separate the parts:</p>
+<p>Each task prints as one line, with parts separated by single spaces:</p>
+<ul>
+  <li>The status mark: <code>[ ]</code> for pending, <code>[~]</code> for started.</li>
+  <li>The id.</li>
+  <li>The description.</li>
+  <li><code>(due YYYY-MM-DD)</code>, or <code>(no due date)</code> if the due date is unset.</li>
+  <li><code>!</code> if the task is high priority. Omitted otherwise.</li>
+</ul>
 <pre><code>[ ] 2 Write spec (due 2026-06-01)
 [~] 3 Fix login bug (no due date) !</code></pre>
-<p>Each level adds one method to <code>class TaskManager</code> (one function
-in JavaScript). Each takes the list of tasks and returns the printed lines in
-order.</p>
+<p>Implement the following methods in the provided <code>TaskManager</code>
+class (top-level functions in JavaScript). Each level adds one method. Every
+method takes the list of tasks and returns the printed lines, in order.</p>
 `
 
 const source = `
@@ -97,18 +99,24 @@ export const ripplingTaskList: Problem = {
       goal: 'One comparator, no completed tasks, no duplicates',
       description: 'Print the open tasks in order, each pair of duplicates once.',
       statement: `
-<p>Given <code>tasks</code>, return the lines to print, one per task, in
-print order.</p>
+<p>Implement <code>printTasks(tasks)</code>. Return one line per printed task,
+in print order.</p>
 <ul>
   <li>Completed tasks are not printed.</li>
-  <li>Print order: the earlier <code>due_date</code> first, and every task with no due date after every task that has one. On the same due date (or none), high priority tasks come first. Then the smaller <code>create_time</code>, then the smaller <code>id</code>.</li>
+  <li><strong>Print order</strong>, by each rule in turn:
+    <ol>
+      <li>Earlier <code>due_date</code> first. Tasks with no due date come after all tasks with one.</li>
+      <li>High priority before not high priority.</li>
+      <li>Smaller <code>create_time</code> first.</li>
+      <li>Smaller <code>id</code> first.</li>
+    </ol>
+  </li>
   <li><code>create_time</code> and <code>id</code> compare as numbers, so <code>"950"</code> comes before <code>1000</code>.</li>
-  <li>Two tasks are duplicates when their <code>description</code> and their <code>due_date</code> are exactly equal, and two tasks with no due date have equal due dates. Case and spaces count. Of a set of duplicates, only the first in print order is printed.</li>
-  <li>Completed tasks are set aside before looking for duplicates, so a completed task never hides an open one.</li>
+  <li>Two tasks are <strong>duplicates</strong> if their <code>description</code> and <code>due_date</code> are exactly equal (case and spaces count). Two unset due dates are equal. Of a set of duplicates, print only the first in print order.</li>
+  <li>Remove completed tasks before checking for duplicates. A completed task never hides an open one.</li>
 </ul>
-<p>In this level no task has a <code>parent_id</code> or an
-<code>assignee</code> set.</p>
-<p>Write <code>printTasks(tasks)</code>.</p>
+<p>In this level, <code>parent_id</code> and <code>assignee</code> are unset
+for every task.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -116,9 +124,8 @@ print order.</p>
   <li>Every task follows the field rules above. Numbers, as numbers or digit strings, have no leading zeros.</li>
   <li><code>1 &lt;= id &lt;= 10<sup>9</sup></code> and <code>0 &lt;= create_time &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> the interviewer reads your comparator before
-running anything. Can you state the whole order as one sort key, and drop
-the duplicates in the same pass that prints?</p>
+<p><strong>Follow-up:</strong> can you express the whole order as a single
+sort key, and remove duplicates in the same pass that prints?</p>
 `,
     },
     {
@@ -128,27 +135,26 @@ the duplicates in the same pass that prints?</p>
       goal: 'Print each subtask right after its parent',
       description: 'Nest one level of subtasks under their parents.',
       statement: `
-<p>Now a task can be a subtask: its <code>parent_id</code> is the id of
-another task. Return the lines to print with every subtask right after its
-parent.</p>
+<p>Tasks can now be subtasks. A subtask's <code>parent_id</code> is the id of
+another task.</p>
+<p>Implement <code>printTaskTree(tasks)</code>. Return the printed lines with
+each subtask directly under its parent.</p>
 <ul>
-  <li>Everything from level 1 still holds: completed tasks are not printed, duplicates print once, and print order is the same.</li>
-  <li>Top-level tasks print in print order. Right after each one come its printed subtasks, in print order, each line starting with two spaces.</li>
-  <li>A subtask prints under its parent even when it would sort before its parent, or before other top-level tasks.</li>
-  <li>When a subtask's parent is not printed, because the parent is completed or was dropped as a duplicate, or because <code>parent_id</code> names no task in the list, the subtask prints as a top-level task: no indent, in print order among the other top-level tasks.</li>
-  <li>Which of two duplicates prints depends only on print order, wherever the two sit.</li>
+  <li>All level 1 rules still apply: completed tasks are not printed, duplicates print once, and print order is unchanged.</li>
+  <li>Top-level tasks print in print order. Directly after each one come its printed subtasks, in print order, each indented by two spaces.</li>
+  <li>A subtask always prints under its parent, even if it sorts before its parent or before other top-level tasks.</li>
+  <li>If a subtask's parent is not printed (completed, removed as a duplicate, or <code>parent_id</code> matches no task in the list), the subtask prints as a top-level task: no indent, in print order among the other top-level tasks.</li>
+  <li>Which duplicate prints depends only on print order, regardless of where the duplicates sit in the tree.</li>
 </ul>
-<p>Write <code>printTaskTree(tasks)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= tasks.length &lt;= 10<sup>4</sup></code></li>
-  <li>Subtasks are one level deep: a task that has a <code>parent_id</code> is never the parent of another task.</li>
-  <li>No task has an <code>assignee</code> set.</li>
+  <li>Subtasks are one level deep: a task with a <code>parent_id</code> is never the parent of another task.</li>
+  <li><code>assignee</code> is unset for every task.</li>
 </ul>
-<p><strong>Follow-up:</strong> a subtask whose parent is not printed has to
-land among the top-level tasks in the right place. Can you get that for free
-from the order you already sorted in?</p>
+<p><strong>Follow-up:</strong> can a subtask whose parent is not printed land
+in the right top-level position without a second sort?</p>
 `,
     },
     {
@@ -158,28 +164,26 @@ from the order you already sorted in?</p>
       goal: 'Any depth, and an assigned task takes its whole subtree with it',
       description: 'Deep trees, and a filter that removes every descendant of an assigned task.',
       statement: `
-<p>Now subtasks can have subtasks of their own, to any depth, and the list
-shows only the work nobody has picked up. Return the lines to print.</p>
+<p>Subtasks can now have their own subtasks, to any depth. The list should
+show only unassigned work.</p>
+<p>Implement <code>printUnassigned(tasks)</code>. Return the printed lines.</p>
 <ul>
-  <li>A task whose <code>assignee</code> is set is filtered out, and so is every task below it: its subtasks, their subtasks, and so on to any depth, whatever their own fields say.</li>
-  <li>The filter follows <code>parent_id</code> through completed tasks too. A pending task whose parent is completed and whose grandparent is assigned is filtered out.</li>
-  <li>Filtered tasks are removed before looking for duplicates, so a filtered task never hides one that is not filtered.</li>
-  <li>Every rule from level 2 still holds, at every depth. A task's printed subtasks follow it in print order, each indented two spaces more than the task, and each one's own subtasks come right after it, before its next sibling.</li>
-  <li>A task whose parent is not printed for any other reason (completed, a duplicate, or missing) prints at the top level as before, and its own subtasks stay under it.</li>
+  <li>A task with <code>assignee</code> set is filtered out, along with every descendant at any depth, regardless of the descendants' own fields.</li>
+  <li>The filter passes through completed tasks. A pending task whose parent is completed and whose grandparent is assigned is filtered out.</li>
+  <li>Remove filtered tasks before checking for duplicates. A filtered task never hides one that is not filtered.</li>
+  <li>All level 2 rules apply at every depth. A task's printed subtasks follow it in print order, each indented two spaces more than the task. Each subtask's own subtasks print directly after it, before its next sibling.</li>
+  <li>A task whose parent is not printed for any other reason (completed, duplicate, or missing) prints at the top level as before. Its subtasks stay under it.</li>
 </ul>
-<p>Write <code>printUnassigned(tasks)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= tasks.length &lt;= 10<sup>4</sup></code></li>
-  <li>Following <code>parent_id</code> from any task never comes back to a task already seen.</li>
+  <li>There are no cycles: following <code>parent_id</code> never revisits a task.</li>
   <li>A chain of subtasks can be thousands of tasks deep.</li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case is a chain of 1,150 subtasks
-with an assigned task near the bottom. A recursive print stops at Python's
-limit of about 1,000 frames, and checking every task's ancestors one by one
-is <code>O(n x depth)</code>. Can you do both in <code>O(n)</code> without
-recursion?</p>
+<p><strong>Follow-up:</strong> one hidden test is a chain of 1,150 subtasks
+with an assigned task near the bottom. Python's default recursion limit is
+about 1,000. Can you print and filter in <code>O(n)</code>?</p>
 `,
     },
   ],
