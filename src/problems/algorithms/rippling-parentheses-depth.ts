@@ -9,11 +9,11 @@ import starterPython from './rippling-parentheses-depth.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Three questions about how brackets nest inside a string. Each level adds
-one method to <code>class Solution</code> in Python, or one function in
-JavaScript, and each one takes a string and returns an integer.</p>
-<p>The first level is a warm up that should take a few minutes. Spend the
-time you save on the last one.</p>
+<p>You are given a string that contains brackets. Each level asks how the
+brackets nest.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method. Every method
+takes a string and returns an integer.</p>
 `
 
 const source = `
@@ -58,17 +58,18 @@ export const ripplingParenthesesDepth: Problem = {
       minutes: 5,
       title: 'Depth of a valid string',
       goal: 'The most pairs open at once',
-      description: 'LeetCode 1614, the warm up.',
+      description: 'Return the nesting depth of a balanced string.',
       statement: `
-<p><code>s</code> is a string of digits, operators and parentheses, and its
-parentheses are balanced and properly nested. Return how deeply they
-nest.</p>
-<p>Read <code>s</code> from left to right. A pair of parentheses is open from
-its <code>(</code> up to its matching <code>)</code>. The nesting depth is the
-largest number of pairs open at the same moment, and <code>0</code> when
-<code>s</code> holds no parentheses. Digits and operators can sit anywhere
-between them and do not change the depth.</p>
-<p>Write <code>maxDepth(s)</code>.</p>
+<p>You are given a string <code>s</code> of digits, operators and
+parentheses. Its parentheses are balanced and properly nested.</p>
+<p>Implement <code>maxDepth(s)</code>. Return the <strong>nesting
+depth</strong> of <code>s</code>.</p>
+<ul>
+  <li>Read <code>s</code> from left to right. A pair of parentheses is open from its <code>(</code> up to its matching <code>)</code>.</li>
+  <li>The nesting depth is the largest number of pairs open at the same moment.</li>
+  <li>If <code>s</code> has no parentheses, the depth is <code>0</code>.</li>
+  <li>Digits and operators can appear anywhere and do not change the depth.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -85,27 +86,26 @@ between them and do not change the depth.</p>
       goal: 'Three bracket kinds, and -1 for an invalid string',
       description: 'The same depth when the input may be invalid.',
       statement: `
-<p>Now <code>s</code> may hold three kinds of brackets, <code>( )</code>,
-<code>[ ]</code> and <code>{ }</code>, among any other characters, and it is
-no longer guaranteed to be valid. Return the nesting depth of <code>s</code>
-counting all three kinds together, or <code>-1</code> if <code>s</code> is
-not valid.</p>
+<p><code>s</code> can now contain three kinds of brackets, <code>( )</code>,
+<code>[ ]</code> and <code>{ }</code>, among any other characters. It is no
+longer guaranteed to be valid.</p>
+<p>Implement <code>maxDepthChecked(s)</code>. Return the nesting depth of
+<code>s</code>, counting all three kinds together, or <code>-1</code> if
+<code>s</code> is not valid.</p>
 <ul>
-  <li><code>s</code> is valid when every closing bracket closes the most recent opening bracket that is still open, that bracket is of the same kind, and nothing is left open at the end.</li>
+  <li><code>s</code> is <strong>valid</strong> when every closing bracket closes the most recent opening bracket that is still open, that bracket is of the same kind, and nothing is left open at the end.</li>
   <li>Kinds nest inside each other and all count toward the depth: <code>"{[()]}"</code> has depth 3.</li>
   <li>Every other character is ignored, including <code>&lt;</code>, <code>&gt;</code>, quotes and spaces.</li>
-  <li>A string with no brackets is valid and has depth <code>0</code>. That includes the empty string.</li>
+  <li>A string with no brackets, including the empty string, is valid and has depth <code>0</code>.</li>
 </ul>
-<p>Write <code>maxDepthChecked(s)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= s.length &lt;= 10<sup>4</sup></code></li>
   <li><code>s</code> holds printable ASCII characters (codes 32 to 126).</li>
 </ul>
-<p><strong>Follow-up:</strong> one counter per kind of bracket is not enough
-here. Find a string it accepts that is not valid before you write
-anything.</p>
+<p><strong>Follow-up:</strong> can you find an invalid string that a separate
+counter per bracket kind would accept?</p>
 `,
     },
     {
@@ -113,27 +113,25 @@ anything.</p>
       minutes: 20,
       title: 'Longest valid run',
       goal: 'The longest well-formed substring',
-      description: 'LeetCode 32, the question that ends the round.',
+      description: 'Return the length of the longest valid substring.',
       statement: `
-<p>Back to one kind of bracket: <code>s</code> is made only of
-<code>(</code> and <code>)</code>, and it may be unbalanced. Find the longest
-stretch of <code>s</code> that balances on its own, and return how many
-characters it has.</p>
-<p>A substring is a contiguous part of <code>s</code>. It is valid when every
-<code>(</code> in it is matched by a later <code>)</code> in it and every
-<code>)</code> in it matches an earlier <code>(</code> in it. Return
-<code>0</code> when there is none.</p>
-<p>Write <code>longestValidParentheses(s)</code>.</p>
+<p><code>s</code> now contains only <code>(</code> and <code>)</code>, and it
+may be unbalanced.</p>
+<p>Implement <code>longestValidParentheses(s)</code>. Return the length of the
+longest valid substring of <code>s</code>.</p>
+<ul>
+  <li>A substring is a contiguous part of <code>s</code>.</li>
+  <li>A substring is <strong>valid</strong> when every <code>(</code> in it is matched by a later <code>)</code> in it, and every <code>)</code> in it matches an earlier <code>(</code> in it.</li>
+  <li>Return <code>0</code> if there is no valid substring.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> is empty or up to 3 * 10<sup>4</sup> characters long.</li>
   <li>Every character of <code>s</code> is a parenthesis.</li>
 </ul>
-<p><strong>Follow-up:</strong> checking every substring is O(n<sup>3</sup>)
-and growing a balance from every start is O(n<sup>2</sup>). Hidden cases have
-30,000 characters. Can you do it in one pass, and then in O(1) extra
-space?</p>
+<p><strong>Follow-up:</strong> hidden cases have 30,000 characters. Can you
+solve it in one pass, and then with O(1) extra space?</p>
 `,
     },
   ],

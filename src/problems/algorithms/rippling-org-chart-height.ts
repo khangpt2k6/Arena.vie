@@ -9,19 +9,16 @@ import starterPython from './rippling-org-chart-height.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A company has <code>n</code> employees labelled <code>1</code> to
-<code>n</code>. Employee <code>1</code> is the CEO. The org chart is given as
-two arrays of length <code>n - 1</code>: <code>managers[i]</code> is the
-direct manager of <code>reportees[i]</code>.</p>
-
-<p>Every employee except the CEO has exactly one manager, and following
-managers upwards from anyone reaches the CEO, so the chart is a tree rooted at
-employee <code>1</code>. The pairs come in no particular order, and labels say
-nothing about rank: employee <code>9</code> may manage employee
-<code>2</code>.</p>
-
-<p>Levels count employees, not edges: the CEO is on level 1, the CEO's direct
-reports on level 2, their reports on level 3, and so on.</p>
+<p>You are given a company with <code>n</code> employees labeled
+<code>1</code> to <code>n</code>. Employee <code>1</code> is the CEO. The org
+chart is given as two arrays of length <code>n - 1</code>:
+<code>managers[i]</code> is the direct manager of
+<code>reportees[i]</code>.</p>
+<ul>
+  <li>Every employee except the CEO has exactly one manager. Following managers upward from any employee reaches the CEO, so the chart is a tree rooted at employee <code>1</code>.</li>
+  <li>The pairs are in no particular order. Labels say nothing about rank: employee <code>9</code> may manage employee <code>2</code>.</li>
+  <li>An employee's <strong>level</strong> counts employees, not edges: the CEO is on level 1, the CEO's direct reports are on level 2, their reports are on level 3, and so on.</li>
+</ul>
 `
 
 const source = `
@@ -65,10 +62,12 @@ export const ripplingOrgChartHeight: Problem = {
       goal: 'Build the tree and find its deepest level',
       description: 'Return the deepest level of the org chart.',
       statement: `
-<p>Given <code>n</code>, <code>managers</code> and <code>reportees</code>,
-return the height of the org chart: the largest level of any employee.</p>
-<p>Write <code>orgHeight(n, managers, reportees)</code>. A company with only
-the CEO has height 1.</p>
+<p>Implement <code>orgHeight(n, managers, reportees)</code>. Return the
+<strong>height</strong> of the org chart: the largest level of any
+employee.</p>
+<ul>
+  <li>A company with only the CEO has height 1.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -76,9 +75,9 @@ the CEO has height 1.</p>
   <li><code>managers.length == reportees.length == n - 1</code></li>
   <li><code>1 &lt;= managers[i], reportees[i] &lt;= n</code>, and the pairs form a tree rooted at employee 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case holds a chain 5,000 deep. A
-recursive walk in Python stops at its default limit of 1,000 frames, so walk
-the tree without recursion.</p>
+<p><strong>Follow-up:</strong> a hidden case has a chain 5,000 levels deep,
+and Python's default recursion limit is 1,000 frames. Does your solution
+handle it?</p>
 `,
     },
     {
@@ -88,21 +87,20 @@ the tree without recursion.</p>
       goal: 'Promote as few employees as possible to fit within h levels',
       description: 'Return the fewest promotions that bring the height down to h.',
       statement: `
-<p>The CEO wants the org chart to be at most <code>h</code> levels tall. The
-only tool is a <strong>promotion</strong>: pick an employee <code>x</code>
-other than the CEO and make <code>x</code> report directly to the CEO.
-Everyone below <code>x</code> keeps their own manager, so the whole subtree
-under <code>x</code> moves up with it.</p>
-<p>Return the minimum number of promotions after which every employee's
-level is at most <code>h</code>, that is, the height is at most
+<p>The org chart must now be at most <code>h</code> levels tall. A
+<strong>promotion</strong> picks an employee <code>x</code> other than the CEO
+and makes <code>x</code> report directly to the CEO. Everyone below
+<code>x</code> keeps their own manager, so the whole subtree under
+<code>x</code> moves up with it.</p>
+<p>Implement <code>minPromotions(n, managers, reportees, h)</code>. Return the
+minimum number of promotions after which the height is at most
 <code>h</code>. Return <code>-1</code> if no number of promotions can do
 it.</p>
 <ul>
   <li>Promoting someone who already reports to the CEO changes nothing.</li>
   <li>Only the final chart matters: each promoted employee ends up reporting to the CEO, and everyone else keeps their manager.</li>
-  <li>When the chart already fits, the answer is 0.</li>
+  <li>If the height is already at most <code>h</code>, return 0.</li>
 </ul>
-<p>Write <code>minPromotions(n, managers, reportees, h)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -110,9 +108,8 @@ it.</p>
   <li><code>1 &lt;= h &lt;= n</code></li>
   <li>The chart is a tree rooted at employee 1, as in level 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> moving every employee who sits on level
-<code>h + 1</code> is the obvious rule and it is not optimal. Find a chart
-where it promotes more people than it has to.</p>
+<p><strong>Follow-up:</strong> can you find a chart where promoting every
+employee on level <code>h + 1</code> uses more promotions than needed?</p>
 `,
     },
   ],

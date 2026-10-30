@@ -9,11 +9,11 @@ import starterPython from './ziprecruiter-lamps-control-points.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>The last question of a CodeSignal style general coding assessment is
-often this kind: a direct answer that is obviously correct and too slow, and
-a sort that makes it fast. This one is LeetCode 2251, Number of Flowers in
-Full Bloom, with lamps on a street. Write it as one method of
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>You are given lamps along a street and a list of control points. Count
+how many lamps light each point. This is LeetCode 2251 (Number of Flowers in
+Full Bloom), with lamps in place of flowers.</p>
+<p>Implement it as a method of the provided <code>Solution</code> class
+(a top-level function in JavaScript).</p>
 `
 
 const source = `
@@ -66,15 +66,15 @@ export const ziprecruiterLampsControlPoints: Problem = {
 lamp <code>i</code> lights every coordinate from <code>l</code> to
 <code>r</code>, both ends included. <code>points[j]</code> is the coordinate
 of a control point.</p>
-<p>Return an array <code>answer</code> of the same length as
-<code>points</code>, where <code>answer[j]</code> is the number of lamps that
-light <code>points[j]</code>.</p>
+<p>Implement <code>litLamps(lamps, points)</code>. Return an array
+<code>answer</code> of the same length as <code>points</code>, where
+<code>answer[j]</code> is the number of lamps that light
+<code>points[j]</code>.</p>
 <ul>
   <li>A lamp may light a single coordinate: <code>[4, 4]</code> lights only 4.</li>
-  <li>Lamps may overlap and may be identical; each one counts.</li>
+  <li>Lamps may overlap and may be identical. Each one counts.</li>
   <li>Points may repeat and come in any order. Answer them in the order given.</li>
 </ul>
-<p>Write <code>litLamps(lamps, points)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -82,9 +82,8 @@ light <code>points[j]</code>.</p>
   <li><code>1 &lt;= points.length &lt;= 5 &times; 10<sup>4</sup></code></li>
   <li><code>-10<sup>9</sup> &lt;= l &lt;= r &lt;= 10<sup>9</sup></code> and <code>-10<sup>9</sup> &lt;= points[j] &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> checking every lamp for every point is
-O(n &times; m). Hidden cases have 5,000 lamps and 5,000 points with a time
-limit. Can you do it in O((n + m) log n)?</p>
+<p><strong>Follow-up:</strong> hidden cases have 5,000 lamps and 5,000 points
+with a time limit. Can you solve it in O((n + m) log n) time?</p>
 `,
     },
   ],

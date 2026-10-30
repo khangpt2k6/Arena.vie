@@ -9,9 +9,10 @@ import starterPython from './ziprecruiter-highest-average-grade.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>The warm-up of a four question coding assessment: parse a list of short
-strings, group them by name and pick a winner. Write it as one method of
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>You are given a log of student grades as a list of short strings. Find
+the student with the highest average.</p>
+<p>Implement it as a method of the provided <code>Solution</code> class
+(a top-level function in JavaScript).</p>
 `
 
 const source = `
@@ -58,16 +59,16 @@ export const ziprecruiterHighestAverageGrade: Problem = {
       goal: 'Group by name, then compare averages',
       description: 'The student whose grades average highest.',
       statement: `
-<p>A teacher kept a log of grades. Every entry of <code>records</code> has
-the form <code>"name: grade"</code>: the student's name, a colon, one space
-and a grade from 1 to 5. A student can appear many times.</p>
-<p>Return the name of the student with the highest average grade.</p>
+<p>Every entry of <code>records</code> has the form
+<code>"name: grade"</code>: the student's name, a colon, one space and a
+grade from 1 to 5. A student can appear many times.</p>
+<p>Implement <code>bestStudent(records)</code>. Return the name of the
+student with the highest average grade.</p>
 <ul>
   <li>A name is ASCII letters and spaces, never a colon. <code>"Mary Ann: 4"</code> is a grade of 4 for <code>"Mary Ann"</code>.</li>
   <li>Names are compared exactly: <code>"ruby"</code> and <code>"Ruby"</code> are two students.</li>
   <li>Exactly one student has the highest average, so the answer is unique. Lower averages may tie.</li>
 </ul>
-<p>Write <code>bestStudent(records)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

@@ -9,13 +9,15 @@ import starterPython from './tesla-balanced-shoes.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Shoes come off a production line in a row, each one a left shoe
-<code>'L'</code> or a right shoe <code>'R'</code>. Workers take shoes in
-contiguous stretches of the row, and a worker only takes a stretch that holds
-as many left shoes as right shoes. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is LeetCode 1221, Split a String in Balanced Strings, told as the
-shoe line. Level 2 drops the rule that every shoe must be handed out.</p>
+<p>You are given a row of shoes from a production line. Each shoe is a left
+shoe <code>'L'</code> or a right shoe <code>'R'</code>. Workers take shoes in
+contiguous pieces of the row. A piece is <strong>balanced</strong> when it
+holds as many left shoes as right shoes, and a worker only takes a balanced
+piece.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
+<p>Level 1 is LeetCode 1221 (Split a String in Balanced Strings). Level 2
+drops the rule that every shoe must be handed out.</p>
 `
 
 const source = `
@@ -62,12 +64,11 @@ export const teslaBalancedShoes: Problem = {
       goal: 'One pass with a running balance',
       description: 'LeetCode 1221: the most balanced pieces that use every shoe.',
       statement: `
-<p><code>s</code> is the row of shoes, and it holds as many
-<code>'L'</code> as <code>'R'</code>. Cut it into contiguous pieces so that
-every piece holds as many left shoes as right shoes, and every shoe is in
-exactly one piece. Each piece goes to one worker.</p>
-<p>Return the largest number of workers that can get a piece.</p>
-<p>Write <code>maxWorkers(s)</code>.</p>
+<p><code>s</code> is the row of shoes. It holds as many <code>'L'</code> as
+<code>'R'</code>.</p>
+<p>Implement <code>maxWorkers(s)</code>. Cut <code>s</code> into balanced
+pieces so that every shoe is in exactly one piece. Each piece goes to one
+worker. Return the largest number of workers that can get a piece.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -75,9 +76,8 @@ exactly one piece. Each piece goes to one worker.</p>
   <li><code>s[i]</code> is <code>'L'</code> or <code>'R'</code>.</li>
   <li><code>s</code> holds as many <code>'L'</code> as <code>'R'</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> counting the shoes of every candidate piece
-again is O(n<sup>2</sup>). Hidden cases have 20,000 shoes and a time limit.
-Can you do it in one pass?</p>
+<p><strong>Follow-up:</strong> hidden cases have 20,000 shoes and a time
+limit. Can you solve it in one pass?</p>
 `,
     },
     {
@@ -87,21 +87,22 @@ Can you do it in one pass?</p>
       goal: 'Remember the balances seen since the last cut',
       description: 'The counts may differ now and shoes may stay in the bin.',
       statement: `
-<p>Now <code>s</code> may hold any mix of <code>'L'</code> and
-<code>'R'</code>, and not every shoe has to be handed out. Pick contiguous
-pieces of the row that do not overlap, each holding as many left shoes as
-right shoes. Shoes outside every piece stay in the bin.</p>
-<p>Return the largest number of pieces you can pick. Return <code>0</code>
-when no stretch is balanced.</p>
-<p>Write <code>maxBalancedPieces(s)</code>.</p>
+<p><code>s</code> may now hold any mix of <code>'L'</code> and
+<code>'R'</code>, and not every shoe has to be handed out.</p>
+<p>Implement <code>maxBalancedPieces(s)</code>. Pick balanced pieces of the
+row that do not overlap. Return the largest number of pieces you can
+pick.</p>
+<ul>
+  <li>Shoes outside every piece stay in the bin.</li>
+  <li>Return <code>0</code> if no piece is balanced.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= s.length &lt;= 10<sup>5</sup></code></li>
   <li><code>s[i]</code> is <code>'L'</code> or <code>'R'</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> a DP over every start and end is
-O(n<sup>2</sup>). Can you keep it at O(n)?</p>
+<p><strong>Follow-up:</strong> can you solve it in O(n) time?</p>
 `,
     },
   ],

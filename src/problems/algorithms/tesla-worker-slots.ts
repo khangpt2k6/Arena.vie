@@ -9,24 +9,25 @@ import starterPython from './tesla-worker-slots.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A job on the robot line has <code>k</code> worker slots. At most
-<code>k</code> workers can be on the job at the same time, and anyone else
-waits. In code this is a counting semaphore with <code>k</code> permits:
+<p>A job on the robot line has <code>k</code> worker <strong>slots</strong>.
+At most <code>k</code> workers can be on the job at the same time, and anyone
+else waits. In code this is a counting semaphore with <code>k</code> permits:
 acquire before you start, release when you finish.</p>
-<p>The judge cannot run threads, so here you replay the semaphore as a
-schedule. <code>workers[i]</code> describes worker <code>i</code>: it arrives
-at time <code>workers[i][0]</code> and, once it has a slot, works for
-<code>workers[i][1]</code> time units and then leaves. Return the time each
-worker starts, in input order.</p>
+<p>The judge cannot run threads, so you replay the semaphore as a schedule.
+You are given <code>workers</code>, where <code>workers[i]</code> describes
+worker <code>i</code>: it arrives at time <code>workers[i][0]</code>. Once it
+has a slot, it works for <code>workers[i][1]</code> time units and then
+leaves. Each method returns the time each worker starts, in input order.</p>
 <p>Within one instant, things happen in this order:</p>
 <ol>
   <li>Workers whose time is up leave and free their slots.</li>
   <li>Workers arriving now join the waiting line.</li>
   <li>Free slots go to waiting workers, best first.</li>
 </ol>
-<p>So a slot freed at time 7 can go to a worker that arrives at 7. Each level
-adds one method to <code>class Solution</code> in Python, or one function in
-JavaScript, and changes who counts as best.</p>
+<p>So a slot freed at time 7 can go to a worker that arrives at 7.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method and changes
+which waiting worker counts as best.</p>
 `
 
 const source = `
@@ -76,12 +77,15 @@ export const teslaWorkerSlots: Problem = {
       goal: 'The next arrival takes the slot that frees first',
       description: 'k slots, a FIFO waiting line, return every start time.',
       statement: `
-<p><code>workers[i] = [arrive, duration]</code>. Waiting workers get a slot
-in arrival order. Two workers that arrive at the same time go in index
-order, lower index first.</p>
-<p>Return <code>start</code>, where <code>start[i]</code> is the time worker
-<code>i</code> gets a slot. Workers are given in any order.</p>
-<p>Write <code>startTimes(k, workers)</code>.</p>
+<p>Each worker is <code>workers[i] = [arrive, duration]</code>.</p>
+<p>Implement <code>startTimes(k, workers)</code>. Return <code>start</code>,
+where <code>start[i]</code> is the time worker <code>i</code> gets a
+slot.</p>
+<ul>
+  <li>Waiting workers get a slot in arrival order.</li>
+  <li>Workers that arrive at the same time go in index order, lower index first.</li>
+  <li>Workers are given in any order.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -89,10 +93,8 @@ order, lower index first.</p>
   <li><code>1 &lt;= workers.length &lt;= 10<sup>5</sup></code></li>
   <li><code>0 &lt;= arrive &lt;= 10<sup>9</sup></code> and <code>1 &lt;= duration &lt;= 10<sup>6</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> times go up to 10<sup>9</sup>, so a loop
-over every time unit never finishes, and hidden cases spread arrivals that
-far. Scanning all <code>k</code> slots for each worker is O(nk). Can you do
-it in O(n log n)?</p>
+<p><strong>Follow-up:</strong> times go up to 10<sup>9</sup>, and hidden
+cases spread arrivals that far. Can you solve it in O(n log n) time?</p>
 `,
     },
     {
@@ -102,23 +104,23 @@ it in O(n log n)?</p>
       goal: 'Step from event to event with two heaps',
       description: 'A free slot goes to the waiting worker with the highest priority.',
       statement: `
-<p>Now <code>workers[i] = [arrive, duration, priority]</code>. When a slot is
-free, it goes to the waiting worker with the highest
-<code>priority</code>. Ties go to the earlier arrival, then to the lower
-index. A worker that has a slot keeps it until its time is up: nobody is
-pushed off the job.</p>
-<p>Remember the order inside one instant: a worker arriving at the moment a
-slot frees competes for it with everyone already waiting.</p>
-<p>Write <code>startTimesByPriority(k, workers)</code>.</p>
+<p>Each worker is now <code>workers[i] = [arrive, duration, priority]</code>.</p>
+<p>Implement <code>startTimesByPriority(k, workers)</code>. Return
+<code>start</code> as in level 1.</p>
+<ul>
+  <li>A free slot goes to the waiting worker with the highest <code>priority</code>.</li>
+  <li>Ties go to the earlier arrival, then to the lower index.</li>
+  <li>A worker that has a slot keeps it until its time is up. Nobody is pushed off the job.</li>
+  <li>The order inside one instant still applies: a worker arriving at the moment a slot frees competes for it with everyone already waiting.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li>The level 1 constraints hold.</li>
+  <li>Same as level 1.</li>
   <li><code>0 &lt;= priority &lt;= 10<sup>9</sup></code></li>
 </ul>
-<p><strong>Follow-up:</strong> picking the best waiting worker by scanning
-the whole line is O(n<sup>2</sup>) when the line is long. A hidden case puts
-3,000 workers in line for one slot.</p>
+<p><strong>Follow-up:</strong> a hidden case puts 3,000 workers in line for
+one slot. Can you solve it in O(n log n) time?</p>
 `,
     },
     {
@@ -128,19 +130,20 @@ the whole line is O(n<sup>2</sup>) when the line is long. A hidden case puts
       goal: 'Skip the workers that gave up when they reach the top',
       description: 'A worker that waits too long gives up and never starts.',
       statement: `
-<p>Now <code>workers[i] = [arrive, duration, priority, patience]</code>. A
-worker waits at most <code>patience</code> time units. It can still start at
-time <code>arrive + patience</code>, but if it has no slot by then, it gives
-up and leaves. A worker that gave up never takes a slot, and its
-<code>start</code> is <code>-1</code>.</p>
-<p>A <code>patience</code> of <code>0</code> means the worker only starts if
-a slot is free when it arrives, like <code>try_acquire</code>. Everything
-else is as in level 2.</p>
-<p>Write <code>startTimesWithTimeout(k, workers)</code>.</p>
+<p>Each worker is now
+<code>workers[i] = [arrive, duration, priority, patience]</code>. All level 2
+rules still apply.</p>
+<p>Implement <code>startTimesWithTimeout(k, workers)</code>. Return
+<code>start</code> as in level 1.</p>
+<ul>
+  <li>A worker waits at most <code>patience</code> time units. It can still start at time <code>arrive + patience</code>.</li>
+  <li>If it has no slot by then, it gives up and leaves. A worker that gave up never takes a slot, and its <code>start</code> is <code>-1</code>.</li>
+  <li>A <code>patience</code> of <code>0</code> means the worker only starts if a slot is free when it arrives, like <code>try_acquire</code>.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li>The level 2 constraints hold.</li>
+  <li>Same as level 2.</li>
   <li><code>0 &lt;= patience &lt;= 10<sup>9</sup></code></li>
 </ul>
 `,

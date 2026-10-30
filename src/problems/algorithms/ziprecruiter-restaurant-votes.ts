@@ -9,17 +9,18 @@ import starterPython from './ziprecruiter-restaurant-votes.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A team is picking where to eat. Every person hands in a ballot, a list of
-restaurant names with their favourite first, and the ballots arrive as a 2D
-array <code>votes</code>: one row per person. Each level changes how the
-ballots are counted and adds one method to <code>class Solution</code> in
-Python, or one function in JavaScript.</p>
-<p>Rules that hold at every level:</p>
+<p>A team is picking where to eat. You are given the ballots as a 2D array
+<code>votes</code>, one row per person. Each <strong>ballot</strong> is a
+list of restaurant names, favorite first.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method and changes
+how the ballots are counted.</p>
+<p>These rules apply at every level:</p>
 <ul>
   <li>Names are compared exactly. <code>"Thai"</code> and <code>"thai"</code> are two different restaurants.</li>
   <li>If the rows do not all have the same length, the ballots are malformed and the answer is an empty list.</li>
   <li>If there are no names at all (no rows, or only empty rows), the answer is an empty list.</li>
-  <li>When a list of names is returned in alphabetical order, that means plain string comparison: <code>"Zaxby's"</code> sorts before <code>"chipotle"</code> because capitals come first.</li>
+  <li><strong>Alphabetical order</strong> means plain string comparison: <code>"Zaxby's"</code> sorts before <code>"chipotle"</code> because capitals come first.</li>
 </ul>
 `
 
@@ -80,15 +81,16 @@ export const ziprecruiterRestaurantVotes: Problem = {
       goal: 'Validate the shape, count every cell, return every leader',
       description: 'The names that appear most often across all ballots.',
       statement: `
-<p>Every cell of <code>votes</code> is one vote for the restaurant it names.
-Return every restaurant with the highest number of votes, in alphabetical
-order. If one restaurant leads alone, the list holds just that name.</p>
+<p>Every cell of <code>votes</code> is one vote for the restaurant it
+names.</p>
+<p>Implement <code>mostVoted(votes)</code>. Return every restaurant with the
+highest number of votes, in alphabetical order. If one restaurant leads
+alone, the list holds just that name.</p>
 <ul>
   <li>A ballot may name the same restaurant more than once. Every cell counts.</li>
   <li>If the rows do not all have the same length, return an empty list, even if the counting would have a clear winner.</li>
   <li>No rows, or rows with no names, also give an empty list.</li>
 </ul>
-<p>Write <code>mostVoted(votes)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -97,8 +99,7 @@ order. If one restaurant leads alone, the list holds just that name.</p>
   <li>Names are 1 to 20 characters: ASCII letters, digits, spaces and apostrophes.</li>
 </ul>
 <p><strong>Follow-up:</strong> a hidden case has 12,000 votes over 1,500
-names with a time limit. Counting one name at a time across the whole array
-is O(names &times; cells). Can you count in one pass?</p>
+names with a time limit. Can you count in one pass?</p>
 `,
     },
     {
@@ -108,17 +109,17 @@ is O(names &times; cells). Can you count in one pass?</p>
       goal: 'Weight each vote by where it sits on the ballot',
       description: 'A first choice is worth more than a last one.',
       statement: `
-<p>Now the position on a ballot matters. In a ballot of <code>m</code>
+<p>The position on a ballot now matters. In a ballot of <code>m</code>
 names, the name in position <code>j</code> (counting from 0) earns
-<code>m - j</code> points: the first name gets <code>m</code>, the last gets
-1. Return every restaurant with the highest total of points, in alphabetical
-order.</p>
+<code>m - j</code> <strong>points</strong>: the first name gets
+<code>m</code>, the last gets 1.</p>
+<p>Implement <code>mostPoints(votes)</code>. Return every restaurant with the
+highest total of points, in alphabetical order.</p>
 <ul>
   <li>The rules for malformed and empty input are the same as level 1.</li>
   <li>A name listed twice on one ballot earns the points of both positions.</li>
   <li>The leader on points does not have to be the leader on votes.</li>
 </ul>
-<p>Write <code>mostPoints(votes)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> the same as level 1.</p>
 `,
@@ -130,15 +131,14 @@ order.</p>
       goal: 'One sort with a three part key',
       description: 'Rank every restaurant, with a tie-break that always decides.',
       statement: `
-<p>Return every restaurant that appears on any ballot, best first. Order them
-by:</p>
+<p>Implement <code>rankRestaurants(votes)</code>. Return every restaurant
+that appears on any ballot, best first. Order them by:</p>
 <ol>
   <li>total points, counted the way level 2 counts them, highest first;</li>
   <li>then the number of ballots that put the restaurant in position 0, most first;</li>
   <li>then alphabetical order.</li>
 </ol>
 <p>The rules for malformed and empty input are the same as level 1.</p>
-<p>Write <code>rankRestaurants(votes)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong> the same as level 1. A hidden case ranks
 1,200 names with a time limit.</p>

@@ -9,9 +9,9 @@ import starterPython from './stripe-shipping-route.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A logistics partner sends its price list as one string,
-<code>routes</code>: shipping lanes separated by commas, each written
-<code>from:to:carrier:cost</code>. For example:</p>
+<p>You are given a logistics partner's price list as one string,
+<code>routes</code>: shipping <strong>lanes</strong> separated by commas, each
+written <code>from:to:carrier:cost</code>. For example:</p>
 <pre><code>"MX:CA:UPS:5,MX:US:FedEx:2,US:CA:DHL:4"</code></pre>
 <ul>
   <li>A lane ships a package from country <code>from</code> to country <code>to</code> with <code>carrier</code>, for <code>cost</code>. Lanes run one way only: <code>US:UK</code> says nothing about UK to US.</li>
@@ -20,9 +20,9 @@ const description = `
   <li>Several carriers may serve the same pair of countries, at different prices. No lane appears twice.</li>
   <li><code>cost</code> is a whole number from 1 to <code>10<sup>6</sup></code>. An empty string means no lanes.</li>
 </ul>
-<p><code>source</code> and <code>target</code> are always different. Each level
-adds one method to <code>class Solution</code> in Python, or one function in
-JavaScript.</p>
+<p><code>source</code> and <code>target</code> are always different.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -82,8 +82,8 @@ export const stripeShippingRoute: Problem = {
       goal: 'Parse the lanes and pick the cheapest direct one',
       description: 'Ship straight from source to target.',
       statement: `
-<p>Write <code>directCost(routes, source, target)</code>: the cost of the
-cheapest lane that goes straight from <code>source</code> to
+<p>Implement <code>directCost(routes, source, target)</code>. Return the cost
+of the cheapest lane that goes directly from <code>source</code> to
 <code>target</code>, or <code>-1</code> if there is none.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -99,18 +99,19 @@ cheapest lane that goes straight from <code>source</code> to
       goal: 'Combine the cheapest leg in and the cheapest leg out of each middle country',
       description: 'A package may now change carriers once, in a third country.',
       statement: `
-<p>Write <code>cheapestRoute(routes, source, target)</code>. A route is either
-one lane from <code>source</code> to <code>target</code>, or two lanes
-<code>source</code> to some country <code>X</code> and <code>X</code> to
-<code>target</code>. Its cost is the sum of its lanes.</p>
+<p>Implement <code>cheapestRoute(routes, source, target)</code>. A
+<strong>route</strong> is either one lane from <code>source</code> to
+<code>target</code>, or two lanes: <code>source</code> to some country
+<code>X</code>, then <code>X</code> to <code>target</code>. Its cost is the
+sum of its lanes.</p>
 <ul>
   <li>Return the cheapest route as its lanes, in travel order, each written <code>"from:to:carrier:cost"</code> with no spaces.</li>
   <li>Return <code>[]</code> if no route of one or two lanes exists.</li>
   <li>The tests guarantee the cheapest route is unique.</li>
 </ul>
 <!-- examples -->
-<p><strong>Follow-up:</strong> trying every pair of lanes is
-<code>O(n<sup>2</sup>)</code>. Can you do it in <code>O(n)</code>?</p>
+<p><strong>Follow-up:</strong> can you solve it in <code>O(n)</code> time for
+<code>n</code> lanes?</p>
 `,
     },
     {
@@ -120,9 +121,9 @@ one lane from <code>source</code> to <code>target</code>, or two lanes
       goal: 'Run Dijkstra and rebuild the route from the lane that reached each country',
       description: 'A package may now change carriers as often as it likes.',
       statement: `
-<p>Write <code>cheapestRouteAnyStops(routes, source, target)</code>: the same
-as level 2, but a route may use any number of lanes, each starting where the
-previous one ended.</p>
+<p>Implement <code>cheapestRouteAnyStops(routes, source, target)</code>. All
+level 2 rules still apply, but a route may now use any number of lanes, each
+starting where the previous one ended.</p>
 <ul>
   <li>Return the cheapest route's lanes in travel order, in the same format, or <code>[]</code> if <code>target</code> cannot be reached.</li>
   <li>The tests guarantee the cheapest route is unique.</li>

@@ -9,13 +9,13 @@ import starterPython from './servicenow-grid-paths.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A cable has to run across a data center floor, a grid of tiles, from the
-top left tile to the bottom right one. It can only move right or down. Each
-level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
-<p>Level 1 is LeetCode 64, Minimum Path Sum. Level 2 is LeetCode 63, Unique
-Paths II: count the routes when some tiles are blocked. Level 3 asks for the
-cheapest route itself.</p>
+<p>A cable runs across a data center floor, a grid of tiles, from the top
+left tile to the bottom right tile. Each step moves the cable one tile right
+or one tile down.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
+<p>Level 1 is LeetCode 64 (Minimum Path Sum). Level 2 is LeetCode 63 (Unique
+Paths II). Level 3 asks for the cheapest route itself.</p>
 `
 
 const source = `
@@ -68,25 +68,25 @@ export const servicenowGridPaths: Problem = {
       goal: 'Fill the table from the top left',
       description: 'LeetCode 64: the cheapest total cost of a right-or-down route.',
       statement: `
-<p><code>grid[i][j]</code> is the cost of routing the cable through the tile
-in row <code>i</code>, column <code>j</code>. The cable starts on the top left
-tile and ends on the bottom right one, and every step goes one tile right or
-one tile down. The cost of a route is the sum of every tile it passes
-through, both ends included. Return the cheapest cost.</p>
+<p>You are given <code>grid</code>, where <code>grid[i][j]</code> is the cost
+of routing the cable through the tile in row <code>i</code>, column
+<code>j</code>.</p>
+<p>Implement <code>minPathSum(grid)</code>. Return the cheapest cost of a
+route from the top left tile to the bottom right tile.</p>
 <ul>
-  <li>No diagonal steps, and no steps up or left.</li>
+  <li>The cost of a route is the sum of every tile it passes through, both ends included.</li>
+  <li>Every step goes one tile right or one tile down. No diagonal steps, and no steps up or left.</li>
   <li>A 1 by 1 grid costs just its one tile.</li>
 </ul>
-<p>Write <code>minPathSum(grid)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The floor has <code>m</code> rows and <code>n</code> columns, each from 1 to 200.</li>
   <li>Every tile costs a whole number from 0 to 200.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying every route is exponential: a 60 by
-60 grid already has about 2 &times; 10<sup>34</sup> routes, and hidden cases
-are that size. Can you do it in O(m &times; n) time and O(n) extra space?</p>
+<p><strong>Follow-up:</strong> hidden cases include 60 by 60 grids, which
+have about 2 &times; 10<sup>34</sup> routes. Can you solve it in
+O(m &times; n) time and O(n) extra space?</p>
 `,
     },
     {
@@ -96,15 +96,17 @@ are that size. Can you do it in O(m &times; n) time and O(n) extra space?</p>
       goal: 'Add the ways from above and from the left',
       description: 'LeetCode 63: count the routes when some tiles are blocked.',
       statement: `
-<p>Forget the costs. Now some tiles hold a pillar and the cable cannot pass
-through them. <code>obstacleGrid[i][j]</code> is <code>1</code> for a pillar
-and <code>0</code> for a free tile. Still moving only right or down, how many
-different routes go from the top left tile to the bottom right one?</p>
+<p>Tiles no longer have costs. Instead, some tiles hold a
+<strong>pillar</strong>, and the cable cannot pass through them.
+<code>obstacleGrid[i][j]</code> is <code>1</code> for a pillar and
+<code>0</code> for a free tile.</p>
+<p>Implement <code>uniquePathsWithObstacles(obstacleGrid)</code>. Return the
+number of different routes from the top left tile to the bottom right tile,
+still moving only right or down.</p>
 <ul>
   <li>If the start or the end tile holds a pillar, there are 0 routes.</li>
   <li>A 1 by 1 grid with a free tile has exactly 1 route: stay put.</li>
 </ul>
-<p>Write <code>uniquePathsWithObstacles(obstacleGrid)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -112,9 +114,8 @@ different routes go from the top left tile to the bottom right one?</p>
   <li>Every entry of <code>obstacleGrid</code> is <code>0</code> or <code>1</code>.</li>
   <li>The answer is at most 2 &times; 10<sup>9</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> with no pillars at all, the answer is a
-binomial coefficient. Which one, and why does a single pillar break the
-formula?</p>
+<p><strong>Follow-up:</strong> with no pillars at all, what is the answer as a
+closed formula, and why does a single pillar break it?</p>
 `,
     },
     {
@@ -124,23 +125,22 @@ formula?</p>
       goal: 'A cost-to-finish table, then a walk from the start',
       description: 'Return the cheapest route as a string of moves.',
       statement: `
-<p>Back to the costs of level 1, no pillars. Return the cheapest route
-itself, as a string of moves: <code>'D'</code> for one tile down and
-<code>'R'</code> for one tile right. The string has exactly
-<code>(m - 1) + (n - 1)</code> characters.</p>
+<p>Tiles have the level 1 costs again, and there are no pillars.</p>
+<p>Implement <code>cheapestRoute(grid)</code>. Return the cheapest route as a
+string of moves: <code>'D'</code> for one tile down and <code>'R'</code> for
+one tile right. The string has exactly <code>(m - 1) + (n - 1)</code>
+characters.</p>
 <ul>
   <li>When several routes tie for the cheapest cost, return the one whose string comes first alphabetically. <code>'D'</code> sorts before <code>'R'</code>, so at the first place two tied routes split, take the one that goes down.</li>
   <li>A 1 by 1 grid returns the empty string.</li>
 </ul>
-<p>Write <code>cheapestRoute(grid)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>Same sizes as level 1: up to 200 by 200, every tile costing 0 to 200.</li>
 </ul>
-<p><strong>Follow-up:</strong> a table of cheapest cost <em>from the start</em>
-can be traced back from the end, but then the tie rule is hard to apply. Why
-does a table of cheapest cost <em>to the finish</em> make it easy?</p>
+<p><strong>Follow-up:</strong> can you apply the tie rule without comparing
+whole route strings?</p>
 `,
     },
   ],

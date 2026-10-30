@@ -9,13 +9,13 @@ import starterPython from './servicenow-reverse-words.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A migration script copies ticket titles out of an old help desk that
-stored each title with its words in reverse order. Put the words back. Each
-level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>You are given ticket titles from an old help desk that stored each title
+with its words in reverse order. Put the words back in order.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
 <p>Level 1 is LeetCode 151 on a string. Level 2 is LeetCode 186: the same
-thing on a character array, changed in place. Level 3 is LeetCode 151's own
-follow-up, in place on a messy character array.</p>
+task on a character array, changed in place. Level 3 is the LeetCode 151
+follow-up: in place on a character array with irregular spaces.</p>
 `
 
 const source = `
@@ -63,16 +63,16 @@ export const servicenowReverseWords: Problem = {
       goal: 'Split, reverse, join, and mind the spaces',
       description: 'LeetCode 151: reverse the word order and clean up the spaces.',
       statement: `
-<p><code>s</code> is a title whose words came out back to front. Spaces
-separate the words, and every character that is not a space belongs to some
-word. Give back the same words with the last one first, and one space
-between each pair of neighbours.</p>
+<p>You are given a title <code>s</code> whose words are in reverse order.
+Spaces separate the words, and every character that is not a space belongs to
+a word.</p>
+<p>Implement <code>reverseWords(s)</code>. Return the same words in reverse
+order, with one space between neighboring words.</p>
 <ul>
   <li><code>s</code> may start or end with spaces, and words may be separated by more than one space.</li>
   <li>The result has no leading or trailing space and exactly one space between words.</li>
   <li>The characters inside a word keep their order: <code>"P1 outage"</code> becomes <code>"outage P1"</code>.</li>
 </ul>
-<p>Write <code>reverseWords(s)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -88,24 +88,24 @@ between each pair of neighbours.</p>
       goal: 'Reverse everything, then each word',
       description: 'LeetCode 186: the same, on a character array, in place.',
       statement: `
-<p>Now the title arrives as a character array <code>chars</code>, one
-character per entry. Words are separated by exactly one space, and there is
-no space at either end. Reverse the order of the words <strong>in
-place</strong>: change <code>chars</code> itself and return nothing.</p>
+<p>The title is now a character array <code>chars</code>, one character per
+entry. Words are separated by exactly one space, and there is no space at
+either end.</p>
+<p>Implement <code>reverseWordsInPlace(chars)</code>. Reverse the order of the
+words <strong>in place</strong>: modify <code>chars</code> itself and return
+nothing.</p>
 <ul>
   <li>The judge reads <code>chars</code> after your function returns.</li>
-  <li>Aim for O(1) extra space: no second array, no string built from it.</li>
+  <li>Aim for O(1) extra space: no second array, and no string built from it.</li>
 </ul>
-<p>Write <code>reverseWordsInPlace(chars)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>chars</code> has 1 to 10<sup>5</sup> entries, each a letter, a digit, punctuation or a space <code>' '</code>.</li>
   <li>There is at least one word, no space at either end, and exactly one space between words.</li>
 </ul>
-<p><strong>Follow-up:</strong> the judge cannot see how much memory you
-used, but an interviewer can. Building a new list and copying it back
-passes here and fails the question.</p>
+<p><strong>Follow-up:</strong> the judge does not measure memory. Does your
+solution use O(1) extra space?</p>
 `,
     },
     {
@@ -115,25 +115,24 @@ passes here and fails the question.</p>
       goal: 'Squeeze out spaces with two indices, then level 2',
       description: 'LeetCode 151 follow-up: clean and reverse a character array in place.',
       statement: `
-<p>Same as level 2, except the old help desk was careless with spaces:
-<code>chars</code> may start or end with spaces, and words may be separated
-by several. In place, move the words into reverse order at the front of
-<code>chars</code>, separated by exactly one space, and return
-<code>k</code>, the length of that result.</p>
+<p><code>chars</code> may now start or end with spaces, and words may be
+separated by several spaces. All other level 2 rules still apply.</p>
+<p>Implement <code>cleanAndReverse(chars)</code>. In place, move the words
+into reverse order at the front of <code>chars</code>, separated by exactly
+one space. Return <code>k</code>, the length of that result.</p>
 <ul>
   <li>The judge reads the first <code>k</code> entries of <code>chars</code>. What you leave after them does not matter.</li>
   <li>The result has no leading or trailing space.</li>
   <li>Aim for O(1) extra space again.</li>
 </ul>
-<p>Write <code>cleanAndReverse(chars)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>chars</code> has 1 to 10<sup>5</sup> entries, each a letter, a digit, punctuation or a space <code>' '</code>.</li>
   <li>There is at least one word.</li>
 </ul>
-<p><strong>Follow-up:</strong> do the cleanup in one left to right pass.
-Why can the write index never overtake the read index?</p>
+<p><strong>Follow-up:</strong> can you do the cleanup in one left to right
+pass?</p>
 `,
     },
   ],

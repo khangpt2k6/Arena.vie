@@ -9,28 +9,26 @@ import starterPython from './rippling-robot-smallest-string.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A robot copies a word <code>s</code> onto a sheet of paper, but it can
-only reach the paper through a holding string <code>t</code> that starts
-empty. Each move is one of two:</p>
+<p>You are given a word <code>s</code>. A robot copies it onto paper through
+a holding string <code>t</code> that starts empty. Each move is one of
+two:</p>
 <ul>
-  <li>Take the letter at the <strong>front</strong> of <code>s</code> off it and add it to the back of <code>t</code>.</li>
-  <li>Take the letter at the <strong>back</strong> of <code>t</code> off it and write it on the paper, after everything written so far.</li>
+  <li>Remove the letter at the <strong>front</strong> of <code>s</code> and append it to the back of <code>t</code>.</li>
+  <li>Remove the letter at the <strong>back</strong> of <code>t</code> and write it on the paper, after everything written so far.</li>
 </ul>
-<p>The robot keeps moving until both <code>s</code> and <code>t</code> are
-used up, so every letter of <code>s</code> is written exactly once. Pick the
-moves so that the written word comes first in dictionary order, and return
-that word.</p>
-<p>Write <code>robotWithString(s)</code>.</p>
+<p>Implement <code>robotWithString(s)</code>. Return the written word that
+comes first in dictionary order.</p>
+<ul>
+  <li>The robot keeps moving until both <code>s</code> and <code>t</code> are empty, so every letter of <code>s</code> is written exactly once.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>s</code> has between 1 and 10<sup>5</sup> letters.</li>
   <li>Every letter of <code>s</code> is lowercase, <code>a</code> to <code>z</code>.</li>
 </ul>
-<p><strong>Follow-up:</strong> trying every order of the two operations is
-exponential, and looking through the rest of <code>s</code> for its smallest
-letter before every write is O(n<sup>2</sup>). Hidden cases have 100,000
-letters. Can you do it in O(n)?</p>
+<p><strong>Follow-up:</strong> hidden cases have 100,000 letters. Can you
+solve it in O(n) time?</p>
 `
 
 const source = `

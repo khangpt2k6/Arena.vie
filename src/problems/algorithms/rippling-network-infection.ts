@@ -9,17 +9,17 @@ import starterPython from './rippling-network-infection.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A company network has <code>n</code> computers numbered <code>0</code> to
-<code>n - 1</code>. Each entry <code>[a, b]</code> in <code>connections</code>
-is a cable between computers <code>a</code> and <code>b</code>, and a cable
-works in both directions.</p>
+<p>You are given a network of <code>n</code> computers numbered <code>0</code>
+to <code>n - 1</code>. Each entry <code>[a, b]</code> in
+<code>connections</code> is a <strong>cable</strong> between computers
+<code>a</code> and <code>b</code>. Cables work in both directions.</p>
 <ul>
-  <li>No cable joins a computer to itself. The same pair can be joined by more than one cable, which changes nothing.</li>
-  <li><code>infected</code> lists the computers a virus is on at the start. No computer is listed twice.</li>
+  <li>No cable joins a computer to itself. The same pair can have more than one cable, which changes nothing.</li>
+  <li><code>infected</code> lists the computers that have a virus at the start. No computer is listed twice.</li>
   <li>The virus spreads along cables: an infected computer infects every computer it has a cable to.</li>
 </ul>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
 `
 
 const source = `
@@ -73,13 +73,14 @@ export const ripplingNetworkInfection: Problem = {
       goal: 'One breadth first search from every infected computer at once',
       description: 'Count the minutes until the virus reaches every computer.',
       statement: `
-<p>The virus spreads one minute at a time. During each minute, every infected
-computer infects every computer it has a cable to. A computer infected during
-a minute starts spreading in the next one.</p>
-<p>Return the number of minutes until every computer is infected. Return
-<code>0</code> when every computer is infected at the start, and
-<code>-1</code> when some computer can never be infected.</p>
-<p>Write <code>infectionTime(n, connections, infected)</code>.</p>
+<p>Implement <code>infectionTime(n, connections, infected)</code>. Return the
+number of minutes until every computer is infected.</p>
+<ul>
+  <li>The virus spreads one minute at a time. During each minute, every infected computer infects every computer it has a cable to.</li>
+  <li>A computer infected during a minute starts spreading in the next minute.</li>
+  <li>Return <code>0</code> if every computer is infected at the start.</li>
+  <li>Return <code>-1</code> if some computer can never be infected.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -88,12 +89,9 @@ a minute starts spreading in the next one.</p>
   <li><code>connections[i] = [a, b]</code> with <code>0 &lt;= a, b &lt; n</code> and <code>a != b</code></li>
   <li><code>1 &lt;= infected.length &lt;= n</code>, each value in <code>[0, n - 1]</code>, all distinct</li>
 </ul>
-<p><strong>Follow-up:</strong> one search per infected computer is
-O(k(n + m)) for <code>k</code> infected computers and <code>m</code> cables,
-and stepping minute by minute over every infected computer is O(T n) for
-<code>T</code> minutes. A hidden case has 2,800 infected computers and a tail
-of 2,700 computers in a line, which is too slow for both. Can you do it in
-O(n + m), without recursion?</p>
+<p><strong>Follow-up:</strong> a hidden case has 2,800 infected computers and
+a tail of 2,700 computers in a line. Can you solve it in O(n + m) time for
+<code>m</code> cables?</p>
 `,
     },
     {
@@ -103,25 +101,24 @@ O(n + m), without recursion?</p>
       goal: 'Find the components a single cleaning actually saves',
       description: 'Pick the infected computer to clean that leaves the fewest infected.',
       statement: `
-<p>Before the virus spreads, you may clean exactly one computer from
-<code>infected</code>. Cleaning does not take it out of the network: it keeps
-its cables, and the spread can infect it again like any other clean
-computer.</p>
-<p>Then the virus spreads until nothing changes. At the end, a computer is
-infected when a path of cables joins it to a computer that was still infected
-at the start.</p>
-<p>Return the computer to clean that makes the final number of infected
-computers as small as possible. When several choices give the same number,
-including when no choice helps at all, return the smallest index.</p>
-<p>Write <code>bestToClean(n, connections, infected)</code>.</p>
+<p>Before the virus spreads, you clean exactly one computer from
+<code>infected</code>. A <strong>cleaned</strong> computer stays in the
+network with all its cables, and the virus can infect it again like any other
+clean computer.</p>
+<p>Implement <code>bestToClean(n, connections, infected)</code>. Return the
+computer to clean that makes the final number of infected computers as small
+as possible.</p>
+<ul>
+  <li>The virus spreads until nothing changes. At the end, a computer is infected if a path of cables joins it to a computer that was still infected at the start.</li>
+  <li>If several choices give the same number, including when no choice helps at all, return the smallest index.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The same as level 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> simulating the spread once per choice is
-O(k(n + m)), and a hidden case has 3,509 infected computers among 7,910. Can
-you answer with one pass over the network?</p>
+<p><strong>Follow-up:</strong> a hidden case has 3,509 infected computers among
+7,910. Can you answer in O(n + m) time?</p>
 `,
     },
     {
@@ -132,23 +129,24 @@ you answer with one pass over the network?</p>
       goal: 'Components of the clean computers, and who reaches each one',
       description: 'Pick the infected computer to take out of the network, cables and all.',
       statement: `
-<p>This time the chosen computer is removed from the network before the virus
-spreads, together with every cable it has. It is not counted at the end,
-because it is no longer in the network.</p>
-<p>The rest is as in level 2. Choose exactly one computer from
-<code>infected</code>, let the virus spread until nothing changes, and return
-the choice that leaves the fewest infected computers. When several choices
-give the same number, return the smallest index.</p>
-<p>Write <code>bestToIsolate(n, connections, infected)</code>.</p>
+<p>Instead of cleaning, you now <strong>remove</strong> exactly one computer
+from <code>infected</code> before the virus spreads. The removed computer
+leaves the network together with all its cables. It is not counted at the
+end.</p>
+<p>Implement <code>bestToIsolate(n, connections, infected)</code>. Return the
+computer to remove that leaves the fewest infected computers after the virus
+spreads until nothing changes.</p>
+<ul>
+  <li>All other level 2 rules still apply.</li>
+  <li>If several choices give the same number, return the smallest index.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The same as level 1.</li>
 </ul>
-<p><strong>Follow-up:</strong> removing each candidate and simulating again is
-O(k(n + m)), too slow for a hidden case with 2,708 infected computers. Can you
-find, for every clean part of the network, which infected computers reach it,
-in one pass?</p>
+<p><strong>Follow-up:</strong> a hidden case has 2,708 infected computers. Can
+you answer in O(n + m) time?</p>
 `,
     },
   ],

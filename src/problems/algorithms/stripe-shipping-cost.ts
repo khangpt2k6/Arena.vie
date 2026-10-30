@@ -9,9 +9,9 @@ import starterPython from './stripe-shipping-cost.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A shop ships orders of identical units to many destinations. Its shipping
-rates arrive as a list of rows, <code>rates</code>. Every row starts with a
-destination code, then the kind of row, then numbers:</p>
+<p>A shop ships orders of identical units to many destinations. You are given
+its shipping rates as a list of rows, <code>rates</code>. Every row starts
+with a destination code, then the kind of row, then numbers:</p>
 <ul>
   <li><code>"US,unit,500"</code>: every unit shipped to US costs 500.</li>
   <li><code>"US,tier,10,500"</code>: units up to and including unit 10 cost 500 each (level 2).</li>
@@ -21,15 +21,14 @@ destination code, then the kind of row, then numbers:</p>
 <p>All amounts are whole cents. Rows have no spaces. Destination codes are
 matched exactly, case included: a row for <code>USA</code> says nothing about
 <code>US</code>.</p>
-<p>Write <code>calculateShipping(rates, destination, quantity)</code>, which
-returns what it costs to ship <code>quantity</code> units to
+<p>Implement <code>calculateShipping(rates, destination, quantity)</code>.
+Return the cost of shipping <code>quantity</code> units to
 <code>destination</code>.</p>
 <ul>
   <li>If no row names <code>destination</code>, return <code>-1</code>, whatever the quantity.</li>
   <li>Otherwise, if <code>quantity</code> is 0 or negative, return <code>0</code>.</li>
 </ul>
-<p>The signature never changes. Each level adds a kind of row the function has
-to price.</p>
+<p>The signature never changes. Each level adds a kind of row to price.</p>
 `
 
 const source = `
@@ -86,7 +85,7 @@ export const stripeShippingCost: Problem = {
       goal: 'Find the destination, handle the two special cases, multiply',
       description: 'Every destination has one unit row.',
       statement: `
-<p>In this level every destination has exactly one row,
+<p>In this level, every destination has exactly one row,
 <code>"&lt;destination&gt;,unit,&lt;price&gt;"</code>. Shipping
 <code>quantity</code> units costs <code>price * quantity</code>.</p>
 <!-- examples -->
@@ -107,7 +106,8 @@ export const stripeShippingCost: Problem = {
       description: 'A destination can now be priced by tiers instead of one unit price.',
       statement: `
 <p>A destination now has either one unit row, or one or more tier rows
-<code>"&lt;destination&gt;,tier,&lt;upTo&gt;,&lt;price&gt;"</code>.</p>
+<code>"&lt;destination&gt;,tier,&lt;upTo&gt;,&lt;price&gt;"</code>. All level 1
+rules still apply.</p>
 <ul>
   <li>A tier covers the units after the previous tier's <code>upTo</code>, up to and including its own. The first tier starts at unit 1.</li>
   <li>Each unit is charged the price of the tier it falls in. So with tiers <code>10 at 500</code> and <code>* at 300</code>, 12 units cost <code>10 * 500 + 2 * 300</code>, not <code>12 * 300</code>.</li>

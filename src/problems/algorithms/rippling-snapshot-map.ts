@@ -9,15 +9,15 @@ import starterPython from './rippling-snapshot-map.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Build a key-value map that can take snapshots, <code>SnapshotMap</code>.
-Keys are strings and values are non-negative integers. A snapshot freezes the
-value of every key at the moment it is taken, and later writes never change
-what it holds. Each level adds to the same class.</p>
-
-<p>Each case is two lines: the operations, then their arguments. The judge
-builds the object with the first one and calls the rest in order. The answer
-is what each call returned, with <code>null</code> for the constructor and for
-a method that returns nothing.</p>
+<p>Implement <code>SnapshotMap</code>, a key-value map that can take
+snapshots. Keys are strings and values are non-negative integers. A
+<strong>snapshot</strong> freezes the value of every key at the moment it is
+taken. Later writes never change what it holds. Each level adds to the same
+class.</p>
+<p>Each test case is two lines: the operations, then their arguments. The
+first operation constructs the object, and the rest are called in order. The
+expected output is the return value of each call, with <code>null</code> for
+the constructor and for methods that return nothing.</p>
 `
 
 const source = `
@@ -73,7 +73,7 @@ export const ripplingSnapshotMap: Problem = {
       goal: 'A history per key and a binary search over snap ids',
       description: 'Put and get values, take snapshots, and read a key as of any snapshot.',
       statement: `
-<p>Implement the <code>SnapshotMap</code> class:</p>
+<p>Implement the following methods in the <code>SnapshotMap</code> class:</p>
 <ul>
   <li><code>SnapshotMap()</code> starts with no keys and no snapshots.</li>
   <li><code>void put(string key, int value)</code> sets the current value of <code>key</code> to <code>value</code>, adding the key if it is new.</li>
@@ -82,9 +82,9 @@ export const ripplingSnapshotMap: Problem = {
   <li><code>int getAt(string key, int snapId)</code> returns the value <code>key</code> had when snapshot <code>snapId</code> was taken, or <code>-1</code> if it had no value then.</li>
 </ul>
 <p>A snapshot holds the last value written to each key before
-<code>snap()</code> was called. Writes made after it, including the first
-write to a key it never saw, do not change what <code>getAt</code> returns
-for it.</p>
+<code>snap()</code> was called. Later writes, including the first write to a
+key the snapshot never saw, do not change what <code>getAt</code> returns for
+that snapshot.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -93,13 +93,10 @@ for it.</p>
   <li><code>snapId</code> is always an id that <code>snap()</code> has already returned.</li>
   <li>At most <code>2 * 10<sup>4</sup></code> calls per case.</li>
 </ul>
-<p><strong>Follow-up:</strong> a hidden case puts 1,800 keys, then writes
-one key before each of 4,600 snapshots, then makes 3,400 <code>getAt</code>
-calls, with a 300 ms limit. Copying the map on every <code>snap</code> gives
-the right answers and runs past the limit. Scanning a key's whole history on
-every <code>getAt</code> is over ten times slower than a binary search there.
-Can you make <code>snap</code> O(1) and <code>getAt</code> O(log s) for s
-snapshots?</p>
+<p><strong>Follow-up:</strong> a hidden case puts 1,800 keys, then writes one
+key before each of 4,600 snapshots, then makes 3,400 <code>getAt</code>
+calls, with a 300 ms limit. Can you make <code>snap</code> O(1) and
+<code>getAt</code> O(log s) for s snapshots?</p>
 `,
     },
     {
@@ -109,11 +106,12 @@ snapshots?</p>
       goal: 'Delete in the present without rewriting the past',
       description: 'Remove keys while snapshots taken earlier keep their values.',
       statement: `
-<p>Keys can now be deleted. Add one method:</p>
+<p>Keys can now be deleted. Implement one more method:</p>
 <ul>
-  <li><code>boolean remove(string key)</code> deletes <code>key</code> from the current map. It returns <code>true</code> if the key had a value, and <code>false</code> if it had none: it was never put, or it was already removed.</li>
+  <li><code>boolean remove(string key)</code> deletes <code>key</code> from the current map. Returns <code>true</code> if the key had a value, and <code>false</code> if it had none (it was never put, or it was already removed).</li>
 </ul>
-<p>A remove changes the present, not the past:</p>
+<p>A remove changes the present, not the past. All level 1 rules still
+apply.</p>
 <ul>
   <li>After it, <code>get(key)</code> returns <code>-1</code> until the key is put again.</li>
   <li>A snapshot taken after the remove has no value for the key, so <code>getAt</code> returns <code>-1</code> for it.</li>
@@ -123,11 +121,11 @@ snapshots?</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
-  <li>The level 1 constraints hold.</li>
+  <li>Same as level 1.</li>
 </ul>
 <p><strong>Follow-up:</strong> suppose old snapshots could be released with a
 <code>release(snapId)</code> call. How would you drop the history entries
-that no snapshot still held can reach?</p>
+that no remaining snapshot can reach?</p>
 `,
     },
   ],

@@ -9,12 +9,15 @@ import starterPython from './tesla-shortest-bridge.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A site map is a grid of cells, <code>1</code> for land and <code>0</code>
-for water. An island is a group of land cells joined up, down, left or right.
-Diagonal neighbours do not join. You can flip a water cell into land, and
-each flip costs one. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is LeetCode 934, Shortest Bridge. Level 2 has any number of
+<p>You are given a site map as a grid of cells: <code>1</code> for land and
+<code>0</code> for water.</p>
+<ul>
+  <li>An <strong>island</strong> is a group of land cells joined up, down, left or right. Diagonal neighbors do not join.</li>
+  <li>You can <strong>flip</strong> a water cell into land. Each flip costs one.</li>
+</ul>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
+<p>Level 1 is LeetCode 934 (Shortest Bridge). Level 2 has any number of
 islands. Level 3 asks for the cheapest way from one land cell to another,
 which is LeetCode 2290 with water in place of obstacles.</p>
 `
@@ -69,9 +72,9 @@ export const teslaShortestBridge: Problem = {
       goal: 'Flood fill one island, then a multi-source BFS',
       description: 'LeetCode 934: the fewest flips that join the only two islands.',
       statement: `
-<p><code>grid</code> holds exactly two islands. Return the smallest number of
-water cells you must flip to land so that the two islands become one.</p>
-<p>Write <code>shortestBridge(grid)</code>.</p>
+<p><code>grid</code> holds exactly two islands.</p>
+<p>Implement <code>shortestBridge(grid)</code>. Return the smallest number of
+flips that join the two islands into one.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -79,10 +82,9 @@ water cells you must flip to land so that the two islands become one.</p>
   <li><code>grid[r][c]</code> is <code>0</code> or <code>1</code>.</li>
   <li>There are exactly two islands.</li>
 </ul>
-<p><strong>Follow-up:</strong> comparing every cell of one island with every
-cell of the other is O(n<sup>2</sup>) in the number of cells. Hidden cases
-have two islands of more than 3,000 cells each and a time limit. Can you do
-it in O(rows &times; cols)?</p>
+<p><strong>Follow-up:</strong> hidden cases have two islands of more than
+3,000 cells each and a time limit. Can you solve it in
+O(rows &times; cols) time?</p>
 `,
     },
     {
@@ -92,18 +94,17 @@ it in O(rows &times; cols)?</p>
       goal: 'Grow every island at once and watch where they meet',
       description: 'Any number of islands: join the closest two.',
       statement: `
-<p>Now <code>grid</code> holds two or more islands. Return the smallest
-number of water cells you must flip so that at least two of the islands
-become one.</p>
-<p>Write <code>shortestBridgeAny(grid)</code>.</p>
+<p><code>grid</code> now holds two or more islands.</p>
+<p>Implement <code>shortestBridgeAny(grid)</code>. Return the smallest number
+of flips that join at least two of the islands into one.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= rows, cols &lt;= 100</code></li>
   <li>There are at least two islands.</li>
 </ul>
-<p><strong>Follow-up:</strong> running level 1 for every pair of islands is
-slow when there are hundreds of them. One BFS is enough.</p>
+<p><strong>Follow-up:</strong> hidden cases can have hundreds of islands. Can
+you solve it in O(rows &times; cols) time?</p>
 `,
     },
     {
@@ -113,13 +114,15 @@ slow when there are hundreds of them. One BFS is enough.</p>
       goal: 'A shortest path where land is free: 0-1 BFS',
       description: 'The fewest flips that let you walk from a start cell to a goal cell.',
       statement: `
-<p><code>start</code> and <code>goal</code> are land cells, each given as
-<code>[row, col]</code>. You walk up, down, left or right, over land only,
-and you may flip water cells to walk over them. Walking over land costs
-nothing, even land of a third island.</p>
-<p>Return the smallest number of flips that lets you walk from
-<code>start</code> to <code>goal</code>.</p>
-<p>Write <code>minFlipsToGoal(grid, start, goal)</code>.</p>
+<p>You are given two land cells, <code>start</code> and <code>goal</code>,
+each as <code>[row, col]</code>.</p>
+<p>Implement <code>minFlipsToGoal(grid, start, goal)</code>. Return the
+smallest number of flips that lets you walk from <code>start</code> to
+<code>goal</code>.</p>
+<ul>
+  <li>You walk up, down, left or right, over land only. You may flip water cells to walk over them.</li>
+  <li>Walking over land costs nothing, even land of a third island.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

@@ -9,15 +9,16 @@ import starterPython from './tesla-solar-panel-fit.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A roof is surveyed as a grid. <code>grid[r][c]</code> is <code>0</code>
-when the cell is free and <code>1</code> when something blocks it: a vent, a
-chimney, a skylight. A solar panel is a rectangle of whole cells, placed
-along the grid lines, and it may only cover free cells. Each level adds one
-method to <code>class Solution</code> in Python, or one function in
-JavaScript.</p>
-<p>Level 1 places a panel of a given size. Levels 2 and 3 ask how big a
-panel the roof can take: LeetCode 221, Maximal Square, and LeetCode 85,
-Maximal Rectangle, with 0 as the free cell.</p>
+<p>You are given a roof as a grid. <code>grid[r][c]</code> is <code>0</code>
+if the cell is <strong>free</strong> and <code>1</code> if something blocks it
+(a vent, a chimney, a skylight). A solar <strong>panel</strong> is a
+rectangle of whole cells, placed along the grid lines. It may only cover free
+cells.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
+<p>Level 1 places a panel of a given size. Levels 2 and 3 ask for the largest
+panel the roof can take: LeetCode 221 (Maximal Square) and LeetCode 85
+(Maximal Rectangle), with 0 as the free cell.</p>
 `
 
 const source = `
@@ -65,16 +66,16 @@ export const teslaSolarPanelFit: Problem = {
       goal: 'A 2D prefix sum, so each window costs O(1)',
       description: 'The first position, in row-major order, where a height by width panel fits.',
       statement: `
-<p>A panel is <code>height</code> rows tall and <code>width</code> columns
-wide, and it cannot be rotated. Its top-left cell is at
-<code>[row, col]</code>, and it covers rows <code>row</code> to
-<code>row + height - 1</code> and columns <code>col</code> to
-<code>col + width - 1</code>. It fits if all of those cells are inside the
-roof and free.</p>
-<p>Try positions in row-major order: every column of row 0 from left to
-right, then row 1, and so on. Return the first <code>[row, col]</code> where
-the panel fits, or <code>[-1, -1]</code> if it fits nowhere.</p>
-<p>Write <code>firstFit(grid, height, width)</code>.</p>
+<p>The panel is <code>height</code> rows tall and <code>width</code> columns
+wide, and it cannot be rotated.</p>
+<p>Implement <code>firstFit(grid, height, width)</code>. Return the first
+<code>[row, col]</code> where the panel fits, or <code>[-1, -1]</code> if it
+fits nowhere.</p>
+<ul>
+  <li>A panel with its top-left cell at <code>[row, col]</code> covers rows <code>row</code> to <code>row + height - 1</code> and columns <code>col</code> to <code>col + width - 1</code>.</li>
+  <li>It <strong>fits</strong> if all of those cells are inside the roof and free.</li>
+  <li>Try positions in row-major order: every column of row 0 from left to right, then row 1, and so on.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -82,10 +83,9 @@ the panel fits, or <code>[-1, -1]</code> if it fits nowhere.</p>
   <li><code>grid[r][c]</code> is <code>0</code> or <code>1</code>.</li>
   <li><code>1 &lt;= height, width &lt;= 150</code>. The panel may be bigger than the roof.</li>
 </ul>
-<p><strong>Follow-up:</strong> checking every cell of every window is
-O(rows &times; cols &times; height &times; width). A hidden case hides one
-blocker in every 50 by 50 window of a 120 by 120 roof. Can you check a
-window in O(1)?</p>
+<p><strong>Follow-up:</strong> a hidden case puts one blocker in every 50 by
+50 window of a 120 by 120 roof. Can you check each position in O(1)
+time?</p>
 `,
     },
     {
@@ -95,17 +95,16 @@ window in O(1)?</p>
       goal: 'One DP pass over the grid',
       description: 'LeetCode 221: the side of the largest square panel that fits anywhere.',
       statement: `
-<p>Return the side length of the largest square panel that fits somewhere on
-the roof, or <code>0</code> if no cell is free.</p>
-<p>Write <code>largestSquare(grid)</code>.</p>
+<p>Implement <code>largestSquare(grid)</code>. Return the side length of the
+largest square panel that fits somewhere on the roof, or <code>0</code> if no
+cell is free.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= rows, cols &lt;= 150</code></li>
 </ul>
-<p><strong>Follow-up:</strong> growing a square from every cell and checking
-it again each time is far too slow on a roof that is almost all free. Can
-you do it in O(rows &times; cols)?</p>
+<p><strong>Follow-up:</strong> hidden cases include roofs that are almost all
+free. Can you solve it in O(rows &times; cols) time?</p>
 `,
     },
     {
@@ -116,10 +115,10 @@ you do it in O(rows &times; cols)?</p>
       goal: 'A histogram per row and a monotonic stack',
       description: 'LeetCode 85: the area of the largest rectangular panel that fits.',
       statement: `
-<p>Panels can be cut to any rectangle now. Return the largest area, in
-cells, of a rectangle of free cells on the roof, or <code>0</code> if no
-cell is free.</p>
-<p>Write <code>largestRectangle(grid)</code>.</p>
+<p>Panels can now be any rectangle.</p>
+<p>Implement <code>largestRectangle(grid)</code>. Return the largest area, in
+cells, of a rectangle of free cells on the roof, or <code>0</code> if no cell
+is free.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

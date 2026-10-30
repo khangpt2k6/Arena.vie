@@ -10,20 +10,21 @@ const leetcode = spec as LeetCodeSpec
 
 const description = `
 <p>A router spreads client connections over <code>numTargets</code> backend
-servers, numbered <code>0</code> to <code>numTargets - 1</code>. It reads a log
-of requests, one string each, and writes down where every connection goes.</p>
-<p>Write <code>routeConnections(numTargets, maxPerTarget, requests)</code>,
-which processes <code>requests</code> in order and returns the lines it writes,
+servers (<strong>targets</strong>), numbered <code>0</code> to
+<code>numTargets - 1</code>. You are given a log of requests, one string
+each.</p>
+<p>Implement <code>routeConnections(numTargets, maxPerTarget, requests)</code>.
+Process <code>requests</code> in order and return the lines the router writes,
 in the order it writes them.</p>
 <ul>
   <li><code>"CONNECT,&lt;connId&gt;"</code> opens a connection. The router writes one line: <code>"&lt;connId&gt;,&lt;target&gt;"</code>, the target it chose.</li>
   <li>Targets are chosen <strong>round robin</strong>. The router keeps a cursor, starting at target 0. A new connection goes to the target at the cursor, and the cursor then moves to the next target after it, wrapping from the last target back to 0.</li>
-  <li>A <code>CONNECT</code> for a connection that is already open is a duplicate. The router writes its line again with the target it already has, and changes nothing: the cursor stays where it is.</li>
+  <li>A <code>CONNECT</code> for a connection that is already open is a <strong>duplicate</strong>. The router writes its line again with the target it already has, and changes nothing: the cursor stays where it is.</li>
   <li>A <code>connId</code> is 1 to 20 letters, digits, dashes or underscores, compared exactly.</li>
 </ul>
-<p><code>maxPerTarget</code> is how many open connections one target can hold.
-It matters from level 3; levels 1 and 2 never reach it. Each level adds a rule
-or a request type. The signature never changes.</p>
+<p><code>maxPerTarget</code> is the number of open connections one target can
+hold. It matters from level 3 on. Levels 1 and 2 never reach it. Each level
+adds a rule or a request type. The signature never changes.</p>
 `
 
 const source = `
@@ -82,7 +83,7 @@ export const stripeLoadBalancer: Problem = {
       goal: 'Track every open connection and the cursor',
       description: 'Only CONNECT requests, some of them duplicates.',
       statement: `
-<p>Every request is a <code>CONNECT</code>. Route new connections round robin
+<p>Every request is a <code>CONNECT</code>. Route new connections round robin,
 and answer duplicates with the target they already have.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -100,7 +101,8 @@ and answer duplicates with the target they already have.</p>
       goal: 'Remove a connection from both indexes',
       description: 'Connections can now close.',
       statement: `
-<p>Requests can now also be <code>"DISCONNECT,&lt;connId&gt;"</code>.</p>
+<p>Requests can now also be <code>"DISCONNECT,&lt;connId&gt;"</code>. All
+level 1 rules still apply.</p>
 <ul>
   <li>It closes the connection and frees its place on its target. The router writes nothing.</li>
   <li>A <code>DISCONNECT</code> for a connection that is not open is ignored.</li>
@@ -120,7 +122,7 @@ and answer duplicates with the target they already have.</p>
 <p>A target holding <code>maxPerTarget</code> open connections is
 <strong>full</strong>.</p>
 <ul>
-  <li>A new connection goes to the first target that is not full, looking from the cursor onward and wrapping around. The cursor then moves to the target after the one chosen.</li>
+  <li>A new connection goes to the first target that is not full, searching from the cursor onward and wrapping around. The cursor then moves to the target after the one chosen.</li>
   <li>If every target is full, the router writes <code>"&lt;connId&gt;,REJECTED"</code>. The connection is not opened and the cursor does not move.</li>
   <li>A duplicate <code>CONNECT</code> is still answered with its target, even when every target is full.</li>
 </ul>

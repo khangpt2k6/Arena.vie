@@ -9,10 +9,9 @@ import starterPython from './stripe-merchant-alerts.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A monitoring job reads payment logs and raises alerts when a merchant
-starts failing. Each log is a string
-<code>"timestamp,merchantId,statusCode,count"</code>: at second
-<code>timestamp</code>, <code>merchantId</code> had <code>count</code>
+<p>You are given payment logs. Raise alerts when a merchant starts failing.
+Each log is a string <code>"timestamp,merchantId,statusCode,count"</code>: at
+second <code>timestamp</code>, <code>merchantId</code> had <code>count</code>
 requests that ended with <code>statusCode</code>. For example
 <code>"7,shopA,503,2"</code>.</p>
 <ul>
@@ -25,9 +24,9 @@ requests that ended with <code>statusCode</code>. For example
 where <code>eventType</code> is <code>TRIGGER</code> or <code>RESOLVE</code>.
 Return the events sorted by timestamp, then merchant id, then status code,
 then event type (each ascending).</p>
-<p>Each level adds one method to <code>class Solution</code> in Python, or one
-function in JavaScript. The same logs can give different answers at each
-level.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method. The same
+logs can give different answers at each level.</p>
 `
 
 const source = `
@@ -81,7 +80,7 @@ export const stripeMerchantAlerts: Problem = {
       goal: 'Count failures per merchant and code inside a sliding window',
       description: 'Trigger when one code fails often enough.',
       statement: `
-<p>Write <code>triggerAlerts(logs)</code>.</p>
+<p>Implement <code>triggerAlerts(logs)</code>. Return the alert events.</p>
 <ul>
   <li>Process the logs one second at a time. At second <code>T</code>, look at each log of that second with a failure code, in list order.</li>
   <li>If its merchant and code have no active alert and the window at <code>T</code> holds at least <strong>5</strong> failures of that code for that merchant (the sum of the counts), write a <code>TRIGGER</code> at <code>T</code>. The alert stays active from then on.</li>
@@ -102,7 +101,8 @@ export const stripeMerchantAlerts: Problem = {
       goal: 'Track the merchant\'s successes in the same window and compare without floats',
       description: 'Failures must also be significant next to the merchant\'s successes.',
       statement: `
-<p>Write <code>triggerAlertsWithVolume(logs)</code>. A trigger now needs both:</p>
+<p>Implement <code>triggerAlertsWithVolume(logs)</code>. Return the alert
+events. A trigger now needs both:</p>
 <ul>
   <li>at least 5 failures of that code for that merchant in the window, as in level 1, and</li>
   <li>those failures are <strong>more than 1%</strong> of the merchant's successes in the same window: <code>failures &gt; successes / 100</code>, where <code>successes</code> is the sum of the counts of that merchant's <code>200</code> logs in the window.</li>
@@ -118,8 +118,8 @@ export const stripeMerchantAlerts: Problem = {
       goal: 'Re-check a merchant\'s active alerts whenever it logs, and allow re-triggering',
       description: 'Alerts now resolve when the problem goes away.',
       statement: `
-<p>Write <code>alertsWithResolve(logs)</code>. Triggers follow level 2, and
-alerts can now resolve.</p>
+<p>Implement <code>alertsWithResolve(logs)</code>. Return the alert events.
+Triggers follow the level 2 rules, and alerts can now resolve.</p>
 <ul>
   <li>At a second <code>T</code> when a merchant has at least one log, each of its active alerts whose conditions no longer hold in the window at <code>T</code> resolves: write a <code>RESOLVE</code> at <code>T</code>.</li>
   <li>An alert resolves only at a second when its merchant logs something, of any status.</li>

@@ -9,11 +9,11 @@ import starterPython from './ziprecruiter-common-path-suffix.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A CodeSignal style assessment question in two steps that are each a
-LeetCode classic: resolve file paths that contain <code>..</code> (LeetCode
-71, Simplify Path), then find the longest suffix the resolved paths share,
-one whole directory or file name at a time. Write it as one method of
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
+<p>You are given file paths that can contain <code>..</code>. Resolve them
+(as in LeetCode 71, Simplify Path), then find the longest suffix the resolved
+paths share, one whole directory or file name at a time.</p>
+<p>Implement it as a method of the provided <code>Solution</code> class
+(a top-level function in JavaScript).</p>
 `
 
 const source = `
@@ -76,16 +76,15 @@ separated by <code>/</code>, and a part is one of:</p>
 </ul>
 <p>A path may end with a <code>/</code>, which changes nothing. Every path is
 valid: <code>..</code> never climbs above the root.</p>
-<p>Resolve every path to its plain list of names. The answer is the longest
-list of names that every resolved path ends with, written as a path:
-<code>"/"</code> followed by the names joined with <code>"/"</code>. If the
-paths do not all end with the same name, or if any of them resolves to the
-root itself, return <code>""</code>.</p>
+<p>Implement <code>commonSuffixPath(paths)</code>. Resolve every path to its
+plain list of names. Return the longest list of names that every resolved
+path ends with, written as a path: <code>"/"</code> followed by the names
+joined with <code>"/"</code>.</p>
 <ul>
+  <li>If the paths do not all end with the same name, or if any of them resolves to the root itself, return <code>""</code>.</li>
   <li>Names are compared whole and exactly. <code>"/x/myleaf.txt"</code> and <code>"/y/leaf.txt"</code> share no suffix, even though one string ends with the other.</li>
   <li>With one path, the answer is that path resolved.</li>
 </ul>
-<p>Write <code>commonSuffixPath(paths)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

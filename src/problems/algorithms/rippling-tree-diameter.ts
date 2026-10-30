@@ -9,16 +9,17 @@ import starterPython from './rippling-tree-diameter.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A server network is a tree of <code>gNodes</code> servers numbered
-<code>1</code> to <code>gNodes</code>, joined by <code>gNodes - 1</code>
-cables. Cable <code>i</code> connects servers <code>gFrom[i]</code> and
-<code>gTo[i]</code>, in both directions, and sending data across one cable
-takes 1 unit of time.</p>
-<p>Data between two servers travels along the only path of cables between
-them. Return the maximum time it takes to transfer data between any two
-servers in the network, which is the number of cables on the longest
-path.</p>
-<p>Write <code>longestPath(gNodes, gFrom, gTo)</code>.</p>
+<p>You are given a server network that is a tree of <code>gNodes</code>
+servers numbered <code>1</code> to <code>gNodes</code>, joined by
+<code>gNodes - 1</code> cables. Cable <code>i</code> connects servers
+<code>gFrom[i]</code> and <code>gTo[i]</code> in both directions. Sending data
+across one cable takes 1 unit of time.</p>
+<p>Implement <code>longestPath(gNodes, gFrom, gTo)</code>. Return the maximum
+time it takes to transfer data between any two servers in the network.</p>
+<ul>
+  <li>Data between two servers travels along the only path of cables between them.</li>
+  <li>The answer is the number of cables on the longest such path.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -27,10 +28,9 @@ path.</p>
   <li><code>1 &lt;= gFrom[i], gTo[i] &lt;= gNodes</code> and <code>gFrom[i] != gTo[i]</code></li>
   <li>The cables connect every server and form no cycle.</li>
 </ul>
-<p><strong>Follow-up:</strong> a breadth first search from every server is
-O(n<sup>2</sup>), and a hidden case is a chain of 8,000 servers with shuffled
-labels, deeper than Python's recursion limit. Can you do it in O(n) without
-recursion?</p>
+<p><strong>Follow-up:</strong> a hidden case is a chain of 8,000 servers with
+shuffled labels, deeper than Python's recursion limit. Can you solve it in
+O(n) time?</p>
 `
 
 const source = `

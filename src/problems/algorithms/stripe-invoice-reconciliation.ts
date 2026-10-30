@@ -9,9 +9,8 @@ import starterPython from './stripe-invoice-reconciliation.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A customer owes money on several open invoices and sends one payment that
-is not attached to any of them. Work out which invoice the payment
-settles.</p>
+<p>You are given a customer's open invoices and one payment that is not
+attached to any of them. Find the invoice the payment settles.</p>
 <ul>
   <li>A payment is a string <code>"paymentId,amount,memo"</code>, for example <code>"pay_17,4200,Paying off: inv_102"</code>.</li>
   <li>Each invoice is a string <code>"invoiceId,dueDate,amount"</code>, for example <code>"inv_102,2025-04-01,4200"</code>.</li>
@@ -21,10 +20,11 @@ settles.</p>
 </ul>
 <p>A match is reported as one line:</p>
 <pre><code>"&lt;paymentId&gt; pays off &lt;amount&gt; for &lt;invoiceId&gt; due on &lt;dueDate&gt;"</code></pre>
-<p>where <code>amount</code> is the payment's amount. When nothing matches,
-the line is <code>"&lt;paymentId&gt; could not be matched"</code>.</p>
-<p>Each level adds or changes one function: a method of
-<code>class Solution</code> in Python, a function in JavaScript.</p>
+<p>where <code>amount</code> is the payment's amount. If nothing matches, the
+line is <code>"&lt;paymentId&gt; could not be matched"</code>.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds or changes one
+method.</p>
 `
 
 const source = `
@@ -76,10 +76,11 @@ export const stripeInvoiceReconciliation: Problem = {
       goal: 'Split the payment, pull the invoice id out of the memo, find it',
       description: 'The memo always names the invoice.',
       statement: `
-<p>Write <code>reconcile(payment, invoices)</code>.</p>
+<p>Implement <code>reconcile(payment, invoices)</code>. Return the match line
+for the invoice the memo names.</p>
 <ul>
-  <li>In this level the memo is always <code>"Paying off: &lt;invoiceId&gt;"</code>, and that invoice is always in the list.</li>
-  <li>Return the match line for it. The memo decides the match even when the amounts differ.</li>
+  <li>In this level, the memo is always <code>"Paying off: &lt;invoiceId&gt;"</code>, and that invoice is always in the list.</li>
+  <li>The memo decides the match even when the amounts differ.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
@@ -96,10 +97,11 @@ export const stripeInvoiceReconciliation: Problem = {
       goal: 'Detect a missing reference and pick the earliest due invoice with the same amount',
       description: 'The memo may not name an open invoice.',
       statement: `
-<p><code>reconcile</code> keeps its signature. The memo can now be any text.</p>
+<p><code>reconcile</code> keeps its signature. The memo can now be any text.
+Return the match line, or the no-match line.</p>
 <ul>
   <li>The memo names an invoice when it contains a colon and the text after its <strong>last</strong> colon, trimmed, is the id of an invoice in the list. Then that invoice is the match, as in level 1. <code>"Re:inv_7"</code> names inv_7.</li>
-  <li>Otherwise, match the invoice whose amount equals the payment's. If several do, take the earliest due date; if their due dates are equal too, the one listed first.</li>
+  <li>Otherwise, match the invoice whose amount equals the payment's. If several do, take the earliest due date. If their due dates are also equal, take the one listed first.</li>
   <li>If neither rule finds an invoice, return <code>"&lt;paymentId&gt; could not be matched"</code>.</li>
 </ul>
 <!-- examples -->
@@ -112,15 +114,15 @@ export const stripeInvoiceReconciliation: Problem = {
       goal: 'Widen the amount match to a window and report the difference',
       description: 'Amounts that are close enough now match.',
       statement: `
-<p>Write <code>reconcileWithForgiveness(payment, invoices, forgiveness)</code>.
+<p>Implement <code>reconcileWithForgiveness(payment, invoices, forgiveness)</code>.
 The memo rule is unchanged. The amount rule now accepts every invoice whose
 amount is within <code>forgiveness</code> of the payment's:
 <code>invoiceAmount - forgiveness &lt;= amount &lt;= invoiceAmount + forgiveness</code>.</p>
 <ul>
   <li>Among those, the earliest due date wins, then list order, exactly as in level 2. It does not matter which amount is closest.</li>
-  <li>When the matched invoice's amount differs from the payment's, add <code>" (short by N)"</code> if the payment is lower or <code>" (over by N)"</code> if it is higher, where <code>N</code> is the difference.</li>
+  <li>If the matched invoice's amount differs from the payment's, append <code>" (short by N)"</code> if the payment is lower, or <code>" (over by N)"</code> if it is higher, where <code>N</code> is the difference.</li>
   <li>A match found through the memo gets no note.</li>
-  <li>With <code>forgiveness = 0</code> this is level 2.</li>
+  <li>With <code>forgiveness = 0</code>, this is the same as level 2.</li>
 </ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>

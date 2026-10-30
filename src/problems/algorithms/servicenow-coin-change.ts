@@ -9,14 +9,14 @@ import starterPython from './servicenow-coin-change.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A procurement workflow buys software licenses for a team. The vendor only
-sells them in packs of fixed sizes, and the team needs an exact number of
-seats. Each level adds one method to <code>class Solution</code> in Python,
-or one function in JavaScript.</p>
-<p>Level 1 is LeetCode 322, Coin Change, the question in the report, with
-packs for coins. Level 2 is LeetCode 518, Coin Change II. Level 3 asks which
-packs to buy, the follow-up interviewers reach for once the count is
-right.</p>
+<p>A team buys software licenses from a vendor. The vendor sells licenses
+only in <strong>packs</strong> of fixed sizes, and the team needs an exact
+number of seats.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
+<p>Level 1 is LeetCode 322 (Coin Change), with packs in place of coins.
+Level 2 is LeetCode 518 (Coin Change II). Level 3 asks which packs to
+buy.</p>
 `
 
 const source = `
@@ -77,26 +77,25 @@ export const servicenowCoinChange: Problem = {
       goal: 'Bottom-up table of fewest packs per amount',
       description: 'LeetCode 322: the fewest packs that make the amount exactly.',
       statement: `
-<p><code>coins</code> lists the pack sizes the vendor sells, and you can buy
-as many packs of each size as you like. Work out the smallest number of
-packs that together hold exactly <code>amount</code> seats and return it.
-When no mix of packs lands exactly on <code>amount</code>, return
-<code>-1</code>.</p>
+<p>You are given <code>coins</code>, the pack sizes the vendor sells. You can
+buy any number of packs of each size.</p>
+<p>Implement <code>coinChange(coins, amount)</code>. Return the smallest
+number of packs that together hold exactly <code>amount</code> seats.</p>
 <ul>
-  <li>Buying more seats than needed is not allowed: the total must be exact.</li>
+  <li>The total must be exact. Buying more seats than needed is not allowed.</li>
+  <li>If no mix of packs totals exactly <code>amount</code>, return <code>-1</code>.</li>
   <li>An <code>amount</code> of 0 needs 0 packs.</li>
 </ul>
-<p>Write <code>coinChange(coins, amount)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 12 pack sizes, all different, each from 1 to 2<sup>31</sup> - 1 seats.</li>
   <li><code>amount</code> is from 0 to 10<sup>4</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> always taking the biggest pack that fits is
-wrong for some pack sizes. Find one. Hidden cases also go up to
-<code>amount = 10<sup>4</sup></code> with a pack of size 1, so a recursive
-solution would go 10,000 calls deep. Fill a table instead.</p>
+<p><strong>Follow-up:</strong> can you find pack sizes where always taking the
+biggest pack that fits gives the wrong answer? Hidden cases also go up to
+<code>amount = 10<sup>4</sup></code> with a pack of size 1. Does your solution
+handle them?</p>
 `,
     },
     {
@@ -106,16 +105,15 @@ solution would go 10,000 calls deep. Fill a table instead.</p>
       goal: 'Coins outside, amounts inside',
       description: 'LeetCode 518: how many combinations of packs make the amount.',
       statement: `
-<p>Same packs, but now finance wants to know how many different purchases
-give exactly <code>amount</code> seats. Two purchases are the same if they
-buy the same number of packs of every size, in any order: 5 + 10 and 10 + 5
-are one purchase.</p>
+<p>Implement <code>countWays(coins, amount)</code>. Return the number of
+different <strong>purchases</strong> that give exactly <code>amount</code>
+seats.</p>
 <ul>
+  <li>Two purchases are the same if they buy the same number of packs of every size, in any order: 5 + 10 and 10 + 5 are one purchase.</li>
   <li>An <code>amount</code> of 0 has exactly one purchase: buy nothing.</li>
-  <li>If nothing works, the answer is 0.</li>
+  <li>If no purchase works, return 0.</li>
   <li>LeetCode calls this <code>change(amount, coins)</code>. Here it takes the arguments in the same order as level 1.</li>
 </ul>
-<p>Write <code>countWays(coins, amount)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -123,8 +121,8 @@ are one purchase.</p>
   <li><code>amount</code> is from 0 to 5000.</li>
   <li>The answer fits in a signed 32-bit integer.</li>
 </ul>
-<p><strong>Follow-up:</strong> swap the two loops of your solution and run
-the first example again. Why does the count change?</p>
+<p><strong>Follow-up:</strong> how does your solution make sure 5 + 10 and
+10 + 5 are counted only once?</p>
 `,
     },
     {
@@ -134,23 +132,22 @@ the first example again. Why does the count change?</p>
       goal: 'Walk back through the level 1 table',
       description: 'Return one fewest-pack purchase, largest packs first.',
       statement: `
-<p>Now return the purchase itself: the sizes of the packs in a fewest-pack
-purchase for <code>amount</code>, sorted from largest to smallest. If no
-purchase makes exactly <code>amount</code>, return an empty list.</p>
+<p>Implement <code>fewestPacks(coins, amount)</code>. Return the pack sizes of
+a purchase that uses the fewest packs for <code>amount</code>, sorted from
+largest to smallest.</p>
 <ul>
+  <li>If no purchase makes exactly <code>amount</code>, return an empty list.</li>
   <li>Several purchases can tie on the fewest packs. Return the one that is larger at the first position where the two largest-first lists differ.</li>
   <li>With packs <code>[1, 3, 4, 5]</code> and <code>amount = 8</code>, both <code>[5, 3]</code> and <code>[4, 4]</code> use two packs. They first differ at 5 against 4, so the answer is <code>[5, 3]</code>.</li>
 </ul>
-<p>Write <code>fewestPacks(coins, amount)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>Pack sizes as in level 1: 1 to 12 of them, all different, each from 1 to 2<sup>31</sup> - 1.</li>
   <li><code>amount</code> is from 1 to 10<sup>4</sup>, so an empty list only ever means "impossible".</li>
 </ul>
-<p><strong>Follow-up:</strong> storing a whole list at every amount works
-and costs O(amount &times; packs) memory. Can you rebuild the purchase from
-the level 1 table alone?</p>
+<p><strong>Follow-up:</strong> can you return the purchase using only
+O(amount) extra memory?</p>
 `,
     },
   ],

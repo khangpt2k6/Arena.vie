@@ -9,7 +9,7 @@ import starterPython from './stripe-account-balance.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A ledger arrives as a list of transaction strings, each
+<p>You are given a ledger as a list of transaction strings, each
 <code>"account,timestamp,currency,amount"</code>, for example
 <code>"acct_1,1700000300,usd,5000"</code>.</p>
 <ul>
@@ -18,11 +18,12 @@ const description = `
   <li><code>amount</code> is a whole number of minor units (cents): positive for money in, negative for money out, possibly 0.</li>
   <li>Spaces around a field are not part of it: <code>" acct_1 , 1700000400 , usd , -1500 "</code> is a valid row.</li>
 </ul>
-<p>An account holds a separate balance in each currency, starting at 0.
-Transactions are applied in timestamp order, and transactions with the same
-timestamp in the order they appear in the list.</p>
-<p>Each level adds or changes one function: a method of
-<code>class Solution</code> in Python, a function in JavaScript.</p>
+<p>An account holds a separate <strong>balance</strong> in each currency,
+starting at 0. Transactions are applied in timestamp order. Transactions with
+the same timestamp are applied in list order.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds or changes one
+method.</p>
 `
 
 const source = `
@@ -78,12 +79,12 @@ export const stripeAccountBalance: Problem = {
       goal: 'Parse, trim and group by account and currency',
       description: 'Add up every transaction per account and currency.',
       statement: `
-<p>Write <code>computeBalances(transactions)</code>. Return one line
+<p>Implement <code>computeBalances(transactions)</code>. Return one line
 <code>"account,currency,balance"</code> for every account and currency pair
-that appears in the list, sorted by account, then by currency, both compared
-as plain strings.</p>
+that appears in the list.</p>
 <ul>
-  <li>In this level no balance ever goes below 0 when the transactions are applied in timestamp order.</li>
+  <li>Sort lines by account, then by currency, both compared as plain strings.</li>
+  <li>In this level, no balance ever goes below 0 when the transactions are applied in timestamp order.</li>
   <li>A pair whose balance ends at 0 is still listed.</li>
 </ul>
 <!-- examples -->
@@ -101,16 +102,16 @@ as plain strings.</p>
       goal: 'Apply in timestamp order and refuse debits that would go below zero',
       description: 'A debit that would overdraw is rejected.',
       statement: `
-<p><code>computeBalances</code> keeps its signature and output, with one new
-rule.</p>
+<p><code>computeBalances</code> keeps its signature and output format. All
+level 1 rules still apply, with one new rule.</p>
 <ul>
   <li>A transaction that would take its account's balance in that currency below 0 is <strong>rejected</strong>: it changes nothing. A balance can reach exactly 0.</li>
   <li>Order now matters: apply transactions by timestamp, and equal timestamps in list order.</li>
   <li>A pair whose only transactions were rejected is still listed, with balance 0.</li>
 </ul>
 <!-- examples -->
-<p><strong>Follow-up:</strong> sorting is <code>O(n log n)</code>. Which part of
-the work still has to happen even if the list were already sorted?</p>
+<p><strong>Follow-up:</strong> sorting is <code>O(n log n)</code>. If the list
+were already sorted, which part of the work would remain?</p>
 `,
     },
     {
@@ -120,8 +121,9 @@ the work still has to happen even if the list were already sorted?</p>
       goal: 'Pair accounts that are short with accounts that have spare money, greedily',
       description: 'Move money so every account has at least a minimum.',
       statement: `
-<p>Write <code>rebalance(transactions, minimum)</code>. Compute the balances
-with the level 2 rules, then, for each currency in increasing code order:</p>
+<p>Implement <code>rebalance(transactions, minimum)</code>. Compute the
+balances with the level 2 rules. Then, for each currency in increasing code
+order:</p>
 <ul>
   <li>The accounts holding that currency are the ones listed for it in level 2, taken in the order each account <strong>first appears</strong> in <code>transactions</code> (its first row in the list, of any currency).</li>
   <li>If their total is below <code>minimum</code> times their number, no transfer can fix it. Write <code>"currency,INSUFFICIENT"</code> and move on.</li>
@@ -129,7 +131,7 @@ with the level 2 rules, then, for each currency in increasing code order:</p>
   <li>Every move is one line <code>"from,to,currency,amount"</code>, in the order made. No line has amount 0.</li>
 </ul>
 <p>Return all the lines. An account at exactly <code>minimum</code> neither
-gives nor takes.</p>
+gives nor receives.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>

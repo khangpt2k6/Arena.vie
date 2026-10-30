@@ -9,14 +9,13 @@ import starterPython from './servicenow-next-greater.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A monitoring job samples a server's load once a minute and keeps the
-readings in order, oldest first. For each reading the on-call engineer wants
-to know when the load next went higher. Each level adds one method to
-<code>class Solution</code> in Python, or one function in JavaScript.</p>
-<p>Level 1 is the next greater element to the right, the question in the
-reports. Level 2 is LeetCode 739 (how long until it goes higher) and level 3
-is LeetCode 503 (the readings repeat every day, so the search wraps around).
-One stack answers all three.</p>
+<p>You are given a server's load, sampled once a minute and stored in order,
+oldest first. For each reading, find when the load next went higher.</p>
+<p>Implement the following methods in the provided <code>Solution</code> class
+(top-level functions in JavaScript). Each level adds one method.</p>
+<p>Level 1 is the next greater element to the right. Level 2 is LeetCode 739
+(how long until the load goes higher). Level 3 is LeetCode 503 (the readings
+repeat every day, so the search wraps around).</p>
 `
 
 const source = `
@@ -67,24 +66,23 @@ export const servicenowNextGreater: Problem = {
       goal: 'A stack of readings still waiting',
       description: 'The next greater element to the right of every reading.',
       statement: `
-<p><code>readings[i]</code> is the load at minute <code>i</code>. For every
-minute, return the first reading after it that is strictly higher. If no
-later reading is higher, return <code>-1</code> for that minute.</p>
+<p><code>readings[i]</code> is the load at minute <code>i</code>.</p>
+<p>Implement <code>nextGreater(readings)</code>. For every minute, return the
+first later reading that is strictly higher.</p>
 <ul>
   <li>Strictly higher: an equal reading does not count.</li>
+  <li>If no later reading is higher, the answer for that minute is <code>-1</code>.</li>
   <li>Return an array the same length as <code>readings</code>.</li>
-  <li>The last reading never has anything after it, so its answer is always <code>-1</code>.</li>
+  <li>The last reading has nothing after it, so its answer is always <code>-1</code>.</li>
 </ul>
-<p>Write <code>nextGreater(readings)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 10<sup>5</sup> readings.</li>
   <li>Each reading is a whole number from 0 to 10<sup>9</sup>, so <code>-1</code> can never be a real reading.</li>
 </ul>
-<p><strong>Follow-up:</strong> scanning forward from every reading is
-O(n<sup>2</sup>), and a falling load is its worst case. Hidden cases have
-8,000 falling readings and a tight time limit. Can you do it in O(n)?</p>
+<p><strong>Follow-up:</strong> hidden cases have 8,000 falling readings and a
+tight time limit. Can you solve it in O(n) time?</p>
 `,
     },
     {
@@ -94,23 +92,22 @@ O(n<sup>2</sup>), and a falling load is its worst case. Hidden cases have
       goal: 'The same stack, a distance instead of a value',
       description: 'LeetCode 739: minutes until a strictly higher reading.',
       statement: `
-<p>Same readings. For every minute <code>i</code>, return how many minutes
-you wait for a strictly higher reading: <code>j - i</code> for the first
-<code>j &gt; i</code> with <code>readings[j] &gt; readings[i]</code>. If no
-later reading is higher, return <code>0</code>.</p>
+<p>Implement <code>waitTime(readings)</code>. For every minute <code>i</code>,
+return how many minutes you wait for a strictly higher reading:
+<code>j - i</code> for the first <code>j &gt; i</code> with
+<code>readings[j] &gt; readings[i]</code>.</p>
 <ul>
+  <li>If no later reading is higher, the answer is <code>0</code>.</li>
   <li>An equal reading still does not count.</li>
   <li>The answer at the last minute is always <code>0</code>.</li>
 </ul>
-<p>Write <code>waitTime(readings)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 10<sup>5</sup> readings, each a whole number from 0 to 10<sup>9</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> if your level 1 stack held values, this level
-forces you to hold indices. With indices, both answers come out of one
-loop.</p>
+<p><strong>Follow-up:</strong> can you compute the level 1 and level 2
+answers in the same single pass?</p>
 `,
     },
     {
@@ -120,23 +117,23 @@ loop.</p>
       goal: 'Wrap around without copying the array',
       description: 'LeetCode 503: the readings repeat, so the search wraps.',
       statement: `
-<p>Now <code>readings</code> is one day of a load pattern that repeats every
-day. After the last reading comes the first one again. For every minute,
-return the first strictly higher reading you meet going forward, wrapping
-past the end back to the start if you have to. If no reading in the whole
-day is higher, return <code>-1</code>.</p>
+<p><code>readings</code> is now one day of a load pattern that repeats every
+day. After the last reading comes the first one again.</p>
+<p>Implement <code>nextGreaterCircular(readings)</code>. For every minute,
+return the first strictly higher reading going forward, wrapping past the end
+back to the start if needed.</p>
 <ul>
-  <li>You never need more than one full lap: after that the readings repeat.</li>
+  <li>If no reading in the whole day is higher, the answer is <code>-1</code>.</li>
+  <li>The search never needs more than one full lap, since the readings repeat after that.</li>
   <li>Every copy of the day's highest reading gets <code>-1</code>.</li>
 </ul>
-<p>Write <code>nextGreaterCircular(readings)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>There are 1 to 10<sup>5</sup> readings, each a whole number from 0 to 10<sup>9</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> gluing the array to itself and running level
-1 works. Can you get the same answer with no second copy, in O(n) time?</p>
+<p><strong>Follow-up:</strong> can you solve it in O(n) time without building
+a second copy of <code>readings</code>?</p>
 `,
     },
   ],

@@ -9,34 +9,32 @@ import starterPython from './servicenow-pacific-atlantic.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A survey team has a height map of an island, stored as a grid:
-<code>heights[r][c]</code> is how high the ground is in row <code>r</code>,
-column <code>c</code>. Row 0 is the north shore and column 0 the west shore,
-and both of those face the Pacific. The last row is the south shore and the
-last column the east shore, and both of those face the Atlantic.</p>
-<p>When rain lands on a square, it can run into any of the four squares
-beside it (north, south, east or west) that is no higher than the square it
-is on, and keep going from there. A square on a shore spills straight into
-the ocean that shore faces.</p>
-<p>List every square whose rain can end up in the Pacific and can also end
-up in the Atlantic, as <code>[r, c]</code> pairs. Any order is fine.</p>
+<p>You are given a height map of an island as a grid:
+<code>heights[r][c]</code> is the ground height in row <code>r</code>, column
+<code>c</code>.</p>
 <ul>
-  <li>Water runs across squares of equal height in either direction.</li>
-  <li>The north-east and south-west corner squares sit on both oceans, so they are always listed.</li>
+  <li>Row 0 (north shore) and column 0 (west shore) face the Pacific.</li>
+  <li>The last row (south shore) and the last column (east shore) face the Atlantic.</li>
 </ul>
-<p>Write <code>pacificAtlantic(heights)</code>.</p>
+<p>Implement <code>pacificAtlantic(heights)</code>. Return every square whose
+rain can reach both the Pacific and the Atlantic, as <code>[r, c]</code>
+pairs, in any order.</p>
+<ul>
+  <li>Rain on a square can run into any of the four neighboring squares (north, south, east or west) that is no higher than the current square, and keep going from there.</li>
+  <li>Water runs across squares of equal height in either direction.</li>
+  <li>A square on a shore spills directly into the ocean that shore faces.</li>
+  <li>The north-east and south-west corner squares touch both oceans, so they are always listed.</li>
+</ul>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>The map has 1 to 200 rows and 1 to 200 columns.</li>
   <li>Every height is a whole number from 0 to 10<sup>5</sup>.</li>
 </ul>
-<p><strong>Follow-up:</strong> following the water down from every square
-repeats the same work over and over, O((m &times; n)<sup>2</sup>). A flat
-100 by 100 hidden case makes that 10<sup>8</sup> steps under a tight time
-limit, so search from the oceans instead. Hidden cases also make the water
-climb through thousands of squares in one chain, deeper than Python's default
-recursion limit of 1,000. Use a queue or an explicit stack.</p>
+<p><strong>Follow-up:</strong> hidden cases include a flat 100 by 100 map
+under a tight time limit, and maps where water flows through thousands of
+squares in one chain, deeper than Python's default recursion limit of 1,000.
+Can you solve it in O(m &times; n) time?</p>
 `
 
 const source = `

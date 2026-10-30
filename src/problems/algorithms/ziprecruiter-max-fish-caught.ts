@@ -9,10 +9,11 @@ import starterPython from './ziprecruiter-max-fish-caught.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>A greedy matching question in the shape of LeetCode 455, Assign Cookies,
-with one twist: every bait can be used up to three times. Write it as one
-method of <code>class Solution</code> in Python, or one function in
-JavaScript.</p>
+<p>You are given the sizes of fish in a lake and the sizes of your baits.
+Find the most fish you can catch. This is shaped like LeetCode 455 (Assign
+Cookies), except every bait can be used up to three times.</p>
+<p>Implement it as a method of the provided <code>Solution</code> class
+(a top-level function in JavaScript).</p>
 `
 
 const source = `
@@ -63,15 +64,15 @@ export const ziprecruiterMaxFishCaught: Problem = {
       goal: 'Sort, then give each fish the smallest bait that still works',
       description: 'The most fish a set of reusable baits can catch.',
       statement: `
-<p>You go fishing with a box of baits. <code>fish[i]</code> is the size of a
-fish in the lake and <code>baits[j]</code> is the size of a bait.</p>
+<p><code>fish[i]</code> is the size of a fish in the lake, and
+<code>baits[j]</code> is the size of a bait.</p>
+<p>Implement <code>maxFishCaught(fish, baits)</code>. Return the largest
+number of fish you can catch.</p>
 <ul>
   <li>A bait can catch a fish only if the bait is strictly smaller than the fish. A bait of size 4 cannot catch a fish of size 4.</li>
   <li>Each bait can be used up to 3 times, on 3 different fish.</li>
   <li>Each fish can be caught at most once.</li>
 </ul>
-<p>Return the largest number of fish you can catch.</p>
-<p>Write <code>maxFishCaught(fish, baits)</code>.</p>
 <!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
@@ -79,9 +80,8 @@ fish in the lake and <code>baits[j]</code> is the size of a bait.</p>
   <li><code>0 &lt;= baits.length &lt;= 10<sup>5</sup></code></li>
   <li><code>1 &lt;= fish[i], baits[j] &lt;= 10<sup>9</sup></code>. Sizes may repeat.</li>
 </ul>
-<p><strong>Follow-up:</strong> hidden cases have 15,000 fish and 5,000
-baits with a time limit. Trying every bait for every fish is
-O(n &times; m). Can you do it in O(n log n + m log m)?</p>
+<p><strong>Follow-up:</strong> hidden cases have 15,000 fish and 5,000 baits
+with a time limit. Can you solve it in O(n log n + m log m) time?</p>
 `,
     },
   ],
