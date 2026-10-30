@@ -2,14 +2,15 @@
  * The landing page: a night arena.
  *
  * The logo is an owl perched over a stadium bowl, so the page is the arena
- * and each interview round is a bout. Two bands are night (the hero and the
- * waitlist) and stay dark in both themes; everything between them sits on
- * the app's own paper tokens, so the middle of the page follows the theme
- * toggle like any other screen.
+ * and each interview round is a bout. The whole page is night, in both
+ * themes: a page that went dark, then white, then dark again read as two
+ * sites stitched together. The paper tokens are re-pointed at the night
+ * palette on .landing below, so sections written against them (bg-surface,
+ * text-ink, border-line) land on the same dark ground as the hero.
  *
  * Colours come from the tokens in index.css (the night and amber block). The
- * only literals here are white and black at an alpha, for glass and shade on
- * the night bands, where a token that flips with the theme would be wrong.
+ * literals here are the night re-pointing and white or black at an alpha,
+ * for glass and shade.
  *
  * Every loop below stops at the reduced motion block in index.css.
  */
@@ -20,12 +21,59 @@ html:has(.landing) {
   scroll-padding-top: 5rem;
 }
 
+/* :root in front so this wins over the theme blocks in index.css whichever
+   stylesheet the bundler puts first. */
+:root .landing {
+  --color-brand: #a78bfa;
+  --color-brand-dark: #8b5cf6;
+  --color-brand-soft: #1e1638;
+  --color-brand-ring: #4c3a8a;
+  --color-on-brand: #0d0820;
+  --color-amber-text: #f0abfc;
+
+  --color-ink: var(--color-night-ink);
+  --color-ink-soft: #d6d0ea;
+  --color-muted: var(--color-night-muted);
+  --color-line: rgb(183 176 204 / 0.12);
+  --color-line-strong: rgb(183 176 204 / 0.22);
+  /* The page itself is the hero's own night, so a band edge never shows. A
+     raised panel is one step up, the scoreboard's colour. */
+  --color-surface: var(--color-night);
+  --color-surface-alt: #110d1d;
+  --owl-shadow: rgb(0 0 0 / 0.55);
+
+  --color-easy: #2dd4bf;
+  --color-medium: #fbbf24;
+  --color-hard: #f87171;
+  --color-grade-pass: #2dd4bf;
+  --color-grade-part: #fbbf24;
+  --color-grade-fail: #f87171;
+
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
+  --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
+
+  --vip-glow: rgb(255 184 28 / 0.6);
+  --vip-spark: #ffd24a;
+  --vip-text-from: #ffe48f;
+  --vip-text-to: #ffae1a;
+  --vip-card-from: rgb(255 200 60 / 0.14);
+  --vip-card-to: rgb(255 150 20 / 0.06);
+  --vip-card-ring: rgb(255 196 60 / 0.42);
+  --vip-sheen: rgb(255 236 170 / 0.22);
+
+  color-scheme: dark;
+}
+
 .landing {
   min-height: 100%;
   overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-ink);
 }
+/* The body shows past the last section on an overscroll bounce. */
+html:has(.landing) body { background: var(--color-night); }
 
 /* ---------- type ---------- */
 
@@ -275,8 +323,20 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   isolation: isolate;
   background:
     radial-gradient(70% 55% at 72% 8%, color-mix(in srgb, var(--color-royal) 38%, transparent), transparent 72%),
-    linear-gradient(180deg, var(--color-night) 0%, var(--color-night) 38%, var(--color-night-2) 100%);
+    linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 55%, var(--color-night) 100%);
   color: var(--color-night-ink);
+}
+
+/* The glow above starts at full strength at the band's top edge, which on a
+   night page drew a hard line where the band begins. This fades it in. */
+.l-night::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 10rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--color-night), transparent);
 }
 
 /* The spotlight: a narrow cone from above that sways a few degrees. Conic
@@ -517,8 +577,8 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   outline-offset: 2px;
 }
 .l-round-tab[aria-selected="true"] {
-  border-color: var(--color-night);
-  background: var(--color-night);
+  border-color: var(--color-brand-ring);
+  background: var(--color-night-2);
   color: var(--color-night-ink);
 }
 
@@ -532,7 +592,10 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
     padding: 0.8rem 1rem 0.8rem 0.8rem;
   }
   .l-round-tab:hover { background: var(--color-surface-alt); border-color: transparent; }
-  .l-round-tab[aria-selected="true"] { box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--color-night) 70%, transparent); }
+  .l-round-tab[aria-selected="true"] {
+    border-color: var(--color-brand-ring);
+    box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--color-royal) 60%, transparent);
+  }
   .l-round-tab[aria-selected="true"]::after {
     content: "";
     position: absolute;
@@ -543,7 +606,8 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
     translate: 0 -50%;
     rotate: 45deg;
     border-radius: 3px;
-    background: var(--color-night);
+    background: var(--color-night-2);
+    box-shadow: 1px -1px 0 var(--color-brand-ring);
   }
 }
 
@@ -623,8 +687,8 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 }
 .l-jump:hover { border-color: var(--color-line-strong); color: var(--color-ink); }
 .l-jump[aria-current="step"] {
-  border-color: var(--color-night);
-  background: var(--color-night);
+  border-color: var(--color-brand-ring);
+  background: var(--color-night-2);
   color: var(--color-amber);
 }
 .l-jump:focus-visible {
@@ -633,41 +697,24 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
 }
 .l-step:focus { outline: none; }
 
-/* Light captures on a dark page: in the dark theme a paper frame gets a navy
-   bezel and the picture is dimmed a step, so a white app screen is no longer
-   the brightest thing in view. Night frames already sit in the dark. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) {
-    border-color: var(--color-night-line);
-    background: var(--color-night-raised);
-    padding: 0 6px 6px;
-  }
-  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) .l-frame-bar {
-    border-bottom: 0;
-    background: var(--color-night-raised);
-  }
-  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) .l-frame-title { color: var(--color-night-muted); }
-  :root:not([data-theme="light"]) .l-frame:not([data-tone="night"]) .l-frame-screen {
-    overflow: hidden;
-    border-radius: 8px;
-  }
-  :root:not([data-theme="light"]) .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
-}
-:root[data-theme="dark"] .l-frame:not([data-tone="night"]) {
+/* Light captures on a dark page: a paper frame gets a night bezel and the
+   picture is dimmed a step, so a white app screen is no longer the brightest
+   thing in view. Night frames already sit in the dark. */
+.l-frame:not([data-tone="night"]) {
   border-color: var(--color-night-line);
   background: var(--color-night-raised);
   padding: 0 6px 6px;
 }
-:root[data-theme="dark"] .l-frame:not([data-tone="night"]) .l-frame-bar {
+.l-frame:not([data-tone="night"]) .l-frame-bar {
   border-bottom: 0;
   background: var(--color-night-raised);
 }
-:root[data-theme="dark"] .l-frame:not([data-tone="night"]) .l-frame-title { color: var(--color-night-muted); }
-:root[data-theme="dark"] .l-frame:not([data-tone="night"]) .l-frame-screen {
+.l-frame:not([data-tone="night"]) .l-frame-title { color: var(--color-night-muted); }
+.l-frame:not([data-tone="night"]) .l-frame-screen {
   overflow: hidden;
   border-radius: 8px;
 }
-:root[data-theme="dark"] .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
+.l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 
 /* ---------- how it works ---------- */
 

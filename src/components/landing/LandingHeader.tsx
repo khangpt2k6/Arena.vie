@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AccountMenu } from '../AccountMenu'
-import { ThemeToggle } from '../ThemeToggle'
 import { track } from '../../lib/analytics'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { LandingLockup } from './LandingLockup'
@@ -55,7 +54,6 @@ export function LandingHeader() {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <ThemeToggle />
           {isSupabaseConfigured && (
             <span className="hidden sm:block">
               <AccountMenu />
