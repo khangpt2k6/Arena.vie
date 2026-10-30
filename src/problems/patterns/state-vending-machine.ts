@@ -53,7 +53,7 @@ class VendingMachine:
   <li><code>IdleState</code>, <code>HasMoneyState</code> and <code>ReadyState</code> have <code>name</code> <code>"idle"</code>, <code>"has_money"</code> and <code>"ready"</code>.</li>
   <li><code>VendingMachine</code> holds one state object. It forwards <code>insert_coin</code>, <code>select</code>, <code>dispense</code> and <code>refund</code> to that object and passes itself as <code>machine</code>.</li>
   <li>A state object holds no data. The machine holds the slots, the balance, the selection and the current state.</li>
-  <li><code>State</code> holds the default behaviour: <code>select</code> returns <code>"insert coin first"</code>, <code>dispense</code> returns <code>"nothing selected"</code>, and <code>refund</code> works as described below.</li>
+  <li><code>State</code> holds the default behavior: <code>select</code> returns <code>"insert coin first"</code>, <code>dispense</code> returns <code>"nothing selected"</code>, and <code>refund</code> works as described below.</li>
   <li>A concrete state overrides only the actions it allows. <code>IdleState</code> allows <code>insert_coin</code>. <code>HasMoneyState</code> allows <code>insert_coin</code> and <code>select</code>. <code>ReadyState</code> allows <code>insert_coin</code>, <code>select</code> and <code>dispense</code>.</li>
 </ul>
 

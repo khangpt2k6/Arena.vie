@@ -8,8 +8,8 @@ const description = `
 <p>Implement a stock ticker that notifies its listeners whenever the price
 changes. The stock does not know the concrete classes of its listeners.</p>
 
-<p>The judge brings its own listener class. It inherits from nothing in the
-starter:</p>
+<p>The tests define their own listener class. It does not inherit from
+anything in the starter:</p>
 
 <pre><code>class SpyObserver:
     messages: list[str]
@@ -40,7 +40,7 @@ class ThresholdAlert:
 <h3>Listeners</h3>
 <ul>
   <li>A listener is any object with a method <code>on_price_change(symbol, old_price, new_price)</code> and a <code>messages</code> list.</li>
-  <li><code>messages</code> starts as <code>[]</code>. The judge reads it directly.</li>
+  <li><code>messages</code> starts as <code>[]</code>. The tests read it directly.</li>
   <li><code>PriceLogger</code> appends <code>"{symbol} {old_price:.2f} -&gt; {new_price:.2f}"</code> on every call, for example <code>"ACME 100.00 -&gt; 101.50"</code>.</li>
   <li><code>ThresholdAlert(threshold)</code> appends <code>"ALERT {symbol} {new_price:.2f}"</code> only when <code>old_price &lt;= threshold &lt; new_price</code>, for example <code>"ALERT ACME 101.50"</code>. Any other change appends nothing.</li>
 </ul>
@@ -60,8 +60,8 @@ class ThresholdAlert:
 </ul>
 
 <h3>Stock.price</h3>
-<p>A read only property that returns the current price. It is read as
-<code>stock.price</code>, without brackets.</p>
+<p>A read-only property that returns the current price. It is accessed as
+<code>stock.price</code>, without parentheses.</p>
 
 <h3>Stock.subscribe(observer)</h3>
 <p>Add <code>observer</code> to the listeners.</p>

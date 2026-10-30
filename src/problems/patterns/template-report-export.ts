@@ -10,7 +10,7 @@ header, then the rows, then possibly a footer, in that order. The order lives
 once in a base class method, and each format overrides only the steps that
 differ.</p>
 
-<p>The judge brings two exporter classes of its own. Each subclasses your
+<p>The tests define two exporter classes of their own. Each subclasses your
 <code>Exporter</code> and overrides only <code>header</code>, <code>row</code>
 and <code>footer</code>:</p>
 
@@ -177,12 +177,12 @@ only when it needs a different answer:</p>
   <li>Every exported document, line by line</li>
   <li>The list returned by <code>names</code></li>
   <li>The <code>KeyError</code> message for an unknown name</li>
-  <li>For each built-in and judge exporter, the values of <code>row_separator()</code>, <code>include_footer()</code> and <code>escape('a,b"c|d')</code></li>
+  <li>For each built-in and test-defined exporter, the values of <code>row_separator()</code>, <code>include_footer()</code> and <code>escape('a,b"c|d')</code></li>
 </ol>
 <p>An <code>export</code> that writes <code>"\\n"</code> between rows instead
 of calling <code>row_separator()</code>, or that skips the
 <code>include_footer()</code> check, still produces correct CSV but produces
-the wrong document for <code>JsonExporter</code> and the judge's exporters.</p>
+the wrong document for <code>JsonExporter</code> and the test-defined exporters.</p>
 
 <h3>Example</h3>
 <pre><code>registry = ExportRegistry()

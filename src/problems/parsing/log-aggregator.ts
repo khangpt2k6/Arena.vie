@@ -5,10 +5,10 @@ import starterPython from './log-aggregator.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement an aggregator that reads access log lines one at a time and reports error rates per service, the slowest paths, request counts per status class, and how many lines it had to reject.</p>
+<p>You are given access log lines, one at a time. Implement an aggregator that reports error rates per service, the slowest paths, request counts per status class, and how many lines it rejected.</p>
 <p>A clean line looks like this:</p>
 <pre><code>2026-09-01T10:00:03Z service=auth method=GET path=/login status=500 latency_ms=120</code></pre>
-<p>Real logs are not clean. Fields come in any order, extra fields show up, some lines are blank, and some are broken.</p>
+<p>Lines are not always clean. Fields can come in any order, extra fields can appear, some lines are blank, and some are broken.</p>
 
 <p>Implement the following class:</p>
 
@@ -22,16 +22,16 @@ const description = `
 
 <h3>Reading a line</h3>
 <ul>
-  <li>A line is split into tokens on spaces and tabs. Any number of them can sit between two tokens, or at either end of the line.</li>
-  <li>A token that contains <code>=</code> is a field. Its key is everything before the first <code>=</code> and its value is everything after it, so <code>path=/search?q=a</code> has the key <code>path</code> and the value <code>/search?q=a</code>.</li>
+  <li>A line is split into <strong>tokens</strong> on spaces and tabs. Any number of them can appear between two tokens, or at either end of the line.</li>
+  <li>A token that contains <code>=</code> is a <strong>field</strong>. Its key is everything before the first <code>=</code> and its value is everything after it, so <code>path=/search?q=a</code> has the key <code>path</code> and the value <code>/search?q=a</code>.</li>
   <li>A token with no <code>=</code> is skipped. The timestamp at the start of a line is one of these.</li>
   <li>Four keys matter: <code>service</code>, <code>path</code>, <code>status</code> and <code>latency_ms</code>. Keys are case sensitive. A field with any other key (<code>method</code>, <code>region</code>, <code>Status</code>) is skipped, whatever its value.</li>
 </ul>
 
 <h3>Good, bad and blank lines</h3>
 <ul>
-  <li>A line is <strong>blank</strong> when it is empty or holds only spaces and tabs.</li>
-  <li>A line is <strong>accepted</strong> when every one of these holds:
+  <li>A line is <strong>blank</strong> if it is empty or contains only spaces and tabs.</li>
+  <li>A line is <strong>accepted</strong> if all of these hold:
     <ul>
       <li>each of the four keys appears exactly once,</li>
       <li><code>service</code> and <code>path</code> are not empty,</li>
@@ -41,8 +41,8 @@ const description = `
   </li>
   <li>Every other line is <strong>rejected</strong>. A missing key, a key given twice, <code>status=5xx</code>, <code>status=600</code>, <code>latency_ms=-1</code> and <code>latency_ms=12.5</code> all reject the line.</li>
   <li>"Digits" means the characters <code>0</code> to <code>9</code>. A sign, a decimal point, a space or an underscore is not a digit.</li>
-  <li>The status class of a line is the first digit of its status followed by <code>xx</code>. Status 404 is in class <code>"4xx"</code>.</li>
-  <li>A line is an error when its status is 500 or more.</li>
+  <li>The <strong>status class</strong> of a line is the first digit of its status followed by <code>xx</code>. Status 404 is in class <code>"4xx"</code>.</li>
+  <li>A line is an <strong>error</strong> if its status is 500 or more.</li>
 </ul>
 
 <h3>LogAggregator()</h3>
@@ -62,7 +62,7 @@ const description = `
 <p>Requirements:</p>
 <ul>
   <li>The result is the number of error lines for the service divided by the number of accepted lines for it, as a float. Do not round it.</li>
-  <li>Return <code>None</code> when no accepted line has that service. A service that only appeared in rejected lines also returns <code>None</code>.</li>
+  <li>Return <code>None</code> if no accepted line has that service. A service that only appeared in rejected lines also returns <code>None</code>.</li>
   <li>Service names are compared exactly. <code>auth</code> and <code>Auth</code> are two services.</li>
 </ul>
 
@@ -73,15 +73,15 @@ const description = `
   <li>A path's speed is its average latency: the sum of <code>latency_ms</code> over its accepted lines divided by how many there are. Lines from every service count.</li>
   <li>A higher average comes first.</li>
   <li>Paths with equal averages come in ascending order of the path string, using Python's normal string comparison (so <code>"/Zebra"</code> comes before <code>"/apple"</code>).</li>
-  <li>Return every path when there are fewer than <code>k</code>. Return <code>[]</code> when <code>k</code> is 0 or no line has been accepted.</li>
+  <li>Return every path if there are fewer than <code>k</code>. Return <code>[]</code> if <code>k</code> is 0 or no line has been accepted.</li>
 </ul>
 
 <h3>LogAggregator.status_counts()</h3>
 <p>Return a dict from status class to the number of accepted lines in that class.</p>
 <p>Requirements:</p>
 <ul>
-  <li>A class appears only when at least one accepted line is in it. A class with no lines is left out, not given a 0.</li>
-  <li>Return <code>{}</code> when no line has been accepted.</li>
+  <li>A class appears only if at least one accepted line is in it. A class with no lines is left out, not given a 0.</li>
+  <li>Return <code>{}</code> if no line has been accepted.</li>
 </ul>
 
 <h3>LogAggregator.rejected()</h3>
@@ -96,8 +96,8 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every call. The runner prints <code>error_rate</code> with exactly 4 decimals, so <code>1 / 3</code> prints as <code>0.3333</code>, and <code>None</code> prints as <code>none</code>. It prints the dict from <code>status_counts</code> sorted by class.</p>
-<p>Validate the whole line before you record any of it. A line that fails on its last field must leave every total exactly as it was.</p>
-<p><code>int()</code> is more forgiving than this format: it accepts <code>"+5"</code>, <code>" 5"</code> and <code>"1_000"</code>. Check the characters yourself before you convert.</p>
+<p>A line that fails on its last field must leave every total exactly as it was.</p>
+<p>Values such as <code>"+5"</code>, <code>" 5"</code> and <code>"1_000"</code> are not digits under this format.</p>
 
 <h3>Example</h3>
 <pre><code>logs = LogAggregator()

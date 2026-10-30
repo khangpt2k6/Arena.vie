@@ -5,9 +5,8 @@ import starterJavaScript from './js-add-commas.starter.js?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Teach every string in the program a new method, then make that method
-behave like one the language shipped with. This is a JavaScript round, so it
-ships in JavaScript only.</p>
+<p>Add a new method to every string, then define it so it behaves like a
+built-in string method. This problem is JavaScript only.</p>
 
 <h3>Strings in JavaScript</h3>
 <ul>
@@ -62,7 +61,7 @@ export const jsAddCommas: Problem = {
       description: "Make 'hello'.addCommas() return 'h,e,l,l,o'.",
       statement: `
 <h3>Objective</h3>
-<p>Give every string a method <code>addCommas()</code> that puts a comma between each pair of neighbouring characters.</p>
+<p>Implement a string method <code>addCommas()</code> that puts a comma between each pair of adjacent characters.</p>
 
 <p>This level adds:</p>
 
@@ -70,17 +69,17 @@ export const jsAddCommas: Problem = {
 String.prototype.addCommas = function () { ... }   // returns a string</code></pre>
 
 <h3>str.addCommas()</h3>
-<p>Return a new string: the characters of <code>str</code> in order, with <code>,</code> between each neighbouring pair.</p>
+<p>Return a new string with the characters of <code>str</code> in order and <code>,</code> between each adjacent pair.</p>
 <p>Requirements:</p>
 <ul>
-  <li>A character is a code point. A surrogate pair such as <code>'😀'</code> is one character and must stay whole.</li>
-  <li>An empty string gives <code>''</code>, and a one character string gives itself.</li>
-  <li>Always return a string primitive, never a <code>String</code> object. Inside the method, <code>this</code> may be a boxed <code>String</code>, so <code>return this</code> is the wrong answer for the short cases.</li>
-  <li>Do not change <code>str</code>. Strings are immutable anyway, so this only rules out tricks.</li>
+  <li>A <strong>character</strong> is a code point. A surrogate pair such as <code>'😀'</code> is one character and must stay whole.</li>
+  <li>An empty string returns <code>''</code>. A one-character string returns itself.</li>
+  <li>Always return a string primitive, never a <code>String</code> object. Inside the method, <code>this</code> may be a boxed <code>String</code>.</li>
+  <li>Do not modify <code>str</code>.</li>
 </ul>
 
 <h3>Important</h3>
-<p>The runner calls the method on string literals and prints the result with
+<p>The tests call the method on string literals and print the result with
 <code>JSON.stringify</code>, followed by its <code>typeof</code>.</p>
 
 <h3>Example</h3>
@@ -99,9 +98,9 @@ String.prototype.addCommas = function () { ... }   // returns a string</code></p
       description: 'Accept a separator, and keep the method out of for..in.',
       statement: `
 <h3>Objective</h3>
-<p>The interviewer asks two things. Can the separator be chosen? And what
-happens to code that loops over a string with <code>for..in</code> now that every
-string has an extra property?</p>
+<p>Extend <code>addCommas</code> to take an optional separator, and define it so
+it does not show up when code loops over a string with <code>for..in</code>.
+All level 1 rules still apply.</p>
 
 <p>This level changes the signature:</p>
 
@@ -110,19 +109,19 @@ str.addCommas(separator = ',')   // returns a string</code></pre>
 
 <h3>str.addCommas(separator)</h3>
 <ul>
-  <li>Characters are joined with <code>separator</code> instead of always <code>,</code>.</li>
-  <li>When <code>separator</code> is left out or is <code>undefined</code>, use <code>','</code>. That is the only case that falls back. <code>''</code> and <code>0</code> are real separators, so <code>'abc'.addCommas('')</code> is <code>'abc'</code> and <code>'abc'.addCommas(0)</code> is <code>'a0b0c'</code>.</li>
-  <li>Any other value is turned into a string the way <code>Array.prototype.join</code> does it, so <code>null</code> joins with <code>'null'</code> and <code>false</code> with <code>'false'</code>.</li>
+  <li>Join characters with <code>separator</code> instead of always <code>,</code>.</li>
+  <li>If <code>separator</code> is omitted or <code>undefined</code>, use <code>','</code>. This is the only fallback case. <code>''</code> and <code>0</code> are real separators, so <code>'abc'.addCommas('')</code> is <code>'abc'</code> and <code>'abc'.addCommas(0)</code> is <code>'a0b0c'</code>.</li>
+  <li>Convert any other value to a string the way <code>Array.prototype.join</code> does, so <code>null</code> joins with <code>'null'</code> and <code>false</code> with <code>'false'</code>.</li>
   <li>A separator may be longer than one character.</li>
 </ul>
 
 <h3>Defined like a built-in</h3>
-<p>The built-in string methods are properties of <code>String.prototype</code> that are writable, configurable and <strong>not enumerable</strong>. Define <code>addCommas</code> the same way, so that:</p>
+<p>Built-in string methods are properties of <code>String.prototype</code> that are writable, configurable and <strong>not enumerable</strong>. Define <code>addCommas</code> the same way:</p>
 <ul>
   <li><code>for (const key in new String('ab'))</code> still finds only <code>'0'</code> and <code>'1'</code>.</li>
   <li>Its property descriptor has <code>enumerable: false</code>, <code>writable: true</code> and <code>configurable: true</code>.</li>
 </ul>
-<p>Plain assignment (<code>String.prototype.addCommas = ...</code>) creates an enumerable property, so it does not pass this level.</p>
+<p>A method added by plain assignment (<code>String.prototype.addCommas = ...</code>) is enumerable, so it does not pass this level.</p>
 
 <h3>Important</h3>
 <p><code>Enum</code> lines print the keys <code>for..in</code> found on a <code>String</code> object, comma separated. <code>Desc</code> lines print the descriptor of <code>String.prototype.addCommas</code>.</p>
@@ -146,9 +145,8 @@ keys                      // ['0', '1'], no 'addCommas'</code></pre>
       description: 'Format a number with commas between groups of three digits.',
       statement: `
 <h3>Objective</h3>
-<p>The same idea, applied to numbers: put a comma between every group of three
-digits, the way a price or a row count is shown in a dashboard. The interviewer
-wants it done by hand, so the locale formatters are off limits.</p>
+<p>Format a number with a comma between every group of three digits, without
+using the locale formatters.</p>
 
 <p>This level adds:</p>
 
@@ -159,12 +157,12 @@ function formatThousands(n)   // returns a string</code></pre>
 <p>Return the decimal text of <code>n</code> with a <code>,</code> between each group of three digits of the integer part, counted from the right.</p>
 <p>Requirements:</p>
 <ul>
-  <li>The digits are exactly the ones <code>String(n)</code> gives. <code>1234567.891</code> becomes <code>'1,234,567.891'</code>, never <code>'1,234,567.8910000000000764'</code>.</li>
-  <li>Only the integer part is grouped. The fraction is copied as it is, however many digits it has: <code>1234.5678</code> becomes <code>'1,234.5678'</code>.</li>
-  <li>A negative number keeps its <code>-</code> in front and the sign is not a digit: <code>-999</code> is <code>'-999'</code> and <code>-1000</code> is <code>'-1,000'</code>.</li>
-  <li><code>-0</code> gives <code>'0'</code>, like <code>String(-0)</code>.</li>
-  <li><code>NaN</code>, <code>Infinity</code> and <code>-Infinity</code> give <code>String(n)</code> unchanged.</li>
-  <li>Do not call <code>toLocaleString</code> or <code>Intl.NumberFormat</code>. They depend on the locale, they round to three decimals by default, and the judge replaces both with functions that throw while your code runs.</li>
+  <li>The digits are exactly the ones <code>String(n)</code> returns. <code>1234567.891</code> becomes <code>'1,234,567.891'</code>, never <code>'1,234,567.8910000000000764'</code>.</li>
+  <li>Only the integer part is grouped. The fraction is copied unchanged, however many digits it has: <code>1234.5678</code> becomes <code>'1,234.5678'</code>.</li>
+  <li>A negative number keeps its leading <code>-</code>, and the sign is not a digit: <code>-999</code> is <code>'-999'</code> and <code>-1000</code> is <code>'-1,000'</code>.</li>
+  <li><code>-0</code> returns <code>'0'</code>, like <code>String(-0)</code>.</li>
+  <li><code>NaN</code>, <code>Infinity</code> and <code>-Infinity</code> return <code>String(n)</code> unchanged.</li>
+  <li>Do not call <code>toLocaleString</code> or <code>Intl.NumberFormat</code>. The tests replace both with functions that throw while your code runs.</li>
 </ul>
 
 <h3>Constraints</h3>

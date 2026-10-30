@@ -5,18 +5,18 @@ import starterJavaScript from './js-memoize.starter.js?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Write <code>memoize(fn)</code>: a wrapper that remembers what <code>fn</code>
-returned for each set of arguments, so a repeated call returns the remembered
-result without running <code>fn</code> again. Then make it correct for every
-kind of argument, and then make its memory bounded. This is a JavaScript round,
-so it ships in JavaScript only.</p>
+<p>Implement <code>memoize(fn)</code>, a wrapper that remembers what
+<code>fn</code> returned for each set of arguments. A repeated call returns the
+remembered result without running <code>fn</code> again. Later levels make it
+correct for every kind of argument and bound its memory. This problem is
+JavaScript only.</p>
 
-<h3>How the judge counts</h3>
+<h3>Test output</h3>
 <ul>
-  <li>The judge memoizes functions of its own. Each one counts how many times it really ran.</li>
+  <li>The tests memoize their own functions. Each one counts how many times it actually ran.</li>
   <li>Every call line prints the result and then <code>calls=N</code>: how many times the wrapped function has run since the <code>Memo</code> line that wrapped it. A call that came from the cache leaves <code>N</code> where it was.</li>
   <li>Results print with <code>JSON.stringify</code> for strings and objects, and as <code>String(value)</code> otherwise, so <code>undefined</code> shows as <code>undefined</code>.</li>
-  <li>Every function the judge wraps is pure: the same arguments always give the same result.</li>
+  <li>Every function the tests wrap is pure: the same arguments always give the same result.</li>
 </ul>
 `
 
@@ -60,7 +60,7 @@ export const jsMemoize: Problem = {
       description: 'Memoize a pure function whose arguments are numbers.',
       statement: `
 <h3>Objective</h3>
-<p>Wrap a function so that calling it again with the same arguments returns the remembered result instead of running it again.</p>
+<p>Implement <code>memoize(fn)</code>. Calling the returned function again with the same arguments returns the remembered result instead of running <code>fn</code> again.</p>
 
 <p>This level adds:</p>
 
@@ -70,21 +70,21 @@ function memoize(fn)   // returns a function</code></pre>
 <h3>memoize(fn)</h3>
 <p>Return a function <code>memoized</code>. Each call <code>memoized(...args)</code>:</p>
 <ul>
-  <li>The first time a list of arguments is seen, calls <code>fn(...args)</code>, remembers the result, and returns it.</li>
+  <li>The first time a list of arguments is seen, it calls <code>fn(...args)</code>, remembers the result, and returns it.</li>
   <li>Every later call with the same arguments returns the remembered result and does not call <code>fn</code>.</li>
 </ul>
 <p>Requirements:</p>
 <ul>
-  <li>Two calls are the same when they have the same number of arguments and the arguments are equal one by one. <code>(1, 23)</code> and <code>(12, 3)</code> are different calls, and so are <code>()</code>, <code>(0)</code> and <code>(0, 0)</code>.</li>
+  <li>Two calls are the <strong>same call</strong> if they have the same number of arguments and the arguments are equal one by one. <code>(1, 23)</code> and <code>(12, 3)</code> are different calls, and so are <code>()</code>, <code>(0)</code> and <code>(0, 0)</code>.</li>
   <li>Every result is remembered, including <code>0</code>, <code>false</code> and <code>undefined</code>.</li>
   <li>Each call to <code>memoize</code> starts with an empty cache. Two wrappers of the same function do not share results.</li>
-  <li>Recursion works when <code>fn</code> calls the memoized function, the usual way to memoize Fibonacci.</li>
+  <li>Recursion works when <code>fn</code> calls the memoized function (for example, a memoized Fibonacci).</li>
 </ul>
 
 <h3>Constraints</h3>
 <ul>
   <li>At this level every argument is a finite number.</li>
-  <li>Up to 2,000 distinct calls per wrapper. One case computes <code>fib(1000)</code> through the cache, so it only finishes in time if repeats are really skipped.</li>
+  <li>Up to 2,000 distinct calls per wrapper. One case computes <code>fib(1000)</code> through the cache and must finish in time.</li>
 </ul>
 
 <h3>Example</h3>
@@ -104,10 +104,8 @@ add(2, 1)   // 3, runs is 2: different arguments</code></pre>
       description: 'Key on any primitive, on objects by identity, and on this.',
       statement: `
 <h3>Objective</h3>
-<p>The interviewer asks what happens with <code>memoized(1)</code> and
-<code>memoized('1')</code>, with <code>null</code> and <code>undefined</code>,
-with objects, and with a memoized method shared by two objects. The arguments
-can now be anything, and <code>this</code> matters.</p>
+<p>Arguments can now be any value, and <code>this</code> is part of the call.
+All level 1 rules still apply.</p>
 
 <p>The signature does not change:</p>
 
@@ -115,7 +113,7 @@ can now be anything, and <code>this</code> matters.</p>
 function memoize(fn)   // returns a function</code></pre>
 
 <h3>When two calls are the same</h3>
-<p>Two calls are the same when they have the same <code>this</code>, the same number of arguments, and the arguments are the same one by one:</p>
+<p>Two calls are the same call if they have the same <code>this</code>, the same number of arguments, and the arguments are the same one by one:</p>
 <ul>
   <li>Primitives are compared the way <code>Map</code> keys are. The type matters: <code>1</code>, <code>'1'</code> and <code>true</code> are three different arguments, and so are <code>null</code>, <code>undefined</code>, <code>'null'</code> and <code>'undefined'</code>. <code>NaN</code> is the same as <code>NaN</code>.</li>
   <li>Objects and functions are compared by identity. A different object with the same fields is a different argument. The same object, even after its fields changed, is the same argument, so it gets the remembered result.</li>
@@ -164,8 +162,8 @@ b.m(1)         // 21, not 11</code></pre>
       description: 'Add clear() and an optional maxSize with LRU eviction.',
       statement: `
 <h3>Objective</h3>
-<p>An unbounded cache is a memory leak with a nice name. The interviewer asks
-how to empty it, and how to cap it so the entries that are still in use stay.</p>
+<p>Add a way to empty the cache and an optional cap on its size that keeps
+the entries still in use. All level 2 rules still apply.</p>
 
 <p>This level changes the signature and adds a method on the result:</p>
 
@@ -175,11 +173,11 @@ memoized.clear()                     // returns nothing</code></pre>
 
 <h3>memoize(fn, { maxSize })</h3>
 <ul>
-  <li><code>maxSize</code> is optional. Without it the cache never evicts, exactly as before.</li>
-  <li>With it, the cache holds at most <code>maxSize</code> calls. When a new result would make it hold more, the least recently used call is forgotten first.</li>
-  <li>A call is used when it is stored and every time it is answered from the cache. A cache hit makes that call the most recent one, so this is LRU and not first in, first out.</li>
+  <li><code>maxSize</code> is optional. Without it, the cache never evicts, as before.</li>
+  <li>With it, the cache holds at most <code>maxSize</code> calls. If a new result would make it hold more, the least recently used call is forgotten first.</li>
+  <li>A call is <strong>used</strong> when it is stored and every time it is answered from the cache. A cache hit makes that call the most recent one, so this is LRU and not first in, first out.</li>
   <li>A call that throws is not stored, so it does not evict anything.</li>
-  <li>Everything from level 2 still holds: the key, <code>this</code>, and <code>undefined</code> results, which take a slot like any other.</li>
+  <li>Level 2 rules for the key and <code>this</code> still apply. <code>undefined</code> results take a slot like any other.</li>
 </ul>
 
 <h3>memoized.clear()</h3>
@@ -188,7 +186,7 @@ memoized.clear()                     // returns nothing</code></pre>
 <h3>Performance</h3>
 <ul>
   <li>A call to the memoized function, hit or miss, must not take time that grows with <code>maxSize</code> or with the number of entries. Building the key from the arguments is the only part that may grow, with the number and length of the arguments.</li>
-  <li>Two performance cases make 150,000 and 200,000 calls through caches of 8,000 and 20,000 entries. A cache that finds its oldest entry by scanning an array is correct and times out there.</li>
+  <li>Two performance cases make 150,000 and 200,000 calls through caches of 8,000 and 20,000 entries.</li>
 </ul>
 
 <h3>Constraints</h3>

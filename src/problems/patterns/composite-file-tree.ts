@@ -6,8 +6,8 @@ import starterPython from './composite-file-tree.starter.py?raw'
 const description = `
 <h3>Objective</h3>
 <p>Implement a file tree in which a directory holds files and other directories.
-A file and a directory answer the same four questions, so a caller holding a
-node does not need to know which kind it holds.</p>
+Files and directories share the same node interface, so a caller holding a
+node does not need to know which kind it is.</p>
 
 <p>The starter defines the node interface:</p>
 
@@ -18,7 +18,7 @@ node does not need to know which kind it holds.</p>
     def listing(self, prefix) -&gt; list[tuple[str, int]]
     def render(self, depth) -&gt; list[str]</code></pre>
 
-<p>The test harness also adds its own node to directories. It inherits from
+<p>The tests also add their own node to directories. It inherits from
 nothing in the starter, it is a leaf, and it has exactly this interface:</p>
 
 <pre><code>class ArchiveNode:
@@ -69,7 +69,7 @@ class Directory(Node):
 <p>A directory must use a child only through <code>name</code>,
 <code>size()</code>, <code>count()</code>, <code>listing(prefix)</code> and
 <code>render(depth)</code>. It must not check the type of a child or read its
-internal fields. A tree holding the harness's node must still give correct
+internal fields. A tree holding the tests' node must still give correct
 sizes, counts, largest files and renderings.</p>
 
 <h3>size()</h3>
@@ -109,7 +109,7 @@ sizes, counts, largest files and renderings.</p>
 <p>Add <code>node</code> as a child and return the node that was passed in, not <code>self</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Accept any node, including the harness's node.</li>
+  <li>Accept any node, including the tests' node.</li>
   <li>If a child with the same name already exists, raise <code>ValueError('duplicate name: main.py')</code> with that name, and leave the directory unchanged.</li>
 </ul>
 
@@ -138,7 +138,7 @@ shaped <code>'src/main.py(500)'</code>: the path, then the size in parentheses
 with no space.</p>
 <p>Requirements:</p>
 <ul>
-  <li>The files are the entries of <code>child.listing('')</code> over all children. Each path is relative to this directory and does not include its own name. Entries reported by the harness's node are included.</li>
+  <li>The files are the entries of <code>child.listing('')</code> over all children. Each path is relative to this directory and does not include its own name. Entries reported by the tests' node are included.</li>
   <li>Sort by size descending, then by path ascending.</li>
   <li>Return at most <code>n</code> strings. Return <code>[]</code> when there are no files.</li>
 </ul>
@@ -157,9 +157,8 @@ with no space.</p>
 message of the duplicate name error.</p>
 <p>A file renders with a space before the size, <code>'main.py (100)'</code>. A
 <code>largest</code> entry has no space, <code>'src/main.py(100)'</code>.</p>
-<p>Counting <code>FileNode</code> objects gives wrong totals. The harness's node
-is one child that reports two files, so <code>count()</code> and
-<code>largest()</code> must ask each child.</p>
+<p>The tests' node is one child that reports two files. <code>count()</code>
+and <code>largest()</code> must include both.</p>
 
 <h3>Example</h3>
 <pre><code>root = Directory('root')

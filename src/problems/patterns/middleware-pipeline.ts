@@ -9,8 +9,8 @@ const description = `
 middleware to a terminal handler, and the response passes back out through the
 same stack in reverse order.</p>
 
-<p>The judge brings two middleware classes of its own. They inherit from
-nothing in the starter:</p>
+<p>The tests define two middleware classes of their own. They do not inherit
+from anything in the starter:</p>
 
 <pre><code>class TraceMiddleware:
     name: str                              # the mark it was built with

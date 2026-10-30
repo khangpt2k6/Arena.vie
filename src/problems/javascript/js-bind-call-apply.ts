@@ -5,23 +5,14 @@ import starterJavaScript from './js-bind-call-apply.starter.js?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Rebuild the three methods every JavaScript function inherits for
-controlling <code>this</code>, without using any of them. You add your
-versions to <code>Function.prototype</code>, so every function in the program
-gets them. The requirements come in three levels.</p>
+<p>Implement your own versions of <code>call</code>, <code>apply</code> and
+<code>bind</code> without using any of them. Add them to
+<code>Function.prototype</code> so every function has them. Each level adds
+requirements.</p>
 
-<h3>How this works without call</h3>
-<p>A function called as a method, <code>obj.m()</code>, runs with
-<code>this</code> set to <code>obj</code>. So to run <code>fn</code> with a
-chosen <code>this</code>, put <code>fn</code> on the context object under a
-fresh <code>Symbol</code>, call it as a method of the context, and remove it
-again. A <code>Symbol</code> key cannot clash with any key the context already
-has, and <code>Object.keys</code> and <code>JSON.stringify</code> never see
-it.</p>
-
-<h3>What the judge checks</h3>
+<h3>Test output</h3>
 <ul>
-  <li>Each test runs named scenarios with functions the judge wrote, and prints one line per check: the result as <code>-&gt; value</code>, or <code>threw TypeError</code>.</li>
+  <li>Each test runs named scenarios with functions defined by the tests, and prints one line per check: the result as <code>-&gt; value</code>, or <code>threw TypeError</code>.</li>
   <li>While your methods run, <code>Function.prototype.call</code>, <code>Function.prototype.apply</code>, <code>Function.prototype.bind</code> and <code>Reflect.apply</code> are replaced with versions that throw. A line that says <code>used Function.prototype.call, which is not allowed</code> means your code reached for one of them. Spread, rest and <code>Reflect.construct</code> are fine.</li>
   <li>Your methods may call each other.</li>
   <li>Strings are printed in double quotes. The global object prints as <code>globalThis</code>. An error the engine raised prints by name only, since browsers word the message differently.</li>
@@ -70,7 +61,7 @@ export const jsBindCallApply: Problem = {
       description: 'Attach, call, detach, and the edge cases interviewers ask about.',
       statement: `
 <h3>Objective</h3>
-<p>Write <code>myCall</code> and <code>myApply</code> on
+<p>Implement <code>myCall</code> and <code>myApply</code> on
 <code>Function.prototype</code>.</p>
 
 <p>This level adds:</p>
@@ -80,32 +71,30 @@ Function.prototype.myApply = function (context, args) { ... }</code></pre>
 
 <h3>fn.myCall(context, ...args)</h3>
 <p>Run <code>fn</code> with <code>this</code> set to <code>context</code> and
-the given arguments, and return what it returns.</p>
+the given arguments. Return its return value.</p>
 <ul>
-  <li>When <code>context</code> is <code>null</code> or <code>undefined</code>, <code>this</code> is <code>globalThis</code>.</li>
-  <li>When <code>context</code> is a primitive (a number, string or boolean), <code>this</code> is its wrapper object. <code>Object(5)</code> is a <code>Number</code> object whose <code>valueOf()</code> is 5.</li>
+  <li>If <code>context</code> is <code>null</code> or <code>undefined</code>, <code>this</code> is <code>globalThis</code>.</li>
+  <li>If <code>context</code> is a primitive (a number, string or boolean), <code>this</code> is its wrapper object. <code>Object(5)</code> is a <code>Number</code> object whose <code>valueOf()</code> is 5.</li>
   <li>Attach under a fresh <code>Symbol</code>. During the call, <code>this</code> has exactly the string keys it had before, and its own properties keep their values. A context with its own <code>fn</code> property still sees that value as <code>this.fn</code>.</li>
-  <li>Remove what you attached, also when <code>fn</code> throws. The same error object reaches the caller.</li>
+  <li>Remove what you attached, even if <code>fn</code> throws. The same error object reaches the caller.</li>
   <li>Calls can nest: <code>fn</code> may itself call <code>myCall</code>, on the same context or another one.</li>
-  <li>When <code>this</code> (the function <code>myCall</code> was called on) is not a function, throw a <code>TypeError</code>.</li>
+  <li>If <code>this</code> (the function <code>myCall</code> was called on) is not a function, throw a <code>TypeError</code>.</li>
 </ul>
 
 <h3>fn.myApply(context, args)</h3>
-<p>The same as <code>myCall</code>, with the arguments given as one list.</p>
+<p>Same as <code>myCall</code>, but the arguments are given as one list.</p>
 <ul>
-  <li>When <code>args</code> is <code>null</code>, <code>undefined</code> or missing, call <code>fn</code> with no arguments.</li>
+  <li>If <code>args</code> is <code>null</code>, <code>undefined</code> or missing, call <code>fn</code> with no arguments.</li>
   <li><code>args</code> can be an array or any array-like object: <code>arguments</code>, or <code>{ length: 2, 0: 'a', 1: 'b' }</code>.</li>
-  <li>When <code>args</code> is anything else, such as a number, a string or a boolean, throw a <code>TypeError</code>. A string is iterable, but the built-in <code>apply</code> still refuses it.</li>
-  <li>The same <code>TypeError</code> rule as <code>myCall</code> when it is not called on a function.</li>
+  <li>If <code>args</code> is anything else, such as a number, a string or a boolean, throw a <code>TypeError</code>. This includes strings, which the built-in <code>apply</code> also rejects.</li>
+  <li>If it is not called on a function, throw a <code>TypeError</code>, as in <code>myCall</code>.</li>
 </ul>
 
 <h3>Important</h3>
 <p>Do not use <code>call</code>, <code>apply</code>, <code>bind</code> or
-<code>Reflect.apply</code>. The judge switches them off while your methods
+<code>Reflect.apply</code>. The tests disable them while your methods
 run.</p>
-<p>Write the methods with <code>function</code>, not arrow functions. An arrow
-function has no <code>this</code> of its own, so it cannot see the function
-<code>myCall</code> was called on.</p>
+<p>Define the methods with <code>function</code>, not arrow functions.</p>
 
 <h3>Example</h3>
 <pre><code>function greet(greeting) { return greeting + ', ' + this.name }
@@ -126,17 +115,17 @@ typeof getThis.myCall(5)                   // "object"</code></pre>
       description: 'Partial application, and a this that cannot be changed afterwards.',
       statement: `
 <h3>Objective</h3>
-<p>Write <code>myBind</code> on <code>Function.prototype</code>.</p>
+<p>Implement <code>myBind</code> on <code>Function.prototype</code>.</p>
 
 <p>This level adds:</p>
 
 <pre><code>Function.prototype.myBind = function (context, ...boundArgs) { ... }</code></pre>
 
 <h3>fn.myBind(context, ...boundArgs)</h3>
-<p>Return a new function, the bound function. Calling it with
+<p>Return a new function, the <strong>bound function</strong>. Calling it with
 <code>...args</code> runs <code>fn</code> with <code>this</code> set to
 <code>context</code> and the arguments <code>...boundArgs, ...args</code>,
-and returns what <code>fn</code> returns.</p>
+and returns the return value of <code>fn</code>.</p>
 <ul>
   <li>Binding does not run <code>fn</code>.</li>
   <li><code>context</code> follows the level 1 rules: <code>null</code> and <code>undefined</code> become <code>globalThis</code>, primitives are boxed.</li>
@@ -144,13 +133,12 @@ and returns what <code>fn</code> returns.</p>
   <li>Binding a bound function again keeps the first <code>this</code> and adds the new arguments after the first ones.</li>
   <li>Every call starts from <code>boundArgs</code> again. Arguments from one call never leak into the next.</li>
   <li>Errors thrown by <code>fn</code> reach the caller unchanged.</li>
-  <li>When it is not called on a function, throw a <code>TypeError</code> straight away.</li>
+  <li>If it is not called on a function, throw a <code>TypeError</code> immediately.</li>
 </ul>
 
 <h3>Important</h3>
-<p>The no <code>call</code>, <code>apply</code> or <code>bind</code> rule
-covers the bound function too, every time it runs. Your own
-<code>myCall</code> and <code>myApply</code> are the tools for it.</p>
+<p>The ban on <code>call</code>, <code>apply</code> and <code>bind</code>
+also covers the bound function, every time it runs.</p>
 
 <h3>Example</h3>
 <pre><code>function add3(a, b, c) { return a + b + c }
@@ -173,24 +161,24 @@ other.hi()                           // "Hi, Ada", not "Hi, Other"</code></pre>
 <h3>Objective</h3>
 <p>Make the function returned by <code>myBind</code> behave like a built-in
 bound function when it is called with <code>new</code>. There is no new
-method to write. Change <code>myBind</code>.</p>
+method. Change <code>myBind</code>. All level 2 rules still apply.</p>
 
 <h3>new bound(...args)</h3>
 <p>Calling the bound function with <code>new</code> constructs
 <code>fn</code> with the arguments <code>...boundArgs, ...args</code>.</p>
 <ul>
-  <li>The bound <code>context</code> is ignored. The constructor runs on a fresh object, and <code>context</code> is not changed.</li>
+  <li>The bound <code>context</code> is ignored. The constructor runs on a new object, and <code>context</code> is not modified.</li>
   <li>The result is an instance of <code>fn</code>: <code>result instanceof fn</code> is <code>true</code>, methods on <code>fn.prototype</code> work on it, and <code>result.constructor</code> is <code>fn</code>.</li>
   <li><code>result instanceof bound</code> is <code>true</code> as well.</li>
   <li>If <code>fn</code> returns an object, that object is the result. A returned primitive is ignored, the same as with plain <code>new</code>.</li>
   <li><code>fn</code> may be a class. A class can only be constructed, so calling its bound function without <code>new</code> throws a <code>TypeError</code>.</li>
   <li><code>fn</code> may be an arrow function. Its bound function can be called, but <code>new</code> on it throws a <code>TypeError</code>, because an arrow function cannot be constructed.</li>
   <li>A function bound twice can be constructed too.</li>
-  <li>A call without <code>new</code> is still a plain call that uses <code>context</code>, even when it is made as a method of an instance of <code>fn</code>. So do not decide "was this <code>new</code>?" by checking <code>this instanceof bound</code>.</li>
+  <li>A call without <code>new</code> is still a plain call that uses <code>context</code>, even when it is made as a method of an instance of <code>fn</code>.</li>
 </ul>
 
 <h3>Important</h3>
-<p>The same built-ins are switched off. <code>new</code>,
+<p>The same built-ins are disabled. <code>new</code>,
 <code>new.target</code> and <code>Reflect.construct</code> are allowed.</p>
 
 <h3>Example</h3>

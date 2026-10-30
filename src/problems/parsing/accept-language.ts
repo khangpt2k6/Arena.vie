@@ -5,9 +5,9 @@ import starterPython from './accept-language.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>A browser sends an <code>Accept-Language</code> header that lists the languages its user reads, best first:</p>
+<p>You are given an <code>Accept-Language</code> header, which lists the languages a browser's user reads, best first:</p>
 <pre><code>Accept-Language: fr-CH, fr;q=0.9, en;q=0.8, *;q=0.5</code></pre>
-<p>Implement a matcher that reads such a header and returns which of the languages the server supports the user accepts, in the order the server should try them.</p>
+<p>Implement a matcher that reads such a header and returns the server-supported languages the user accepts, in the order the server should try them.</p>
 
 <p>Implement the following class:</p>
 
@@ -23,13 +23,13 @@ const description = `
   <li>A tag is either <code>*</code>, or one or more subtags joined by <code>-</code>. The first subtag is 1 to 8 letters. Every later subtag is 1 to 8 letters or digits. Only the ASCII letters <code>a</code> to <code>z</code> and <code>A</code> to <code>Z</code> and the digits <code>0</code> to <code>9</code> count.</li>
   <li>A q value is <code>0</code> or <code>1</code>, or <code>0.</code> followed by 1 to 3 digits, or <code>1.</code> followed by 1 to 3 zeros. So <code>0.5</code>, <code>0.125</code> and <code>1.000</code> are valid, and <code>1.5</code>, <code>.5</code>, <code>0.1234</code> and <code>0.</code> are not. A part with no q has q = 1.</li>
   <li>The parameter name is <code>q</code> in either case: <code>Q=0.5</code> is fine.</li>
-  <li>A part is <strong>malformed</strong> when its tag breaks the rules above (<code>en_US</code>, <code>en-</code>, <code>e n</code>), when its q value is invalid, or when anything other than one <code>q=value</code> follows the tag (<code>fr;level=1</code>, <code>fr;</code>, <code>fr;q=0.5;q=0.6</code>). A malformed part is skipped. The rest of the header still counts.</li>
+  <li>A part is <strong>malformed</strong> if its tag breaks the rules above (<code>en_US</code>, <code>en-</code>, <code>e n</code>), when its q value is invalid, or when anything other than one <code>q=value</code> follows the tag (<code>fr;level=1</code>, <code>fr;</code>, <code>fr;q=0.5;q=0.6</code>). A malformed part is skipped. The rest of the header still counts.</li>
   <li>Tags are compared without regard to case. <code>EN-us</code> and <code>en-US</code> are the same tag.</li>
 </ul>
 
 <h3>Matching</h3>
 <ul>
-  <li>A tag <strong>matches</strong> a supported tag when they are equal, or when the supported tag starts with the tag followed by <code>-</code>. So <code>en</code> matches <code>en</code>, <code>en-US</code> and <code>en-GB</code>, but not <code>eng</code>. A longer tag never matches a shorter one: <code>en-US</code> does not match a supported <code>en</code>.</li>
+  <li>A tag <strong>matches</strong> a supported tag if they are equal, or if the supported tag starts with the tag followed by <code>-</code>. So <code>en</code> matches <code>en</code>, <code>en-US</code> and <code>en-GB</code>, but not <code>eng</code>. A longer tag never matches a shorter one: <code>en-US</code> does not match a supported <code>en</code>.</li>
   <li><code>*</code> matches every supported tag that no part other than a <code>*</code> matches, whatever that part's q. Malformed parts do not count, since they are skipped.</li>
   <li>The parts are taken from the highest q to the lowest. Parts with equal q are taken in header order. <code>0.5</code>, <code>0.50</code> and <code>0.500</code> are equal.</li>
   <li>Each part adds the supported tags it matches, in the server's order, skipping any that are already in the result.</li>
@@ -72,8 +72,7 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every call. The runner prints each <code>parse</code> pair as <code>tag:q</code> with <code>%g</code>, so <code>('fr', 0.5)</code> prints as <code>fr:0.5</code> and <code>('en', 1.0)</code> as <code>en:1</code>.</p>
-<p>A sort on q has to be stable. Python's <code>sorted</code> is, so sorting the parts by q alone keeps equal ones in header order. Sorting by <code>(q, tag)</code> breaks that.</p>
-<p>The wildcard is the easiest rule to get wrong. It does not mean "everything not added yet". It means "everything no other part names", and that is decided over the whole header before any part is taken.</p>
+<p>The wildcard does not mean "everything not added yet". It means "everything no other part names", decided over the whole header before any part is taken.</p>
 
 <h3>Example</h3>
 <pre><code>matcher = LanguageMatcher(['en-US', 'en-GB', 'fr-FR', 'de-DE'])

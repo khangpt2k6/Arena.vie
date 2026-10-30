@@ -5,14 +5,13 @@ import starterJavaScript from './js-function-wrappers.starter.js?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Write plain JavaScript functions that take a function and return a new
-function that behaves like it, with something added. No frameworks and no
-libraries. The requirements come in three levels, and each level adds
-functions.</p>
+<p>Implement plain JavaScript functions that take a function and return a
+new function that behaves like it, with something added. Do not use
+frameworks or libraries. Each level adds functions.</p>
 
-<h3>What the judge hands you</h3>
+<h3>Test output</h3>
 <ul>
-  <li>The function your code receives is written by the judge. It prints a <code>ran</code> line every time it really runs, with its <code>this</code> and its arguments, so a call your wrapper skipped shows up as a missing line.</li>
+  <li>The function your code receives is defined by the tests. It prints a <code>ran</code> line every time it actually runs, with its <code>this</code> and its arguments. A call your wrapper skipped shows up as a missing line.</li>
   <li>A <code>this</code> printed as <code>none</code> means the call had no receiver. A label such as <code>ana</code> means it was called as a method of an object with that label.</li>
   <li>Every call through your wrapper prints <code>call [args] -&gt; result</code>, or <code>call [args] threw Error: message</code>. Strings are printed in double quotes, so <code>"0"</code> and <code>0</code> look different.</li>
 </ul>
@@ -21,7 +20,7 @@ functions.</p>
 <ul>
   <li>JavaScript only. Do not import anything.</li>
   <li>Forward <code>this</code> and every argument exactly as the caller passed them, including arguments the wrapped function does not declare.</li>
-  <li>When the wrapped function throws, let the same error object reach the caller. Do not catch it and throw a new one.</li>
+  <li>If the wrapped function throws, the same error object must reach the caller. Do not catch it and throw a new one.</li>
 </ul>
 `
 
@@ -64,11 +63,11 @@ export const jsFunctionWrappers: Problem = {
       minutes: 5,
       title: 'once',
       goal: 'Run a function on its first call only',
-      description: 'The warm up: a closure that remembers one result.',
+      description: 'Return a function that runs once and remembers its result.',
       statement: `
 <h3>Objective</h3>
-<p>Return a function that runs <code>fn</code> once and remembers the
-answer.</p>
+<p>Implement <code>once(fn)</code>, which returns a function that runs
+<code>fn</code> once and remembers the result.</p>
 
 <p>This level adds:</p>
 
@@ -76,14 +75,14 @@ answer.</p>
 
 <h3>once(fn)</h3>
 <p>Return a new function. The first call runs <code>fn</code> with the same
-<code>this</code> and the same arguments, and returns its result. Every later
-call returns that same result without running <code>fn</code> again, whatever
-arguments it is given.</p>
+<code>this</code> and arguments, and returns its result. Every later call
+returns that same result without running <code>fn</code> again, regardless of
+its arguments.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Forward <code>this</code>. When the returned function is called as <code>obj.method(1)</code>, <code>fn</code> sees <code>obj</code> as <code>this</code>.</li>
+  <li>Forward <code>this</code>. If the returned function is called as <code>obj.method(1)</code>, <code>fn</code> sees <code>obj</code> as <code>this</code>.</li>
   <li>Forward every argument, even more than <code>fn</code> declares.</li>
-  <li>Remember any result, including <code>undefined</code>, <code>0</code>, <code>null</code>, <code>""</code> and <code>false</code>. Checking the cached value for truthiness gets all of these wrong.</li>
+  <li>Remember any result, including <code>undefined</code>, <code>0</code>, <code>null</code>, <code>""</code> and <code>false</code>.</li>
   <li>A call that throws does not count. The error reaches the caller unchanged, nothing is remembered, and the next call runs <code>fn</code> again. Once a call returns normally, that result is final.</li>
   <li>Each call to <code>once</code> returns a function with its own memory. Two wrappers around the same <code>fn</code> each run it once.</li>
 </ul>
@@ -91,8 +90,8 @@ arguments it is given.</p>
 <h3>Important</h3>
 <p>The tests check every return value and count how many times
 <code>fn</code> ran.</p>
-<p>The returned function has to be a <code>function</code>, not an arrow
-function, or it cannot see the caller's <code>this</code>.</p>
+<p>The returned function must be a <code>function</code>, not an arrow
+function.</p>
 
 <h3>Example</h3>
 <pre><code>let runs = 0
@@ -113,10 +112,10 @@ flaky()     // runs fn again, and throws again</code></pre>
       description: 'Hooks around a call, and a wrapper that measures it, keeping name and length.',
       statement: `
 <h3>Objective</h3>
-<p>Write two general wrappers: one that runs hooks around a call, and one that
-measures how long the call took. A caller should not be able to tell the
-wrapper from the original by its <code>this</code>, its arguments, its result,
-its errors, its <code>name</code> or its <code>length</code>.</p>
+<p>Implement two general wrappers: one that runs hooks around a call, and one
+that measures how long the call took. A caller must not be able to tell the
+wrapper from the original by its <code>this</code>, arguments, result,
+errors, <code>name</code> or <code>length</code>.</p>
 
 <p>This level adds:</p>
 
@@ -129,38 +128,33 @@ function timed(fn, clock, report)   // returns a function</code></pre>
   <li>calls <code>hooks.before(...args)</code>, if there is one, with the caller's <code>this</code>,</li>
   <li>calls <code>fn(...args)</code> with the caller's <code>this</code>,</li>
   <li>calls <code>hooks.after(result, ...args)</code>, if there is one, with the caller's <code>this</code>,</li>
-  <li>returns <code>fn</code>'s result.</li>
+  <li>returns the result of <code>fn</code>.</li>
 </ol>
 <p>Requirements:</p>
 <ul>
   <li>Either hook may be missing. <code>hooks</code> may be an empty object.</li>
-  <li>Whatever <code>after</code> returns is ignored. The wrapper returns <code>fn</code>'s result.</li>
+  <li>The return value of <code>after</code> is ignored. The wrapper returns the result of <code>fn</code>.</li>
   <li>If <code>before</code> throws, <code>fn</code> and <code>after</code> do not run and the error reaches the caller.</li>
   <li>If <code>fn</code> throws, <code>after</code> does not run and the same error object reaches the caller.</li>
 </ul>
 
 <h3>timed(fn, clock, report)</h3>
 <p>Return a function that calls <code>fn</code> with the caller's
-<code>this</code> and arguments, returns its result, and after every call
-reports how long it took by calling <code>report(entry)</code> once.</p>
+<code>this</code> and arguments and returns its result. After every call, it
+calls <code>report(entry)</code> once to report how long the call took.</p>
 <ul>
   <li><code>entry</code> is an object with exactly these keys, in this order: <code>{ name, ms, ok }</code>.</li>
-  <li><code>name</code> is <code>fn.name</code>, or <code>"anonymous"</code> when <code>fn.name</code> is empty.</li>
-  <li><code>ms</code> is <code>clock.now()</code> after the call minus <code>clock.now()</code> before it. The judge's clock only moves when the wrapped function spends time, so do not use <code>Date.now()</code> or <code>performance.now()</code>.</li>
-  <li><code>ok</code> is <code>true</code> when <code>fn</code> returned and <code>false</code> when it threw. A call that throws is still reported, and then the same error reaches the caller.</li>
+  <li><code>name</code> is <code>fn.name</code>, or <code>"anonymous"</code> if <code>fn.name</code> is empty.</li>
+  <li><code>ms</code> is <code>clock.now()</code> after the call minus <code>clock.now()</code> before it. The test clock only moves when the wrapped function spends time. Do not use <code>Date.now()</code> or <code>performance.now()</code>.</li>
+  <li><code>ok</code> is <code>true</code> if <code>fn</code> returned and <code>false</code> if it threw. A call that throws is still reported, and then the same error reaches the caller.</li>
 </ul>
 
 <h3>Name and length</h3>
 <p>Both wrappers return a function whose <code>name</code> and
-<code>length</code> equal <code>fn</code>'s. A wrapper written as
-<code>function (...args)</code> has length 0 and no useful name, which breaks
-code that reads <code>fn.length</code> to decide how to call it (currying
-helpers, some test runners, Express error handlers). Both properties are
-read-only, so plain assignment silently does nothing. They are configurable,
-though.</p>
+<code>length</code> equal those of <code>fn</code>.</p>
 
 <h3>Important</h3>
-<p>The judge prints <code>wrap name="..." length=N</code> or
+<p>The tests print <code>wrap name="..." length=N</code> or
 <code>timed name="..." length=N</code> as soon as your wrapper is returned,
 then a <code>before</code>, <code>after</code> or <code>report</code> line
 each time one is called. Wrappers can be stacked: a wrapper around a wrapper
@@ -186,12 +180,12 @@ measured(1, 1)                   // logs { name: "add", ms: 0, ok: true }, retur
       minutes: 20,
       title: 'debounce and throttle',
       goal: 'Control when calls spread over time actually run',
-      description: 'The two timing wrappers every frontend round reaches for, on a clock the judge controls.',
+      description: 'Debounce and throttle a function on a test-controlled clock.',
       statement: `
 <h3>Objective</h3>
-<p>Write the two wrappers that decide when a burst of calls actually reaches
-the wrapped function. Both run on a clock the judge passes in, so the tests
-can move time exactly.</p>
+<p>Implement two wrappers that decide when a burst of calls actually reaches
+the wrapped function. Both use a clock passed in by the tests, which control
+time exactly.</p>
 
 <p>This level adds:</p>
 
@@ -223,7 +217,7 @@ for <code>wait</code> ms.</p>
 <p>Return a function that runs <code>fn</code> at most once per
 <code>wait</code> ms, on both edges of the window.</p>
 <ul>
-  <li>When <code>fn</code> has never run, or last ran at least <code>wait</code> ms ago, and nothing is pending, a call runs <code>fn</code> right away.</li>
+  <li>If <code>fn</code> has never run, or last ran at least <code>wait</code> ms ago, and nothing is pending, a call runs <code>fn</code> right away.</li>
   <li>Otherwise the call is remembered, replacing any earlier remembered call, and <code>fn</code> runs with the remembered <code>this</code> and arguments exactly <code>wait</code> ms after its last run.</li>
   <li>That trailing run starts a new window, the same as a run made right away.</li>
   <li>A single call with nothing after it runs once. There is no extra trailing run.</li>

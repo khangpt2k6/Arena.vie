@@ -5,22 +5,22 @@ import starterPython from './adapter-payment-gateways.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement one adapter for each of three payment vendors, so that all three can
-be used through one common interface. Then implement a router that takes
-payments and refunds through that interface only.</p>
+<p>You are given three payment vendor classes, each with its own API:
+<code>StripeApi</code>, <code>PayPalService</code> and
+<code>LegacyBankGateway</code>. They cannot be edited.</p>
+<p>Implement one adapter per vendor so that all three can be used through one
+common interface. Each adapter receives one vendor object in its constructor.
+Then implement a router that takes payments and refunds through that interface
+only.</p>
 
-<p>The starter contains the vendor classes <code>StripeApi</code>,
-<code>PayPalService</code> and <code>LegacyBankGateway</code>. They cannot be
-edited. Each adapter receives one vendor object in its constructor.</p>
-
-<p>The starter also defines the common interface:</p>
+<p>The starter defines the common interface:</p>
 
 <pre><code>class PaymentProcessor:
     name: str
     def charge(self, amount_cents, currency) -&gt; str
     def refund(self, txn_id) -&gt; str</code></pre>
 
-<p>The test harness adds its own processor to routers. It inherits from nothing
+<p>The tests also add their own processor to routers. It inherits from nothing
 in the starter, wraps no vendor, and has exactly this interface:</p>
 
 <pre><code>class CryptoAdapter:
@@ -28,8 +28,8 @@ in the starter, wraps no vendor, and has exactly this interface:</p>
     def charge(self, amount_cents, currency) -&gt; str
     def refund(self, txn_id) -&gt; str</code></pre>
 
-<p>It accepts only the currency <code>BTC</code> and answers in the common
-format, for example <code>'ok cx-1'</code> or <code>'failed currency'</code>.</p>
+<p>It accepts only the currency <code>BTC</code> and returns results in the
+common format, for example <code>'ok cx-1'</code> or <code>'failed currency'</code>.</p>
 
 <p>Implement the following classes:</p>
 
@@ -109,7 +109,7 @@ gateway.reverse(reference)                    # returns (status, reference)</cod
 <h3>Extensibility requirement</h3>
 <p><code>PaymentRouter</code> must work with any object that has
 <code>name</code>, <code>charge</code> and <code>refund</code>, including the
-harness's own processor. The router must not check the type of a processor,
+tests' own processor. The router must not check the type of a processor,
 and must not refer to any vendor name, unit or error format.</p>
 
 <h3>StripeAdapter.charge(amount_cents, currency)</h3>
@@ -219,10 +219,9 @@ any other 'ERR|...'    -&gt; 'failed error'</code></pre>
 <p>The tests call the adapters directly and through routers, and compare every
 returned string exactly. They read <code>processor.name</code> as an attribute,
 not a method.</p>
-<p>PayPal takes major units as text with exactly two decimals. Sending the cent
-value as dollars charges 100 times the amount, and <code>str(1250 / 100)</code>
-gives <code>'12.5'</code>, which PayPal rejects with
-<code>'ERR|bad amount'</code>.</p>
+<p>PayPal takes major units as text with exactly two decimals. For example,
+<code>1250</code> cents is sent as <code>'12.50'</code>. The text
+<code>'12.5'</code> is rejected with <code>'ERR|bad amount'</code>.</p>
 
 <h3>Example</h3>
 <pre><code>stripe = StripeAdapter(StripeApi())

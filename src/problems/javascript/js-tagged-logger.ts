@@ -5,19 +5,18 @@ import starterJavaScript from './js-tagged-logger.starter.js?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Build a small logger four times, each time one layer deeper into how
-JavaScript functions work: a closure, a factory that returns several closures,
-a constructor with shared methods, and finally what happens to <code>this</code>
-when a method is handed to someone else. This is a JavaScript round, so it ships
-in JavaScript only.</p>
+<p>Implement a small logger in four levels: a closure, a factory that returns
+several closures, a constructor with shared methods, and finally methods that
+keep the right <code>this</code> when passed around. This problem is
+JavaScript only.</p>
 
-<h3>How your output is judged</h3>
+<h3>Test output</h3>
 <ul>
-  <li>Your loggers write with <code>console.log</code>, <code>console.info</code>, <code>console.warn</code> and <code>console.error</code>. While the judge calls into your code it captures those four, and prints each captured call the way a console would: <code>console.&lt;method&gt;:</code> followed by the arguments separated by spaces.</li>
-  <li>Strings print as they are. Objects and arrays are inspected, so an object argument shows as <code>{ id: 7 }</code>. If you turn arguments into one string first, it shows as <code>[object Object]</code>.</li>
+  <li>Your loggers write with <code>console.log</code>, <code>console.info</code>, <code>console.warn</code> and <code>console.error</code>. While the tests call your code, they capture those four and print each captured call the way a console would: <code>console.&lt;method&gt;:</code> followed by the arguments separated by spaces.</li>
+  <li>Strings print as they are. Objects and arrays are inspected, so an object argument shows as <code>{ id: 7 }</code>. An object converted to a string first shows as <code>[object Object]</code>.</li>
   <li>A call that wrote nothing prints <code>silent</code>.</li>
-  <li>Look the console method up when you log, inside the function you return. A reference saved when the logger was made, <code>const out = console.log</code>, slips past the capture.</li>
-  <li><code>console.debug</code> is never captured. Use it for your own debugging, since a stray <code>console.log</code> inside a logger call would be judged.</li>
+  <li>The capture only sees console methods looked up at the time of the log call. A reference saved when the logger was created, such as <code>const out = console.log</code>, is not captured.</li>
+  <li><code>console.debug</code> is never captured, so you can use it for debugging. Any other console call made inside a logger call is checked.</li>
 </ul>
 
 <h3>Environments</h3>
@@ -68,7 +67,7 @@ export const jsTaggedLogger: Problem = {
       description: 'A logger function that logs only outside production.',
       statement: `
 <h3>Objective</h3>
-<p>Write a function that makes a logger: a function that logs its arguments, unless the app runs in production.</p>
+<p>Implement <code>createLogger(env)</code>. It returns a logger function that logs its arguments, unless the environment is production.</p>
 
 <p>This level adds:</p>
 
@@ -78,14 +77,14 @@ function createLogger(env)   // returns a function log(...args)</code></pre>
 <h3>createLogger(env)</h3>
 <p>Return a function <code>log</code>. Each call <code>log(...args)</code>:</p>
 <ul>
-  <li>When <code>env</code> is not <code>'production'</code>, makes exactly one call <code>console.log(...args)</code>, with the same arguments in the same order.</li>
-  <li>When <code>env</code> is <code>'production'</code>, writes nothing at all.</li>
+  <li>If <code>env</code> is not <code>'production'</code>, it makes exactly one call <code>console.log(...args)</code>, with the same arguments in the same order.</li>
+  <li>If <code>env</code> is <code>'production'</code>, it writes nothing.</li>
 </ul>
 <p>Requirements:</p>
 <ul>
-  <li>Pass the arguments through unchanged, as separate arguments. Do not join them into one string: an object has to reach the console as an object.</li>
+  <li>Pass the arguments through unchanged, as separate arguments. Do not join them into one string. An object must reach the console as an object.</li>
   <li>A call with no arguments is still one <code>console.log()</code> call.</li>
-  <li>Every logger keeps its own <code>env</code>. Two loggers made with different environments do not affect each other.</li>
+  <li>Every logger keeps its own <code>env</code>. Two loggers created with different environments do not affect each other.</li>
 </ul>
 
 <h3>Example</h3>
@@ -105,8 +104,8 @@ quiet('server started', 8080)     // silent</code></pre>
       description: 'A factory for a logger that puts a tag in front of every message.',
       statement: `
 <h3>Objective</h3>
-<p>The interviewer wants every line from one part of the app to be easy to
-find, so each logger now carries a tag. It also gets the usual levels.</p>
+<p>Each logger now carries a <strong>tag</strong> printed in front of every
+message, and has four log levels. All level 1 rules still apply.</p>
 
 <p>This level adds:</p>
 
@@ -121,14 +120,14 @@ function createTaggedLogger(tag, env = 'development')   // returns { log, info, 
 </ul>
 <p>Requirements:</p>
 <ul>
-  <li>When <code>env</code> is <code>'production'</code>, <code>log</code>, <code>info</code> and <code>warn</code> write nothing, and <code>error</code> still writes. Errors are the lines you need most in production.</li>
-  <li>With no arguments, a method still writes the tag on its own.</li>
-  <li>The four functions must work when they are pulled off the object, <code>const { warn } = logger; warn('x')</code>. The judge's <code>Detach</code> lines call them that way.</li>
+  <li>If <code>env</code> is <code>'production'</code>, <code>log</code>, <code>info</code> and <code>warn</code> write nothing, and <code>error</code> still writes.</li>
+  <li>With no arguments, a method still writes the tag by itself.</li>
+  <li>The four functions must work when taken off the object, as in <code>const { warn } = logger; warn('x')</code>. The tests' <code>Detach</code> lines call them that way.</li>
   <li><code>tag</code> is a non-empty string without spaces.</li>
 </ul>
 
 <h3>Important</h3>
-<p>The judge prints the tag and the arguments with spaces between them, so
+<p>The tests print the tag and the arguments with spaces between them, so
 <code>console.warn('[api]', 'slow', 1200)</code> shows as <code>console.warn: [api] slow 1200</code>.</p>
 
 <h3>Example</h3>
@@ -153,10 +152,8 @@ pay.error('declined')         // console.error: [payments] declined</code></pre>
       description: 'Rebuild the logger as a constructor with methods on its prototype.',
       statement: `
 <h3>Objective</h3>
-<p>Every logger from level 2 carries its own four functions. With thousands of
-loggers that is thousands of copies. The interviewer asks you to implement it
-using prototypes, so every logger shares one copy of each method, and to add
-child loggers while you are at it.</p>
+<p>Rebuild the logger as a constructor whose methods live on its prototype, so
+every logger shares one copy of each method. Also add child loggers.</p>
 
 <p>This level adds:</p>
 
@@ -173,16 +170,16 @@ Logger.prototype.child(subTag)              // returns a Logger</code></pre>
 <ul>
   <li><code>log</code>, <code>info</code>, <code>warn</code> and <code>error</code> behave exactly as in level 2: the matching console method, <code>'[' + tag + ']'</code> first, the arguments unchanged, and only <code>error</code> in production.</li>
   <li>Each of the five methods is defined once, on <code>Logger.prototype</code>. No logger has an own property named <code>log</code>, <code>info</code>, <code>warn</code>, <code>error</code> or <code>child</code>. A logger may keep its own data, such as its tag and env, as own properties.</li>
-  <li><code>Logger.prototype.constructor</code> is still <code>Logger</code>. Replacing <code>Logger.prototype</code> with an object literal loses it.</li>
-  <li>Called without <code>new</code>, <code>Logger(tag, env)</code> returns a new Logger anyway. A <code>class</code> cannot be called without <code>new</code>, so write a function.</li>
-  <li>A method reads the tag and env from <code>this</code> when it runs. <code>Logger.prototype.info.call(other, 'x')</code> writes with <code>other</code>'s tag.</li>
+  <li><code>Logger.prototype.constructor</code> is still <code>Logger</code>.</li>
+  <li>Called without <code>new</code>, <code>Logger(tag, env)</code> still returns a new Logger. Write <code>Logger</code> as a function, not a <code>class</code>.</li>
+  <li>A method reads the tag and env from <code>this</code> when it runs. <code>Logger.prototype.info.call(other, 'x')</code> writes with the tag of <code>other</code>.</li>
 </ul>
 
 <h3>child(subTag)</h3>
-<p>Return a new Logger whose tag is the parent's tag, a colon, then <code>subTag</code>, and whose env is the parent's env. A child of <code>app</code> called <code>db</code> writes <code>[app:db]</code>, and its own child <code>pool</code> writes <code>[app:db:pool]</code>.</p>
+<p>Return a new Logger whose tag is the parent's tag, a colon, then <code>subTag</code>. Its env is the parent's env. A child of <code>app</code> called <code>db</code> writes <code>[app:db]</code>, and its own child <code>pool</code> writes <code>[app:db:pool]</code>.</p>
 
 <h3>Important</h3>
-<p>The judge prints <code>instanceof=true</code> for each Logger it makes, with
+<p>The tests print <code>instanceof=true</code> for each Logger they create, with
 <code>new</code> (<code>New</code> lines), without it (<code>Plain</code>) or with
 <code>child</code>. A <code>Proto</code> line prints <code>shared</code> for each
 method found on <code>Logger.prototype</code> and on no logger made so far. A
@@ -211,11 +208,12 @@ Object.hasOwn(app, 'info')     // false</code></pre>
       description: 'Handle detached method calls and hand out stable bound copies.',
       statement: `
 <h3>Objective</h3>
-<p>The interviewer writes <code>const f = logger.info; f('x')</code>, then
-<code>setTimeout(logger.error, 0)</code>, then
-<code>button.addEventListener('click', logger.info)</code>. With prototype
-methods, each of these loses <code>this</code>. Make the failure loud, and
-give callers a safe way to pass the methods around.</p>
+<p>Prototype methods lose <code>this</code> when detached, as in
+<code>const f = logger.info; f('x')</code>,
+<code>setTimeout(logger.error, 0)</code> or
+<code>button.addEventListener('click', logger.info)</code>. Make such calls
+throw, and give callers a safe way to pass the methods around. All level 3
+rules still apply.</p>
 
 <p>This level adds:</p>
 
@@ -225,25 +223,25 @@ Logger.prototype.bound()   // returns { log, info, warn, error }</code></pre>
 <h3>A missing this is an error</h3>
 <ul>
   <li>Any <code>Logger.prototype</code> method (<code>log</code>, <code>info</code>, <code>warn</code>, <code>error</code>, <code>child</code> or <code>bound</code>) called with a <code>this</code> that is not a Logger throws a <code>TypeError</code>. It never writes a line tagged <code>[undefined]</code>.</li>
-  <li>The judge's <code>Detach</code> lines call a method with no <code>this</code> and print <code>throws TypeError</code> when it throws one.</li>
+  <li>The tests' <code>Detach</code> lines call a method with no <code>this</code> and print <code>throws TypeError</code> if it throws one.</li>
 </ul>
 
 <h3>bound()</h3>
 <ul>
-  <li>Return an object with four functions, <code>log</code>, <code>info</code>, <code>warn</code> and <code>error</code>, that work when called on their own and always write as this logger, production rule included.</li>
-  <li>Calling <code>bound()</code> again on the same logger returns the same four functions, so <code>a.bound().info === a.bound().info</code>. That is what lets a listener added with one call be removed with another. Different loggers get different functions.</li>
-  <li>Do not get there by binding every method onto every instance in the constructor. The level 3 rule still holds, and <code>bound</code> itself lives on the prototype too.</li>
+  <li>Return an object with four functions, <code>log</code>, <code>info</code>, <code>warn</code> and <code>error</code>, that work when called by themselves and always write as this logger, including the production rule.</li>
+  <li>Calling <code>bound()</code> again on the same logger returns the same four functions, so <code>a.bound().info === a.bound().info</code>. Different loggers get different functions.</li>
+  <li>Do not bind every method onto every instance in the constructor. The level 3 rule still applies, and <code>bound</code> itself is also on the prototype.</li>
 </ul>
 
 <h3>bind still works</h3>
 <ul>
-  <li><code>Function.prototype.bind</code> with leading arguments works on the methods: <code>logger.warn.bind(logger, 'retry', 3)('of 5')</code> writes <code>[app] retry 3 of 5</code>. This follows from forwarding the arguments correctly.</li>
-  <li>Binding one of the <code>bound()</code> functions to another logger does not change which logger it writes as. A bound function's <code>this</code> cannot be changed again.</li>
+  <li><code>Function.prototype.bind</code> with leading arguments works on the methods: <code>logger.warn.bind(logger, 'retry', 3)('of 5')</code> writes <code>[app] retry 3 of 5</code>.</li>
+  <li>Binding one of the <code>bound()</code> functions to another logger does not change which logger it writes as.</li>
 </ul>
 
 <h3>Important</h3>
 <p><code>Bound</code> lines call <code>bound()</code> twice and print
-<code>stable=true</code> when both answers hold the same four functions.
+<code>stable=true</code> if both results hold the same four functions.
 <code>On</code> and <code>Off</code> add and remove <code>logger.bound().method</code>
 in a <code>Set</code> of listeners and print its size, and <code>Fire</code> calls
 every listener on its own.</p>

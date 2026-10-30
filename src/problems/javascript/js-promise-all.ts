@@ -5,16 +5,15 @@ import starterJavaScript from './js-promise-all.starter.js?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Rebuild the promise combinators from plain promises, then use what you
-learned to run async work with a concurrency limit. The requirements come in
-three levels, and each level adds functions.</p>
+<p>Implement the promise combinators using plain promises, then run async
+work with a concurrency limit. Each level adds functions.</p>
 
-<h3>What the judge hands you</h3>
+<h3>Test output</h3>
 <ul>
-  <li>The promises you receive are created by the judge and settle only when the test script says so: <code>resolve a 1</code> or <code>reject b boom</code>. No real time passes, so nothing depends on timers.</li>
-  <li>After each step the judge lets every promise chain run to the end, then prints what settled: <code>r1 all resolved [1, 2, 3]</code>, or <code>r1 all rejected Error: boom</code>. A function that has not settled yet prints <code>pending</code> once, right after it is called.</li>
-  <li>Inputs can hold plain values (printed as numbers in the script), promises, and thenables: plain objects with a <code>then(onFulfilled, onRejected)</code> method that must be treated like promises.</li>
-  <li>Strings are printed in double quotes. An error the judge created prints as <code>Error: message</code>. An error the engine created, such as the <code>TypeError</code> for a value that is not iterable, prints by name only, because browsers word the message differently.</li>
+  <li>The promises you receive are created by the tests and settle only when the test script says so: <code>resolve a 1</code> or <code>reject b boom</code>. No real time passes, so nothing depends on timers.</li>
+  <li>After each step, the tests let every promise chain run to the end, then prints what settled: <code>r1 all resolved [1, 2, 3]</code>, or <code>r1 all rejected Error: boom</code>. A function that has not settled yet prints <code>pending</code> once, right after it is called.</li>
+  <li>Inputs can hold plain values (printed as numbers in the script), promises, and <strong>thenables</strong>: plain objects with a <code>then(onFulfilled, onRejected)</code> method that must be treated like promises.</li>
+  <li>Strings are printed in double quotes. An error the tests created prints as <code>Error: message</code>. An error the engine created, such as the <code>TypeError</code> for a value that is not iterable, prints by name only, because browsers word the message differently.</li>
 </ul>
 
 <h3>Rules for every level</h3>
@@ -63,10 +62,10 @@ export const jsPromiseAll: Problem = {
       minutes: 10,
       title: 'promiseAll',
       goal: 'Rebuild Promise.all',
-      description: 'The classic: order, plain values, empty input and the first rejection.',
+      description: 'Rebuild Promise.all: order, plain values, empty input and the first rejection.',
       statement: `
 <h3>Objective</h3>
-<p>Write a function that behaves like <code>Promise.all</code>.</p>
+<p>Implement <code>promiseAll(iterable)</code>, which behaves like <code>Promise.all</code>.</p>
 
 <p>This level adds:</p>
 
@@ -76,7 +75,7 @@ export const jsPromiseAll: Problem = {
 <p>Return a promise that waits for every item of <code>iterable</code>.</p>
 <p>Requirements:</p>
 <ul>
-  <li>When every item has fulfilled, resolve with an array of their values, in input order. The order in which they happen to settle does not matter.</li>
+  <li>When every item has fulfilled, resolve with an array of their values, in input order, regardless of the order in which they settle.</li>
   <li>An item that is not a promise counts as already fulfilled with itself. A thenable is waited on like a promise.</li>
   <li>An empty iterable resolves with <code>[]</code>.</li>
   <li>As soon as any item rejects, reject with that reason. Do not wait for the others. Later rejections are ignored.</li>
@@ -86,11 +85,10 @@ export const jsPromiseAll: Problem = {
 </ul>
 
 <h3>Important</h3>
-<p>The tests print every settle event in the order it happens, so resolving
+<p>The tests print every settle event in the order it happens. Resolving
 early, resolving late or rejecting late all show up as a wrong line.</p>
 <p>A value of <code>undefined</code>, <code>0</code> or <code>false</code> is
-still a result. Do not use the results array itself to decide whether an item
-has settled.</p>
+still a result.</p>
 
 <h3>Example</h3>
 <pre><code>promiseAll([p1, 2, p3])     // pending until p1 and p3 fulfil
@@ -109,7 +107,7 @@ promiseAll([p4, p5])        // p5 rejects with Error: boom: rejects at once</cod
       description: 'Two more combinators, and AggregateError.',
       statement: `
 <h3>Objective</h3>
-<p>Write the two combinators that treat rejection differently.</p>
+<p>Implement two more combinators that handle rejection differently. All level 1 rules still apply.</p>
 
 <p>This level adds:</p>
 
@@ -133,11 +131,11 @@ per item, in input order:</p>
   <li>Rejections are ignored while any item could still fulfil.</li>
   <li>When every item has rejected, reject with an <code>AggregateError</code> whose <code>errors</code> array holds the reasons in input order, not in the order they arrived.</li>
   <li>An empty iterable rejects at once with an <code>AggregateError</code> whose <code>errors</code> is <code>[]</code>.</li>
-  <li>A plain value fulfils straight away, so it wins unless an earlier item has already fulfilled.</li>
+  <li>A plain value fulfils immediately, so it wins unless an earlier item has already fulfilled.</li>
   <li>A value that is not iterable rejects with a <code>TypeError</code>.</li>
 </ul>
-<p><code>new AggregateError(errors, message)</code> is built in. The judge
-checks that the rejection is an <code>AggregateError</code> and prints its
+<p><code>new AggregateError(errors, message)</code> is built in. The tests
+check that the rejection is an <code>AggregateError</code> and prints its
 <code>errors</code>. The message is not checked.</p>
 
 <h3>Example</h3>
@@ -155,11 +153,11 @@ promiseAny([p3, p4])
       minutes: 20,
       title: 'mapLimit',
       goal: 'Run async work with at most limit tasks in flight',
-      description: 'The efficiency follow-up: a concurrency limiter that keeps the pipe full.',
+      description: 'Map over items with at most limit async calls in flight.',
       statement: `
 <h3>Objective</h3>
-<p>Run an async function over a list of items without starting more than
-<code>limit</code> of them at a time.</p>
+<p>Implement <code>mapLimit</code>, which runs an async function over a list
+of items with at most <code>limit</code> calls running at a time.</p>
 
 <p>This level adds:</p>
 
@@ -171,19 +169,19 @@ promiseAny([p3, p4])
 order.</p>
 <p>Requirements:</p>
 <ul>
-  <li>Never have more than <code>limit</code> calls in flight. A call is in flight from the moment you call <code>asyncFn</code> until the promise it returned settles.</li>
-  <li>Keep the pipe full. Start items in input order, the first <code>limit</code> straight away, and start the next one as soon as any one finishes. Waiting for a whole batch to finish before starting the next batch is too slow, and the tests catch it.</li>
+  <li>Never have more than <code>limit</code> calls <strong>in flight</strong>. A call is in flight from the moment you call <code>asyncFn</code> until the promise it returned settles.</li>
+  <li>Start items in input order. Start the first <code>limit</code> immediately, and start the next one as soon as any call finishes. Do not wait for a whole batch to finish before starting the next one.</li>
   <li><code>asyncFn</code> may return a plain value instead of a promise. Treat it as a task that has already finished.</li>
-  <li>If a call's promise rejects, reject with that reason at once. From then on start nothing new. Calls already in flight are left to finish, and their results are ignored.</li>
-  <li>If <code>asyncFn</code> throws instead of returning, that is a failure at that moment: reject with the error and start nothing after it.</li>
+  <li>If a call's promise rejects, reject with that reason immediately. From then on, start nothing new. Calls already in flight are left to finish, and their results are ignored.</li>
+  <li>If <code>asyncFn</code> throws instead of returning, that call fails at that moment: reject with the error and start nothing after it.</li>
   <li>An empty <code>items</code> resolves with <code>[]</code> and never calls <code>asyncFn</code>.</li>
   <li><code>limit</code> is a whole number of at least 1, and may be larger than the number of items.</li>
 </ul>
-<p>In this level the built-in combinators are back. Your own
-<code>promiseAll</code> works too.</p>
+<p>In this level, the built-in combinators are available again. You may
+also use your own <code>promiseAll</code>.</p>
 
 <h3>Important</h3>
-<p>The judge's <code>asyncFn</code> prints a <code>start</code> line with the
+<p>The test <code>asyncFn</code> prints a <code>start</code> line with the
 number of its calls in flight each time you call it. When the run settles it
 prints the result and the highest number that were ever in flight at once.</p>
 

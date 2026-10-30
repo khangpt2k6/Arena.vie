@@ -8,14 +8,14 @@ const description = `
 <p>Implement a notification factory that builds channel objects by kind. A new
 kind is added by registering a builder, without editing the factory.</p>
 
-<p>The judge brings its own channel class. It inherits from nothing in the
-starter:</p>
+<p>The tests define their own channel class. It does not inherit from
+anything in the starter:</p>
 
 <pre><code>class WebhookNotification:
     def __init__(self, url)
     def send(self, recipient, message) -&gt; str   # returns "webhook {url} -&gt; {recipient}: {message}"</code></pre>
 
-<p>The judge registers it with a builder of its own, for example
+<p>The tests register it with their own builder, for example
 <code>factory.register("hook", lambda cfg: WebhookNotification(cfg.get("url", "https://example.com/hook")))</code>.</p>
 
 <p>Implement the following classes and function:</p>
@@ -60,13 +60,13 @@ that returns one string. <code>send</code> prints nothing.</p>
   <li>A builder is a callable that takes exactly one argument, a config dict, and returns a new channel object.</li>
   <li>A config dict maps constructor argument names to values, for example <code>{"sender": "bot@example.com"}</code>.</li>
   <li>A key that is missing from the config means the constructor default is used.</li>
-  <li>Every config value the judge passes is a string. <code>{"max_length": "30"}</code> holds the string <code>"30"</code>, not the int <code>30</code>.</li>
+  <li>Every config value the tests pass is a string. <code>{"max_length": "30"}</code> holds the string <code>"30"</code>, not the int <code>30</code>.</li>
 </ul>
 
 <h3>Extensibility</h3>
 <ul>
   <li><code>NotificationFactory</code> must not name any channel class. It only stores builders and calls them.</li>
-  <li>The judge registers <code>WebhookNotification</code> under a new kind, and in one case over the existing kind <code>"email"</code>. Both must work through <code>kinds</code>, <code>create</code> and <code>send</code>.</li>
+  <li>The tests register <code>WebhookNotification</code> under a new kind, and in one case over the existing kind <code>"email"</code>. Both must work through <code>kinds</code>, <code>create</code> and <code>send</code>.</li>
 </ul>
 
 <h3>NotificationFactory.register(kind, builder)</h3>

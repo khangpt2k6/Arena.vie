@@ -5,11 +5,11 @@ import starterPython from './event-bus.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>Implement an event bus. Handlers subscribe to a topic, and publishing a topic
+<p>Implement an event bus. Handlers subscribe to a topic. Publishing a topic
 calls every handler subscribed to it, in priority order. Also implement the
 four handler classes the tests use.</p>
 
-<p>The test harness also subscribes its own handler, at several priorities and
+<p>The tests also subscribe their own handler, at several priorities and
 on the wildcard topic. It inherits from nothing in the starter and has exactly
 this interface:</p>
 
@@ -95,7 +95,7 @@ class Resubscriber:
 
 <h3>Extensibility requirement</h3>
 <p>The bus must accept any handler object that has
-<code>handle(topic, payload)</code>, including the harness's own handler. It
+<code>handle(topic, payload)</code>, including the tests' own handler. It
 must not check the type of a handler or use anything on it other than
 <code>handle</code>.</p>
 
@@ -162,8 +162,6 @@ must not check the type of a handler or use anything on it other than
 values of <code>publish</code>, <code>unsubscribe</code>, <code>count</code>,
 <code>topics</code> and <code>failures</code>, and the full
 <code>entries</code> list of every handler.</p>
-<p>Looping over the live subscriptions during a dispatch fails the tests,
-because a subscription added by a handler then receives the current event.</p>
 
 <h3>Example</h3>
 <pre><code>bus = EventBus()

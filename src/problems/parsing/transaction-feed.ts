@@ -5,8 +5,8 @@ import starterPython from './transaction-feed.starter.py?raw'
 
 const description = `
 <h3>Objective</h3>
-<p>A bank data provider sends your app a feed of accounts and transactions as JSON, one payload at a time. Implement a class that loads these payloads and reports account balances and monthly spending, in integer cents.</p>
-<p>The feed is messy. Amounts arrive as strings or as numbers. A card charge first shows up as pending and later comes back posted, under a new id. The same transaction can be sent twice. Some records are missing fields.</p>
+<p>You are given a feed of bank accounts and transactions as JSON, one payload at a time. Implement a class that loads these payloads and reports account balances and monthly spending, in integer cents.</p>
+<p>The feed is messy. Amounts can be strings or numbers. A card charge first appears as pending and later appears again as posted, under a new id. The same transaction can be sent twice. Some records are missing fields.</p>
 
 <p>Implement the following class:</p>
 
@@ -49,7 +49,7 @@ const description = `
 <h3>Accounts</h3>
 <ul>
   <li>An account record needs <code>account_id</code>, a non-empty string, and <code>balances</code>, an object whose <code>opening</code> is a valid amount. Otherwise it is malformed and skipped.</li>
-  <li>An account whose id is already known is ignored. Its first opening balance stays.</li>
+  <li>An account whose id is already known is ignored. The first opening balance is kept.</li>
 </ul>
 
 <h3>Transactions</h3>
@@ -63,13 +63,13 @@ const description = `
       <li><code>pending</code>: <code>true</code> or <code>false</code>.</li>
     </ul>
     A record that lacks one, or has one of the wrong type or shape, is malformed and skipped.</li>
-  <li><code>category</code> is optional. When it is a list whose first item is a non-empty string, that string is the transaction's category. In every other case (missing, <code>null</code>, an empty list, a plain string, a list starting with something else) the category is <code>"uncategorized"</code>.</li>
-  <li><code>pending_transaction_id</code> is optional and only read on a posted transaction (<code>pending</code> is <code>false</code>). It counts only when it is a non-empty string.</li>
+  <li><code>category</code> is optional. If it is a list whose first item is a non-empty string, that string is the transaction's category. In every other case (missing, <code>null</code>, an empty list, a plain string, a list starting with something else) the category is <code>"uncategorized"</code>.</li>
+  <li><code>pending_transaction_id</code> is optional and only read on a posted transaction (<code>pending</code> is <code>false</code>). It counts only if it is a non-empty string.</li>
 </ul>
 
 <h3>Duplicates and replacements</h3>
 <ul>
-  <li>A transaction whose id has been <strong>seen</strong> is ignored, even when its other fields differ. An id is seen once a transaction with that id is recorded.</li>
+  <li>A transaction whose id has been <strong>seen</strong> is ignored, even if its other fields differ. An id is seen once a transaction with that id is recorded.</li>
   <li>When a posted transaction with a <code>pending_transaction_id</code> is recorded, the pending transaction with that id is removed, if one is held. The posted one takes its place. If no such pending transaction is held, the posted one is simply recorded.</li>
   <li>The id a posted transaction names in <code>pending_transaction_id</code> is seen from then on. A pending transaction that arrives after the posted one that replaced it is ignored.</li>
   <li>A malformed record leaves no trace. It does not mark its id as seen and does not replace anything, so the same id can still arrive, well-formed, later.</li>
@@ -106,11 +106,11 @@ const description = `
 <p>Return a dict from category to the sum of the amounts of posted transactions dated in <code>month</code>, in cents, across every account.</p>
 <p>Requirements:</p>
 <ul>
-  <li>A transaction is in the month when its date starts with <code>month</code> followed by <code>-</code>.</li>
+  <li>A transaction is in the month if its date starts with <code>month</code> followed by <code>-</code>.</li>
   <li>Pending transactions do not count. A posted transaction counts in the month of its own date, not the date of the pending one it replaced.</li>
-  <li>Refunds reduce their category. A category with at least one posted transaction in the month appears even when its sum is 0 or negative.</li>
+  <li>Refunds reduce their category. A category with at least one posted transaction in the month appears even if its sum is 0 or negative.</li>
   <li>Category names are compared exactly. <code>"Food"</code> and <code>"food"</code> are two categories.</li>
-  <li>Return <code>{}</code> when nothing was posted in the month.</li>
+  <li>Return <code>{}</code> if nothing was posted in the month.</li>
 </ul>
 
 <h3>Constraints</h3>
@@ -124,9 +124,8 @@ const description = `
 
 <h3>Important</h3>
 <p>The tests check the return value of every call. The runner prints cents as integers, <code>None</code> as <code>none</code>, and the <code>spending</code> dict sorted by category.</p>
-<p>Money must stay exact. <code>int(float("19.99") * 100)</code> is <code>1998</code>, and <code>json.loads</code> turns <code>19.99</code> into a float before you ever see it. Pass <code>parse_float=Decimal</code> to <code>json.loads</code> so numbers arrive with the digits that were written, and convert strings with <code>Decimal</code> too.</p>
-<p>In Python, <code>isinstance(True, int)</code> is <code>True</code>. Check for <code>bool</code> before you accept an int amount.</p>
-<p>Validate a record completely before recording any part of it. A posted record that turns out to be malformed must not remove its pending transaction.</p>
+<p>Amounts must be exact: <code>19.99</code> is <code>1999</code> cents, whether written as a string or a JSON number.</p>
+<p>A posted record that is malformed must not remove its pending transaction.</p>
 
 <h3>Example</h3>
 <pre><code>feed = TransactionFeed()

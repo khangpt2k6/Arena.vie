@@ -140,11 +140,9 @@ parts with <code>'-'</code>. <code>'content-type'</code> and
 exactly. They compare the message of every <code>ValueError</code> raised by
 <code>build()</code>. One test chains setters in a single expression, so every
 setter must return the builder.</p>
-<p>A request that keeps a reference to the builder's own list or dict changes
-when the builder changes. The tests build twice from one builder, change the
-builder in between, and check that the first request is unchanged. They also
-write into the dict returned by <code>headers</code> and check that the request
-is unchanged.</p>
+<p>The tests build twice from one builder, change the builder in between, and
+check that the first request is unchanged. They also write into the dict
+returned by <code>headers</code> and check that the request is unchanged.</p>
 
 <h3>Example</h3>
 <pre><code>b = RequestBuilder('https://api.test')

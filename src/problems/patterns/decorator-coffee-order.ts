@@ -6,8 +6,8 @@ import starterPython from './decorator-coffee-order.starter.py?raw'
 const description = `
 <h3>Objective</h3>
 <p>Implement three base drinks and four add ons. An add on wraps a drink or
-another add on and has the same two methods as a drink, so add ons can be
-stacked in any order and any number.</p>
+another add on and has the same two methods as a drink. Add ons can be stacked
+in any order and any number of times.</p>
 
 <p>The starter defines the interface every drink and add on has:</p>
 
@@ -15,7 +15,7 @@ stacked in any order and any number.</p>
     def cost(self) -&gt; float
     def description(self) -&gt; str</code></pre>
 
-<p>The test harness also brings its own base drink and its own add on. Neither
+<p>The tests also use their own base drink and their own add on. Neither
 inherits from anything in the starter. They have exactly this interface:</p>
 
 <pre><code>class JudgeBrew:
@@ -74,7 +74,7 @@ class Discount(Beverage):
 
 <h3>Wrapping</h3>
 <ul>
-  <li><code>beverage</code> is any object with <code>cost()</code> and <code>description()</code>: a base drink, an add on, or one of the harness's classes. It is always the wrapped object itself, never a name or a price.</li>
+  <li><code>beverage</code> is any object with <code>cost()</code> and <code>description()</code>: a base drink, an add on, or one of the tests' classes. It is always the wrapped object itself, never a name or a price.</li>
   <li>An add on computes its cost and description from <code>beverage.cost()</code> and <code>beverage.description()</code> each time it is asked.</li>
   <li>An add on never changes the beverage it wraps. After <code>Milk(drink)</code>, <code>drink.cost()</code> is unchanged.</li>
   <li>The same add on may be applied more than once. <code>Mocha(Mocha(HouseBlend()))</code> adds <code>0.45</code> twice.</li>
@@ -89,8 +89,8 @@ class Discount(Beverage):
 </ul>
 
 <h3>Extensibility requirement</h3>
-<p>Your add ons must wrap the harness's drink, and the harness's add on must be
-able to wrap your drinks and add ons. An add on must use only
+<p>Your add ons must be able to wrap the tests' drink, and the tests' add on
+must be able to wrap your drinks and add ons. An add on must use only
 <code>cost()</code> and <code>description()</code> on what it wraps, and must
 not check its type.</p>
 
@@ -129,8 +129,7 @@ not check its type.</p>
 <h3>Important</h3>
 <p>The tests print <code>cost()</code> formatted to two decimals with
 <code>'%.2f'</code>, and compare <code>description()</code> exactly.</p>
-<p><code>cost()</code> must return the unrounded value. Rounding inside an add
-on can make a stacked order come out one cent off.</p>
+<p><code>cost()</code> must return the unrounded value.</p>
 
 <h3>Example</h3>
 <pre><code>drink = Espresso()

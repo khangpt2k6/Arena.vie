@@ -9,8 +9,8 @@ const description = `
 class, and the calculator calls one shared method on whichever strategy is
 registered under a name.</p>
 
-<p>The judge brings two strategy classes of its own. They inherit from nothing
-in the starter:</p>
+<p>The tests define two strategy classes of their own. They do not inherit
+from anything in the starter:</p>
 
 <pre><code>class FlatRateShipping:
     def __init__(self, amount)
@@ -46,7 +46,7 @@ class ShippingCalculator:
 <h3>Pricing</h3>
 <p>A strategy is any object with a method <code>quote(weight, distance)</code>
 that returns a price as a float. Weight is in kilograms and distance is in
-kilometres.</p>
+kilometers.</p>
 <ul>
   <li><code>StandardShipping</code>: <code>0.5 * weight + 0.1 * distance</code>.</li>
   <li><code>ExpressShipping</code>: <code>1.2 * weight + 0.25 * distance + 5.0</code>.</li>
@@ -58,7 +58,7 @@ kilometres.</p>
 <ul>
   <li><code>ShippingCalculator</code> must not name any strategy class, check types, or branch on a strategy name.</li>
   <li><code>ShippingCalculator</code> may only call <code>quote(weight, distance)</code> on a strategy.</li>
-  <li>The judge registers <code>FlatRateShipping</code> and <code>PerKiloShipping</code> under new names, and in one case over an existing name. Every method must work with them.</li>
+  <li>The tests register <code>FlatRateShipping</code> and <code>PerKiloShipping</code> under new names, and in one case over an existing name. Every method must work with them.</li>
 </ul>
 
 <h3>ShippingCalculator.register(name, strategy)</h3>

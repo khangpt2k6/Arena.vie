@@ -6,7 +6,7 @@ import starterPython from './chain-expense-approval.starter.py?raw'
 const description = `
 <h3>Objective</h3>
 <p>Implement a chain of approval handlers. An expense request enters the chain
-at one handler and moves from handler to handler until one of them approves or
+at one handler and moves from handler to handler until a handler approves or
 rejects it, or the chain ends.</p>
 
 <p>The starter defines the request. Do not change it:</p>
@@ -21,8 +21,8 @@ rejects it, or the chain ends.</p>
 
 <p><code>trail</code> starts as an empty list.</p>
 
-<p>The test harness also puts its own handler into chains, at the head and in
-the middle. It inherits from nothing in the starter and has exactly this
+<p>The tests also put their own handler into chains, at the head and in the
+middle. It inherits from nothing in the starter and has exactly this
 interface:</p>
 
 <pre><code>class AuditTap:
@@ -74,7 +74,7 @@ class BudgetPool(Handler):
 
 <h3>Extensibility requirement</h3>
 <p>A handler must work with any successor that has <code>handle(request)</code>,
-including the harness's own handler. A handler passes the request on by calling
+including the tests' own handler. A handler passes the request on by calling
 <code>successor.handle(request)</code> and returning its result unchanged. It
 must not check the type of its successor or use anything else on it.</p>
 
@@ -141,8 +141,7 @@ must not check the type of its successor or use anything else on it.</p>
 and the full <code>request.trail</code>, names and order. They also read
 <code>pool.remaining</code>.</p>
 <p>The tests build chains with <code>a.set_next(b).set_next(c)</code> in one
-expression. If <code>set_next</code> returns <code>self</code>, that links
-<code>a</code> to <code>c</code> and drops <code>b</code>.</p>
+expression.</p>
 
 <h3>Example</h3>
 <pre><code>lead = AmountApprover('lead', 1000)
