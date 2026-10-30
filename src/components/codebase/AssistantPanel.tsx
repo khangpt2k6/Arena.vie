@@ -84,7 +84,8 @@ const STARTERS: Starter[] = [
 /** The model chip's text: the model that last answered, or where answers will come from. */
 export function modelLabel(model: string, settings: AiSettings): string {
   if (model) return shortModel(model)
-  return settings.mode === 'custom' ? shortModel(settings.model) : 'Arena.vie AI'
+  if (settings.mode === 'server' || settings.model.trim().toLowerCase() === 'auto') return 'Auto model'
+  return shortModel(settings.model)
 }
 
 export function Answer({ text }: { text: string }) {
@@ -120,7 +121,7 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
         ))}
       </div>
       {draft.mode === 'server' ? (
-        <p className="text-[12px] text-muted">Runs on the site's key. Needs a signed in VIP account.</p>
+        <p className="text-[12px] text-muted">Runs on the site's key and picks the model per task. Needs a signed in VIP account.</p>
       ) : (
         <>
           <label className={label}>
@@ -141,9 +142,9 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
           </label>
           <label className={label}>
             Model
-            <input className={field} value={draft.model} onChange={(event) => setDraft({ ...draft, model: event.target.value })} placeholder="gpt-5.4-mini" spellCheck={false} />
+            <input className={field} value={draft.model} onChange={(event) => setDraft({ ...draft, model: event.target.value })} placeholder="auto" spellCheck={false} />
           </label>
-          <p className="text-[11.5px] text-muted">Any OpenAI compatible endpoint. The key never leaves this browser.</p>
+          <p className="text-[11.5px] text-muted">Any OpenAI compatible endpoint. On OpenAI, <code>auto</code> picks the model per task. The key never leaves this browser.</p>
         </>
       )}
       <div className="flex justify-end gap-1.5">

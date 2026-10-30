@@ -10,7 +10,7 @@
  * The key is kept in this browser's localStorage and sent only to the endpoint
  * the solver typed. It never goes to Supabase.
  */
-import { upstreamBody } from '../../../supabase/functions/_shared/assistant'
+import { routeModels, upstreamBody } from '../../../supabase/functions/_shared/assistant'
 import type { AssistMessage, AssistRequest, ToolCall } from '../../../supabase/functions/_shared/assistant'
 import { supabase } from '../supabase'
 
@@ -108,19 +108,39 @@ async function errorText(response: Response): Promise<string> {
   return `The assistant failed (${response.status}).`
 }
 
+/**
+ * The models a solver's own key tries, in order: "auto" on OpenAI follows the
+ * same per-kind routes as the server, and a comma separated list is a
+ * fallback chain. Anything else is one model.
+ */
+export function customModels(baseUrl: string, model: string, request: AssistRequest): string[] {
+  const typed = model.trim()
+  if (typed.toLowerCase() === 'auto' && /api\.openai\.com/i.test(baseUrl)) return routeModels(request)
+  const list = typed.split(',').map((entry) => entry.trim()).filter(Boolean)
+  return list.length ? list : [typed]
+}
+
 async function open(request: AssistRequest, settings: AiSettings, signal?: AbortSignal): Promise<Response> {
   if (settings.mode === 'custom') {
     const baseUrl = settings.baseUrl.trim().replace(/\/+$/, '')
-    return fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${settings.apiKey.trim()}`,
-        'Content-Type': 'application/json',
-        'X-Title': 'Arena.vie',
-      },
-      body: JSON.stringify(upstreamBody(baseUrl, settings.model.trim(), request)),
-      signal,
-    })
+    const models = customModels(baseUrl, settings.model, request)
+    let response: Response | undefined
+    for (const [index, model] of models.entries()) {
+      response = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${settings.apiKey.trim()}`,
+          'Content-Type': 'application/json',
+          'X-Title': 'Arena.vie',
+        },
+        body: JSON.stringify(upstreamBody(baseUrl, model, request)),
+        signal,
+      })
+      // A rejected key fails every model the same way, so only other errors move on.
+      if (response.ok || response.status === 401 || response.status === 403 || index === models.length - 1) return response
+      await response.body?.cancel().catch(() => undefined)
+    }
+    return response!
   }
   if (!supabase) throw new Error('This build has no server for the assistant.')
   const { data } = await supabase.auth.getSession()

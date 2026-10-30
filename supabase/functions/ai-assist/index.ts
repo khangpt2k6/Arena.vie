@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { streams, upstreamBody, validateAssist } from '../_shared/assistant.ts'
+import { routeModels, streams, upstreamBody, validateAssist } from '../_shared/assistant.ts'
+import type { AssistRequest } from '../_shared/assistant.ts'
 
 /**
  * The assistant for AI-assisted rounds and Ask Owl, on the server's key.
@@ -11,9 +12,10 @@ import { streams, upstreamBody, validateAssist } from '../_shared/assistant.ts'
  * is rate limited or gone just moves the call to the next.
  *
  * Secrets: LLM_API_KEY (required), LLM_BASE_URL (OpenAI compatible, defaults
- * to OpenRouter), ASSIST_MODELS (comma separated, falls back to LLM_MODELS).
- * For OpenAI: LLM_BASE_URL=https://api.openai.com/v1 and
- * ASSIST_MODELS=gpt-5.4-mini,gpt-4.1-mini.
+ * to OpenRouter). On OpenAI each kind is routed to its own models (see
+ * MODEL_ROUTES), and ASSIST_ROUTES, e.g. {"grade":["gpt-5-mini"]}, overrides
+ * a kind. Other endpoints use ASSIST_MODELS (comma separated, falls back to
+ * LLM_MODELS) for everything.
  */
 
 const CORS = {
@@ -29,6 +31,27 @@ const DEFAULT_MODELS =
 // A whole agent step or scorecard arrives at once, so those get longer.
 const FIRST_BYTE_MS = 30_000
 const WHOLE_ANSWER_MS = 90_000
+
+/**
+ * The models to try, in order. On OpenAI each kind of request has its own
+ * route (MODEL_ROUTES, or ASSIST_ROUTES to override it); anywhere else the
+ * one ASSIST_MODELS list serves every kind, since route ids are OpenAI's.
+ */
+function pickModels(baseUrl: string, request: AssistRequest): string[] {
+  if (/api\.openai\.com/i.test(baseUrl)) {
+    let overrides: Partial<Record<string, string[]>> | undefined
+    try {
+      overrides = JSON.parse(Deno.env.get('ASSIST_ROUTES') || '{}')
+    } catch {
+      overrides = undefined
+    }
+    return routeModels(request, overrides)
+  }
+  return (Deno.env.get('ASSIST_MODELS') || Deno.env.get('LLM_MODELS') || DEFAULT_MODELS)
+    .split(',')
+    .map((model) => model.trim())
+    .filter(Boolean)
+}
 
 function fail(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), {
@@ -80,10 +103,7 @@ Deno.serve(async (req) => {
   if (typeof request === 'string') return fail(400, request)
 
   const baseUrl = (Deno.env.get('LLM_BASE_URL') || 'https://openrouter.ai/api/v1').replace(/\/+$/, '')
-  const models = (Deno.env.get('ASSIST_MODELS') || Deno.env.get('LLM_MODELS') || DEFAULT_MODELS)
-    .split(',')
-    .map((model) => model.trim())
-    .filter(Boolean)
+  const models = pickModels(baseUrl, request)
 
   const reasons: string[] = []
   for (const model of models) {

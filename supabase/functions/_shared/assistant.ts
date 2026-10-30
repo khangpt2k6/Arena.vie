@@ -254,6 +254,41 @@ const MAX_TOKENS: Record<AssistKind | 'chat', number> = { chat: 4_000, design: 4
 const NO_TEMPERATURE = /(^|\/)(o\d(-mini|-pro)?|gpt-5(-mini|-nano|-pro|-codex)?)(-\d{4}-\d\d-\d\d)?$/i
 
 /**
+ * Which OpenAI models answer which kind of request, tried in order: the next
+ * one takes over when the first fails or is rate limited. Anything a person
+ * watches arrive (chat, coach, design feedback) and the agent's tool loop go
+ * to gpt-5.4-mini, which is fast and calls tools well. The scorecard is a
+ * judgment nobody watches stream, so it goes to the reasoning model first.
+ * The server's ASSIST_ROUTES secret (JSON, same shape) overrides any entry.
+ */
+export const MODEL_ROUTES: Record<AssistKind | 'chat', string[]> = {
+  chat: ['gpt-5.4-mini', 'gpt-5-mini'],
+  coach: ['gpt-5.4-mini', 'gpt-5-mini'],
+  design: ['gpt-5.4-mini', 'gpt-5-mini'],
+  agent: ['gpt-5.4-mini', 'gpt-5-mini'],
+  grade: ['gpt-5-mini', 'gpt-5.4-mini'],
+}
+
+/** How hard a reasoning model thinks per kind. Low keeps chat and the agent quick. */
+const REASONING_EFFORT: Record<AssistKind | 'chat', 'low' | 'medium'> = {
+  chat: 'low',
+  coach: 'low',
+  design: 'low',
+  agent: 'low',
+  grade: 'medium',
+}
+
+/** Thinking spends completion tokens, so a reasoning model gets this much more room. */
+const REASONING_HEADROOM = 6_000
+
+/** The models to try for a request, in order. `overrides` is a parsed ASSIST_ROUTES. */
+export function routeModels(request: AssistRequest, overrides?: Partial<Record<string, string[]>>): string[] {
+  const kind = request.kind ?? 'chat'
+  const custom = overrides?.[kind]
+  return Array.isArray(custom) && custom.length ? custom : MODEL_ROUTES[kind]
+}
+
+/**
  * The body for an OpenAI compatible /chat/completions call. Smooths over the
  * differences that matter: OpenRouter takes `reasoning` and `max_tokens`,
  * OpenAI wants `max_completion_tokens` and rejects parameters it does not know.
@@ -266,9 +301,13 @@ export function upstreamBody(baseUrl: string, model: string, request: AssistRequ
     messages: assistantMessages(request),
     stream: streams(request),
   }
-  if (!NO_TEMPERATURE.test(model)) body.temperature = 0.2
-  body[openAi ? 'max_completion_tokens' : 'max_tokens'] = MAX_TOKENS[request.kind ?? 'chat']
+  const kind = request.kind ?? 'chat'
+  const reasoning = NO_TEMPERATURE.test(model)
+  if (!reasoning) body.temperature = 0.2
+  body[openAi ? 'max_completion_tokens' : 'max_tokens'] = MAX_TOKENS[kind] + (reasoning ? REASONING_HEADROOM : 0)
   if (openRouter) body.reasoning = { effort: 'low', exclude: true }
+  // gpt-5.4-mini refuses reasoning_effort next to tools, so only true reasoning models get it.
+  if (openAi && reasoning) body.reasoning_effort = REASONING_EFFORT[kind]
   if (request.kind === 'agent') {
     body.tools = AGENT_TOOLS
     body.tool_choice = 'auto'
