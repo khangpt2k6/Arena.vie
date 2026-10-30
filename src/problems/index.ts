@@ -119,6 +119,8 @@ import { timeBasedKvStore } from './classic/time-based-kv-store'
 import { undergroundSystem } from './classic/underground-system'
 import { concertSeatBooking } from './classic/concert-seat-booking'
 import { aiRideFares } from './codebase/ai-ride-fares/meta'
+import { aiRipplingExpensePolicy } from './codebase/ai-rippling-expense-policy/meta'
+import { aiMicrosoftBlobService } from './codebase/ai-microsoft-blob-service/meta'
 import { aiWarehouseReservations } from './codebase/ai-warehouse-reservations/meta'
 import { apiIdempotentRefunds } from './codebase/api-idempotent-refunds/meta'
 import { apiOrdersSync } from './codebase/api-orders-sync/meta'
@@ -467,6 +469,8 @@ export const problems: Problem[] = [
   aiRideFares,
   checkoutDiscountRules,
   aiWarehouseReservations,
+  aiRipplingExpensePolicy,
+  aiMicrosoftBlobService,
   // Parsing & data wrangling
   logAggregator,
   acceptLanguage,

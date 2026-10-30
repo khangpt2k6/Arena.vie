@@ -1,0 +1,7 @@
+{
+  "cache": {
+    "capacity": 256,
+    "ttl_seconds": 30
+  },
+  "containers": ["configs", "logs", "logs-archive"]
+}

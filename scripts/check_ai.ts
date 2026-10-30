@@ -63,7 +63,12 @@ function pytest(files: Record<string, string>, args: string[]): { output: string
       return { output: `${failed.stdout ?? ''}${failed.stderr ?? ''}`, code: failed.status ?? 1 }
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true })
+    // Windows can hold a lock on a file pytest just closed. A leftover temp dir is harmless.
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+    } catch {
+      /* Left for the OS to clean up. */
+    }
   }
 }
 

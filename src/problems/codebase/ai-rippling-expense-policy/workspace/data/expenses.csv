@@ -1,0 +1,24 @@
+expense_id,employee_id,trip_id,date,category,merchant,amount,currency
+E-101,e-101,T-1,2026-03-02,airfare,Northline Air,412.60,USD
+E-102,e-101,T-1,2026-03-02,meals,Midway Coffee Bar,8.75,USD
+E-103,e-101,T-1,2026-03-02,meals,Lakeshore Grill,38.75,USD
+E-104,e-101,T-1,2026-03-03,lodging,Wacker Suites,289.00,USD
+E-105,e-101,T-1,2026-03-03,meals,Union Deli,17.40,USD
+E-106,e-101,T-1,2026-03-03,meals,Fulton Chophouse,44.10,USD
+E-107,e-101,T-1,2026-03-04,ground,City Cab Co,38.20,USD
+E-108,e-101,,2026-03-05,supplies,Paper Depot,45.99,USD
+E-109,e-101,,2026-03-25,conference,EuroDev Summit,425.00,EUR
+E-201,e-102,T-2,2026-03-12,airfare,Atlantic Air,1184.30,USD
+E-202,e-102,T-2,2026-03-12,ground,Heathrow Express,25.00,GBP
+E-203,e-102,T-2,2026-03-12,meals,Paddington Pantry,21.00,GBP
+E-204,e-102,T-2,2026-03-13,meals,Borough Kitchen,19.00,GBP
+E-205,e-102,T-2,2026-03-13,meals,The Fleet Tavern,33.00,GBP
+E-206,e-102,T-2,2026-03-14,meals,Thames Oyster House,47.00,GBP
+E-207,e-102,T-2,2026-03-15,entertainment,West End Theatre,64.00,GBP
+E-208,e-102,T-2,2026-03-16,lodging,Kensington Rooms,780.00,GBP
+E-209,e-102,T-2,2026-03-17,meals,Heathrow T5 Cafe,9.00,GBP
+E-210,e-102,,2026-03-18,software,DesignHub,899.00,USD
+E-301,e-103,T-3,2026-03-20,ground,Union Pearson Express,12.35,CAD
+E-302,e-103,T-3,2026-03-20,meals,Queen St Noodles,60.00,CAD
+E-303,e-103,T-3,2026-03-20,gifts,Maple Leaf Gifts,180.00,CAD
+E-304,e-103,T-3,2026-03-20,entertainment,Lucky Star Casino,40.00,CAD

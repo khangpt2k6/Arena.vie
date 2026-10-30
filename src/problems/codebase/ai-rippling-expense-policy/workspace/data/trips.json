@@ -1,0 +1,5 @@
+[
+  {"trip_id": "T-1", "employee_id": "e-101", "destination": "Chicago", "start": "2026-03-02", "end": "2026-03-04"},
+  {"trip_id": "T-2", "employee_id": "e-102", "destination": "London", "start": "2026-03-12", "end": "2026-03-16"},
+  {"trip_id": "T-3", "employee_id": "e-103", "destination": "Toronto", "start": "2026-03-20", "end": "2026-03-20"}
+]

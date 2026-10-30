@@ -1,0 +1,33 @@
+{
+  "rules": [
+    {"id": "single-expense", "kind": "amount_over", "limit": "500.00", "message": "one expense over $500.00 needs approval"},
+    {"id": "meal-cap", "kind": "amount_over", "category": "meals", "limit": "75.00"},
+    {
+      "id": "weekend-meals",
+      "kind": "all",
+      "rules": [
+        {"kind": "amount_over", "category": "meals", "limit": "40.00"},
+        {"kind": "on_weekend"}
+      ],
+      "message": "weekend meal over $40.00 needs a note"
+    },
+    {"id": "no-entertainment", "kind": "category_in", "categories": ["entertainment"], "message": "entertainment is not reimbursed"},
+    {
+      "id": "needs-review",
+      "kind": "any",
+      "rules": [
+        {"kind": "merchant_in", "merchants": ["Lucky Star Casino", "QuickCash ATM"]},
+        {
+          "kind": "all",
+          "rules": [
+            {"kind": "category_in", "categories": ["gifts"]},
+            {"kind": "amount_over", "limit": "100.00"}
+          ]
+        }
+      ]
+    },
+    {"id": "outside-trip", "kind": "outside_trip"},
+    {"id": "trip-total", "kind": "trip_total_over", "limit": "2500.00"},
+    {"id": "daily-meals", "kind": "daily_meal_cap", "limit": "61.50"}
+  ]
+}
