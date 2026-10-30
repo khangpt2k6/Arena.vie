@@ -22,8 +22,8 @@ export interface ProposedWrite {
 export interface AgentHost {
   paths(): string[]
   read(path: string): string | undefined
-  /** Shows the diff and resolves with whether the solver accepted it. */
-  propose(change: ProposedWrite): Promise<boolean>
+  /** Shows the diff and resolves with whether the solver accepted it, and whether by auto-accept. */
+  propose(change: ProposedWrite): Promise<boolean | 'auto'>
   run(command: string): Promise<{ output: string; code: number }>
 }
 
@@ -58,6 +58,15 @@ export function toolArgs(call: ToolCall): { path?: string; content?: string; rea
   return { path: text('path'), content: text('content'), reason: text('reason'), command: text('command') }
 }
 
+/** How a write ended, read back from its tool result. */
+export function writeOutcome(result: string | undefined): 'pending' | 'accepted' | 'auto-accepted' | 'rejected' | 'unchanged' {
+  if (result === undefined) return 'pending'
+  if (result.startsWith('Applied without review')) return 'auto-accepted'
+  if (result.startsWith('The candidate accepted')) return 'accepted'
+  if (result.startsWith('No change')) return 'unchanged'
+  return 'rejected'
+}
+
 async function runTool(call: ToolCall, host: AgentHost): Promise<string> {
   const { path, content, reason, command } = toolArgs(call)
   switch (call.function.name) {
@@ -73,6 +82,7 @@ async function runTool(call: ToolCall, host: AgentHost): Promise<string> {
       const before = host.read(path) ?? null
       if (before === content) return 'No change: the file already has exactly that content.'
       const accepted = await host.propose({ path, before, after: content, reason: reason ?? '' })
+      if (accepted === 'auto') return `Applied without review (the candidate turned on auto-accept). ${path} now has the new content.`
       return accepted
         ? `The candidate accepted the change. ${path} now has the new content.`
         : `The candidate rejected the change to ${path}. The file is unchanged. Ask what they want instead of retrying.`
@@ -140,6 +150,7 @@ export async function runAgent({
   }
 
   for (let step = 0; step < MAX_STEPS; step += 1) {
+    const started = Date.now()
     const answer = await completeAssist(
       {
         kind: 'agent',
@@ -154,12 +165,24 @@ export async function runAgent({
     model = answer.model
     // One call at a time was asked for. A model that sends more gets the first only.
     const calls = answer.toolCalls.slice(0, 1)
-    push({ role: 'assistant', content: answer.content, ...(calls.length ? { tool_calls: calls } : {}) })
+    push({
+      role: 'assistant',
+      content: answer.content,
+      at: Date.now(),
+      ms: Date.now() - started,
+      ...(calls.length ? { tool_calls: calls } : {}),
+    })
     if (calls.length === 0) return { history: messages, model }
     for (const call of calls) {
       const result = await runTool(call, host)
       if (signal.aborted) throw new DOMException('Stopped', 'AbortError')
       push({ role: 'tool', tool_call_id: call.id, content: result })
+      // A rejected edit hands control back. Models told to stop and ask still
+      // retry the same change, so the loop ends here instead of trusting them.
+      if (call.function.name === 'write_file' && writeOutcome(result) === 'rejected') {
+        push({ role: 'assistant', content: '*Edit rejected. Tell the agent what to do instead.*', at: Date.now() })
+        return { history: messages, model }
+      }
     }
   }
   push({ role: 'assistant', content: `*(Stopped after ${MAX_STEPS} steps. Tell the agent how to continue.)*` })

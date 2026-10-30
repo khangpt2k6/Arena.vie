@@ -24,6 +24,10 @@ export interface AssistMessage {
   tool_calls?: ToolCall[]
   /** Agent rounds only: the call a tool message answers. */
   tool_call_id?: string
+  /** Display only, never sent upstream: when the message was made. */
+  at?: number
+  /** Display only: how long the model took on this assistant turn. */
+  ms?: number
 }
 
 /**

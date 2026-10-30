@@ -8,7 +8,7 @@
  */
 import { ASSIST_LIMITS } from './assistant'
 import type { AssistMessage, AssistRequest } from './assistant'
-import { toolArgs } from './agent'
+import { toolArgs, writeOutcome } from './agent'
 import { lineDiff } from '../../components/codebase/diff'
 import type { JudgeResult } from '../judge'
 
@@ -108,7 +108,7 @@ function agentLog(history: AssistMessage[]): string[] {
     for (const call of message.tool_calls ?? []) {
       const { path, command } = toolArgs(call)
       const result = results.get(call.id) ?? ''
-      if (call.function.name === 'write_file') lines.push(`  agent wrote ${path} (${/accepted/.test(result) ? 'accepted' : 'rejected'})`)
+      if (call.function.name === 'write_file') lines.push(`  agent wrote ${path} (${writeOutcome(result)})`)
       else if (call.function.name === 'run_command') lines.push(`  agent ran ${command} (${result.split('\n')[0]})`)
       else if (call.function.name === 'read_file') lines.push(`  agent read ${path}`)
     }
@@ -172,7 +172,7 @@ export function gradeRequest({
     `Hidden tests: ${result.passed}/${result.total} passed (${result.status})`,
     ...(failing.length ? ['Failing:', ...failing] : []),
     `Time spent: ${minutes(spentMs)} of a ${budgetMinutes} min budget`,
-    `Times the candidate ran tests or code in the terminal before this submission: ${testRuns}`,
+    `Times the candidate ran tests or code in the terminal: ${testRuns}${assisted ? ' (runs the agent made on their behalf are in the agent session below and count as verification too)' : ''}`,
   ]
   if (assisted) {
     const prompts = chat.filter((m) => m.role === 'user').map((m, index) => `  ${index + 1}. ${m.content.slice(0, 300)}`)

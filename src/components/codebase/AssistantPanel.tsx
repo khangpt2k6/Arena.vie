@@ -14,6 +14,7 @@ import {
 import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
 import type { Files } from './workspaceState'
 import { AgentChat } from './AgentPanel'
+import { Chip, Composer, TimelineItem, UserPrompt, shortModel } from './assistantUi'
 import type { AgentWorkspace } from './AgentPanel'
 
 const FENCE = /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g
@@ -217,7 +218,7 @@ export function AssistantPanel({
   const send = async (text: string) => {
     const content = text.trim()
     if (!content || busy || blocked || tooBig) return
-    const history = [...messages, { role: 'user' as const, content: content.slice(0, ASSIST_LIMITS.messageChars) }]
+    const history = [...messages, { role: 'user' as const, content: content.slice(0, ASSIST_LIMITS.messageChars), at: Date.now() }]
     setMessages(history)
     setInput('')
     setError('')
@@ -236,7 +237,7 @@ export function AssistantPanel({
         controller.signal,
       )
       setModel(answer.model)
-      setMessages((current) => [...current, { role: 'assistant', content: answer.text }])
+      setMessages((current) => [...current, { role: 'assistant', content: answer.text, at: Date.now() }])
     } catch (caught) {
       if (controller.signal.aborted) {
         // Keep what arrived before Stop, so a long answer is not lost.
@@ -295,7 +296,6 @@ export function AssistantPanel({
             </button>
           ))}
         </div>
-        {model && <span className="truncate font-mono text-[10.5px] text-muted" title={model}>{model}</span>}
         <span className="ml-auto flex items-center gap-0.5">
           {(mode === 'agent' || messages.length > 0) && (
             <button
@@ -343,7 +343,9 @@ export function AssistantPanel({
           workspace={workspace}
           settings={settings}
           blocked={blocked}
+          model={model}
           onModel={setModel}
+          onOpenSettings={() => setEditingSettings(true)}
           clearSignal={agentClears}
         />
       </div>
@@ -369,25 +371,21 @@ export function AssistantPanel({
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               {messages.map((message, index) =>
                 message.role === 'user' ? (
-                  <div key={index} className="ml-6 self-end rounded-xl rounded-br-sm bg-brand-soft px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap text-ink">
-                    {message.content}
-                  </div>
+                  <UserPrompt key={index} text={message.content} at={message.at} />
                 ) : (
-                  <Answer key={index} text={message.content} />
+                  <TimelineItem key={index} dot="text" last>
+                    <Answer text={message.content} />
+                  </TimelineItem>
                 ),
               )}
-              {busy &&
-                (partial ? (
-                  <Answer text={partial} />
-                ) : (
-                  <div className="flex items-center gap-1.5 text-[12px] text-muted">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />
-                    Thinking
-                  </div>
-                ))}
+              {busy && (
+                <TimelineItem dot={partial ? 'text' : 'busy'} last>
+                  {partial ? <Answer text={partial} /> : <span className="text-[12px] text-muted">Thinking...</span>}
+                </TimelineItem>
+              )}
             </div>
           )}
           {error && (
@@ -397,62 +395,42 @@ export function AssistantPanel({
           )}
         </div>
 
-        <div className="shrink-0 border-t border-line p-2.5">
-          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted">
-            <span>Share</span>
-            {(['open', 'all'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setShare(value)}
-                aria-pressed={share === value}
-                className={`press rounded-full px-2 py-0.5 font-semibold ring-1 ring-inset ${share === value ? 'bg-brand-soft text-ink ring-brand-ring' : 'ring-line hover:text-ink'}`}
-              >
-                {value === 'open' ? 'open tabs' : 'every file'}
-              </button>
-            ))}
-            <span className={`ml-auto font-mono ${tooBig ? 'text-hard' : ''}`} title={Object.keys(shared).join('\n')}>
-              {Object.keys(shared).length} files, {Math.ceil(sharedChars / 1000)}k chars
-            </span>
-          </div>
+        <div className="shrink-0 p-2.5 pt-1">
           {blocked ? (
             <button
               type="button"
               onClick={() => setEditingSettings(true)}
-              className="press w-full rounded-lg border border-dashed border-line px-3 py-2.5 text-left text-[12.5px] text-muted hover:text-ink"
+              className="press w-full rounded-xl border border-dashed border-line px-3 py-2.5 text-left text-[12.5px] text-muted hover:text-ink"
             >
               {blocked}
             </button>
           ) : (
-            <div className="flex items-end gap-1.5">
-              <textarea
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault()
-                    void send(input)
-                  }
-                }}
-                rows={2}
-                placeholder={tooBig ? 'Too much shared. Switch to open tabs.' : 'Ask the assistant (Enter to send)'}
-                className="min-h-[2.5rem] flex-1 resize-none rounded-lg border border-line bg-surface-alt/60 px-2.5 py-2 text-[13px] leading-[1.45] text-ink outline-none placeholder:text-muted focus:border-brand"
-              />
-              {busy ? (
-                <button type="button" onClick={() => abort.current?.abort()} className="btn-outline press h-9 px-3 text-[12px]">
-                  Stop
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void send(input)}
-                  disabled={!input.trim() || tooBig}
-                  className="btn-amber press h-9 px-3 text-[12px]"
-                >
-                  Send
-                </button>
-              )}
-            </div>
+            <Composer
+              value={input}
+              onChange={setInput}
+              onSubmit={() => void send(input)}
+              onStop={() => abort.current?.abort()}
+              busy={busy}
+              disabled={tooBig}
+              placeholder={tooBig ? 'Too much shared. Switch to open tabs.' : 'Ask the assistant (Enter to send)'}
+              chips={
+                <>
+                  <Chip
+                    onClick={() => setShare(share === 'open' ? 'all' : 'open')}
+                    active={share === 'all'}
+                    title={`Shared with the assistant:\n${Object.keys(shared).join('\n')}`}
+                  >
+                    {share === 'open' ? 'Open tabs' : 'Every file'}
+                    <span className={`font-mono font-normal ${tooBig ? 'text-hard' : ''}`}>
+                      {Object.keys(shared).length} files, {Math.ceil(sharedChars / 1000)}k
+                    </span>
+                  </Chip>
+                  <Chip onClick={() => setEditingSettings(true)} title="Model and key settings">
+                    <span className="truncate font-mono font-normal">{shortModel(model || (settings.mode === 'custom' ? settings.model : 'server model'))}</span>
+                  </Chip>
+                </>
+              }
+            />
           )}
         </div>
       </div>
