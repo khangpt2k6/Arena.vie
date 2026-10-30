@@ -4,7 +4,7 @@ import { track } from '../../lib/analytics'
 import { Owl } from '../Owl'
 import { BrowserFrame, shotSources } from './BrowserFrame'
 import { ArrowRight } from './icons'
-import { magnet, useScrollProgress } from './motion'
+import { magnet, useScrollProgress, useSpotlight } from './motion'
 import { SplitWords } from './SplitWords'
 
 const HERO_SHOT = shotSources('hero')
@@ -104,9 +104,11 @@ function Sparks() {
 /**
  * The first screen: what the site is, who it is for, and the way in.
  *
- * Dark in both themes. The page's header floats over it (hence the negative
- * margin), and the scoreboard after it overlaps its bottom edge, so the hero
- * keeps generous padding at the bottom for that.
+ * It paints no ground of its own: the page's aurora shows through, with two
+ * ribbons of light swaying over the top, a light the mouse carries, and a
+ * turning halo behind the app capture. The page's header floats over it
+ * (hence the negative margin), and the scoreboard after it overlaps its
+ * bottom edge, so the hero keeps generous padding at the bottom for that.
  */
 export function Hero() {
   const section = useRef<HTMLElement>(null)
@@ -116,50 +118,60 @@ export function Hero() {
   useScrollProgress(section, (progress) => {
     section.current?.style.setProperty('--hero-p', progress.toFixed(4))
   })
+  useSpotlight(section)
 
   return (
     <section ref={section} aria-labelledby="hero-title" className="l-night -mt-16 overflow-hidden pt-16">
+      <div className="l-veil" aria-hidden="true">
+        <span />
+        <span />
+      </div>
+      <div className="l-cursor" aria-hidden="true" />
       <div className="l-spot" aria-hidden="true" />
       <div className="l-floor" aria-hidden="true" />
       <Sparks />
 
-      <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-4 pb-28 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:pb-36 lg:pt-20">
-        <div className="l-hero-copy stagger relative z-10 max-w-[600px]">
-          <p className="l-eyebrow flex items-center gap-2.5 text-night-muted">
-            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
-            Interview practice for SWE intern and new grad loops
+      <div className="mx-auto grid max-w-[1280px] items-center gap-14 px-4 pb-28 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:pb-40 lg:pt-20">
+        <div className="l-hero-copy stagger relative z-10 max-w-[620px]">
+          <p className="l-chip l-eyebrow">
+            <span aria-hidden="true" className="l-pulse" />
+            <span className="min-w-0">Interview practice for SWE intern and new grad loops</span>
           </p>
-          <h1 id="hero-title" className="l-hero-title l-display mt-5 text-[44px] text-night-ink sm:text-[60px] lg:text-[64px] xl:text-[74px]">
+          <h1
+            id="hero-title"
+            className="l-hero-title l-display mt-6 text-[clamp(46px,5.5vw,82px)] leading-[0.95] tracking-[-0.045em] text-night-ink"
+          >
             <SplitWords text="Practice the round" />{' '}
             <span className="l-mark">
               <SplitWords text="you'll actually get." start={3} />
             </span>
           </h1>
-          <p className="mt-6 text-[17px] leading-[1.65] text-night-muted sm:text-[18px]">
+          <p className="mt-7 max-w-[540px] text-[17px] leading-[1.65] text-night-muted sm:text-[18px]">
             LeetCode covers one round. Real loops also hand you a multi-level simulation, a bug in someone
             else's repo, a pull request to review and a design whiteboard. Arena.vie drills all of them in
             Python or JavaScript, right in your browser.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               ref={magnet}
               to="/problems"
-              className="l-cta l-shine"
+              className="l-cta l-cta-lg l-shine"
               onClick={() => track('landing_cta', { cta: 'hero_start' })}
             >
               Start practicing free
               <ArrowRight />
             </Link>
-            <a href="#rounds" className="l-ghost" onClick={() => track('landing_cta', { cta: 'hero_rounds' })}>
+            <a href="#rounds" className="l-ghost l-cta-lg" onClick={() => track('landing_cta', { cta: 'hero_rounds' })}>
               See the rounds
             </a>
           </div>
-          <p className="mt-5 text-[13.5px] font-medium text-night-muted">
+          <p className="mt-6 font-mono text-[12px] font-medium tracking-[0.02em] text-night-muted">
             No install. No credit card. Your code runs in your browser.
           </p>
         </div>
 
-        <div className="l-stage animate-fade-up [animation-delay:160ms] xl:-mr-8 min-[1440px]:-mr-24">
+        <div className="l-stage animate-fade-up [animation-delay:160ms] xl:-mr-6 min-[1440px]:-mr-20">
+          <div className="l-halo" aria-hidden="true" />
           <ArenaBowl />
           <BrowserFrame tone="night" title="LRU Cache" className="l-stage-frame">
             <img

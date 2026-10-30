@@ -42,13 +42,13 @@ const QUESTIONS = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="relative overflow-hidden bg-surface py-20 sm:py-28">
+    <section aria-labelledby="faq-title" className="relative overflow-hidden py-20 sm:py-28">
       {/* The arena's step lines, faint, behind the heading. */}
       <div aria-hidden="true" className="l-rings -left-40 top-6 sm:-left-24" />
       <div className="relative mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
         <div ref={reveal} data-reveal>
           <Owl mood="thinking" size={88} motion="idle" alt="" className="mb-4 -ml-1" />
-          <p className="l-eyebrow text-amber-text">Questions</p>
+          <p className="l-eyebrow l-kicker">Questions</p>
           <h2 id="faq-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             <SplitWords text="Before you step in." />
           </h2>
@@ -63,14 +63,14 @@ export function Faq() {
 
         <div className="l-faq">
           {QUESTIONS.map((item, index) => (
-            <details key={item.q} ref={reveal} data-reveal style={{ '--i': index } as CSSProperties}>
+            <details key={item.q} ref={reveal} data-reveal style={{ '--i': index } as CSSProperties} className="l-card">
               <summary>
                 {item.q}
-                <span className="l-faq-icon grid h-8 w-8 place-items-center rounded-full border border-line text-ink-soft">
+                <span className="l-faq-icon grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink-soft">
                   <Plus />
                 </span>
               </summary>
-              <div className="pb-6 pr-12 text-[15.5px] leading-[1.7] text-ink-soft">{item.a}</div>
+              <div className="pb-6 pl-[1.35rem] pr-14 text-[15.5px] leading-[1.7] text-ink-soft">{item.a}</div>
             </details>
           ))}
         </div>

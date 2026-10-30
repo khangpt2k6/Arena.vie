@@ -98,7 +98,7 @@ function RoundStage({
       <div className="l-perch right-2 top-20 -translate-y-[66%] sm:right-6">
         <Owl key={round.id} mood={round.mood} size={124} motion="pop" alt={round.moodLabel} />
       </div>
-      <BrowserFrame title={sample.title ?? round.name}>
+      <BrowserFrame title={sample.title ?? round.name} className="l-frame-lit">
         {ROUNDS.map((entry, index) => {
           if (!visited.has(index)) return null
           const front = index === active
@@ -263,6 +263,7 @@ function RoundScroller({ onView }: { onView: OnView }) {
   const { active, previous, visited, select } = useStack(onView)
   const list = useRef<HTMLOListElement>(null)
   const rail = useRef<HTMLSpanElement>(null)
+  const head = useRef<HTMLSpanElement>(null)
   const steps = useRef<(HTMLLIElement | null)[]>([])
 
   // The round crossing a thin band at the middle of the viewport is in front.
@@ -294,6 +295,7 @@ function RoundScroller({ onView }: { onView: OnView }) {
     list,
     (progress) => {
       rail.current?.style.setProperty('--rail', progress.toFixed(4))
+      head.current?.style.setProperty('--rail', progress.toFixed(4))
     },
     { start: 0.5, end: 0.5 },
   )
@@ -304,6 +306,7 @@ function RoundScroller({ onView }: { onView: OnView }) {
         <span aria-hidden="true" className="l-rail">
           <span ref={rail} className="l-rail-fill" />
         </span>
+        <span ref={head} aria-hidden="true" className="l-rail-head" />
         <ol ref={list} className="pl-12">
           {ROUNDS.map((round, index) => (
             <li
@@ -318,7 +321,7 @@ function RoundScroller({ onView }: { onView: OnView }) {
               data-passed={index <= active}
               className="l-step"
             >
-              <div className="l-step-body">
+              <div className="l-step-body l-card">
                 <span aria-hidden="true" className="l-step-dot" />
                 <p className="l-eyebrow text-muted">
                   Round {index + 1} of {ROUNDS.length}
@@ -379,10 +382,10 @@ export function RoundSwitcher() {
   }, [])
 
   return (
-    <section id="rounds" aria-labelledby="rounds-title" className="scroll-mt-20 bg-surface pb-24 pt-20 sm:pb-28 sm:pt-28">
+    <section id="rounds" aria-labelledby="rounds-title" className="scroll-mt-20 pb-24 pt-20 sm:pb-28 sm:pt-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div ref={reveal} data-reveal className="max-w-[720px]">
-          <p className="l-eyebrow text-amber-text">The fight card</p>
+          <p className="l-eyebrow l-kicker">The fight card</p>
           <h2 id="rounds-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             <SplitWords text="Eight rounds. One arena." />
           </h2>

@@ -49,8 +49,8 @@ function Pending({ label }: { label: string }) {
 /**
  * The scoreboard: four facts, each one checkable on the site.
  *
- * It straddles the seam under the hero, half on the night and half on the
- * paper, the way a scoreboard hangs over a floor. The numbers count up the
+ * It overlaps the foot of the hero, the way a scoreboard hangs over a
+ * floor, as a pane of glass with the numbers lit from inside. They count up the
  * first time it comes into view. The problem count is read from the registry
  * rather than typed in, so it can never go stale. The registry loads after
  * first paint (see stats.ts), and the tile is keyed on it so its count-up runs
@@ -59,8 +59,8 @@ function Pending({ label }: { label: string }) {
 export function ProofStrip() {
   const stats = useLandingStats()
   return (
-    <div className="relative z-10 mx-auto -mt-14 max-w-[1200px] px-4 sm:px-6">
-      <dl className="l-scoreboard">
+    <div className="relative z-10 mx-auto -mt-16 max-w-[1200px] px-4 sm:px-6">
+      <dl className="l-scoreboard l-card">
         {stats ? (
           <Score index={0} value={stats.total} label="problems, Easy to Hard" />
         ) : (

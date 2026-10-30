@@ -66,40 +66,54 @@ const steps = (EXAMPLE: SampleFacts): { mood: OwlMood; title: string; body: stri
   },
 ]
 
-/** Three moves from cold open to verdict, strung along a rope like the corners of a ring. */
+/*
+ * Where each step sits in the bento on wide screens: the first two side by
+ * side, the verdict across the full width under them, owl, words and result
+ * in one row (padded on the right, where its numeral stands).
+ */
+const PLACE = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-12 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,320px)] lg:items-center lg:gap-10 lg:pr-44']
+
+/** Three moves from cold open to verdict, as a bento of glass cards. */
 export function HowItWorks() {
   const stats = useLandingStats()
   const STEPS = steps(stats?.samples[EXAMPLE_SLUG] ?? EXAMPLE_FALLBACK)
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-20 border-y border-line bg-surface-alt py-20 sm:py-28">
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-20 py-20 sm:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div ref={reveal} data-reveal className="max-w-[640px]">
-          <p className="l-eyebrow text-amber-text">How it works</p>
+          <p className="l-eyebrow l-kicker">How it works</p>
           <h2 id="how-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             <SplitWords text="Three moves to a verdict." />
           </h2>
         </div>
 
-        <ol ref={reveal} className="l-steps mt-14 grid gap-12 lg:grid-cols-3 lg:gap-10">
-          {STEPS.map((step, index) => (
-            <li
-              key={step.title}
-              ref={reveal}
-              data-reveal
-              style={{ '--i': index + 1 } as CSSProperties}
-              className="relative"
-            >
-              <div className="relative z-[1] flex items-end gap-3">
-                <Owl mood={step.mood} size={92} motion="idle" />
-                <span className="mb-2 font-mono text-[13px] font-bold text-muted">0{index + 1}</span>
-              </div>
-              <h3 className="mt-4 font-display text-[22px] font-bold tracking-[-0.02em] text-ink">{step.title}</h3>
-              <p className="mt-2 text-[15.5px] leading-[1.65] text-ink-soft">{step.body}</p>
-              <div className="l-snippet mt-5" aria-hidden="true">
-                {step.artifact}
-              </div>
-            </li>
-          ))}
+        <ol className="l-steps mt-12 grid gap-4 sm:gap-5 lg:grid-cols-12">
+          {STEPS.map((step, index) => {
+            const wide = index === STEPS.length - 1
+            return (
+              <li
+                key={step.title}
+                ref={reveal}
+                data-reveal
+                style={{ '--i': index + 1 } as CSSProperties}
+                className={`l-card l-lift overflow-hidden p-6 sm:p-8 ${PLACE[index]}`}
+              >
+                <span aria-hidden="true" className="l-numeral">
+                  0{index + 1}
+                </span>
+                <div className="relative z-[1] flex items-end gap-3">
+                  <Owl mood={step.mood} size={wide ? 104 : 92} motion="idle" />
+                </div>
+                <div className={wide ? 'relative mt-5 lg:mt-0' : 'relative mt-5'}>
+                  <h3 className="font-display text-[24px] font-bold tracking-[-0.025em] text-ink">{step.title}</h3>
+                  <p className="mt-2 max-w-[520px] text-[15.5px] leading-[1.65] text-ink-soft">{step.body}</p>
+                </div>
+                <div className={`l-snippet relative ${wide ? 'mt-5 lg:mt-0' : 'mt-6'}`} aria-hidden="true">
+                  {step.artifact}
+                </div>
+              </li>
+            )
+          })}
         </ol>
       </div>
     </section>

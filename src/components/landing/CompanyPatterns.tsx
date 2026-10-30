@@ -28,7 +28,7 @@ function MarqueeRow({ chips, reverse, seconds }: { chips: Chip[]; reverse?: bool
         to={`/problems?company=${company.id}`}
         tabIndex={copy ? -1 : undefined}
         onClick={() => track('landing_cta', { cta: 'company', company: company.id })}
-        className="press inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface py-1.5 pl-1.5 pr-4 text-[14px] font-bold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="l-co press"
       >
         <CompanyTagMark id={company.id} size={26} />
         {company.name}
@@ -70,12 +70,12 @@ export function CompanyPatterns() {
   const rows = [companies.filter((_, index) => index % 2 === 0), companies.filter((_, index) => index % 2 === 1)]
 
   return (
-    <section aria-labelledby="companies-title" className="overflow-hidden bg-surface pb-20 sm:pb-28">
+    <section aria-labelledby="companies-title" className="overflow-hidden pb-20 sm:pb-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div ref={reveal} data-reveal className="rounded-[22px] border border-line bg-surface-alt py-6 sm:py-10">
+        <div ref={reveal} data-reveal className="l-card overflow-hidden py-7 [--l-radius:26px] sm:py-10">
           <div className="grid gap-4 px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
             <div>
-              <p className="l-eyebrow mb-3 text-amber-text">Scouting report</p>
+              <p className="l-eyebrow l-kicker mb-3">Scouting report</p>
               <h2 id="companies-title" className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[34px]">
                 <SplitWords text="Built from what candidates report" />
               </h2>

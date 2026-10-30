@@ -33,10 +33,10 @@ const STEPS = [
  */
 export function MockInterviews() {
   return (
-    <section id="mock" aria-labelledby="mock-title" className="scroll-mt-20 bg-surface py-20 sm:py-28">
+    <section id="mock" aria-labelledby="mock-title" className="scroll-mt-20 py-20 sm:py-28">
       <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
         <div ref={reveal} data-reveal>
-          <p className="l-eyebrow text-amber-text">Mock interviews</p>
+          <p className="l-eyebrow l-kicker">Mock interviews</p>
           <h2 id="mock-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             <SplitWords text="Bring a friend into the ring." />
           </h2>
@@ -48,9 +48,7 @@ export function MockInterviews() {
           <ol className="mt-8 grid gap-5">
             {STEPS.map((step, index) => (
               <li key={step.title} className="flex gap-4">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-night font-mono text-[12px] font-bold text-amber">
-                  {index + 1}
-                </span>
+                <span className="l-badge-num">{index + 1}</span>
                 <span>
                   <span className="block text-[16px] font-bold text-ink">{step.title}</span>
                   <span className="mt-1 block text-[15px] leading-[1.6] text-ink-soft">{step.body}</span>
@@ -75,7 +73,7 @@ export function MockInterviews() {
             <Owl mood="music" size={124} motion="idle" alt="The owl coding with headphones on" />
           </div>
           {/* Cropped to the two lobby cards, so the frame is all content. */}
-          <BrowserFrame title="Interview rooms" ratio="110 / 51">
+          <BrowserFrame title="Interview rooms" ratio="110 / 51" className="l-frame-lit">
             <img
               {...MOCK_SHOT}
               sizes="(min-width: 1024px) 620px, 100vw"
@@ -90,11 +88,11 @@ export function MockInterviews() {
               bubble at a time, on a slow loop. Decorative; the steps say it. */}
           <ol aria-hidden="true" className="l-chat">
             <li className="l-bubble" style={{ '--b': 0 } as CSSProperties}>
-              <span className="l-avatar bg-sky text-night">I</span>
+              <span className="l-avatar l-avatar-them">I</span>
               Walk me through how you would evict.
             </li>
             <li className="l-bubble l-bubble-you" style={{ '--b': 1 } as CSSProperties}>
-              <span className="l-avatar bg-amber text-on-amber">Y</span>
+              <span className="l-avatar l-avatar-you">Y</span>
               A dict for lookups, a linked list for order.
             </li>
             <li className="l-bubble l-bubble-sys" style={{ '--b': 2 } as CSSProperties}>

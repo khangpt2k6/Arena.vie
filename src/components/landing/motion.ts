@@ -278,3 +278,92 @@ export function magnet(node: HTMLElement | null): (() => void) | undefined {
     node.removeEventListener('pointerleave', leave)
   }
 }
+
+/* ---------- light ---------- */
+
+/**
+ * A callback ref for the page root: the glass card under the mouse gets
+ * --gx and --gy, the pointer's place inside it, and landing.css centres the
+ * card's inner light there. One listener for the whole page, at most one
+ * write a frame.
+ */
+export function cardLight(node: HTMLElement | null): (() => void) | undefined {
+  if (!node || !finePointer()) return undefined
+  let frame = 0
+  let last: PointerEvent | null = null
+  const paint = () => {
+    frame = 0
+    const event = last
+    if (!event || !(event.target instanceof Element)) return
+    const card = event.target.closest<HTMLElement>('.l-card')
+    if (!card) return
+    const box = card.getBoundingClientRect()
+    card.style.setProperty('--gx', `${(event.clientX - box.left).toFixed(0)}px`)
+    card.style.setProperty('--gy', `${(event.clientY - box.top).toFixed(0)}px`)
+  }
+  const move = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    last = event
+    if (!frame) frame = requestAnimationFrame(paint)
+  }
+  node.addEventListener('pointermove', move, { passive: true })
+  return () => {
+    cancelAnimationFrame(frame)
+    node.removeEventListener('pointermove', move)
+  }
+}
+
+/**
+ * Carries a soft light with the mouse across `ref` (the hero): writes --mx
+ * and --my in px and flips data-lit while the pointer is inside. Mouse only,
+ * off with reduced motion, one write a frame.
+ */
+export function useSpotlight<T extends HTMLElement>(ref: RefObject<T | null>): void {
+  useEffect(() => {
+    const node = ref.current
+    if (!node || !finePointer()) return
+    let frame = 0
+    let x = 0
+    let y = 0
+    const paint = () => {
+      frame = 0
+      node.style.setProperty('--mx', `${x.toFixed(0)}px`)
+      node.style.setProperty('--my', `${y.toFixed(0)}px`)
+    }
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const box = node.getBoundingClientRect()
+      x = event.clientX - box.left
+      y = event.clientY - box.top
+      if (node.dataset.lit !== 'true') node.dataset.lit = 'true'
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    const leave = () => {
+      node.dataset.lit = 'false'
+    }
+    node.addEventListener('pointermove', move, { passive: true })
+    node.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(frame)
+      node.removeEventListener('pointermove', move)
+      node.removeEventListener('pointerleave', leave)
+    }
+  }, [ref])
+}
+
+type CallbackRef<T> = (node: T | null) => (() => void) | undefined
+
+/**
+ * Two callback refs as one, for an element that both reveals and tilts.
+ * Build it once at module level, so React sees the same function every render.
+ */
+export function bothRefs<T>(a: CallbackRef<T>, b: CallbackRef<T>): CallbackRef<T> {
+  return (node) => {
+    const undoA = a(node)
+    const undoB = b(node)
+    return () => {
+      undoA?.()
+      undoB?.()
+    }
+  }
+}

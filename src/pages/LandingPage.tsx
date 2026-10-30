@@ -10,6 +10,8 @@ import { CompanyPatterns } from '../components/landing/CompanyPatterns'
 import { Pricing } from '../components/landing/Pricing'
 import { Faq } from '../components/landing/Faq'
 import { LandingFooter } from '../components/landing/LandingFooter'
+import { FinalCall } from '../components/landing/FinalCall'
+import { cardLight } from '../components/landing/motion'
 import '../components/landing/landing.css'
 
 const TITLE = 'Arena.vie: interview practice for SWE intern and new grad loops'
@@ -49,7 +51,14 @@ export function LandingPage() {
   if (hasListFilters(search)) return <Navigate to={`/problems${search}`} replace />
 
   return (
-    <div className="landing">
+    <div ref={cardLight} className="landing">
+      {/* The page's stage lights: drifting aurora and film grain behind every
+          section, so the sections themselves paint no ground. */}
+      <div aria-hidden="true" className="l-aurora">
+        <span />
+        <span />
+        <span />
+      </div>
       <a href="#main" className="l-skip">
         Skip to content
       </a>
@@ -63,6 +72,7 @@ export function LandingPage() {
         <CompanyPatterns />
         <Pricing />
         <Faq />
+        <FinalCall />
       </main>
       <LandingFooter />
     </div>
