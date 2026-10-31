@@ -26,8 +26,8 @@ import { AssistantPanel } from './AssistantPanel'
 import type { AgentWorkspace } from './AgentPanel'
 import { ScorecardPanel } from './ScorecardPanel'
 import { gradeRequest } from '../../lib/ai/grade'
-import { loadChat } from '../../lib/ai/assistant'
-import { loadAgentChat } from '../../lib/ai/agent'
+import { loadChat, saveChat } from '../../lib/ai/assistant'
+import { loadAgentChat, saveAgentChat } from '../../lib/ai/agent'
 import type { TerminalRequest } from './Terminal'
 import { changes, decodeDraft, encodeDraft } from './workspaceState'
 import type { Files } from './workspaceState'
@@ -107,6 +107,8 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const [agentBusy, setAgentBusy] = useState(false)
   // The files as last submitted this sitting, so the leave warning knows what is new.
   const [submittedDraft, setSubmittedDraft] = useState<string | null>(null)
+  // Bumped by Reset: remounts the assistant and the terminal so the round starts clean.
+  const [round, setRound] = useState(0)
   const saveTimer = useRef<number | undefined>(undefined)
   const requestSeq = useRef(0)
   // The agent reads and runs against the files as they are this instant, not
@@ -320,6 +322,18 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       setTabs(workspace.open.filter((path) => path in starter))
       setActive(workspace.open[0] ?? null)
       clearDraft(problem.slug, 'python')
+      // Everything else from the round goes too: both assistant chats (the
+      // remount stops a run in progress), the test results and the terminal.
+      saveChat(problem.slug, [])
+      saveAgentChat(problem.slug, [])
+      setRound((count) => count + 1)
+      testRuns.current = 0
+      setResult(null)
+      setLive([])
+      setSubmittedDraft(null)
+      setSolutionShown(false)
+      setNotice('')
+      setPanel('terminal')
     } else {
       setSolutionShown(true)
       const keys = Object.keys(workspace.solution).sort().map((path) => SOLUTION + path)
@@ -428,9 +442,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
           type="button"
           onClick={() => confirm('reset')}
           className={`press hidden h-8 rounded-lg px-2.5 text-[12px] font-semibold md:block ${confirming === 'reset' ? 'bg-hard/10 text-hard' : 'text-muted hover:bg-surface-alt hover:text-ink'}`}
-          title="Put every file back the way it started"
+          title="Start over: files, assistant, test results"
         >
-          {confirming === 'reset' ? 'Reset all files?' : 'Reset'}
+          {confirming === 'reset' ? 'Reset everything?' : 'Reset'}
         </button>
         <button
           type="button"
@@ -563,6 +577,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
 
   const assistant = assisted ? (
     <AssistantPanel
+      key={round}
       slug={problem.slug}
       title={problem.title}
       files={files}
@@ -608,6 +623,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       <div className="min-h-0 flex-1">
         <div className={panel === 'terminal' ? 'h-full' : 'hidden'}>
           <Terminal
+            key={round}
             project={problem.slug}
             files={files}
             starter={starter}
