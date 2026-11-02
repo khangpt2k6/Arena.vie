@@ -2,7 +2,6 @@
 
     python main.py            upload, read back, list, and one refused write
     python main.py --cache    also read properties twice and print cache stats (stage 2)
-    python main.py --lease    also lease a blob and try to write around it (stage 3)
 """
 
 import argparse
@@ -32,7 +31,6 @@ def attempt(label, action) -> None:
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Run a short blob service session.")
     parser.add_argument("--cache", action="store_true", help="read properties through the cache")
-    parser.add_argument("--lease", action="store_true", help="lease settings.json")
     args = parser.parse_args(argv)
 
     clock = ManualClock(START)
@@ -62,14 +60,6 @@ def main(argv=None) -> None:
         service.get_properties(*SETTINGS)
         show(service.get_properties(*SETTINGS))
         print(f"  {service.cache.stats()}")
-
-    if args.lease:
-        print("\nLease settings.json for 30 seconds")
-        lease_id = service.acquire_lease(*SETTINGS, 30)
-        attempt("write without the lease", lambda: service.put_blob(*SETTINGS, b"{}"))
-        attempt("write with the lease", lambda: service.put_blob(*SETTINGS, b"{}", lease_id=lease_id))
-        clock.advance(30)
-        attempt("write without it, 30 s later", lambda: service.put_blob(*SETTINGS, b"{}"))
 
 
 if __name__ == "__main__":

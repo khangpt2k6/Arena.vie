@@ -6,7 +6,7 @@ a client write only if nobody changed the blob since it read it. A metadata
 cache sits in front of the store for the most common call, reading a blob's
 properties.
 
-There are three stages. Do them in order. Each stage's tests assume the
+There are two stages. Do them in order. Each stage's tests assume the
 earlier stages are done.
 
 ## Working with the assistant
@@ -34,7 +34,6 @@ pytest                        # every visible test
 pytest -k stage1              # one stage at a time
 python main.py                # upload, read back, list, one refused write
 python main.py --cache        # also two HEADs through the cache (stage 2)
-python main.py --lease        # also lease a blob (stage 3)
 ```
 
 ## Project layout
@@ -112,63 +111,14 @@ cache when a blob changes. Make `put_blob`, `set_metadata`, `delete_blob` and
 `delete_container` drop the entries they make stale. Do it in the service:
 the store knows nothing about the cache, and should stay that way.
 
-## Stage 3: blob leases
-
-A lease is a lock on one blob that runs out by itself. While a blob is
-leased, only the holder of the lease id can change or delete it. Add these to
-`BlobService`, keep lease state in a new `blobs/leases.py`, and do not rewrite
-the store.
-
-```
-acquire_lease(container, name, duration) -> str           # the new lease id
-renew_lease(container, name, lease_id) -> None
-release_lease(container, name, lease_id) -> None
-break_lease(container, name, break_period=None) -> int    # seconds until free
-```
-
-Add a `lease_id: str | None = None` keyword to `put_blob`, `set_metadata` and
-`delete_blob`, and these `StorageError` subclasses to `blobs/errors.py`:
-
-| Error | Status | Raised when |
-| --- | --- | --- |
-| `InvalidLeasePeriod` | 400 | a duration or break period is out of range |
-| `LeaseAlreadyPresent` | 409 | acquiring a blob that is leased |
-| `LeaseNotPresent` | 409 | there is no lease to renew, release or break |
-| `LeaseIdMismatch` | 409 | renew or release with another lease's id |
-| `LeaseBroken` | 409 | renewing a lease that is breaking or broken |
-| `LeaseRequired` | 412 | a write with no lease id on a leased blob |
-| `LeaseNotHeld` | 412 | a write with a lease id that does not hold the blob |
-
-1. `duration` is 15 to 60 seconds, or -1 for never. A lease acquired at
-   second `t` is active through `t + duration - 1`. A blob is leased while its
-   lease is active or breaking. Each blob keeps only its most recent lease.
-2. A lease call checks its arguments, then that the blob exists, then the lease.
-3. `acquire_lease` on a leased blob raises. Otherwise it returns a new id, one
-   no lease in this service has had.
-4. Renew and release check that the blob has a lease, then that `lease_id` is
-   it. Renewing a lease that was ever broken raises. Otherwise renew runs a full
-   duration from now, even after expiry if nobody leased the blob since.
-   Release ends the lease at once, in any state.
-5. `break_lease` needs no id; the blob must be leased. The lease stays
-   breaking for `break_period` (0 to 60), cut to the time it has left. With no
-   period, a fixed lease breaks when it would expire and an infinite one at
-   once. A second break never makes it end later. Returns the seconds until
-   the blob is free.
-6. A write to a leased blob needs its lease id. An id that is not the active
-   lease, even on a blob that is not leased, is refused. The lease is checked
-   before `if_match` and `if_none_match`.
-7. Overwriting with the lease id keeps the lease. Deleting a blob or its
-   container ends it. Lease calls never change the ETag or `last_modified`.
-
 ## Rules
 
-- Do not change the signatures of existing functions and classes, except to
-  add `lease_id` in stage 3.
+- Do not change the signatures of existing functions and classes.
 - Do not edit the tests to make them pass.
 - Standard library only. Time comes from the injected clock.
 
 ## How you are graded
 
 Hidden tests call the service and its modules directly, stage by stage:
-ETags on every write path, cache boundaries and eviction order, and the exact
-error and status for each lease rule. The tests in `tests/` are a subset.
+ETags on every write path, then cache boundaries, eviction order and
+invalidation on every write. The tests in `tests/` are a subset.

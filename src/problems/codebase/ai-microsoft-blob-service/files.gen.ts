@@ -16,11 +16,8 @@ import workspace_blobs_store_py from './workspace/blobs/store.py?raw'
 import workspace_config_service_json from './workspace/config/service.json?raw'
 import workspace_tests_test_cache_py from './workspace/tests/test_cache.py?raw'
 import workspace_tests_test_etags_py from './workspace/tests/test_etags.py?raw'
-import workspace_tests_test_leases_py from './workspace/tests/test_leases.py?raw'
 import solution_blobs_cache_py from './solution/blobs/cache.py?raw'
-import solution_blobs_errors_py from './solution/blobs/errors.py?raw'
 import solution_blobs_etag_py from './solution/blobs/etag.py?raw'
-import solution_blobs_leases_py from './solution/blobs/leases.py?raw'
 import solution_blobs_service_py from './solution/blobs/service.py?raw'
 import hidden_test_grading_py from './hidden/test_grading.py?raw'
 
@@ -41,14 +38,11 @@ export const workspace: Record<string, string> = {
   'config/service.json': workspace_config_service_json,
   'tests/test_cache.py': workspace_tests_test_cache_py,
   'tests/test_etags.py': workspace_tests_test_etags_py,
-  'tests/test_leases.py': workspace_tests_test_leases_py,
 }
 
 export const solution: Record<string, string> = {
   'blobs/cache.py': solution_blobs_cache_py,
-  'blobs/errors.py': solution_blobs_errors_py,
   'blobs/etag.py': solution_blobs_etag_py,
-  'blobs/leases.py': solution_blobs_leases_py,
   'blobs/service.py': solution_blobs_service_py,
 }
 

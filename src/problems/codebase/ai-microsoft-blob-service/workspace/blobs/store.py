@@ -11,7 +11,7 @@ DEFAULT_TYPE = "application/octet-stream"
 class BlobStore:
     """Containers of blobs, in memory. The source of truth.
 
-    The store knows nothing about the cache or about leases. A write checks
+    The store knows nothing about the cache. A write checks
     its conditions against the stored blob, then stamps the new version with a
     fresh ETag and the clock's current second.
     """
