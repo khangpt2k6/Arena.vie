@@ -1,7 +1,8 @@
 {
   "levels": [
     {
-      "kind": "design",
+      "kind": "design",
+      "diagram": { "kind": "trace", "model": "union-iterator" },
       "className": "UnionIterator",
       "constructorParams": [
         {
@@ -27,7 +28,8 @@
       ]
     },
     {
-      "kind": "design",
+      "kind": "design",
+      "diagram": { "kind": "trace", "model": "union-iterator" },
       "className": "UnionIterator",
       "constructorParams": [
         {

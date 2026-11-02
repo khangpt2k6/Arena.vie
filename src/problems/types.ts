@@ -146,9 +146,11 @@ export type DiagramTone = 'brand' | 'soft' | 'dark' | 'hot' | 'cool' | 'goal'
  * - `graph`: nodes `0..n-1` (or `1..n` with `oneBased`) from `nodes`, plus
  *   edges from `edges` (`[u, v]` or `[u, v, w]`), parallel `from` and `to`
  *   lists, a `parents` array (`-1` for none), an `adjacency` map, or a
- *   `lanes` string of `from:to:label:cost` items. `weights` labels edges by
- *   index, `reverse` flips `[a, b]` to b -> a, `highlight` colours the node
- *   ids a parameter holds.
+ *   `lanes` string of `from:to:label:cost` items. `ladder` names the
+ *   parameters whose words are nodes, joined when they differ in one letter.
+ *   `precedence` names a sorted word list whose neighbours order the letters
+ *   where they first differ. `weights` labels edges by index, `reverse` flips
+ *   `[a, b]` to b -> a, `highlight` colours the node ids a parameter holds.
  * - `grid`: a matrix (rows may be strings), or `rows` x `cols` with `cells`
  *   numbered in the order they are added. `shade` colours a cell by its
  *   value, `heat` shades numbers by size (`sign`: by sign), `hide` blanks
@@ -169,6 +171,8 @@ export type LeetCodeDiagram =
       parents?: string
       adjacency?: string
       lanes?: string
+      ladder?: string[]
+      precedence?: string
       weights?: string
       directed?: boolean
       reverse?: boolean
@@ -226,6 +230,8 @@ export interface LeetCodeDesignLevel {
   className: string
   constructorParams: LeetCodeParam[]
   methods: LeetCodeMethod[]
+  /** The object after each call, from a model of the problem (src/problems/traces.ts). */
+  diagram?: { kind: 'trace'; model: string }
 }
 
 export type LeetCodeLevel = LeetCodeFunctionLevel | LeetCodeDesignLevel

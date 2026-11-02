@@ -1,6 +1,7 @@
 /**
  * Pictures of a LeetCode format case: a binary tree, a grid, a graph or a set
- * of intervals, drawn as inline SVG from the case's own input.
+ * of intervals, drawn as inline SVG from the case's own input. A design case
+ * draws the object after each of its calls, from a model in ./traces.
  *
  * A level opts in with a `diagram` entry in its spec that names which of its
  * parameters hold the picture (see LeetCodeDiagram in ./types). The examples
@@ -13,6 +14,7 @@
  * input that does not parse (a half typed custom case), draws nothing.
  */
 import type { DiagramTone, LeetCodeDiagram, LeetCodeSpec } from './types'
+import { replay, type Box, type Branch, type Row } from './traces'
 
 const MAX_TREE_NODES = 63
 const MAX_GRAPH_NODES = 30
@@ -220,6 +222,34 @@ function readGraph(config: Extract<LeetCodeDiagram, { kind: 'graph' }>, params: 
     for (const lane of lanes.split(',')) {
       const parts = lane.trim().split(':')
       if (parts.length >= 4) add(parts[0], parts[1], `${parts[2]} ${parts[3]}`)
+    }
+  }
+  if (config.ladder !== undefined) {
+    // Words are nodes, and two words of one length that differ in one letter share an edge.
+    const words: string[] = []
+    for (const name of config.ladder) {
+      const value = params[name]
+      for (const word of Array.isArray(value) ? value : [value]) {
+        if (typeof word === 'string' && !words.includes(word)) words.push(word)
+      }
+    }
+    if (words.length > MAX_GRAPH_NODES) return null
+    words.forEach((word) => pushId(ids, seen, word))
+    words.forEach((a, i) => {
+      for (const b of words.slice(i + 1)) {
+        if (a.length === b.length && [...a].filter((letter, k) => letter !== b[k]).length === 1) add(a, b)
+      }
+    })
+  }
+  if (config.precedence !== undefined) {
+    // Neighbours in a sorted list order only the first letters where they differ.
+    const words = params[config.precedence]
+    if (!Array.isArray(words) || !words.every((word) => typeof word === 'string')) return null
+    for (const word of words as string[]) for (const letter of word) pushId(ids, seen, letter)
+    for (let i = 0; i + 1 < words.length; i += 1) {
+      const [first, second] = [words[i] as string, words[i + 1] as string]
+      const k = [...first].findIndex((letter, j) => j < second.length && letter !== second[j])
+      if (k !== -1 && !edges.some((edge) => edge.from === first[k] && edge.to === second[k])) add(first[k], second[k])
     }
   }
   if (ids.length === 0 || ids.length > MAX_GRAPH_NODES) return null
@@ -809,12 +839,251 @@ function intervalDiagram(config: Extract<LeetCodeDiagram, { kind: 'intervals' }>
   return svg(pad * 2 + plot + labelRoom, axisY + (points.length ? 32 : 20), 'The input intervals', body)
 }
 
+// ---- design traces -------------------------------------------------------
+
+const MAX_TRACE_CALLS = 30
+const MAX_ROW_BOXES = 48
+const MAX_TREE_BRANCHES = 80
+const BOX_H = 24
+
+function clip(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+function boxWidth(box: Box): number {
+  return Math.max(24, textWidth(box.text) + 12)
+}
+
+function rowHeight(row: Row): number {
+  return BOX_H + (row.axis || row.boxes.some((box) => box.note) ? 14 : 0)
+}
+
+function toneText(tone: DiagramTone | undefined): string {
+  return tone ? `dg-text dg-on-${tone}` : 'dg-text'
+}
+
+/** Draws one row of boxes with its top left at (x, y) and returns its right edge. */
+function drawRow(row: Row, x: number, y: number, body: string[]): number {
+  const mid = y + BOX_H / 2
+  if (!row.boxes.length) {
+    const empty = row.empty ?? ''
+    body.push(text(x, mid, empty, 'dg-quiet'))
+    return x + textWidth(empty)
+  }
+  const strip = row.join === 'strip'
+  // Blank cells of a strip can be narrow, as long as their numbers still fit.
+  const numbered = row.axis ? textWidth(String(row.boxes.length - 1)) * (10 / 12) + 5 : 0
+  const uniform = strip ? Math.max(16, numbered, ...row.boxes.map((box) => (box.text ? boxWidth(box) : 0))) : 0
+  let at = x
+  row.boxes.forEach((box, index) => {
+    if (index > 0 && row.join === 'chain') {
+      body.push(`<line class="dg-edge" x1="${n(at + 2)}" y1="${n(mid)}" x2="${n(at + 10)}" y2="${n(mid)}"/>`)
+      body.push(`<polygon class="dg-arrow" points="${n(at + 15)},${n(mid)} ${n(at + 9)},${n(mid - 3.5)} ${n(at + 9)},${n(mid + 3.5)}"/>`)
+      at += 17
+    } else if (index > 0 && !strip) {
+      at += 6
+    }
+    const w = strip ? uniform : boxWidth(box)
+    const dim = box.dim ? ' dg-dim' : ''
+    body.push(`<rect class="dg-cell${box.tone ? ` dg-${box.tone}` : ''}${dim}" x="${n(at)}" y="${n(y)}" width="${n(w)}" height="${BOX_H}" rx="${strip ? 0 : 4}"/>`)
+    if (box.text) body.push(text(at + w / 2, mid, box.text, `${toneText(box.tone)}${dim}`))
+    if (box.note) body.push(text(at + w / 2, y + BOX_H + 7, box.note, 'dg-axis'))
+    else if (row.axis) body.push(text(at + w / 2, y + BOX_H + 7, String(index), 'dg-axis'))
+    at += w
+  })
+  if (strip && row.groups && row.groups > 1) {
+    for (let first = 0; first < row.boxes.length; first += row.groups) {
+      const count = Math.min(row.groups, row.boxes.length - first)
+      body.push(`<rect class="dg-box" x="${n(x + first * uniform)}" y="${n(y)}" width="${n(count * uniform)}" height="${BOX_H}"/>`)
+    }
+  }
+  if (row.after) {
+    body.push(text(at + 8, mid, row.after, 'dg-quiet'))
+    at += 8 + textWidth(row.after)
+  }
+  return at
+}
+
+/** A tree drawn like a file browser: one line per node, each under its parent and indented. */
+function outlineTree(roots: Branch[], x: number, y: number, body: string[]): { right: number; bottom: number } {
+  const line = 28
+  const indent = 22
+  let top = y
+  let right = x
+  const place = (branch: Branch, depth: number, anchor: { x: number; y: number } | null) => {
+    const left = x + depth * indent
+    const mid = top + BOX_H / 2
+    const w = textWidth(branch.text) + 14
+    if (anchor) body.push(`<path class="dg-edge" d="M${n(anchor.x)} ${n(anchor.y)}V${n(mid)}H${n(left)}"/>`)
+    body.push(`<rect class="dg-cell${branch.tone ? ` dg-${branch.tone}` : ''}" x="${n(left)}" y="${n(top)}" width="${n(w)}" height="${BOX_H}" rx="4"/>`)
+    body.push(text(left + w / 2, mid, branch.text, toneText(branch.tone)))
+    let end = left + w
+    if (branch.note) {
+      body.push(text(end + 8, mid, branch.note, 'dg-quiet'))
+      end += 8 + textWidth(branch.note)
+    }
+    right = Math.max(right, end)
+    top += line
+    const below = { x: left + 10, y: mid + BOX_H / 2 }
+    for (const child of branch.children) place(child, depth + 1, below)
+  }
+  for (const root of roots) place(root, 0, null)
+  return { right, bottom: top - (line - BOX_H) }
+}
+
+/** A tree hanging from its root, as nodes and edges: leaves take the next column, a parent centres over them. */
+function downTree(roots: Branch[], x: number, y: number, body: string[]): { right: number; bottom: number } {
+  const at = new Map<Branch, Point>()
+  let column = 0
+  const place = (branch: Branch, depth: number): number => {
+    const xs = branch.children.map((child) => place(child, depth + 1))
+    const col = xs.length ? (xs[0] + xs[xs.length - 1]) / 2 : column++
+    at.set(branch, { x: col, y: depth })
+    return col
+  }
+  roots.forEach((root) => place(root, 0))
+  const r = 13
+  const dx = 32
+  const dy = 44
+  const px = (point: Point) => x + r + point.x * dx
+  const py = (point: Point) => y + r + point.y * dy
+  const edges: string[] = []
+  const nodes: string[] = []
+  let deepest = 0
+  for (const [branch, point] of at) {
+    deepest = Math.max(deepest, point.y)
+    for (const child of branch.children) {
+      const end = at.get(child)!
+      edges.push(`<line class="dg-edge" x1="${n(px(point))}" y1="${n(py(point))}" x2="${n(px(end))}" y2="${n(py(end))}"/>`)
+    }
+    const tone = branch.tone ? ` dg-${branch.tone}` : ''
+    if (!branch.text) {
+      nodes.push(`<circle class="dg-node dg-dark" cx="${n(px(point))}" cy="${n(py(point))}" r="5"/>`)
+      continue
+    }
+    nodes.push(`<circle class="dg-node${tone}" cx="${n(px(point))}" cy="${n(py(point))}" r="${r}"/>`)
+    nodes.push(text(px(point), py(point), branch.text, toneText(branch.tone)))
+  }
+  body.push(...edges, ...nodes)
+  return { right: x + 2 * r + (column - 1) * dx, bottom: y + 2 * r + deepest * dy }
+}
+
+function countBranches(roots: Branch[]): number {
+  return roots.reduce((total, root) => total + 1 + countBranches(root.children), 0)
+}
+
+/** JSON with floats at 5 places, as the runners print them. */
+function printed(value: unknown): string {
+  return JSON.stringify(value, (_, item) => (typeof item === 'number' && !Number.isInteger(item) ? Math.round(item * 1e5) / 1e5 : item))
+}
+
+/** A call as code, and what it returned unless it returns nothing. */
+function callText(op: string, args: unknown[], result: unknown, quiet: boolean): { call: string; result: string } {
+  const call = clip(`${op}(${args.map(printed).join(', ')})`, 32)
+  return { call, result: quiet ? '' : ` → ${clip(printed(result), 18)}` }
+}
+
+/**
+ * A design case as a column of calls, each with what it returned and the
+ * object's state after it. A call that leaves the state as it was says so
+ * instead of drawing it again. A model whose state is a tree draws just the
+ * tree after the last call.
+ */
+function traceDiagram(model: string, input: string, quiet: Set<string>): string | null {
+  const lines = input.split(/\r?\n/).filter((line) => line.trim() !== '')
+  if (lines.length !== 2) return null
+  let ops: unknown
+  let args: unknown
+  try {
+    ops = JSON.parse(lines[0])
+    args = JSON.parse(lines[1])
+  } catch {
+    return null
+  }
+  if (!Array.isArray(ops) || !Array.isArray(args) || ops.length !== args.length || !ops.length) return null
+  if (ops.length > MAX_TRACE_CALLS || !ops.every((op) => typeof op === 'string') || !args.every(Array.isArray)) return null
+  const { results, states, last } = replay(model, ops as string[], args as unknown[][])
+  if (states.some((state) => state.rows.some((row) => row.boxes.length > MAX_ROW_BOXES))) return null
+
+  const pad = 8
+  const body: string[] = []
+  const labelWidth = (rows: Row[]) => Math.max(0, ...rows.map((row) => (row.label ? textWidth(row.label) + 12 : 0)))
+  const drawRows = (rows: Row[], x: number, y: number, labels: number): { right: number; bottom: number } => {
+    let right = x
+    let top = y
+    for (const row of rows) {
+      if (row.label) body.push(text(x, top + BOX_H / 2, row.label, 'dg-label'))
+      right = Math.max(right, drawRow(row, x + labels, top, body))
+      top += rowHeight(row) + 6
+    }
+    return { right, bottom: top - 6 }
+  }
+
+  if (last) {
+    const state = states[states.length - 1]
+    if (state.tree && countBranches(state.tree.roots) > MAX_TREE_BRANCHES) return null
+    const count = ops.length - 1
+    const caption = count === 0 ? 'Just built' : count === 1 ? 'After the one call' : `After all ${count} calls`
+    body.push(text(pad, pad + 6, caption, 'dg-quiet'))
+    let right = pad + textWidth(caption) * (11 / 12)
+    let bottom = pad + 18
+    if (state.tree) {
+      const drawn = (state.tree.style === 'down' ? downTree : outlineTree)(state.tree.roots, pad, bottom, body)
+      right = Math.max(right, drawn.right)
+      bottom = drawn.bottom + 12
+    }
+    if (state.rows.length) {
+      const drawn = drawRows(state.rows, pad, bottom, labelWidth(state.rows))
+      right = Math.max(right, drawn.right)
+      bottom = drawn.bottom + 6
+    }
+    return svg(right + pad, bottom + pad - 6, 'The object after the last call', body)
+  }
+
+  const calls = (ops as string[]).map((op, index) => callText(op, (args as unknown[][])[index], results[index], index === 0 || quiet.has(op)))
+  const callWidth = Math.max(...calls.map(({ call, result }) => textWidth(call + result)))
+  const stateX = pad + callWidth + 18
+  const labels = Math.max(...states.map((state) => labelWidth(state.rows)))
+  const rules: number[] = []
+  let right = stateX
+  let y = pad
+  let previous = ''
+  states.forEach((state, index) => {
+    const key = JSON.stringify(state)
+    const same = index > 0 && key === previous
+    previous = key
+    if (index > 0) rules.push(y - 6)
+    const { call, result } = calls[index]
+    body.push(`<text class="dg-call" x="${pad}" y="${n(y + BOX_H / 2)}">${escape(call)}<tspan class="dg-result">${escape(result)}</tspan></text>`)
+    if (same) {
+      body.push(text(stateX, y + BOX_H / 2, 'no change', 'dg-quiet'))
+      right = Math.max(right, stateX + textWidth('no change'))
+      y += BOX_H + 12
+      return
+    }
+    const drawn = drawRows(state.rows, stateX, y, labels)
+    right = Math.max(right, drawn.right)
+    y = drawn.bottom + 12
+  })
+  const width = right + pad
+  const ruleLines = rules.map((at) => `<line class="dg-rule" x1="${pad}" y1="${n(at)}" x2="${n(width - pad)}" y2="${n(at)}"/>`)
+  return svg(width, y - 12 + pad, 'The object after each call', [...ruleLines, ...body])
+}
+
 // ---- entry ---------------------------------------------------------------
 
 /** The diagram a level's spec asks for, drawn from one case's input, or null. */
 export function diagramFor(spec: LeetCodeSpec, level: number, input: string): string | null {
   const entry = spec.levels[Math.min(level, spec.levels.length) - 1]
-  if (!entry || entry.kind !== 'function' || !entry.diagram) return null
+  if (!entry?.diagram) return null
+  if (entry.kind === 'design') {
+    try {
+      const quiet = new Set(entry.methods.filter((method) => method.returns === 'void').map((method) => method.name))
+      return traceDiagram(entry.diagram.model, input, quiet)
+    } catch {
+      return null
+    }
+  }
   const params = parsedParams(spec, level, input)
   if (!params) return null
   const config = entry.diagram

@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "linked-list" },
       "className": "LinkedList",
       "constructorParams": [],
       "methods": [
@@ -15,6 +16,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "linked-list" },
       "className": "LinkedList",
       "constructorParams": [],
       "methods": [
@@ -30,6 +32,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "linked-list" },
       "className": "LinkedList",
       "constructorParams": [],
       "methods": [

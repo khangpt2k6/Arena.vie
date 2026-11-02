@@ -1,13 +1,13 @@
 {
   "levels": [
     {
-      "kind": "function",
+      "kind": "function", "diagram": { "kind": "graph", "ladder": ["source", "words"], "highlight": { "source": "brand", "target": "goal" } },
       "name": "minSteps",
       "params": [{ "name": "source", "type": "string" }, { "name": "target", "type": "string" }, { "name": "words", "type": "list<string>" }],
       "returns": "integer"
     },
     {
-      "kind": "function",
+      "kind": "function", "diagram": { "kind": "graph", "ladder": ["source", "words"], "highlight": { "source": "brand", "target": "goal" } },
       "name": "shortestPath",
       "params": [{ "name": "source", "type": "string" }, { "name": "target", "type": "string" }, { "name": "words", "type": "list<string>" }],
       "returns": "list<string>"

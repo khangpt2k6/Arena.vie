@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "max-stack" },
       "className": "MaxStack",
       "constructorParams": [],
       "methods": [
@@ -13,6 +14,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "max-stack" },
       "className": "MaxStack",
       "constructorParams": [],
       "methods": [

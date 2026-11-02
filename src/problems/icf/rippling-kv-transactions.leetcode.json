@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "kv-transactions" },
       "className": "KeyValueStore",
       "constructorParams": [],
       "methods": [
@@ -12,6 +13,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "kv-transactions" },
       "className": "KeyValueStore",
       "constructorParams": [],
       "methods": [
@@ -25,6 +27,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "kv-transactions" },
       "className": "KeyValueStore",
       "constructorParams": [],
       "methods": [

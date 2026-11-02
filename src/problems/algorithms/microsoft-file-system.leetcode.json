@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "file-system" },
       "className": "FileSystem",
       "constructorParams": [],
       "methods": [
@@ -13,6 +14,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "file-system" },
       "className": "FileSystem",
       "constructorParams": [],
       "methods": [
@@ -26,6 +28,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "file-system" },
       "className": "FileSystem",
       "constructorParams": [],
       "methods": [

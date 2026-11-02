@@ -626,6 +626,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .lc-diagram .dg-weight { fill: var(--color-ink-soft); font-size: 11px; paint-order: stroke; stroke: var(--color-surface); stroke-width: 4px; stroke-linejoin: round; }
 .lc-diagram .dg-axis { fill: var(--color-muted); font-size: 10px; }
 .lc-diagram .dg-caption { fill: var(--color-ink-soft); font-size: 11px; text-anchor: start; }
+.lc-diagram .dg-label { fill: var(--color-muted); font-size: 11px; text-anchor: start; }
+.lc-diagram .dg-quiet { fill: var(--color-muted); font-size: 11px; font-style: italic; text-anchor: start; }
+.lc-diagram .dg-call { fill: var(--color-ink); text-anchor: start; }
+.lc-diagram .dg-result { fill: var(--color-brand); font-weight: 600; }
+.lc-diagram .dg-dim { opacity: 0.35; }
+.lc-diagram .dg-rule { stroke: var(--color-line); stroke-width: 1; }
 .lc-diagram .dg-badge { font-size: 9px; font-weight: 700; }
 .lc-diagram .dg-edge { fill: none; stroke: var(--color-muted); stroke-width: 1.5; }
 .lc-diagram .dg-arrow { fill: var(--color-muted); }

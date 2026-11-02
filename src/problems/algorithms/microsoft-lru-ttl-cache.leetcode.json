@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "lru-cache" },
       "className": "LRUCache",
       "constructorParams": [{ "name": "capacity", "type": "integer" }],
       "methods": [
@@ -11,6 +12,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "lru-cache" },
       "className": "LRUCache",
       "constructorParams": [{ "name": "capacity", "type": "integer" }],
       "methods": [
@@ -22,6 +24,7 @@
     },
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "lru-cache" },
       "className": "LRUCache",
       "constructorParams": [{ "name": "capacity", "type": "integer" }],
       "methods": [

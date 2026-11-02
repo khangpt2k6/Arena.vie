@@ -450,7 +450,7 @@ function exampleHtml(spec: LeetCodeSpec, test: TestCase, number: number): string
     if (test.explanation) body.push(`${label('Explanation:')} ${escape(test.explanation)}`)
   }
   // A level with a diagram shows the case's picture above it, as LeetCode does.
-  const picture = entry.kind === 'function' ? diagramFor(spec, test.level, test.input) ?? '' : ''
+  const picture = diagramFor(spec, test.level, test.input) ?? ''
   return (
     `<div class="lc-example"><p><strong class="example">Example ${number}:</strong></p>` +
     picture +

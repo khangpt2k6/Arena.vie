@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "design",
+      "diagram": { "kind": "trace", "model": "lfu-cache" },
       "className": "LFUCache",
       "constructorParams": [{ "name": "capacity", "type": "integer" }],
       "methods": [

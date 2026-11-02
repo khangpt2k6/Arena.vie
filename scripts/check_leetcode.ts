@@ -5,10 +5,12 @@
  *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_leetcode.ts
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { SOLUTION_MARK, applyHarness } from '../src/lib/room/harness.ts'
 import { shuffleRun } from '../src/lib/shuffle.ts'
-import { buildRunner, caseParams, examplesFor, sameAnswer, withExamples } from '../src/problems/leetcode.ts'
+import { LARGE_ANSWER_BYTES, buildRunner, caseParams, examplesFor, sameAnswer, withExamples } from '../src/problems/leetcode.ts'
 import { diagramFor } from '../src/problems/diagrams.ts'
+import { TRACE_MODELS, replay } from '../src/problems/traces.ts'
 import { problems } from '../src/problems/index.ts'
 import type { LeetCodeDiagram, LeetCodeFunctionLevel, LeetCodeSpec } from '../src/problems/types.ts'
 import { runJavaScript } from '../src/lib/runtime/jsHarness.ts'
@@ -215,7 +217,7 @@ function runHarnessPy(user: string, runner: string, input: string): { ok: boolea
   check('diagram: the example shows the picture', examplesFor(tree, [{ id: 'a', level: 1, name: 'a', input: '[2,1]', expected: '1', sample: true }], 1).includes('<svg'))
 
   // Every diagram names parameters its level really has, and draws its samples.
-  const FIELDS = ['root', 'grid', 'rows', 'cols', 'cells', 'nodes', 'edges', 'from', 'to', 'parents', 'adjacency', 'lanes', 'weights', 'intervals', 'extra', 'points', 'size'] as const
+  const FIELDS = ['root', 'grid', 'rows', 'cols', 'cells', 'nodes', 'edges', 'from', 'to', 'parents', 'adjacency', 'lanes', 'precedence', 'weights', 'intervals', 'extra', 'points', 'size'] as const
   for (const problem of problems) {
     const spec = problem.leetcode
     if (!spec) continue
@@ -229,12 +231,54 @@ function runHarnessPy(user: string, runner: string, input: string): { ok: boolea
         ...FIELDS.map((field) => config[field]).filter((value): value is string => typeof value === 'string'),
         ...Object.keys((config.highlight ?? {}) as object),
         ...Object.keys((config.marks ?? {}) as object),
+        ...((config.ladder ?? []) as string[]),
       ]
       const unknown = used.filter((name) => !params.has(name))
       check(`diagram: ${problem.slug} level ${number} names its own parameters`, unknown.length === 0, unknown.join(', '))
       const samples = tests.filter((test) => test.sample && test.level === number)
       const pictures = samples.filter((test) => diagramFor(spec, number, test.input) !== null)
       check(`diagram: ${problem.slug} level ${number} draws its samples`, pictures.length > 0 && pictures.length >= samples.length - 1, `${pictures.length} of ${samples.length}`)
+    }
+  }
+
+  // A design picture replays the calls on a model of the problem. The model
+  // must answer every case the way the reference did, or its pictures lie.
+  // The runners round floats to 5 places and print a large answer as a digest.
+  const close = (a: unknown, b: unknown): boolean => {
+    if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-5
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, i) => close(item, b[i]))
+    return JSON.stringify(a) === JSON.stringify(b)
+  }
+  const answers = (results: unknown[], expected: string): boolean => {
+    const printed = JSON.stringify(results)
+    const bytes = Buffer.byteLength(printed)
+    if (bytes <= LARGE_ANSWER_BYTES) return close(results, JSON.parse(expected))
+    const digest = createHash('sha256').update(printed).digest('hex').slice(0, 16)
+    return expected === `${printed.slice(0, 32)} ... ${printed.slice(-32)}  (${bytes} bytes of JSON, sha256 ${digest})`
+  }
+  for (const problem of problems) {
+    const spec = problem.leetcode
+    if (!spec) continue
+    const levels = spec.levels.flatMap((level, index) => (level.kind === 'design' && level.diagram ? [{ level, number: index + 1 }] : []))
+    if (!levels.length) continue
+    const tests = await problem.loadTests()
+    for (const { level, number } of levels) {
+      const model = level.diagram!.model
+      check(`trace: ${problem.slug} level ${number} names a model`, TRACE_MODELS.includes(model), model)
+      const wrong: string[] = []
+      const cases = tests.filter((test) => test.level === number && !test.perf)
+      for (const test of cases) {
+        const [ops, args] = test.input.split(/\r?\n/).filter((line) => line.trim()).map((line) => JSON.parse(line))
+        try {
+          if (!answers(replay(model, ops, args).results, test.expected)) wrong.push(test.id)
+        } catch (error) {
+          wrong.push(`${test.id} (${(error as Error).message})`)
+        }
+      }
+      check(`trace: ${problem.slug} level ${number} model answers all ${cases.length} cases`, wrong.length === 0, wrong.slice(0, 5).join(', '))
+      const samples = tests.filter((test) => test.sample && test.level === number)
+      const pictures = samples.filter((test) => diagramFor(spec, number, test.input) !== null)
+      check(`trace: ${problem.slug} level ${number} draws its samples`, pictures.length === samples.length, `${pictures.length} of ${samples.length}`)
     }
   }
 }
