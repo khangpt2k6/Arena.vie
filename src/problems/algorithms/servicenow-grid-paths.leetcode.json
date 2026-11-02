@@ -1,12 +1,13 @@
 {
   "levels": [
-    { "kind": "function", "name": "minPathSum", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "heat": true }, "name": "minPathSum", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "obstacleGrid", "shade": { "1": "dark" }, "hide": ["0", "1"] },
       "name": "uniquePathsWithObstacles",
       "params": [{ "name": "obstacleGrid", "type": "integer[][]" }],
       "returns": "integer"
     },
-    { "kind": "function", "name": "cheapestRoute", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "string" }
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "heat": true }, "name": "cheapestRoute", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "string" }
   ]
 }

@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "n", "oneBased": true, "from": "managers", "to": "reportees", "directed": true },
       "name": "orgHeight",
       "params": [
         { "name": "n", "type": "integer" },
@@ -12,6 +13,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "n", "oneBased": true, "from": "managers", "to": "reportees", "directed": true },
       "name": "minPromotions",
       "params": [
         { "name": "n", "type": "integer" },

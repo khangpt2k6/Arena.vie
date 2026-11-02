@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "numJobs", "edges": "dependencies", "directed": true, "reverse": true },
       "name": "canFinish",
       "params": [
         { "name": "numJobs", "type": "integer" },
@@ -11,6 +12,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "numJobs", "edges": "dependencies", "directed": true, "reverse": true },
       "name": "jobOrder",
       "params": [
         { "name": "numJobs", "type": "integer" },
@@ -20,6 +22,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "results", "directed": true },
       "name": "finishOrder",
       "params": [
         { "name": "results", "type": "list<list<string>>" }

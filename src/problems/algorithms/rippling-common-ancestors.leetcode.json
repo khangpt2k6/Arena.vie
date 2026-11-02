@@ -2,12 +2,14 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "pairs", "directed": true },
       "name": "findZeroAndOneParent",
       "params": [{ "name": "pairs", "type": "integer[][]" }],
       "returns": "integer[][]"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "pairs", "directed": true, "highlight": { "a": "brand", "b": "goal" } },
       "name": "hasCommonAncestor",
       "params": [
         { "name": "pairs", "type": "integer[][]" },
@@ -18,6 +20,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "pairs", "directed": true, "highlight": { "x": "brand" } },
       "name": "earliestAncestor",
       "params": [
         { "name": "pairs", "type": "integer[][]" },

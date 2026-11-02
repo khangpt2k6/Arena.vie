@@ -135,6 +135,61 @@ export interface LeetCodeMethod {
   returns: string
 }
 
+/** A highlight colour in a diagram, one of the theme's tokens. */
+export type DiagramTone = 'brand' | 'soft' | 'dark' | 'hot' | 'cool' | 'goal'
+
+/**
+ * Which parameters of a function level draw its picture. Every field naming a
+ * parameter holds that parameter's `name`.
+ *
+ * - `tree`: a binary tree in LeetCode's level order form.
+ * - `graph`: nodes `0..n-1` (or `1..n` with `oneBased`) from `nodes`, plus
+ *   edges from `edges` (`[u, v]` or `[u, v, w]`), parallel `from` and `to`
+ *   lists, a `parents` array (`-1` for none), an `adjacency` map, or a
+ *   `lanes` string of `from:to:label:cost` items. `weights` labels edges by
+ *   index, `reverse` flips `[a, b]` to b -> a, `highlight` colours the node
+ *   ids a parameter holds.
+ * - `grid`: a matrix (rows may be strings), or `rows` x `cols` with `cells`
+ *   numbered in the order they are added. `shade` colours a cell by its
+ *   value, `heat` shades numbers by size (`sign`: by sign), `hide` blanks
+ *   values, `boxes` outlines sub-boxes, `marks` rings the `[r, c]` cells a
+ *   parameter holds.
+ * - `intervals`: `[start, end]` pairs as bars on a number line, an `extra`
+ *   interval, `points` marked on it, and a `size` for a 0..size-1 track.
+ */
+export type LeetCodeDiagram =
+  | { kind: 'tree'; root: string }
+  | {
+      kind: 'graph'
+      nodes?: string
+      oneBased?: boolean
+      edges?: string
+      from?: string
+      to?: string
+      parents?: string
+      adjacency?: string
+      lanes?: string
+      weights?: string
+      directed?: boolean
+      reverse?: boolean
+      root?: string
+      highlight?: Record<string, DiagramTone>
+    }
+  | {
+      kind: 'grid'
+      grid?: string
+      rows?: string
+      cols?: string
+      cells?: string
+      shade?: Record<string, DiagramTone>
+      heat?: boolean | 'sign'
+      hide?: string[]
+      boxes?: number | 'sqrt'
+      marks?: Record<string, DiagramTone>
+      axes?: boolean
+    }
+  | { kind: 'intervals'; intervals: string; extra?: string; points?: string; size?: string }
+
 /**
  * How much of a list answer may come back in any order. `outer` sorts the
  * list itself (subsets), `deep` every nested list too (group anagrams).
@@ -149,6 +204,8 @@ export type LeetCodeUnordered = false | 'outer' | 'deep'
 export interface LeetCodeFunctionLevel extends LeetCodeMethod {
   kind: 'function'
   unordered?: LeetCodeUnordered
+  /** A picture of each case, drawn from its input (src/problems/diagrams.ts). */
+  diagram?: LeetCodeDiagram
   /**
    * The method edits its first argument in place and returns a length k, and
    * the answer judged is the first k items of that argument (LeetCode 26, 80

@@ -2,12 +2,14 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "matrix", "heat": true },
       "name": "longestIncreasingPath",
       "params": [{ "name": "matrix", "type": "integer[][]" }],
       "returns": "integer"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "matrix", "heat": true },
       "name": "longestIncreasingRoute",
       "params": [{ "name": "matrix", "type": "integer[][]" }],
       "returns": "integer[][]"

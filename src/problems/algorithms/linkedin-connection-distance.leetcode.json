@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "adjacency": "graph", "highlight": { "userA": "brand", "userB": "goal" } },
       "name": "connectionDistance",
       "params": [
         { "name": "graph", "type": "map<string, list<string>>" },
@@ -12,6 +13,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "adjacency": "graph", "highlight": { "userA": "brand", "userB": "goal" } },
       "name": "connectionPath",
       "params": [
         { "name": "graph", "type": "map<string, list<string>>" },
@@ -22,6 +24,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "adjacency": "graph", "highlight": { "user": "brand" } },
       "name": "suggestFriends",
       "params": [
         { "name": "graph", "type": "map<string, list<string>>" },

@@ -2,18 +2,21 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "board", "hide": ["."], "boxes": "sqrt", "axes": false },
       "name": "isValidSudoku",
       "params": [{ "name": "board", "type": "character[][]" }],
       "returns": "boolean"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "board", "hide": ["0"], "boxes": "sqrt", "axes": false },
       "name": "findConflicts",
       "params": [{ "name": "board", "type": "integer[][]" }],
       "returns": "integer[][]"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "board", "hide": ["."], "boxes": "sqrt", "axes": false },
       "name": "solveSudoku",
       "params": [{ "name": "board", "type": "character[][]" }],
       "returns": "void"

@@ -1,9 +1,10 @@
 {
   "levels": [
-    { "kind": "function", "name": "countGames", "params": [{ "name": "board", "type": "string[]" }], "returns": "long" },
-    { "kind": "function", "name": "countOutcomes", "params": [{ "name": "board", "type": "string[]" }], "returns": "long[]" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "board", "hide": ["."], "axes": false }, "name": "countGames", "params": [{ "name": "board", "type": "string[]" }], "returns": "long" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "board", "hide": ["."], "axes": false }, "name": "countOutcomes", "params": [{ "name": "board", "type": "string[]" }], "returns": "long[]" },
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "board", "hide": ["."], "axes": false },
       "name": "countOutcomesK",
       "params": [{ "name": "board", "type": "string[]" }, { "name": "k", "type": "integer" }],
       "returns": "long[]"

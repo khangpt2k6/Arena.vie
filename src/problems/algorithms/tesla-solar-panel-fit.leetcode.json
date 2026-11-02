@@ -2,11 +2,12 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "dark" }, "hide": ["0", "1"] },
       "name": "firstFit",
       "params": [{ "name": "grid", "type": "integer[][]" }, { "name": "height", "type": "integer" }, { "name": "width", "type": "integer" }],
       "returns": "integer[]"
     },
-    { "kind": "function", "name": "largestSquare", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
-    { "kind": "function", "name": "largestRectangle", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" }
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "dark" }, "hide": ["0", "1"] }, "name": "largestSquare", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "dark" }, "hide": ["0", "1"] }, "name": "largestRectangle", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" }
   ]
 }

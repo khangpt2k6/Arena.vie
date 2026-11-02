@@ -1,5 +1,5 @@
 {
   "levels": [
-    { "kind": "function", "name": "studentLineup", "params": [{ "name": "parent", "type": "integer[]" }], "returns": "integer[]" }
+    { "kind": "function", "diagram": { "kind": "graph", "parents": "parent", "directed": true }, "name": "studentLineup", "params": [{ "name": "parent", "type": "integer[]" }], "returns": "integer[]" }
   ]
 }

@@ -8,7 +8,9 @@ import { execFileSync } from 'node:child_process'
 import { SOLUTION_MARK, applyHarness } from '../src/lib/room/harness.ts'
 import { shuffleRun } from '../src/lib/shuffle.ts'
 import { buildRunner, caseParams, examplesFor, sameAnswer, withExamples } from '../src/problems/leetcode.ts'
-import type { LeetCodeFunctionLevel, LeetCodeSpec } from '../src/problems/types.ts'
+import { diagramFor } from '../src/problems/diagrams.ts'
+import { problems } from '../src/problems/index.ts'
+import type { LeetCodeDiagram, LeetCodeFunctionLevel, LeetCodeSpec } from '../src/problems/types.ts'
 import { runJavaScript } from '../src/lib/runtime/jsHarness.ts'
 
 const failures: string[] = []
@@ -195,6 +197,46 @@ function runHarnessPy(user: string, runner: string, input: string): { ok: boolea
     example,
   )
   check('format: examples land at the mark', withExamples('<p>a</p><!-- examples --><p>b</p>', 'X') === '<p>a</p>X<p>b</p>')
+}
+
+// ------------------------------------------------------------ diagrams
+
+{
+  const level = (param: string, diagram: LeetCodeDiagram): LeetCodeSpec => ({
+    levels: [{ kind: 'function', name: 'f', params: [{ name: param, type: 'string' }], returns: 'string', diagram }],
+  })
+  const tree = level('root', { kind: 'tree', root: 'root' })
+  const drawn = diagramFor(tree, 1, '[2,1]') ?? ''
+  const cx = [...drawn.matchAll(/<circle class="dg-node" cx="([\d.]+)"/g)].map((match) => Number(match[1]))
+  check('diagram: a left child is drawn left of its parent', cx.length === 2 && cx[1] < cx[0], drawn)
+  check('diagram: a half typed case draws nothing', diagramFor(tree, 1, '[2,1') === null)
+  const named = level('g', { kind: 'graph', adjacency: 'g' })
+  check('diagram: node names are escaped', (diagramFor(named, 1, '{"<b>":["a&b"]}') ?? '').includes('&lt;b&gt;'))
+  check('diagram: the example shows the picture', examplesFor(tree, [{ id: 'a', level: 1, name: 'a', input: '[2,1]', expected: '1', sample: true }], 1).includes('<svg'))
+
+  // Every diagram names parameters its level really has, and draws its samples.
+  const FIELDS = ['root', 'grid', 'rows', 'cols', 'cells', 'nodes', 'edges', 'from', 'to', 'parents', 'adjacency', 'lanes', 'weights', 'intervals', 'extra', 'points', 'size'] as const
+  for (const problem of problems) {
+    const spec = problem.leetcode
+    if (!spec) continue
+    const levels = spec.levels.flatMap((level, index) => (level.kind === 'function' && level.diagram ? [{ level, number: index + 1 }] : []))
+    if (!levels.length) continue
+    const tests = await problem.loadTests()
+    for (const { level, number } of levels) {
+      const config = level.diagram as unknown as Record<string, unknown>
+      const params = new Set(level.params.map((param) => param.name))
+      const used = [
+        ...FIELDS.map((field) => config[field]).filter((value): value is string => typeof value === 'string'),
+        ...Object.keys((config.highlight ?? {}) as object),
+        ...Object.keys((config.marks ?? {}) as object),
+      ]
+      const unknown = used.filter((name) => !params.has(name))
+      check(`diagram: ${problem.slug} level ${number} names its own parameters`, unknown.length === 0, unknown.join(', '))
+      const samples = tests.filter((test) => test.sample && test.level === number)
+      const pictures = samples.filter((test) => diagramFor(spec, number, test.input) !== null)
+      check(`diagram: ${problem.slug} level ${number} draws its samples`, pictures.length > 0 && pictures.length >= samples.length - 1, `${pictures.length} of ${samples.length}`)
+    }
+  }
 }
 
 // ---- summary

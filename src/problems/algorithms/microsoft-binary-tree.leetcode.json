@@ -2,24 +2,28 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "tree", "root": "root" },
       "name": "diameterOfBinaryTree",
       "params": [{ "name": "root", "type": "integer[]" }],
       "returns": "integer"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "tree", "root": "root" },
       "name": "zigzagLevelOrder",
       "params": [{ "name": "root", "type": "integer[]" }],
       "returns": "integer[][]"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "tree", "root": "root" },
       "name": "connect",
       "params": [{ "name": "root", "type": "integer[]" }],
       "returns": "integer[][]"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "tree", "root": "root" },
       "name": "isValidBST",
       "params": [{ "name": "root", "type": "integer[]" }],
       "returns": "boolean"

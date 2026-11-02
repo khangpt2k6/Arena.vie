@@ -16,6 +16,7 @@
  * scripts/leetcode_runner.ts) all import it.
  */
 import type { LanguageId } from '../lib/runtime/types'
+import { diagramFor } from './diagrams'
 import type {
   LeetCodeDesignLevel,
   LeetCodeFunctionLevel,
@@ -448,8 +449,11 @@ function exampleHtml(spec: LeetCodeSpec, test: TestCase, number: number): string
     body.push(`${label('Output:')} ${escape(test.expected)}`)
     if (test.explanation) body.push(`${label('Explanation:')} ${escape(test.explanation)}`)
   }
+  // A level with a diagram shows the case's picture above it, as LeetCode does.
+  const picture = entry.kind === 'function' ? diagramFor(spec, test.level, test.input) ?? '' : ''
   return (
     `<div class="lc-example"><p><strong class="example">Example ${number}:</strong></p>` +
+    picture +
     `<pre class="lc-example-body">${body.join('\n')}</pre></div>`
   )
 }

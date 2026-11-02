@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "gNodes", "oneBased": true, "from": "gFrom", "to": "gTo" },
       "name": "longestPath",
       "params": [
         { "name": "gNodes", "type": "integer" },

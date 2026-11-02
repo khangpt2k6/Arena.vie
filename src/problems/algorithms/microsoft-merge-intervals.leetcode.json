@@ -1,14 +1,16 @@
 {
   "levels": [
-    { "kind": "function", "name": "merge", "params": [{ "name": "intervals", "type": "integer[][]" }], "returns": "integer[][]" },
+    { "kind": "function", "diagram": { "kind": "intervals", "intervals": "intervals" }, "name": "merge", "params": [{ "name": "intervals", "type": "integer[][]" }], "returns": "integer[][]" },
     {
       "kind": "function",
+      "diagram": { "kind": "intervals", "intervals": "intervals", "extra": "newInterval" },
       "name": "insert",
       "params": [{ "name": "intervals", "type": "integer[][]" }, { "name": "newInterval", "type": "integer[]" }],
       "returns": "integer[][]"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "intervals", "intervals": "ranges", "size": "size" },
       "name": "missingRanges",
       "params": [{ "name": "ranges", "type": "integer[][]" }, { "name": "size", "type": "integer" }],
       "returns": "integer[][]"

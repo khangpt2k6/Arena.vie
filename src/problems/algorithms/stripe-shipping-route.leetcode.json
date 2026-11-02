@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "lanes": "routes", "directed": true, "highlight": { "source": "brand", "target": "goal" } },
       "name": "directCost",
       "params": [
         { "name": "routes", "type": "string" },
@@ -12,6 +13,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "lanes": "routes", "directed": true, "highlight": { "source": "brand", "target": "goal" } },
       "name": "cheapestRoute",
       "params": [
         { "name": "routes", "type": "string" },
@@ -22,6 +24,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "lanes": "routes", "directed": true, "highlight": { "source": "brand", "target": "goal" } },
       "name": "cheapestRouteAnyStops",
       "params": [
         { "name": "routes", "type": "string" },

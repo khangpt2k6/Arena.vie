@@ -2,18 +2,21 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "n", "edges": "edges" },
       "name": "minCut",
       "params": [{ "name": "n", "type": "integer" }, { "name": "edges", "type": "integer[][]" }],
       "returns": "integer"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "n", "edges": "edges", "root": "root", "highlight": { "root": "brand" } },
       "name": "minCutTree",
       "params": [{ "name": "n", "type": "integer" }, { "name": "edges", "type": "integer[][]" }, { "name": "root", "type": "integer" }],
       "returns": "integer"
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "n", "edges": "edges", "root": "root", "highlight": { "root": "brand", "marked": "goal" } },
       "name": "minCutMarked",
       "params": [
         { "name": "n", "type": "integer" },

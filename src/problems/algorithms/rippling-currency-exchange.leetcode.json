@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "pairs", "weights": "values", "directed": true, "highlight": { "source": "brand", "target": "goal" } },
       "name": "convert",
       "params": [
         { "name": "pairs", "type": "list<list<string>>" },
@@ -13,6 +14,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "pairs", "weights": "values", "directed": true, "highlight": { "source": "brand", "target": "goal" } },
       "name": "bestRate",
       "params": [
         { "name": "pairs", "type": "list<list<string>>" },
@@ -24,6 +26,7 @@
     },
     {
       "kind": "function",
+      "diagram": { "kind": "graph", "edges": "pairs", "weights": "values", "directed": true, "highlight": { "source": "brand", "target": "goal" } },
       "name": "bestRoute",
       "params": [
         { "name": "pairs", "type": "list<list<string>>" },

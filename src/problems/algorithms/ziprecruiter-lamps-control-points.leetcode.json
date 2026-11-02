@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "intervals", "intervals": "lamps", "points": "points" },
       "name": "litLamps",
       "params": [{ "name": "lamps", "type": "integer[][]" }, { "name": "points", "type": "integer[]" }],
       "returns": "integer[]"

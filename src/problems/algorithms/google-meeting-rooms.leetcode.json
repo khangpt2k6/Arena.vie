@@ -1,9 +1,10 @@
 {
   "levels": [
-    { "kind": "function", "name": "minMeetingRooms", "params": [{ "name": "intervals", "type": "integer[][]" }], "returns": "integer" },
-    { "kind": "function", "name": "assignRooms", "params": [{ "name": "intervals", "type": "integer[][]" }], "returns": "integer[]" },
+    { "kind": "function", "diagram": { "kind": "intervals", "intervals": "intervals" }, "name": "minMeetingRooms", "params": [{ "name": "intervals", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "intervals", "intervals": "intervals" }, "name": "assignRooms", "params": [{ "name": "intervals", "type": "integer[][]" }], "returns": "integer[]" },
     {
       "kind": "function",
+      "diagram": { "kind": "intervals", "intervals": "meetings" },
       "name": "mostBooked",
       "params": [{ "name": "n", "type": "integer" }, { "name": "meetings", "type": "integer[][]" }],
       "returns": "integer"

@@ -616,6 +616,49 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .prose-problem .lc-example-body { @apply mt-0 whitespace-pre-wrap break-words border-l-2 border-l-line-strong; }
 .prose-problem .lc-example-body strong { @apply font-semibold text-ink; }
 
+/* A case's picture: tree, graph, grid or intervals, drawn by
+   src/problems/diagrams.ts. Every colour is a theme token, so dark mode needs
+   nothing of its own. */
+.lc-diagram { margin: 0.25rem 0 0.5rem; overflow-x: auto; }
+.lc-diagram svg { display: block; max-width: 100%; height: auto; }
+.lc-diagram text { font-family: var(--font-mono); font-size: 12px; text-anchor: middle; dominant-baseline: central; }
+.lc-diagram .dg-text { fill: var(--color-ink); font-weight: 600; }
+.lc-diagram .dg-weight { fill: var(--color-ink-soft); font-size: 11px; paint-order: stroke; stroke: var(--color-surface); stroke-width: 4px; stroke-linejoin: round; }
+.lc-diagram .dg-axis { fill: var(--color-muted); font-size: 10px; }
+.lc-diagram .dg-caption { fill: var(--color-ink-soft); font-size: 11px; text-anchor: start; }
+.lc-diagram .dg-badge { font-size: 9px; font-weight: 700; }
+.lc-diagram .dg-edge { fill: none; stroke: var(--color-muted); stroke-width: 1.5; }
+.lc-diagram .dg-arrow { fill: var(--color-muted); }
+.lc-diagram .dg-node { fill: var(--color-surface); stroke: var(--color-ink-soft); stroke-width: 1.5; }
+.lc-diagram .dg-cell { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1; }
+.lc-diagram .dg-box { fill: none; stroke: var(--color-ink-soft); stroke-width: 2; }
+.lc-diagram .dg-mark { fill: none; stroke-width: 2.5; }
+.lc-diagram .dg-track { fill: var(--color-surface-alt); stroke: var(--color-line-strong); }
+.lc-diagram .dg-bar { fill-opacity: 0.85; }
+.lc-diagram .dg-point { stroke: var(--color-hard); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.lc-diagram .dg-axis-line { stroke: var(--color-line-strong); stroke-width: 1; }
+.lc-diagram .dg-brand { fill: var(--color-brand); stroke: var(--color-brand); }
+.lc-diagram .dg-soft { fill: var(--color-brand-soft); stroke: var(--color-brand-ring); }
+.lc-diagram .dg-dark { fill: var(--color-ink-soft); stroke: var(--color-ink-soft); }
+.lc-diagram .dg-hot { fill: var(--color-hard); stroke: var(--color-hard); }
+.lc-diagram .dg-cool { fill: var(--color-easy); stroke: var(--color-easy); }
+.lc-diagram .dg-goal { fill: var(--color-medium); stroke: var(--color-medium); }
+.lc-diagram .dg-cell.dg-brand, .lc-diagram .dg-cell.dg-dark, .lc-diagram .dg-cell.dg-hot,
+.lc-diagram .dg-cell.dg-cool, .lc-diagram .dg-cell.dg-goal, .lc-diagram .dg-cell.dg-soft { stroke: var(--color-line-strong); }
+.lc-diagram .dg-on-brand { fill: var(--color-on-brand); }
+.lc-diagram .dg-on-dark, .lc-diagram .dg-on-hot, .lc-diagram .dg-on-cool, .lc-diagram .dg-on-goal { fill: var(--color-surface); }
+.lc-diagram .dg-on-soft { fill: var(--color-ink); }
+.lc-diagram .dg-stroke-brand { stroke: var(--color-brand); }
+.lc-diagram .dg-stroke-hot { stroke: var(--color-hard); }
+.lc-diagram .dg-stroke-cool { stroke: var(--color-easy); }
+.lc-diagram .dg-stroke-goal { stroke: var(--color-medium); }
+.lc-diagram .dg-stroke-dark, .lc-diagram .dg-stroke-soft { stroke: var(--color-ink-soft); }
+.lc-diagram .dg-fill-brand { fill: var(--color-brand); }
+.lc-diagram .dg-fill-hot { fill: var(--color-hard); }
+.lc-diagram .dg-fill-cool { fill: var(--color-easy); }
+.lc-diagram .dg-fill-goal { fill: var(--color-medium); }
+.lc-diagram .dg-fill-dark, .lc-diagram .dg-fill-soft { fill: var(--color-ink-soft); }
+
 /* Python token colours, so read only code in the panels matches what the editor
    shows for the same source. Global rather than scoped to .prose-problem
    because the submissions viewer highlights too.

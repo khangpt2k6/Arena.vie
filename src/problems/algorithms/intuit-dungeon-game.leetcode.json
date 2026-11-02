@@ -1,5 +1,5 @@
 {
   "levels": [
-    { "kind": "function", "name": "calculateMinimumHP", "params": [{ "name": "dungeon", "type": "integer[][]" }], "returns": "integer" }
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "dungeon", "heat": "sign" }, "name": "calculateMinimumHP", "params": [{ "name": "dungeon", "type": "integer[][]" }], "returns": "integer" }
   ]
 }

@@ -2,6 +2,7 @@
   "levels": [
     {
       "kind": "function",
+      "diagram": { "kind": "grid", "grid": "heights", "heat": true },
       "name": "pacificAtlantic",
       "params": [{ "name": "heights", "type": "integer[][]" }],
       "returns": "list<list<integer>>",
