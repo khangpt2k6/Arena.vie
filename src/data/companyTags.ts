@@ -234,6 +234,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-stock-trading', tier: 'likely', why: 'Redmond intern Oct 2025; Dublin intern Nov 2024 got all three versions in 30 minutes' },
     { slug: 'microsoft-stream-stats', tier: 'likely', why: 'Redmond intern Sep 2025: median, mean and mode of an infinite stream' },
     { slug: 'microsoft-external-sort', tier: 'likely', why: 'Redmond intern Jul 2026: sort data that does not fit in memory' },
+    { slug: 'microsoft-binary-tree', tier: 'likely', why: 'Diameter and next right pointers II in a 2018 Azure Storage heavy intern loop, zigzag (Redmond Mar 2026), validate BST (Seattle Dec 2025)' },
     { slug: 'microsoft-event-cooldown', tier: 'possible', why: 'Summer 2026 intern loop in India, Oct 2025; statement reconstructed' },
     { slug: 'microsoft-set-all', tier: 'possible', why: 'Four Israel intern reports 2025 to 2026, none in the US' },
     { slug: 'microsoft-file-system', tier: 'possible', why: 'Azure Storage Principal Engineer round 2026 ("this is the Storage org"), a senior loop' },

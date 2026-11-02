@@ -39,6 +39,7 @@ import { microsoftLruTtlCache } from './algorithms/microsoft-lru-ttl-cache'
 import { microsoftNumberOfIslands } from './algorithms/microsoft-number-of-islands'
 import { microsoftExternalSort } from './algorithms/microsoft-external-sort'
 import { microsoftValidParentheses } from './algorithms/microsoft-valid-parentheses'
+import { microsoftBinaryTree } from './algorithms/microsoft-binary-tree'
 import { microsoftCourseSchedule } from './algorithms/microsoft-course-schedule'
 import { microsoftBlobStore } from './algorithms/microsoft-blob-store'
 import { microsoftNetworkDelay } from './algorithms/microsoft-network-delay'
@@ -314,6 +315,7 @@ export const problems: Problem[] = [
   microsoftNumberOfIslands,
   microsoftExternalSort,
   microsoftValidParentheses,
+  microsoftBinaryTree,
   microsoftCourseSchedule,
   microsoftBlobStore,
   microsoftNetworkDelay,
