@@ -1,8 +1,53 @@
-// Arena has no tree type, so each function receives the tree the way LeetCode
-// prints it: a level order array with null for a missing child. buildTree
-// turns that array into TreeNode objects, so the rest is ordinary tree code.
-// Every node starts with next = null. Level 3 sets it, and nextRows reads
-// the tree back through those links so the judge can check them.
+// Each function gets the tree as LeetCode prints it: a level order array with
+// null for a missing child. Call buildTree(root) to get TreeNode objects.
+// TreeNode, buildTree and nextRows are given at the bottom of the file.
+
+// ---- level 1 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {number}
+ */
+var diameterOfBinaryTree = function(root) {
+  const tree = buildTree(root)
+
+};
+
+// ---- level 2 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {number[][]}
+ */
+var zigzagLevelOrder = function(root) {
+  const tree = buildTree(root)
+
+};
+
+// ---- level 3 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {number[][]}
+ */
+var connect = function(root) {
+  const tree = buildTree(root)
+  // Set next on every node, then leave this return as it is.
+
+  return nextRows(tree)
+};
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {boolean}
+ */
+var isValidBST = function(root) {
+  const tree = buildTree(root)
+
+};
+
+// ---- level 1 ----------------------------------------------------------
+// Given helpers, no need to edit. Every node starts with next = null. Level 3
+// sets it, and nextRows reads the tree back through those links so the judge
+// can check them.
 
 function TreeNode(val, left, right) {
   this.val = val === undefined ? 0 : val
@@ -57,45 +102,3 @@ function nextRows(root) {
   }
   return rows
 }
-
-// ---- level 1 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {number}
- */
-var diameterOfBinaryTree = function(root) {
-  const tree = buildTree(root)
-
-};
-
-// ---- level 2 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {number[][]}
- */
-var zigzagLevelOrder = function(root) {
-  const tree = buildTree(root)
-
-};
-
-// ---- level 3 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {number[][]}
- */
-var connect = function(root) {
-  const tree = buildTree(root)
-  // Set next on every node, then leave this return as it is.
-
-  return nextRows(tree)
-};
-
-// ---- level 4 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {boolean}
- */
-var isValidBST = function(root) {
-  const tree = buildTree(root)
-
-};

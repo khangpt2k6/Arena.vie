@@ -1,6 +1,39 @@
-// Arena has no tree type, so each function receives the tree the way LeetCode
-// prints it: a level order array with null for a missing child. buildTree
-// turns that array into TreeNode objects, so the rest is ordinary tree code.
+// Each function gets the tree as LeetCode prints it: a level order array with
+// null for a missing child. Call buildTree(root) to get TreeNode objects.
+// TreeNode and buildTree are given at the bottom of the file.
+
+// ---- level 1 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {number[]}
+ */
+var rightSideView = function(root) {
+  const tree = buildTree(root)
+
+};
+
+// ---- level 2 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {number[][]}
+ */
+var verticalOrder = function(root) {
+  const tree = buildTree(root)
+
+};
+
+// ---- level 3 ----------------------------------------------------------
+/**
+ * @param {(number|null)[]} root
+ * @return {number[][]}
+ */
+var verticalTraversal = function(root) {
+  const tree = buildTree(root)
+
+};
+
+// ---- level 1 ----------------------------------------------------------
+// Given helpers, no need to edit.
 
 function TreeNode(val, left, right) {
   this.val = val === undefined ? 0 : val
@@ -33,33 +66,3 @@ function buildTree(values) {
   }
   return root
 }
-
-// ---- level 1 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {number[]}
- */
-var rightSideView = function(root) {
-  const tree = buildTree(root)
-
-};
-
-// ---- level 2 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {number[][]}
- */
-var verticalOrder = function(root) {
-  const tree = buildTree(root)
-
-};
-
-// ---- level 3 ----------------------------------------------------------
-/**
- * @param {(number|null)[]} root
- * @return {number[][]}
- */
-var verticalTraversal = function(root) {
-  const tree = buildTree(root)
-
-};

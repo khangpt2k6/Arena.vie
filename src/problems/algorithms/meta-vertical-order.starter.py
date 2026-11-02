@@ -1,6 +1,27 @@
-# Arena has no tree type, so each method receives the tree the way LeetCode
-# prints it: a level order list with None for a missing child. build_tree
-# turns that list into TreeNode objects, so the rest is ordinary tree code.
+# Each method gets the tree as LeetCode prints it: a level order list with
+# None for a missing child. Call build_tree(root) to get TreeNode objects.
+# TreeNode and build_tree are given at the bottom of the file.
+
+
+class Solution:
+    # ---- level 1 ----------------------------------------------------------
+    def rightSideView(self, root: List[Optional[int]]) -> List[int]:
+        tree = build_tree(root)
+        pass
+
+    # ---- level 2 ----------------------------------------------------------
+    def verticalOrder(self, root: List[Optional[int]]) -> List[List[int]]:
+        tree = build_tree(root)
+        pass
+
+    # ---- level 3 ----------------------------------------------------------
+    def verticalTraversal(self, root: List[Optional[int]]) -> List[List[int]]:
+        tree = build_tree(root)
+        pass
+
+
+# ---- level 1 ----------------------------------------------------------
+# Given helpers, no need to edit.
 
 
 class TreeNode:
@@ -27,20 +48,3 @@ def build_tree(values: List[Optional[int]]) -> Optional[TreeNode]:
             queue.append(node.right)
         i += 1
     return root
-
-
-class Solution:
-    # ---- level 1 ----------------------------------------------------------
-    def rightSideView(self, root: List[Optional[int]]) -> List[int]:
-        tree = build_tree(root)
-        pass
-
-    # ---- level 2 ----------------------------------------------------------
-    def verticalOrder(self, root: List[Optional[int]]) -> List[List[int]]:
-        tree = build_tree(root)
-        pass
-
-    # ---- level 3 ----------------------------------------------------------
-    def verticalTraversal(self, root: List[Optional[int]]) -> List[List[int]]:
-        tree = build_tree(root)
-        pass
