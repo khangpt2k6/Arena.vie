@@ -1,5 +1,5 @@
 {
   "levels": [
-    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "hot" }, "hide": ["0", "1"] }, "name": "maximumSafenessFactor", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" }
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "hot" } }, "name": "maximumSafenessFactor", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" }
   ]
 }

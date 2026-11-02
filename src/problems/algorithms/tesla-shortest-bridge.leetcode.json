@@ -1,10 +1,10 @@
 {
   "levels": [
-    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" }, "hide": ["0", "1"] }, "name": "shortestBridge", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
-    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" }, "hide": ["0", "1"] }, "name": "shortestBridgeAny", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" } }, "name": "shortestBridge", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" } }, "name": "shortestBridgeAny", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
     {
       "kind": "function",
-      "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" }, "hide": ["0", "1"], "marks": { "start": "cool", "goal": "goal" } },
+      "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" }, "marks": { "start": "cool", "goal": "goal" } },
       "name": "minFlipsToGoal",
       "params": [{ "name": "grid", "type": "integer[][]" }, { "name": "start", "type": "integer[]" }, { "name": "goal", "type": "integer[]" }],
       "returns": "integer"

@@ -1,7 +1,7 @@
 {
   "levels": [
-    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" }, "hide": ["0", "1"] }, "name": "numIslands", "params": [{ "name": "grid", "type": "character[][]" }], "returns": "integer" },
-    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" }, "hide": ["0", "1"] }, "name": "maxAreaOfIsland", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" } }, "name": "numIslands", "params": [{ "name": "grid", "type": "character[][]" }], "returns": "integer" },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" } }, "name": "maxAreaOfIsland", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" },
     {
       "kind": "function",
       "diagram": { "kind": "grid", "rows": "m", "cols": "n", "cells": "positions" },

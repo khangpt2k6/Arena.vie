@@ -2,18 +2,18 @@
   "levels": [
     {
       "kind": "function",
-      "diagram": { "kind": "grid", "grid": "city", "shade": { "X": "dark", "D": "brand" }, "hide": ["X"], "marks": { "locations": "hot" } },
+      "diagram": { "kind": "grid", "grid": "city", "shade": { "X": "dark", "D": "brand" }, "marks": { "locations": "hot" } },
       "name": "closestDashMart",
       "params": [{ "name": "city", "type": "character[][]" }, { "name": "locations", "type": "integer[][]" }],
       "returns": "integer[]"
     },
     {
       "kind": "function",
-      "diagram": { "kind": "grid", "grid": "city", "shade": { "X": "dark", "D": "brand" }, "hide": ["X"], "marks": { "locations": "hot" } },
+      "diagram": { "kind": "grid", "grid": "city", "shade": { "X": "dark", "D": "brand" }, "marks": { "locations": "hot" } },
       "name": "closestDashMartAnywhere",
       "params": [{ "name": "city", "type": "character[][]" }, { "name": "locations", "type": "integer[][]" }],
       "returns": "integer[]"
     },
-    { "kind": "function", "diagram": { "kind": "grid", "grid": "city", "shade": { "X": "dark", "D": "brand", "C": "goal" }, "hide": ["X"] }, "name": "busiestDashMart", "params": [{ "name": "city", "type": "character[][]" }], "returns": "integer[]" }
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "city", "shade": { "X": "dark", "D": "brand", "C": "goal" } }, "name": "busiestDashMart", "params": [{ "name": "city", "type": "character[][]" }], "returns": "integer[]" }
   ]
 }
