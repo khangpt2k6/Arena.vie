@@ -211,12 +211,6 @@ RULES = {
         "input_forbidden": {1: ['"advance"', '"putWithTtl"', '"stats"', '"resize"'], 2: ['"stats"', '"resize"']},
         "input_required": {2: '"putWithTtl"', 3: '"stats"'},
     },
-    "microsoft-string-decompression": {
-        "forbidden": {},
-        "required": {},
-        "input_forbidden": {1: ["}{", "}/{", "{a-", "{A-", ",a-"], 2: [";"]},
-        "input_required": {2: "}/{", 3: ";"},
-    },
     "microsoft-top-k-frequent": {
         "forbidden": {},
         "required": {},
