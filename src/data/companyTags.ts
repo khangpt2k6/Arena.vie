@@ -222,6 +222,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'rippling-access-manager', tier: 'unlikely', why: 'SDE-1 LLD rounds Aug 2025 to Feb 2026' },
   ],
   microsoft: [
+    { slug: 'microsoft-string-decompression', tier: 'likely', why: 'Azure intern final, Nov 2026: the most recent intern report, prompt shared by the candidate' },
     { slug: 'microsoft-valid-parentheses', tier: 'likely', why: 'Three US intern finals 2024 to 2025 plus two Israel variants, #2 on the 30 day LeetCode list' },
     { slug: 'microsoft-lru-ttl-cache', tier: 'likely', why: 'US intern finals Nov and Dec 2024 ("LRU cache level design"), and the 2026 Azure Storage loop asked LRU with TTL' },
     { slug: 'microsoft-linked-list', tier: 'likely', why: 'The most consistent intern topic: build a linked list from scratch (Redmond Sep 2025, Aug 2026), reverse it (many reports)' },

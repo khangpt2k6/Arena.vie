@@ -47,6 +47,7 @@ import { microsoftTopKFrequent } from './algorithms/microsoft-top-k-frequent'
 import { microsoftLinkedList } from './algorithms/microsoft-linked-list'
 import { microsoftStreamStats } from './algorithms/microsoft-stream-stats'
 import { microsoftLongestSubstring } from './algorithms/microsoft-longest-substring'
+import { microsoftStringDecompression } from './algorithms/microsoft-string-decompression'
 import { stripeMerchantAlerts } from './algorithms/stripe-merchant-alerts'
 import { stripeInvoiceReconciliation } from './algorithms/stripe-invoice-reconciliation'
 import { amazonServerPower } from './algorithms/amazon-server-power'
@@ -323,6 +324,7 @@ export const problems: Problem[] = [
   microsoftLinkedList,
   microsoftStreamStats,
   microsoftLongestSubstring,
+  microsoftStringDecompression,
   amazonFlashSale,
   amazonTaskCooldown,
   amazonAutocomplete,

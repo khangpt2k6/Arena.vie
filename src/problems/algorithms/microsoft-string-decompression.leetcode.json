@@ -1,0 +1,13 @@
+{
+  "levels": [
+    { "kind": "function", "name": "expand", "params": [{ "name": "s", "type": "string" }], "returns": "list<string>" },
+    { "kind": "function", "name": "expand", "params": [{ "name": "s", "type": "string" }], "returns": "list<string>" },
+    { "kind": "function", "name": "expandAll", "params": [{ "name": "s", "type": "string" }], "returns": "list<list<string>>" },
+    {
+      "kind": "function",
+      "name": "kthExpansion",
+      "params": [{ "name": "s", "type": "string" }, { "name": "k", "type": "long" }],
+      "returns": "string"
+    }
+  ]
+}
