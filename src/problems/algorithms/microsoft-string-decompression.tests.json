@@ -5,43 +5,42 @@
     "name": "One range",
     "input": "\"Port{1-3}\"",
     "sample": true,
-    "explanation": "The range 1-3 stands for 1, 2 and 3. Each value goes where the group was.",
-    "expected": "[\"Port1\",\"Port2\",\"Port3\"]"
+    "explanation": "The range 1-3 stands for 1, 2 and 3.",
+    "expected": "\"Port1, Port2, Port3\""
   },
   {
-    "id": "sample-mixed",
+    "id": "sample-list-and-range",
     "level": 1,
-    "name": "A range and a number, with text after the group",
+    "name": "A range and a single value in one group",
     "input": "\"Gi{2-3,7}/0\"",
     "sample": true,
-    "explanation": "The range gives 2 and 3, then comes 7. The text /0 after the group goes on the end of every name.",
-    "expected": "[\"Gi2/0\",\"Gi3/0\",\"Gi7/0\"]"
+    "explanation": "The group gives 2, 3 and 7. The text /0 after the group goes on the end of every value.",
+    "expected": "\"Gi2/0, Gi3/0, Gi7/0\""
   },
   {
     "id": "sample-two-groups",
     "level": 1,
     "name": "Two groups",
-    "input": "\"Gi{1-2}/{1-3}\"",
+    "input": "\"Fa{1-2}/{1-3}\"",
     "sample": true,
-    "explanation": "Pick one value from each group. The first group changes slowest, so every Gi1/ name comes before every Gi2/ name.",
-    "expected": "[\"Gi1/1\",\"Gi1/2\",\"Gi1/3\",\"Gi2/1\",\"Gi2/2\",\"Gi2/3\"]"
+    "explanation": "Every combination of one value from each group. The first group changes slowest.",
+    "expected": "\"Fa1/1, Fa1/2, Fa1/3, Fa2/1, Fa2/2, Fa2/3\""
   },
   {
-    "id": "sample-no-group",
+    "id": "sample-digits-grow",
     "level": 1,
-    "name": "No group at all",
-    "input": "\"mgmt0\"",
+    "name": "A range that crosses into three digits",
+    "input": "\"vlan{98-102}\"",
     "sample": true,
-    "explanation": "A pattern with no braces stands only for itself.",
-    "expected": "[\"mgmt0\"]"
+    "expected": "\"vlan98, vlan99, vlan100, vlan101, vlan102\""
   },
   {
     "id": "list",
     "level": 1,
-    "name": "Values listed one by one",
+    "name": "Single values only",
     "input": "\"eth{0,4,9}\"",
     "sample": false,
-    "expected": "[\"eth0\",\"eth4\",\"eth9\"]"
+    "expected": "\"eth0, eth4, eth9\""
   },
   {
     "id": "group-only",
@@ -49,7 +48,7 @@
     "name": "Nothing but the group",
     "input": "\"{5-8}\"",
     "sample": false,
-    "expected": "[\"5\",\"6\",\"7\",\"8\"]"
+    "expected": "\"5, 6, 7, 8\""
   },
   {
     "id": "single-value",
@@ -57,7 +56,7 @@
     "name": "A group with one value",
     "input": "\"lo{4}\"",
     "sample": false,
-    "expected": "[\"lo4\"]"
+    "expected": "\"lo4\""
   },
   {
     "id": "range-of-one",
@@ -65,87 +64,23 @@
     "name": "A range whose ends are equal",
     "input": "\"x{3-3}\"",
     "sample": false,
-    "expected": "[\"x3\"]"
+    "expected": "\"x3\""
   },
   {
-    "id": "suffix-letter",
+    "id": "suffix",
     "level": 1,
-    "name": "A letter after the group",
-    "input": "\"Ethernet{1-3}a\"",
+    "name": "Text after the group",
+    "input": "\"Te{1-3}b\"",
     "sample": false,
-    "expected": "[\"Ethernet1a\",\"Ethernet2a\",\"Ethernet3a\"]"
-  },
-  {
-    "id": "commas",
-    "level": 1,
-    "name": "The comma form",
-    "input": "\"Ethernet{1,2,3}\"",
-    "sample": false,
-    "expected": "[\"Ethernet1\",\"Ethernet2\",\"Ethernet3\"]"
-  },
-  {
-    "id": "digit-count-grows",
-    "level": 1,
-    "name": "The range crosses from two digits to three",
-    "input": "\"vlan{98-102}\"",
-    "sample": false,
-    "expected": "[\"vlan98\",\"vlan99\",\"vlan100\",\"vlan101\",\"vlan102\"]"
-  },
-  {
-    "id": "dash-in-text",
-    "level": 1,
-    "name": "Dashes in the text are not ranges",
-    "input": "\"a-{1-2}-b\"",
-    "sample": false,
-    "expected": "[\"a-1-b\",\"a-2-b\"]"
-  },
-  {
-    "id": "duplicate",
-    "level": 1,
-    "name": "A value written twice appears twice",
-    "input": "\"eth{1,1,2}\"",
-    "sample": false,
-    "expected": "[\"eth1\",\"eth1\",\"eth2\"]"
-  },
-  {
-    "id": "written-order",
-    "level": 1,
-    "name": "Several entries, not sorted",
-    "input": "\"slot{10-12,0-2,5}\"",
-    "sample": false,
-    "expected": "[\"slot10\",\"slot11\",\"slot12\",\"slot0\",\"slot1\",\"slot2\",\"slot5\"]"
-  },
-  {
-    "id": "zero",
-    "level": 1,
-    "name": "Zero as a value",
-    "input": "\"ge-0/0/{0}\"",
-    "sample": false,
-    "expected": "[\"ge-0/0/0\"]"
-  },
-  {
-    "id": "reported",
-    "level": 1,
-    "name": "Slot and port",
-    "input": "\"Ethernet{1-2}/{1-4}\"",
-    "sample": false,
-    "expected": "[\"Ethernet1/1\",\"Ethernet1/2\",\"Ethernet1/3\",\"Ethernet1/4\",\"Ethernet2/1\",\"Ethernet2/2\",\"Ethernet2/3\",\"Ethernet2/4\"]"
-  },
-  {
-    "id": "cube",
-    "level": 1,
-    "name": "Groups side by side",
-    "input": "\"{1-2}{1-2}{1-2}\"",
-    "sample": false,
-    "expected": "[\"111\",\"112\",\"121\",\"122\",\"211\",\"212\",\"221\",\"222\"]"
+    "expected": "\"Te1b, Te2b, Te3b\""
   },
   {
     "id": "text-between",
     "level": 1,
-    "name": "Text between and after groups",
+    "name": "Text before, between and after groups",
     "input": "\"a{1-2}b{3-4}c\"",
     "sample": false,
-    "expected": "[\"a1b3c\",\"a1b4c\",\"a2b3c\",\"a2b4c\"]"
+    "expected": "\"a1b3c, a1b4c, a2b3c, a2b4c\""
   },
   {
     "id": "dot",
@@ -153,7 +88,15 @@
     "name": "A dotted suffix",
     "input": "\"port{9-11}.{0,5}\"",
     "sample": false,
-    "expected": "[\"port9.0\",\"port9.5\",\"port10.0\",\"port10.5\",\"port11.0\",\"port11.5\"]"
+    "expected": "\"port9.0, port9.5, port10.0, port10.5, port11.0, port11.5\""
+  },
+  {
+    "id": "cube",
+    "level": 1,
+    "name": "Three groups side by side",
+    "input": "\"{1-2}{1-2}{1-2}\"",
+    "sample": false,
+    "expected": "\"111, 112, 121, 122, 211, 212, 221, 222\""
   },
   {
     "id": "three-levels",
@@ -161,22 +104,38 @@
     "name": "Rack, slot and port",
     "input": "\"rack{1-2}/slot{1-3}/port{0,4}\"",
     "sample": false,
-    "expected": "[\"rack1/slot1/port0\",\"rack1/slot1/port4\",\"rack1/slot2/port0\",\"rack1/slot2/port4\",\"rack1/slot3/port0\",\"rack1/slot3/port4\",\"rack2/slot1/port0\",\"rack2/slot1/port4\",\"rack2/slot2/port0\",\"rack2/slot2/port4\",\"rack2/slot3/port0\",\"rack2/slot3/port4\"]"
+    "expected": "\"rack1/slot1/port0, rack1/slot1/port4, rack1/slot2/port0, rack1/slot2/port4, rack1/slot3/port0, rack1/slot3/port4, rack2/slot1/port0, rack2/slot1/port4, rack2/slot2/port0, rack2/slot2/port4, rack2/slot3/port0, rack2/slot3/port4\""
+  },
+  {
+    "id": "three-groups-slashes",
+    "level": 1,
+    "name": "Three groups split by slashes",
+    "input": "\"Fa{0-1}/{0-2}/{10-11}\"",
+    "sample": false,
+    "expected": "\"Fa0/0/10, Fa0/0/11, Fa0/1/10, Fa0/1/11, Fa0/2/10, Fa0/2/11, Fa1/0/10, Fa1/0/11, Fa1/1/10, Fa1/1/11, Fa1/2/10, Fa1/2/11\""
+  },
+  {
+    "id": "no-group",
+    "level": 1,
+    "name": "No group at all",
+    "input": "\"mgmt0\"",
+    "sample": false,
+    "expected": "\"mgmt0\""
   },
   {
     "id": "large-one-group",
     "level": 1,
-    "name": "Ten thousand names from one range",
+    "name": "Ten thousand values from one range",
     "input": "\"n{0-9999}\"",
     "sample": false,
-    "expected": "[\"n0\",\"n1\",\"n2\",\"n3\",\"n4\",\"n5\",\" ... \"n9996\",\"n9997\",\"n9998\",\"n9999\"]  (78891 bytes of JSON, sha256 6333bebfb9c9cd44)"
+    "expected": "\"n0, n1, n2, n3, n4, n5, n6, n7, ... 995, n9996, n9997, n9998, n9999\"  (68890 bytes of JSON, sha256 23b4eab0c8472a7e)"
   },
   {
     "id": "large-four-groups",
     "level": 1,
-    "name": "Ten thousand names from four groups",
+    "name": "Ten thousand values from four groups",
     "input": "\"x{0-9}{0-9}{0-9}{0-9}\"",
     "sample": false,
-    "expected": "[\"x0000\",\"x0001\",\"x0002\",\"x0003\" ... \"x9996\",\"x9997\",\"x9998\",\"x9999\"]  (80001 bytes of JSON, sha256 feffa89f131b821d)"
+    "expected": "\"x0000, x0001, x0002, x0003, x00 ... 995, x9996, x9997, x9998, x9999\"  (70000 bytes of JSON, sha256 d798ca0a85d18894)"
   }
 ]

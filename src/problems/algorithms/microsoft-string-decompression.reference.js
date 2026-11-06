@@ -1,7 +1,7 @@
 // Interface names written compactly, the way switch configs list ports:
 // Ethernet{1-2}/{1-4} stands for Ethernet1/1 through Ethernet2/4. Parse the
 // pattern once into groups, where literal text is a group with one value,
-// then expand that structure as the product of its groups.
+// then expand that structure as the product of its groups and format it.
 
 // The values one brace entry stands for: 7, or a range such as 1-3.
 function parseEntry(entry) {
@@ -35,11 +35,11 @@ function parsePattern(pattern) {
 
 /**
  * @param {string} s
- * @return {string[]}
+ * @return {string}
  */
-var expand = function(s) {
+var decompress = function(s) {
   // Odometer order: the outer loop runs over the names built so far, so the
-  // first group changes slowest.
+  // first group changes slowest. Format only at the very end.
   let results = ['']
   for (const values of parsePattern(s)) {
     const next = []
@@ -48,5 +48,5 @@ var expand = function(s) {
     }
     results = next
   }
-  return results
+  return results.join(', ')
 }

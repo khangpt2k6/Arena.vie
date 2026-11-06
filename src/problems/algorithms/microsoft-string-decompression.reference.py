@@ -1,7 +1,7 @@
 # Interface names written compactly, the way switch configs list ports:
 # Ethernet{1-2}/{1-4} stands for Ethernet1/1 through Ethernet2/4. Parse the
 # pattern once into groups, where literal text is a group with one value,
-# then expand that structure as the product of its groups.
+# then expand that structure as the product of its groups and format it.
 
 
 def parse_entry(entry):
@@ -34,10 +34,10 @@ def parse(pattern):
 
 
 class Solution:
-    def expand(self, s: str) -> List[str]:
+    def decompress(self, s: str) -> str:
         # Odometer order: the outer loop runs over the names built so far,
-        # so the first group changes slowest.
+        # so the first group changes slowest. Format only at the very end.
         results = [""]
         for values in parse(s):
             results = [prefix + v for prefix in results for v in values]
-        return results
+        return ", ".join(results)

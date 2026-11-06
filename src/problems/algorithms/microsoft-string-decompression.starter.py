@@ -1,3 +1,3 @@
 class Solution:
-    def expand(self, s: str) -> List[str]:
+    def decompress(self, s: str) -> str:
         pass

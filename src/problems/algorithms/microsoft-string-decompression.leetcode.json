@@ -1,5 +1,5 @@
 {
   "levels": [
-    { "kind": "function", "name": "expand", "params": [{ "name": "s", "type": "string" }], "returns": "list<string>" }
+    { "kind": "function", "name": "decompress", "params": [{ "name": "s", "type": "string" }], "returns": "string" }
   ]
 }

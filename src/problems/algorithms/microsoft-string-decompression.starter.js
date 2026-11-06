@@ -1,7 +1,7 @@
 /**
  * @param {string} s
- * @return {string[]}
+ * @return {string}
  */
-var expand = function(s) {
+var decompress = function(s) {
 
 };
