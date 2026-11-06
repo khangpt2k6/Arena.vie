@@ -12,22 +12,27 @@ const source = `
 <p>Reported from a Microsoft Azure SWE intern final in November 2026. A
 candidate shared the prompt in a Discord study group after being rejected,
 saying they had given the optimal solution. The statement here is that
-prompt word for word, including its third example, whose output stops after
-the first part and fits no single reading. Asking about it is part of the
-round.</p>
-<p>The test cases are this site's. They only judge what the prompt pins
-down: numeric ranges and comma lists, text around the groups, several groups
-in the order of the last example, and the output as one string with values
-separated by a comma and a space. Letters and the <code>;</code> are left to
-the follow-ups in the editorial, as the prompt's "initially focus on
-handling numeric ranges" suggests.</p>
-<p>No public post of it turned up on 5 November 2026: not on Reddit,
-LeetCode Discuss or Glassdoor, and not among the 559 Microsoft questions on
-PracHub. A 1point3acres thread titled "Microsoft Software Engineer Tech
-Phone Screen: String Decompression Challenge" (full time) may be the same
-question, but its body is behind a paid membership. The syntax matches
-interface range commands on network switches, which Azure networking teams
-work with.</p>
+prompt word for word, minus its example list. The examples shown are this
+site's tests.</p>
+<p>The tests only judge what the prompt pins down: numeric ranges and comma
+lists, text around the groups, several groups with the first one changing
+slowest, and the output as one string with values separated by a comma and
+a space. Letters and the <code>;</code> are left to the follow-ups in the
+editorial, as the prompt's "initially focus on handling numeric ranges"
+suggests.</p>
+<p>No public post of it turned up on 5 and 6 November 2026: not on Reddit,
+LeetCode Discuss or Glassdoor, not among the 559 Microsoft questions on
+PracHub, and no search hit for exact lines of the prompt. A 1point3acres
+thread titled "Microsoft Software Engineer Tech Phone Screen: String
+Decompression Challenge" (full time) may be the same question, but its body
+is behind a paid membership.</p>
+<p>The closest real tool is the <code>range_expand</code> filter in Arista
+AVD, which network teams use to list switch ports. It turns
+<code>Eth1-2/3-5,5/1-2</code> into <code>Eth1/3, Eth1/4, Eth1/5, Eth2/3,
+Eth2/4, Eth2/5, Eth5/1, Eth5/2</code>: the same product with the first range
+changing slowest, commas separating whole names, and the prefix carried over
+to <code>5/1-2</code>. It is a fair guess at what this prompt's
+<code>,</code> and <code>;</code> were meant to do.</p>
 `
 
 export const microsoftStringDecompression: Problem = {
@@ -56,7 +61,7 @@ export const microsoftStringDecompression: Problem = {
       minutes: 30,
       title: 'String decompression',
       goal: 'Turn Ethernet{1-3} into Ethernet1, Ethernet2, Ethernet3',
-      description: 'The prompt from the intern final, word for word.',
+      description: 'The prompt from the intern final, word for word, without its examples.',
       statement: `
 <p><strong>Problem Statement:</strong><br>
 Develop a string decompression tool capable of handling input strings with
@@ -76,24 +81,16 @@ combinations of values as per the specified format.<br>
   <li>Ensure the output is correctly formatted and includes all possible expanded value combinations.</li>
   <li>Initially focus on handling numeric ranges.</li>
 </ol>
-<p><strong>Examples:</strong></p>
-<ul>
-  <li>Input: <code>Ethernet{1-3}</code><br>Output: <code>Ethernet1, Ethernet2, Ethernet3</code></li>
-  <li>Input: <code>Ethernet{1,2,3}</code><br>Output: <code>Ethernet1, Ethernet2, Ethernet3</code></li>
-  <li>Input: <code>Ethernet{1,2,3};etp1,etpb</code><br>Output: <code>Ethernet1, Ethernet2, Ethernet3;</code></li>
-  <li>Input: <code>Ethernet{1-3}a</code><br>Output: <code>Ethernet1a, Ethernet2a, Ethernet3a</code></li>
-  <li>Input: <code>Ethernet{1-2}/{1-4}</code><br>Output: <code>Ethernet1/1, Ethernet1/2, Ethernet1/3, Ethernet1/4, Ethernet2/1, Ethernet2/2, Ethernet2/3, Ethernet2/4</code></li>
-</ul>
 <!-- examples -->
 `,
     },
   ],
   hints: [
-    'Before coding, ask about what the prompt leaves open: what the ; example should print, whether letters matter yet, and whether values are ever repeated or out of order.',
+    'Before coding, ask about what the prompt leaves open: what ; does and how its output looks, whether letters matter yet, and whether values are ever repeated or out of order.',
     'Walk the input with an index. At "{", find the matching "}" and split what is between on commas. Anywhere else, read literal text up to the next "{".',
     'An entry with "-" in it is a range. Split it once, turn both ends into integers, and include hi: range(lo, hi + 1) in Python.',
     'Treat a run of literal text as a group with exactly one value. Then the input is just a list of groups, and there is only one thing to expand.',
-    'Build the combinations from [""]: for each group, extend every string built so far by every value of the group. Loop over the built strings on the outside so the first group changes slowest, as in the last example.',
+    'Build the combinations from [""]: for each group, extend every string built so far by every value of the group. Loop over the built strings on the outside so the first group changes slowest, as in the two group example.',
     'Format once at the end: join the strings with a comma and a space.',
   ],
   editorial: `
@@ -111,9 +108,9 @@ for:</p>
 
 <h3>Clarify before you write anything</h3>
 <ul>
-  <li><strong>What should the <code>;</code> example print?</strong> Its output stops after the first part. Ask whether <code>;</code> separates independent patterns, and whether <code>etp1,etpb</code> is two plain values.</li>
+  <li><strong>What does <code>;</code> do?</strong> The prompt says it divides groups but never shows it. Ask whether it separates independent patterns, such as <code>Ethernet{1-3};lo0</code>, and how their outputs are joined.</li>
   <li><strong>Letters now or later?</strong> The prompt allows letter ranges but says to start with numbers. Confirm, and say how letters would slot in.</li>
-  <li><strong>Which order with two groups?</strong> The last example puts every <code>Ethernet1/</code> value before every <code>Ethernet2/</code> value, so the first group changes slowest.</li>
+  <li><strong>Which order with two groups?</strong> The two group example puts every <code>Fa1/</code> value before every <code>Fa2/</code> value, so the first group changes slowest. Arista's <code>range_expand</code> uses the same order.</li>
   <li><strong>Duplicates, unsorted lists, descending ranges, leading zeros?</strong> None of them is in the examples. Ask, or state what you assume.</li>
   <li><strong>The output format.</strong> The examples print one string, values separated by a comma and a space. Build a list and join it once at the end.</li>
 </ul>
@@ -173,6 +170,7 @@ the rest) is just as good and some interviewers expect it.</p>
 <ul>
   <li><strong>Letter ranges.</strong> <code>{a-c}</code>. If <code>lo</code> is not all digits, step with <code>ord</code> and <code>chr</code> (<code>charCodeAt</code> and <code>String.fromCharCode</code>). Only <code>parse_entry</code> changes, which is the payoff of parsing first.</li>
   <li><strong>The <code>;</code>.</strong> <code>Port{1-2};lo0,lo{5-6}</code>. Split on <code>;</code> into parts, then split each part on commas only where a brace depth counter is zero, trim, decompress each piece, and join the parts with <code>"; "</code>. <code>s.split(",")</code> would cut <code>eth{1,3}</code> in half.</li>
+  <li><strong>Prefix carry over.</strong> In Arista's <code>range_expand</code>, <code>Eth1-2/3-5,5/1-2</code> ends with <code>Eth5/1, Eth5/2</code>: a comma item with no name of its own borrows the last one. Keep the last prefix seen and put it in front of any item that starts with a digit.</li>
   <li><strong>Too large to list.</strong> <code>port{1-1000000000}</code>. Store each range as a start and a size instead of its values. Return a generator (<code>yield</code>) so a caller can stream values, or count with a product of group sizes. The k-th value needs no list at all: read <code>k</code> as a mixed radix number with the last group as the lowest digit, <code>k % size</code> picks its value, <code>k // size</code> moves one group left.</li>
   <li><strong>Zero padding.</strong> <code>{01-10}</code> should probably give <code>01</code> to <code>10</code>. Keep the width of <code>lo</code> and pad with <code>zfill</code> or <code>padStart</code>.</li>
   <li><strong>Descending ranges.</strong> <code>{5-1}</code>: count down, or reject it. Ask.</li>
