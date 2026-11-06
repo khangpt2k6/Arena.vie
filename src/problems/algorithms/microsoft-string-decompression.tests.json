@@ -35,6 +35,15 @@
     "expected": "\"vlan98, vlan99, vlan100, vlan101, vlan102\""
   },
   {
+    "id": "sample-parts",
+    "level": 1,
+    "name": "Parts split by ;",
+    "input": "\"Port{1-2};lo0,lo{5-6}\"",
+    "sample": true,
+    "explanation": "The ; splits the input into two parts. Inside a part, a comma outside braces starts a new name. Names in a part are joined with a comma and a space, and the parts with a semicolon and a space.",
+    "expected": "\"Port1, Port2; lo0, lo5, lo6\""
+  },
+  {
     "id": "list",
     "level": 1,
     "name": "Single values only",
@@ -137,5 +146,61 @@
     "input": "\"x{0-9}{0-9}{0-9}{0-9}\"",
     "sample": false,
     "expected": "\"x0000, x0001, x0002, x0003, x00 ... 995, x9996, x9997, x9998, x9999\"  (70000 bytes of JSON, sha256 d798ca0a85d18894)"
+  },
+  {
+    "id": "prompt-parts",
+    "level": 1,
+    "name": "The prompt's own ; example",
+    "input": "\"Ethernet{1,2,3};etp1,etpb\"",
+    "sample": false,
+    "expected": "\"Ethernet1, Ethernet2, Ethernet3; etp1, etpb\""
+  },
+  {
+    "id": "comma-outside",
+    "level": 1,
+    "name": "Comma outside braces, no ;",
+    "input": "\"eth{1-2},mgmt0\"",
+    "sample": false,
+    "expected": "\"eth1, eth2, mgmt0\""
+  },
+  {
+    "id": "comma-inside-and-outside",
+    "level": 1,
+    "name": "Commas inside and outside braces",
+    "input": "\"Gi{1,3},Gi{5-6}/0\"",
+    "sample": false,
+    "expected": "\"Gi1, Gi3, Gi5/0, Gi6/0\""
+  },
+  {
+    "id": "three-parts",
+    "level": 1,
+    "name": "Three parts",
+    "input": "\"a{1-2};b;c{3,5}\"",
+    "sample": false,
+    "expected": "\"a1, a2; b; c3, c5\""
+  },
+  {
+    "id": "plain-parts",
+    "level": 1,
+    "name": "Parts with no braces",
+    "input": "\"lo0;mgmt0,mgmt1\"",
+    "sample": false,
+    "expected": "\"lo0; mgmt0, mgmt1\""
+  },
+  {
+    "id": "product-in-part",
+    "level": 1,
+    "name": "Two groups in the second part",
+    "input": "\"Po{1-2};Et{1-2}/{1-2},Et9/9\"",
+    "sample": false,
+    "expected": "\"Po1, Po2; Et1/1, Et1/2, Et2/1, Et2/2, Et9/9\""
+  },
+  {
+    "id": "large-parts",
+    "level": 1,
+    "name": "Two large parts",
+    "input": "\"x{0-4999};y{0-4999}\"",
+    "sample": false,
+    "expected": "\"x0, x1, x2, x3, x4, x5, x6, x7, ... 995, y4996, y4997, y4998, y4999\"  (67780 bytes of JSON, sha256 2d7c12cf0f1e784c)"
   }
 ]
