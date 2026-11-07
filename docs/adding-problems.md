@@ -89,12 +89,20 @@ without giving away the logic.
 ## 4. Levels, and when not to use them
 
 Most problems are a single stage: one description, one set of tests, `levels: []` in the metadata
-and `"level": 1` on every test. That is the right shape for LRU Cache, the parking lot, and every
-design pattern drill. Do not invent levels for them.
+and `"level": 1` on every test. That is the right shape for every design pattern drill. Do not invent
+levels for them.
 
-Levels are for the multi-level simulation track only, the format industry coding assessments use.
-There a single scenario grows across four stages, each one adding methods and changing the rules
-underneath, and each stage carries a lot of tests because the shape keeps moving.
+Levels are used in two places.
+
+- The multi-level simulation track, the format industry coding assessments use. A single scenario
+  grows across four stages, each one adding methods and changing the rules underneath, and each
+  stage carries a lot of tests because the shape keeps moving.
+- The classic OOP track, which is always exactly two parts, because a real design round always
+  gets to a follow-up. Part 1 is the core class in plain words. Part 2 is the follow-up the
+  interviewer asks next: either one more method, or the same methods with one new rule (late hits
+  in the hit counter, for example). Both parts are core, neither is stretch, and the page calls them
+  Part 1 and Part 2 instead of levels. Write the statements in plain, short sentences, and give
+  Part 2 a short "why this is harder" note that names the Part 1 shortcut the follow-up breaks.
 
 If you do build a tiered problem:
 

@@ -58,6 +58,8 @@ export interface CelebrationDetails {
    * flag rather than a second component.
    */
   tutorial?: boolean
+  /** What a level is called here, when it is not a level: a classic problem has parts. */
+  levelNoun?: string
   /**
    * Set when the level just cleared was the last core one and only stretch
    * levels remain. The interview's part is done, so the dialog says so instead
@@ -157,7 +159,7 @@ export function Celebration({
           {details.coreDone
             ? 'Core done'
             : details.unlockedLevel
-            ? `${details.tutorial ? 'Step' : 'Level'} ${details.levelsCleared} cleared`
+            ? `${details.levelNoun ?? (details.tutorial ? 'Step' : 'Level')} ${details.levelsCleared} cleared`
             : details.firstSolve
               ? 'First solve!'
               : details.tutorial
@@ -181,7 +183,7 @@ export function Celebration({
             ...(details.totalLevels > 1
               ? [
                   {
-                    label: details.tutorial ? 'Steps' : 'Levels',
+                    label: `${details.levelNoun ?? (details.tutorial ? 'Step' : 'Level')}s`,
                     value: `${details.levelsCleared}/${details.totalLevels}`,
                   },
                 ]

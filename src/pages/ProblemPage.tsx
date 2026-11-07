@@ -50,6 +50,7 @@ import { StepResults } from '../components/StepResults'
 import { TutorialPanel } from '../components/TutorialPanel'
 import { EmptyState } from '../components/ui/EmptyState'
 import { coreLevelCount } from '../lib/pacing'
+import { levelNoun } from '../lib/levelNoun'
 import { Owl } from '../components/Owl'
 
 // Monaco is a few megabytes, so it only loads once someone opens a problem.
@@ -593,6 +594,7 @@ export function ProblemPage() {
                 totalLevels,
                 firstSolve: !wasSolved,
                 tutorial: isTutorial,
+                levelNoun: levelNoun(problem.category),
                 coreDone:
                   outcome.levelsCleared < totalLevels &&
                   outcome.levelsCleared === coreLevelCount(problem),
@@ -905,6 +907,7 @@ export function ProblemPage() {
       <ConsolePanel
         samples={consoleSamples}
         tiered={totalLevels > 1}
+        levelNoun={problem ? levelNoun(problem.category) : undefined}
         result={result}
         running={running}
         liveCases={liveCases}

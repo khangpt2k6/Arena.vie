@@ -147,6 +147,8 @@ interface Props {
   samples: TestCase[]
   /** Multi level problems label each case with its level. */
   tiered: boolean
+  /** What a level is called on this problem. A classic problem has parts. */
+  levelNoun?: string
   result: JudgeResult | null
   running: boolean
   /** Cases that have finished while a run is still in flight. */
@@ -195,6 +197,7 @@ function inputHint(spec: LeetCodeSpec | undefined, level: number): string {
 export function ConsolePanel({
   samples,
   tiered,
+  levelNoun = 'Level',
   result,
   running,
   liveCases,
@@ -437,7 +440,7 @@ export function ConsolePanel({
                 <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
                   {tiered && (
                     <span className="chip bg-brand-soft py-0 text-[11px] text-ink ring-1 ring-inset ring-brand-ring/70">
-                      Level {sample.level}
+                      {levelNoun} {sample.level}
                     </span>
                   )}
                   <span className="font-medium">{sample.name}</span>
@@ -554,7 +557,7 @@ export function ConsolePanel({
                   <div className="ml-auto flex items-center gap-3">
                     {result.levelsCleared > 0 && (
                       <span className="chip animate-pop-in bg-brand text-on-brand">
-                        Level {result.levelsCleared} cleared
+                        {levelNoun} {result.levelsCleared} cleared
                       </span>
                     )}
                     {result.total > 0 && (
@@ -635,7 +638,7 @@ export function ConsolePanel({
                     <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
                       {tiered && (
                         <span className="chip bg-brand-soft py-0 text-[11px] text-ink ring-1 ring-inset ring-brand-ring/70">
-                          Level {selected.test.level}
+                          {levelNoun} {selected.test.level}
                         </span>
                       )}
                       <span className="font-medium text-ink-soft">{selected.test.name}</span>

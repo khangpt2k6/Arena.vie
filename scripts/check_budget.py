@@ -77,6 +77,10 @@ BUDGET = re.compile(r"^  budgetMinutes: (-?\d+),$", re.M)
 
 
 TIERED_CATEGORY_EXEMPT = re.compile(r"^  category: 'tutorial',$", re.M)
+# A classic design problem is a part and its follow-up. The real round always
+# gets to the follow-up, so neither part can be stretch, and the two together
+# are sized like the one sitting the problem was before it was split.
+TWO_PART = re.compile(r"^  category: 'classic',$", re.M)
 LEVELS_START = re.compile(r"^  levels: \[$", re.M)
 TOP_KEY = re.compile(r"^  [A-Za-z]+:", re.M)
 LEVEL = re.compile(r"^( +)level: (\d+),$", re.M)
@@ -182,7 +186,7 @@ def check_levels(slug, text, path, budget, failures, notes):
 
     size = reference_lines(path)
     stretched = [level for level, _, stretch in levels if stretch]
-    if size is not None and size > MAX_CORE_LINES and not stretched:
+    if size is not None and size > MAX_CORE_LINES and not stretched and not TWO_PART.search(text):
         failures.append(
             "%s: the reference is %d lines of code, over %d, and no level is "
             "marked stretch. That is more than an hour's typing; mark the later "

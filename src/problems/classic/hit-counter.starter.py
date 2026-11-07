@@ -1,8 +1,5 @@
 class HitCounter:
-    """Counts the hits in the last `window` seconds.
-
-    Timestamps passed to hit and get_hits never decrease.
-    """
+    """Counts the hits in the last `window` seconds."""
 
     def __init__(self, window: int = 300) -> None:
         raise NotImplementedError

@@ -1960,5 +1960,865 @@
         ]
       }
     ]
+  },
+  {
+    "id": "late-example",
+    "level": 2,
+    "name": "A late hit still counts, then leaves on time",
+    "sample": true,
+    "input": "New 10\nHit 8\nHit 3\nGet 9\nGet 13\nGet 18",
+    "expected": "get 9 2\nget 13 1\nget 18 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 9",
+        "out": [
+          "get 9 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "9"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 13",
+        "out": [
+          "get 13 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "13"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 18",
+        "out": [
+          "get 18 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "18"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-queue-trap",
+    "level": 2,
+    "name": "A late hit queued behind a newer one still expires on time",
+    "sample": true,
+    "input": "New 10\nHit 9\nHit 2\nGet 11\nGet 12\nGet 19",
+    "expected": "get 11 2\nget 12 1\nget 19 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 11",
+        "out": [
+          "get 11 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "11"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 12",
+        "out": [
+          "get 12 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "12"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 19",
+        "out": [
+          "get 19 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "19"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-same-second",
+    "level": 2,
+    "name": "Late hits join an earlier second and expire with it",
+    "sample": false,
+    "input": "New 10\nHit 5\nHit 9\nHit 5\nHit 5\nGet 9\nGet 14\nGet 15",
+    "expected": "get 9 4\nget 14 4\nget 15 1",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 9",
+        "out": [
+          "get 9 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "9"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 14",
+        "out": [
+          "get 14 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "14"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 15",
+        "out": [
+          "get 15 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "15"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-behind-newer",
+    "level": 2,
+    "name": "Two late hits behind a newer one leave one by one",
+    "sample": false,
+    "input": "New 5\nHit 10\nHit 6\nHit 7\nGet 10\nGet 11\nGet 12\nGet 15",
+    "expected": "get 10 3\nget 11 2\nget 12 1\nget 15 0",
+    "steps": [
+      {
+        "cmd": "New 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 10",
+        "out": [
+          "get 10 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "10"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 11",
+        "out": [
+          "get 11 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "11"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 12",
+        "out": [
+          "get 12 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "12"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 15",
+        "out": [
+          "get 15 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "15"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-after-get",
+    "level": 2,
+    "name": "A late hit after a get is counted",
+    "sample": false,
+    "input": "New 10\nHit 20\nGet 20\nHit 12\nGet 21\nGet 22\nGet 30",
+    "expected": "get 20 1\nget 21 2\nget 22 1\nget 30 0",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 20",
+        "out": [
+          "get 20 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "20"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "12"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 21",
+        "out": [
+          "get 21 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "21"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 22",
+        "out": [
+          "get 22 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "22"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 30",
+        "out": [
+          "get 30 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "30"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-edge",
+    "level": 2,
+    "name": "A hit window - 1 seconds late is inside the window",
+    "sample": false,
+    "input": "New 10\nHit 20\nHit 11\nGet 20\nGet 21",
+    "expected": "get 20 2\nget 21 1",
+    "steps": [
+      {
+        "cmd": "New 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 20",
+        "out": [
+          "get 20 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "20"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 21",
+        "out": [
+          "get 21 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "21"
+            ],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-mixed-burst",
+    "level": 2,
+    "name": "A shuffled burst over the default window",
+    "sample": false,
+    "input": "New\nHit 100\nHit 50\nHit 80\nHit 50\nHit 120\nHit 90\nGet 349\nGet 350\nGet 380\nGet 390\nGet 400\nGet 420",
+    "expected": "get 349 6\nget 350 4\nget 380 3\nget 390 2\nget 400 1\nget 420 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 80",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 120",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "120"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Hit 90",
+        "out": [],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "hit",
+            "args": [
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get 349",
+        "out": [
+          "get 349 6"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "349"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 350",
+        "out": [
+          "get 350 4"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "350"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 380",
+        "out": [
+          "get 380 3"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "380"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 390",
+        "out": [
+          "get 390 2"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "390"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 400",
+        "out": [
+          "get 400 1"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "400"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get 420",
+        "out": [
+          "get 420 0"
+        ],
+        "calls": [
+          {
+            "target": "HitCounter",
+            "method": "get_hits",
+            "args": [
+              "420"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
   }
 ]

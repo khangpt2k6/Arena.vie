@@ -18,6 +18,7 @@ import { SpoilerGate } from './SpoilerGate'
 import { Sparkle } from './brand/Sparkle'
 import { DescriptionIcon, HintIcon, RoadmapIcon, SolutionIcon, VisualizeIcon } from './icons'
 import { Owl } from './Owl'
+import { levelNoun } from '../lib/levelNoun'
 
 type Tab = 'statement' | 'levels' | 'visual' | 'hints' | 'editorial'
 
@@ -99,6 +100,7 @@ function MinutesTag({ minutes }: { minutes: number }) {
 function PacingNote({ problem }: { problem: Problem }) {
   const steps = pacingFor(problem.budgetMinutes)
   const stretch = stretchLevels(problem)
+  const noun = levelNoun(problem.category)
   return (
     <section className="mt-5 rounded-xl px-4 py-3 ring-1 ring-inset ring-line">
       <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
@@ -113,7 +115,7 @@ function PacingNote({ problem }: { problem: Problem }) {
       </ol>
       {stretch.length > 0 && (
         <p className="mt-2 text-[12px] leading-5 text-muted">
-          {stretch.length === 1 ? 'Level' : 'Levels'} {stretch.map((level) => level.level).join(' and ')}{' '}
+          {stretch.length === 1 ? noun : `${noun}s`} {stretch.map((level) => level.level).join(' and ')}{' '}
           {stretch.length === 1 ? 'is' : 'are'} stretch and not in this budget. Talk{' '}
           {stretch.length === 1 ? 'it' : 'them'} through in the follow-ups, or code{' '}
           {stretch.length === 1 ? 'it' : 'them'} afterwards for extra practice.
@@ -334,7 +336,7 @@ export function DescriptionPanel({
                       <LevelNode n={level.level} state={state} size="sm" />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                          Level {level.level}
+                          {levelNoun(problem.category)} {level.level}
                           {level.minutes !== undefined && <MinutesTag minutes={level.minutes} />}
                           {level.stretch && <StretchBadge />}
                         </div>
@@ -376,7 +378,7 @@ export function DescriptionPanel({
                     className="flex items-center gap-3 rounded-xl bg-surface-alt/70 px-4 py-2.5 ring-1 ring-inset ring-line"
                   >
                     <LevelNode n={level.level} state="locked" size="sm" />
-                    <span className="text-[13px] font-semibold text-muted">Level {level.level}</span>
+                    <span className="text-[13px] font-semibold text-muted">{levelNoun(problem.category)} {level.level}</span>
                     {level.stretch && <StretchBadge />}
                     {level.minutes !== undefined && <MinutesTag minutes={level.minutes} />}
                     <span className="ml-auto text-[11px] font-medium text-muted">
@@ -454,7 +456,7 @@ export function DescriptionPanel({
                   >
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                        Level {level.level}
+                        {levelNoun(problem.category)} {level.level}
                       </span>
                       {state === 'current' && (
                         <span className="text-[11px] font-bold text-brand-dark">Now</span>
