@@ -1,8 +1,8 @@
 class TimeMap:
     """A key-value store that keeps every value a key has held.
 
-    set runs in amortized O(1) time. get runs in O(log n) time for n values
-    stored under the key. latest runs in O(1) time.
+    get runs in O(log n) time for n values stored under the key. latest runs
+    in O(1) time.
     """
 
     def __init__(self) -> None:

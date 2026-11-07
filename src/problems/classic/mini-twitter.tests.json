@@ -2596,5 +2596,1736 @@
         ]
       }
     ]
+  },
+  {
+    "id": "page-example",
+    "level": 2,
+    "name": "Read the feed, then the next page",
+    "sample": true,
+    "input": "New\nFollow 1 2\nPost 2 1\nPost 2 2\nPost 2 3\nPost 2 4\nPost 2 5\nPost 2 6\nPost 2 7\nPost 2 8\nPost 2 9\nPost 2 10\nPost 2 11\nPost 2 12\nFeed 1\nBefore 1 3\nPost 2 13\nBefore 1 3\nBefore 1 1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 12,11,10,9,8,7,6,5,4,3"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[12, 11, 10, 9, 8, 7, 6, 5, 4, 3]"
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 3",
+        "out": [
+          "before 1 3 2,1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Post 2 13",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "13"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 3",
+        "out": [
+          "before 1 3 2,1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 1 1",
+        "out": [
+          "before 1 1 -"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "feed 1 12,11,10,9,8,7,6,5,4,3\nbefore 1 3 2,1\nbefore 1 3 2,1\nbefore 1 1 -"
+  },
+  {
+    "id": "page-cursor-is-a-time",
+    "level": 2,
+    "name": "The cursor is a moment in time, even after an unfollow",
+    "sample": true,
+    "input": "New\nPost 2 20\nPost 1 10\nPost 2 21\nPost 1 11\nPost 3 30\nFollow 1 2\nFeed 1\nBefore 1 11\nUnfollow 1 2\nBefore 1 11\nBefore 1 21\nBefore 1 30\nBefore 1 20",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 21",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "21"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 3 30",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "3",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 11,21,10,20"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[11, 21, 10, 20]"
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 11",
+        "out": [
+          "before 1 11 21,10,20"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Unfollow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 11",
+        "out": [
+          "before 1 11 10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 1 21",
+        "out": [
+          "before 1 21 10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 1 30",
+        "out": [
+          "before 1 30 11,10"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 1 20",
+        "out": [
+          "before 1 20 -"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "feed 1 11,21,10,20\nbefore 1 11 21,10,20\nbefore 1 11 10\nbefore 1 21 10\nbefore 1 30 11,10\nbefore 1 20 -"
+  },
+  {
+    "id": "page-walk-to-the-end",
+    "level": 2,
+    "name": "Page through three users until nothing is left",
+    "sample": false,
+    "input": "New\nFollow 1 2\nFollow 1 3\nPost 1 100\nPost 2 200\nPost 3 300\nPost 1 101\nPost 2 201\nPost 3 301\nPost 1 102\nPost 2 202\nPost 3 302\nPost 1 103\nPost 2 203\nPost 3 303\nPost 1 104\nPost 2 204\nPost 3 304\nPost 1 105\nPost 2 205\nPost 3 305\nPost 1 106\nPost 2 206\nPost 3 306\nPost 1 107\nPost 2 207\nPost 3 307\nPost 1 108\nPost 2 208\nFeed 1\nBefore 1 205\nBefore 1 102\nBefore 1 100\nFeed 3\nBefore 3 304",
+    "expected": "feed 1 208,108,307,207,107,306,206,106,305,205\nbefore 1 205 105,304,204,104,303,203,103,302,202,102\nbefore 1 102 301,201,101,300,200,100\nbefore 1 100 -\nfeed 3 307,306,305,304,303,302,301,300\nbefore 3 304 303,302,301,300"
+  },
+  {
+    "id": "page-new-posts-do-not-shift",
+    "level": 2,
+    "name": "New tweets never move an older page",
+    "sample": false,
+    "input": "New\nFollow 5 6\nPost 6 60\nPost 6 61\nPost 6 62\nPost 6 63\nPost 6 64\nPost 6 65\nPost 6 66\nPost 6 67\nPost 6 68\nPost 6 69\nPost 6 70\nPost 6 71\nFeed 5\nBefore 5 62\nPost 5 500\nPost 5 501\nPost 6 72\nPost 6 73\nBefore 5 62\nFeed 5\nBefore 5 64",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 5 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "5",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 60",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 61",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "61"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 62",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "62"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 63",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "63"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 64",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "64"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 65",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 66",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "66"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 67",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "67"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 68",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "68"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 69",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "69"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 70",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "70"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 71",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "71"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 5",
+        "out": [
+          "feed 5 71,70,69,68,67,66,65,64,63,62"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "5"
+            ],
+            "returns": "[71, 70, 69, 68, 67, 66, 65, 64, 63, 62]"
+          }
+        ]
+      },
+      {
+        "cmd": "Before 5 62",
+        "out": [
+          "before 5 62 61,60"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Post 5 500",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "5",
+              "500"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 5 501",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "5",
+              "501"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 72",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "72"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 6 73",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "6",
+              "73"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 5 62",
+        "out": [
+          "before 5 62 61,60"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Feed 5",
+        "out": [
+          "feed 5 73,72,501,500,71,70,69,68,67,66"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "5"
+            ],
+            "returns": "[73, 72, 501, 500, 71, 70, 69, 68, 67, 66]"
+          }
+        ]
+      },
+      {
+        "cmd": "Before 5 64",
+        "out": [
+          "before 5 64 63,62,61,60"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "feed 5 71,70,69,68,67,66,65,64,63,62\nbefore 5 62 61,60\nbefore 5 62 61,60\nfeed 5 73,72,501,500,71,70,69,68,67,66\nbefore 5 64 63,62,61,60"
+  },
+  {
+    "id": "page-follow-between-pages",
+    "level": 2,
+    "name": "A follow between pages changes the next page",
+    "sample": false,
+    "input": "New\nPost 2 50\nPost 2 51\nPost 1 1\nPost 1 2\nPost 1 3\nPost 1 4\nPost 1 5\nPost 1 6\nPost 1 7\nPost 1 8\nPost 1 9\nPost 1 10\nPost 1 11\nPost 1 12\nPost 2 52\nFeed 1\nFollow 1 2\nBefore 1 3\nFeed 1\nBefore 1 5",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 51",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "51"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 9",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 52",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "52"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 12,11,10,9,8,7,6,5,4,3"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[12, 11, 10, 9, 8, 7, 6, 5, 4, 3]"
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 3",
+        "out": [
+          "before 1 3 2,1,51,50"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Feed 1",
+        "out": [
+          "feed 1 52,12,11,10,9,8,7,6,5,4"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "1"
+            ],
+            "returns": "[52, 12, 11, 10, 9, 8, 7, 6, 5, 4]"
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 5",
+        "out": [
+          "before 1 5 4,3,2,1,51,50"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "feed 1 12,11,10,9,8,7,6,5,4,3\nbefore 1 3 2,1,51,50\nfeed 1 52,12,11,10,9,8,7,6,5,4\nbefore 1 5 4,3,2,1,51,50"
+  },
+  {
+    "id": "page-ids-are-not-time",
+    "level": 2,
+    "name": "Pages follow post order, not tweet ids",
+    "sample": false,
+    "input": "New\nFollow 7 8\nPost 8 900\nPost 7 4\nPost 8 2\nPost 7 800\nPost 8 15\nPost 7 1\nBefore 7 1\nBefore 7 800\nBefore 7 2\nBefore 7 900",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 7 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "7",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 8 900",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "8",
+              "900"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 7 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "7",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 8 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "8",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 7 800",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "7",
+              "800"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 8 15",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "8",
+              "15"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 7 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "7",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 7 1",
+        "out": [
+          "before 7 1 15,800,2,4,900"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 7 800",
+        "out": [
+          "before 7 800 2,4,900"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 7 2",
+        "out": [
+          "before 7 2 4,900"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 7 900",
+        "out": [
+          "before 7 900 -"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "before 7 1 15,800,2,4,900\nbefore 7 800 2,4,900\nbefore 7 2 4,900\nbefore 7 900 -"
+  },
+  {
+    "id": "page-own-tweets-only",
+    "level": 2,
+    "name": "A reader with no follows, and a self follow that changes nothing",
+    "sample": false,
+    "input": "New\nPost 4 40\nPost 4 41\nPost 4 42\nPost 4 43\nPost 4 44\nPost 4 45\nPost 4 46\nPost 4 47\nPost 4 48\nPost 4 49\nPost 4 50\nPost 4 51\nPost 4 52\nPost 4 53\nPost 4 54\nFollow 4 4\nFeed 4\nBefore 4 45\nBefore 4 44\nBefore 4 40\nUnfollow 4 4\nBefore 4 50",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 40",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 41",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "41"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 42",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "42"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 43",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "43"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 44",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "44"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 45",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "45"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 46",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "46"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 47",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "47"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 48",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "48"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 49",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "49"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 51",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "51"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 52",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "52"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 53",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "53"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 4 54",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "4",
+              "54"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 4 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "4",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Feed 4",
+        "out": [
+          "feed 4 54,53,52,51,50,49,48,47,46,45"
+        ],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed",
+            "args": [
+              "4"
+            ],
+            "returns": "[54, 53, 52, 51, 50, 49, 48, 47, 46, 45]"
+          }
+        ]
+      },
+      {
+        "cmd": "Before 4 45",
+        "out": [
+          "before 4 45 44,43,42,41,40"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 4 44",
+        "out": [
+          "before 4 44 43,42,41,40"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 4 40",
+        "out": [
+          "before 4 40 -"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Unfollow 4 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "unfollow",
+            "args": [
+              "4",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 4 50",
+        "out": [
+          "before 4 50 49,48,47,46,45,44,43,42,41,40"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "feed 4 54,53,52,51,50,49,48,47,46,45\nbefore 4 45 44,43,42,41,40\nbefore 4 44 43,42,41,40\nbefore 4 40 -\nbefore 4 50 49,48,47,46,45,44,43,42,41,40"
+  },
+  {
+    "id": "page-cursor-from-a-stranger",
+    "level": 2,
+    "name": "A cursor from someone the reader never followed",
+    "sample": false,
+    "input": "New\nFollow 1 2\nPost 2 21\nPost 9 90\nPost 1 11\nPost 9 91\nPost 2 22\nPost 1 12\nBefore 1 91\nBefore 1 90\nBefore 2 91\nBefore 9 12\nBefore 3 22",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Follow 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "follow",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 21",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "21"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 9 90",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "9",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 11",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 9 91",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "9",
+              "91"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 2 22",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "2",
+              "22"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Post 1 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "post",
+            "args": [
+              "1",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Before 1 91",
+        "out": [
+          "before 1 91 11,21"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 1 90",
+        "out": [
+          "before 1 90 21"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 2 91",
+        "out": [
+          "before 2 91 21"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 9 12",
+        "out": [
+          "before 9 12 91,90"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Before 3 22",
+        "out": [
+          "before 3 22 -"
+        ],
+        "calls": []
+      }
+    ],
+    "expected": "before 1 91 11,21\nbefore 1 90 21\nbefore 2 91 21\nbefore 9 12 91,90\nbefore 3 22 -"
   }
 ]

@@ -2534,5 +2534,1663 @@
         ]
       }
     ]
+  },
+  {
+    "id": "late-example",
+    "level": 2,
+    "name": "A late write lands at its own time, and a repeat time replaces",
+    "sample": true,
+    "input": "New\nSet door open 10\nSet door shut 4\nGet door 6\nGet door 10\nLatest door\nSet door locked 4\nGet door 4",
+    "expected": "get door 6 [shut]\nget door 10 [open]\nlatest door [open]\nget door 4 [locked]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set door open 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'door'",
+              "'open'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set door shut 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'door'",
+              "'shut'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get door 6",
+        "out": [
+          "get door 6 [shut]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'door'",
+              "6"
+            ],
+            "returns": "'shut'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get door 10",
+        "out": [
+          "get door 10 [open]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'door'",
+              "10"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest door",
+        "out": [
+          "latest door [open]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'door'"
+            ],
+            "returns": "'open'"
+          }
+        ]
+      },
+      {
+        "cmd": "Set door locked 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'door'",
+              "'locked'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get door 4",
+        "out": [
+          "get door 4 [locked]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'door'",
+              "4"
+            ],
+            "returns": "'locked'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-latest-trap",
+    "level": 2,
+    "name": "The last write is not the newest version",
+    "sample": true,
+    "input": "New\nSet k new 100\nSet k old 50\nLatest k\nGet k 75\nGet k 100\nGet k 49\nSet k oldest 1\nLatest k\nGet k 49",
+    "expected": "latest k [new]\nget k 75 [old]\nget k 100 [new]\nget k 49 []\nlatest k [new]\nget k 49 [oldest]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set k new 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'new'",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set k old 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'old'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Latest k",
+        "out": [
+          "latest k [new]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'k'"
+            ],
+            "returns": "'new'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 75",
+        "out": [
+          "get k 75 [old]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "75"
+            ],
+            "returns": "'old'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 100",
+        "out": [
+          "get k 100 [new]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "100"
+            ],
+            "returns": "'new'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 49",
+        "out": [
+          "get k 49 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "49"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Set k oldest 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'oldest'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Latest k",
+        "out": [
+          "latest k [new]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'k'"
+            ],
+            "returns": "'new'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 49",
+        "out": [
+          "get k 49 [oldest]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "49"
+            ],
+            "returns": "'oldest'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-fill-the-gap",
+    "level": 2,
+    "name": "A late write between two versions",
+    "sample": false,
+    "input": "New\nSet p v10 10\nSet p v30 30\nGet p 25\nSet p v20 20\nGet p 19\nGet p 20\nGet p 25\nGet p 30\nLatest p",
+    "expected": "get p 25 [v10]\nget p 19 [v10]\nget p 20 [v20]\nget p 25 [v20]\nget p 30 [v30]\nlatest p [v30]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set p v10 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'p'",
+              "'v10'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set p v30 30",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'p'",
+              "'v30'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get p 25",
+        "out": [
+          "get p 25 [v10]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'p'",
+              "25"
+            ],
+            "returns": "'v10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Set p v20 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'p'",
+              "'v20'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get p 19",
+        "out": [
+          "get p 19 [v10]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'p'",
+              "19"
+            ],
+            "returns": "'v10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get p 20",
+        "out": [
+          "get p 20 [v20]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'p'",
+              "20"
+            ],
+            "returns": "'v20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get p 25",
+        "out": [
+          "get p 25 [v20]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'p'",
+              "25"
+            ],
+            "returns": "'v20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get p 30",
+        "out": [
+          "get p 30 [v30]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'p'",
+              "30"
+            ],
+            "returns": "'v30'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest p",
+        "out": [
+          "latest p [v30]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'p'"
+            ],
+            "returns": "'v30'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-reverse-order",
+    "level": 2,
+    "name": "Every write arrives newest first",
+    "sample": false,
+    "input": "New\nSet r e 50\nSet r d 40\nSet r c 30\nSet r b 20\nSet r a 10\nGet r 5\nGet r 10\nGet r 15\nGet r 35\nGet r 50\nGet r 99\nLatest r",
+    "expected": "get r 5 []\nget r 10 [a]\nget r 15 [a]\nget r 35 [c]\nget r 50 [e]\nget r 99 [e]\nlatest r [e]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set r e 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'r'",
+              "'e'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set r d 40",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'r'",
+              "'d'",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set r c 30",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'r'",
+              "'c'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set r b 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'r'",
+              "'b'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set r a 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'r'",
+              "'a'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get r 5",
+        "out": [
+          "get r 5 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'r'",
+              "5"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Get r 10",
+        "out": [
+          "get r 10 [a]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'r'",
+              "10"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get r 15",
+        "out": [
+          "get r 15 [a]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'r'",
+              "15"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get r 35",
+        "out": [
+          "get r 35 [c]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'r'",
+              "35"
+            ],
+            "returns": "'c'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get r 50",
+        "out": [
+          "get r 50 [e]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'r'",
+              "50"
+            ],
+            "returns": "'e'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get r 99",
+        "out": [
+          "get r 99 [e]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'r'",
+              "99"
+            ],
+            "returns": "'e'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest r",
+        "out": [
+          "latest r [e]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'r'"
+            ],
+            "returns": "'e'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-same-time-replaces",
+    "level": 2,
+    "name": "A second set at the same time replaces the first",
+    "sample": false,
+    "input": "New\nSet k a 5\nSet k b 5\nGet k 5\nLatest k\nSet k c 3\nSet k d 3\nGet k 4\nGet k 5\nSet k e 5\nLatest k\nGet k 2",
+    "expected": "get k 5 [b]\nlatest k [b]\nget k 4 [d]\nget k 5 [b]\nlatest k [e]\nget k 2 []",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set k a 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'a'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set k b 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'b'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 5",
+        "out": [
+          "get k 5 [b]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "5"
+            ],
+            "returns": "'b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest k",
+        "out": [
+          "latest k [b]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'k'"
+            ],
+            "returns": "'b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Set k c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set k d 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'d'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 4",
+        "out": [
+          "get k 4 [d]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "4"
+            ],
+            "returns": "'d'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 5",
+        "out": [
+          "get k 5 [b]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "5"
+            ],
+            "returns": "'b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Set k e 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'k'",
+              "'e'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Latest k",
+        "out": [
+          "latest k [e]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'k'"
+            ],
+            "returns": "'e'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k 2",
+        "out": [
+          "get k 2 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'k'",
+              "2"
+            ],
+            "returns": "''"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-before-first",
+    "level": 2,
+    "name": "A late write earlier than every version fills the start",
+    "sample": false,
+    "input": "New\nSet s second 20\nGet s 10\nSet s first 10\nGet s 9\nGet s 10\nGet s 19\nSet s zero 0\nGet s 0\nGet s 9\nLatest s",
+    "expected": "get s 10 []\nget s 9 []\nget s 10 [first]\nget s 19 [first]\nget s 0 [zero]\nget s 9 [zero]\nlatest s [second]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set s second 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'s'",
+              "'second'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get s 10",
+        "out": [
+          "get s 10 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'s'",
+              "10"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Set s first 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'s'",
+              "'first'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get s 9",
+        "out": [
+          "get s 9 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'s'",
+              "9"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Get s 10",
+        "out": [
+          "get s 10 [first]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'s'",
+              "10"
+            ],
+            "returns": "'first'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get s 19",
+        "out": [
+          "get s 19 [first]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'s'",
+              "19"
+            ],
+            "returns": "'first'"
+          }
+        ]
+      },
+      {
+        "cmd": "Set s zero 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'s'",
+              "'zero'",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get s 0",
+        "out": [
+          "get s 0 [zero]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'s'",
+              "0"
+            ],
+            "returns": "'zero'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get s 9",
+        "out": [
+          "get s 9 [zero]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'s'",
+              "9"
+            ],
+            "returns": "'zero'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest s",
+        "out": [
+          "latest s [second]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'s'"
+            ],
+            "returns": "'second'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-many-keys",
+    "level": 2,
+    "name": "Several keys, each with its own late writes",
+    "sample": false,
+    "input": "New\nSet a a30 30\nSet b b5 5\nSet a a10 10\nSet c c7 7\nSet b b2 2\nSet a a20 20\nSet c c7x 7\nGet a 15\nGet a 25\nGet b 3\nGet b 1\nGet c 7\nLatest a\nLatest b\nLatest c\nGet d 7",
+    "expected": "get a 15 [a10]\nget a 25 [a20]\nget b 3 [b2]\nget b 1 []\nget c 7 [c7x]\nlatest a [a30]\nlatest b [b5]\nlatest c [c7x]\nget d 7 []",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set a a30 30",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'a'",
+              "'a30'",
+              "30"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set b b5 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'b'",
+              "'b5'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set a a10 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'a'",
+              "'a10'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set c c7 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'c'",
+              "'c7'",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set b b2 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'b'",
+              "'b2'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set a a20 20",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'a'",
+              "'a20'",
+              "20"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set c c7x 7",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'c'",
+              "'c7x'",
+              "7"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a 15",
+        "out": [
+          "get a 15 [a10]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'a'",
+              "15"
+            ],
+            "returns": "'a10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get a 25",
+        "out": [
+          "get a 25 [a20]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'a'",
+              "25"
+            ],
+            "returns": "'a20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get b 3",
+        "out": [
+          "get b 3 [b2]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'b'",
+              "3"
+            ],
+            "returns": "'b2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get b 1",
+        "out": [
+          "get b 1 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'b'",
+              "1"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Get c 7",
+        "out": [
+          "get c 7 [c7x]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'c'",
+              "7"
+            ],
+            "returns": "'c7x'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest a",
+        "out": [
+          "latest a [a30]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'a'"
+            ],
+            "returns": "'a30'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest b",
+        "out": [
+          "latest b [b5]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'b5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest c",
+        "out": [
+          "latest c [c7x]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'c7x'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get d 7",
+        "out": [
+          "get d 7 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'d'",
+              "7"
+            ],
+            "returns": "''"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "late-mixed-order",
+    "level": 2,
+    "name": "In order and late writes mixed on one key",
+    "sample": false,
+    "input": "New\nSet m m4 4\nSet m m8 8\nSet m m6 6\nSet m m12 12\nSet m m2 2\nSet m m10 10\nSet m m8b 8\nGet m 1\nGet m 3\nGet m 5\nGet m 7\nGet m 8\nGet m 9\nGet m 11\nGet m 13\nLatest m",
+    "expected": "get m 1 []\nget m 3 [m2]\nget m 5 [m4]\nget m 7 [m6]\nget m 8 [m8b]\nget m 9 [m8b]\nget m 11 [m10]\nget m 13 [m12]\nlatest m [m12]",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m4 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m4'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m8 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m8'",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m6 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m6'",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m12 12",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m12'",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m2 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m2'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m10 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m10'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Set m m8b 8",
+        "out": [],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "set",
+            "args": [
+              "'m'",
+              "'m8b'",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 1",
+        "out": [
+          "get m 1 []"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "1"
+            ],
+            "returns": "''"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 3",
+        "out": [
+          "get m 3 [m2]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "3"
+            ],
+            "returns": "'m2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 5",
+        "out": [
+          "get m 5 [m4]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "5"
+            ],
+            "returns": "'m4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 7",
+        "out": [
+          "get m 7 [m6]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "7"
+            ],
+            "returns": "'m6'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 8",
+        "out": [
+          "get m 8 [m8b]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "8"
+            ],
+            "returns": "'m8b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 9",
+        "out": [
+          "get m 9 [m8b]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "9"
+            ],
+            "returns": "'m8b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 11",
+        "out": [
+          "get m 11 [m10]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "11"
+            ],
+            "returns": "'m10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Get m 13",
+        "out": [
+          "get m 13 [m12]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "get",
+            "args": [
+              "'m'",
+              "13"
+            ],
+            "returns": "'m12'"
+          }
+        ]
+      },
+      {
+        "cmd": "Latest m",
+        "out": [
+          "latest m [m12]"
+        ],
+        "calls": [
+          {
+            "target": "TimeMap",
+            "method": "latest",
+            "args": [
+              "'m'"
+            ],
+            "returns": "'m12'"
+          }
+        ]
+      }
+    ]
   }
 ]

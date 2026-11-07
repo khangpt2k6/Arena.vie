@@ -1,14 +1,33 @@
+class Deal:
+    """Buy `buy` of a sku and get `free` more free, in repeating groups."""
+
+    def __init__(self, buy, free):
+        self._buy = buy
+        self._free = free
+
+    def saving(self, quantity, unit_price):
+        """Cents saved on a line: every full group of buy + free makes free items cost nothing."""
+        groups = quantity // (self._buy + self._free)
+        return groups * self._free * unit_price
+
+
 class Cart:
     """A basket of lines, one per sku, that owns its own contents.
 
     The lines live in a dict keyed by sku, which in Python keeps insertion
     order for free. That order is part of what the cart promises, so it is
     worth saying out loud rather than relying on it by accident.
+
+    Deals are kept in their own dict, keyed by sku, apart from the lines. A
+    deal is a rule about a sku, not part of a line, so it outlives the line and
+    is applied fresh to whatever the line holds each time total is asked.
     """
 
     def __init__(self):
         # sku -> [quantity, unit_price]. Nothing outside ever sees this.
         self._lines = {}
+        # sku -> Deal. Survives remove and clear, since it is not a line.
+        self._deals = {}
 
     @staticmethod
     def _check(quantity, unit_price=None):
@@ -64,3 +83,15 @@ class Cart:
         dropped = len(self._lines)
         self._lines = {}
         return dropped
+
+    def add_deal(self, sku, buy, free):
+        self._deals[sku] = Deal(buy, free)
+
+    def total(self):
+        """The subtotal minus what every deal saves on the line it covers."""
+        saved = sum(
+            deal.saving(*self._lines[sku])
+            for sku, deal in self._deals.items()
+            if sku in self._lines
+        )
+        return self.subtotal() - saved

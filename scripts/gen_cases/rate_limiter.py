@@ -4,6 +4,9 @@ Commands: Fixed name limit window | Sliding name limit window |
 Bucket name capacity refill | Brownout name | Allow name key ts |
 Rem name key ts | Gateway name | Rule gw route limiter | Req gw ts client route |
 Stats gw | Perf limiter calls keys step | PerfGw gw calls clients step
+
+Part 2 adds TokenBucket, so any case that builds a Bucket is level 2 and every
+other case is level 1. A Part 1 solution has no TokenBucket class at all.
 """
 
 
@@ -209,12 +212,17 @@ def fuzz(rng, count):
     return made
 
 
+def level_of(lines):
+    """Part 2 is the token bucket, so a case that builds one belongs to it."""
+    return 2 if any(line.startswith("Bucket ") for line in lines) else 1
+
+
 def cases(rng):
     out = []
     for name, lines in targeted():
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
     for name, lines in fuzz(rng, 13):
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
 
     # Scale. A sliding log that never drops the timestamps it has already aged
     # out keeps a list that grows without bound, and every call walks it.
@@ -240,7 +248,7 @@ def cases(rng):
     })
     out.append({
         "name": "Scale: twenty thousand bucket calls",
-        "level": 1,
+        "level": 2,
         "perf": True,
         "timeoutMs": 8000,
         "input": "\n".join([

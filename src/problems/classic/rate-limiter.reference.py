@@ -12,27 +12,25 @@ class Limiter:
 
 
 class FixedWindow(Limiter):
-    """One counter per key per window index. Cheap, and bursty at the seam."""
+    """One counter per key per block of time. Cheap, and bursty at the seam."""
 
     def __init__(self, limit: int, window: float) -> None:
         self.limit = int(limit)
         self.window = float(window)
         self._counts = {}
 
-    def _index(self, timestamp: float) -> int:
+    def _block(self, timestamp: float) -> int:
         return int(timestamp // self.window)
 
     def _count(self, key: str, timestamp: float) -> int:
-        index, count = self._counts.get(key, (None, 0))
-        if index != self._index(timestamp):
-            return 0
-        return count
+        block, count = self._counts.get(key, (None, 0))
+        return count if block == self._block(timestamp) else 0
 
     def allow(self, key: str, timestamp: float) -> bool:
         count = self._count(key, timestamp)
         if count >= self.limit:
             return False
-        self._counts[key] = (self._index(timestamp), count + 1)
+        self._counts[key] = (self._block(timestamp), count + 1)
         return True
 
     def remaining(self, key: str, timestamp: float) -> int:

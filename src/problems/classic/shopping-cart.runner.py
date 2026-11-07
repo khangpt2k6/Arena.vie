@@ -38,6 +38,10 @@ for _raw in TEST_INPUT.strip().splitlines():
             emit('  ' + _line)
     elif _cmd == 'Clear':
         emit('clear %d' % cart.clear())
+    elif _cmd == 'Deal':
+        cart.add_deal(_parts[1], int(_parts[2]), int(_parts[3]))
+    elif _cmd == 'Total':
+        emit('total %d' % cart.total())
     elif _cmd == 'Bulk':
         # Bulk <count> <qty> <price>: many skus without a line of output each.
         for _i in range(int(_parts[1])):

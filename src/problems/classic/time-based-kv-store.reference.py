@@ -1,12 +1,14 @@
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 
 class TimeMap:
-    """Each key maps to two parallel lists: its timestamps and its values.
+    """Each key maps to two parallel lists, its timestamps and its values, sorted by time.
 
-    Timestamps for one key arrive strictly increasing, so appending keeps the
-    timestamp list sorted and get can binary search it. set is amortized O(1),
-    get is O(log n) for n values stored under the key, and latest is O(1).
+    Sorted timestamps let get binary search for the last version at or before
+    a time, and keep the newest version at the end for latest. A write in time
+    order lands at the end, so it is an append. A late write is inserted at its
+    own time instead, which costs O(n) for the shift, while get stays O(log n)
+    and latest stays O(1).
     """
 
     def __init__(self):
@@ -16,8 +18,13 @@ class TimeMap:
         if key not in self._history:
             self._history[key] = ([], [])
         timestamps, values = self._history[key]
-        timestamps.append(timestamp)
-        values.append(value)
+        # bisect_left lands on an equal timestamp when there is one.
+        position = bisect_left(timestamps, timestamp)
+        if position < len(timestamps) and timestamps[position] == timestamp:
+            values[position] = value
+            return
+        timestamps.insert(position, timestamp)
+        values.insert(position, value)
 
     def get(self, key, timestamp):
         if key not in self._history:

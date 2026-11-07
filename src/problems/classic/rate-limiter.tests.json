@@ -802,231 +802,221 @@
     ]
   },
   {
-    "id": "bucket-starts-full",
+    "id": "remaining-is-free",
     "level": 1,
-    "name": "A bucket starts full and drains",
-    "sample": true,
-    "input": "Bucket b 3 1.0\nRem b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nRem b a 0.0",
-    "expected": "rem b a 3\nallow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nrem b a 0",
+    "name": "Asking how much is left costs nothing, in both limiters",
+    "sample": false,
+    "input": "Fixed f 2 10\nSliding s 2 10\nRem f a 0.0\nRem f a 0.0\nRem s a 0.0\nRem s a 0.0\nAllow f a 1.0\nAllow s a 1.0\nRem f a 1.0\nRem f a 1.0\nRem s a 1.0\nRem s a 1.0\nAllow f a 2.0\nAllow s a 2.0\nAllow f a 3.0\nAllow s a 3.0\nRem f a 3.0\nRem s a 3.0",
+    "expected": "rem f a 2\nrem f a 2\nrem s a 2\nrem s a 2\nallow f a yes\nallow s a yes\nrem f a 1\nrem f a 1\nrem s a 1\nrem s a 1\nallow f a yes\nallow s a yes\nallow f a no\nallow s a no\nrem f a 0\nrem s a 0",
     "steps": [
       {
-        "cmd": "Bucket b 3 1.0",
+        "cmd": "Fixed f 2 10",
         "out": [],
         "calls": [
           {
-            "target": "TokenBucket",
+            "target": "FixedWindow",
             "method": "__init__",
             "args": [
-              "3",
-              "1"
+              "2",
+              "10"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "Rem b a 0.0",
-        "out": [
-          "rem b a 3"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "3"
-          }
-        ]
-      },
-      {
-        "cmd": "Allow b a 0.0",
-        "out": [
-          "allow b a yes"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
-      },
-      {
-        "cmd": "Allow b a 0.0",
-        "out": [
-          "allow b a yes"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
-      },
-      {
-        "cmd": "Allow b a 0.0",
-        "out": [
-          "allow b a yes"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
-      },
-      {
-        "cmd": "Allow b a 0.0",
-        "out": [
-          "allow b a no"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "False"
-          }
-        ]
-      },
-      {
-        "cmd": "Rem b a 0.0",
-        "out": [
-          "rem b a 0"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "0"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "bucket-refills",
-    "level": 1,
-    "name": "A bucket refills over time and caps at its capacity",
-    "sample": true,
-    "input": "Bucket b 3 0.5\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 1.0\nAllow b a 2.0\nRem b a 6.0\nRem b a 60.0\nAllow b a 60.0",
-    "expected": "allow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nallow b a yes\nrem b a 2\nrem b a 3\nallow b a yes",
-    "steps": [
-      {
-        "cmd": "Bucket b 3 0.5",
+        "cmd": "Sliding s 2 10",
         "out": [],
         "calls": [
           {
-            "target": "TokenBucket",
+            "target": "SlidingWindowLog",
             "method": "__init__",
             "args": [
-              "3",
-              "0.5"
+              "2",
+              "10"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "Allow b a 0.0",
+        "cmd": "Rem f a 0.0",
         "out": [
-          "allow b a yes"
+          "rem f a 2"
         ],
         "calls": [
           {
-            "target": "TokenBucket",
-            "method": "allow",
+            "target": "FixedWindow",
+            "method": "remaining",
             "args": [
               "'a'",
               "0"
             ],
-            "returns": "True"
+            "returns": "2"
           }
         ]
       },
       {
-        "cmd": "Allow b a 0.0",
+        "cmd": "Rem f a 0.0",
         "out": [
-          "allow b a yes"
+          "rem f a 2"
         ],
         "calls": [
           {
-            "target": "TokenBucket",
-            "method": "allow",
+            "target": "FixedWindow",
+            "method": "remaining",
             "args": [
               "'a'",
               "0"
             ],
-            "returns": "True"
+            "returns": "2"
           }
         ]
       },
       {
-        "cmd": "Allow b a 0.0",
+        "cmd": "Rem s a 0.0",
         "out": [
-          "allow b a yes"
+          "rem s a 2"
         ],
         "calls": [
           {
-            "target": "TokenBucket",
-            "method": "allow",
+            "target": "SlidingWindowLog",
+            "method": "remaining",
             "args": [
               "'a'",
               "0"
             ],
-            "returns": "True"
+            "returns": "2"
           }
         ]
       },
       {
-        "cmd": "Allow b a 1.0",
+        "cmd": "Rem s a 0.0",
         "out": [
-          "allow b a no"
+          "rem s a 2"
         ],
         "calls": [
           {
-            "target": "TokenBucket",
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Allow f a 1.0",
+        "out": [
+          "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
             "method": "allow",
             "args": [
               "'a'",
               "1"
             ],
-            "returns": "False"
+            "returns": "True"
           }
         ]
       },
       {
-        "cmd": "Allow b a 2.0",
+        "cmd": "Allow s a 1.0",
         "out": [
-          "allow b a yes"
+          "allow s a yes"
         ],
         "calls": [
           {
-            "target": "TokenBucket",
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem f a 1.0",
+        "out": [
+          "rem f a 1"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem f a 1.0",
+        "out": [
+          "rem f a 1"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem s a 1.0",
+        "out": [
+          "rem s a 1"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem s a 1.0",
+        "out": [
+          "rem s a 1"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Allow f a 2.0",
+        "out": [
+          "allow f a yes"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
             "method": "allow",
             "args": [
               "'a'",
@@ -1037,61 +1027,332 @@
         ]
       },
       {
-        "cmd": "Rem b a 6.0",
+        "cmd": "Allow s a 2.0",
         "out": [
-          "rem b a 2"
+          "allow s a yes"
         ],
         "calls": [
           {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "6"
-            ],
-            "returns": "2"
-          }
-        ]
-      },
-      {
-        "cmd": "Rem b a 60.0",
-        "out": [
-          "rem b a 3"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "60"
-            ],
-            "returns": "3"
-          }
-        ]
-      },
-      {
-        "cmd": "Allow b a 60.0",
-        "out": [
-          "allow b a yes"
-        ],
-        "calls": [
-          {
-            "target": "TokenBucket",
+            "target": "SlidingWindowLog",
             "method": "allow",
             "args": [
               "'a'",
-              "60"
+              "2"
             ],
             "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Allow f a 3.0",
+        "out": [
+          "allow f a no"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "3"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Allow s a 3.0",
+        "out": [
+          "allow s a no"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "allow",
+            "args": [
+              "'a'",
+              "3"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem f a 3.0",
+        "out": [
+          "rem f a 0"
+        ],
+        "calls": [
+          {
+            "target": "FixedWindow",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "3"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem s a 3.0",
+        "out": [
+          "rem s a 0"
+        ],
+        "calls": [
+          {
+            "target": "SlidingWindowLog",
+            "method": "remaining",
+            "args": [
+              "'a'",
+              "3"
+            ],
+            "returns": "0"
           }
         ]
       }
     ]
   },
   {
+    "id": "ex-bucket-api",
+    "level": 2,
+    "name": "A bucket drains, refills, and plugs into the gateway",
+    "sample": true,
+    "input": "Bucket b 2 0.5\nAllow b alice 0\nAllow b alice 0\nAllow b alice 1\nRem b alice 2\nAllow b alice 2\nGateway g\nRule g upload b\nReq g 10 bob upload\nStats g",
+    "expected": "allow b alice yes\nallow b alice yes\nallow b alice no\nrem b alice 1\nallow b alice yes\nreq bob upload allow\nstats allowed=1 rejected=0",
+    "steps": [
+      {
+        "cmd": "Bucket b 2 0.5",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b alice 0",
+        "out": [
+          "allow b alice yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b alice 0",
+        "out": [
+          "allow b alice yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b alice 1",
+        "out": [
+          "allow b alice no"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Rem b alice 2",
+        "out": [
+          "rem b alice 1"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b alice 2",
+        "out": [
+          "allow b alice yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Gateway g",
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Rule g upload b",
+        "out": [],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "add_rule",
+            "args": [
+              "'upload'",
+              "<TokenBucket>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Req g 10 bob upload",
+        "out": [
+          "req bob upload allow"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "request",
+            "args": [
+              "10",
+              "'bob'",
+              "'upload'"
+            ],
+            "returns": "'allow'"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats g",
+        "out": [
+          "stats allowed=1 rejected=0"
+        ],
+        "calls": [
+          {
+            "target": "Gateway",
+            "method": "stats",
+            "args": [],
+            "returns": "'allowed=1 rejected=0'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bucket-starts-full",
+    "level": 2,
+    "name": "A bucket starts full and drains",
+    "sample": true,
+    "input": "Bucket b 3 1.0\nRem b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nRem b a 0.0",
+    "expected": "rem b a 3\nallow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nrem b a 0",
+    "steps": [
+      {
+        "cmd": "Bucket b 3 1.0",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 3"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a no"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Rem b a 0.0",
+        "out": [
+          "rem b a 0"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "bucket-refills",
+    "level": 2,
+    "name": "A bucket refills over time and caps at its capacity",
+    "sample": true,
+    "input": "Bucket b 3 0.5\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 0.0\nAllow b a 1.0\nAllow b a 2.0\nRem b a 6.0\nRem b a 60.0\nAllow b a 60.0",
+    "expected": "allow b a yes\nallow b a yes\nallow b a yes\nallow b a no\nallow b a yes\nrem b a 2\nrem b a 3\nallow b a yes",
+    "steps": [
+      {
+        "cmd": "Bucket b 3 0.5",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 0.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 1.0",
+        "out": [
+          "allow b a no"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 2.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Rem b a 6.0",
+        "out": [
+          "rem b a 2"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Rem b a 60.0",
+        "out": [
+          "rem b a 3"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Allow b a 60.0",
+        "out": [
+          "allow b a yes"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
     "id": "bucket-partial-token",
-    "level": 1,
+    "level": 2,
     "name": "Part of a token is not a token",
     "sample": false,
     "input": "Bucket b 1 0.25\nAllow b a 0.0\nAllow b a 3.9\nRem b a 3.9\nAllow b a 4.0\nRem b a 4.0",
@@ -1100,108 +1361,48 @@
       {
         "cmd": "Bucket b 1 0.25",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "0.25"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0.0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 3.9",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "3.9"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 3.9",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "3.9"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 4.0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 4.0",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "4"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "gateway-per-route",
-    "level": 1,
+    "level": 2,
     "name": "Each route carries its own rule",
     "sample": true,
     "input": "Fixed f 2 10\nBucket b 1 0.1\nGateway g\nRule g /search f\nRule g /upload b\nReq g 0.0 alice /search\nReq g 0.1 alice /search\nReq g 0.2 alice /search\nReq g 0.3 alice /upload\nReq g 0.4 alice /upload\nStats g",
@@ -1225,17 +1426,7 @@
       {
         "cmd": "Bucket b 1 0.1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "0.1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Gateway g",
@@ -1976,7 +2167,7 @@
   },
   {
     "id": "remaining-does-not-consume",
-    "level": 1,
+    "level": 2,
     "name": "Asking how much is left costs nothing",
     "sample": false,
     "input": "Fixed f 2 10\nSliding s 2 10\nBucket b 2 1.0\nRem f a 0.0\nRem f a 0.0\nRem s a 0.0\nRem s a 0.0\nRem b a 0.0\nRem b a 0.0\nAllow f a 0.0\nAllow s a 0.0\nAllow b a 0.0\nRem f a 0.0\nRem s a 0.0\nRem b a 0.0",
@@ -2015,17 +2206,7 @@
       {
         "cmd": "Bucket b 2 1.0",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 0.0",
@@ -2100,34 +2281,14 @@
         "out": [
           "rem b a 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0.0",
         "out": [
           "rem b a 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 0.0",
@@ -2168,17 +2329,7 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 0.0",
@@ -2219,17 +2370,7 @@
         "out": [
           "rem b a 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       }
     ]
   },
@@ -3717,7 +3858,7 @@
   },
   {
     "id": "g-012",
-    "level": 1,
+    "level": 2,
     "name": "Bucket starts full for a key it has never seen",
     "sample": false,
     "input": "Bucket b 3 1\nRem b a 0\nRem b zz 100\nAllow b a 0\nAllow b a 0\nAllow b a 0\nAllow b a 0\nRem b a 0",
@@ -3726,142 +3867,62 @@
       {
         "cmd": "Bucket b 3 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "3",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0",
         "out": [
           "rem b a 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b zz 100",
         "out": [
           "rem b zz 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'zz'",
-              "100"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-013",
-    "level": 1,
+    "level": 2,
     "name": "Bucket refills at the stated rate",
     "sample": false,
     "input": "Bucket b 2 1\nAllow b a 0\nAllow b a 0\nAllow b a 0\nRem b a 1\nAllow b a 1\nRem b a 2\nAllow b a 2\nAllow b a 2",
@@ -3870,159 +3931,69 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 1",
         "out": [
           "rem b a 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "1"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 1",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 2",
         "out": [
           "rem b a 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "2"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 2",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 2",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "2"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-014",
-    "level": 1,
+    "level": 2,
     "name": "A partial token buys nothing",
     "sample": false,
     "input": "Bucket b 1 1\nAllow b a 0\nRem b a 0.5\nAllow b a 0.5\nAllow b a 0.97\nRem b a 0.97\nAllow b a 1\nRem b a 1",
@@ -4031,142 +4002,62 @@
       {
         "cmd": "Bucket b 1 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0.5",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0.5"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0.5",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0.5"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0.97",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0.97"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0.97",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0.97"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 1",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 1",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "1"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-015",
-    "level": 1,
+    "level": 2,
     "name": "Bucket refill is capped at the capacity",
     "sample": false,
     "input": "Bucket b 2 1\nAllow b a 0\nAllow b a 0\nRem b a 100\nAllow b a 100\nAllow b a 100\nAllow b a 100",
@@ -4175,125 +4066,55 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 100",
         "out": [
           "rem b a 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "100"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 100",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "100"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 100",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "100"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 100",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "100"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-016",
-    "level": 1,
+    "level": 2,
     "name": "Bucket with a fractional refill rate",
     "sample": false,
     "input": "Bucket b 1 0.5\nAllow b a 0\nAllow b a 1\nRem b a 1\nAllow b a 2\nRem b a 2\nAllow b a 2",
@@ -4302,125 +4123,55 @@
       {
         "cmd": "Bucket b 1 0.5",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "0.5"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 1",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "1"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 1",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "1"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 2",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 2",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "2"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 2",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "2"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-017",
-    "level": 1,
+    "level": 2,
     "name": "Bucket with a capacity of zero",
     "sample": false,
     "input": "Bucket b 0 1\nRem b a 0\nAllow b a 0\nAllow b a 5\nRem b a 5",
@@ -4429,91 +4180,41 @@
       {
         "cmd": "Bucket b 0 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "0",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 5",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "5"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 5",
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "5"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-018",
-    "level": 1,
+    "level": 2,
     "name": "Remaining never consumes anything",
     "sample": false,
     "input": "Fixed f 2 10\nSliding s 2 10\nBucket b 2 1\nRem f a 0\nRem f a 0\nRem s a 0\nRem s a 0\nRem b a 0\nRem b a 0\nAllow f a 0\nAllow s a 0\nAllow b a 0\nRem f a 0\nRem s a 0\nRem b a 0",
@@ -4552,17 +4253,7 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 0",
@@ -4637,34 +4328,14 @@
         "out": [
           "rem b a 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem b a 0",
         "out": [
           "rem b a 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 0",
@@ -4705,17 +4376,7 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 0",
@@ -4756,23 +4417,13 @@
         "out": [
           "rem b a 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-019",
-    "level": 1,
+    "level": 2,
     "name": "Two keys never share a budget",
     "sample": false,
     "input": "Fixed f 1 10\nSliding s 1 10\nBucket b 1 1\nAllow f a 0\nAllow f b 0\nAllow s a 0\nAllow s b 0\nAllow b a 0\nAllow b b 0\nRem f a 0\nRem f b 0\nRem s c 0\nRem b c 0",
@@ -4811,17 +4462,7 @@
       {
         "cmd": "Bucket b 1 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 0",
@@ -4896,34 +4537,14 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b b 0",
         "out": [
           "allow b b yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'b'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 0",
@@ -4981,23 +4602,13 @@
         "out": [
           "rem b c 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'c'",
-              "0"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-020",
-    "level": 1,
+    "level": 2,
     "name": "Three limiters disagree on the same traffic",
     "sample": false,
     "input": "Fixed f 2 10\nSliding s 2 10\nBucket b 2 0.2\nAllow f a 9\nAllow s a 9\nAllow b a 9\nAllow f a 9.5\nAllow s a 9.5\nAllow b a 9.5\nAllow f a 10\nAllow s a 10\nAllow b a 10\nRem f a 10\nRem s a 10\nRem b a 10",
@@ -5036,17 +4647,7 @@
       {
         "cmd": "Bucket b 2 0.2",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "0.2"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 9",
@@ -5087,17 +4688,7 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "9"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 9.5",
@@ -5138,17 +4729,7 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "9.5"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 10",
@@ -5189,17 +4770,7 @@
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "10"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 10",
@@ -5240,17 +4811,7 @@
         "out": [
           "rem b a 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "10"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       }
     ]
   },
@@ -6411,7 +5972,7 @@
   },
   {
     "id": "g-029",
-    "level": 1,
+    "level": 2,
     "name": "One limiter shared by two routes shares no budget",
     "sample": false,
     "input": "Gateway g\nBucket b 1 0\nRule g a b\nRule g z b\nReq g 0 alice a\nReq g 0 alice a\nReq g 0 alice z\nReq g 0 alice z\nStats g",
@@ -6432,17 +5993,7 @@
       {
         "cmd": "Bucket b 1 0",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "0"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rule g a b",
@@ -6564,7 +6115,7 @@
   },
   {
     "id": "g-030",
-    "level": 1,
+    "level": 2,
     "name": "A bucket behind a gateway refills over time",
     "sample": false,
     "input": "Gateway g\nBucket b 1 1\nRule g api b\nReq g 0 alice api\nReq g 0.5 alice api\nReq g 1 alice api\nReq g 1.2 alice api\nReq g 2 alice api\nStats g",
@@ -6585,17 +6136,7 @@
       {
         "cmd": "Bucket b 1 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rule g api b",
@@ -6876,7 +6417,7 @@
   },
   {
     "id": "g-032",
-    "level": 1,
+    "level": 2,
     "name": "Timestamps that repeat",
     "sample": false,
     "input": "Fixed f 3 10\nSliding s 3 10\nBucket b 3 1\nAllow f a 4\nAllow f a 4\nAllow f a 4\nAllow f a 4\nAllow s a 4\nAllow s a 4\nAllow s a 4\nAllow s a 4\nAllow b a 4\nAllow b a 4\nAllow b a 4\nAllow b a 4",
@@ -6915,17 +6456,7 @@
       {
         "cmd": "Bucket b 3 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "3",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 4",
@@ -7068,74 +6599,34 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 4",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 4",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 4",
         "out": [
           "allow b a no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "4"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-033",
-    "level": 1,
+    "level": 2,
     "name": "A long quiet gap then a burst",
     "sample": false,
     "input": "Fixed f 2 10\nSliding s 2 10\nBucket b 2 0.1\nAllow f a 0\nAllow f a 0\nAllow s a 0\nAllow s a 0\nAllow b a 0\nAllow b a 0\nRem f a 1000\nRem s a 1000\nRem b a 1000\nAllow f a 1000\nAllow s a 1000\nAllow b a 1000",
@@ -7174,17 +6665,7 @@
       {
         "cmd": "Bucket b 2 0.1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "0.1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 0",
@@ -7259,34 +6740,14 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow b a 0",
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "0"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem f a 1000",
@@ -7327,17 +6788,7 @@
         "out": [
           "rem b a 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'a'",
-              "1000"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow f a 1000",
@@ -7378,17 +6829,7 @@
         "out": [
           "allow b a yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'a'",
-              "1000"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       }
     ]
   },
@@ -8387,7 +7828,7 @@
   },
   {
     "id": "g-037",
-    "level": 1,
+    "level": 2,
     "name": "Random bucket traffic 4",
     "sample": false,
     "input": "Bucket L 1 2\nRem L k1 0.7\nRem L k0 3.2\nAllow L k2 3.2\nRem L k0 3.9\nRem L k1 9.9\nAllow L k0 15.9\nAllow L k1 16.9\nAllow L k1 17.9\nRem L k2 18.2\nAllow L k0 18.2\nAllow L k2 18.5\nRem L k1 24.5\nAllow L k1 24.5\nRem L k0 24.5\nAllow L k1 30.5\nAllow L k1 31.5\nRem L k0 32.2\nRem L k2 32.9\nAllow L k1 33.9\nAllow L k1 33.9\nAllow L k0 36.4",
@@ -8396,374 +7837,154 @@
       {
         "cmd": "Bucket L 1 2",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "1",
-              "2"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 0.7",
         "out": [
           "rem L k1 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "0.7"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 3.2",
         "out": [
           "rem L k0 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "3.2"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 3.2",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "3.2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 3.9",
         "out": [
           "rem L k0 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "3.9"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 9.9",
         "out": [
           "rem L k1 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "9.9"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 15.9",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "15.9"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 16.9",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "16.9"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 17.9",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "17.9"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 18.2",
         "out": [
           "rem L k2 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "18.2"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 18.2",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "18.2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 18.5",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "18.5"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 24.5",
         "out": [
           "rem L k1 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "24.5"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 24.5",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "24.5"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 24.5",
         "out": [
           "rem L k0 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "24.5"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 30.5",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "30.5"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 31.5",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "31.5"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 32.2",
         "out": [
           "rem L k0 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "32.2"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 32.9",
         "out": [
           "rem L k2 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "32.9"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 33.9",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "33.9"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 33.9",
         "out": [
           "allow L k1 no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "33.9"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 36.4",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "36.4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       }
     ]
   },
@@ -9881,7 +9102,7 @@
   },
   {
     "id": "g-041",
-    "level": 1,
+    "level": 2,
     "name": "Random bucket traffic 8",
     "sample": false,
     "input": "Bucket L 3 2\nAllow L k2 1\nAllow L k2 2\nRem L k0 2.7\nRem L k0 5.2\nAllow L k0 5.2\nAllow L k1 5.2\nRem L k1 7.7\nAllow L k2 10.2\nAllow L k1 10.2\nAllow L k0 12.7\nRem L k2 12.7\nAllow L k2 13\nAllow L k2 13.7\nAllow L k1 13.7\nRem L k0 13.7\nRem L k0 13.7\nAllow L k1 13.7\nAllow L k2 13.7\nAllow L k0 14\nAllow L k0 20\nRem L k1 21\nAllow L k0 22",
@@ -9890,397 +9111,167 @@
       {
         "cmd": "Bucket L 3 2",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "3",
-              "2"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 1",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 2",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 2.7",
         "out": [
           "rem L k0 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "2.7"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 5.2",
         "out": [
           "rem L k0 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "5.2"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 5.2",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "5.2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 5.2",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "5.2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 7.7",
         "out": [
           "rem L k1 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "7.7"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 10.2",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "10.2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 10.2",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "10.2"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 12.7",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "12.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 12.7",
         "out": [
           "rem L k2 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "12.7"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 13",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "13"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 13.7",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "13.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 13.7",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "13.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 13.7",
         "out": [
           "rem L k0 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "13.7"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 13.7",
         "out": [
           "rem L k0 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "13.7"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 13.7",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "13.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 13.7",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "13.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 14",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "14"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 20",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "20"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 21",
         "out": [
           "rem L k1 3"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "21"
-            ],
-            "returns": "3"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 22",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "22"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-042",
-    "level": 1,
+    "level": 2,
     "name": "Random bucket traffic 9",
     "sample": false,
     "input": "Bucket L 2 0.5\nAllow L k1 0.3\nAllow L k0 6.3\nAllow L k0 7\nAllow L k0 7\nAllow L k2 7.7\nAllow L k0 8.4\nAllow L k1 9.4\nRem L k2 15.4\nAllow L k0 15.4\nRem L k1 16.1\nAllow L k2 16.1\nAllow L k1 18.6\nRem L k1 21.1\nAllow L k1 22.1\nAllow L k2 22.8\nAllow L k2 22.8\nAllow L k0 28.8\nAllow L k1 29.1\nAllow L k0 29.4\nAllow L k1 30.1\nRem L k2 30.1\nAllow L k2 30.1\nAllow L k0 36.1\nRem L k2 38.6\nAllow L k1 39.3\nRem L k1 39.6\nAllow L k2 42.1\nAllow L k2 48.1",
@@ -10289,499 +9280,209 @@
       {
         "cmd": "Bucket L 2 0.5",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "0.5"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 0.3",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "0.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 6.3",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "6.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 7",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 7",
         "out": [
           "allow L k0 no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "7"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 7.7",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "7.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 8.4",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "8.4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 9.4",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "9.4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 15.4",
         "out": [
           "rem L k2 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "15.4"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 15.4",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "15.4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 16.1",
         "out": [
           "rem L k1 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "16.1"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 16.1",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "16.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 18.6",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "18.6"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 21.1",
         "out": [
           "rem L k1 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "21.1"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 22.1",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "22.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 22.8",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "22.8"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 22.8",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "22.8"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 28.8",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "28.8"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 29.1",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "29.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 29.4",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "29.4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 30.1",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "30.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 30.1",
         "out": [
           "rem L k2 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "30.1"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 30.1",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "30.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 36.1",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "36.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 38.6",
         "out": [
           "rem L k2 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "38.6"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 39.3",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "39.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 39.6",
         "out": [
           "rem L k1 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "39.6"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 42.1",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "42.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 48.1",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "48.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       }
     ]
   },
   {
     "id": "g-043",
-    "level": 1,
+    "level": 2,
     "name": "Random bucket traffic 10",
     "sample": false,
     "input": "Bucket L 2 1\nAllow L k1 0.3\nAllow L k2 0.6\nAllow L k1 3.1\nRem L k1 3.1\nRem L k0 3.4\nAllow L k0 3.7\nAllow L k2 4.4\nAllow L k2 4.7\nAllow L k2 4.7\nRem L k1 5\nRem L k2 5\nRem L k2 5\nAllow L k0 5\nAllow L k1 11\nAllow L k2 11.3\nRem L k2 17.3\nAllow L k1 17.3\nAllow L k0 18.3\nAllow L k0 18.6\nRem L k1 18.9\nAllow L k0 19.9",
@@ -10790,374 +9491,154 @@
       {
         "cmd": "Bucket L 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 0.3",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "0.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 0.6",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "0.6"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 3.1",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "3.1"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 3.1",
         "out": [
           "rem L k1 1"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "3.1"
-            ],
-            "returns": "1"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k0 3.4",
         "out": [
           "rem L k0 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k0'",
-              "3.4"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 3.7",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "3.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 4.4",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "4.4"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 4.7",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "4.7"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 4.7",
         "out": [
           "allow L k2 no"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "4.7"
-            ],
-            "returns": "False"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 5",
         "out": [
           "rem L k1 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "5"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 5",
         "out": [
           "rem L k2 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "5"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 5",
         "out": [
           "rem L k2 0"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "5"
-            ],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 5",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "5"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 11",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "11"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k2 11.3",
         "out": [
           "allow L k2 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k2'",
-              "11.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k2 17.3",
         "out": [
           "rem L k2 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k2'",
-              "17.3"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k1 17.3",
         "out": [
           "allow L k1 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k1'",
-              "17.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 18.3",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "18.3"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 18.6",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "18.6"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rem L k1 18.9",
         "out": [
           "rem L k1 2"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "remaining",
-            "args": [
-              "'k1'",
-              "18.9"
-            ],
-            "returns": "2"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Allow L k0 19.9",
         "out": [
           "allow L k0 yes"
         ],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "allow",
-            "args": [
-              "'k0'",
-              "19.9"
-            ],
-            "returns": "True"
-          }
-        ]
+        "calls": []
       }
     ]
   },
@@ -12513,7 +10994,7 @@
   },
   {
     "id": "g-047",
-    "level": 1,
+    "level": 2,
     "name": "Random gateway traffic 1",
     "sample": false,
     "input": "Gateway g\nFixed f 2 5\nSliding s 2 5\nBucket b 2 1\nRule g api b\nRule g admin s\nReq g 0 u0 admin\nReq g 0.5 u1 api\nReq g 0.5 u1 api\nReq g 1.5 u1 api\nReq g 1.5 u1 open\nReq g 1.5 u1 open\nReq g 2 u0 open\nReq g 3 u2 admin\nReq g 3.5 u2 open\nReq g 4 u2 admin\nReq g 5 u2 api\nReq g 5.5 u0 api\nReq g 6 u0 admin\nReq g 6 u0 api\nReq g 6.5 u0 api\nReq g 6.5 u0 open\nReq g 7.5 u1 api\nReq g 8.5 u2 api\nReq g 9 u1 admin\nReq g 9 u2 api\nStats g",
@@ -12564,17 +11045,7 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rule g api b",
@@ -12984,7 +11455,7 @@
   },
   {
     "id": "g-048",
-    "level": 1,
+    "level": 2,
     "name": "Random gateway traffic 2",
     "sample": false,
     "input": "Gateway g\nFixed f 2 5\nSliding s 2 5\nBucket b 2 1\nRule g api b\nRule g admin s\nReq g 0.5 u0 open\nReq g 1.5 u0 open\nReq g 2 u1 api\nReq g 2 u1 api\nReq g 3 u0 open\nReq g 6 u2 open\nReq g 7 u2 admin\nReq g 8 u0 open\nReq g 8.5 u2 api\nReq g 9.5 u0 open\nReq g 9.5 u1 admin\nReq g 12.5 u2 api\nReq g 13 u2 open\nReq g 14 u0 api\nReq g 14.5 u0 open\nReq g 17.5 u1 open\nReq g 17.5 u1 open\nReq g 18 u2 admin\nReq g 18.5 u1 open\nReq g 19.5 u1 api\nStats g",
@@ -13035,17 +11506,7 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rule g api b",
@@ -13455,7 +11916,7 @@
   },
   {
     "id": "g-049",
-    "level": 1,
+    "level": 2,
     "name": "Random gateway traffic 3",
     "sample": false,
     "input": "Gateway g\nFixed f 2 5\nSliding s 2 5\nBucket b 2 1\nRule g api f\nRule g admin f\nReq g 0.5 u2 api\nReq g 3.5 u0 api\nReq g 4.5 u1 admin\nReq g 4.5 u0 open\nReq g 5 u2 admin\nReq g 6 u0 api\nReq g 6 u1 admin\nReq g 6.5 u0 admin\nReq g 7 u1 api\nReq g 7 u2 open\nReq g 10 u1 api\nReq g 10 u2 admin\nReq g 13 u2 admin\nReq g 13.5 u2 api\nReq g 13.5 u1 admin\nReq g 14 u1 open\nReq g 15 u1 open\nReq g 18 u2 admin\nStats g",
@@ -13506,17 +11967,7 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rule g api f",
@@ -13890,7 +12341,7 @@
   },
   {
     "id": "g-050",
-    "level": 1,
+    "level": 2,
     "name": "Random gateway traffic 4",
     "sample": false,
     "input": "Gateway g\nFixed f 2 5\nSliding s 2 5\nBucket b 2 1\nRule g api f\nRule g admin s\nReq g 0.5 u1 admin\nReq g 1 u1 admin\nReq g 1.5 u0 api\nReq g 2.5 u2 open\nReq g 3.5 u2 admin\nReq g 4.5 u1 admin\nReq g 7.5 u1 open\nReq g 8 u0 api\nReq g 8 u2 api\nReq g 8 u1 api\nReq g 8 u2 open\nReq g 11 u0 open\nReq g 12 u0 open\nReq g 12 u0 admin\nReq g 13 u1 open\nReq g 13 u0 api\nReq g 14 u0 api\nStats g",
@@ -13941,17 +12392,7 @@
       {
         "cmd": "Bucket b 2 1",
         "out": [],
-        "calls": [
-          {
-            "target": "TokenBucket",
-            "method": "__init__",
-            "args": [
-              "2",
-              "1"
-            ],
-            "returns": null
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Rule g api f",
@@ -14327,7 +12768,7 @@
   },
   {
     "id": "g-053",
-    "level": 1,
+    "level": 2,
     "name": "Scale: twenty thousand bucket calls",
     "sample": false,
     "input": "Bucket b 20 5\nPerf b 20000 200 0.01",

@@ -130,6 +130,1378 @@
     ]
   },
   {
+    "id": "deal-example",
+    "level": 2,
+    "name": "Buy 2 get 1 free, as the apples add up",
+    "sample": true,
+    "input": "New\nDeal apple 2 1\nAdd apple 5 100\nSub\nTotal\nAdd apple 1 100\nTotal\nAdd bread 2 250\nTotal",
+    "expected": "add apple 5\nsub 500\ntotal 400\nadd apple 6\ntotal 400\nadd bread 2\ntotal 900",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 5 100",
+        "out": [
+          "add apple 5"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "5",
+              "100"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 500"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "500"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 400"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "500"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 100",
+        "out": [
+          "add apple 6"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "100"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 400"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 2 250",
+        "out": [
+          "add bread 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "2",
+              "250"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 900"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1100"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-full-groups-only",
+    "level": 2,
+    "name": "Only full groups get free items",
+    "sample": true,
+    "input": "New\nDeal apple 1 1\nAdd apple 1 300\nTotal\nAdd apple 1 300\nTotal\nAdd apple 1 300\nTotal\nAdd apple 1 300\nTotal\nSub\nLines",
+    "expected": "add apple 1\ntotal 300\nadd apple 2\ntotal 300\nadd apple 3\ntotal 600\nadd apple 4\ntotal 600\nsub 1200\nlines 1\n  apple x4 @300",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 1 300",
+        "out": [
+          "add apple 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "300"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "300"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 300",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "300"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 300",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "300"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "900"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 300",
+        "out": [
+          "add apple 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "300"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 1200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1",
+          "  apple x4 @300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x4 @300']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-before-the-line",
+    "level": 2,
+    "name": "A deal added before its sku, and one added after",
+    "sample": false,
+    "input": "New\nDeal milk 3 1\nTotal\nAdd bread 4 100\nTotal\nDeal bread 1 1\nTotal\nAdd milk 4 200\nTotal\nSub",
+    "expected": "total 0\nadd bread 4\ntotal 400\ntotal 200\nadd milk 4\ntotal 800\nsub 1200",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal milk 3 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 4 100",
+        "out": [
+          "add bread 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "4",
+              "100"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 400"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "400"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal bread 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "400"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 4 200",
+        "out": [
+          "add milk 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "4",
+              "200"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 800"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 1200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-outlives-the-line",
+    "level": 2,
+    "name": "A deal stays after its line is removed and after a clear",
+    "sample": false,
+    "input": "New\nDeal eggs 2 1\nAdd eggs 3 50\nTotal\nRem eggs 3\nTotal\nAdd eggs 6 50\nTotal\nClear\nTotal\nAdd eggs 3 50\nTotal",
+    "expected": "add eggs 3\ntotal 100\nrem eggs 0\ntotal 0\nadd eggs 6\ntotal 200\nclear 1\ntotal 0\nadd eggs 3\ntotal 100",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal eggs 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add eggs 3 50",
+        "out": [
+          "add eggs 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "3",
+              "50"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 100"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem eggs 3",
+        "out": [
+          "rem eggs 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'eggs'",
+              "3"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 6 50",
+        "out": [
+          "add eggs 6"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "6",
+              "50"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "300"
+          }
+        ]
+      },
+      {
+        "cmd": "Clear",
+        "out": [
+          "clear 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "clear",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 3 50",
+        "out": [
+          "add eggs 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "3",
+              "50"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 100"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "150"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-replaced",
+    "level": 2,
+    "name": "A second deal for the same sku replaces the first",
+    "sample": false,
+    "input": "New\nAdd apple 6 100\nDeal apple 2 1\nTotal\nDeal apple 1 1\nTotal\nDeal apple 5 1\nTotal\nSub",
+    "expected": "add apple 6\ntotal 400\ntotal 300\ntotal 500\nsub 600",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 6 100",
+        "out": [
+          "add apple 6"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "6",
+              "100"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 400"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 5 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 500"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "600"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-follows-the-price",
+    "level": 2,
+    "name": "A free item is worth the line's current price",
+    "sample": false,
+    "input": "New\nDeal apple 1 1\nAdd apple 2 100\nTotal\nAdd apple 2 300\nTotal\nRem apple 1\nTotal\nLines",
+    "expected": "add apple 2\ntotal 100\nadd apple 4\ntotal 600\nrem apple 3\ntotal 600\nlines 1\n  apple x3 @300",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 2 100",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "2",
+              "100"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 100"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 2 300",
+        "out": [
+          "add apple 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "2",
+              "300"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem apple 1",
+        "out": [
+          "rem apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "900"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 1",
+          "  apple x3 @300"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x3 @300']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-big-free-count",
+    "level": 2,
+    "name": "Buy 3 get 2 free, with leftovers",
+    "sample": false,
+    "input": "New\nDeal pen 3 2\nAdd pen 4 10\nTotal\nAdd pen 1 10\nTotal\nAdd pen 4 10\nTotal\nAdd pen 1 10\nTotal\nCount\nSub",
+    "expected": "add pen 4\ntotal 40\nadd pen 5\ntotal 30\nadd pen 9\ntotal 70\nadd pen 10\ntotal 60\ncount 10\nsub 100",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal pen 3 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add pen 4 10",
+        "out": [
+          "add pen 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'pen'",
+              "4",
+              "10"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 40"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Add pen 1 10",
+        "out": [
+          "add pen 5"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'pen'",
+              "1",
+              "10"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 30"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Add pen 4 10",
+        "out": [
+          "add pen 9"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'pen'",
+              "4",
+              "10"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 70"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "90"
+          }
+        ]
+      },
+      {
+        "cmd": "Add pen 1 10",
+        "out": [
+          "add pen 10"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'pen'",
+              "1",
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 60"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Count",
+        "out": [
+          "count 10"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "count",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 100"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-many-skus",
+    "level": 2,
+    "name": "Deals on some skus and not others",
+    "sample": false,
+    "input": "New\nDeal apple 2 1\nDeal milk 1 1\nAdd apple 3 100\nAdd bread 3 100\nAdd milk 3 100\nAdd eggs 1 0\nSub\nTotal\nRem milk 1\nTotal\nLines",
+    "expected": "add apple 3\nadd bread 3\nadd milk 3\nadd eggs 1\nsub 900\ntotal 700\nrem milk 2\ntotal 600\nlines 4\n  apple x3 @100\n  bread x3 @100\n  milk x2 @100\n  eggs x1 @0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal milk 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 3 100",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "3",
+              "100"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 3 100",
+        "out": [
+          "add bread 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "3",
+              "100"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 3 100",
+        "out": [
+          "add milk 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "3",
+              "100"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 1 0",
+        "out": [
+          "add eggs 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "1",
+              "0"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 900"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "900"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 700"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "900"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem milk 1",
+        "out": [
+          "rem milk 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'milk'",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 600"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "800"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 4",
+          "  apple x3 @100",
+          "  bread x3 @100",
+          "  milk x2 @100",
+          "  eggs x1 @0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x3 @100', 'bread x3 @100', 'milk x2 @100', 'eggs x1 @0']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deal-empty-cart",
+    "level": 2,
+    "name": "An empty cart totals zero, deals or not",
+    "sample": false,
+    "input": "New\nTotal\nDeal apple 1 1\nTotal\nAdd apple 1 0\nAdd apple 1 0\nTotal\nSub",
+    "expected": "total 0\ntotal 0\nadd apple 1\nadd apple 2\ntotal 0\nsub 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 0",
+        "out": [
+          "add apple 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "0"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 1 0",
+        "out": [
+          "add apple 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "1",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "An empty cart answers everything with nothing",
@@ -12031,5 +13403,1394 @@
     "expected": "bulk count=30000 sub=5250000 lines=10000\nqty s0 3\nqty s9999 3\ncount 30000\nsub 5250000\nclear 10000\ncount 0",
     "perf": true,
     "timeoutMs": 8000
+  },
+  {
+    "id": "g-052",
+    "level": 2,
+    "name": "Random basket with deals 1",
+    "sample": false,
+    "input": "New\nDeal bread 1 1\nDeal apple 2 1\nSub\nDeal eggs 2 1\nAdd bread 7 50\nAdd bread 1 150\nSub\nSub\nDeal milk 2 1\nDeal bread 1 1\nAdd milk 7 150\nAdd bread 4 999\nDeal bread 2 1\nRem eggs 2\nDeal milk 1 1\nDeal eggs 1 1\nAdd apple 7 0\nRem eggs 2\nAdd milk 3 150\nLines\nSub\nTotal",
+    "expected": "sub 0\nadd bread 7\nadd bread 8\nsub 1200\nsub 1200\nadd milk 7\nadd bread 12\nrem eggs 0\nadd apple 7\nrem eggs 0\nadd milk 10\nlines 3\n  bread x12 @999\n  milk x10 @150\n  apple x7 @0\nsub 13488\ntotal 8742",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Deal bread 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal apple 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal eggs 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add bread 7 50",
+        "out": [
+          "add bread 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "7",
+              "50"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 1 150",
+        "out": [
+          "add bread 8"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "1",
+              "150"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 1200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 1200"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1200"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal milk 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal bread 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add milk 7 150",
+        "out": [
+          "add milk 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "7",
+              "150"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 4 999",
+        "out": [
+          "add bread 12"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "4",
+              "999"
+            ],
+            "returns": "12"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal bread 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Rem eggs 2",
+        "out": [
+          "rem eggs 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'eggs'",
+              "2"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal milk 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal eggs 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 7 0",
+        "out": [
+          "add apple 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "7",
+              "0"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem eggs 2",
+        "out": [
+          "rem eggs 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'eggs'",
+              "2"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 3 150",
+        "out": [
+          "add milk 10"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "3",
+              "150"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 3",
+          "  bread x12 @999",
+          "  milk x10 @150",
+          "  apple x7 @0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['bread x12 @999', 'milk x10 @150', 'apple x7 @0']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 13488"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "13488"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 8742"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "13488"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-053",
+    "level": 2,
+    "name": "Random basket with deals 2",
+    "sample": false,
+    "input": "New\nTotal\nAdd bread 3 999\nDeal bread 2 1\nRem eggs 99\nDeal milk 2 1\nAdd bread 4 150\nClear\nAdd bread 7 999\nAdd milk 7 0\nAdd bread 3 150\nDeal bread 1 1\nRem apple 5\nRem milk 5\nRem bread 5\nDeal eggs 3 2\nAdd bread 7 150\nSub\nAdd eggs 4 0\nAdd apple 7 50\nTotal\nTotal\nTotal\nTotal\nTotal\nTotal\nLines\nSub\nTotal",
+    "expected": "total 0\nadd bread 3\nrem eggs 0\nadd bread 7\nclear 1\nadd bread 7\nadd milk 7\nadd bread 10\nrem apple 0\nrem milk 2\nrem bread 5\nadd bread 12\nsub 1800\nadd eggs 4\nadd apple 7\ntotal 1250\ntotal 1250\ntotal 1250\ntotal 1250\ntotal 1250\ntotal 1250\nlines 4\n  bread x12 @150\n  milk x2 @0\n  eggs x4 @0\n  apple x7 @50\nsub 2150\ntotal 1250",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 3 999",
+        "out": [
+          "add bread 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "3",
+              "999"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal bread 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Rem eggs 99",
+        "out": [
+          "rem eggs 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'eggs'",
+              "99"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal milk 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add bread 4 150",
+        "out": [
+          "add bread 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "4",
+              "150"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Clear",
+        "out": [
+          "clear 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "clear",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 7 999",
+        "out": [
+          "add bread 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "7",
+              "999"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 7 0",
+        "out": [
+          "add milk 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "7",
+              "0"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 3 150",
+        "out": [
+          "add bread 10"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "3",
+              "150"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal bread 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Rem apple 5",
+        "out": [
+          "rem apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "5"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem milk 5",
+        "out": [
+          "rem milk 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'milk'",
+              "5"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem bread 5",
+        "out": [
+          "rem bread 5"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'bread'",
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal eggs 3 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add bread 7 150",
+        "out": [
+          "add bread 12"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "7",
+              "150"
+            ],
+            "returns": "12"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 1800"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "1800"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 4 0",
+        "out": [
+          "add eggs 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "4",
+              "0"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 7 50",
+        "out": [
+          "add apple 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "7",
+              "50"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 4",
+          "  bread x12 @150",
+          "  milk x2 @0",
+          "  eggs x4 @0",
+          "  apple x7 @50"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['bread x12 @150', 'milk x2 @0', 'eggs x4 @0', 'apple x7 @50']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 2150"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 1250"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2150"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-054",
+    "level": 2,
+    "name": "Random basket with deals 3",
+    "sample": false,
+    "input": "New\nAdd apple 3 999\nTotal\nSub\nAdd bread 7 0\nTotal\nTotal\nDeal milk 3 1\nTotal\nAdd bread 4 0\nAdd milk 4 50\nAdd eggs 4 999\nDeal apple 1 1\nTotal\nAdd bread 2 999\nDeal milk 1 2\nDeal apple 3 1\nTotal\nAdd bread 1 999\nLines\nSub\nTotal",
+    "expected": "add apple 3\ntotal 2997\nsub 2997\nadd bread 7\ntotal 2997\ntotal 2997\ntotal 2997\nadd bread 11\nadd milk 4\nadd eggs 4\ntotal 6144\nadd bread 13\ntotal 20080\nadd bread 14\nlines 4\n  apple x3 @999\n  bread x14 @999\n  milk x4 @50\n  eggs x4 @999\nsub 21179\ntotal 21079",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Add apple 3 999",
+        "out": [
+          "add apple 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "3",
+              "999"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 2997"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2997"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 2997"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2997"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 7 0",
+        "out": [
+          "add bread 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "7",
+              "0"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 2997"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2997"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 2997"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2997"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal milk 3 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 2997"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "2997"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 4 0",
+        "out": [
+          "add bread 11"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "4",
+              "0"
+            ],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 4 50",
+        "out": [
+          "add milk 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "4",
+              "50"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 4 999",
+        "out": [
+          "add eggs 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "4",
+              "999"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 1 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 6144"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "7193"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 2 999",
+        "out": [
+          "add bread 13"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "2",
+              "999"
+            ],
+            "returns": "13"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal milk 1 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal apple 3 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 20080"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "20180"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 1 999",
+        "out": [
+          "add bread 14"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "1",
+              "999"
+            ],
+            "returns": "14"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 4",
+          "  apple x3 @999",
+          "  bread x14 @999",
+          "  milk x4 @50",
+          "  eggs x4 @999"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['apple x3 @999', 'bread x14 @999', 'milk x4 @50', 'eggs x4 @999']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 21179"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "21179"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 21079"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "21179"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-055",
+    "level": 2,
+    "name": "Random basket with deals 4",
+    "sample": false,
+    "input": "New\nTotal\nRem milk 2\nDeal eggs 3 1\nRem apple 2\nAdd bread 2 999\nAdd eggs 1 50\nAdd milk 3 150\nDeal eggs 1 2\nDeal bread 2 1\nDeal milk 3 1\nAdd milk 1 50\nAdd eggs 2 150\nRem eggs 5\nAdd eggs 2 0\nAdd milk 1 999\nTotal\nDeal apple 2 1\nAdd apple 7 50\nDeal apple 2 1\nDeal bread 2 1\nRem milk 99\nAdd eggs 1 999\nLines\nSub\nTotal",
+    "expected": "total 0\nrem milk 0\nrem apple 0\nadd bread 2\nadd eggs 1\nadd milk 3\nadd milk 4\nadd eggs 3\nrem eggs 0\nadd eggs 2\nadd milk 5\ntotal 5994\nadd apple 7\nrem milk 0\nadd eggs 3\nlines 3\n  bread x2 @999\n  eggs x3 @999\n  apple x7 @50\nsub 5345\ntotal 3247",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem milk 2",
+        "out": [
+          "rem milk 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'milk'",
+              "2"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal eggs 3 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Rem apple 2",
+        "out": [
+          "rem apple 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'apple'",
+              "2"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add bread 2 999",
+        "out": [
+          "add bread 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'bread'",
+              "2",
+              "999"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 1 50",
+        "out": [
+          "add eggs 1"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "1",
+              "50"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 3 150",
+        "out": [
+          "add milk 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "3",
+              "150"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal eggs 1 2",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal bread 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal milk 3 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add milk 1 50",
+        "out": [
+          "add milk 4"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "1",
+              "50"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 2 150",
+        "out": [
+          "add eggs 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "2",
+              "150"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Rem eggs 5",
+        "out": [
+          "rem eggs 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'eggs'",
+              "5"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 2 0",
+        "out": [
+          "add eggs 2"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "2",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Add milk 1 999",
+        "out": [
+          "add milk 5"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'milk'",
+              "1",
+              "999"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 5994"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "6993"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Add apple 7 50",
+        "out": [
+          "add apple 7"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'apple'",
+              "7",
+              "50"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Deal apple 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Deal bread 2 1",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Rem milk 99",
+        "out": [
+          "rem milk 0"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "remove",
+            "args": [
+              "'milk'",
+              "99"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Add eggs 1 999",
+        "out": [
+          "add eggs 3"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add",
+            "args": [
+              "'eggs'",
+              "1",
+              "999"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Lines",
+        "out": [
+          "lines 3",
+          "  bread x2 @999",
+          "  eggs x3 @999",
+          "  apple x7 @50"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "lines",
+            "args": [],
+            "returns": "['bread x2 @999', 'eggs x3 @999', 'apple x7 @50']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sub",
+        "out": [
+          "sub 5345"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "5345"
+          }
+        ]
+      },
+      {
+        "cmd": "Total",
+        "out": [
+          "total 3247"
+        ],
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "subtotal",
+            "args": [],
+            "returns": "5345"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -1,7 +1,11 @@
 """Hidden cases for shopping-cart.
 
 Commands: New | Add sku qty price | TryAdd sku qty price | Rem sku qty |
-TryRem sku qty | Qty sku | Count | Sub | Lines | Clear | Bulk n qty price
+TryRem sku qty | Qty sku | Count | Sub | Lines | Clear | Bulk n qty price |
+Deal sku buy free | Total
+
+Every case here is Part 1 except the deal baskets at the end, which are Part 2.
+They are appended last so the Part 1 ids and inputs never move.
 """
 
 SKUS = ['apple', 'bread', 'milk', 'eggs']
@@ -181,6 +185,32 @@ def fuzz(rng, count):
     return made
 
 
+def fuzz_deals(rng, count):
+    """Baskets with deals added, replaced and outliving their lines."""
+    made = []
+    for index in range(count):
+        lines = ['New']
+        for _step in range(rng.randint(16, 26)):
+            roll = rng.random()
+            sku = rng.choice(SKUS)
+            if roll < 0.18:
+                lines.append('Deal %s %d %d' % (sku, rng.choice([1, 2, 3]), rng.choice([1, 1, 2])))
+            elif roll < 0.55:
+                lines.append('Add %s %d %d' % (
+                    sku, rng.choice([1, 2, 3, 4, 7]), rng.choice([0, 50, 150, 999])))
+            elif roll < 0.68:
+                lines.append('Rem %s %d' % (sku, rng.choice([1, 2, 5, 99])))
+            elif roll < 0.90:
+                lines.append('Total')
+            elif roll < 0.96:
+                lines.append('Sub')
+            else:
+                lines.append('Clear')
+        lines.extend(['Lines', 'Sub', 'Total'])
+        made.append(('Random basket with deals %d' % (index + 1), lines))
+    return made
+
+
 def cases(rng):
     out = []
     for name, lines in targeted():
@@ -209,4 +239,7 @@ def cases(rng):
             'Count',
         ]),
     })
+    # Part 2. Drawn after everything above, so the Part 1 cases keep their ids.
+    for name, lines in fuzz_deals(rng, 4):
+        out.append({'name': name, 'level': 2, 'input': '\n'.join(lines)})
     return out

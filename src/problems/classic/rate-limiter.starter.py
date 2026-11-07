@@ -9,6 +9,8 @@ class Limiter:
 
 
 class FixedWindow(Limiter):
+    """At most limit requests per key in each fixed block of window seconds."""
+
     def __init__(self, limit: int, window: float) -> None:
         raise NotImplementedError
 
@@ -20,18 +22,9 @@ class FixedWindow(Limiter):
 
 
 class SlidingWindowLog(Limiter):
+    """At most limit requests per key in the last window seconds."""
+
     def __init__(self, limit: int, window: float) -> None:
-        raise NotImplementedError
-
-    def allow(self, key: str, timestamp: float) -> bool:
-        raise NotImplementedError
-
-    def remaining(self, key: str, timestamp: float) -> int:
-        raise NotImplementedError
-
-
-class TokenBucket(Limiter):
-    def __init__(self, capacity: int, refill_per_second: float) -> None:
         raise NotImplementedError
 
     def allow(self, key: str, timestamp: float) -> bool:
