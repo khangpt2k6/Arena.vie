@@ -1,5 +1,5 @@
 class UndergroundSystem:
-    """Tracks card check ins and check outs, and average trip times per route."""
+    """Tracks card check ins and check outs, and the average trip time per route."""
 
     def __init__(self) -> None:
         raise NotImplementedError
@@ -13,5 +13,5 @@ class UndergroundSystem:
         raise NotImplementedError
 
     def average_time(self, start: str, end: str) -> float | None:
-        """Mean time of completed trips from start to end, or None if there are none."""
+        """Average time of the finished trips from start to end, or None if there are none."""
         raise NotImplementedError

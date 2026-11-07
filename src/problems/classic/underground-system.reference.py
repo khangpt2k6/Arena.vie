@@ -1,9 +1,11 @@
 class UndergroundSystem:
-    """Two maps: open trips by card, and running totals per (start, end) route.
+    """Open trips by card, and running totals of trip times per route.
 
-    A route keeps a total time and a trip count rather than a list of trip
-    times, so average_time is one lookup and memory grows with the number of
-    routes, not the number of trips.
+    A card's trip is open from check in to check out. When it finishes, its
+    time goes onto the (start, end) route. Each route keeps a list of running
+    totals: entry i is the sum of the first i trip times, starting at 0. The
+    last k trips then add up to one subtraction, and the trip count is the
+    length of the list minus one, so both averages are O(1).
     """
 
     def __init__(self):
@@ -21,14 +23,19 @@ class UndergroundSystem:
         if trip is None:
             return False
         start, started_at = trip
-        route = (start, station)
-        total, trips = self._routes.get(route, (0, 0))
-        self._routes[route] = (total + t - started_at, trips + 1)
+        sums = self._routes.setdefault((start, station), [0])
+        sums.append(sums[-1] + t - started_at)
         return True
 
     def average_time(self, start, end):
-        totals = self._routes.get((start, end))
-        if totals is None:
+        sums = self._routes.get((start, end))
+        if sums is None:
             return None
-        total, trips = totals
-        return total / trips
+        return sums[-1] / (len(sums) - 1)
+
+    def recent_average(self, start, end, k):
+        sums = self._routes.get((start, end))
+        if sums is None:
+            return None
+        k = min(k, len(sums) - 1)
+        return (sums[-1] - sums[-1 - k]) / k

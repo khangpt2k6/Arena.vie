@@ -4,29 +4,26 @@ class TicTacToe:
     EMPTY = '.'
     NOBODY = '-'
 
-    def __init__(self, size):
+    def __init__(self, size: int) -> None:
         raise NotImplementedError
 
-    def play(self, row, col):
+    def play(self, row: int, col: int) -> str:
+        """Place the mark on turn. Returns the winning mark, 'draw' or 'ok'."""
         raise NotImplementedError
 
-    def turn(self):
+    def turn(self) -> str:
+        """'X' or 'O' for the player who moves next, or '-' once the game is over."""
         raise NotImplementedError
 
-    def winner(self):
+    def winner(self) -> str:
         raise NotImplementedError
 
-    def over(self):
+    def over(self) -> bool:
         raise NotImplementedError
 
-    def cell(self, row, col):
+    def cell(self, row: int, col: int) -> str:
         raise NotImplementedError
 
-    def rows(self):
-        raise NotImplementedError
-
-    def moves(self):
-        raise NotImplementedError
-
-    def reset(self):
+    def rows(self) -> list[str]:
+        """One string per row, top row first, like 'X.O'."""
         raise NotImplementedError

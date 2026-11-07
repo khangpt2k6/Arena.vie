@@ -6,7 +6,8 @@ for _raw in TEST_INPUT.strip().splitlines():
         continue
     _cmd = _parts[0]
     if _cmd == 'New':
-        # New <width> <height> <food>: food is row,col pairs split by ';', or '-' for none.
+        # New <width> <height> <food>: food pieces split by ';', each row,col or
+        # row,col,size, or '-' for no food at all.
         _food = []
         if _parts[3] != '-':
             _food = [[int(_n) for _n in _pair.split(',')] for _pair in _parts[3].split(';')]

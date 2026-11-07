@@ -1,5 +1,10 @@
 system = None
 
+
+def _show(_avg):
+    return 'None' if _avg is None else '%.2f' % _avg
+
+
 for _raw in TEST_INPUT.strip().splitlines():
     _parts = _raw.split()
     if not _parts:
@@ -15,6 +20,9 @@ for _raw in TEST_INPUT.strip().splitlines():
         emit('out %s %s' % (_parts[1], _ok))
     elif _cmd == 'Avg':
         _avg = system.average_time(_parts[1], _parts[2])
-        emit('avg %s %s %s' % (_parts[1], _parts[2], 'None' if _avg is None else '%.2f' % _avg))
+        emit('avg %s %s %s' % (_parts[1], _parts[2], _show(_avg)))
+    elif _cmd == 'Recent':
+        _avg = system.recent_average(_parts[1], _parts[2], int(_parts[3]))
+        emit('recent %s %s %s %s' % (_parts[1], _parts[2], _parts[3], _show(_avg)))
     else:
         raise ValueError('Unknown command: ' + _cmd)

@@ -10,17 +10,15 @@ class ElevatorSystem:
         raise NotImplementedError
 
     def request_external(self, floor: int, direction: str) -> int:
-        """Dispatch a hall call. Returns the id of the elevator that took it."""
+        """Give a hallway call to one cabin. Returns that cabin's id."""
         raise NotImplementedError
 
     def request_internal(self, elevator_id: int, floor: int) -> None:
-        raise NotImplementedError
-
-    def set_service(self, elevator_id: int, in_service: bool) -> None:
+        """Add a stop to this cabin only."""
         raise NotImplementedError
 
     def step(self) -> list:
-        """Advance one tick. Returns the events, in elevator id order."""
+        """Run one tick. Returns the events, in cabin id order."""
         raise NotImplementedError
 
     def status(self) -> str:

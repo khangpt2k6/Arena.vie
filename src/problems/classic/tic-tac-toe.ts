@@ -4,11 +4,14 @@ import runnerPython from './tic-tac-toe.runner.py?raw'
 import starterPython from './tic-tac-toe.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement a square tic tac toe board of any size. The board tracks the
-turn order, starting with X. It decides when the game is won or drawn.</p>
+<h3>The idea</h3>
+<p>Two players, X and O, take turns putting their mark on a square board. The
+first one to fill a whole line with their mark wins. You build the board. It
+knows whose turn it is and when the game ends, so the caller never has to.</p>
 
-<p>Implement the following class:</p>
+<p>This problem has two parts, like the real interview. Part 1 is the game
+itself. Part 2 is the follow-up the interviewer asks next, and it opens once
+Part 1 passes.</p>
 
 <pre><code>class TicTacToe:
     def __init__(self, size)
@@ -17,91 +20,23 @@ turn order, starting with X. It decides when the game is won or drawn.</p>
     def winner(self) -&gt; str
     def over(self) -&gt; bool
     def cell(self, row, col) -&gt; str
-    def rows(self) -&gt; list[str]
-    def moves(self) -&gt; int
-    def reset(self) -&gt; int</code></pre>
+    def rows(self) -&gt; list[str]</code></pre>
 
-<h3>Board</h3>
-<p><code>TicTacToe(size)</code> builds an empty <code>size</code> by
-<code>size</code> board with X on turn.</p>
-<p><code>row</code> and <code>col</code> are zero based. <code>(0, 0)</code>
-is the top left cell. A coordinate is on the board when it is from
-<code>0</code> to <code>size - 1</code>.</p>
-<p>A cell holds <code>"X"</code>, <code>"O"</code>, or <code>"."</code> when
-it is free. <code>"-"</code> means no player.</p>
-
-<h3>Turns and the end of the game</h3>
+<h3>The board</h3>
 <ul>
-  <li>X moves first on a new board and after every <code>reset</code>. The players then alternate.</li>
-  <li>The turn passes only when a move is accepted. A refused move leaves the board and the turn unchanged.</li>
-  <li>A <strong>line</strong> is a full row, a full column, the main diagonal (<code>row == col</code>) or the anti diagonal (<code>row + col == size - 1</code>). On a board of size <code>n</code> a line is <code>n</code> cells long.</li>
-  <li>The game is won the moment a move fills a line with one mark. That mark is the winner.</li>
-  <li>The game is drawn when a move fills the last free cell without completing a line. A move that fills the last free cell and completes a line is a win, not a draw.</li>
-  <li>Once the game is won or drawn it is over. Nobody is on turn and every <code>play</code> is refused until <code>reset</code>.</li>
+  <li><code>TicTacToe(size)</code> is an empty <code>size</code> by <code>size</code> board. X moves first.</li>
+  <li><code>row</code> and <code>col</code> start at 0. <code>(0, 0)</code> is the top left cell. A cell is on the board when both are from <code>0</code> to <code>size - 1</code>.</li>
+  <li>A cell holds <code>"X"</code>, <code>"O"</code>, or <code>"."</code> when it is free. <code>"-"</code> means no player.</li>
+  <li>A <strong>line</strong> is a full row, a full column, the main diagonal (the cells where <code>row == col</code>) or the anti diagonal (the cells where <code>row + col == size - 1</code>). On a board of size <code>n</code>, a line is <code>n</code> cells long.</li>
 </ul>
 
-<h3>TicTacToe.play(row, col)</h3>
-<p>Place the mark of the player on turn at <code>(row, col)</code> and return
-what the move did.</p>
-<p>Requirements:</p>
+<h3>Rules for every part</h3>
 <ul>
-  <li>If the game is over, raise <code>ValueError("the game is over")</code>. This check runs before the coordinates are checked.</li>
-  <li>If <code>row</code> or <code>col</code> is not on the board, raise <code>ValueError("coordinates must be on the board")</code>.</li>
-  <li>If the cell is not free, raise <code>ValueError("cell is taken")</code>.</li>
-  <li>If the move completes a line, return the mark that was placed, <code>"X"</code> or <code>"O"</code>.</li>
-  <li>Otherwise, if the move fills the last free cell, return <code>"draw"</code>.</li>
-  <li>Otherwise return <code>"ok"</code> and pass the turn to the other player.</li>
+  <li><code>size</code> is an integer from 1 to 500. On a 1 by 1 board the first move wins.</li>
+  <li><code>row</code> and <code>col</code> are integers. They can be negative or too big.</li>
+  <li>The tests check every return value and the exact <code>ValueError</code> messages.</li>
+  <li>One test plays about 250,000 moves on a 500 by 500 board, so <code>play</code> has to take constant time. Looking at all <code>size</code> cells of a line on every move is too slow.</li>
 </ul>
-
-<h3>Game state</h3>
-<ul>
-  <li><code>turn()</code> returns <code>"X"</code> or <code>"O"</code> for the player who moves next, or <code>"-"</code> once the game is over.</li>
-  <li><code>winner()</code> returns <code>"X"</code> or <code>"O"</code> once that player has completed a line, otherwise <code>"-"</code>. After a draw it returns <code>"-"</code>.</li>
-  <li><code>over()</code> returns <code>True</code> once the game is won or drawn, otherwise <code>False</code>.</li>
-  <li><code>moves()</code> returns the number of marks on the board.</li>
-</ul>
-
-<h3>TicTacToe.cell(row, col)</h3>
-<p>Return <code>"X"</code>, <code>"O"</code> or <code>"."</code> for the cell
-at <code>(row, col)</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If <code>row</code> or <code>col</code> is not on the board, raise <code>ValueError("coordinates must be on the board")</code>.</li>
-</ul>
-
-<h3>TicTacToe.rows()</h3>
-<p>Return one string per row, top row first. Each string has one character
-per cell, left to right, with no separator. A row holding X, a free cell, then
-O is <code>"X.O"</code>.</p>
-
-<h3>TicTacToe.reset()</h3>
-<p>Empty the board, put X on turn, clear the winner, and return the number of
-marks that were removed.</p>
-
-<h3>Constraints</h3>
-<ul>
-  <li><code>size</code> is an int from <code>1</code> to <code>500</code>. A board of size <code>1</code> is won by the first move.</li>
-  <li><code>row</code> and <code>col</code> are ints. They can be negative or too large.</li>
-  <li>A test plays up to 250,000 moves on one board.</li>
-</ul>
-
-<h3>Important</h3>
-<ul>
-  <li>The tests check the return value of every call, the exact <code>ValueError</code> messages, and the <code>rows()</code> strings.</li>
-  <li>The large case plays about 250,000 moves on a 500 by 500 board. <code>play</code> must run in constant time. Taking <code>size</code> steps per move is too slow.</li>
-</ul>
-
-<h3>Example</h3>
-<pre><code>game = TicTacToe(3)
-
-game.play(0, 0)   # "ok"
-game.turn()       # "O"
-game.cell(0, 0)   # "X"
-game.rows()       # ["X..", "...", "..."]
-game.moves()      # 1
-game.winner()     # "-"
-game.over()       # False
-game.reset()      # 1</code></pre>
 `
 
 const source = `
@@ -120,94 +55,182 @@ export const ticTacToe: Problem = {
   budgetMinutes: 25,
   category: 'classic',
   group: 'modelling',
-  topics: ['Modelling', 'Encapsulation', 'Grid', 'Incremental state'],
+  topics: ['Modelling', 'Encapsulation', 'Grid', 'Incremental state', 'Stack'],
   oopFocus: [
     'Put the rules inside the object rather than in its caller',
     'Keep derived state in step with the move that changed it',
-    'Decide what an operation returns, and stick to it',
+    'Make every change one you can reverse exactly',
   ],
   summary:
-    'Model a square board that owns the turn order, knows when it is finished, and settles each move without rescanning the grid.',
+    'Model a square board that owns the turn order and settles each move without rescanning the grid, then let players take moves back.',
   source,
   description,
-  levels: [],
+  levels: [
+    {
+      level: 1,
+      minutes: 15,
+      title: 'Play a game',
+      goal: 'play, turn, winner, over, cell and rows',
+      description: 'Take turns, refuse bad moves, and spot a win or a draw.',
+      statement: `
+<h3>Part 1: play a game</h3>
+<p>Build the board and its rules.</p>
+
+<h3>play(row, col)</h3>
+<p>Put the mark of the player on turn at <code>(row, col)</code>, and return
+what the move did.</p>
+<ul>
+  <li>If the game is over, raise <code>ValueError("the game is over")</code>. Check this first, before the coordinates.</li>
+  <li>If the cell is not on the board, raise <code>ValueError("coordinates must be on the board")</code>.</li>
+  <li>If the cell is not free, raise <code>ValueError("cell is taken")</code>.</li>
+  <li>If the move fills a line with one mark, that player wins. Return the mark, <code>"X"</code> or <code>"O"</code>.</li>
+  <li>Otherwise, if the move fills the last free cell, the game is a draw. Return <code>"draw"</code>.</li>
+  <li>Otherwise return <code>"ok"</code>. The other player is now on turn.</li>
+  <li>A refused move changes nothing. The same player is still on turn.</li>
+</ul>
+<p>A win or a draw ends the game. A move that fills the last free cell and also
+completes a line is a win, not a draw.</p>
+
+<h3>Reading the game</h3>
+<ul>
+  <li><code>turn()</code> returns <code>"X"</code> or <code>"O"</code> for the player who moves next, or <code>"-"</code> once the game is over.</li>
+  <li><code>winner()</code> returns the winning mark, or <code>"-"</code> while nobody has won. After a draw it is <code>"-"</code>.</li>
+  <li><code>over()</code> returns <code>True</code> once the game is won or drawn, otherwise <code>False</code>.</li>
+  <li><code>cell(row, col)</code> returns <code>"X"</code>, <code>"O"</code> or <code>"."</code>. If the cell is not on the board, raise <code>ValueError("coordinates must be on the board")</code>.</li>
+  <li><code>rows()</code> returns one string per row, top row first. Each string has one character per cell, left to right. A row with X, a free cell, then O is <code>"X.O"</code>.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>game = TicTacToe(3)
+game.play(0, 0)   # "ok"
+game.turn()       # "O"
+game.cell(0, 0)   # "X"
+game.rows()       # ["X..", "...", "..."]
+game.winner()     # "-"
+game.over()       # False</code></pre>
+`,
+    },
+    {
+      level: 2,
+      minutes: 10,
+      title: 'Undo',
+      goal: 'Take back the last move',
+      description: 'The follow-up: one more method that takes moves back.',
+      statement: `
+<h3>Part 2: undo</h3>
+<p>The interviewer's follow-up: "Players misclick. Add an undo button that
+takes back the last move."</p>
+<p>Add one method. Everything from Part 1 stays the same.</p>
+
+<pre><code>def undo(self) -&gt; tuple[int, int]</code></pre>
+
+<h3>What changes</h3>
+<ul>
+  <li><code>undo()</code> takes back the most recent move still on the board, and returns its cell as <code>(row, col)</code>.</li>
+  <li>That cell is free again, and the player who made the move is on turn again.</li>
+  <li>Calling <code>undo()</code> again takes back the move before that, and so on, back to an empty board.</li>
+  <li>If the move taken back won or drew the game, the game is no longer over, and <code>winner()</code> is <code>"-"</code> again.</li>
+  <li>Undo works after the game is over. It is the only call that can change a finished game.</li>
+  <li>If the board is empty, raise <code>ValueError("nothing to undo")</code>.</li>
+  <li>A refused move was never a move, so undo never takes one back.</li>
+</ul>
+
+<h3>Why this is harder</h3>
+<p>In Part 1 nothing ever comes back. A line only fills up, and a won game
+stays won. So a Part 1 board can forget the order of the moves. Undo needs that
+order, so you need a stack of moves. And everything you keep about the board,
+like line counts, the winner and the turn, has to step back exactly with the
+move. Miss one and a later move wins on a line that is not really full.</p>
+
+<h3>Example</h3>
+<pre><code>game = TicTacToe(3)
+game.play(0, 0)   # "ok"
+game.play(1, 1)   # "ok"
+game.play(0, 1)   # "ok"
+game.undo()       # (0, 1)
+game.turn()       # "X", X takes the move back
+game.rows()       # ["X..", ".O.", "..."]
+game.undo()       # (1, 1)
+game.undo()       # (0, 0)
+game.rows()       # ["...", "...", "..."]
+game.undo()       # raises ValueError("nothing to undo")</code></pre>
+`,
+    },
+  ],
   hints: [
-    'The board owns whose turn it is. A caller that has to pass the mark in can pass the wrong one, and then the class can promise nothing about turn order.',
-    'A move can only complete a line running through the cell it landed on. That is one row, one column, and at most the two diagonals.',
-    'Count rather than scan. Give every row, every column and each diagonal a running total: add one for X, subtract one for O.',
-    'A total reaching plus or minus the board size means that line is full of one mark. That is the whole win test.',
-    'A draw is the move count reaching size squared with no line completed. Test for it after the win, not before, or a winning last move reads as a draw.',
+    'Part 1: the board owns whose turn it is. If play took the mark as an argument, a caller could pass the wrong one and the class could promise nothing about turn order.',
+    'A move can only complete a line that goes through its own cell. That is one row, one column, and at most the two diagonals.',
+    'Count rather than scan. Give every row, every column and each diagonal a running total: add one for X, subtract one for O. A total of plus or minus the board size means that line is full of one mark.',
+    'A draw is the last free cell being filled with no line completed. Test for it after the win, not before, or a winning last move reads as a draw.',
+    'Part 2: keep a stack of the accepted moves. Undo pops the last one and reverses everything that move did.',
+    'Part 2: with signed totals, taking a move back is the same update with the opposite sign. Nothing can be played after a win, so the move undone after a win is always the winning one.',
   ],
   editorial: `
-<h3>Clarify before you write anything</h3>
-<ul>
-  <li><strong>Who tracks the turn, the board or the caller?</strong> Ask. If <code>play</code> took a mark argument the class could no longer promise that turns alternate, and every caller would have to get it right instead.</li>
-  <li><strong>Is the board always three by three?</strong> Say <code>n</code> by <code>n</code> and the win test stops being four hard-coded triples. It is also the difference between a solution that survives the first follow-up and one that gets rewritten.</li>
-  <li><strong>Is playing an occupied cell an error or a no-op?</strong> An error here. Unlike removing a sku that was never in a cart, there is no sensible thing to do with the move, and silently dropping it would desynchronise a caller counting turns.</li>
-  <li><strong>What does the game do after it ends?</strong> Refusing further moves is the answer worth stating, because it forces a decision about what <code>turn()</code> reports when nobody is on turn.</li>
-  <li><strong>Does a winning last move count as a win or a draw?</strong> Pin this down. It is the one case that separates the orderings of two checks, and it is a real bug in most first drafts.</li>
-</ul>
-
-<h3>What kind of problem is this</h3>
-<ul>
-  <li>Modelling with a small algorithm inside it. The object side is the contract: who owns the turn, what a move returns, what happens after the end. The algorithm side is the win test.</li>
-  <li>The naive win test rescans a row, a column and both diagonals after each move. It is correct, and it is what most people write first. Saying out loud that it is O(n) per move, and that a counting version is O(1), is most of what an interviewer is listening for.</li>
-  <li>Everything the board holds stays private. Handing out the grid would let a caller place a mark without the tallies ever hearing about it, and every derived answer would drift.</li>
-</ul>
-
-<h3>The counting trick</h3>
-<pre><code>self._rows[row] += step
+<h3>Part 1: count, do not scan</h3>
+<p>The board owns the turn. If <code>play</code> took the mark as an argument,
+a caller could pass the wrong one, and the class could promise nothing about
+turn order.</p>
+<p>The simple win test looks at the row, the column and both diagonals after
+every move. It is correct, and most people write it first, but it costs O(n)
+per move. Saying that out loud, then giving the O(1) version, is most of what
+the interviewer is listening for. The O(1) version keeps a running count per
+line:</p>
+<pre><code>step = 1 if mark == 'X' else -1
+self._rows[row] += step
 self._cols[col] += step
 if row == col:
     self._diag += step
 if row + col == size - 1:
     self._anti += step</code></pre>
 <ul>
-  <li><code>step</code> is <code>+1</code> for X and <code>-1</code> for O. A line whose total reaches <code>+n</code> holds <code>n</code> X marks, and one reaching <code>-n</code> holds <code>n</code> O marks. Nothing else can produce either total, because a mixed line cancels.</li>
-  <li>Only the four lines through the new cell can have changed, so only those four are worth testing. That is the step from O(n) to O(1).</li>
-  <li>A cell is on the main diagonal when <code>row == col</code>, and on the anti diagonal when <code>row + col == n - 1</code>. The centre of an odd board is on both, which is why they are two separate tallies and not one.</li>
-  <li>This is the same shape as any incrementally maintained aggregate: it is fast because the write already knows what changed, and it is fragile for the same reason. One path that mutates the grid without folding the move in and the tallies are wrong forever.</li>
+  <li>X adds 1 and O subtracts 1. A line whose count reaches <code>+n</code> holds n X marks, and one that reaches <code>-n</code> holds n O marks. A mixed line cancels out, so nothing else can reach either number.</li>
+  <li>A move can only complete a line through its own cell. Only those four counts need a check, which makes <code>play</code> O(1).</li>
+  <li>The centre of an odd board is on both diagonals. That is why they are two separate counts.</li>
 </ul>
+<p>Check for a win before you check for a draw. The last free cell can also
+complete a line, and testing for a full board first reports that game as a
+draw. A 1 by 1 board is the same bug: the first move fills the board and
+completes a line at once.</p>
+<p>Other traps: passing the turn before you know the move is legal, so a
+refused move costs a player their go. Using one count for both diagonals.
+Returning the internal grid from <code>rows()</code>, so a caller can change
+the board behind the counts.</p>
 
-<h3>Why the draw test comes second</h3>
-<pre><code>if self._completes_line(row, col, step):
-    ...
-    return mark
-if self._moves == self._size * self._size:
-    ...
-    return 'draw'</code></pre>
+<h3>Part 2: undo means every count goes back</h3>
+<p>Part 1 can forget the order of the moves. Undo cannot. Push every accepted
+move onto a stack. Undo pops the last one and reverses everything it did.</p>
+<pre><code>def undo(self):
+    if not self._history:
+        raise ValueError('nothing to undo')
+    row, col = self._history.pop()
+    mark = self._cells[row][col]
+    self._cells[row][col] = self.EMPTY
+    self._count(row, col, -1 if mark == 'X' else 1)
+    self._winner = self.NOBODY
+    self._turn = mark
+    return (row, col)</code></pre>
 <ul>
-  <li>The final move of a full board can also be the move that completes a line. Testing for a full board first reports that game as a draw and loses the winner.</li>
-  <li>The win test has to run on every move anyway, so ordering it first costs nothing.</li>
-  <li>A board of size one is the same bug seen from the other side: the first move both completes a line and fills the board.</li>
+  <li>The signed counts make this easy. Adding the opposite step takes the move back out, and every count is exactly what it was before.</li>
+  <li>The winner can go back to <code>"-"</code> without a search. Nothing can be played after a win, so if the game was won, the move being undone is the winning one.</li>
+  <li>The player on turn is simply the mark that was on the cell.</li>
 </ul>
+<p>The trap is forgetting one piece of state. Clear the cell but not the
+counts, and a later move wins on a line that is not full. Clear the counts but
+not the game over state, and the board refuses every move after an undo.</p>
 
 <h3>Complexity</h3>
 <ul>
-  <li><code>play</code>, <code>cell</code>, <code>turn</code>, <code>winner</code>, <code>over</code>, <code>moves</code>: O(1).</li>
-  <li><code>rows</code>: O(n squared), because it renders every cell. There is no way around that, and it is why a blanket claim about the whole class would be wrong.</li>
-  <li><code>reset</code>: O(n squared), since it rebuilds the grid. Keeping a generation counter and lazily clearing would make it O(1), which is a real technique and overkill here.</li>
-  <li>Memory is O(n squared) for the grid and O(n) for the tallies. A sparse board could drop the grid for a dict and pay only for occupied cells.</li>
+  <li><code>play</code>, <code>undo</code>, <code>cell</code>, <code>turn</code>, <code>winner</code>, <code>over</code>: O(1).</li>
+  <li><code>rows</code>: O(n squared), because it prints every cell.</li>
+  <li>Memory: O(n squared) for the grid, O(n) for the counts, and one entry per move on the stack.</li>
 </ul>
 
-<h3>Common traps</h3>
+<h3>What else they might ask</h3>
 <ul>
-  <li>Testing for a draw before testing for a win, so a winning final move is reported as a draw.</li>
-  <li>Rescanning the whole board after each move, which is correct but O(n) per move and shows up the moment the board is large.</li>
-  <li>Advancing the turn before the move is known to be legal, so a rejected move still costs the player their go.</li>
-  <li>Folding a move into the tallies inside a method that can still raise afterwards, leaving the tallies ahead of the grid.</li>
-  <li>Using one diagonal tally for both diagonals, which is only ever right on a board of size one.</li>
-  <li>Returning the internal grid from <code>rows()</code>, so a caller can edit the board behind the tallies.</li>
-  <li>Letting the game continue after it is won, because nothing checks.</li>
-</ul>
-
-<h3>Follow-ups the interviewer will reach for</h3>
-<ul>
-  <li><strong>Connect four, or k in a row.</strong> The tally trick stops working once a line is shorter than the board, and the win test becomes a scan outward from the placed cell. This is the most common follow-up and the one worth having an answer ready for.</li>
-  <li><strong>More than two players.</strong> A signed total only separates two marks. Three players needs a count per mark per line, which is the moment the tallies want to be their own class.</li>
-  <li><strong>Undo.</strong> Every field is incrementally maintained, so undo means folding the move back out with the opposite step and restoring the previous winner. Doable, and a good argument for a small <code>Move</code> record.</li>
-  <li><strong>A very large sparse board.</strong> The grid becomes a dict keyed by coordinate, and the tallies become dicts too, so memory follows the moves rather than the board.</li>
-  <li><strong>Two players over a network.</strong> The class stops being the whole system: it needs an identity, a serialised form, and a decision about who is allowed to call <code>play</code>.</li>
+  <li><strong>k in a row.</strong> Win with k marks on a bigger board, like Connect Four. The count trick stops working when a line is shorter than the board, and the win test becomes a walk outward from the new cell, at most k steps each way.</li>
+  <li><strong>Redo.</strong> A second stack. Undo pushes onto it, and any new move clears it.</li>
+  <li><strong>More than two players.</strong> A signed count only tells two marks apart. Three players need a count per mark per line.</li>
+  <li><strong>A huge, mostly empty board.</strong> Keep the grid and the counts in dicts, so memory follows the moves instead of the board.</li>
 </ul>
 `,
   starter: { python: starterPython },

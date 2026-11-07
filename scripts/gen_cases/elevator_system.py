@@ -2,7 +2,12 @@
 
 Commands: New cabins floors | Ext floor dir | Int id floor |
 TryExt floor dir | TryInt id floor | Oos id | Ins id | Step [n] | Status
+
+Oos and Ins call set_service, which only Part 2 asks for. A case that sends
+either one is a level 2 case, and every other case stays level 1.
 """
+
+SERVICE = ("Oos", "Ins")
 
 DIRECTIONS = ["up", "down"]
 
@@ -144,7 +149,8 @@ def targeted():
     ]
 
 
-def fuzz(rng, count):
+def fuzz(rng, count, service, label):
+    """Random banks. Only a service run takes cabins out and puts them back."""
     made = []
     for index in range(count):
         cabins = rng.randint(1, 3)
@@ -158,21 +164,29 @@ def fuzz(rng, count):
                 lines.append("Int %d %d" % (rng.randrange(cabins), rng.randint(1, floors)))
             elif roll < 0.76:
                 lines.append("Step %d" % rng.randint(1, 4))
-            elif roll < 0.84:
-                lines.append("Oos %d" % rng.randrange(cabins))
             elif roll < 0.92:
-                lines.append("Ins %d" % rng.randrange(cabins))
+                if service:
+                    lines.append("%s %d" % (rng.choice(SERVICE), rng.randrange(cabins)))
+                else:
+                    lines.append("Step %d" % rng.randint(1, 4))
             else:
                 lines.append("Status")
+        if service and not any(line.startswith("Oos") for line in lines):
+            lines.insert(rng.randint(2, len(lines)), "Oos %d" % rng.randrange(cabins))
         lines.extend(["Status", "Step 6", "Status"])
-        made.append(("Random bank %d" % (index + 1), lines))
+        made.append(("%s %d" % (label, index + 1), lines))
     return made
+
+
+def level_of(lines):
+    return 2 if any(line.split()[0] in SERVICE for line in lines) else 1
 
 
 def cases(rng):
     out = []
     for name, lines in targeted():
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
-    for name, lines in fuzz(rng, 16):
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
+    made = fuzz(rng, 8, False, "Random bank") + fuzz(rng, 8, True, "Random bank with repairs")
+    for name, lines in made:
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
     return out

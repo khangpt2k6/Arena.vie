@@ -77,7 +77,12 @@ class Elevator:
 
 
 class ElevatorSystem:
-    """Owns dispatch and nothing else. Movement belongs to the cabin."""
+    """Owns dispatch and nothing else. Movement belongs to the cabin.
+
+    The system only ever adds stops and asks each cabin to step. Taking a
+    cabin out of service is the same move in reverse: pull its stops off and
+    hand them to the others through the add_stop dispatch already uses.
+    """
 
     def __init__(self, elevators: int, floors: int) -> None:
         self.floors = floors

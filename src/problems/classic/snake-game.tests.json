@@ -1804,5 +1804,1145 @@
         ]
       }
     ]
+  },
+  {
+    "id": "grow-example",
+    "level": 2,
+    "name": "A big piece keeps the tail in place, so the tail cell stays body",
+    "sample": true,
+    "input": "New 2 2 0,1,4\nMove R\nMove D\nMove L\nLength\nMove U\nScore\nLength",
+    "expected": "move R 1\nmove D 1\nmove L 1\nlength 4\nmove U -1\nscore 1\nlength 4",
+    "steps": [
+      {
+        "cmd": "New 2 2 0,1,4",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "[[0, 1, 4]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Move D",
+        "out": [
+          "move D 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Move L",
+        "out": [
+          "move L 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Move U",
+        "out": [
+          "move U -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grow-adds-up",
+    "level": 2,
+    "name": "Growth from several pieces adds up",
+    "sample": true,
+    "input": "New 5 1 0,1,2;0,2;0,3,2\nPath RRRR\nLength\nMove L\nScore\nLength",
+    "expected": "path RRRR 1 2 3 3\nlength 5\nmove L -1\nscore 3\nlength 5",
+    "steps": [
+      {
+        "cmd": "New 5 1 0,1,2;0,2;0,3,2",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "5",
+              "1",
+              "[[0, 1, 2], [0, 2], [0, 3, 2]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Path RRRR",
+        "out": [
+          "path RRRR 1 2 3 3"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "2"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "3"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 5"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Move L",
+        "out": [
+          "move L -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 3"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 5"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grow-used-up",
+    "level": 2,
+    "name": "Once the growth is used up, the tail moves again",
+    "sample": false,
+    "input": "New 2 2 0,1,2\nPath RDLU\nLength\nPath RDLURDLU\nScore\nLength",
+    "expected": "path RDLU 1 1 1 1\nlength 3\npath RDLURDLU 1 1 1 1 1 1 1 1\nscore 1\nlength 3",
+    "steps": [
+      {
+        "cmd": "New 2 2 0,1,2",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "[[0, 1, 2]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Path RDLU",
+        "out": [
+          "path RDLU 1 1 1 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 3"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Path RDLURDLU",
+        "out": [
+          "path RDLURDLU 1 1 1 1 1 1 1 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 3"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grow-size-one",
+    "level": 2,
+    "name": "A piece of size 1 behaves exactly like Part 1",
+    "sample": false,
+    "input": "New 3 2 1,2,1;0,1\nMove R\nMove D\nMove R\nLength\nMove U\nMove L\nMove U\nScore\nLength\nMove R",
+    "expected": "move R 0\nmove D 0\nmove R 1\nlength 2\nmove U 1\nmove L 2\nmove U -1\nscore 2\nlength 3\nmove R -1",
+    "steps": [
+      {
+        "cmd": "New 3 2 1,2,1;0,1",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "3",
+              "2",
+              "[[1, 2, 1], [0, 1]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 0"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Move D",
+        "out": [
+          "move D 0"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 2"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Move U",
+        "out": [
+          "move U 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Move L",
+        "out": [
+          "move L 2"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Move U",
+        "out": [
+          "move U -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 2"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 3"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grow-after-last-piece",
+    "level": 2,
+    "name": "Growth carries on after the last piece is eaten, then stops",
+    "sample": false,
+    "input": "New 6 1 0,1,3\nMove R\nLength\nMove R\nLength\nMove R\nLength\nMove R\nLength\nMove R\nLength\nScore",
+    "expected": "move R 1\nlength 2\nmove R 1\nlength 3\nmove R 1\nlength 4\nmove R 1\nlength 4\nmove R 1\nlength 4\nscore 1",
+    "steps": [
+      {
+        "cmd": "New 6 1 0,1,3",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "6",
+              "1",
+              "[[0, 1, 3]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 2"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 3"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grow-no-turning-back",
+    "level": 2,
+    "name": "A snake of length 2 that is still growing cannot turn back",
+    "sample": false,
+    "input": "New 3 1 0,1,2\nMove R\nLength\nMove L\nScore\nLength\nMove R",
+    "expected": "move R 1\nlength 2\nmove L -1\nscore 1\nlength 2\nmove R -1",
+    "steps": [
+      {
+        "cmd": "New 3 1 0,1,2",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "3",
+              "1",
+              "[[0, 1, 2]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 2"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Move L",
+        "out": [
+          "move L -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 2"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grow-long-walk",
+    "level": 2,
+    "name": "A long walk over pieces of different sizes, ending on a tail that is not leaving yet",
+    "sample": false,
+    "input": "New 4 4 0,3,2;3,3;3,0,3;1,1,4\nPath RRRDDDLLLUURRD\nLength\nScore\nMove R\nScore\nLength",
+    "expected": "path RRRDDDLLLUURRD 0 0 1 1 1 2 2 2 3 3 3 4 4 4\nlength 10\nscore 4\nmove R -1\nscore 4\nlength 10",
+    "steps": [
+      {
+        "cmd": "New 4 4 0,3,2;3,3;3,0,3;1,1,4",
+        "out": [],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "__init__",
+            "args": [
+              "4",
+              "4",
+              "[[0, 3, 2], [3, 3], [3, 0, 3], [1, 1, 4]]"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Path RRRDDDLLLUURRD",
+        "out": [
+          "path RRRDDDLLLUURRD 0 0 1 1 1 2 2 2 3 3 3 4 4 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "1"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "2"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "2"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "2"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'L'"
+            ],
+            "returns": "3"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "3"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'U'"
+            ],
+            "returns": "3"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "4"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "4"
+          },
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'D'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 10"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Move R",
+        "out": [
+          "move R -1"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "move",
+            "args": [
+              "'R'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Score",
+        "out": [
+          "score 4"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "score",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Length",
+        "out": [
+          "length 10"
+        ],
+        "calls": [
+          {
+            "target": "SnakeGame",
+            "method": "length",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -4,8 +4,8 @@
     "level": 1,
     "name": "One move, then the board reports itself",
     "sample": true,
-    "input": "New 3\nPlay 0 0\nTurn\nCell 0 0\nRows\nMoves\nWinner\nOver\nReset",
-    "expected": "play ok\nturn O\ncell 0 0 X\nrows 3\n  X..\n  ...\n  ...\nmoves 1\nwinner -\nover false\nreset 1",
+    "input": "New 3\nPlay 0 0\nTurn\nCell 0 0\nRows\nWinner\nOver",
+    "expected": "play ok\nturn O\ncell 0 0 X\nrows 3\n  X..\n  ...\n  ...\nwinner -\nover false",
     "steps": [
       {
         "cmd": "New 3",
@@ -87,20 +87,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
-          }
-        ]
-      },
-      {
         "cmd": "Winner",
         "out": [
           "winner -"
@@ -127,20 +113,6 @@
             "returns": "False"
           }
         ]
-      },
-      {
-        "cmd": "Reset",
-        "out": [
-          "reset 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "reset",
-            "args": [],
-            "returns": "1"
-          }
-        ]
       }
     ]
   },
@@ -149,8 +121,8 @@
     "level": 1,
     "name": "A fresh board has nothing on it and nobody has won",
     "sample": true,
-    "input": "New 3\nTurn\nWinner\nOver\nMoves\nCell 1 1\nRows\nReset",
-    "expected": "turn X\nwinner -\nover false\nmoves 0\ncell 1 1 .\nrows 3\n  ...\n  ...\n  ...\nreset 0",
+    "input": "New 3\nTurn\nWinner\nOver\nCell 1 1\nRows",
+    "expected": "turn X\nwinner -\nover false\ncell 1 1 .\nrows 3\n  ...\n  ...\n  ...",
     "steps": [
       {
         "cmd": "New 3",
@@ -209,20 +181,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 0"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "0"
-          }
-        ]
-      },
-      {
         "cmd": "Cell 1 1",
         "out": [
           "cell 1 1 ."
@@ -253,20 +211,6 @@
             "method": "rows",
             "args": [],
             "returns": "['...', '...', '...']"
-          }
-        ]
-      },
-      {
-        "cmd": "Reset",
-        "out": [
-          "reset 0"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "reset",
-            "args": [],
-            "returns": "0"
           }
         ]
       }
@@ -445,8 +389,8 @@
     "level": 1,
     "name": "Nine moves and nobody wins",
     "sample": true,
-    "input": "New 3\nPlay 0 0\nPlay 0 1\nPlay 0 2\nPlay 1 1\nPlay 1 0\nPlay 1 2\nPlay 2 1\nPlay 2 0\nPlay 2 2\nWinner\nOver\nTurn\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay draw\nwinner -\nover true\nturn -\nmoves 9\nrows 3\n  XOX\n  XOO\n  OXX",
+    "input": "New 3\nPlay 0 0\nPlay 0 1\nPlay 0 2\nPlay 1 1\nPlay 1 0\nPlay 1 2\nPlay 2 1\nPlay 2 0\nPlay 2 2\nWinner\nOver\nTurn\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay draw\nwinner -\nover true\nturn -\nrows 3\n  XOX\n  XOO\n  OXX",
     "steps": [
       {
         "cmd": "New 3",
@@ -658,20 +602,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 9"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "9"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 3",
@@ -695,8 +625,8 @@
     "level": 1,
     "name": "The board refuses what it cannot do",
     "sample": true,
-    "input": "New 3\nPlay 1 1\nTryPlay 1 1\nTryPlay 3 0\nTryPlay 0 -1\nTryCell 3 3\nCell 1 1\nMoves",
-    "expected": "play ok\ntryplay error cell is taken\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntrycell error coordinates must be on the board\ncell 1 1 X\nmoves 1",
+    "input": "New 3\nPlay 1 1\nTryPlay 1 1\nTryPlay 3 0\nTryPlay 0 -1\nTryCell 3 3\nCell 1 1",
+    "expected": "play ok\ntryplay error cell is taken\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntrycell error coordinates must be on the board\ncell 1 1 X",
     "steps": [
       {
         "cmd": "New 3",
@@ -773,30 +703,16 @@
             "returns": "'X'"
           }
         ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
-          }
-        ]
       }
     ]
   },
   {
     "id": "t-005",
-    "level": 1,
-    "name": "Reset puts the game back to the start",
+    "level": 2,
+    "name": "Undo takes moves back one at a time",
     "sample": true,
-    "input": "New 3\nPlay 0 0\nPlay 1 1\nPlay 0 1\nMoves\nReset\nMoves\nTurn\nWinner\nOver\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nmoves 3\nreset 3\nmoves 0\nturn X\nwinner -\nover false\nrows 3\n  ...\n  ...\n  ...",
+    "input": "New 3\nPlay 0 0\nPlay 1 1\nPlay 0 1\nUndo\nTurn\nRows\nUndo\nUndo\nRows\nTryUndo",
+    "expected": "play ok\nplay ok\nplay ok\nundo 0 1\nturn X\nrows 3\n  X..\n  .O.\n  ...\nundo 1 1\nundo 0 0\nrows 3\n  ...\n  ...\n  ...\ntryundo error nothing to undo",
     "steps": [
       {
         "cmd": "New 3",
@@ -864,44 +780,16 @@
         ]
       },
       {
-        "cmd": "Moves",
+        "cmd": "Undo",
         "out": [
-          "moves 3"
+          "undo 0 1"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "moves",
+            "method": "undo",
             "args": [],
-            "returns": "3"
-          }
-        ]
-      },
-      {
-        "cmd": "Reset",
-        "out": [
-          "reset 3"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "reset",
-            "args": [],
-            "returns": "3"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 0"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "0"
+            "returns": "(0, 1)"
           }
         ]
       },
@@ -920,30 +808,47 @@
         ]
       },
       {
-        "cmd": "Winner",
+        "cmd": "Rows",
         "out": [
-          "winner -"
+          "rows 3",
+          "  X..",
+          "  .O.",
+          "  ..."
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "winner",
+            "method": "rows",
             "args": [],
-            "returns": "'-'"
+            "returns": "['X..', '.O.', '...']"
           }
         ]
       },
       {
-        "cmd": "Over",
+        "cmd": "Undo",
         "out": [
-          "over false"
+          "undo 1 1"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "over",
+            "method": "undo",
             "args": [],
-            "returns": "False"
+            "returns": "(1, 1)"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 0"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 0)"
           }
         ]
       },
@@ -963,6 +868,13 @@
             "returns": "['...', '...', '...']"
           }
         ]
+      },
+      {
+        "cmd": "TryUndo",
+        "out": [
+          "tryundo error nothing to undo"
+        ],
+        "calls": []
       }
     ]
   },
@@ -971,8 +883,8 @@
     "level": 1,
     "name": "A one cell board is won by the first move",
     "sample": true,
-    "input": "New 1\nTurn\nPlay 0 0\nWinner\nOver\nTurn\nMoves\nRows\nTryPlay 0 0",
-    "expected": "turn X\nplay X\nwinner X\nover true\nturn -\nmoves 1\nrows 1\n  X\ntryplay error the game is over",
+    "input": "New 1\nTurn\nPlay 0 0\nWinner\nOver\nTurn\nRows\nTryPlay 0 0",
+    "expected": "turn X\nplay X\nwinner X\nover true\nturn -\nrows 1\n  X\ntryplay error the game is over",
     "steps": [
       {
         "cmd": "New 1",
@@ -1058,20 +970,6 @@
             "method": "turn",
             "args": [],
             "returns": "'-'"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
           }
         ]
       },
@@ -1614,8 +1512,8 @@
     "level": 1,
     "name": "X takes a column on a four by four",
     "sample": false,
-    "input": "New 4\nPlay 0 0\nPlay 0 1\nPlay 1 0\nPlay 1 1\nPlay 2 0\nPlay 2 1\nPlay 3 0\nWinner\nOver\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nmoves 7\nrows 4\n  XO..\n  XO..\n  XO..\n  X...",
+    "input": "New 4\nPlay 0 0\nPlay 0 1\nPlay 1 0\nPlay 1 1\nPlay 2 0\nPlay 2 1\nPlay 3 0\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nrows 4\n  XO..\n  XO..\n  XO..\n  X...",
     "steps": [
       {
         "cmd": "New 4",
@@ -1779,20 +1677,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 7"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "7"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 4",
@@ -1817,8 +1701,8 @@
     "level": 1,
     "name": "X takes the anti diagonal on a five by five",
     "sample": false,
-    "input": "New 5\nPlay 0 4\nPlay 0 0\nPlay 1 3\nPlay 0 1\nPlay 2 2\nPlay 0 2\nPlay 3 1\nPlay 0 3\nPlay 4 0\nWinner\nOver\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nmoves 9\nrows 5\n  OOOOX\n  ...X.\n  ..X..\n  .X...\n  X....",
+    "input": "New 5\nPlay 0 4\nPlay 0 0\nPlay 1 3\nPlay 0 1\nPlay 2 2\nPlay 0 2\nPlay 3 1\nPlay 0 3\nPlay 4 0\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nrows 5\n  OOOOX\n  ...X.\n  ..X..\n  .X...\n  X....",
     "steps": [
       {
         "cmd": "New 5",
@@ -2016,20 +1900,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 9"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "9"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 5",
@@ -2055,8 +1925,8 @@
     "level": 1,
     "name": "The turn alternates on every accepted move",
     "sample": false,
-    "input": "New 3\nTurn\nPlay 1 1\nTurn\nPlay 0 0\nTurn\nPlay 2 2\nTurn\nMoves",
-    "expected": "turn X\nplay ok\nturn O\nplay ok\nturn X\nplay ok\nturn O\nmoves 3",
+    "input": "New 3\nTurn\nPlay 1 1\nTurn\nPlay 0 0\nTurn\nPlay 2 2\nTurn",
+    "expected": "turn X\nplay ok\nturn O\nplay ok\nturn X\nplay ok\nturn O",
     "steps": [
       {
         "cmd": "New 3",
@@ -2178,20 +2048,6 @@
             "returns": "'O'"
           }
         ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 3"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "3"
-          }
-        ]
       }
     ]
   },
@@ -2200,8 +2056,8 @@
     "level": 1,
     "name": "A rejected move leaves the game exactly as it was",
     "sample": false,
-    "input": "New 3\nPlay 0 0\nTryPlay 0 0\nTurn\nMoves\nTryPlay 5 5\nTurn\nMoves\nCell 0 0\nRows",
-    "expected": "play ok\ntryplay error cell is taken\nturn O\nmoves 1\ntryplay error coordinates must be on the board\nturn O\nmoves 1\ncell 0 0 X\nrows 3\n  X..\n  ...\n  ...",
+    "input": "New 3\nPlay 0 0\nTryPlay 0 0\nTurn\nTryPlay 5 5\nTurn\nCell 0 0\nRows",
+    "expected": "play ok\ntryplay error cell is taken\nturn O\ntryplay error coordinates must be on the board\nturn O\ncell 0 0 X\nrows 3\n  X..\n  ...\n  ...",
     "steps": [
       {
         "cmd": "New 3",
@@ -2256,20 +2112,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
-          }
-        ]
-      },
-      {
         "cmd": "TryPlay 5 5",
         "out": [
           "tryplay error coordinates must be on the board"
@@ -2287,20 +2129,6 @@
             "method": "turn",
             "args": [],
             "returns": "'O'"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
           }
         ]
       },
@@ -2345,8 +2173,8 @@
     "level": 1,
     "name": "A won game refuses every further move",
     "sample": false,
-    "input": "New 3\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 0 2\nTryPlay 2 2\nTurn\nWinner\nMoves\nOver",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay X\ntryplay error the game is over\nturn -\nwinner X\nmoves 5\nover true",
+    "input": "New 3\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 0 2\nTryPlay 2 2\nTurn\nWinner\nOver",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay X\ntryplay error the game is over\nturn -\nwinner X\nover true",
     "steps": [
       {
         "cmd": "New 3",
@@ -2479,20 +2307,6 @@
             "method": "winner",
             "args": [],
             "returns": "'X'"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 5"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "5"
           }
         ]
       },
@@ -2740,11 +2554,11 @@
   },
   {
     "id": "t-016",
-    "level": 1,
-    "name": "Reset after a win starts a clean game",
-    "sample": false,
-    "input": "New 3\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 0 2\nWinner\nReset\nWinner\nTurn\nOver\nMoves\nPlay 2 2\nTurn\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nreset 5\nwinner -\nturn X\nover false\nmoves 0\nplay ok\nturn O\nrows 3\n  ...\n  ...\n  ..X",
+    "level": 2,
+    "name": "Undo after a win opens the game again",
+    "sample": true,
+    "input": "New 3\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 0 2\nWinner\nOver\nUndo\nWinner\nOver\nTurn\nPlay 2 2\nTurn\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nundo 0 2\nwinner -\nover false\nturn X\nplay ok\nturn O\nrows 3\n  XX.\n  OO.\n  ..X",
     "steps": [
       {
         "cmd": "New 3",
@@ -2860,16 +2674,30 @@
         ]
       },
       {
-        "cmd": "Reset",
+        "cmd": "Over",
         "out": [
-          "reset 5"
+          "over true"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "reset",
+            "method": "over",
             "args": [],
-            "returns": "5"
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 2"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 2)"
           }
         ]
       },
@@ -2888,20 +2716,6 @@
         ]
       },
       {
-        "cmd": "Turn",
-        "out": [
-          "turn X"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "turn",
-            "args": [],
-            "returns": "'X'"
-          }
-        ]
-      },
-      {
         "cmd": "Over",
         "out": [
           "over false"
@@ -2916,16 +2730,16 @@
         ]
       },
       {
-        "cmd": "Moves",
+        "cmd": "Turn",
         "out": [
-          "moves 0"
+          "turn X"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "moves",
+            "method": "turn",
             "args": [],
-            "returns": "0"
+            "returns": "'X'"
           }
         ]
       },
@@ -2964,8 +2778,8 @@
         "cmd": "Rows",
         "out": [
           "rows 3",
-          "  ...",
-          "  ...",
+          "  XX.",
+          "  OO.",
           "  ..X"
         ],
         "calls": [
@@ -2973,7 +2787,7 @@
             "target": "TicTacToe",
             "method": "rows",
             "args": [],
-            "returns": "['...', '...', '..X']"
+            "returns": "['XX.', 'OO.', '..X']"
           }
         ]
       }
@@ -2981,11 +2795,11 @@
   },
   {
     "id": "t-017",
-    "level": 1,
-    "name": "Reset on an untouched board removes nothing",
+    "level": 2,
+    "name": "Undo on a fresh board is refused",
     "sample": false,
-    "input": "New 4\nReset\nMoves\nTurn\nRows",
-    "expected": "reset 0\nmoves 0\nturn X\nrows 4\n  ....\n  ....\n  ....\n  ....",
+    "input": "New 4\nTryUndo\nTurn\nOver\nRows\nPlay 3 3\nUndo\nTryUndo\nRows",
+    "expected": "tryundo error nothing to undo\nturn X\nover false\nrows 4\n  ....\n  ....\n  ....\n  ....\nplay ok\nundo 3 3\ntryundo error nothing to undo\nrows 4\n  ....\n  ....\n  ....\n  ....",
     "steps": [
       {
         "cmd": "New 4",
@@ -3002,32 +2816,11 @@
         ]
       },
       {
-        "cmd": "Reset",
+        "cmd": "TryUndo",
         "out": [
-          "reset 0"
+          "tryundo error nothing to undo"
         ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "reset",
-            "args": [],
-            "returns": "0"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 0"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "0"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Turn",
@@ -3042,6 +2835,76 @@
             "returns": "'X'"
           }
         ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over false"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 4",
+          "  ....",
+          "  ....",
+          "  ....",
+          "  ...."
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['....', '....', '....', '....']"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 3 3",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 3 3"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(3, 3)"
+          }
+        ]
+      },
+      {
+        "cmd": "TryUndo",
+        "out": [
+          "tryundo error nothing to undo"
+        ],
+        "calls": []
       },
       {
         "cmd": "Rows",
@@ -3068,8 +2931,8 @@
     "level": 1,
     "name": "Every cell reports what is on it",
     "sample": false,
-    "input": "New 2\nPlay 0 0\nCell 0 0\nCell 0 1\nCell 1 0\nCell 1 1\nMoves",
-    "expected": "play ok\ncell 0 0 X\ncell 0 1 .\ncell 1 0 .\ncell 1 1 .\nmoves 1",
+    "input": "New 2\nPlay 0 0\nCell 0 0\nCell 0 1\nCell 1 0\nCell 1 1",
+    "expected": "play ok\ncell 0 0 X\ncell 0 1 .\ncell 1 0 .\ncell 1 1 .",
     "steps": [
       {
         "cmd": "New 2",
@@ -3167,20 +3030,6 @@
               "1"
             ],
             "returns": "'.'"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
           }
         ]
       }
@@ -3308,36 +3157,171 @@
   {
     "id": "t-020",
     "level": 1,
-    "name": "The size has to be at least one",
+    "name": "Turn and over agree before, during and after a game",
     "sample": false,
-    "input": "New 3\nMoves",
-    "expected": "moves 0",
+    "input": "New 2\nTurn\nOver\nPlay 0 0\nTurn\nOver\nPlay 1 1\nPlay 0 1\nTurn\nOver\nWinner",
+    "expected": "turn X\nover false\nplay ok\nturn O\nover false\nplay ok\nplay X\nturn -\nover true\nwinner X",
     "steps": [
       {
-        "cmd": "New 3",
+        "cmd": "New 2",
         "out": [],
         "calls": [
           {
             "target": "TicTacToe",
             "method": "__init__",
             "args": [
-              "3"
+              "2"
             ],
             "returns": null
           }
         ]
       },
       {
-        "cmd": "Moves",
+        "cmd": "Turn",
         "out": [
-          "moves 0"
+          "turn X"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "moves",
+            "method": "turn",
             "args": [],
-            "returns": "0"
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over false"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over false"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 1",
+        "out": [
+          "play X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn -"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over true"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'X'"
           }
         ]
       }
@@ -3348,8 +3332,8 @@
     "level": 1,
     "name": "Coordinates off every edge are refused",
     "sample": false,
-    "input": "New 3\nTryPlay -1 0\nTryPlay 0 -1\nTryPlay 3 0\nTryPlay 0 3\nTryCell -1 -1\nTryCell 3 3\nMoves\nTurn",
-    "expected": "tryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntrycell error coordinates must be on the board\ntrycell error coordinates must be on the board\nmoves 0\nturn X",
+    "input": "New 3\nTryPlay -1 0\nTryPlay 0 -1\nTryPlay 3 0\nTryPlay 0 3\nTryCell -1 -1\nTryCell 3 3\nTurn",
+    "expected": "tryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\ntrycell error coordinates must be on the board\ntrycell error coordinates must be on the board\nturn X",
     "steps": [
       {
         "cmd": "New 3",
@@ -3406,20 +3390,6 @@
           "trycell error coordinates must be on the board"
         ],
         "calls": []
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 0"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "0"
-          }
-        ]
       },
       {
         "cmd": "Turn",
@@ -3621,8 +3591,8 @@
     "level": 1,
     "name": "Rows render the board as it fills",
     "sample": false,
-    "input": "New 3\nRows\nPlay 1 1\nRows\nPlay 0 2\nRows\nMoves",
-    "expected": "rows 3\n  ...\n  ...\n  ...\nplay ok\nrows 3\n  ...\n  .X.\n  ...\nplay ok\nrows 3\n  ..O\n  .X.\n  ...\nmoves 2",
+    "input": "New 3\nRows\nPlay 1 1\nRows\nPlay 0 2\nRows",
+    "expected": "rows 3\n  ...\n  ...\n  ...\nplay ok\nrows 3\n  ...\n  .X.\n  ...\nplay ok\nrows 3\n  ..O\n  .X.\n  ...",
     "steps": [
       {
         "cmd": "New 3",
@@ -3722,20 +3692,6 @@
             "returns": "['..O', '.X.', '...']"
           }
         ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 2"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "2"
-          }
-        ]
       }
     ]
   },
@@ -3744,8 +3700,8 @@
     "level": 1,
     "name": "A five by five game still in progress",
     "sample": false,
-    "input": "New 5\nPlay 2 2\nPlay 0 0\nPlay 1 1\nPlay 4 4\nPlay 3 3\nTurn\nWinner\nOver\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nturn O\nwinner -\nover false\nmoves 5\nrows 5\n  O....\n  .X...\n  ..X..\n  ...X.\n  ....O",
+    "input": "New 5\nPlay 2 2\nPlay 0 0\nPlay 1 1\nPlay 4 4\nPlay 3 3\nTurn\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nturn O\nwinner -\nover false\nrows 5\n  O....\n  .X...\n  ..X..\n  ...X.\n  ....O",
     "steps": [
       {
         "cmd": "New 5",
@@ -3889,20 +3845,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 5"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "5"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 5",
@@ -3928,8 +3870,8 @@
     "level": 1,
     "name": "O takes a row on a four by four",
     "sample": false,
-    "input": "New 4\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 0 2\nPlay 1 2\nPlay 3 3\nPlay 1 3\nWinner\nOver\nTurn\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay O\nwinner O\nover true\nturn -\nmoves 8\nrows 4\n  XXX.\n  OOOO\n  ....\n  ...X",
+    "input": "New 4\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 0 2\nPlay 1 2\nPlay 3 3\nPlay 1 3\nWinner\nOver\nTurn\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay O\nwinner O\nover true\nturn -\nrows 4\n  XXX.\n  OOOO\n  ....\n  ...X",
     "steps": [
       {
         "cmd": "New 4",
@@ -4124,20 +4066,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 8"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "8"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 4",
@@ -4162,8 +4090,8 @@
     "level": 1,
     "name": "A line completed by the last cell is a win, not a draw",
     "sample": false,
-    "input": "New 3\nPlay 0 2\nPlay 0 0\nPlay 0 1\nPlay 1 0\nPlay 2 0\nPlay 1 1\nPlay 1 2\nPlay 2 1\nPlay 2 2\nWinner\nOver\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nmoves 9\nrows 3\n  OXX\n  OOX\n  XOX",
+    "input": "New 3\nPlay 0 2\nPlay 0 0\nPlay 0 1\nPlay 1 0\nPlay 2 0\nPlay 1 1\nPlay 1 2\nPlay 2 1\nPlay 2 2\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay X\nwinner X\nover true\nrows 3\n  OXX\n  OOX\n  XOX",
     "steps": [
       {
         "cmd": "New 3",
@@ -4361,20 +4289,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 9"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "9"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 3",
@@ -4398,8 +4312,8 @@
     "level": 1,
     "name": "An unplayed cell reads as a dot",
     "sample": false,
-    "input": "New 3\nCell 0 0\nPlay 1 1\nCell 1 1\nCell 0 0\nCell 2 2\nMoves",
-    "expected": "cell 0 0 .\nplay ok\ncell 1 1 X\ncell 0 0 .\ncell 2 2 .\nmoves 1",
+    "input": "New 3\nCell 0 0\nPlay 1 1\nCell 1 1\nCell 0 0\nCell 2 2",
+    "expected": "cell 0 0 .\nplay ok\ncell 1 1 X\ncell 0 0 .\ncell 2 2 .",
     "steps": [
       {
         "cmd": "New 3",
@@ -4499,30 +4413,16 @@
             "returns": "'.'"
           }
         ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
-          }
-        ]
       }
     ]
   },
   {
     "id": "t-028",
-    "level": 1,
-    "name": "Reset twice in a row is not an error",
+    "level": 2,
+    "name": "Undo after a draw opens the game again",
     "sample": false,
-    "input": "New 3\nPlay 0 0\nReset\nReset\nMoves\nTurn\nRows",
-    "expected": "play ok\nreset 1\nreset 0\nmoves 0\nturn X\nrows 3\n  ...\n  ...\n  ...",
+    "input": "New 3\nPlay 0 0\nPlay 0 1\nPlay 0 2\nPlay 1 1\nPlay 1 0\nPlay 1 2\nPlay 2 1\nPlay 2 0\nPlay 2 2\nOver\nUndo\nOver\nTurn\nWinner\nPlay 2 2\nOver\nWinner",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay draw\nover true\nundo 2 2\nover false\nturn X\nwinner -\nplay draw\nover true\nwinner -",
     "steps": [
       {
         "cmd": "New 3",
@@ -4556,44 +4456,180 @@
         ]
       },
       {
-        "cmd": "Reset",
+        "cmd": "Play 0 1",
         "out": [
-          "reset 1"
+          "play ok"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "reset",
-            "args": [],
-            "returns": "1"
+            "method": "play",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'ok'"
           }
         ]
       },
       {
-        "cmd": "Reset",
+        "cmd": "Play 0 2",
         "out": [
-          "reset 0"
+          "play ok"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "reset",
-            "args": [],
-            "returns": "0"
+            "method": "play",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'ok'"
           }
         ]
       },
       {
-        "cmd": "Moves",
+        "cmd": "Play 1 1",
         "out": [
-          "moves 0"
+          "play ok"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "moves",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 2",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 2",
+        "out": [
+          "play draw"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'draw'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over true"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
             "args": [],
-            "returns": "0"
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 2 2"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(2, 2)"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over false"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "False"
           }
         ]
       },
@@ -4612,19 +4648,61 @@
         ]
       },
       {
-        "cmd": "Rows",
+        "cmd": "Winner",
         "out": [
-          "rows 3",
-          "  ...",
-          "  ...",
-          "  ..."
+          "winner -"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "rows",
+            "method": "winner",
             "args": [],
-            "returns": "['...', '...', '...']"
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 2",
+        "out": [
+          "play draw"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'draw'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over true"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner -"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'-'"
           }
         ]
       }
@@ -4632,11 +4710,11 @@
   },
   {
     "id": "t-029",
-    "level": 1,
-    "name": "A one cell board can be won again after a reset",
+    "level": 2,
+    "name": "A one cell board can be won again after an undo",
     "sample": false,
-    "input": "New 1\nPlay 0 0\nWinner\nReset\nWinner\nTurn\nOver\nPlay 0 0\nWinner\nMoves",
-    "expected": "play X\nwinner X\nreset 1\nwinner -\nturn X\nover false\nplay X\nwinner X\nmoves 1",
+    "input": "New 1\nPlay 0 0\nWinner\nUndo\nWinner\nTurn\nOver\nPlay 0 0\nWinner",
+    "expected": "play X\nwinner X\nundo 0 0\nwinner -\nturn X\nover false\nplay X\nwinner X",
     "steps": [
       {
         "cmd": "New 1",
@@ -4684,16 +4762,16 @@
         ]
       },
       {
-        "cmd": "Reset",
+        "cmd": "Undo",
         "out": [
-          "reset 1"
+          "undo 0 0"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "reset",
+            "method": "undo",
             "args": [],
-            "returns": "1"
+            "returns": "(0, 0)"
           }
         ]
       },
@@ -4767,20 +4845,6 @@
             "method": "winner",
             "args": [],
             "returns": "'X'"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
           }
         ]
       }
@@ -4915,8 +4979,8 @@
     "level": 1,
     "name": "A six by six keeps its four tallies apart",
     "sample": false,
-    "input": "New 6\nPlay 0 0\nPlay 1 1\nPlay 0 1\nPlay 2 2\nPlay 0 2\nPlay 3 3\nPlay 0 3\nPlay 4 4\nPlay 0 4\nTurn\nWinner\nOver\nMoves\nRows",
-    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nturn O\nwinner -\nover false\nmoves 9\nrows 6\n  XXXXX.\n  .O....\n  ..O...\n  ...O..\n  ....O.\n  ......",
+    "input": "New 6\nPlay 0 0\nPlay 1 1\nPlay 0 1\nPlay 2 2\nPlay 0 2\nPlay 3 3\nPlay 0 3\nPlay 4 4\nPlay 0 4\nTurn\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nturn O\nwinner -\nover false\nrows 6\n  XXXXX.\n  .O....\n  ..O...\n  ...O..\n  ....O.\n  ......",
     "steps": [
       {
         "cmd": "New 6",
@@ -5128,20 +5192,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 9"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "9"
-          }
-        ]
-      },
-      {
         "cmd": "Rows",
         "out": [
           "rows 6",
@@ -5168,8 +5218,8 @@
     "level": 1,
     "name": "Rows swept to one cell short of the edge finish nothing",
     "sample": false,
-    "input": "New 10\nFill 3\nMoves\nWinner\nOver\nRows",
-    "expected": "fill moves=54 winner=- over=false\nmoves 54\nwinner -\nover false\nrows 10\n  XXXXXXXXX.\n  XXXXXXXXX.\n  XXXXXXXXX.\n  OOOOOOOOO.\n  OOOOOOOOO.\n  OOOOOOOOO.\n  ..........\n  ..........\n  ..........\n  ..........",
+    "input": "New 10\nFill 3\nWinner\nOver\nRows",
+    "expected": "fill winner=- over=false turn=X\nwinner -\nover false\nrows 10\n  XXXXXXXXX.\n  XXXXXXXXX.\n  XXXXXXXXX.\n  OOOOOOOOO.\n  OOOOOOOOO.\n  OOOOOOOOO.\n  ..........\n  ..........\n  ..........\n  ..........",
     "steps": [
       {
         "cmd": "New 10",
@@ -5188,17 +5238,11 @@
       {
         "cmd": "Fill 3",
         "out": [
-          "fill moves=54 winner=- over=false"
+          "fill winner=- over=false turn=X"
         ],
         "calls": [
           {
             "target": "TicTacToe",
-            "method": "rows",
-            "args": [],
-            "returns": "['..........', '..........', '..........', '..........', '..........', '..........', '..........', '..........', '......"
-          },
-          {
-            "target": "TicTacToe",
             "method": "play",
             "args": [
               "0",
@@ -5682,12 +5726,6 @@
               "8"
             ],
             "returns": "'ok'"
-          },
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "54"
           },
           {
             "target": "TicTacToe",
@@ -5700,20 +5738,12 @@
             "method": "over",
             "args": [],
             "returns": "False"
-          }
-        ]
-      },
-      {
-        "cmd": "Moves",
-        "out": [
-          "moves 54"
-        ],
-        "calls": [
+          },
           {
             "target": "TicTacToe",
-            "method": "moves",
+            "method": "turn",
             "args": [],
-            "returns": "54"
+            "returns": "'X'"
           }
         ]
       },
@@ -5776,8 +5806,8 @@
     "level": 1,
     "name": "The centre on its own decides nothing",
     "sample": false,
-    "input": "New 3\nPlay 1 1\nWinner\nOver\nTurn\nMoves\nCell 1 1\nRows",
-    "expected": "play ok\nwinner -\nover false\nturn O\nmoves 1\ncell 1 1 X\nrows 3\n  ...\n  .X.\n  ...",
+    "input": "New 3\nPlay 1 1\nWinner\nOver\nTurn\nCell 1 1\nRows",
+    "expected": "play ok\nwinner -\nover false\nturn O\ncell 1 1 X\nrows 3\n  ...\n  .X.\n  ...",
     "steps": [
       {
         "cmd": "New 3",
@@ -5853,20 +5883,6 @@
         ]
       },
       {
-        "cmd": "Moves",
-        "out": [
-          "moves 1"
-        ],
-        "calls": [
-          {
-            "target": "TicTacToe",
-            "method": "moves",
-            "args": [],
-            "returns": "1"
-          }
-        ]
-      },
-      {
         "cmd": "Cell 1 1",
         "out": [
           "cell 1 1 X"
@@ -5909,7 +5925,1104 @@
     "sample": false,
     "perf": true,
     "timeoutMs": 5000,
-    "input": "New 500\nFill 250\nMoves\nWinner\nOver\nTurn",
-    "expected": "fill moves=249500 winner=- over=false\nmoves 249500\nwinner -\nover false\nturn X"
+    "input": "New 500\nFill 250\nWinner\nOver\nTurn",
+    "expected": "fill winner=- over=false turn=X\nwinner -\nover false\nturn X"
+  },
+  {
+    "id": "undo-stale-count",
+    "level": 2,
+    "name": "A move taken back no longer counts toward its line",
+    "sample": false,
+    "input": "New 3\nPlay 0 0\nPlay 1 0\nPlay 0 1\nUndo\nPlay 2 2\nPlay 1 1\nPlay 0 2\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nundo 0 1\nplay ok\nplay ok\nplay ok\nwinner -\nover false\nrows 3\n  X.X\n  OO.\n  ..X",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 1"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 1)"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 2",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 2",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner -"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over false"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 3",
+          "  X.X",
+          "  OO.",
+          "  ..X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['X.X', 'OO.', '..X']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "undo-centre-both-diagonals",
+    "level": 2,
+    "name": "Taking back the centre clears both diagonals",
+    "sample": false,
+    "input": "New 3\nPlay 1 1\nPlay 0 1\nUndo\nUndo\nTurn\nPlay 0 1\nPlay 1 1\nPlay 2 1\nPlay 0 0\nPlay 1 0\nPlay 2 2\nWinner\nRows",
+    "expected": "play ok\nplay ok\nundo 0 1\nundo 1 1\nturn X\nplay ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay O\nwinner O\nrows 3\n  OX.\n  XO.\n  .XO",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 1"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 1)"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 1 1"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(1, 1)"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 2",
+        "out": [
+          "play O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 3",
+          "  OX.",
+          "  XO.",
+          "  .XO"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['OX.', 'XO.', '.XO']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "undo-other-player-wins",
+    "level": 2,
+    "name": "After the winning move is taken back, the game ends another way",
+    "sample": false,
+    "input": "New 3\nPlay 0 0\nPlay 1 0\nPlay 0 1\nPlay 1 1\nPlay 2 2\nPlay 1 2\nWinner\nUndo\nTurn\nWinner\nPlay 2 0\nPlay 0 2\nWinner\nOver\nRows",
+    "expected": "play ok\nplay ok\nplay ok\nplay ok\nplay ok\nplay O\nwinner O\nundo 1 2\nturn O\nwinner -\nplay ok\nplay X\nwinner X\nover true\nrows 3\n  XXX\n  OO.\n  O.X",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 2",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 2",
+        "out": [
+          "play O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 1 2"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(1, 2)"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner -"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'-'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 2",
+        "out": [
+          "play X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "2"
+            ],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Winner",
+        "out": [
+          "winner X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "winner",
+            "args": [],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Over",
+        "out": [
+          "over true"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "over",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 3",
+          "  XXX",
+          "  OO.",
+          "  O.X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['XXX', 'OO.', 'O.X']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "undo-skips-refused-moves",
+    "level": 2,
+    "name": "Refused moves are never on the undo stack",
+    "sample": false,
+    "input": "New 3\nPlay 1 1\nTryPlay 1 1\nPlay 0 0\nTryPlay 5 5\nTryPlay -1 0\nUndo\nTurn\nUndo\nTurn\nTryUndo\nRows",
+    "expected": "play ok\ntryplay error cell is taken\nplay ok\ntryplay error coordinates must be on the board\ntryplay error coordinates must be on the board\nundo 0 0\nturn O\nundo 1 1\nturn X\ntryundo error nothing to undo\nrows 3\n  ...\n  ...\n  ...",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 1",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPlay 1 1",
+        "out": [
+          "tryplay error cell is taken"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPlay 5 5",
+        "out": [
+          "tryplay error coordinates must be on the board"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryPlay -1 0",
+        "out": [
+          "tryplay error coordinates must be on the board"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 0"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 0)"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 1 1"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(1, 1)"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryUndo",
+        "out": [
+          "tryundo error nothing to undo"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 3",
+          "  ...",
+          "  ...",
+          "  ..."
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['...', '...', '...']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "undo-and-play-again",
+    "level": 2,
+    "name": "Undo and play can follow each other any number of times",
+    "sample": false,
+    "input": "New 4\nPlay 0 0\nUndo\nPlay 3 3\nPlay 0 0\nUndo\nTurn\nPlay 2 2\nUndo\nUndo\nTurn\nCell 3 3\nCell 2 2\nPlay 1 2\nTurn\nRows",
+    "expected": "play ok\nundo 0 0\nplay ok\nplay ok\nundo 0 0\nturn O\nplay ok\nundo 2 2\nundo 3 3\nturn X\ncell 3 3 .\ncell 2 2 .\nplay ok\nturn O\nrows 4\n  ....\n  ..X.\n  ....\n  ....",
+    "steps": [
+      {
+        "cmd": "New 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "__init__",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 0"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 0)"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 3 3",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 0 0",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "0",
+              "0"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 0 0"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(0, 0)"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 2 2",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 2 2"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(2, 2)"
+          }
+        ]
+      },
+      {
+        "cmd": "Undo",
+        "out": [
+          "undo 3 3"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "undo",
+            "args": [],
+            "returns": "(3, 3)"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn X"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'X'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cell 3 3",
+        "out": [
+          "cell 3 3 ."
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "cell",
+            "args": [
+              "3",
+              "3"
+            ],
+            "returns": "'.'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cell 2 2",
+        "out": [
+          "cell 2 2 ."
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "cell",
+            "args": [
+              "2",
+              "2"
+            ],
+            "returns": "'.'"
+          }
+        ]
+      },
+      {
+        "cmd": "Play 1 2",
+        "out": [
+          "play ok"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "play",
+            "args": [
+              "1",
+              "2"
+            ],
+            "returns": "'ok'"
+          }
+        ]
+      },
+      {
+        "cmd": "Turn",
+        "out": [
+          "turn O"
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "turn",
+            "args": [],
+            "returns": "'O'"
+          }
+        ]
+      },
+      {
+        "cmd": "Rows",
+        "out": [
+          "rows 4",
+          "  ....",
+          "  ..X.",
+          "  ....",
+          "  ...."
+        ],
+        "calls": [
+          {
+            "target": "TicTacToe",
+            "method": "rows",
+            "args": [],
+            "returns": "['....', '..X.', '....', '....']"
+          }
+        ]
+      }
+    ]
   }
 ]
