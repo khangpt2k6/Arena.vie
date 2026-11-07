@@ -7,6 +7,8 @@ for _raw in TEST_INPUT.strip().splitlines():
     _cmd = _parts[0]
     if _cmd == 'New':
         lot = ParkingLot(int(_parts[1]), int(_parts[2]), int(_parts[3]))
+    elif _cmd == 'Floor':
+        emit('floor %s' % lot.add_floor(int(_parts[1]), int(_parts[2]), int(_parts[3])))
     elif _cmd == 'Park':
         emit('park %s %s' % (_parts[1], lot.park(_parts[1], _parts[2])))
     elif _cmd == 'Leave':

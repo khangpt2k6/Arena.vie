@@ -2268,5 +2268,1668 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ex-limit",
+    "level": 2,
+    "name": "A limit of three drops the homepage",
+    "sample": true,
+    "input": "New home.com 3\nVisit a.com\nVisit b.com\nVisit c.com\nCurrent\nBack 1\nBack 5\nCanForward\nVisit d.com\nBack 1\nForward 1",
+    "expected": "current c.com\nback 1 b.com\nback 5 a.com\ncan_forward true\nback 1 a.com\nforward 1 d.com",
+    "steps": [
+      {
+        "cmd": "New home.com 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit c.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'c.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'c.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 5",
+        "out": [
+          "back 5 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "5"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward true"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit d.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'d.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 d.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'d.com'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-index-shifts",
+    "level": 2,
+    "name": "The current page stays put when the oldest page goes",
+    "sample": true,
+    "input": "New home.com 2\nVisit a.com\nCurrent\nVisit b.com\nCurrent\nCanForward\nBack 1\nBack 1\nForward 1\nVisit c.com\nCurrent\nBack 9",
+    "expected": "current a.com\ncurrent b.com\ncan_forward false\nback 1 a.com\nback 1 a.com\nforward 1 b.com\ncurrent c.com\nback 9 b.com",
+    "steps": [
+      {
+        "cmd": "New home.com 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward false"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit c.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'c.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'c.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 9",
+        "out": [
+          "back 9 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "9"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-one",
+    "level": 2,
+    "name": "A limit of one keeps only the current page",
+    "sample": false,
+    "input": "New home.com 1\nCurrent\nVisit a.com\nBack 1\nForward 1\nCanForward\nVisit b.com\nBack 3\nCurrent",
+    "expected": "current home.com\nback 1 a.com\nforward 1 a.com\ncan_forward false\nback 3 b.com\ncurrent b.com",
+    "steps": [
+      {
+        "cmd": "New home.com 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward false"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 3",
+        "out": [
+          "back 3 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "3"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'b.com'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-never-reached",
+    "level": 2,
+    "name": "A limit that is never reached changes nothing",
+    "sample": false,
+    "input": "New home.com 10\nVisit a.com\nVisit b.com\nBack 1\nVisit c.com\nBack 5\nForward 1\nCanForward\nForward 5\nCurrent",
+    "expected": "back 1 a.com\nback 5 home.com\nforward 1 a.com\ncan_forward true\nforward 5 c.com\ncurrent c.com",
+    "steps": [
+      {
+        "cmd": "New home.com 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit c.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'c.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 5",
+        "out": [
+          "back 5 home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "5"
+            ],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward true"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 5",
+        "out": [
+          "forward 5 c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "5"
+            ],
+            "returns": "'c.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'c.com'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-cut-before-count",
+    "level": 2,
+    "name": "Forward pages are dropped before the limit is checked",
+    "sample": false,
+    "input": "New home.com 3\nVisit a.com\nVisit b.com\nBack 2\nVisit c.com\nBack 5\nForward 5\nVisit d.com\nBack 5\nCurrent\nCanForward",
+    "expected": "back 2 home.com\nback 5 home.com\nforward 5 c.com\nback 5 home.com\ncurrent home.com\ncan_forward true",
+    "steps": [
+      {
+        "cmd": "New home.com 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 2",
+        "out": [
+          "back 2 home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "2"
+            ],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit c.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'c.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 5",
+        "out": [
+          "back 5 home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "5"
+            ],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 5",
+        "out": [
+          "forward 5 c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "5"
+            ],
+            "returns": "'c.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit d.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'d.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 5",
+        "out": [
+          "back 5 home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "5"
+            ],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward true"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-exactly-full",
+    "level": 2,
+    "name": "Reaching the limit exactly drops nothing",
+    "sample": false,
+    "input": "New home.com 4\nVisit a.com\nVisit b.com\nVisit c.com\nBack 9\nForward 9\nVisit d.com\nBack 9\nForward 1\nCurrent",
+    "expected": "back 9 home.com\nforward 9 c.com\nback 9 a.com\nforward 1 b.com\ncurrent b.com",
+    "steps": [
+      {
+        "cmd": "New home.com 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit c.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'c.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 9",
+        "out": [
+          "back 9 home.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "9"
+            ],
+            "returns": "'home.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 9",
+        "out": [
+          "forward 9 c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "9"
+            ],
+            "returns": "'c.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit d.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'d.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 9",
+        "out": [
+          "back 9 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "9"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'b.com'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-long-session",
+    "level": 2,
+    "name": "A long session under a limit of four",
+    "sample": false,
+    "input": "New start.io 4\nVisit p1.io\nVisit p2.io\nVisit p3.io\nVisit p4.io\nVisit p5.io\nCurrent\nBack 1\nBack 10\nForward 2\nVisit q.io\nBack 2\nBack 10\nCanForward\nVisit r.io\nVisit s.io\nVisit t.io\nBack 1\nBack 10\nForward 1\nForward 10\nCurrent",
+    "expected": "current p5.io\nback 1 p4.io\nback 10 p2.io\nforward 2 p4.io\nback 2 p3.io\nback 10 p2.io\ncan_forward true\nback 1 s.io\nback 10 p2.io\nforward 1 r.io\nforward 10 t.io\ncurrent t.io",
+    "steps": [
+      {
+        "cmd": "New start.io 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'start.io'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit p1.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'p1.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit p2.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'p2.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit p3.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'p3.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit p4.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'p4.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit p5.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'p5.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current p5.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'p5.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 p4.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'p4.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 10",
+        "out": [
+          "back 10 p2.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "10"
+            ],
+            "returns": "'p2.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 2",
+        "out": [
+          "forward 2 p4.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "2"
+            ],
+            "returns": "'p4.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit q.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'q.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 2",
+        "out": [
+          "back 2 p3.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "2"
+            ],
+            "returns": "'p3.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 10",
+        "out": [
+          "back 10 p2.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "10"
+            ],
+            "returns": "'p2.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward true"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit r.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'r.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit s.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'s.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit t.io",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'t.io'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 s.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'s.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 10",
+        "out": [
+          "back 10 p2.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "10"
+            ],
+            "returns": "'p2.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 r.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'r.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 10",
+        "out": [
+          "forward 10 t.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "10"
+            ],
+            "returns": "'t.io'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current t.io"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'t.io'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-repeat-url",
+    "level": 2,
+    "name": "The same url twice still takes two places",
+    "sample": false,
+    "input": "New home.com 3\nVisit a.com\nVisit a.com\nVisit a.com\nBack 5\nForward 1\nBack 5\nVisit b.com\nBack 1\nCurrent",
+    "expected": "back 5 a.com\nforward 1 a.com\nback 5 a.com\nback 1 a.com\ncurrent a.com",
+    "steps": [
+      {
+        "cmd": "New home.com 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 5",
+        "out": [
+          "back 5 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "5"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Back 5",
+        "out": [
+          "back 5 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "5"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'a.com'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "limit-step-after-drop",
+    "level": 2,
+    "name": "One step back right after the oldest page is dropped",
+    "sample": false,
+    "input": "New home.com 2\nVisit a.com\nVisit b.com\nBack 1\nForward 1\nCurrent\nVisit c.com\nBack 1\nCurrent\nForward 1\nCanForward",
+    "expected": "back 1 a.com\nforward 1 b.com\ncurrent b.com\nback 1 b.com\ncurrent b.com\nforward 1 c.com\ncan_forward false",
+    "steps": [
+      {
+        "cmd": "New home.com 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "__init__",
+            "args": [
+              "'home.com'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit a.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'a.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Visit b.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'b.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 a.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'a.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Visit c.com",
+        "out": [],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "visit",
+            "args": [
+              "'c.com'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Back 1",
+        "out": [
+          "back 1 b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "back",
+            "args": [
+              "1"
+            ],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Current",
+        "out": [
+          "current b.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "current",
+            "args": [],
+            "returns": "'b.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "Forward 1",
+        "out": [
+          "forward 1 c.com"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "forward",
+            "args": [
+              "1"
+            ],
+            "returns": "'c.com'"
+          }
+        ]
+      },
+      {
+        "cmd": "CanForward",
+        "out": [
+          "can_forward false"
+        ],
+        "calls": [
+          {
+            "target": "BrowserHistory",
+            "method": "can_forward",
+            "args": [],
+            "returns": "False"
+          }
+        ]
+      }
+    ]
   }
 ]

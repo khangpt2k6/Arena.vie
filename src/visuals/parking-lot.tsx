@@ -43,7 +43,9 @@ interface Spot {
 }
 
 interface State {
+  /** Floor 1 first. Inside a floor, small then medium then large, each by number. */
   spots: Spot[]
+  floors: number
   /** Plate to spot label, the index that keeps `find` off a scan. */
   parked: Record<string, string>
   /** Label the last command filled, so it can flash. */
@@ -55,20 +57,25 @@ interface State {
 }
 
 function empty(): State {
-  return { spots: [], parked: {}, took: null, freed: null, note: null }
+  return { spots: [], floors: 0, parked: {}, took: null, freed: null, note: null }
 }
 
-function build(counts: Record<Size, number>): Spot[] {
+/** One floor's spots. Numbers keep counting from the spots the lot already has. */
+function build(counts: Record<Size, number>, existing: Spot[] = []): Spot[] {
   const spots: Spot[] = []
   for (const size of SIZES) {
+    const made = existing.filter((spot) => spot.size === size).length
     for (let index = 0; index < counts[size]; index += 1) {
-      spots.push({ label: `${INITIAL[size]}${index + 1}`, size, plate: null })
+      spots.push({ label: `${INITIAL[size]}${made + index + 1}`, size, plate: null })
     }
   }
   return spots
 }
 
-/** Smallest spot that fits, then lowest index, which is the order they are in. */
+/**
+ * Lowest floor, then smallest spot that fits, then lowest index, which is the
+ * order they are in.
+ */
 function chooseSpot(spots: Spot[], size: Size): Spot | null {
   return spots.find((spot) => spot.plate === null && RANK[spot.size] >= RANK[size]) ?? null
 }
@@ -92,7 +99,22 @@ function step(state: State, traceStep: TraceStep): VisualFold<State> {
         medium: asNumber(call.args[1]),
         large: asNumber(call.args[2]),
       }
-      next = { ...empty(), spots: build(counts) }
+      next = { ...empty(), spots: build(counts), floors: 1 }
+      continue
+    }
+
+    if (call.method === 'add_floor') {
+      const counts = {
+        small: asNumber(call.args[0]),
+        medium: asNumber(call.args[1]),
+        large: asNumber(call.args[2]),
+      }
+      next = {
+        ...next,
+        spots: [...next.spots, ...build(counts, next.spots)],
+        floors: next.floors + 1,
+      }
+      out.push(`floor ${next.floors}`)
       continue
     }
 

@@ -4,11 +4,14 @@ import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>A parking lot has spots of three sizes. A vehicle parks in a spot of its own
-size or larger, never a smaller one. It pays by the hour when it leaves.</p>
+<h3>The idea</h3>
+<p>A parking lot has spots in three sizes. A vehicle can park in a spot of its
+own size or bigger, never smaller. When it leaves, it pays by the hour. You
+build the lot.</p>
 
-<p>Implement the following class:</p>
+<p>This problem has two parts, like the real interview. Part 1 is the basic
+lot. Part 2 is the follow-up the interviewer asks next, and it opens once
+Part 1 passes.</p>
 
 <pre><code>class ParkingLot:
     def __init__(self, small, medium, large)
@@ -19,106 +22,44 @@ size or larger, never a smaller one. It pays by the hour when it leaves.</p>
     def occupancy(self) -&gt; str</code></pre>
 
 <h3>Sizes and labels</h3>
-<p>A size is <code>"small"</code>, <code>"medium"</code> or
-<code>"large"</code>, ordered from smallest to largest. The same three strings
-are used for vehicles and for spots.</p>
-<p><code>ParkingLot(small, medium, large)</code> builds that many spots of each
-size. Any of the three counts can be <code>0</code>.</p>
-<p>A <strong>spot label</strong> is the uppercase first letter of the spot's size
-followed by its 1-based index within that size: <code>"S1"</code>,
-<code>"S2"</code>, <code>"M1"</code>, <code>"L1"</code>.</p>
-<p>A spot <strong>fits</strong> a vehicle when the spot's size is the same as
-the vehicle's size or larger:</p>
 <ul>
-  <li>A small vehicle fits small, medium and large spots.</li>
-  <li>A medium vehicle fits medium and large spots.</li>
-  <li>A large vehicle fits large spots only.</li>
+  <li>A size is <code>"small"</code>, <code>"medium"</code> or
+  <code>"large"</code>, from smallest to largest. Vehicles and spots use the
+  same three words.</li>
+  <li>A spot <strong>fits</strong> a vehicle when the spot is the same size or
+  bigger. A small vehicle fits all three sizes. A medium vehicle fits medium
+  and large. A large vehicle fits large only.</li>
+  <li>A spot's <strong>label</strong> is the first letter of its size in
+  capitals, then its number within that size, counting from 1:
+  <code>"S1"</code>, <code>"S2"</code>, <code>"M1"</code>, <code>"L1"</code>.</li>
 </ul>
 
-<h3>Pricing</h3>
-<p>The hourly rate comes from the size of the spot, not the size of the
-vehicle:</p>
+<h3>Prices</h3>
 <ul>
-  <li>small spot: <code>5</code> per hour</li>
-  <li>medium spot: <code>10</code> per hour</li>
-  <li>large spot: <code>20</code> per hour</li>
-</ul>
-<p>The fee is <code>rate * max(1, hours)</code>. Parking for <code>0</code>
-hours is billed as <code>1</code> hour.</p>
-
-<h3>ParkingLot.park(plate, size)</h3>
-<p>Park the vehicle and return the label of the spot it took.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If <code>plate</code> is already parked in the lot, return <code>"already parked"</code> and change nothing. This applies whatever <code>size</code> is passed.</li>
-  <li>Choose the smallest spot size that fits the vehicle and has a free spot. A small vehicle takes a small spot if one is free, otherwise a medium spot, otherwise a large spot.</li>
-  <li>Within that size, take the free spot with the lowest index. A spot freed by <code>leave</code> is reused before a higher index spot.</li>
-  <li>If no fitting spot is free, return <code>"full"</code>.</li>
+  <li>The rate per hour comes from the <strong>spot</strong>, not the vehicle:
+  small <code>5</code>, medium <code>10</code>, large <code>20</code>.</li>
+  <li>The fee is <code>rate * max(1, hours)</code>. Parking for 0 hours is
+  billed as 1 hour.</li>
+  <li>So a small vehicle in a medium spot for 2 hours pays <code>20</code>.</li>
 </ul>
 
-<h3>ParkingLot.leave(plate, hours)</h3>
-<p>Remove the vehicle, free its spot and return the label and the fee
-separated by one space, for example <code>"M2 20"</code>.</p>
-<p>Requirements:</p>
+<h3>Rules for every part</h3>
 <ul>
-  <li>The fee uses the rate of the spot the vehicle was parked in.</li>
-  <li>If <code>plate</code> is not parked in the lot, return <code>"not found"</code>.</li>
-  <li>After leaving, the same plate can park again.</li>
-</ul>
-
-<h3>ParkingLot.find(plate)</h3>
-<p>Return the label of the spot the vehicle occupies, or
-<code>"not found"</code> if <code>plate</code> is not parked in the lot.</p>
-
-<h3>ParkingLot.available(vehicle_size)</h3>
-<p>Return the number of free spots that fit a vehicle of
-<code>vehicle_size</code>, counting the larger sizes too.</p>
-<p>For example, with 2 small, 1 medium and 1 large spot all free,
-<code>available("small")</code> is <code>4</code>,
-<code>available("medium")</code> is <code>2</code> and
-<code>available("large")</code> is <code>1</code>.</p>
-
-<h3>ParkingLot.occupancy()</h3>
-<p>Return the used and total spots of each size in the form
-<code>"S &lt;used&gt;/&lt;total&gt; M &lt;used&gt;/&lt;total&gt; L &lt;used&gt;/&lt;total&gt;"</code>,
-for example <code>"S 1/2 M 0/2 L 1/1"</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>All three groups are always printed, in the order S, M, L.</li>
-  <li>A size with no spots is printed as <code>0/0</code>.</li>
-</ul>
-
-<h3>Constraints</h3>
-<ul>
-  <li><code>small</code>, <code>medium</code> and <code>large</code> are ints from <code>0</code> to <code>400</code>.</li>
-  <li><code>size</code> and <code>vehicle_size</code> are always one of the three size strings.</li>
-  <li><code>hours</code> is an int, <code>0</code> or more.</li>
   <li><code>plate</code> is a non-empty string with no spaces.</li>
+  <li><code>size</code> and <code>vehicle_size</code> are always one of the three size words.</li>
+  <li><code>hours</code> is an integer, 0 or more.</li>
+  <li>No method raises or returns <code>None</code>. Each failure returns its
+  own string. Fees and counts are integers: <code>20</code>, never <code>20.0</code>.</li>
+  <li>The tests check what every call returns. Labels, fees and the occupancy
+  line must match the formats exactly.</li>
 </ul>
-
-<h3>Important</h3>
-<ul>
-  <li>The return value of every call is checked. Labels, fees and occupancy strings must match the formats above exactly.</li>
-  <li>Fees and counts are ints: a fee is <code>20</code>, never <code>20.0</code>.</li>
-  <li>No method raises and no method returns <code>None</code>. Every failure returns its own string.</li>
-  <li>A vehicle must take the smallest fitting free spot. A small vehicle placed in a large spot while a small spot is free gets the wrong label, the wrong fee and the wrong occupancy.</li>
-</ul>
-
-<h3>Example</h3>
-<pre><code>lot = ParkingLot(1, 1, 1)
-
-lot.park("51A", "small")   # "S1"
-lot.find("51A")            # "S1"
-lot.available("small")     # 2
-lot.occupancy()            # "S 1/1 M 0/1 L 0/1"
-lot.leave("51A", 3)        # "S1 15"</code></pre>
 `
 
 export const parkingLot: Problem = {
   slug: 'parking-lot',
   title: 'Multi Size Parking Lot',
   difficulty: 'Medium',
-  budgetMinutes: 35,
+  budgetMinutes: 40,
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Resource allocation', 'Billing'],
@@ -128,174 +69,248 @@ export const parkingLot: Problem = {
     'Avoid a single coordinator class that does everything',
   ],
   summary:
-    'Design a three size parking lot with a smallest fitting spot rule, plate lookup and hourly billing.',
+    'Design a three size parking lot with a smallest fitting spot rule and hourly billing, then let it grow floor by floor.',
   description,
-  levels: [],
+  levels: [
+    {
+      level: 1,
+      minutes: 25,
+      title: 'Park, leave and find',
+      goal: 'park, leave, find, available and occupancy',
+      description: 'Put each vehicle in the smallest spot that fits, bill it, and report what is free.',
+      statement: `
+<h3>Part 1: park, leave and find</h3>
+<p>Build the lot.</p>
+
+<h3>ParkingLot(small, medium, large)</h3>
+<p>Build that many spots of each size. Any count can be <code>0</code>. Each
+count is at most <code>400</code>.</p>
+
+<h3>park(plate, size)</h3>
+<p>Park the vehicle and return the label of the spot it took.</p>
+<ul>
+  <li>Take the smallest fitting size that has a free spot. A small vehicle
+  takes a small spot if one is free, else a medium one, else a large one.</li>
+  <li>Inside that size, take the free spot with the lowest number. A spot freed
+  by <code>leave</code> is reused before a higher number.</li>
+  <li>No fitting spot is free: return <code>"full"</code>.</li>
+  <li>The plate is already parked: return <code>"already parked"</code> and
+  change nothing, whatever <code>size</code> is passed.</li>
+</ul>
+
+<h3>leave(plate, hours)</h3>
+<p>Free the vehicle's spot. Return its label and the fee with one space
+between, for example <code>"M2 20"</code>.</p>
+<ul>
+  <li>The fee uses the rate of the spot the vehicle was in.</li>
+  <li>The plate is not parked: return <code>"not found"</code>.</li>
+  <li>After leaving, the same plate can park again.</li>
+</ul>
+
+<h3>find(plate)</h3>
+<p>Return the label of the vehicle's spot, or <code>"not found"</code>.</p>
+
+<h3>available(vehicle_size)</h3>
+<p>Return how many free spots fit a vehicle of that size, bigger sizes
+included. With 2 small, 1 medium and 1 large spot all free,
+<code>available("small")</code> is <code>4</code>,
+<code>available("medium")</code> is <code>2</code> and
+<code>available("large")</code> is <code>1</code>.</p>
+
+<h3>occupancy()</h3>
+<p>Return the used and total spots of each size as one line:
+<code>"S &lt;used&gt;/&lt;total&gt; M &lt;used&gt;/&lt;total&gt; L &lt;used&gt;/&lt;total&gt;"</code>,
+for example <code>"S 1/2 M 0/2 L 1/1"</code>.</p>
+<ul>
+  <li>All three groups are always there, in the order S, M, L. A size with no
+  spots shows <code>0/0</code>.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>lot = ParkingLot(1, 1, 1)
+lot.park("51A", "small")   # "S1"
+lot.find("51A")            # "S1"
+lot.available("small")     # 2
+lot.occupancy()            # "S 1/1 M 0/1 L 0/1"
+lot.leave("51A", 3)        # "S1 15"</code></pre>
+`,
+    },
+    {
+      level: 2,
+      minutes: 15,
+      title: 'More floors',
+      goal: 'add_floor, and fill the lowest floor first',
+      description: 'The follow-up: one more method that lets the lot grow, and a rule for which floor to use.',
+      statement: `
+<h3>Part 2: more floors</h3>
+<p>The interviewer's follow-up: "The lot is getting a second floor, and maybe
+more later. Let it grow one floor at a time."</p>
+
+<pre><code>    def add_floor(self, small, medium, large) -&gt; int</code></pre>
+
+<h3>What changes</h3>
+<ul>
+  <li>The spots from the constructor are floor 1.
+  <code>add_floor(small, medium, large)</code> builds a new floor on top, with
+  that many spots of each size. It returns the new floor's number: 2 for the
+  first call, then 3, and so on.</li>
+  <li>Spot numbers keep counting across floors, and each size counts on its
+  own. If floor 1 has small spots S1 and S2, the small spots on floor 2 start
+  at S3.</li>
+  <li><code>park</code> fills the lowest floor first. It tries every fitting
+  size on floor 1, smallest first, before it looks at floor 2. So a small
+  vehicle takes M1 on floor 1 before S3 on floor 2.</li>
+  <li>Inside one floor the Part 1 rule still holds: smallest fitting size, then
+  the lowest number.</li>
+  <li><code>available</code> and <code>occupancy</code> count every floor.
+  <code>occupancy</code> is still one line for the whole lot.</li>
+  <li><code>leave</code> and <code>find</code> do not change, and prices do not
+  depend on the floor.</li>
+  <li>The lot has at most 10 floors. Each new floor has 0 to 400 spots of each size.</li>
+</ul>
+
+<h3>Why this is harder</h3>
+<p>The quick Part 1 lot keeps one list of spots per size and walks the sizes
+from small to large. If you add floor 2's spots to the end of those lists, a
+small vehicle skips the free medium spot on floor 1 and takes a small spot on
+floor 2. The search now goes floor by floor first, then size by size, so each
+floor needs its own spots.</p>
+
+<h3>Example</h3>
+<pre><code>lot = ParkingLot(1, 1, 0)
+lot.add_floor(1, 0, 1)    # 2
+lot.park("A", "small")    # "S1", floor 1
+lot.park("B", "small")    # "M1", floor 1 still has a spot that fits
+lot.park("C", "small")    # "S2", floor 1 is full for it, so floor 2
+lot.park("D", "large")    # "L1", on floor 2
+lot.find("C")             # "S2"
+lot.available("small")    # 0
+lot.occupancy()           # "S 2/2 M 1/1 L 1/1"
+lot.leave("B", 2)         # "M1 20"</code></pre>
+`,
+    },
+  ],
   hints: [
-    'Every noun in the spec wants to be a class. A spot, a group of same size spots, and the lot are three different things.',
-    'Let the spot answer whether it is free and whether it fits a given vehicle size. The lot does not need those details.',
-    'Keep a dict from plate to spot. Without it every lookup turns into a scan of the whole lot.',
-    'On departure read the size off the spot rather than storing the vehicle size. The rate table is keyed by spot.',
+    'Every noun in the spec wants to be a class. A spot and the lot are different things, and a group of spots is a third.',
+    'Let the spot answer whether it is free. The lot asks the spot, it does not reach into its fields.',
+    'Keep a dict from plate to spot. Without it every find and leave scans the whole lot.',
+    'On leave, read the rate off the spot, not the vehicle. The price table is keyed by spot size.',
+    'Part 2: give each floor its own spots, grouped by size. Then park walks the floors in order and asks each one for its smallest fitting free spot.',
+    'Part 2: label numbers keep counting across floors, so the lot, not the floor, has to remember how many spots of each size it has made so far.',
   ],
   editorial: `
-<h3>Clarify before you write anything</h3>
-<ul>
-  <li><strong>Can a vehicle take a larger spot?</strong> Yes, any spot of its own size or larger, never a smaller one.</li>
-  <li><strong>Which spot do we pick when several fit?</strong> The smallest that fits, then the lowest index. Ask, because first free is a different and worse policy.</li>
-  <li><strong>Are we billing by the vehicle or by the spot?</strong> By the spot. This is the detail the question is built around.</li>
-  <li><strong>Can the same plate park twice?</strong> No, and the answer is a specific string rather than an exception.</li>
-  <li><strong>How are partial hours billed?</strong> Minimum one hour, even for zero.</li>
-  <li><strong>Does available count larger spots too?</strong> Yes, it counts everything the vehicle could actually use.</li>
-</ul>
+<h3>Part 1: every noun is a class</h3>
+<p>There is no algorithm here. It is a modelling question, and almost everyone
+can make it work. What separates answers is whether the code reads like the
+problem statement. The rule that does the work: every noun in the spec wants
+to be a class, and every behaviour belongs next to the data it uses.</p>
 
-<h3>What kind of problem is this</h3>
-<ul>
-  <li>There is no algorithm here. It is a pure modelling question, and everyone can make it work. What separates answers is whether the code reads like the problem statement.</li>
-  <li>The instruction that does the work is simple: every noun in the spec wants to be a class, and every behaviour belongs next to the data it uses.</li>
-  <li>No named pattern is required, which is itself worth saying. Reaching for one here is over engineering, and interviewers notice that too.</li>
-</ul>
-
-<h3>Entities and who owns what</h3>
 <table>
   <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
-  <tr><td>Spot</td><td>a label, a size, the plate currently in it</td><td>am I free, do I fit this size</td></tr>
-  <tr><td>Level (a size group)</td><td>the spots of one size</td><td>have I got a free spot, how many are left</td></tr>
-  <tr><td>ParkingLot</td><td>the groups, a plate to spot index, the rate table</td><td>where should this vehicle go, who is parked where, what does it cost</td></tr>
+  <tr><td>Spot</td><td>a label, a size, the plate in it</td><td>am I free</td></tr>
+  <tr><td>Floor</td><td>its spots, grouped by size, in label order</td><td>what is my smallest fitting free spot, how many are used</td></tr>
+  <tr><td>ParkingLot</td><td>the floors, a plate to spot index</td><td>where should this vehicle go, who is parked where, what does it cost</td></tr>
 </table>
-<p>If you find yourself writing nested loops over individual spots inside ParkingLot, the two lower classes are missing.</p>
+<p>In Part 1 the lot has one group of spots, so a separate <code>Floor</code>
+class can look like extra work. It keeps the search for a spot out of
+<code>ParkingLot</code>, and it is the piece Part 2 builds on.</p>
 
-<h3>The thinking process, in order</h3>
-<ol>
-  <li>Underline the nouns: lot, spot, size, vehicle, plate, fee. Each is a class or a field, and deciding which is the exercise.</li>
-  <li>Give the spot the two questions only it can answer, am I free and do I fit.</li>
-  <li>Order the sizes once, small then medium then large, and express the fitting rule as a position in that order.</li>
-  <li>Add the plate to spot index before writing find, because without it every lookup is a scan.</li>
-  <li>Put the rate on the spot size, not on the vehicle, and read it off the spot at departure.</li>
-  <li>Write occupancy last. It is a formatting concern and it should not shape the model.</li>
-</ol>
-
-<h3>The code that carries the idea</h3>
-<pre><code>def _choose_spot(self, vehicle_size):
-    for size in SIZES:                       # small, medium, large
-        if RANK[size] &lt; RANK[vehicle_size]:
-            continue                         # too small, skip the whole group
-        spot = self._levels[size].first_free()
-        if spot is not None:
-            return spot
-    return None
-
-def leave(self, plate, hours):
+<pre><code>def leave(self, plate, hours):
     spot = self._parked.pop(plate, None)
     if spot is None:
-        return 'not found'
+        return "not found"
     fee = HOURLY_RATE[spot.size] * max(1, int(hours))   # priced by the spot
     spot.release()
-    return '%s %d' % (spot.label, fee)</code></pre>
+    return "%s %d" % (spot.label, fee)</code></pre>
+
 <ul>
-  <li>Walking the sizes in order and taking the first free spot expresses smallest fitting spot directly, with no sorting at all.</li>
-  <li><code>RANK</code> turns the fitting rule into one comparison, and the same table answers both park and available.</li>
-  <li>On departure the rate is read from the spot the vehicle actually used, which is why the vehicle size never has to be stored anywhere.</li>
+  <li>Walking the sizes in order, small to large, and taking the first free
+  spot that fits is "smallest fitting spot" with no sorting at all.</li>
+  <li>The rate is read from the spot the vehicle actually used, so the vehicle
+  size never has to be stored.</li>
+  <li>The plate index makes <code>find</code> and <code>leave</code> O(1).
+  <code>park</code> scans a size group, which is fine at 400 spots.</li>
+  <li>Common traps: charging by vehicle size, forgetting to release the spot,
+  letting a plate park twice, counting only the matching size in
+  <code>available</code>, and billing 0 hours as 0.</li>
 </ul>
 
-<h3>Complexity</h3>
+<h3>Part 2: search floor by floor</h3>
+<p>The follow-up changes the order of the search. Part 1 asked "which size?"
+and then "which spot?". Part 2 asks "which floor?" first. If the spots of all
+floors share one list per size, that order is impossible to express, which is
+why each floor gets its own spots.</p>
+
+<pre><code>def add_floor(self, small, medium, large):
+    counts = {"small": small, "medium": medium, "large": large}
+    spots = {size: self._new_spots(size, counts[size]) for size in SIZES}
+    self._floors.append(Floor(spots))
+    return len(self._floors)
+
+def _choose_spot(self, vehicle_size):
+    for floor in self._floors:                  # lowest floor first
+        spot = floor.first_free(vehicle_size)   # smallest fitting size on it
+        if spot is not None:
+            return spot
+    return None</code></pre>
+
 <ul>
-  <li><code>park</code>: O(n) in the reference, because first_free scans a group. Keeping a free list per group makes it O(g) in the number of size groups, which is three.</li>
-  <li><code>find</code> and <code>leave</code>: O(1) through the plate index.</li>
-  <li><code>available</code> and <code>occupancy</code>: O(n), since free_count recounts. A maintained counter per group makes both O(g).</li>
-  <li>Memory: O(n) spots plus O(k) index entries for the vehicles currently parked.</li>
-  <li>At interview scale the scan is fine. Say that you know where the counter would go, and that you left it out until the size justified it.</li>
+  <li><code>Floor.first_free</code> is exactly the Part 1 search. The lot only
+  adds one loop around it.</li>
+  <li>The constructor just calls <code>add_floor</code>, so floor 1 is built
+  the same way as every other floor.</li>
+  <li>Label numbers count across floors, so the counter of spots made so far
+  lives on the lot. A floor cannot know how many S spots the floors below it have.</li>
+  <li><code>available</code> and <code>occupancy</code> add up the answers of
+  each floor. <code>leave</code> and <code>find</code> never change, because the
+  plate index points straight at the spot, whatever floor it is on.</li>
+  <li><code>park</code> is now O(floors times spots per floor) in the worst case.
+  A free list per floor and size would make it O(floors).</li>
 </ul>
 
-<h3>Common traps</h3>
+<h3>What else they might ask</h3>
 <ul>
-  <li>Charging by vehicle size instead of spot size.</li>
-  <li>Forgetting to release the spot on departure, so the lot fills up for no reason.</li>
-  <li>Letting the same plate park twice, which desynchronises the index from reality.</li>
-  <li>Counting free spots only in the matching size group and missing every larger one.</li>
-  <li>Billing zero hours as zero instead of applying the one hour minimum.</li>
-</ul>
-
-<h3>Follow-ups the interviewer will reach for</h3>
-<ul>
-  <li><strong>Multiple floors.</strong> The group abstraction already generalises. If your spots are a flat list, this question hurts.</li>
-  <li><strong>Reservations.</strong> A spot now has a state beyond free and taken, which pushes it toward a small state machine.</li>
-  <li><strong>Pricing rules.</strong> Weekend rates, day maximums and season tickets are Strategy over the fee calculation, not more branches in leave.</li>
-  <li><strong>Concurrency.</strong> Two cars racing for the last spot is the classic follow-up. Ask whether allocation is a single writer or needs compare-and-set.</li>
-  <li><strong>Very large lots.</strong> Finding the first free spot per group in constant time means a free list or a heap per group, not a scan.</li>
+  <li><strong>Reservations.</strong> A spot now has a state beyond free and
+  taken, which pushes it toward a small state machine.</li>
+  <li><strong>Pricing rules.</strong> Weekend rates, a daily maximum and season
+  tickets are a Strategy for the fee, not more branches in <code>leave</code>.</li>
+  <li><strong>Concurrency.</strong> Two vehicles racing for the last spot. Ask
+  whether one writer hands out spots, or each park needs a compare and set.</li>
+  <li><strong>Very large lots.</strong> Finding the first free spot in O(1)
+  means a free list or a heap per size, not a scan.</li>
 </ul>
 `,
   classMap: {
     nodes: [
       {
         name: 'ParkingLot',
-        owns: [
-          'the three size groups',
-          'plate to spot index',
-          'the rate table'
-        ],
-        answers: [
-          'where should this vehicle go',
-          'what does it cost'
-        ]
+        owns: ['the floors, lowest first', 'plate to spot index', 'how many spots of each size exist'],
+        answers: ['which floor should this vehicle use', 'what does it cost'],
       },
       {
-        name: 'Level',
-        owns: [
-          'the spots of one size'
-        ],
-        answers: [
-          'have I got a free spot',
-          'how many are left'
-        ]
+        name: 'Floor',
+        owns: ['its spots, grouped by size'],
+        answers: ['what is my smallest fitting free spot', 'how many are used'],
       },
       {
         name: 'Spot',
-        owns: [
-          'its label and size',
-          'the plate currently in it'
-        ],
-        answers: [
-          'am I free',
-          'do I fit this size'
-        ]
-      }
+        owns: ['its label and size', 'the plate currently in it'],
+        answers: ['am I free'],
+      },
     ],
     edges: [
-      {
-        from: 'ParkingLot',
-        to: 'Level',
-        label: 'owns 3'
-      },
-      {
-        from: 'Level',
-        to: 'Spot',
-        label: 'owns n'
-      },
-      {
-        from: 'ParkingLot',
-        to: 'Spot',
-        label: 'indexes by plate'
-      }
+      { from: 'ParkingLot', to: 'Floor', label: 'owns n' },
+      { from: 'Floor', to: 'Spot', label: 'owns n' },
+      { from: 'ParkingLot', to: 'Spot', label: 'indexes by plate' },
     ],
     flows: {
-      park: [
-        'ParkingLot',
-        'Level',
-        'Spot'
-      ],
-      leave: [
-        'ParkingLot',
-        'Spot'
-      ],
-      find: [
-        'ParkingLot',
-        'Spot'
-      ],
-      available: [
-        'ParkingLot',
-        'Level'
-      ]
-    }
+      park: ['ParkingLot', 'Floor', 'Spot'],
+      leave: ['ParkingLot', 'Spot'],
+      find: ['ParkingLot', 'Spot'],
+      available: ['ParkingLot', 'Floor'],
+      occupancy: ['ParkingLot', 'Floor'],
+      add_floor: ['ParkingLot', 'Floor'],
+    },
   },
   starter: { python: starterPython },
   runner: { python: runnerPython },

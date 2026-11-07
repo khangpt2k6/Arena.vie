@@ -16,10 +16,14 @@ import { asNumber, asText } from '../lib/visual/repr'
 interface Entry {
   key: string
   value: number
+  /** Clock time the entry is gone at, or null when it never expires. */
+  expiresAt: number | null
 }
 
 interface State {
   capacity: number
+  /** The cache's own clock. Only tick moves it. */
+  now: number
   /** Most recently used first, which is also the order `keys()` reports. */
   entries: Entry[]
   hits: number
@@ -39,6 +43,7 @@ const GAP = 12
 function empty(): State {
   return {
     capacity: 0,
+    now: 0,
     entries: [],
     hits: 0,
     misses: 0,
@@ -62,8 +67,11 @@ function step(state: State, traceStep: TraceStep): VisualFold<State> {
     if (call.method === 'put') {
       const key = asText(call.args[0])
       const value = asNumber(call.args[1])
+      // A ttl is the third argument, and every put sets the expiry afresh.
+      const ttl = call.args.length > 2 && call.args[2] !== 'None' ? asNumber(call.args[2]) : null
+      const expiresAt = ttl === null ? null : next.now + ttl
       const rest = next.entries.filter((entry) => entry.key !== key)
-      const entries = [{ key, value }, ...rest]
+      const entries = [{ key, value, expiresAt }, ...rest]
 
       // Over capacity by exactly one, because a put adds at most one entry.
       const evicted = entries.length > next.capacity ? (entries.pop() ?? null) : null
@@ -74,6 +82,16 @@ function step(state: State, traceStep: TraceStep): VisualFold<State> {
         evicted,
         evictions: next.evictions + (evicted ? 1 : 0),
       }
+      continue
+    }
+
+    if (call.method === 'tick') {
+      // Expired entries leave without counting as evictions.
+      const now = next.now + asNumber(call.args[0])
+      const entries = next.entries.filter(
+        (entry) => entry.expiresAt === null || entry.expiresAt > now,
+      )
+      next = { ...next, now, entries }
       continue
     }
 

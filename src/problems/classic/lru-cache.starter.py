@@ -35,3 +35,9 @@ class LRUCache:
     def stats(self) -> dict[str, int]:
         """Event counts so far: {'hits': int, 'misses': int, 'evictions': int}."""
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    # put also takes ttl=None now. Change its signature above.
+    def tick(self, seconds: int) -> None:
+        """Move the cache's clock forward by seconds."""
+        raise NotImplementedError

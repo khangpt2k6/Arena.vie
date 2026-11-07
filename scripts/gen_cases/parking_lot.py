@@ -1,7 +1,7 @@
 """Hidden cases for parking-lot.
 
-Commands: New s m l | Park plate size | Leave plate hours | Find plate |
-Avail size | Occ | Fill count size | Perf rounds size
+Commands: New s m l | Floor s m l | Park plate size | Leave plate hours |
+Find plate | Avail size | Occ | Fill count size | Perf rounds size
 """
 
 SIZES = ["small", "medium", "large"]
@@ -204,6 +204,40 @@ def fuzz(rng, count):
     return made
 
 
+def fuzz_floors(rng, count):
+    """Part 2 workloads: the lot starts small and gains floors as it goes."""
+    made = []
+    for index in range(count):
+        lines = ["New %d %d %d" % (rng.randint(0, 2), rng.randint(0, 2), rng.randint(0, 1))]
+        floors = 1
+        # Every workload adds at least one floor, at a random point.
+        first_floor_at = rng.randint(0, 8)
+        live = []
+        used = 0
+        for step in range(rng.randint(16, 30)):
+            roll = rng.random()
+            if (roll < 0.12 or step == first_floor_at) and floors < 10:
+                lines.append("Floor %d %d %d" % (rng.randint(0, 2), rng.randint(0, 2), rng.randint(0, 2)))
+                floors += 1
+            elif roll < 0.50 or not live:
+                plate = "v%d" % used
+                used += 1
+                lines.append("Park %s %s" % (plate, rng.choice(SIZES)))
+                live.append(plate)
+            elif roll < 0.66:
+                plate = live.pop(rng.randrange(len(live)))
+                lines.append("Leave %s %d" % (plate, rng.choice([0, 1, 2, 5])))
+            elif roll < 0.80:
+                lines.append("Find %s" % rng.choice(live))
+            elif roll < 0.92:
+                lines.append("Avail %s" % rng.choice(SIZES))
+            else:
+                lines.append("Occ")
+        lines.append("Occ")
+        made.append(("Random workload with floors %d" % (index + 1), lines))
+    return made
+
+
 def cases(rng):
     out = []
     for name, lines in targeted():
@@ -244,4 +278,9 @@ def cases(rng):
             "Occ",
         ]),
     })
+
+    # Part 2. Appended after every Part 1 case so the generated ids above keep
+    # their numbers.
+    for name, lines in fuzz_floors(rng, 8):
+        out.append({"name": name, "level": 2, "input": "\n".join(lines)})
     return out

@@ -1165,6 +1165,1667 @@
     ]
   },
   {
+    "id": "ex-floors",
+    "level": 2,
+    "name": "A second floor, filled after the first",
+    "sample": true,
+    "input": "New 1 1 0\nFloor 1 0 1\nPark A small\nPark B small\nPark C small\nPark D large\nFind C\nAvail small\nOcc\nLeave B 2",
+    "expected": "floor 2\npark A S1\npark B M1\npark C S2\npark D L1\nfind C S2\navail small 0\nocc S 2/2 M 1/1 L 1/1\nleave B M1 20",
+    "steps": [
+      {
+        "cmd": "New 1 1 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 1",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park A small",
+        "out": [
+          "park A S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'A'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park B small",
+        "out": [
+          "park B M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'B'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park C small",
+        "out": [
+          "park C S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'C'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park D large",
+        "out": [
+          "park D L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'D'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find C",
+        "out": [
+          "find C S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'C'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/2 M 1/1 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/2 M 1/1 L 1/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave B 2",
+        "out": [
+          "leave B M1 20"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'B'",
+              "2"
+            ],
+            "returns": "'M1 20'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-lowest-first",
+    "level": 2,
+    "name": "Every fitting size on floor 1 goes before floor 2",
+    "sample": true,
+    "input": "New 1 1 1\nFloor 2 2 2\nPark a small\nPark b small\nPark c small\nPark d small\nPark e medium\nFind c\nFind d\nFind e\nOcc\nAvail small\nAvail large",
+    "expected": "floor 2\npark a S1\npark b M1\npark c L1\npark d S2\npark e M2\nfind c L1\nfind d S2\nfind e M2\nocc S 2/3 M 2/3 L 1/3\navail small 4\navail large 2",
+    "steps": [
+      {
+        "cmd": "New 1 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 2 2",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "2",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park c small",
+        "out": [
+          "park c L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'c'",
+              "'small'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park d small",
+        "out": [
+          "park d S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'d'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park e medium",
+        "out": [
+          "park e M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'e'",
+              "'medium'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find c",
+        "out": [
+          "find c L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find d",
+        "out": [
+          "find d S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'d'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find e",
+        "out": [
+          "find e M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'e'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/3 M 2/3 L 1/3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/3 M 2/3 L 1/3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-fee-from-lower-floor",
+    "level": 2,
+    "name": "A small vehicle pays medium on floor 1 rather than going up",
+    "sample": false,
+    "input": "New 0 1 0\nFloor 1 0 0\nPark a small\nLeave a 2\nPark b small\nPark c small\nFind b\nFind c\nLeave c 2\nOcc",
+    "expected": "floor 2\npark a M1\nleave a M1 20\npark b M1\npark c S1\nfind b M1\nfind c S1\nleave c S1 10\nocc S 0/1 M 1/1 L 0/0",
+    "steps": [
+      {
+        "cmd": "New 0 1 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "0",
+              "1",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave a 2",
+        "out": [
+          "leave a M1 20"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'a'",
+              "2"
+            ],
+            "returns": "'M1 20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park c small",
+        "out": [
+          "park c S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'c'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find b",
+        "out": [
+          "find b M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find c",
+        "out": [
+          "find c S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave c 2",
+        "out": [
+          "leave c S1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'c'",
+              "2"
+            ],
+            "returns": "'S1 10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/1 M 1/1 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 1/1 L 0/0'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-numbering",
+    "level": 2,
+    "name": "Spot numbers keep counting across floors",
+    "sample": false,
+    "input": "New 2 0 1\nFloor 1 3 0\nFloor 0 0 2\nPark x large\nPark y large\nPark z large\nPark w large\nPark m medium\nPark s1 small\nPark s2 small\nPark s3 small\nPark s4 small\nOcc",
+    "expected": "floor 2\nfloor 3\npark x L1\npark y L2\npark z L3\npark w full\npark m M1\npark s1 S1\npark s2 S2\npark s3 S3\npark s4 M2\nocc S 3/3 M 2/3 L 3/3",
+    "steps": [
+      {
+        "cmd": "New 2 0 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 3 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "3",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 2",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "2"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park x large",
+        "out": [
+          "park x L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'x'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park y large",
+        "out": [
+          "park y L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'y'",
+              "'large'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park z large",
+        "out": [
+          "park z L3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'z'",
+              "'large'"
+            ],
+            "returns": "'L3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park w large",
+        "out": [
+          "park w full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'w'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park m medium",
+        "out": [
+          "park m M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'m'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park s1 small",
+        "out": [
+          "park s1 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'s1'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park s2 small",
+        "out": [
+          "park s2 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'s2'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park s3 small",
+        "out": [
+          "park s3 S3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'s3'",
+              "'small'"
+            ],
+            "returns": "'S3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park s4 small",
+        "out": [
+          "park s4 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'s4'",
+              "'small'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 3/3 M 2/3 L 3/3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 3/3 M 2/3 L 3/3'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-freed-spot-reused",
+    "level": 2,
+    "name": "A spot freed on floor 1 is used before floor 2",
+    "sample": false,
+    "input": "New 1 0 0\nFloor 1 0 0\nPark a small\nPark b small\nLeave a 1\nPark c small\nFind c\nPark d small\nPark e small\nOcc",
+    "expected": "floor 2\npark a S1\npark b S2\nleave a S1 5\npark c S1\nfind c S1\npark d full\npark e full\nocc S 2/2 M 0/0 L 0/0",
+    "steps": [
+      {
+        "cmd": "New 1 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave a 1",
+        "out": [
+          "leave a S1 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": "'S1 5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park c small",
+        "out": [
+          "park c S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'c'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find c",
+        "out": [
+          "find c S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'c'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park d small",
+        "out": [
+          "park d full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'d'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park e small",
+        "out": [
+          "park e full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'e'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/2 M 0/0 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/2 M 0/0 L 0/0'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-added-when-full",
+    "level": 2,
+    "name": "A full lot gets room from a new floor",
+    "sample": false,
+    "input": "New 1 0 0\nPark a small\nPark b small\nFloor 0 0 1\nPark b small\nFind b\nAvail small\nAvail large\nLeave b 1\nOcc",
+    "expected": "park a S1\npark b full\nfloor 2\npark b L1\nfind b L1\navail small 0\navail large 0\nleave b L1 20\nocc S 1/1 M 0/0 L 0/1",
+    "steps": [
+      {
+        "cmd": "New 1 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 1",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "1"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find b",
+        "out": [
+          "find b L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave b 1",
+        "out": [
+          "leave b L1 20"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'b'",
+              "1"
+            ],
+            "returns": "'L1 20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/1 M 0/0 L 0/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 0/0 L 0/1'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-empty-floors",
+    "level": 2,
+    "name": "Floors with no spots still get a number",
+    "sample": false,
+    "input": "New 0 0 0\nFloor 0 0 0\nPark a small\nFloor 0 1 0\nPark a small\nOcc\nAvail medium\nAvail large",
+    "expected": "floor 2\npark a full\nfloor 3\npark a M1\nocc S 0/0 M 1/1 L 0/0\navail medium 0\navail large 0",
+    "steps": [
+      {
+        "cmd": "New 0 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "0",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 1 0",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "1",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/0 M 1/1 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/0 M 1/1 L 0/0'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-large-climbs",
+    "level": 2,
+    "name": "A large vehicle climbs past floors with no large spot",
+    "sample": false,
+    "input": "New 5 5 0\nFloor 0 0 0\nFloor 0 0 1\nPark big large\nPark big2 large\nPark s small\nFind big\nAvail large\nAvail medium\nOcc",
+    "expected": "floor 2\nfloor 3\npark big L1\npark big2 full\npark s S1\nfind big L1\navail large 0\navail medium 5\nocc S 1/5 M 0/5 L 1/1",
+    "steps": [
+      {
+        "cmd": "New 5 5 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "5",
+              "5",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 1",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park big large",
+        "out": [
+          "park big L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'big'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park big2 large",
+        "out": [
+          "park big2 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'big2'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park s small",
+        "out": [
+          "park s S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'s'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find big",
+        "out": [
+          "find big L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'big'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/5 M 0/5 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/5 M 0/5 L 1/1'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floors-duplicate-plate",
+    "level": 2,
+    "name": "A plate parked on any floor cannot park again",
+    "sample": false,
+    "input": "New 1 0 0\nFloor 1 0 0\nPark a small\nPark b small\nPark b medium\nPark a large\nFind b\nOcc\nLeave b 0\nPark b small\nFind b",
+    "expected": "floor 2\npark a S1\npark b S2\npark b already parked\npark a already parked\nfind b S2\nocc S 2/2 M 0/0 L 0/0\nleave b S2 5\npark b S2\nfind b S2",
+    "steps": [
+      {
+        "cmd": "New 1 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a small",
+        "out": [
+          "park a S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b medium",
+        "out": [
+          "park b already parked"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'medium'"
+            ],
+            "returns": "'already parked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park a large",
+        "out": [
+          "park a already parked"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'a'",
+              "'large'"
+            ],
+            "returns": "'already parked'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find b",
+        "out": [
+          "find b S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/2 M 0/0 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/2 M 0/0 L 0/0'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave b 0",
+        "out": [
+          "leave b S2 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'b'",
+              "0"
+            ],
+            "returns": "'S2 5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park b small",
+        "out": [
+          "park b S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'b'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find b",
+        "out": [
+          "find b S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'b'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "g-001",
     "level": 1,
     "name": "Empty lot refuses everything",
@@ -11220,5 +12881,3461 @@
     "expected": "fill small taken=300\nfill medium taken=300\nfill large taken=300\nperf large fees=0 refused=10000 avail=0\navail small 0\nocc S 300/300 M 300/300 L 300/300",
     "perf": true,
     "timeoutMs": 6000
+  },
+  {
+    "id": "g-053",
+    "level": 2,
+    "name": "Random workload with floors 1",
+    "sample": false,
+    "input": "New 2 2 0\nPark v0 small\nOcc\nFind v0\nPark v1 small\nAvail large\nPark v2 small\nFloor 1 0 0\nPark v3 large\nLeave v2 0\nFloor 2 1 1\nPark v4 small\nPark v5 large\nOcc\nPark v6 large\nPark v7 small\nFloor 1 2 1\nFind v6\nFloor 2 2 0\nPark v8 large\nFloor 1 1 0\nFloor 1 1 2\nPark v9 small\nLeave v0 5\nOcc",
+    "expected": "park v0 S1\nocc S 1/2 M 0/2 L 0/0\nfind v0 S1\npark v1 S2\navail large 0\npark v2 M1\nfloor 2\npark v3 full\nleave v2 M1 10\nfloor 3\npark v4 M1\npark v5 L1\nocc S 2/5 M 1/3 L 1/1\npark v6 full\npark v7 M2\nfloor 4\nfind v6 not found\nfloor 5\npark v8 L2\nfloor 6\nfloor 7\npark v9 S3\nleave v0 S1 25\nocc S 2/10 M 2/9 L 2/4",
+    "steps": [
+      {
+        "cmd": "New 2 2 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 small",
+        "out": [
+          "park v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/2 M 0/2 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/2 M 0/2 L 0/0'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v0",
+        "out": [
+          "find v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v0'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 small",
+        "out": [
+          "park v1 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 small",
+        "out": [
+          "park v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 large",
+        "out": [
+          "park v3 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v2 0",
+        "out": [
+          "leave v2 M1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v2'",
+              "0"
+            ],
+            "returns": "'M1 10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 1 1",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "1",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 small",
+        "out": [
+          "park v4 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 large",
+        "out": [
+          "park v5 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/5 M 1/3 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/5 M 1/3 L 1/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v6 large",
+        "out": [
+          "park v6 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v6'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v7 small",
+        "out": [
+          "park v7 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v7'",
+              "'small'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 2 1",
+        "out": [
+          "floor 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "2",
+              "1"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v6",
+        "out": [
+          "find v6 not found"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v6'"
+            ],
+            "returns": "'not found'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 2 0",
+        "out": [
+          "floor 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "2",
+              "0"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v8 large",
+        "out": [
+          "park v8 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v8'",
+              "'large'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 1 0",
+        "out": [
+          "floor 6"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "1",
+              "0"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 1 2",
+        "out": [
+          "floor 7"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "1",
+              "2"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v9 small",
+        "out": [
+          "park v9 S3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v9'",
+              "'small'"
+            ],
+            "returns": "'S3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v0 5",
+        "out": [
+          "leave v0 S1 25"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v0'",
+              "5"
+            ],
+            "returns": "'S1 25'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/10 M 2/9 L 2/4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/10 M 2/9 L 2/4'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-054",
+    "level": 2,
+    "name": "Random workload with floors 2",
+    "sample": false,
+    "input": "New 2 2 0\nPark v0 small\nPark v1 large\nPark v2 small\nPark v3 medium\nOcc\nFloor 1 2 0\nAvail medium\nFloor 2 1 2\nFind v3\nPark v4 small\nLeave v2 5\nPark v5 large\nAvail small\nFind v4\nPark v6 medium\nFloor 1 2 1\nPark v7 large\nPark v8 medium\nLeave v1 1\nPark v9 small\nLeave v3 5\nPark v10 medium\nPark v11 small\nFloor 1 0 2\nFind v9\nPark v12 medium\nFloor 2 1 1\nOcc",
+    "expected": "park v0 S1\npark v1 full\npark v2 S2\npark v3 M1\nocc S 2/2 M 1/2 L 0/0\nfloor 2\navail medium 3\nfloor 3\nfind v3 M1\npark v4 M2\nleave v2 S2 25\npark v5 L1\navail small 8\nfind v4 M2\npark v6 M3\nfloor 4\npark v7 L2\npark v8 M4\nleave v1 not found\npark v9 S2\nleave v3 M1 50\npark v10 M1\npark v11 S3\nfloor 5\nfind v9 S2\npark v12 M5\nfloor 6\nocc S 3/9 M 5/8 L 2/6",
+    "steps": [
+      {
+        "cmd": "New 2 2 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "2",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 small",
+        "out": [
+          "park v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 large",
+        "out": [
+          "park v1 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 small",
+        "out": [
+          "park v2 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 medium",
+        "out": [
+          "park v3 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/2 M 1/2 L 0/0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/2 M 1/2 L 0/0'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 2 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "2",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 1 2",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "1",
+              "2"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v3",
+        "out": [
+          "find v3 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v3'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 small",
+        "out": [
+          "park v4 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'small'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v2 5",
+        "out": [
+          "leave v2 S2 25"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v2'",
+              "5"
+            ],
+            "returns": "'S2 25'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 large",
+        "out": [
+          "park v5 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 8"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v4",
+        "out": [
+          "find v4 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v4'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v6 medium",
+        "out": [
+          "park v6 M3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v6'",
+              "'medium'"
+            ],
+            "returns": "'M3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 2 1",
+        "out": [
+          "floor 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "2",
+              "1"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v7 large",
+        "out": [
+          "park v7 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v7'",
+              "'large'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v8 medium",
+        "out": [
+          "park v8 M4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v8'",
+              "'medium'"
+            ],
+            "returns": "'M4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v1 1",
+        "out": [
+          "leave v1 not found"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v1'",
+              "1"
+            ],
+            "returns": "'not found'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v9 small",
+        "out": [
+          "park v9 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v9'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v3 5",
+        "out": [
+          "leave v3 M1 50"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v3'",
+              "5"
+            ],
+            "returns": "'M1 50'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v10 medium",
+        "out": [
+          "park v10 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v10'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v11 small",
+        "out": [
+          "park v11 S3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v11'",
+              "'small'"
+            ],
+            "returns": "'S3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 2",
+        "out": [
+          "floor 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "2"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v9",
+        "out": [
+          "find v9 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v9'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v12 medium",
+        "out": [
+          "park v12 M5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v12'",
+              "'medium'"
+            ],
+            "returns": "'M5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 1 1",
+        "out": [
+          "floor 6"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "1",
+              "1"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 3/9 M 5/8 L 2/6"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 3/9 M 5/8 L 2/6'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-055",
+    "level": 2,
+    "name": "Random workload with floors 3",
+    "sample": false,
+    "input": "New 2 0 1\nPark v0 small\nPark v1 large\nAvail medium\nLeave v1 1\nAvail medium\nAvail medium\nFind v0\nPark v2 medium\nFloor 0 1 0\nFloor 2 2 0\nPark v3 large\nPark v4 small\nAvail medium\nFloor 0 1 0\nOcc\nPark v5 large\nOcc\nOcc",
+    "expected": "park v0 S1\npark v1 L1\navail medium 0\nleave v1 L1 20\navail medium 1\navail medium 1\nfind v0 S1\npark v2 L1\nfloor 2\nfloor 3\npark v3 full\npark v4 S2\navail medium 3\nfloor 4\nocc S 2/4 M 0/4 L 1/1\npark v5 full\nocc S 2/4 M 0/4 L 1/1\nocc S 2/4 M 0/4 L 1/1",
+    "steps": [
+      {
+        "cmd": "New 2 0 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 small",
+        "out": [
+          "park v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 large",
+        "out": [
+          "park v1 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v1 1",
+        "out": [
+          "leave v1 L1 20"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v1'",
+              "1"
+            ],
+            "returns": "'L1 20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v0",
+        "out": [
+          "find v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v0'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 medium",
+        "out": [
+          "park v2 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'medium'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 1 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "1",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 2 0",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "2",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 large",
+        "out": [
+          "park v3 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 small",
+        "out": [
+          "park v4 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 1 0",
+        "out": [
+          "floor 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "1",
+              "0"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/4 M 0/4 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/4 M 0/4 L 1/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 large",
+        "out": [
+          "park v5 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/4 M 0/4 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/4 M 0/4 L 1/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/4 M 0/4 L 1/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/4 M 0/4 L 1/1'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-056",
+    "level": 2,
+    "name": "Random workload with floors 4",
+    "sample": false,
+    "input": "New 1 2 1\nPark v0 medium\nFind v0\nOcc\nFloor 0 0 0\nAvail medium\nFloor 0 1 1\nPark v1 medium\nAvail medium\nFloor 0 1 0\nFind v0\nOcc\nPark v2 large\nLeave v2 2\nAvail large\nPark v3 small\nPark v4 medium\nOcc\nOcc\nPark v5 medium\nFind v1\nAvail large\nFind v1\nPark v6 large\nAvail large\nFind v3\nLeave v3 1\nLeave v0 0\nPark v7 large\nOcc",
+    "expected": "park v0 M1\nfind v0 M1\nocc S 0/1 M 1/2 L 0/1\nfloor 2\navail medium 2\nfloor 3\npark v1 M2\navail medium 3\nfloor 4\nfind v0 M1\nocc S 0/1 M 2/4 L 0/2\npark v2 L1\nleave v2 L1 40\navail large 2\npark v3 S1\npark v4 L1\nocc S 1/1 M 2/4 L 1/2\nocc S 1/1 M 2/4 L 1/2\npark v5 M3\nfind v1 M2\navail large 1\nfind v1 M2\npark v6 L2\navail large 0\nfind v3 S1\nleave v3 S1 5\nleave v0 M1 10\npark v7 full\nocc S 0/1 M 2/4 L 2/2",
+    "steps": [
+      {
+        "cmd": "New 1 2 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 medium",
+        "out": [
+          "park v0 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v0",
+        "out": [
+          "find v0 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v0'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/1 M 1/2 L 0/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 1/2 L 0/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 0",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "0"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 1 1",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "1",
+              "1"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 medium",
+        "out": [
+          "park v1 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'medium'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 1 0",
+        "out": [
+          "floor 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "1",
+              "0"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v0",
+        "out": [
+          "find v0 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v0'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/1 M 2/4 L 0/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 2/4 L 0/2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 large",
+        "out": [
+          "park v2 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v2 2",
+        "out": [
+          "leave v2 L1 40"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v2'",
+              "2"
+            ],
+            "returns": "'L1 40'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 small",
+        "out": [
+          "park v3 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 medium",
+        "out": [
+          "park v4 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'medium'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/1 M 2/4 L 1/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 2/4 L 1/2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/1 M 2/4 L 1/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 2/4 L 1/2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 medium",
+        "out": [
+          "park v5 M3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'medium'"
+            ],
+            "returns": "'M3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v1",
+        "out": [
+          "find v1 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v1",
+        "out": [
+          "find v1 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v1'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v6 large",
+        "out": [
+          "park v6 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v6'",
+              "'large'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v3",
+        "out": [
+          "find v3 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v3'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v3 1",
+        "out": [
+          "leave v3 S1 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v3'",
+              "1"
+            ],
+            "returns": "'S1 5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v0 0",
+        "out": [
+          "leave v0 M1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v0'",
+              "0"
+            ],
+            "returns": "'M1 10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v7 large",
+        "out": [
+          "park v7 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v7'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/1 M 2/4 L 2/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 2/4 L 2/2'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-057",
+    "level": 2,
+    "name": "Random workload with floors 5",
+    "sample": false,
+    "input": "New 2 0 0\nPark v0 large\nFloor 2 1 2\nLeave v0 1\nPark v1 small\nPark v2 small\nPark v3 large\nFind v3\nOcc\nLeave v3 5\nLeave v1 2\nFind v2\nPark v4 large\nOcc\nPark v5 medium\nPark v6 small\nPark v7 small\nPark v8 large\nPark v9 small\nAvail medium\nFind v7\nFind v7\nPark v10 large\nFind v8\nPark v11 large\nPark v12 small\nPark v13 small\nFloor 0 0 0\nOcc",
+    "expected": "park v0 full\nfloor 2\nleave v0 not found\npark v1 S1\npark v2 S2\npark v3 L1\nfind v3 L1\nocc S 2/4 M 0/1 L 1/2\nleave v3 L1 100\nleave v1 S1 10\nfind v2 S2\npark v4 L1\nocc S 1/4 M 0/1 L 1/2\npark v5 M1\npark v6 S1\npark v7 S3\npark v8 L2\npark v9 S4\navail medium 0\nfind v7 S3\nfind v7 S3\npark v10 full\nfind v8 L2\npark v11 full\npark v12 full\npark v13 full\nfloor 3\nocc S 4/4 M 1/1 L 2/2",
+    "steps": [
+      {
+        "cmd": "New 2 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "2",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 large",
+        "out": [
+          "park v0 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 1 2",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "1",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v0 1",
+        "out": [
+          "leave v0 not found"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v0'",
+              "1"
+            ],
+            "returns": "'not found'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 small",
+        "out": [
+          "park v1 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 small",
+        "out": [
+          "park v2 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 large",
+        "out": [
+          "park v3 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v3",
+        "out": [
+          "find v3 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v3'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/4 M 0/1 L 1/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/4 M 0/1 L 1/2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v3 5",
+        "out": [
+          "leave v3 L1 100"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v3'",
+              "5"
+            ],
+            "returns": "'L1 100'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v1 2",
+        "out": [
+          "leave v1 S1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v1'",
+              "2"
+            ],
+            "returns": "'S1 10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v2",
+        "out": [
+          "find v2 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v2'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 large",
+        "out": [
+          "park v4 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/4 M 0/1 L 1/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/4 M 0/1 L 1/2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 medium",
+        "out": [
+          "park v5 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v6 small",
+        "out": [
+          "park v6 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v6'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v7 small",
+        "out": [
+          "park v7 S3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v7'",
+              "'small'"
+            ],
+            "returns": "'S3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v8 large",
+        "out": [
+          "park v8 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v8'",
+              "'large'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v9 small",
+        "out": [
+          "park v9 S4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v9'",
+              "'small'"
+            ],
+            "returns": "'S4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 0"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v7",
+        "out": [
+          "find v7 S3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v7'"
+            ],
+            "returns": "'S3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v7",
+        "out": [
+          "find v7 S3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v7'"
+            ],
+            "returns": "'S3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v10 large",
+        "out": [
+          "park v10 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v10'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v8",
+        "out": [
+          "find v8 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v8'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v11 large",
+        "out": [
+          "park v11 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v11'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v12 small",
+        "out": [
+          "park v12 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v12'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v13 small",
+        "out": [
+          "park v13 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v13'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 0 0",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "0",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 4/4 M 1/1 L 2/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 4/4 M 1/1 L 2/2'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-058",
+    "level": 2,
+    "name": "Random workload with floors 6",
+    "sample": false,
+    "input": "New 0 0 0\nFloor 1 0 2\nPark v0 large\nAvail small\nPark v1 medium\nPark v2 small\nLeave v0 2\nLeave v1 1\nLeave v2 1\nPark v3 small\nOcc\nFloor 0 2 2\nPark v4 large\nLeave v4 5\nPark v5 small\nLeave v3 2\nFloor 0 1 1\nOcc",
+    "expected": "floor 2\npark v0 L1\navail small 2\npark v1 L2\npark v2 S1\nleave v0 L1 40\nleave v1 L2 20\nleave v2 S1 5\npark v3 S1\nocc S 1/1 M 0/0 L 0/2\nfloor 3\npark v4 L1\nleave v4 L1 100\npark v5 L1\nleave v3 S1 10\nfloor 4\nocc S 0/1 M 0/3 L 1/5",
+    "steps": [
+      {
+        "cmd": "New 0 0 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "0",
+              "0",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 2",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 large",
+        "out": [
+          "park v0 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 medium",
+        "out": [
+          "park v1 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'medium'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 small",
+        "out": [
+          "park v2 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v0 2",
+        "out": [
+          "leave v0 L1 40"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v0'",
+              "2"
+            ],
+            "returns": "'L1 40'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v1 1",
+        "out": [
+          "leave v1 L2 20"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v1'",
+              "1"
+            ],
+            "returns": "'L2 20'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v2 1",
+        "out": [
+          "leave v2 S1 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v2'",
+              "1"
+            ],
+            "returns": "'S1 5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 small",
+        "out": [
+          "park v3 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/1 M 0/0 L 0/2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/1 M 0/0 L 0/2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 2 2",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "2",
+              "2"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 large",
+        "out": [
+          "park v4 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v4 5",
+        "out": [
+          "leave v4 L1 100"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v4'",
+              "5"
+            ],
+            "returns": "'L1 100'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 small",
+        "out": [
+          "park v5 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'small'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v3 2",
+        "out": [
+          "leave v3 S1 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v3'",
+              "2"
+            ],
+            "returns": "'S1 10'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 1 1",
+        "out": [
+          "floor 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "1",
+              "1"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/1 M 0/3 L 1/5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 0/3 L 1/5'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-059",
+    "level": 2,
+    "name": "Random workload with floors 7",
+    "sample": false,
+    "input": "New 1 2 0\nPark v0 small\nFloor 0 2 2\nPark v1 large\nFloor 1 2 0\nFind v0\nPark v2 medium\nPark v3 small\nFloor 0 2 0\nFind v0\nFind v2\nAvail medium\nFloor 2 0 2\nPark v4 medium\nAvail small\nPark v5 small\nFind v3\nFind v5\nAvail large\nAvail small\nFloor 1 0 1\nPark v6 small\nFind v3\nPark v7 large\nFloor 1 2 2\nOcc",
+    "expected": "park v0 S1\nfloor 2\npark v1 L1\nfloor 3\nfind v0 S1\npark v2 M1\npark v3 M2\nfloor 4\nfind v0 S1\nfind v2 M1\navail medium 7\nfloor 5\npark v4 M3\navail small 11\npark v5 M4\nfind v3 M2\nfind v5 M4\navail large 3\navail small 10\nfloor 6\npark v6 L2\nfind v3 M2\npark v7 L3\nfloor 7\nocc S 1/6 M 4/10 L 3/7",
+    "steps": [
+      {
+        "cmd": "New 1 2 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 small",
+        "out": [
+          "park v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 2 2",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "2",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 large",
+        "out": [
+          "park v1 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 2 0",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "2",
+              "0"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v0",
+        "out": [
+          "find v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v0'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 medium",
+        "out": [
+          "park v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 small",
+        "out": [
+          "park v3 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'small'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 0 2 0",
+        "out": [
+          "floor 4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "0",
+              "2",
+              "0"
+            ],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v0",
+        "out": [
+          "find v0 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v0'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v2",
+        "out": [
+          "find v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v2'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 7"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 2 0 2",
+        "out": [
+          "floor 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "2",
+              "0",
+              "2"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 medium",
+        "out": [
+          "park v4 M3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'medium'"
+            ],
+            "returns": "'M3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 11"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 small",
+        "out": [
+          "park v5 M4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'small'"
+            ],
+            "returns": "'M4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v3",
+        "out": [
+          "find v3 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v3'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v5",
+        "out": [
+          "find v5 M4"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v5'"
+            ],
+            "returns": "'M4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail large",
+        "out": [
+          "avail large 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'large'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail small",
+        "out": [
+          "avail small 10"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'small'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 0 1",
+        "out": [
+          "floor 6"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "0",
+              "1"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v6 small",
+        "out": [
+          "park v6 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v6'",
+              "'small'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v3",
+        "out": [
+          "find v3 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v3'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v7 large",
+        "out": [
+          "park v7 L3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v7'",
+              "'large'"
+            ],
+            "returns": "'L3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 2 2",
+        "out": [
+          "floor 7"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "2",
+              "2"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 1/6 M 4/10 L 3/7"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 1/6 M 4/10 L 3/7'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-060",
+    "level": 2,
+    "name": "Random workload with floors 8",
+    "sample": false,
+    "input": "New 1 2 1\nPark v0 medium\nOcc\nPark v1 small\nFloor 1 1 2\nAvail medium\nLeave v0 5\nPark v2 small\nPark v3 small\nPark v4 large\nPark v5 small\nPark v6 large\nPark v7 medium\nPark v8 medium\nPark v9 large\nFind v3\nPark v10 small\nOcc\nPark v11 medium\nFind v2\nFind v7\nFind v4\nFind v6\nPark v12 large\nFind v2\nFloor 1 1 2\nFind v2\nOcc",
+    "expected": "park v0 M1\nocc S 0/1 M 1/2 L 0/1\npark v1 S1\nfloor 2\navail medium 5\nleave v0 M1 50\npark v2 M1\npark v3 M2\npark v4 L1\npark v5 S2\npark v6 L2\npark v7 M3\npark v8 L3\npark v9 full\nfind v3 M2\npark v10 full\nocc S 2/2 M 3/3 L 3/3\npark v11 full\nfind v2 M1\nfind v7 M3\nfind v4 L1\nfind v6 L2\npark v12 full\nfind v2 M1\nfloor 3\nfind v2 M1\nocc S 2/3 M 3/4 L 3/5",
+    "steps": [
+      {
+        "cmd": "New 1 2 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "__init__",
+            "args": [
+              "1",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Park v0 medium",
+        "out": [
+          "park v0 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v0'",
+              "'medium'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 0/1 M 1/2 L 0/1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 0/1 M 1/2 L 0/1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v1 small",
+        "out": [
+          "park v1 S1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v1'",
+              "'small'"
+            ],
+            "returns": "'S1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 1 2",
+        "out": [
+          "floor 2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "1",
+              "2"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail medium",
+        "out": [
+          "avail medium 5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "available",
+            "args": [
+              "'medium'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Leave v0 5",
+        "out": [
+          "leave v0 M1 50"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "leave",
+            "args": [
+              "'v0'",
+              "5"
+            ],
+            "returns": "'M1 50'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v2 small",
+        "out": [
+          "park v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v2'",
+              "'small'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v3 small",
+        "out": [
+          "park v3 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v3'",
+              "'small'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v4 large",
+        "out": [
+          "park v4 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v4'",
+              "'large'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v5 small",
+        "out": [
+          "park v5 S2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v5'",
+              "'small'"
+            ],
+            "returns": "'S2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v6 large",
+        "out": [
+          "park v6 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v6'",
+              "'large'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v7 medium",
+        "out": [
+          "park v7 M3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v7'",
+              "'medium'"
+            ],
+            "returns": "'M3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v8 medium",
+        "out": [
+          "park v8 L3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v8'",
+              "'medium'"
+            ],
+            "returns": "'L3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v9 large",
+        "out": [
+          "park v9 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v9'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v3",
+        "out": [
+          "find v3 M2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v3'"
+            ],
+            "returns": "'M2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v10 small",
+        "out": [
+          "park v10 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v10'",
+              "'small'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/2 M 3/3 L 3/3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/2 M 3/3 L 3/3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v11 medium",
+        "out": [
+          "park v11 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v11'",
+              "'medium'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v2",
+        "out": [
+          "find v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v2'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v7",
+        "out": [
+          "find v7 M3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v7'"
+            ],
+            "returns": "'M3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v4",
+        "out": [
+          "find v4 L1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v4'"
+            ],
+            "returns": "'L1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v6",
+        "out": [
+          "find v6 L2"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v6'"
+            ],
+            "returns": "'L2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Park v12 large",
+        "out": [
+          "park v12 full"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "park",
+            "args": [
+              "'v12'",
+              "'large'"
+            ],
+            "returns": "'full'"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v2",
+        "out": [
+          "find v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v2'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Floor 1 1 2",
+        "out": [
+          "floor 3"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "add_floor",
+            "args": [
+              "1",
+              "1",
+              "2"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Find v2",
+        "out": [
+          "find v2 M1"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "find",
+            "args": [
+              "'v2'"
+            ],
+            "returns": "'M1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Occ",
+        "out": [
+          "occ S 2/3 M 3/4 L 3/5"
+        ],
+        "calls": [
+          {
+            "target": "ParkingLot",
+            "method": "occupancy",
+            "args": [],
+            "returns": "'S 2/3 M 3/4 L 3/5'"
+          }
+        ]
+      }
+    ]
   }
 ]

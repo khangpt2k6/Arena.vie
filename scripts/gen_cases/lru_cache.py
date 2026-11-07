@@ -1,7 +1,7 @@
 """Hidden cases for lru-cache.
 
-Commands: New cap | Put key value | Get key | Keys | Size | Stats |
-Seed count | Perf ops span
+Commands: New cap | Put key value [ttl] | Tick seconds | Get key | Keys |
+Size | Stats | Seed count | Perf ops span [ttl]
 """
 
 
@@ -159,6 +159,35 @@ def fuzz(rng, count):
     return made
 
 
+def fuzz_ttl(rng, count):
+    """Part 2 workloads: some puts carry a ttl and the clock ticks between calls."""
+    made = []
+    for index in range(count):
+        capacity = rng.choice([1, 2, 3, 4, 6])
+        span = rng.choice([3, 5, 8])
+        lines = ["New %d" % capacity]
+        for _step in range(rng.randint(16, 32)):
+            roll = rng.random()
+            key = "k%d" % rng.randrange(span)
+            if roll < 0.25:
+                lines.append("Put %s %d %d" % (key, rng.randrange(100), rng.randint(1, 6)))
+            elif roll < 0.40:
+                lines.append("Put %s %d" % (key, rng.randrange(100)))
+            elif roll < 0.55:
+                lines.append("Tick %d" % rng.randint(0, 3))
+            elif roll < 0.80:
+                lines.append("Get %s" % key)
+            elif roll < 0.90:
+                lines.append("Keys")
+            elif roll < 0.95:
+                lines.append("Size")
+            else:
+                lines.append("Stats")
+        lines.extend(["Keys", "Size", "Stats"])
+        made.append(("Random workload with expiry %d" % (index + 1), lines))
+    return made
+
+
 def cases(rng):
     out = []
     for name, lines in targeted():
@@ -204,6 +233,27 @@ def cases(rng):
             "Perf 20000 10000",
             "Size",
             "Keys",
+            "Stats",
+        ]),
+    })
+
+    # Part 2. Appended after every Part 1 case so the generated ids above keep
+    # their numbers.
+    for name, lines in fuzz_ttl(rng, 8):
+        out.append({"name": name, "level": 2, "input": "\n".join(lines)})
+
+    # Every write lives 27000 seconds and the clock ticks after every call, so
+    # about nine thousand entries are alive at once and older ones keep
+    # expiring. A tick that scans every entry runs out of time.
+    out.append({
+        "name": "Scale: thirty thousand ticks with nine thousand live entries",
+        "level": 2,
+        "perf": True,
+        "timeoutMs": 8000,
+        "input": "\n".join([
+            "New 12000",
+            "Perf 30000 20000 27000",
+            "Size",
             "Stats",
         ]),
     })

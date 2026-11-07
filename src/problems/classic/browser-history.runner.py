@@ -16,7 +16,11 @@ for _raw in TEST_INPUT.strip().splitlines():
         continue
     _cmd = _parts[0]
     if _cmd == 'New':
-        history = BrowserHistory(_parts[1])
+        # New <homepage> [limit]: with no limit the history keeps every page.
+        if len(_parts) > 2:
+            history = BrowserHistory(_parts[1], int(_parts[2]))
+        else:
+            history = BrowserHistory(_parts[1])
     elif _cmd == 'Visit':
         history.visit(_parts[1])
     elif _cmd == 'Back':

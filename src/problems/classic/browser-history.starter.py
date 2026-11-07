@@ -1,15 +1,14 @@
 class BrowserHistory:
     """The back and forward history of one browser tab.
 
-    visit runs in amortized O(1) time. back and forward run in O(1) time,
-    however large steps is. current and can_forward run in O(1) time.
+    back and forward run in O(1) time, however large steps is.
     """
 
     def __init__(self, homepage: str) -> None:
         raise NotImplementedError
 
     def visit(self, url: str) -> None:
-        """Drop every forward entry, then make url the current page."""
+        """Drop every forward page, then make url the current page."""
         raise NotImplementedError
 
     def back(self, steps: int) -> str:

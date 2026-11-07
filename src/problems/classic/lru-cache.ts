@@ -4,10 +4,15 @@ import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement a cache that holds at most <code>capacity</code> entries. When a new entry does not fit, it evicts the least recently used entry.</p>
+<h3>The idea</h3>
+<p>A cache keeps recent answers close by, so you do not fetch them again. It
+only has room for <code>capacity</code> entries. When it is full and a new key
+arrives, it throws out the entry that was used longest ago. That rule is
+called <strong>least recently used</strong>, or LRU.</p>
 
-<p>Implement the following class:</p>
+<p>This problem has two parts, like the real interview. Part 1 is the basic
+cache. Part 2 is the follow-up the interviewer asks next, and it opens once
+Part 1 passes.</p>
 
 <pre><code>class LRUCache:
     def __init__(self, capacity)
@@ -17,74 +22,38 @@ const description = `
     def keys(self) -&gt; list[str]
     def stats(self) -&gt; dict[str, int]</code></pre>
 
-<p>The starter also includes a <code>Node</code> class with <code>key</code>, <code>value</code>, <code>prev</code> and <code>next</code> fields. The tests never use it.</p>
+<p>The starter also has a <code>Node</code> class with <code>key</code>,
+<code>value</code>, <code>prev</code> and <code>next</code> fields, in case you
+build your own linked list. The tests never use it.</p>
 
-<h3>Recency</h3>
+<h3>What counts as a use</h3>
 <ul>
-  <li>A key becomes the most recently used when <code>get</code> finds it or when <code>put</code> writes it.</li>
+  <li>A key becomes the <strong>most recently used</strong> when
+  <code>get</code> finds it or <code>put</code> writes it.</li>
   <li>A <code>get</code> that misses does not change the order.</li>
-  <li><code>size</code>, <code>keys</code> and <code>stats</code> do not change the order.</li>
+  <li><code>size</code>, <code>keys</code> and <code>stats</code> never change the order.</li>
 </ul>
 
 <h3>Counters</h3>
 <ul>
-  <li>The cache keeps three counters: hits, misses and evictions. All start at 0 and are never reset.</li>
-  <li>A <code>get</code> that finds its key adds 1 to hits. A <code>get</code> that does not adds 1 to misses.</li>
-  <li><code>put</code> never changes hits or misses.</li>
-  <li>Each entry removed to make room adds 1 to evictions.</li>
+  <li>The cache counts hits, misses and evictions. All three start at 0.</li>
+  <li>A <code>get</code> that finds its key is a hit. One that does not is a miss.</li>
+  <li><code>put</code> is never a hit or a miss.</li>
+  <li>Each entry thrown out to make room is one eviction.</li>
 </ul>
 
-<h3>LRUCache(capacity)</h3>
-<p>Create an empty cache that holds at most <code>capacity</code> entries.</p>
-<p>Requirements:</p>
+<h3>Rules for every part</h3>
 <ul>
-  <li><code>capacity</code> can be 0. A cache of capacity 0 never stores anything.</li>
-</ul>
-
-<h3>LRUCache.get(key)</h3>
-<p>Return the value stored for <code>key</code>, or <code>-1</code> if the key is not in the cache.</p>
-<p>Requirements:</p>
-<ul>
-  <li>On a hit, <code>key</code> becomes the most recently used and hits goes up by 1.</li>
-  <li>On a miss, misses goes up by 1.</li>
-  <li>A stored value of <code>0</code> is a hit and returns <code>0</code>.</li>
-</ul>
-
-<h3>LRUCache.put(key, value)</h3>
-<p>Store <code>value</code> for <code>key</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If <code>key</code> is already in the cache, replace its value and make it the most recently used. Nothing is evicted.</li>
-  <li>If <code>key</code> is new and the cache holds <code>capacity</code> entries, first remove the least recently used entry and add 1 to evictions.</li>
-  <li>Then insert the new entry as the most recently used.</li>
-  <li>If <code>capacity</code> is 0, store nothing and do not count an eviction.</li>
-</ul>
-
-<h3>LRUCache.size(), LRUCache.keys(), LRUCache.stats()</h3>
-<ul>
-  <li><code>size()</code> returns the number of entries held.</li>
-  <li><code>keys()</code> returns every key held, from most recently used to least recently used. An empty cache returns <code>[]</code>.</li>
-  <li><code>stats()</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code> with exactly these three keys.</li>
-</ul>
-
-<h3>Constraints</h3>
-<ul>
-  <li><code>capacity</code> is an integer, 0 or more, up to 30000.</li>
+  <li><code>capacity</code> is an integer from 0 to 30,000. A cache of capacity 0 never stores anything.</li>
   <li>Keys are non-empty strings. Values are integers.</li>
-  <li><code>get</code> and <code>put</code> must run in O(1) average time. <code>size</code> and <code>stats</code> run in O(1). <code>keys</code> runs in O(n) for n entries held.</li>
+  <li><code>get</code> and <code>put</code> must run in O(1) average time.
+  <code>size</code> and <code>stats</code> run in O(1). <code>keys</code> runs
+  in O(n) for n entries held.</li>
+  <li>The tests check what <code>get</code>, <code>keys</code>,
+  <code>size</code> and <code>stats</code> return. Scale cases run tens of
+  thousands of calls under a time limit, so an O(n) <code>get</code> or
+  <code>put</code> is too slow.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check the return value of every <code>get</code>, <code>keys</code>, <code>size</code> and <code>stats</code> call. Three scale cases run tens of thousands of <code>get</code> and <code>put</code> calls under a time limit.</p>
-<p>A <code>get</code> or <code>put</code> that takes O(n) time per call is too slow for the scale cases.</p>
-
-<h3>Example</h3>
-<pre><code>cache = LRUCache(2)
-cache.put('a', 1)
-cache.get('a')  # 1
-cache.keys()    # ['a']
-cache.size()    # 1
-cache.stats()   # {'hits': 1, 'misses': 0, 'evictions': 0}</code></pre>
 `
 
 export const lruCache: Problem = {
@@ -92,120 +61,252 @@ export const lruCache: Problem = {
   title: 'LRU Cache',
   difficulty: 'Medium',
   companies: ['hubspot'],
-  budgetMinutes: 35,
+  budgetMinutes: 40,
   category: 'classic',
   group: 'modelling',
-  topics: ['Data structures', 'Linked list', 'Caching'],
+  topics: ['Data structures', 'Linked list', 'Caching', 'Heap'],
   oopFocus: [
     'Separate the data structure from the policy that uses it',
     'Sentinel nodes to erase edge cases',
     'Keep an invariant across two parallel structures',
   ],
   summary:
-    'Build an LRU cache with constant time reads and writes. Pull the recency list into its own class so pointer handling never leaks out.',
+    'Build an LRU cache with constant time reads and writes, then let entries expire on a clock without breaking it.',
   description,
-  levels: [],
+  levels: [
+    {
+      level: 1,
+      minutes: 25,
+      title: 'A basic LRU cache',
+      goal: 'get, put, size, keys and stats',
+      description: 'Store entries, evict the least recently used one, count hits and misses.',
+      statement: `
+<h3>Part 1: a basic LRU cache</h3>
+<p>Build the cache.</p>
+
+<h3>LRUCache(capacity)</h3>
+<p>Start an empty cache that holds at most <code>capacity</code> entries.</p>
+
+<h3>get(key)</h3>
+<p>Return the value for <code>key</code>, or <code>-1</code> if the key is not
+in the cache.</p>
+<ul>
+  <li>On a hit, the key becomes the most recently used.</li>
+  <li>A stored value of <code>0</code> is still a hit, and returns <code>0</code>.</li>
+</ul>
+
+<h3>put(key, value)</h3>
+<p>Store <code>value</code> for <code>key</code>. Return nothing.</p>
+<ul>
+  <li>Key already there: replace the value and make it the most recently used. Nothing is evicted.</li>
+  <li>New key and the cache is full: first throw out the least recently used
+  entry, which counts one eviction. Then add the new key.</li>
+  <li>New key and there is room: add it as the most recently used.</li>
+  <li>Capacity 0: store nothing, and count no eviction.</li>
+</ul>
+
+<h3>size(), keys() and stats()</h3>
+<ul>
+  <li><code>size()</code> returns how many entries the cache holds.</li>
+  <li><code>keys()</code> returns every key held, most recently used first. An
+  empty cache returns <code>[]</code>.</li>
+  <li><code>stats()</code> returns <code>{'hits': h, 'misses': m, 'evictions': e}</code>,
+  with exactly those three keys.</li>
+</ul>
+
+<h3>Part 1 rule</h3>
+<ul>
+  <li>Entries never expire. The only way an entry leaves is by being evicted.</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>cache = LRUCache(2)
+cache.put('a', 1)
+cache.put('b', 2)
+cache.get('a')     # 1, now 'a' is the most recently used
+cache.put('c', 3)  # full, so 'b' is evicted
+cache.get('b')     # -1
+cache.keys()       # ['c', 'a']
+cache.size()       # 2
+cache.stats()      # {'hits': 1, 'misses': 1, 'evictions': 1}</code></pre>
+`,
+    },
+    {
+      level: 2,
+      minutes: 15,
+      title: 'Entries that expire',
+      goal: 'A ttl on put and a clock that ticks',
+      description: 'The follow-up: entries can expire, and the cache gets its own clock.',
+      statement: `
+<h3>Part 2: entries that expire</h3>
+<p>The interviewer's follow-up: "Some values go stale. Let a put say how long
+its entry lives, and give the cache a clock."</p>
+<p><code>put</code> takes one more argument, and there is one new method.</p>
+
+<pre><code>    def put(self, key, value, ttl=None) -&gt; None
+    def tick(self, seconds) -&gt; None</code></pre>
+
+<h3>What changes</h3>
+<ul>
+  <li>The cache has its own clock. It starts at 0. Only
+  <code>tick(seconds)</code> moves it, forward by <code>seconds</code>.</li>
+  <li><code>ttl</code> means time to live. An entry written at time
+  <code>t</code> with a <code>ttl</code> is alive while the clock is below
+  <code>t + ttl</code>. Once the clock reaches <code>t + ttl</code>, it is gone.</li>
+  <li><code>ttl=None</code> means the entry never expires, exactly like Part 1.</li>
+  <li>Every <code>put</code> sets the expiry again from scratch. Writing an
+  existing key with no <code>ttl</code> makes it live forever.</li>
+  <li>A <code>get</code> never makes an entry live longer. It only changes the order.</li>
+  <li>A gone entry acts as if it was never stored. <code>get</code> returns
+  <code>-1</code> and counts a miss, and <code>keys</code> and
+  <code>size</code> leave it out.</li>
+  <li>A gone entry takes no space. If one entry of a full cache has expired, a
+  new key fits without evicting anything.</li>
+  <li>Expiring is not evicting. Evictions still count only entries thrown out to make room.</li>
+  <li><code>ttl</code> is an integer, 1 or more. <code>seconds</code> is an integer, 0 or more.</li>
+</ul>
+
+<h3>Why this is harder</h3>
+<p>In Part 1 the only way out was eviction from the back of the list, so the
+map and the list always held exactly the live entries. Now an entry can die
+anywhere in the list just because time passed.</p>
+<ul>
+  <li>If you only check the expiry inside <code>get</code>, then
+  <code>size</code> and <code>keys</code> still count dead entries, and a full
+  cache evicts a live entry while a dead one keeps its slot.</li>
+  <li>Scanning every entry on every <code>tick</code> fixes that but is O(n)
+  per call. A scale case ticks 30,000 times, so you need to find the entries
+  that are due without looking at the rest. A <code>put</code> with a
+  <code>ttl</code> may cost O(log n).</li>
+</ul>
+
+<h3>Example</h3>
+<pre><code>cache = LRUCache(2)
+cache.put('a', 1, 5)   # lives until time 5
+cache.put('b', 2)      # never expires
+cache.tick(4)
+cache.get('a')         # 1, the time is 4
+cache.tick(1)          # the time is 5, 'a' is gone
+cache.get('a')         # -1
+cache.keys()           # ['b']
+cache.put('c', 3)      # 'a' left a free slot, nothing is evicted
+cache.size()           # 2
+cache.stats()          # {'hits': 1, 'misses': 1, 'evictions': 0}</code></pre>
+`,
+    },
+  ],
   hints: [
-    'Use sentinel nodes at both ends. Then insert and remove never need to check for an empty list or for being at an end.',
-    'Let the list class handle only pointer wiring and the cache class handle only policy. Mixing the two is where this problem goes wrong.',
-    'After unlinking a node, delete the matching key from the dict. The two structures must always agree.',
-    'Handle capacity zero at the top of put, before any eviction logic runs.',
+    'A dict finds a key in O(1). A doubly linked list moves a node to the front and drops the back in O(1). You need both.',
+    'Use sentinel nodes at both ends. Then insert and remove never check for an empty list or for being at an end.',
+    'Let a small list class handle only pointer wiring and the cache class handle only policy. Mixing the two is where this problem goes wrong.',
+    'After unlinking a node, delete its key from the dict. The two structures must always agree. Handle capacity 0 at the top of put.',
+    'Part 2: checking the expiry only inside get is not enough. size, keys and a put into a full cache must not see dead entries either.',
+    'Part 2: time only moves inside tick, so remove everything that is due right there. A min heap of (expires_at, node) gives the soonest expiry first. A later put can change a key\'s expiry, so skip heap entries that no longer match their node.',
   ],
   editorial: `
-<h3>Clarify before you write anything</h3>
-<ul>
-  <li><strong>Does a read count as a use?</strong> Yes. A successful get moves the key to the front, which is what makes it LRU rather than FIFO.</li>
-  <li><strong>Does overwriting an existing key count as a use?</strong> Yes, and it must not evict anything.</li>
-  <li><strong>Does put count as a hit or a miss?</strong> Neither. Ask this, because it is the one counting rule people get wrong.</li>
-  <li><strong>What does a missing key return?</strong> Minus one here. In production you would want a sentinel that cannot collide with a real value.</li>
-  <li><strong>What if capacity is zero?</strong> The cache holds nothing, put does nothing, and evictions stay at zero. Never assume capacity is positive.</li>
-  <li><strong>What order does keys return?</strong> Most recent first, which means the list order is observable and cannot be an implementation detail.</li>
-</ul>
+<h3>Part 1: a dict and a recency list</h3>
+<p>Everyone knows the answer is a dict plus a doubly linked list. What this
+problem really tests is whether you keep those two things apart. The rule that
+forces the design is O(1) for three jobs: find a key, move it to the front,
+drop the back. A dict does the first, a linked list does the other two, and
+neither does all three alone.</p>
 
-<h3>What kind of problem is this</h3>
-<ul>
-  <li>Everyone knows the answer is a dict plus a doubly linked list. What this problem actually tests is whether you keep those two things apart.</li>
-  <li>The requirement that forces the design is constant time on all three operations: find a key, move it to the front, drop the back. A dict gives the first, a linked list gives the other two, and neither gives all three alone.</li>
-  <li>Seen as a design question rather than a data structure question, it is a policy sitting on top of a structure. The structure is a recency list. The policy is least recently used. Swapping the policy should not touch the structure.</li>
-</ul>
-
-<h3>Entities and who owns what</h3>
 <table>
   <tr><th>Class</th><th>Owns</th><th>Answers</th></tr>
-  <tr><td>Node</td><td>key, value, two neighbours</td><td>nothing. It is a record, and it knows nobody but its neighbours</td></tr>
-  <tr><td>RecencyList</td><td>two sentinels and all pointer wiring</td><td>push front, unlink, move to front, pop back</td></tr>
+  <tr><td>Node</td><td>key, value, two neighbours</td><td>nothing, it is a record</td></tr>
+  <tr><td>RecencyList</td><td>two sentinels and all pointer wiring</td><td>push front, unlink, move to front, who is at the back</td></tr>
   <tr><td>LRUCache</td><td>the key to node map, capacity, counters</td><td>is this key here, which entry goes when full</td></tr>
 </table>
-<p>Why the recency list gets its own class: pointer wiring is where the bugs live, and it has nothing to do with the idea of a cache. Once it sits in its own class you can read the cache without thinking about pointers, and the reverse too. The cache class then holds three ideas: look up the dict, move to the front, drop the back.</p>
 
-<h3>The thinking process, in order</h3>
-<ol>
-  <li>State the requirement that rules out the easy answers: O(1) for lookup, for reorder, and for eviction.</li>
-  <li>Pick the two structures and say which requirement each one satisfies.</li>
-  <li>Add sentinels at both ends before writing a single pointer line. They delete every empty list and single element special case.</li>
-  <li>Write unlink and push front, then define move to front as one in terms of the other. Do not write move to front directly.</li>
-  <li>Now write the cache. Every method should read as dictionary work plus one call into the list.</li>
-  <li>Walk the invariant last: the list length always equals the dict size.</li>
-</ol>
+<p>Pointer wiring is where the bugs live, and it has nothing to do with the
+idea of a cache. With the list in its own class, the cache reads as three ideas:
+look up the dict, move to the front, drop the back.</p>
 
-<h3>The invariant to protect</h3>
-<ul>
-  <li>The number of nodes in the list always equals the number of keys in the dict.</li>
-  <li>Every annoying bug in this problem comes from one side changing while the other did not.</li>
-  <li>The defense is exactly one insertion site and exactly one removal site. In the reference those are the tail of <code>put</code> and the body of <code>_evict</code>, and nothing else touches both structures.</li>
-</ul>
-
-<h3>The code that carries the idea</h3>
 <pre><code>def put(self, key, value):
     node = self._nodes.get(key)
-    if node is not None:                 # update path: never evicts
+    if node is not None:                 # update: never evicts
         node.value = value
         self._order.move_to_front(node)
         return
     if self.capacity &lt;= 0:
         return
     if len(self._nodes) &gt;= self.capacity:
-        self._evict()                    # the only removal site
+        self._drop(self._order.back())   # the only removal site
+        self.evictions += 1
     node = Node(key, value)
     self._nodes[key] = node              # the only insertion site
     self._order.push_front(node)</code></pre>
+
 <ul>
-  <li>The early return on the update path is what stops an overwrite from silently evicting an unrelated entry.</li>
-  <li>The capacity zero guard sits before the eviction check, otherwise a zero capacity cache tries to evict from an empty list on every put.</li>
-  <li><code>_evict</code> pops the back and deletes the dict key in the same three lines, which is how the invariant is kept.</li>
+  <li>The early return on the update path stops an overwrite from evicting an unrelated entry.</li>
+  <li>The capacity 0 guard comes before the eviction check, or a capacity 0
+  cache tries to evict from an empty list.</li>
+  <li><code>_drop</code> unlinks the node and deletes its dict key together.
+  The list length always equals the dict size, and one removal site is how
+  that stays true.</li>
+  <li><code>get</code> and <code>put</code> are O(1). <code>keys</code> is O(n)
+  because it walks the list.</li>
+  <li>Common traps: counting a put as a hit or a miss, dropping the back node
+  without deleting its key, and handling the empty and one element list by hand
+  instead of using sentinels.</li>
 </ul>
 
-<h3>Complexity</h3>
+<h3>Part 2: entries can die in the middle</h3>
+<p>The follow-up breaks the Part 1 promise that the dict holds exactly the live
+entries. The tempting fix is to check the expiry inside <code>get</code> and
+treat a dead entry as a miss. That leaves dead entries in <code>size</code>,
+in <code>keys</code>, and in the capacity count, so a full cache evicts a live
+entry while a dead one holds a slot.</p>
+
+<p>The clean fix uses one fact: time only moves inside <code>tick</code>. So
+remove dead entries right there, and every other method can keep trusting that
+the dict holds only live entries. Nothing in Part 1 has to change.</p>
+
+<pre><code>def tick(self, seconds):
+    self._now += seconds
+    for node in self._expiry.pop_due(self._now):
+        self._drop(node)            # the same removal site as eviction
+
+def _set_life(self, node, ttl):
+    node.expires_at = None if ttl is None else self._now + ttl
+    if node.expires_at is not None:
+        self._expiry.push(node)</code></pre>
+
 <ul>
-  <li><code>get</code> and <code>put</code>: O(1). A dict lookup plus a fixed number of pointer assignments.</li>
-  <li><code>size</code> and <code>stats</code>: O(1).</li>
-  <li><code>keys</code>: O(n), because it walks the list. That is a reporting method, not an operation.</li>
-  <li>Memory: O(capacity) nodes, each holding a key, a value and two pointers.</li>
+  <li><code>ExpiryQueue</code> is a min heap of <code>(expires_at, node)</code>,
+  so the soonest expiry is always on top. <code>tick</code> pops only the
+  entries that are due and never looks at the rest.</li>
+  <li>A second <code>put</code> to the same key changes its expiry, and an
+  evicted node leaves its old heap entry behind. Searching the heap to fix that
+  is O(n). Instead each heap entry remembers the expiry it was pushed with, and
+  <code>pop_due</code> skips it when the node no longer agrees. This is called
+  lazy deletion.</li>
+  <li><code>_drop</code> clears the node's expiry, so a stale heap entry for an
+  evicted node is skipped too.</li>
+  <li>Expiry goes through <code>_drop</code> but does not add to evictions. The
+  counter is for entries thrown out to make room.</li>
+  <li>A put with a ttl is O(log n). Each heap entry is popped at most once, so
+  <code>tick</code> is O(log n) per entry it removes.</li>
 </ul>
 
-<h3>Common traps</h3>
+<h3>What else they might ask</h3>
 <ul>
-  <li>Overwriting an existing key but still running the eviction path, which silently loses an unrelated entry.</li>
-  <li>Dropping the back node without removing its dict key, so a later get returns a node that has left the list.</li>
-  <li>Counting a put as a hit or a miss. The spec says it is neither.</li>
-  <li>Handling the empty list and the single element list by hand instead of adding sentinels, which multiplies the pointer cases by four.</li>
-  <li>Forgetting the capacity zero case, which usually shows up as an exception rather than a wrong answer.</li>
-</ul>
-
-<h3>Follow-ups the interviewer will reach for</h3>
-<ul>
-  <li><strong>Why not OrderedDict.</strong> It is the right production answer in Python and it hides the exact structure the interview is asking about. Say both.</li>
-  <li><strong>Thread safety.</strong> Every operation mutates the list, so a plain lock serialises the whole cache. Sharding by key hash is the usual next step.</li>
-  <li><strong>TTL.</strong> Adding an expiry per entry means a get can miss on a key that is still linked, and now the invariant needs a lazy cleanup rule.</li>
-  <li><strong>LFU.</strong> Ask what changes. The dict stays, the recency list becomes a frequency structure, and the split you already made is what keeps the cache class almost untouched.</li>
-  <li><strong>Eviction callbacks.</strong> Notifying on eviction turns the cache into a subject, which is Observer arriving on top.</li>
+  <li><strong>Why not OrderedDict.</strong> It is the right production answer
+  in Python and it hides the exact structure the interview is asking about. Say both.</li>
+  <li><strong>Thread safety.</strong> Every operation changes the list, so a
+  plain lock serialises the whole cache. Sharding by key hash is the usual next step.</li>
+  <li><strong>LFU.</strong> Evict the least frequently used entry instead. The
+  dict stays, the recency list becomes a frequency structure, and the split you
+  already made keeps the cache class almost untouched.</li>
+  <li><strong>Eviction callbacks.</strong> Notifying someone on eviction turns
+  the cache into a subject, which is the Observer pattern on top.</li>
 </ul>
 `,
   classMap: {
     nodes: [
       {
         name: 'LRUCache',
-        owns: ['the capacity', 'key to node dict', 'hit, miss and eviction counts'],
+        owns: ['the capacity', 'key to node dict', 'the clock', 'hit, miss and eviction counts'],
         answers: ['is this key here', 'who has to go when I am full'],
       },
       {
@@ -214,19 +315,27 @@ export const lruCache: Problem = {
         answers: ['who is least recent', 'move this node to the front'],
       },
       {
+        name: 'ExpiryQueue',
+        owns: ['a min heap of expiry times'],
+        answers: ['which entries are due now'],
+      },
+      {
         name: 'Node',
-        owns: ['its key and value', 'prev and next links'],
+        owns: ['its key, value and expiry', 'prev and next links'],
         answers: ['who is beside me'],
       },
     ],
     edges: [
       { from: 'LRUCache', to: 'RecencyList', label: 'owns 1' },
+      { from: 'LRUCache', to: 'ExpiryQueue', label: 'owns 1' },
       { from: 'RecencyList', to: 'Node', label: 'links n' },
+      { from: 'ExpiryQueue', to: 'Node', label: 'orders by expiry' },
     ],
     flows: {
       get: ['LRUCache', 'RecencyList', 'Node'],
       put: ['LRUCache', 'RecencyList', 'Node'],
       keys: ['LRUCache', 'RecencyList'],
+      tick: ['LRUCache', 'ExpiryQueue', 'Node'],
     },
   },
   starter: { python: starterPython },

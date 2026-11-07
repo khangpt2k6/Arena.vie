@@ -2,10 +2,10 @@
   {
     "id": "ex-cache-api",
     "level": 1,
-    "name": "A write, a read and the counters",
+    "name": "Reads, an eviction and the counters",
     "sample": true,
-    "input": "New 2\nPut a 1\nGet a\nKeys\nSize\nStats",
-    "expected": "get a 1\nkeys a\nsize 1\nstats hits=1 misses=0 evictions=0",
+    "input": "New 2\nPut a 1\nPut b 2\nGet a\nPut c 3\nGet b\nKeys\nSize\nStats",
+    "expected": "get a 1\nget b -1\nkeys c,a\nsize 2\nstats hits=1 misses=1 evictions=1",
     "steps": [
       {
         "cmd": "New 2",
@@ -37,6 +37,21 @@
         ]
       },
       {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
         "cmd": "Get a",
         "out": [
           "get a 1"
@@ -53,44 +68,75 @@
         ]
       },
       {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
         "cmd": "Keys",
         "out": [
-          "keys a"
+          "keys c,a"
         ],
         "calls": [
           {
             "target": "LRUCache",
             "method": "keys",
             "args": [],
-            "returns": "['a']"
+            "returns": "['c', 'a']"
           }
         ]
       },
       {
         "cmd": "Size",
         "out": [
-          "size 1"
+          "size 2"
         ],
         "calls": [
           {
             "target": "LRUCache",
             "method": "size",
             "args": [],
-            "returns": "1"
+            "returns": "2"
           }
         ]
       },
       {
         "cmd": "Stats",
         "out": [
-          "stats hits=1 misses=0 evictions=0"
+          "stats hits=1 misses=1 evictions=1"
         ],
         "calls": [
           {
             "target": "LRUCache",
             "method": "stats",
             "args": [],
-            "returns": "{'hits': 1, 'misses': 0, 'evictions': 0}"
+            "returns": "{'hits': 1, 'misses': 1, 'evictions': 1}"
           }
         ]
       }
@@ -1352,6 +1398,1710 @@
             "method": "size",
             "args": [],
             "returns": "3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-ttl",
+    "level": 2,
+    "name": "An entry expires and frees its slot",
+    "sample": true,
+    "input": "New 2\nPut a 1 5\nPut b 2\nTick 4\nGet a\nTick 1\nGet a\nKeys\nPut c 3\nSize\nStats",
+    "expected": "get a 1\nget a -1\nkeys b\nsize 2\nstats hits=1 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['b']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-full-cache-no-evict",
+    "level": 2,
+    "name": "Expired entries are left out of keys, size and capacity",
+    "sample": true,
+    "input": "New 2\nPut a 1 3\nPut b 2 3\nTick 3\nKeys\nSize\nPut c 3\nPut d 4\nKeys\nStats",
+    "expected": "keys \nsize 0\nkeys d,c\nstats hits=0 misses=0 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put d 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'d'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys d,c"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['d', 'c']"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-boundary",
+    "level": 2,
+    "name": "An entry is gone exactly at put time plus ttl",
+    "sample": false,
+    "input": "New 3\nPut a 1 2\nTick 1\nGet a\nTick 1\nGet a\nSize\nStats",
+    "expected": "get a 1\nget a -1\nsize 0\nstats hits=1 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-reput-resets",
+    "level": 2,
+    "name": "Every put sets the expiry again",
+    "sample": false,
+    "input": "New 3\nPut a 1 2\nTick 1\nPut a 5 2\nTick 1\nGet a\nTick 1\nGet a\nPut b 2 1\nPut b 3\nTick 10\nGet b\nKeys",
+    "expected": "get a 5\nget a -1\nget b 3\nkeys b",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 5 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "5",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 5"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['b']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-get-does-not-extend",
+    "level": 2,
+    "name": "Reading an entry does not make it live longer",
+    "sample": false,
+    "input": "New 2\nPut a 1 3\nTick 2\nGet a\nGet a\nTick 1\nGet a\nKeys\nStats",
+    "expected": "get a 1\nget a 1\nget a -1\nkeys \nstats hits=2 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=2 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 2, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-dead-in-middle",
+    "level": 2,
+    "name": "An entry in the middle of the order expires",
+    "sample": false,
+    "input": "New 3\nPut a 1\nPut b 2 2\nPut c 3\nKeys\nTick 2\nKeys\nSize\nPut d 4\nPut e 5\nKeys\nStats",
+    "expected": "keys c,b,a\nkeys c,a\nsize 2\nkeys e,d,c\nstats hits=0 misses=0 evictions=1",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,b,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'b', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys c,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['c', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Put d 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'d'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put e 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'e'",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys e,d,c"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['e', 'd', 'c']"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 1}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-evicted-before-expiry",
+    "level": 2,
+    "name": "An evicted entry does not expire a second time",
+    "sample": false,
+    "input": "New 1\nPut a 1 5\nPut b 2\nTick 5\nKeys\nPut a 9 2\nTick 1\nGet a\nTick 1\nGet a\nGet b\nStats",
+    "expected": "keys b\nget a 9\nget a -1\nget b -1\nstats hits=1 misses=2 evictions=2",
+    "steps": [
+      {
+        "cmd": "New 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['b']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 9 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "9",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 9"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get b",
+        "out": [
+          "get b -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'b'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=2 evictions=2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 2, 'evictions': 2}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-capacity-zero",
+    "level": 2,
+    "name": "Capacity zero ignores a ttl too",
+    "sample": false,
+    "input": "New 0\nPut a 1 3\nTick 1\nGet a\nSize\nKeys\nStats",
+    "expected": "get a -1\nsize 0\nkeys \nstats hits=0 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-tick-zero",
+    "level": 2,
+    "name": "A tick of zero moves nothing",
+    "sample": false,
+    "input": "New 2\nPut a 1 1\nTick 0\nGet a\nTick 0\nKeys\nTick 1\nKeys\nSize",
+    "expected": "get a 1\nkeys a\nkeys \nsize 0",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys "
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ttl-recency-and-expiry",
+    "level": 2,
+    "name": "Recency and expiry together",
+    "sample": false,
+    "input": "New 3\nPut a 1 10\nPut b 2 4\nPut c 3 6\nGet a\nKeys\nTick 4\nKeys\nPut d 4\nKeys\nTick 2\nKeys\nPut e 5 1\nPut f 6\nKeys\nTick 1\nKeys\nStats",
+    "expected": "get a 1\nkeys a,c,b\nkeys a,c\nkeys d,a,c\nkeys d,a\nkeys f,e,d\nkeys f,d\nstats hits=1 misses=0 evictions=1",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put a 1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'a'",
+              "1",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put b 2 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'b'",
+              "2",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put c 3 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'c'",
+              "3",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get a",
+        "out": [
+          "get a 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'a'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a,c,b"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a', 'c', 'b']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys a,c"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['a', 'c']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put d 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'d'",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys d,a,c"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['d', 'a', 'c']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys d,a"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['d', 'a']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put e 5 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'e'",
+              "5",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put f 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'f'",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys f,e,d"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['f', 'e', 'd']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys f,d"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['f', 'd']"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=0 evictions=1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 0, 'evictions': 1}"
           }
         ]
       }
@@ -10582,6 +12332,2511 @@
     "sample": false,
     "input": "New 1\nPerf 20000 10000\nSize\nKeys\nStats",
     "expected": "perf found=0 size=1 hits=0 misses=13333 evictions=6666\nsize 1\nkeys k4162\nstats hits=0 misses=13333 evictions=6666",
+    "perf": true,
+    "timeoutMs": 8000
+  },
+  {
+    "id": "g-050",
+    "level": 2,
+    "name": "Random workload with expiry 1",
+    "sample": false,
+    "input": "New 3\nStats\nPut k1 10 5\nPut k1 61 4\nTick 2\nPut k0 96 1\nGet k2\nTick 0\nSize\nPut k1 21 3\nGet k1\nPut k0 50 2\nGet k2\nTick 2\nKeys\nPut k2 18 5\nTick 0\nPut k0 98 3\nTick 1\nPut k1 23 4\nPut k0 90 5\nKeys\nSize\nStats",
+    "expected": "stats hits=0 misses=0 evictions=0\nget k2 -1\nsize 2\nget k1 21\nget k2 -1\nkeys k1\nkeys k0,k1,k2\nsize 3\nstats hits=1 misses=2 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 10 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "10",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 61 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "61",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 96 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "96",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k2",
+        "out": [
+          "get k2 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k2'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 21 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "21",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 21"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "21"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 50 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "50",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k2",
+        "out": [
+          "get k2 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k2'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 18 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "18",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 98 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "98",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 23 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "23",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 90 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "90",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k0,k1,k2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k0', 'k1', 'k2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 3"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=2 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 2, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-051",
+    "level": 2,
+    "name": "Random workload with expiry 2",
+    "sample": false,
+    "input": "New 4\nGet k4\nPut k4 71\nTick 1\nGet k0\nTick 1\nPut k2 58\nGet k3\nTick 3\nPut k1 61\nPut k1 59\nPut k1 28\nPut k4 73 3\nTick 2\nPut k3 95\nGet k1\nPut k0 79 2\nPut k0 90 1\nGet k3\nGet k1\nGet k2\nPut k4 87 5\nPut k3 44 3\nGet k0\nKeys\nSize\nStats",
+    "expected": "get k4 -1\nget k0 -1\nget k3 -1\nget k1 28\nget k3 95\nget k1 28\nget k2 -1\nget k0 90\nkeys k0,k3,k4,k1\nsize 4\nstats hits=4 misses=4 evictions=1",
+    "steps": [
+      {
+        "cmd": "New 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k4",
+        "out": [
+          "get k4 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k4'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 71",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "71"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k0",
+        "out": [
+          "get k0 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k0'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 58",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "58"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k3",
+        "out": [
+          "get k3 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k3'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 61",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "61"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 59",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "59"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 28",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "28"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 73 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "73",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k3 95",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k3'",
+              "95"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 28"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "28"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 79 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "79",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 90 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "90",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k3",
+        "out": [
+          "get k3 95"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k3'"
+            ],
+            "returns": "95"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 28"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "28"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k2",
+        "out": [
+          "get k2 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k2'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 87 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "87",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k3 44 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k3'",
+              "44",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k0",
+        "out": [
+          "get k0 90"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k0'"
+            ],
+            "returns": "90"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k0,k3,k4,k1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k0', 'k3', 'k4', 'k1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=4 misses=4 evictions=1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 4, 'misses': 4, 'evictions': 1}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-052",
+    "level": 2,
+    "name": "Random workload with expiry 3",
+    "sample": false,
+    "input": "New 2\nSize\nPut k1 46 1\nGet k1\nSize\nGet k1\nSize\nPut k2 20 2\nPut k1 39\nPut k0 25 1\nPut k1 21\nPut k2 32\nTick 3\nPut k2 84\nPut k2 13\nPut k1 31\nPut k2 54\nPut k2 29 6\nPut k2 32 6\nPut k2 90\nPut k1 10\nGet k2\nGet k1\nPut k1 53\nPut k0 75 1\nPut k2 81\nKeys\nSize\nStats",
+    "expected": "size 0\nget k1 46\nsize 1\nget k1 46\nsize 1\nget k2 90\nget k1 10\nkeys k2,k0\nsize 2\nstats hits=4 misses=0 evictions=4",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 46 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "46",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 46"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "46"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 46"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "46"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 20 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "20",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 39",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "39"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 25 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "25",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 21",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "21"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 32",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "32"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 84",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "84"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 13",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "13"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 31",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "31"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 54",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "54"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 29 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "29",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 32 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "32",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 90",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 10",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k2",
+        "out": [
+          "get k2 90"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k2'"
+            ],
+            "returns": "90"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 10"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 53",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "53"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 75 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "75",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 81",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "81"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k2,k0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k2', 'k0']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=4 misses=0 evictions=4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 4, 'misses': 0, 'evictions': 4}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-053",
+    "level": 2,
+    "name": "Random workload with expiry 4",
+    "sample": false,
+    "input": "New 2\nPut k5 25 3\nPut k4 68\nPut k2 1 4\nPut k4 54 6\nPut k2 17 1\nTick 1\nGet k4\nSize\nKeys\nPut k6 60\nPut k1 2 4\nGet k4\nPut k2 64 1\nPut k0 92 5\nTick 0\nGet k1\nKeys\nStats\nPut k6 8 1\nStats\nGet k4\nGet k6\nStats\nPut k7 24 2\nPut k7 93\nGet k0\nKeys\nSize\nStats",
+    "expected": "get k4 54\nsize 1\nkeys k4\nget k4 -1\nget k1 -1\nkeys k0,k2\nstats hits=1 misses=2 evictions=4\nstats hits=1 misses=2 evictions=5\nget k4 -1\nget k6 8\nstats hits=2 misses=3 evictions=5\nget k0 -1\nkeys k7,k6\nsize 2\nstats hits=2 misses=4 evictions=6",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k5 25 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k5'",
+              "25",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 68",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "68"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 1 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "1",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 54 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "54",
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 17 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "17",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k4",
+        "out": [
+          "get k4 54"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k4'"
+            ],
+            "returns": "54"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k6 60",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k6'",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 2 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "2",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k4",
+        "out": [
+          "get k4 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k4'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 64 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "64",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 92 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "92",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k1",
+        "out": [
+          "get k1 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k1'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k0,k2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k0', 'k2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=2 evictions=4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 2, 'evictions': 4}"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k6 8 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k6'",
+              "8",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=1 misses=2 evictions=5"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 1, 'misses': 2, 'evictions': 5}"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k4",
+        "out": [
+          "get k4 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k4'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k6",
+        "out": [
+          "get k6 8"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k6'"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=2 misses=3 evictions=5"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 2, 'misses': 3, 'evictions': 5}"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k7 24 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k7'",
+              "24",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k7 93",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k7'",
+              "93"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k0",
+        "out": [
+          "get k0 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k0'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k7,k6"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k7', 'k6']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=2 misses=4 evictions=6"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 2, 'misses': 4, 'evictions': 6}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-054",
+    "level": 2,
+    "name": "Random workload with expiry 5",
+    "sample": false,
+    "input": "New 6\nPut k7 67 1\nPut k2 97 5\nSize\nGet k3\nGet k7\nPut k3 77\nPut k3 77 6\nPut k4 47 1\nPut k6 36 1\nTick 2\nSize\nGet k4\nTick 2\nPut k6 74 6\nGet k7\nKeys\nTick 1\nTick 1\nPut k2 36 5\nPut k1 10 6\nGet k7\nKeys\nPut k3 87 6\nGet k0\nPut k2 95 6\nGet k2\nPut k3 52\nKeys\nSize\nStats",
+    "expected": "size 2\nget k3 -1\nget k7 67\nsize 2\nget k4 -1\nget k7 -1\nkeys k6,k3,k2\nget k7 -1\nkeys k1,k2,k6\nget k0 -1\nget k2 95\nkeys k3,k2,k1,k6\nsize 4\nstats hits=2 misses=5 evictions=0"
+  },
+  {
+    "id": "g-055",
+    "level": 2,
+    "name": "Random workload with expiry 6",
+    "sample": false,
+    "input": "New 6\nTick 0\nPut k1 69\nTick 3\nPut k7 37\nStats\nTick 2\nKeys\nTick 1\nPut k6 3 5\nKeys\nPut k0 58\nStats\nPut k5 36 5\nPut k1 50\nStats\nPut k3 10 5\nGet k4\nPut k0 53\nStats\nSize\nSize\nKeys\nSize\nStats",
+    "expected": "stats hits=0 misses=0 evictions=0\nkeys k7,k1\nkeys k6,k7,k1\nstats hits=0 misses=0 evictions=0\nstats hits=0 misses=0 evictions=0\nget k4 -1\nstats hits=0 misses=1 evictions=0\nsize 6\nsize 6\nkeys k0,k3,k1,k5,k6,k7\nsize 6\nstats hits=0 misses=1 evictions=0",
+    "steps": [
+      {
+        "cmd": "New 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 69",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "69"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k7 37",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k7'",
+              "37"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k7,k1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k7', 'k1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k6 3 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k6'",
+              "3",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k6,k7,k1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k6', 'k7', 'k1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 58",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "58"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k5 36 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k5'",
+              "36",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k1 50",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k1'",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k3 10 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k3'",
+              "10",
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k4",
+        "out": [
+          "get k4 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k4'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 53",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "53"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 6"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 6"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k0,k3,k1,k5,k6,k7"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k0', 'k3', 'k1', 'k5', 'k6', 'k7']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 6"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=1 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 1, 'evictions': 0}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-056",
+    "level": 2,
+    "name": "Random workload with expiry 7",
+    "sample": false,
+    "input": "New 2\nGet k4\nSize\nPut k0 74 6\nStats\nPut k3 93 1\nTick 2\nPut k4 17 3\nGet k2\nPut k2 30\nPut k2 58\nGet k0\nTick 2\nGet k3\nPut k1 82 2\nPut k0 78 5\nKeys\nGet k3\nPut k4 10 1\nGet k1\nPut k4 97 4\nGet k3\nTick 3\nTick 0\nGet k2\nPut k0 93 1\nGet k1\nPut k4 29 3\nPut k4 19\nPut k3 13 1\nKeys\nSize\nStats",
+    "expected": "get k4 -1\nsize 0\nstats hits=0 misses=1 evictions=0\nget k2 -1\nget k0 -1\nget k3 -1\nkeys k0,k1\nget k3 -1\nget k1 -1\nget k3 -1\nget k2 -1\nget k1 -1\nkeys k3,k4\nsize 2\nstats hits=0 misses=9 evictions=5"
+  },
+  {
+    "id": "g-057",
+    "level": 2,
+    "name": "Random workload with expiry 8",
+    "sample": false,
+    "input": "New 4\nPut k3 14 4\nPut k0 62 4\nStats\nPut k6 57 2\nTick 1\nPut k2 15\nPut k3 14\nSize\nPut k4 46 3\nPut k2 23 1\nPut k4 79\nGet k5\nPut k3 58\nGet k6\nPut k2 53 1\nGet k7\nGet k0\nGet k4\nGet k3\nPut k7 8 2\nTick 0\nGet k7\nKeys\nSize\nStats",
+    "expected": "stats hits=0 misses=0 evictions=0\nsize 4\nget k5 -1\nget k6 57\nget k7 -1\nget k0 -1\nget k4 79\nget k3 58\nget k7 8\nkeys k7,k3,k4,k2\nsize 4\nstats hits=4 misses=3 evictions=2",
+    "steps": [
+      {
+        "cmd": "New 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "__init__",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k3 14 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k3'",
+              "14",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k0 62 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k0'",
+              "62",
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=0 misses=0 evictions=0"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 0, 'misses': 0, 'evictions': 0}"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k6 57 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k6'",
+              "57",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 15",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "15"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k3 14",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k3'",
+              "14"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 46 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "46",
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 23 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "23",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Put k4 79",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k4'",
+              "79"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k5",
+        "out": [
+          "get k5 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k5'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k3 58",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k3'",
+              "58"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k6",
+        "out": [
+          "get k6 57"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k6'"
+            ],
+            "returns": "57"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k2 53 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k2'",
+              "53",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k7",
+        "out": [
+          "get k7 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k7'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k0",
+        "out": [
+          "get k0 -1"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k0'"
+            ],
+            "returns": "-1"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k4",
+        "out": [
+          "get k4 79"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k4'"
+            ],
+            "returns": "79"
+          }
+        ]
+      },
+      {
+        "cmd": "Get k3",
+        "out": [
+          "get k3 58"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k3'"
+            ],
+            "returns": "58"
+          }
+        ]
+      },
+      {
+        "cmd": "Put k7 8 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "put",
+            "args": [
+              "'k7'",
+              "8",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Tick 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "tick",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Get k7",
+        "out": [
+          "get k7 8"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "get",
+            "args": [
+              "'k7'"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Keys",
+        "out": [
+          "keys k7,k3,k4,k2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "keys",
+            "args": [],
+            "returns": "['k7', 'k3', 'k4', 'k2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Size",
+        "out": [
+          "size 4"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "size",
+            "args": [],
+            "returns": "4"
+          }
+        ]
+      },
+      {
+        "cmd": "Stats",
+        "out": [
+          "stats hits=4 misses=3 evictions=2"
+        ],
+        "calls": [
+          {
+            "target": "LRUCache",
+            "method": "stats",
+            "args": [],
+            "returns": "{'hits': 4, 'misses': 3, 'evictions': 2}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-058",
+    "level": 2,
+    "name": "Scale: thirty thousand ticks with nine thousand live entries",
+    "sample": false,
+    "input": "New 12000\nPerf 30000 20000 27000\nSize\nStats",
+    "expected": "perf found=3334 size=8999 hits=3334 misses=16666 evictions=0\nsize 8999\nstats hits=3334 misses=16666 evictions=0",
     "perf": true,
     "timeoutMs": 8000
   }

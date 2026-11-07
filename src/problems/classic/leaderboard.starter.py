@@ -1,5 +1,5 @@
 class Leaderboard:
-    """Running totals per player, ranked from the highest total down."""
+    """Running totals per player."""
 
     def __init__(self) -> None:
         raise NotImplementedError
@@ -16,6 +16,7 @@ class Leaderboard:
         """Take the player off the board."""
         raise NotImplementedError
 
+    # ---- level 2 ----------------------------------------------------------
     def rank(self, player: str) -> int | None:
         """The player's 1 based rank, or None if they are not on the board."""
         raise NotImplementedError
