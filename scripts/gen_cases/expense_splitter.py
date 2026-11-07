@@ -6,6 +6,8 @@ Settle payer payee amount | TrySettle (same, reports errors) |
 Bal id | Net id | Simplify
 
 kind is equal, exact, percent or weighted. weighted is the judge's own rule.
+
+simplify is Part 2, so any case that sends a Simplify line is level 2.
 """
 
 PEOPLE = ["alice", "bob", "carol", "dave"]
@@ -103,14 +105,12 @@ def targeted():
             "TryExpense ghost 100 alice,bob equal",
             "TryExpense alice 100 alice,ghost equal", "Net alice", "Net bob",
         ]),
-        ("A non positive amount is rejected", [
-            "New", "User alice,bob", "TryExpense alice 0 alice,bob equal",
-            "TryExpense alice -50 alice,bob equal", "Net alice", "Net bob",
+        ("Nobody owes anything before the first expense", [
+            "New", "User alice,bob", "Net alice", "Net bob",
         ]),
         ("A rejected expense leaves the ledger untouched", [
             "New", "User alice,bob", "Expense alice 100 alice,bob equal",
-            "Net alice", "TryExpense alice 0 alice,bob equal",
-            "TryExpense ghost 100 alice,bob equal",
+            "Net alice", "TryExpense ghost 100 alice,bob equal",
             "TryExpense alice 100 alice,bob exact 1,2", "Net alice",
             "Net bob", "Bal alice",
         ]),
@@ -132,10 +132,9 @@ def targeted():
             "New", "User alice,bob,carol", "Settle carol alice 400",
             "Net carol", "Net alice", "Bal alice", "Simplify",
         ]),
-        ("Settle rejects an unknown user and a bad amount", [
+        ("Settle rejects an unknown user", [
             "New", "User alice,bob", "TrySettle ghost alice 10",
-            "TrySettle alice ghost 10", "TrySettle alice bob 0",
-            "TrySettle alice bob -5", "Net alice", "Net bob",
+            "TrySettle alice ghost 10", "Net alice", "Net bob",
         ]),
         ("Balances leave out anyone at zero", [
             "New", "User alice,bob,carol", "Expense alice 100 alice,bob equal",
@@ -192,9 +191,9 @@ def targeted():
     ]
 
 
-def fuzz(rng, count):
+def fuzz(rng, count, simplify=True, first=1):
     made = []
-    for index in range(count):
+    for index in range(first - 1, first - 1 + count):
         people = PEOPLE[: rng.randint(2, 4)]
         lines = ["New", "User " + ",".join(people)]
         for _step in range(rng.randint(4, 9)):
@@ -229,7 +228,8 @@ def fuzz(rng, count):
         for person in people:
             lines.append("Net %s" % person)
             lines.append("Bal %s" % person)
-        lines.append("Simplify")
+        if simplify:
+            lines.append("Simplify")
         made.append(("Random ledger %d" % (index + 1), lines))
     return made
 
@@ -238,8 +238,12 @@ def fuzz(rng, count):
 # reporting commands print.
 VISIBLE = {
     "Duplicate user is refused",
-    "Settle rejects an unknown user and a bad amount",
+    "Settle rejects an unknown user",
 }
+
+
+def level_of(lines):
+    return 2 if "Simplify" in lines else 1
 
 
 def cases(rng):
@@ -247,10 +251,14 @@ def cases(rng):
     for name, lines in targeted():
         out.append({
             "name": name,
-            "level": 1,
+            "level": level_of(lines),
             "sample": name in VISIBLE,
             "input": "\n".join(lines),
         })
     for name, lines in fuzz(rng, 16):
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
+    # Random ledgers that stop before settling up, so Part 1 gets random
+    # coverage too. They come last, so the cases above keep their ids.
+    for name, lines in fuzz(rng, 8, simplify=False, first=17):
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
     return out

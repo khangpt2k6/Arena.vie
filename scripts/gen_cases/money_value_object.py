@@ -2,8 +2,10 @@
 
 Commands: New h cents code | TryNew h cents code | Amount h | Currency h |
 Fmt h | Plus r a b | Minus r a b | Times r a n | Neg r a | Split h n |
-TrySplit h n | Zero h | Cmp a b | TryOp plus|minus|cmp a b | Eq a b | Ne a b |
+Zero h | Cmp a b | TryOp plus|minus|cmp a b | Eq a b | Ne a b |
 EqOther h | Keys a,b,c | Frozen h | Same h
+
+split is Part 2, so any case that sends a Split line is level 2.
 """
 
 CODES = ['USD', 'EUR', 'GBP', 'JPY']
@@ -14,7 +16,6 @@ VISIBLE = {
     'Amount and currency read back',
     'Arithmetic returns new values',
     'A value survives being used',
-    'Split refuses zero or fewer ways',
     'Zero is only true at zero',
     'Compare orders by amount',
     'Currency mismatch on every guarded operation',
@@ -22,6 +23,7 @@ VISIBLE = {
     'Equality is by amount and currency',
     'Equal to something that is not Money',
     'Equal values are the same dictionary key',
+    'Writing to an instance is refused',
 }
 
 
@@ -101,9 +103,8 @@ def targeted():
         ('Splitting into more ways than cents', [
             'New a 3 USD', 'Split a 7', 'Split a 3', 'Split a 2',
         ]),
-        ('Split refuses zero or fewer ways', [
-            'New a 100 USD', 'TrySplit a 0', 'TrySplit a -1',
-            'TrySplit a -100', 'TrySplit a 1', 'Fmt a',
+        ('Splitting one way gives the whole amount', [
+            'New a 100 USD', 'Split a 1', 'Fmt a',
         ]),
         ('Split leaves the original alone', [
             'New a 100 USD', 'Split a 3', 'Same a', 'Amount a', 'Split a 3',
@@ -240,15 +241,19 @@ def fuzz(rng, count):
     return made
 
 
+def level_of(lines):
+    return 2 if any(line.startswith('Split ') for line in lines) else 1
+
+
 def cases(rng):
     out = []
     for name, lines in targeted():
         out.append({
             'name': name,
-            'level': 1,
+            'level': level_of(lines),
             'sample': name in VISIBLE,
             'input': '\n'.join(lines),
         })
     for name, lines in fuzz(rng, 14):
-        out.append({'name': name, 'level': 1, 'input': '\n'.join(lines)})
+        out.append({'name': name, 'level': level_of(lines), 'input': '\n'.join(lines)})
     return out

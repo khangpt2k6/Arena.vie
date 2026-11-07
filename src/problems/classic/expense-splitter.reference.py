@@ -38,16 +38,20 @@ class PercentSplit(SplitStrategy):
 
 
 class ExpenseSharing:
-    """Owns the ledger. It never computes a share itself."""
+    """The ledger: one netted debt per pair of users.
+
+    It never computes a share itself. A split rule does that, and the ledger
+    only checks that the shares add up, so any rule with a shares method fits.
+    simplify works from each user's net, not from the pairs, which is what
+    lets it skip payments between people who never shared a bill.
+    """
 
     def __init__(self) -> None:
-        self._users = []
         self._owes = {}
 
     def add_user(self, user_id: str) -> None:
         if user_id in self._owes:
             raise ValueError('duplicate user: ' + user_id)
-        self._users.append(user_id)
         self._owes[user_id] = {}
 
     def _require(self, user_id: str) -> None:
@@ -80,38 +84,38 @@ class ExpenseSharing:
     def settle(self, payer: str, payee: str, amount: int) -> None:
         self._require(payer)
         self._require(payee)
+        # Paying back is a debt in the other direction, so overshoot needs no special case.
         self._transfer(payer, payee, -amount)
 
     def _pairwise(self, user_id: str, other: str) -> int:
+        """What other owes user_id. Negative when user_id owes other."""
         return self._owes[other].get(user_id, 0) - self._owes[user_id].get(other, 0)
 
     def balances(self, user_id: str) -> str:
         self._require(user_id)
         parts = []
         for other in sorted(self._owes):
-            if other == user_id:
-                continue
             value = self._pairwise(user_id, other)
-            if value:
+            if other != user_id and value:
                 parts.append('%s=%d' % (other, value))
         return ' '.join(parts) or '-'
 
     def net(self, user_id: str) -> int:
         self._require(user_id)
-        others = [other for other in self._owes if other != user_id]
-        return sum(self._pairwise(user_id, other) for other in others)
+        return sum(self._pairwise(user_id, other) for other in self._owes if other != user_id)
 
     def simplify(self) -> list:
-        balances = {user: self.net(user) for user in self._users}
+        """Match the biggest creditor with the biggest debtor until one side runs out."""
+        left = {user: self.net(user) for user in self._owes}
         transfers = []
         while True:
-            creditors = [user for user in balances if balances[user] > 0]
-            debtors = [user for user in balances if balances[user] < 0]
+            # Sorting on (amount, id) gives the largest amount, ties to the lower id.
+            creditors = sorted((-value, user) for user, value in left.items() if value > 0)
+            debtors = sorted((value, user) for user, value in left.items() if value < 0)
             if not creditors or not debtors:
                 return transfers
-            creditor = min(creditors, key=lambda user: (-balances[user], user))
-            debtor = min(debtors, key=lambda user: (balances[user], user))
-            amount = min(balances[creditor], -balances[debtor])
-            balances[creditor] -= amount
-            balances[debtor] += amount
+            creditor, debtor = creditors[0][1], debtors[0][1]
+            amount = min(left[creditor], -left[debtor])
+            left[creditor] -= amount
+            left[debtor] += amount
             transfers.append('%s pays %s %d' % (debtor, creditor, amount))

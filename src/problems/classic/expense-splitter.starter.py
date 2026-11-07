@@ -45,7 +45,3 @@ class ExpenseSharing:
 
     def net(self, user_id: str) -> int:
         raise NotImplementedError
-
-    def simplify(self) -> list:
-        """The fewest transfers that clear every debt."""
-        raise NotImplementedError

@@ -1,9 +1,9 @@
 class ATM:
     """A cash machine holding notes in a fixed set of denominations.
 
-    Notes are the only thing here that is scarce, so every answer the machine
-    gives is derived from one private tally per denomination. Nothing outside
-    can reach it, which is what lets a refused withdrawal be exactly a no op.
+    The only state is one private count per note value. Every answer is worked
+    out from it, and a withdrawal is planned in full before any note leaves,
+    so a refused one changes nothing and can_dispense can share the plan.
     """
 
     def __init__(self, denominations):
@@ -12,7 +12,7 @@ class ATM:
             if denomination in seen:
                 raise ValueError('denominations must not repeat')
             seen.append(denomination)
-        # Descending, because every decision here is made largest note first.
+        # Largest first, because every decision here is made in that order.
         self._denominations = sorted(seen, reverse=True)
         self._held = {denomination: 0 for denomination in self._denominations}
 
@@ -21,16 +21,14 @@ class ATM:
             raise ValueError('unknown denomination')
 
     def _plan(self, amount):
-        """The most large note heavy way to make `amount`, or None.
+        """The mix with the most large notes that makes `amount`, or None.
 
-        Taking as many of the current denomination as possible and backing off
-        one at a time is the greedy answer with the one repair it needs: on a
-        set like 4 and 3 there is no way to make 6 that starts with a 4, and
-        only backing off finds the pair of 3s.
+        Try the most notes of the current value first, then one fewer, and so
+        on. The first mix that finishes is the one with the most large notes.
+        Backing off is what pays 60 from one 50 and three 20s.
 
-        Dead ends are remembered. Without that the search re walks the same
-        remainder through the same tail of denominations once per way of
-        reaching it, which is where a plain backtracker falls over.
+        Dead ends are remembered as (index, left) pairs. Many choices above
+        reach the same pair, and without the memory the search repeats them.
         """
         dead = set()
         taken = []
@@ -40,11 +38,11 @@ class ATM:
                 return True
             if index == len(self._denominations) or (index, left) in dead:
                 return False
-            denomination = self._denominations[index]
-            most = min(self._held[denomination], left // denomination)
+            value = self._denominations[index]
+            most = min(self._held[value], left // value)
             for count in range(most, -1, -1):
-                taken.append((denomination, count))
-                if search(index + 1, left - count * denomination):
+                taken.append((value, count))
+                if search(index + 1, left - count * value):
                     return True
                 taken.pop()
             dead.add((index, left))
@@ -52,10 +50,10 @@ class ATM:
 
         if not search(0, amount):
             return None
-        return {denomination: count for denomination, count in taken if count}
+        return {value: count for value, count in taken if count}
 
     def load(self, denomination, count):
-        """Add notes of one denomination and report the tally now held."""
+        """Add notes of one value and return how many of it are held now."""
         self._require_denomination(denomination)
         self._held[denomination] += count
         return self._held[denomination]
@@ -65,18 +63,16 @@ class ATM:
         return self._held[denomination]
 
     def total(self):
-        return sum(
-            denomination * held for denomination, held in self._held.items()
-        )
+        return sum(value * held for value, held in self._held.items())
 
     def notes(self):
         return sum(self._held.values())
 
     def inventory(self):
         return [
-            '%d x%d' % (denomination, self._held[denomination])
-            for denomination in self._denominations
-            if self._held[denomination]
+            '%d x%d' % (value, self._held[value])
+            for value in self._denominations
+            if self._held[value]
         ]
 
     def can_dispense(self, amount):
@@ -87,13 +83,13 @@ class ATM:
         plan = self._plan(amount)
         if plan is None:
             raise ValueError('cannot dispense that amount')
-        # Nothing is taken until the whole plan is known to exist.
-        for denomination, count in plan.items():
-            self._held[denomination] -= count
-        return ['%d x%d' % (pair) for pair in plan.items()]
+        # Nothing is taken until the whole plan is known to work.
+        for value, count in plan.items():
+            self._held[value] -= count
+        return ['%d x%d' % pair for pair in plan.items()]
 
     def empty(self):
         emptied = self.total()
-        for denomination in self._held:
-            self._held[denomination] = 0
+        for value in self._held:
+            self._held[value] = 0
         return emptied

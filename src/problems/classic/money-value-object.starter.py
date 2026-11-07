@@ -28,9 +28,6 @@ class Money:
     def negate(self):
         raise NotImplementedError
 
-    def split(self, ways):
-        raise NotImplementedError
-
     def is_zero(self):
         raise NotImplementedError
 

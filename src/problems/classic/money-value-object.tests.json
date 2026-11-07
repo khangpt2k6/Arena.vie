@@ -4,8 +4,8 @@
     "level": 1,
     "name": "One amount through every operation",
     "sample": true,
-    "input": "New a 1234 USD\nNew b 266 USD\nAmount a\nCurrency a\nFmt a\nPlus c a b\nMinus d a b\nTimes e a 3\nNeg f a\nSplit a 3\nZero a\nCmp a b",
-    "expected": "amount a 1234\ncurrency a USD\nfmt a USD 12.34\nplus c USD 15.00\nminus d USD 9.68\ntimes e USD 37.02\nneg f USD -12.34\nsplit a 3\n  USD 4.12\n  USD 4.11\n  USD 4.11\n  sum 1234\nzero a false\ncmp a b 1",
+    "input": "New a 1234 USD\nNew b 266 USD\nAmount a\nCurrency a\nFmt a\nPlus c a b\nMinus d a b\nTimes e a 3\nNeg f a\nZero a\nCmp a b",
+    "expected": "amount a 1234\ncurrency a USD\nfmt a USD 12.34\nplus c USD 15.00\nminus d USD 9.68\ntimes e USD 37.02\nneg f USD -12.34\nzero a false\ncmp a b 1",
     "steps": [
       {
         "cmd": "New a 1234 USD",
@@ -168,65 +168,6 @@
         ]
       },
       {
-        "cmd": "Split a 3",
-        "out": [
-          "split a 3",
-          "  USD 4.12",
-          "  USD 4.11",
-          "  USD 4.11",
-          "  sum 1234"
-        ],
-        "calls": [
-          {
-            "target": "Money",
-            "method": "split",
-            "args": [
-              "3"
-            ],
-            "returns": "[<Money>, <Money>, <Money>]"
-          },
-          {
-            "target": "Money",
-            "method": "format",
-            "args": [],
-            "returns": "'USD 4.12'"
-          },
-          {
-            "target": "Money",
-            "method": "format",
-            "args": [],
-            "returns": "'USD 4.11'"
-          },
-          {
-            "target": "Money",
-            "method": "format",
-            "args": [],
-            "returns": "'USD 4.11'"
-          },
-          {
-            "target": "Money",
-            "method": "amount",
-            "args": [],
-            "property": true,
-            "returns": "412"
-          },
-          {
-            "target": "Money",
-            "method": "amount",
-            "args": [],
-            "property": true,
-            "returns": "411"
-          },
-          {
-            "target": "Money",
-            "method": "amount",
-            "args": [],
-            "property": true,
-            "returns": "411"
-          }
-        ]
-      },
-      {
         "cmd": "Zero a",
         "out": [
           "zero a false"
@@ -253,6 +194,216 @@
               "<Money>"
             ],
             "returns": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-money-split",
+    "level": 2,
+    "name": "A bill split three ways, and a refund",
+    "sample": true,
+    "input": "New a 1000 USD\nSplit a 3\nNew b -100 USD\nSplit b 3\nFmt a",
+    "expected": "split a 3\n  USD 3.34\n  USD 3.33\n  USD 3.33\n  sum 1000\nsplit b 3\n  USD -0.33\n  USD -0.33\n  USD -0.34\n  sum -100\nfmt a USD 10.00",
+    "steps": [
+      {
+        "cmd": "New a 1000 USD",
+        "out": [],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1000",
+              "'USD'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Split a 3",
+        "out": [
+          "split a 3",
+          "  USD 3.34",
+          "  USD 3.33",
+          "  USD 3.33",
+          "  sum 1000"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "334",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "333",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "333",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 3.34'"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 3.33'"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 3.33'"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "334"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "333"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "333"
+          }
+        ]
+      },
+      {
+        "cmd": "New b -100 USD",
+        "out": [],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-100",
+              "'USD'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Split b 3",
+        "out": [
+          "split b 3",
+          "  USD -0.33",
+          "  USD -0.33",
+          "  USD -0.34",
+          "  sum -100"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-33",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-33",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-34",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD -0.33'"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD -0.33'"
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD -0.34'"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "-33"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "-33"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "-34"
+          }
+        ]
+      },
+      {
+        "cmd": "Fmt a",
+        "out": [
+          "fmt a USD 10.00"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 10.00'"
           }
         ]
       }
@@ -1974,7 +2125,7 @@
   },
   {
     "id": "g-016",
-    "level": 1,
+    "level": 2,
     "name": "Splitting never loses a cent",
     "sample": false,
     "input": "New a 100 USD\nSplit a 3\nNew b 1000 USD\nSplit b 3\nNew c 1 USD\nSplit c 3",
@@ -2007,11 +2158,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "34",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2081,11 +2251,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "334",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "333",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "333",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2155,11 +2344,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "1",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2206,7 +2414,7 @@
   },
   {
     "id": "g-017",
-    "level": 1,
+    "level": 2,
     "name": "Splitting a clean multiple",
     "sample": false,
     "input": "New a 900 USD\nSplit a 3\nSplit a 9\nSplit a 1",
@@ -2239,11 +2447,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "300",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "300",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "300",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2304,11 +2531,84 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "9"
+              "100",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2439,11 +2739,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "900",
+              "'USD'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -2464,7 +2765,7 @@
   },
   {
     "id": "g-018",
-    "level": 1,
+    "level": 2,
     "name": "Splitting zero",
     "sample": false,
     "input": "New a 0 USD\nSplit a 4\nSplit a 1",
@@ -2498,11 +2799,39 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "4"
+              "0",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2568,11 +2897,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "0",
+              "'USD'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -2593,7 +2923,7 @@
   },
   {
     "id": "g-019",
-    "level": 1,
+    "level": 2,
     "name": "Splitting a negative amount",
     "sample": false,
     "input": "New a -100 USD\nSplit a 3\nNew b -1 EUR\nSplit b 2",
@@ -2626,11 +2956,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "-33",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-33",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-34",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2699,11 +3048,21 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "2"
+              "0",
+              "'EUR'"
             ],
-            "returns": "[<Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-1",
+              "'EUR'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2737,7 +3096,7 @@
   },
   {
     "id": "g-020",
-    "level": 1,
+    "level": 2,
     "name": "Splitting one cent many ways",
     "sample": false,
     "input": "New a 1 USD\nSplit a 5\nNew b 2 USD\nSplit b 5",
@@ -2772,11 +3131,48 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "5"
+              "1",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2874,11 +3270,48 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "5"
+              "1",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -2951,7 +3384,7 @@
   },
   {
     "id": "g-021",
-    "level": 1,
+    "level": 2,
     "name": "Splitting into more ways than cents",
     "sample": false,
     "input": "New a 3 USD\nSplit a 7\nSplit a 3\nSplit a 2",
@@ -2988,11 +3421,66 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "7"
+              "1",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -3099,11 +3587,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "1",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -3157,11 +3664,21 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "2"
+              "2",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "1",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -3195,11 +3712,11 @@
   },
   {
     "id": "g-022",
-    "level": 1,
-    "name": "Split refuses zero or fewer ways",
-    "sample": true,
-    "input": "New a 100 USD\nFmt a",
-    "expected": "fmt a USD 1.00",
+    "level": 2,
+    "name": "Splitting one way gives the whole amount",
+    "sample": false,
+    "input": "New a 100 USD\nSplit a 1\nFmt a",
+    "expected": "split a 1\n  USD 1.00\n  sum 100\nfmt a USD 1.00",
     "steps": [
       {
         "cmd": "New a 100 USD",
@@ -3213,6 +3730,38 @@
               "'USD'"
             ],
             "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Split a 1",
+        "out": [
+          "split a 1",
+          "  USD 1.00",
+          "  sum 100"
+        ],
+        "calls": [
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "100",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "format",
+            "args": [],
+            "returns": "'USD 1.00'"
+          },
+          {
+            "target": "Money",
+            "method": "amount",
+            "args": [],
+            "property": true,
+            "returns": "100"
           }
         ]
       },
@@ -3234,7 +3783,7 @@
   },
   {
     "id": "g-023",
-    "level": 1,
+    "level": 2,
     "name": "Split leaves the original alone",
     "sample": false,
     "input": "New a 100 USD\nSplit a 3\nSame a\nAmount a\nSplit a 3",
@@ -3267,11 +3816,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "34",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -3355,11 +3923,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "34",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -4851,7 +5438,7 @@
     "id": "g-036",
     "level": 1,
     "name": "Writing to an instance is refused",
-    "sample": false,
+    "sample": true,
     "input": "New a 1234 USD\nFrozen a\nAmount a\nFmt a",
     "expected": "frozen refused\namount a 1234\nfmt a USD 12.34",
     "steps": [
@@ -4918,7 +5505,7 @@
   },
   {
     "id": "g-037",
-    "level": 1,
+    "level": 2,
     "name": "A value survives being used",
     "sample": true,
     "input": "New a 500 USD\nNew b 100 USD\nPlus x a b\nMinus y a b\nTimes z a 2\nNeg w a\nSplit a 3\nFrozen a\nSame a\nAmount a",
@@ -5052,11 +5639,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "167",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "167",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "166",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -5266,7 +5872,7 @@
   },
   {
     "id": "g-039",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 1",
     "sample": false,
     "input": "New v0 -250 GBP\nNew v1 -9999 GBP\nNew v2 1 GBP\nSplit v1 5\nPlus r0 v0 v0\nMinus r1 v2 v1\nPlus r2 v0 v1\nMinus r3 r0 v1\nPlus r4 v2 r2\nTimes r5 r4 -3\nNeg r6 r3\nMinus r7 v2 r5\nZero v0\nKeys v0,v1,v2,r0,r1,r2\nFmt v0\nFmt v1\nFmt v2",
@@ -5331,11 +5937,48 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "5"
+              "-1999",
+              "'GBP'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-2000",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-2000",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-2000",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-2000",
+              "'GBP'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -5772,7 +6415,7 @@
   },
   {
     "id": "g-040",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 2",
     "sample": false,
     "input": "New v0 1234 USD\nNew v1 101 USD\nNew v2 -250 USD\nNew v3 1234 USD\nTimes r0 v2 -1\nPlus r1 v3 r0\nEq r1 r0\nMinus r2 v3 r1\nSplit r2 1\nSplit r1 4\nNeg r3 v0\nNeg r4 r0\nPlus r5 v2 v0\nCmp r3 v3\nKeys v0,v1,v2,v3,r0,r1\nFmt v0\nFmt v1\nFmt v2",
@@ -5929,11 +6572,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "-250",
+              "'USD'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -5963,11 +6607,39 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "4"
+              "371",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "371",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "371",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "371",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -6288,7 +6960,7 @@
   },
   {
     "id": "g-041",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 3",
     "sample": false,
     "input": "New v0 5 JPY\nNew v1 -1 JPY\nNew v2 101 JPY\nCmp v0 v1\nMinus r0 v0 v2\nZero v0\nPlus r1 v1 r0\nTimes r2 v1 0\nTimes r3 r0 7\nFmt r0\nTimes r4 v2 -1\nPlus r5 v0 r3\nTimes r6 v0 2\nSplit r2 3\nEq r5 r1\nPlus r7 r0 r0\nMinus r8 v0 v2\nPlus r9 r0 r5\nMinus r10 r3 r3\nMinus r11 r10 r7\nZero r8\nPlus r12 r6 r5\nKeys v0,v1,v2,r0,r1,r2\nFmt v0\nFmt v1\nFmt v2",
@@ -6549,11 +7221,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "0",
+              "'JPY'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -6937,7 +7628,7 @@
   },
   {
     "id": "g-042",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 4",
     "sample": false,
     "input": "New v0 0 GBP\nNew v1 0 GBP\nNew v2 1234 GBP\nEq v1 v1\nPlus r0 v2 v2\nCmp r0 r0\nEq r0 v1\nCmp r0 v1\nSplit v1 2\nCmp v2 v1\nTimes r1 r0 7\nEq r1 v2\nMinus r2 v1 v0\nPlus r3 v0 v2\nSplit r3 4\nZero v1\nMinus r4 v0 v0\nFmt r4\nSplit r4 4\nPlus r5 r3 r3\nKeys v0,v1,v2,r0,r1,r2\nFmt v0\nFmt v1\nFmt v2",
@@ -7090,11 +7781,21 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "2"
+              "0",
+              "'GBP'"
             ],
-            "returns": "[<Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -7234,11 +7935,39 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "4"
+              "309",
+              "'GBP'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "309",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "308",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "308",
+              "'GBP'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -7357,11 +8086,39 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "4"
+              "0",
+              "'GBP'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -7633,7 +8390,7 @@
   },
   {
     "id": "g-043",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 5",
     "sample": false,
     "input": "New v0 100 GBP\nNew v1 99 GBP\nMinus r0 v0 v1\nPlus r1 v1 r0\nPlus r2 v0 v0\nTimes r3 r1 0\nEq v1 r1\nPlus r4 r3 r3\nMinus r5 r1 r2\nPlus r6 r5 r0\nEq v0 r3\nZero r0\nMinus r7 r1 v1\nMinus r8 r4 r7\nTimes r9 r1 0\nNeg r10 r9\nSplit r1 1\nMinus r11 v1 r0\nMinus r12 r7 r9\nFmt r8\nMinus r13 r3 v1\nCmp r6 r5\nKeys v0,v1,r0,r1,r2,r3\nFmt v0\nFmt v1\nFmt r0",
@@ -7963,11 +8720,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "100",
+              "'GBP'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -9271,7 +10029,7 @@
   },
   {
     "id": "g-046",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 8",
     "sample": false,
     "input": "New v0 1 EUR\nNew v1 0 EUR\nNew v2 -250 EUR\nNeg r0 v2\nSplit v0 4\nPlus r1 v2 r0\nZero r1\nNeg r2 r1\nPlus r3 r1 v1\nSplit r0 6\nCmp r3 r1\nMinus r4 v0 v1\nPlus r5 r4 r3\nEq r5 v0\nMinus r6 v2 r3\nCmp r6 r3\nMinus r7 r5 r4\nEq r3 r7\nNeg r8 v2\nMinus r9 v1 v1\nCmp v2 v0\nKeys v0,v1,v2,r0,r1,r2\nFmt v0\nFmt v1\nFmt v2",
@@ -9355,11 +10113,39 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "4"
+              "1",
+              "'EUR'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'EUR'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -9508,11 +10294,57 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "6"
+              "42",
+              "'EUR'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "42",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "42",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "42",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "41",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "41",
+              "'EUR'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -10010,7 +10842,7 @@
   },
   {
     "id": "g-047",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 9",
     "sample": false,
     "input": "New v0 -250 GBP\nNew v1 0 GBP\nSplit v0 1\nSplit v0 6\nNeg r0 v0\nPlus r1 r0 v1\nFmt r1\nFmt r0\nPlus r2 v0 v1\nEq v0 r0\nSplit v1 4\nCmp v1 r1\nKeys v0,v1,r0,r1,r2\nFmt v0\nFmt v1\nFmt r0",
@@ -10056,11 +10888,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "-250",
+              "'GBP'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -10092,11 +10925,57 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "6"
+              "-41",
+              "'GBP'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-41",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-42",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-42",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-42",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-42",
+              "'GBP'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -10298,11 +11177,39 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "4"
+              "0",
+              "'GBP'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'GBP'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -10547,7 +11454,7 @@
   },
   {
     "id": "g-048",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 10",
     "sample": false,
     "input": "New v0 0 EUR\nNew v1 1234 EUR\nNew v2 101 EUR\nNew v3 -250 EUR\nEq v3 v1\nPlus r0 v3 v3\nMinus r1 v0 v0\nCmp v0 r1\nFmt v3\nPlus r2 v2 r0\nNeg r3 v3\nCmp v2 v1\nNeg r4 v2\nMinus r5 r2 r1\nPlus r6 r2 r3\nMinus r7 r0 v2\nNeg r8 r0\nCmp r3 v0\nEq v0 r6\nSplit v2 3\nPlus r9 r0 r0\nKeys v0,v1,v2,v3,r0,r1\nFmt v0\nFmt v1\nFmt v2",
@@ -10909,11 +11816,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "34",
+              "'EUR'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "34",
+              "'EUR'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'EUR'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -11165,7 +12091,7 @@
   },
   {
     "id": "g-049",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 11",
     "sample": false,
     "input": "New v0 -9999 USD\nNew v1 99 USD\nNew v2 -9999 USD\nNew v3 -1 USD\nTimes r0 v3 0\nCmp v3 v3\nSplit v3 3\nPlus r1 v0 v2\nPlus r2 v1 v3\nCmp r1 r1\nMinus r3 v0 v0\nPlus r4 r1 r1\nMinus r5 v2 v2\nZero v1\nSplit r4 1\nPlus r6 r0 r4\nEq r6 v0\nEq r6 v0\nTimes r7 r5 -1\nTimes r8 v0 7\nKeys v0,v1,v2,v3,r0,r1\nFmt v0\nFmt v1\nFmt v2",
@@ -11281,11 +12207,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "0",
+              "'USD'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'USD'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "-1",
+              "'USD'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -11478,11 +12423,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "-39996",
+              "'USD'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -12230,7 +13176,7 @@
   },
   {
     "id": "g-051",
-    "level": 1,
+    "level": 2,
     "name": "Random arithmetic 13",
     "sample": false,
     "input": "New v0 100 JPY\nNew v1 0 JPY\nEq v1 v1\nPlus r0 v1 v1\nSplit r0 6\nSplit v0 1\nSplit v0 3\nZero v1\nPlus r1 r0 v1\nPlus r2 r1 r1\nMinus r3 r0 v0\nCmp r1 r1\nEq v1 r1\nNeg r4 v0\nNeg r5 r4\nMinus r6 r5 v1\nMinus r7 r1 v1\nMinus r8 r2 r7\nCmp r7 r2\nKeys v0,v1,r0,r1,r2,r3\nFmt v0\nFmt v1\nFmt r0",
@@ -12325,11 +13271,57 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "6"
+              "0",
+              "'JPY'"
             ],
-            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "0",
+              "'JPY'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",
@@ -12421,11 +13413,12 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "1"
+              "100",
+              "'JPY'"
             ],
-            "returns": "[<Money>]"
+            "returns": null
           },
           {
             "target": "Money",
@@ -12454,11 +13447,30 @@
         "calls": [
           {
             "target": "Money",
-            "method": "split",
+            "method": "__init__",
             "args": [
-              "3"
+              "34",
+              "'JPY'"
             ],
-            "returns": "[<Money>, <Money>, <Money>]"
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'JPY'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "Money",
+            "method": "__init__",
+            "args": [
+              "33",
+              "'JPY'"
+            ],
+            "returns": null
           },
           {
             "target": "Money",

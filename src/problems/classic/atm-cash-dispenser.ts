@@ -4,10 +4,15 @@ import runnerPython from './atm-cash-dispenser.runner.py?raw'
 import starterPython from './atm-cash-dispenser.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>You are building a cash machine that holds notes in a fixed set of denominations. It pays exact amounts only, and it uses as many large notes as possible.</p>
+<h3>The idea</h3>
+<p>A cash machine holds paper notes, for example 50s, 20s and 10s. A bank
+worker loads notes into it. A customer asks for an amount, and the machine
+pays it out in notes. It only pays the exact amount, never a bit more or a bit
+less.</p>
 
-<p>Implement the following methods in the provided <code>ATM</code> class:</p>
+<p>This problem has two parts, like the real interview. Part 1 is the basic
+machine. Part 2 is the follow-up the interviewer asks next, and it opens once
+Part 1 passes.</p>
 
 <pre><code>class ATM:
     def __init__(self, denominations)
@@ -20,88 +25,105 @@ const description = `
     def withdraw(self, amount) -&gt; list[str]
     def empty(self) -&gt; int</code></pre>
 
-<h3>Note entries</h3>
-<p><code>inventory()</code> and <code>withdraw()</code> return a list of <strong>entries</strong>, one per denomination, in this format:</p>
-<pre><code>'&lt;denomination&gt; x&lt;count&gt;'</code></pre>
-<p>For example, three notes of 50 is <code>'50 x3'</code>.</p>
+<h3>Words used here</h3>
 <ul>
-  <li>Both lists are ordered from the largest denomination to the smallest.</li>
-  <li>An entry never has a count of 0.</li>
+  <li>A <strong>denomination</strong> is the value printed on a note, like 50.</li>
+  <li>An <strong>entry</strong> describes some notes of one value as
+  <code>'&lt;denomination&gt; x&lt;count&gt;'</code>. Three notes of 50 is
+  <code>'50 x3'</code>.</li>
+  <li><code>inventory()</code> and <code>withdraw()</code> return lists of
+  entries, largest value first, and never an entry with a count of 0.</li>
 </ul>
 
-<h3>Dispensing rule</h3>
-<ul>
-  <li>A withdrawal is exact. The machine pays a combination of held notes that sums to the amount, or it pays nothing.</li>
-  <li>If several combinations work, take as many notes of the largest denomination as possible. On a tie, take as many of the next largest, and so on down.</li>
-  <li>This is not the same as paying with the fewest notes. Holding one 6, two 5s and ten 1s, paying 10 uses the 6 and four 1s.</li>
-  <li>The largest note is not always part of a working combination. Holding one 4 and two 3s, paying 6 uses the two 3s.</li>
-</ul>
-
-<h3>ATM(denominations)</h3>
-<p>Create a machine that accepts the given denominations and holds no notes.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If a denomination appears more than once, raise <code>ValueError('denominations must not repeat')</code>.</li>
-  <li>The denominations can be given in any order.</li>
-</ul>
-
-<h3>ATM.load(denomination, count)</h3>
-<p>Add <code>count</code> notes of <code>denomination</code>. Return how many notes of that denomination the machine now holds.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If the machine does not accept <code>denomination</code>, raise <code>ValueError('unknown denomination')</code>.</li>
-  <li>Loading the same denomination again adds to the notes already held.</li>
-</ul>
-
-<h3>ATM.count(denomination)</h3>
-<p>Return how many notes of <code>denomination</code> the machine holds.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If the machine does not accept <code>denomination</code>, raise <code>ValueError('unknown denomination')</code>.</li>
-  <li>A denomination that was never loaded has a count of 0.</li>
-</ul>
-
-<h3>ATM.total(), ATM.notes(), ATM.inventory()</h3>
-<ul>
-  <li><code>total()</code> returns the value of all held notes: the sum of denomination times count.</li>
-  <li><code>notes()</code> returns the number of held notes across all denominations.</li>
-  <li><code>inventory()</code> returns one entry per denomination with at least one note held, largest first. An empty machine returns <code>[]</code>.</li>
-</ul>
-
-<h3>ATM.can_dispense(amount)</h3>
-<p>Return <code>True</code> if <code>withdraw(amount)</code> would succeed, otherwise <code>False</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>For an amount that cannot be paid, return <code>False</code>. Never raise.</li>
-  <li>Do not change the held notes.</li>
-</ul>
-
-<h3>ATM.withdraw(amount)</h3>
-<p>Remove the notes for <code>amount</code> and return them as entries, largest denomination first.</p>
-<p>Requirements:</p>
-<ul>
-  <li>The notes paid follow the dispensing rule.</li>
-  <li>If no combination of held notes sums to <code>amount</code>, raise <code>ValueError('cannot dispense that amount')</code>.</li>
-  <li>A refused withdrawal leaves every count unchanged.</li>
-</ul>
-
-<h3>ATM.empty()</h3>
-<p>Remove every note. Return the value of the notes removed.</p>
-<p>Requirements:</p>
-<ul>
-  <li>An empty machine returns <code>0</code>.</li>
-  <li>Afterwards, the machine still accepts the same denominations and can be loaded again.</li>
-</ul>
-
-<h3>Constraints</h3>
+<h3>Rules for every part</h3>
 <ul>
   <li>Denominations are positive integers.</li>
   <li>Every <code>count</code> and every <code>amount</code> is a positive integer.</li>
+  <li>The tests check the return value of every call and the exact message of every <code>ValueError</code>.</li>
+</ul>
+`
+
+export const atmCashDispenser: Problem = {
+  slug: 'atm-cash-dispenser',
+  title: 'ATM Cash Dispenser',
+  difficulty: 'Medium',
+  budgetMinutes: 35,
+  category: 'classic',
+  group: 'modelling',
+  topics: ['Modelling', 'Greedy', 'Backtracking', 'Integer money'],
+  oopFocus: [
+    'Keep the one scarce resource behind the object that owns it',
+    'Decide the whole operation before letting it touch any state',
+    'Let a query answer a question without having a side effect',
+  ],
+  summary:
+    'Pay out exact amounts with the biggest notes first, then fix the machine for the amounts where the biggest note leads to a dead end.',
+  description,
+  levels: [
+    {
+      level: 1,
+      minutes: 20,
+      title: 'Load and pay out',
+      goal: 'Every method, largest notes first',
+      description: 'Load notes, report what is held, and pay with the biggest notes first.',
+      statement: `
+<h3>Part 1: load and pay out</h3>
+<p>Build the machine. It pays with the biggest notes it can, in one pass.</p>
+
+<h3>ATM(denominations)</h3>
+<p>Start a machine that accepts these note values and holds no notes yet.</p>
+<ul>
+  <li>The values can come in any order.</li>
+  <li>If a value appears twice, raise <code>ValueError('denominations must not repeat')</code>.</li>
 </ul>
 
-<h3>Important</h3>
-<p>The tests check the return value of every call and the exact message of every <code>ValueError</code>.</p>
-<p>Taking the largest note first does not always work. Holding one 4 and two 3s, taking the 4 leaves 2, which cannot be paid. The correct result for 6 is the two 3s.</p>
+<h3>load(denomination, count)</h3>
+<p>Add <code>count</code> notes of one value. Return how many notes of that
+value the machine holds now.</p>
+<ul>
+  <li>Loading the same value again adds to what is already there.</li>
+  <li>A value the machine does not accept raises <code>ValueError('unknown denomination')</code>.</li>
+</ul>
+
+<h3>count(denomination)</h3>
+<p>Return how many notes of that value the machine holds.</p>
+<ul>
+  <li>A value that was never loaded has a count of 0.</li>
+  <li>A value the machine does not accept raises the same error as <code>load</code>.</li>
+</ul>
+
+<h3>total(), notes(), inventory()</h3>
+<ul>
+  <li><code>total()</code> returns the money held: each value times its count, added up.</li>
+  <li><code>notes()</code> returns how many notes are held, of every value.</li>
+  <li><code>inventory()</code> returns one entry per value with at least one
+  note held, largest first. An empty machine returns <code>[]</code>.</li>
+</ul>
+
+<h3>withdraw(amount)</h3>
+<p>Pay out exactly <code>amount</code>. Take those notes out of the machine and
+return them as entries, largest value first. Pick the notes like this:</p>
+<ul>
+  <li>Start with the largest value. Take as many of those notes as you can
+  without going over what is still owed, and without taking more than the
+  machine holds.</li>
+  <li>Move to the next value down with whatever is still owed. Repeat.</li>
+  <li>If anything is still owed after the smallest value, refuse: raise
+  <code>ValueError('cannot dispense that amount')</code>.</li>
+  <li>A refused withdrawal takes nothing out. Every count stays the same.</li>
+</ul>
+<p>This is not always the fewest notes. Holding one 6, two 5s and ten 1s,
+paying 10 gives the 6 and four 1s.</p>
+
+<h3>can_dispense(amount)</h3>
+<p>Return <code>True</code> if <code>withdraw(amount)</code> would work right
+now, otherwise <code>False</code>. It never raises and never changes what the
+machine holds.</p>
+
+<h3>empty()</h3>
+<p>Take every note out. Return the money removed, or <code>0</code> if the
+machine was already empty. The machine still accepts the same values and can
+be loaded again.</p>
 
 <h3>Example</h3>
 <pre><code>atm = ATM([50, 20, 10])
@@ -116,104 +138,133 @@ atm.withdraw(80)      # ['50 x1', '20 x1', '10 x1']
 atm.count(50)         # 1
 atm.empty()           # 120
 atm.total()           # 0</code></pre>
-`
+`,
+    },
+    {
+      level: 2,
+      minutes: 15,
+      title: 'When the big note gets in the way',
+      goal: 'Pay whenever some mix of notes works',
+      description: 'The follow-up: the same methods, with a smarter rule for picking notes.',
+      statement: `
+<h3>Part 2: when the big note gets in the way</h3>
+<p>The interviewer's follow-up: "A customer asks for 60. The machine holds one
+50 and three 20s. Your machine takes the 50, gets stuck on the last 10, and
+refuses. Three 20s would have worked. Make the machine pay whenever some mix of
+its notes adds up."</p>
+<p>The methods stay the same. The rule for picking notes changes.</p>
 
-export const atmCashDispenser: Problem = {
-  slug: 'atm-cash-dispenser',
-  title: 'ATM Cash Dispenser',
-  difficulty: 'Medium',
-  budgetMinutes: 35,
-  category: 'classic',
-  group: 'modelling',
-  topics: ['Modelling', 'Search', 'Backtracking', 'Integer money'],
-  oopFocus: [
-    'Keep the one scarce resource behind the object that owns it',
-    'Decide the whole operation before letting it touch any state',
-    'Let a query answer a question without having a side effect',
+<h3>What changes</h3>
+<ul>
+  <li><code>withdraw(amount)</code> pays if any mix of the held notes adds up
+  to exactly <code>amount</code>. It refuses, with the same error, only when
+  no mix works.</li>
+  <li>When several mixes work, pick the one with the most notes of the largest
+  value. If that is a tie, the most of the next value, and so on down.</li>
+  <li>So the machine still likes big notes. It only gives up as few of them as
+  it has to. Holding three 50s and ten 20s, paying 200 gives two 50s and five
+  20s, not ten 20s.</li>
+  <li><code>can_dispense(amount)</code> follows the new rule too.</li>
+  <li>Whenever the Part 1 rule could pay, it already picked this same mix. Only
+  the amounts it used to refuse can change.</li>
+</ul>
+
+<h3>Why this is harder</h3>
+<p>Your Part 1 loop makes one choice per note value and never looks back. Now
+that first choice can be wrong: taking the most 50s can leave an amount the
+smaller notes cannot make. You have to try a choice, check whether the rest
+works out, and if it does not, take one fewer and try again. That is a search
+that can back out of a choice (backtracking), not a single pass.</p>
+
+<h3>Example</h3>
+<pre><code>atm = ATM([50, 20])
+atm.load(50, 1)       # 1
+atm.load(20, 3)       # 3
+atm.can_dispense(60)  # True
+atm.withdraw(60)      # ['20 x3'], the 50 cannot be part of 60 here
+atm.inventory()       # ['50 x1']</code></pre>
+`,
+    },
   ],
-  summary:
-    'Build a dispenser that pays exact amounts only, reaches for the largest notes, and backs off when the greedy choice leads nowhere.',
-  description,
-  levels: [],
   hints: [
-    'One tally per denomination is the only state worth keeping. Every other answer the machine gives can be derived from it.',
-    'Decide the whole withdrawal before taking a single note. A plan that turns out to be impossible half way through has already damaged the drawer.',
-    'Work the denominations largest first, and at each one try taking as many as possible, then one fewer, then one fewer again.',
-    'A machine holding one 4 and two 3s must pay 6 with the two 3s. Taking the 4 is the natural first move and a dead end. The search has to be able to hand it back.',
-    'Remember the dead ends. A remainder the denominations from here down could not finish will not finish later either. Without that memory the search walks the same tail over and over.',
+    'Keep one count per note value in a dict. total, notes and inventory are all worked out from it.',
+    'Part 1: walk the values from largest to smallest. At each one take min(held, owed // value) notes.',
+    'Work out the whole list of notes first, and take them out only once it adds up. Then a refused withdrawal changes nothing, and can_dispense can reuse the same planning code.',
+    'Part 2: at each value, try the most notes first, then one fewer, then one fewer again, and recurse on what is left. The first full answer you find is the one the rule asks for.',
+    'Part 2: remember the (value, amount left) pairs that failed. Many paths reach the same pair, and without that memory the search repeats the same work over and over.',
   ],
   editorial: `
-<h3>Clarify before you write anything</h3>
+<h3>Part 1: one pass, largest note first</h3>
+<p>The only state is one count per note value. Every query reads it:
+<code>total</code> adds value times count, <code>notes</code> adds the counts,
+<code>inventory</code> lists the non zero ones largest first. Sort the values
+once in the constructor, largest first, because every decision is made in that
+order.</p>
+
+<pre><code>def _plan(self, amount):
+    plan = {}
+    for value in self._denominations:       # largest first
+        take = min(self._held[value], amount // value)
+        if take:
+            plan[value] = take
+            amount -= take * value
+    return plan if amount == 0 else None</code></pre>
+
+<p>The important habit is <strong>plan, then apply</strong>. Work out the whole
+list of notes before taking any out:</p>
+
+<pre><code>def withdraw(self, amount):
+    plan = self._plan(amount)
+    if plan is None:
+        raise ValueError('cannot dispense that amount')
+    for value, count in plan.items():
+        self._held[value] -= count
+    return ['%d x%d' % pair for pair in plan.items()]</code></pre>
+
 <ul>
-  <li><strong>Does the machine have to pay exactly?</strong> Ask. Exact payment makes this more than a subtraction. Everything else rests on that answer.</li>
-  <li><strong>Which combination when several work?</strong> Pin it down first. Largest notes first and fewest notes are different rules. They disagree on real inputs, and a suite written against one fails the other.</li>
-  <li><strong>Is a refused withdrawal an error or a zero?</strong> An error. A caller who asked for 130 and silently got nothing cannot tell that from a working machine.</li>
-  <li><strong>Can the machine dispense partially?</strong> No. That answer forces the plan to exist before any note moves.</li>
-  <li><strong>Are denominations fixed?</strong> Fix them at construction, and say so. A machine that gains a denomination later invalidates nothing here, but it changes what <code>load</code> must accept.</li>
+  <li>A refused withdrawal never touched the counts, so there is nothing to undo.</li>
+  <li><code>can_dispense</code> is one line: <code>return self._plan(amount) is not None</code>. It shares the logic and cannot change anything.</li>
+  <li>The trap is taking notes out inside the loop and then finding a leftover. Now the machine is short and has to put them back.</li>
 </ul>
 
-<h3>What kind of problem is this</h3>
+<h3>Part 2: the first choice can be a dead end</h3>
+<p>Greedy fails on note sets like 50 and 20. Paying 60 with one 50 and three
+20s, it takes the 50 and is left with 10, which no note can make. The fix keeps
+the same order but lets a choice be undone: try the most notes of this value,
+and if the rest cannot be paid, try one fewer.</p>
+
+<pre><code>def search(index, left):
+    if left == 0:
+        return True
+    if index == len(self._denominations) or (index, left) in dead:
+        return False
+    value = self._denominations[index]
+    most = min(self._held[value], left // value)
+    for count in range(most, -1, -1):
+        taken.append((value, count))
+        if search(index + 1, left - count * value):
+            return True
+        taken.pop()
+    dead.add((index, left))
+    return False</code></pre>
+
 <ul>
-  <li>A small object wrapped around a search. The modelling is a dict of tallies and eight methods that read it. A ninth routine carries the difficulty, and the statement never names it: the one that decides whether an amount can be paid.</li>
-  <li>Most people write the greedy loop first. It is wrong. Noticing that before the interviewer offers the counterexample is most of the exercise.</li>
-  <li>The problem also separates a decision from its effect. <code>can_dispense</code> and <code>withdraw</code> need the same answer. Only one of them may change anything.</li>
+  <li>Counting down from <code>most</code> means the first full answer found has the most large notes. That is exactly the rule, so the search can stop there.</li>
+  <li>When greedy works, the search finds the greedy answer first. That is why Part 1 answers never change.</li>
+  <li>The <code>dead</code> set remembers <code>(index, left)</code> pairs that could not be finished. Many choices above reach the same pair, and without the memory the search is exponential. With it, each pair is worked out once.</li>
+  <li><code>withdraw</code> and <code>can_dispense</code> do not change at all. Only <code>_plan</code> did, which is what plan, then apply buys you.</li>
 </ul>
 
-<h3>Plan, then apply</h3>
-<pre><code>plan = self._plan(amount)
-if plan is None:
-    raise ValueError('cannot dispense that amount')
-for denomination, count in plan.items():
-    self._held[denomination] -= count</code></pre>
-<ul>
-  <li>Nothing is deducted until the whole combination is known to exist. That ordering makes a refused withdrawal a true no-op, and it drops <code>can_dispense</code> to one line.</li>
-  <li>Deducting as you search and restoring on the way back out also works. It is harder to get right. Every early return must restore, and one that forgets leaves the drawer short.</li>
-  <li><code>_plan</code> returns <code>None</code> rather than raising. A query that raises cannot be asked speculatively.</li>
-</ul>
+<p>Cost: <code>load</code> and <code>count</code> are O(1). The queries are
+O(d) in the number of values. The Part 2 search visits at most d times amount
+pairs, and tries up to the held count of notes at each.</p>
 
-<h3>Why greedy needs to back off</h3>
-<pre><code>most = min(self._held[denomination], left // denomination)
-for count in range(most, -1, -1):
-    ...</code></pre>
+<h3>What else they might ask</h3>
 <ul>
-  <li>Starting at <code>most</code> and counting down yields the large-note-heavy answer. The first combination the search completes is the one the rule asks for, so it returns immediately.</li>
-  <li>Denominations of 4 and 3 paying 6 is the smallest counterexample. Greedy takes the 4, cannot make 2, and stops. Real note sets rarely do this, so a greedy solution passes a casual test and fails in production.</li>
-  <li>Note sets where greedy always works are called canonical. Most currencies are canonical, and the bug survives on that. This machine does not get to assume it.</li>
-</ul>
-
-<h3>What the memo is for</h3>
-<ul>
-  <li>Without it the search is exponential. Many prefixes reach the same remainder, and each one re-walks the whole tail of denominations below it.</li>
-  <li>Recording a failed <code>(index, left)</code> pair collapses that to one visit per pair. Work is then bounded by the pair count, not by the path count.</li>
-  <li>Only failures need recording. A success returns straight out through every frame and is never asked twice.</li>
-</ul>
-
-<h3>Complexity</h3>
-<ul>
-  <li><code>load</code> and <code>count</code>: O(1), one dict lookup.</li>
-  <li><code>total</code>, <code>notes</code>, <code>inventory</code> and <code>empty</code>: O(d) in the number of denominations. Each reads every tally.</li>
-  <li><code>can_dispense</code> and <code>withdraw</code>: O(d times amount) distinct <code>(denomination index, remainder)</code> pairs. Each pair tries up to as many notes of that denomination as are held.</li>
-  <li>Memory: O(d) for the tallies, plus the dead-end set for the length of one search.</li>
-</ul>
-
-<h3>Common traps</h3>
-<ul>
-  <li>A pure greedy loop. Right on every ordinary note set, wrong on the one the interviewer asks about.</li>
-  <li>Deducting notes during the search and forgetting to restore them on one path back out.</li>
-  <li>Letting <code>can_dispense</code> mutate anything. Asking twice then gives two answers.</li>
-  <li>Dropping the memo. A fast search then hangs on a drawer full of small notes.</li>
-  <li>Leaving a zero count in the inventory, so a sold-out denomination still appears.</li>
-  <li>Returning the internal tally dict, so a caller can load notes without going through <code>load</code>.</li>
-  <li>Validating the amount after the search, so a negative amount searches first for nothing.</li>
-</ul>
-
-<h3>Follow-ups the interviewer will reach for</h3>
-<ul>
-  <li><strong>Fewest notes instead of largest first.</strong> The most likely follow-up, and a different algorithm: bounded coin change over a table of amounts, not a search over denominations. Worth naming even with no time to write it.</li>
-  <li><strong>Keep the drawer balanced.</strong> A real machine hoards its small notes for the next customer. One right answer becomes a scoring function over several.</li>
-  <li><strong>Accounts and limits.</strong> Once a card and a daily limit arrive, the machine stops being one object. The cash drawer becomes a collaborator.</li>
-  <li><strong>Two withdrawals at once.</strong> Plan and deduction stop being safe together. The gap between deciding and applying becomes a lock or a compare-and-swap.</li>
-  <li><strong>A jammed cassette.</strong> Notes held but not dispensable split one tally into two. A <code>Cassette</code> class earns its place there.</li>
+  <li><strong>Fewest notes instead.</strong> A different rule and a different algorithm: bounded coin change over a table of amounts.</li>
+  <li><strong>Keep the drawer balanced.</strong> A real machine saves its small notes for later customers. One right answer becomes a score over several.</li>
+  <li><strong>Two withdrawals at once.</strong> The gap between planning and taking notes needs a lock, or two customers can be promised the same notes.</li>
+  <li><strong>A jammed cassette.</strong> Notes that are held but cannot be paid out split one count into two. A <code>Cassette</code> class earns its place there.</li>
 </ul>
 `,
   starter: { python: starterPython },

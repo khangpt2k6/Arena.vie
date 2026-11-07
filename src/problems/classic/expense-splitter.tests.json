@@ -4,8 +4,8 @@
     "level": 1,
     "name": "One expense, then settling up",
     "sample": true,
-    "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nBal alice\nNet alice\nSettle bob alice 200\nSimplify",
-    "expected": "bal alice bob=500\nnet alice 500\nsettle bob -> alice 200\nsimplify 1\n  bob pays alice 300",
+    "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nBal alice\nNet alice\nSettle bob alice 200\nBal alice",
+    "expected": "bal alice bob=500\nnet alice 500\nsettle bob -> alice 200\nbal alice bob=300",
     "steps": [
       {
         "cmd": "New",
@@ -109,17 +109,169 @@
         ]
       },
       {
-        "cmd": "Simplify",
+        "cmd": "Bal alice",
         "out": [
-          "simplify 1",
-          "  bob pays alice 300"
+          "bal alice bob=300"
         ],
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=300'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-simplify",
+    "level": 2,
+    "name": "A chain of debts settles in one payment",
+    "sample": true,
+    "input": "New\nUser alice,bob,carol\nExpense alice 1000 bob equal\nExpense bob 1000 carol equal\nBal bob\nSimplify\nBal bob",
+    "expected": "bal bob alice=-1000 carol=1000\nsimplify 1\n  carol pays alice 1000\nbal bob alice=-1000 carol=1000",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
             "args": [],
-            "returns": "['bob pays alice 300']"
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1000 bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1000",
+              "['bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1000 carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1000",
+              "['carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-1000 carol=1000"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=-1000 carol=1000'"
+          }
+        ]
+      },
+      {
+        "cmd": "Simplify",
+        "out": [
+          "simplify 1",
+          "  carol pays alice 1000"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "1000"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-1000"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-1000 carol=1000"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=-1000 carol=1000'"
           }
         ]
       }
@@ -1224,7 +1376,7 @@
   },
   {
     "id": "simplify-three-way",
-    "level": 1,
+    "level": 2,
     "name": "Three people, one transfer removed",
     "sample": true,
     "input": "New\nUser alice,bob,carol\nExpense alice 3000 alice,bob,carol equal\nExpense bob 3000 alice,bob,carol equal\nBal alice\nBal carol\nSimplify",
@@ -1348,9 +1500,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays alice 1000', 'carol pays bob 1000']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "1000"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "1000"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-2000"
           }
         ]
       }
@@ -1358,7 +1528,7 @@
   },
   {
     "id": "simplify-chain",
-    "level": 1,
+    "level": 2,
     "name": "A chain of debts becomes a single payment",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 bob equal\nExpense bob 1000 carol equal\nBal alice\nBal bob\nBal carol\nSimplify",
@@ -1497,9 +1667,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays alice 1000']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "1000"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-1000"
           }
         ]
       }
@@ -1507,7 +1695,7 @@
   },
   {
     "id": "simplify-four-way",
-    "level": 1,
+    "level": 2,
     "name": "Largest creditor meets largest debtor",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense alice 6000 bob,carol,dave exact 3000,2000,1000\nExpense dave 800 bob equal\nSimplify\nNet alice\nNet dave",
@@ -1616,9 +1804,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 3800', 'carol pays alice 2000', 'dave pays alice 200']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "6000"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-3800"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-2000"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-200"
           }
         ]
       },
@@ -1658,7 +1872,7 @@
   },
   {
     "id": "simplify-nothing-owed",
-    "level": 1,
+    "level": 2,
     "name": "A settled group needs no transfers",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nSettle bob alice 500\nBal alice\nSimplify",
@@ -1757,9 +1971,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -1884,7 +2108,7 @@
   },
   {
     "id": "many-expenses-one-pair",
-    "level": 1,
+    "level": 2,
     "name": "A long history collapses to one number per pair",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1200 alice,bob,carol equal\nExpense carol 600 alice,carol equal\nExpense bob 900 alice,bob,carol equal\nExpense alice 300 bob,carol equal\nBal alice\nBal bob\nBal carol\nNet alice\nNet bob\nNet carol\nSimplify",
@@ -2106,9 +2330,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays alice 500', 'carol pays bob 50']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "500"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "50"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-550"
           }
         ]
       }
@@ -2116,7 +2358,7 @@
   },
   {
     "id": "g-001",
-    "level": 1,
+    "level": 2,
     "name": "A lone user owes nobody",
     "sample": false,
     "input": "New\nUser alice\nBal alice\nNet alice\nSimplify",
@@ -2188,9 +2430,11 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -2280,7 +2524,7 @@
   },
   {
     "id": "g-003",
-    "level": 1,
+    "level": 2,
     "name": "Equal split of an amount that divides",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 300 alice,bob,carol equal\nBal alice\nBal bob\nNet alice\nNet bob\nSimplify",
@@ -2419,9 +2663,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 100', 'carol pays alice 100']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-100"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-100"
           }
         ]
       }
@@ -2429,7 +2691,7 @@
   },
   {
     "id": "g-004",
-    "level": 1,
+    "level": 2,
     "name": "Equal split leftovers go to the front",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 100 alice,bob,carol equal\nBal alice\nNet alice\nNet bob\nNet carol\nSimplify",
@@ -2568,9 +2830,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 33', 'carol pays alice 33']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "66"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-33"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-33"
           }
         ]
       }
@@ -2578,7 +2858,7 @@
   },
   {
     "id": "g-005",
-    "level": 1,
+    "level": 2,
     "name": "Equal split of one cent",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1 alice,bob,carol equal\nNet alice\nNet bob\nNet carol\nSimplify",
@@ -2699,9 +2979,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -2709,7 +3007,7 @@
   },
   {
     "id": "g-006",
-    "level": 1,
+    "level": 2,
     "name": "The payer is not one of the participants",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 200 bob,carol equal\nNet alice\nNet bob\nNet carol\nBal alice\nSimplify",
@@ -2848,9 +3146,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 100', 'carol pays alice 100']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-100"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-100"
           }
         ]
       }
@@ -2858,7 +3174,7 @@
   },
   {
     "id": "g-007",
-    "level": 1,
+    "level": 2,
     "name": "A single participant owes the whole amount",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 500 bob equal\nNet alice\nNet bob\nBal bob\nSimplify",
@@ -2972,9 +3288,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 500']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "500"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-500"
           }
         ]
       }
@@ -2982,7 +3308,7 @@
   },
   {
     "id": "g-008",
-    "level": 1,
+    "level": 2,
     "name": "Paying for yourself alone changes nothing",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 500 alice equal\nNet alice\nNet bob\nBal alice\nSimplify",
@@ -3095,9 +3421,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -3105,7 +3441,7 @@
   },
   {
     "id": "g-009",
-    "level": 1,
+    "level": 2,
     "name": "Exact split with the right number of values",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol exact 400,300,300\nNet alice\nNet bob\nNet carol\nBal alice\nSimplify",
@@ -3252,9 +3588,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 300', 'carol pays alice 300']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "600"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-300"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-300"
           }
         ]
       }
@@ -3486,7 +3840,7 @@
   },
   {
     "id": "g-012",
-    "level": 1,
+    "level": 2,
     "name": "Exact split with a zero share",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 900 alice,bob,carol exact 0,900,0\nNet alice\nNet bob\nNet carol\nSimplify",
@@ -3616,9 +3970,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 900']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "900"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-900"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -3626,7 +3998,7 @@
   },
   {
     "id": "g-013",
-    "level": 1,
+    "level": 2,
     "name": "Percent split that divides cleanly",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol percent 50,30,20\nNet alice\nNet bob\nNet carol\nBal alice\nSimplify",
@@ -3773,9 +4145,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 300', 'carol pays alice 200']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "500"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-300"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-200"
           }
         ]
       }
@@ -3783,7 +4173,7 @@
   },
   {
     "id": "g-014",
-    "level": 1,
+    "level": 2,
     "name": "Percent split leftovers go to the front",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol percent 33,33,34\nNet alice\nNet bob\nNet carol\nSimplify",
@@ -3914,9 +4304,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays alice 340', 'bob pays alice 330']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "670"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-330"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-340"
           }
         ]
       }
@@ -4041,7 +4449,7 @@
   },
   {
     "id": "g-016",
-    "level": 1,
+    "level": 2,
     "name": "A hundred percent on one person",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 750 alice,bob percent 0,100\nNet alice\nNet bob\nBal bob\nSimplify",
@@ -4163,9 +4571,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 750']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "750"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-750"
           }
         ]
       }
@@ -4173,7 +4591,7 @@
   },
   {
     "id": "g-017",
-    "level": 1,
+    "level": 2,
     "name": "The judge's own weighted rule",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 alice,bob,carol weighted 1,2,2\nNet alice\nNet bob\nNet carol\nSimplify",
@@ -4296,9 +4714,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 400', 'carol pays alice 400']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "800"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-400"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-400"
           }
         ]
       }
@@ -4306,7 +4742,7 @@
   },
   {
     "id": "g-018",
-    "level": 1,
+    "level": 2,
     "name": "A weighted rule with lopsided weights",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 999 alice,bob weighted 1,98\nNet alice\nNet bob\nBal alice\nSimplify",
@@ -4420,9 +4856,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 988']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "988"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-988"
           }
         ]
       }
@@ -4521,7 +4967,7 @@
   {
     "id": "g-020",
     "level": 1,
-    "name": "A non positive amount is rejected",
+    "name": "Nobody owes anything before the first expense",
     "sample": false,
     "input": "New\nUser alice,bob\nNet alice\nNet bob",
     "expected": "net alice 0\nnet bob 0",
@@ -4744,7 +5190,7 @@
   },
   {
     "id": "g-022",
-    "level": 1,
+    "level": 2,
     "name": "Settling exactly clears the debt",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 100 alice,bob equal\nNet bob\nSettle bob alice 50\nNet bob\nNet alice\nBal alice\nSimplify",
@@ -4891,9 +5337,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -4901,7 +5357,7 @@
   },
   {
     "id": "g-023",
-    "level": 1,
+    "level": 2,
     "name": "Settling part of a debt",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 1000 alice,bob equal\nSettle bob alice 200\nNet bob\nBal bob\nSimplify",
@@ -5017,9 +5473,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 300']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "300"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-300"
           }
         ]
       }
@@ -5027,7 +5493,7 @@
   },
   {
     "id": "g-024",
-    "level": 1,
+    "level": 2,
     "name": "Settling past the debt turns it around",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 100 alice,bob equal\nSettle bob alice 500\nNet bob\nNet alice\nBal alice\nSimplify",
@@ -5159,9 +5625,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 450']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-450"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "450"
           }
         ]
       }
@@ -5169,7 +5645,7 @@
   },
   {
     "id": "g-025",
-    "level": 1,
+    "level": 2,
     "name": "Settling between strangers creates a debt",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nSettle carol alice 400\nNet carol\nNet alice\nBal alice\nSimplify",
@@ -5292,9 +5768,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays carol 400']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-400"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "400"
           }
         ]
       }
@@ -5303,7 +5797,7 @@
   {
     "id": "g-026",
     "level": 1,
-    "name": "Settle rejects an unknown user and a bad amount",
+    "name": "Settle rejects an unknown user",
     "sample": true,
     "input": "New\nUser alice,bob\nTrySettle ghost alice 10\nTrySettle alice ghost 10\nNet alice\nNet bob",
     "expected": "trysettle error unknown user: ghost\ntrysettle error unknown user: ghost\nnet alice 0\nnet bob 0",
@@ -5668,7 +6162,7 @@
   },
   {
     "id": "g-029",
-    "level": 1,
+    "level": 2,
     "name": "Both signs appear in one balance line",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense bob 200 alice,bob equal\nExpense alice 300 alice,carol equal\nBal alice\nNet alice\nSimplify",
@@ -5792,9 +6286,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays bob 100', 'carol pays alice 50']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "50"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "100"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-150"
           }
         ]
       }
@@ -5802,7 +6314,7 @@
   },
   {
     "id": "g-030",
-    "level": 1,
+    "level": 2,
     "name": "Simplify on a settled group",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 100 alice,bob equal\nSettle bob alice 50\nSimplify\nNet alice\nNet bob",
@@ -5885,9 +6397,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
           }
         ]
       },
@@ -5927,7 +6449,7 @@
   },
   {
     "id": "g-031",
-    "level": 1,
+    "level": 2,
     "name": "Simplify reports without moving the ledger",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 300 alice,bob,carol equal\nSimplify\nNet alice\nNet bob\nSimplify\nBal alice",
@@ -6002,9 +6524,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 100', 'carol pays alice 100']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-100"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-100"
           }
         ]
       },
@@ -6050,9 +6590,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays alice 100', 'carol pays alice 100']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-100"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-100"
           }
         ]
       },
@@ -6076,7 +6634,7 @@
   },
   {
     "id": "g-032",
-    "level": 1,
+    "level": 2,
     "name": "Simplify collapses a chain of debts",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 300 alice,bob,carol equal\nExpense bob 300 alice,bob,carol equal\nExpense carol 300 alice,bob,carol equal\nSimplify\nNet alice\nNet bob\nNet carol",
@@ -6183,9 +6741,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "0"
           }
         ]
       },
@@ -6241,7 +6817,7 @@
   },
   {
     "id": "g-033",
-    "level": 1,
+    "level": 2,
     "name": "Simplify breaks ties on the lower id",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense alice 200 carol,dave equal\nExpense bob 200 carol,dave equal\nSimplify\nNet alice\nNet carol",
@@ -6341,9 +6917,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays alice 200', 'dave pays bob 200']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-200"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-200"
           }
         ]
       },
@@ -6383,7 +6985,7 @@
   },
   {
     "id": "g-034",
-    "level": 1,
+    "level": 2,
     "name": "Four people and three different rules",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense alice 1000 alice,bob,carol,dave equal\nExpense bob 600 alice,bob percent 50,50\nExpense carol 700 carol,dave exact 300,400\nNet alice\nNet bob\nNet carol\nNet dave\nSimplify",
@@ -6581,9 +7183,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['dave pays alice 450', 'dave pays carol 150', 'dave pays bob 50']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "450"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "50"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "150"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-650"
           }
         ]
       }
@@ -6591,7 +7219,7 @@
   },
   {
     "id": "g-035",
-    "level": 1,
+    "level": 2,
     "name": "Everything nets back to zero",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 900 alice,bob,carol equal\nExpense bob 900 alice,bob,carol equal\nExpense carol 900 alice,bob,carol equal\nNet alice\nNet bob\nNet carol\nBal alice\nSimplify",
@@ -6762,9 +7390,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "[]"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "0"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "0"
           }
         ]
       }
@@ -6772,7 +7418,7 @@
   },
   {
     "id": "g-036",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 1",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense bob 999 alice,carol,bob weighted 1,1,2\nSettle carol bob 80\nExpense alice 1 carol equal\nSettle bob alice 41\nExpense bob 100 bob,alice,carol equal\nExpense bob 3 bob equal\nExpense alice 1000 alice equal\nExpense carol 101 bob,alice percent 50,50\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -7072,9 +7718,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 373', 'carol pays bob 103']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-373"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "476"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-103"
           }
         ]
       }
@@ -7082,7 +7746,7 @@
   },
   {
     "id": "g-037",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 2",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense alice 5000 bob weighted 5\nSettle bob alice 370\nExpense alice 101 alice weighted 5\nSettle bob alice 99\nExpense bob 5000 alice equal\nExpense alice 3 bob,alice percent 50,50\nExpense bob 100 bob equal\nSettle alice bob 1\nNet alice\nBal alice\nNet bob\nBal bob\nSimplify",
@@ -7342,9 +8006,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 466']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-466"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "466"
           }
         ]
       }
@@ -7352,7 +8026,7 @@
   },
   {
     "id": "g-038",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 3",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense dave 101 bob,alice,dave,carol percent 25,25,25,25\nSettle alice bob 33\nExpense dave 5000 carol,dave equal\nSettle alice carol 289\nExpense dave 1000 alice,dave,carol,bob exact 250,250,250,250\nExpense carol 5000 alice,dave,carol equal\nSettle alice dave 79\nExpense carol 101 carol,bob percent 50,50\nSettle dave alice 19\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave\nSimplify",
@@ -7728,9 +8402,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays dave 1560', 'bob pays carol 320', 'bob pays dave 39']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-1560"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-359"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "320"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "1599"
           }
         ]
       }
@@ -7738,7 +8438,7 @@
   },
   {
     "id": "g-039",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 4",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense carol 5000 alice,dave,bob exact 1668,1666,1666\nExpense carol 101 alice,dave,bob,carol percent 25,25,25,25\nExpense bob 101 bob,carol,dave,alice equal\nExpense carol 999 dave,alice percent 50,50\nSettle dave carol 139\nExpense carol 1000 alice,dave equal\nSettle dave alice 202\nExpense carol 1000 alice,dave percent 50,50\nSettle dave bob 249\nExpense bob 100 dave,carol,bob,alice exact 25,25,25,25\nExpense bob 101 alice equal\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave\nSimplify",
@@ -8163,9 +8863,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays carol 3546', 'dave pays carol 2651', 'bob pays carol 1689']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-3546"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-1689"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "7886"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-2651"
           }
         ]
       }
@@ -8173,7 +8899,7 @@
   },
   {
     "id": "g-040",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 5",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense alice 5000 dave percent 100\nExpense dave 3 dave,alice,bob weighted 2,4,5\nSettle dave carol 72\nExpense alice 101 bob,dave,carol equal\nExpense carol 101 dave,carol,bob equal\nExpense carol 999 carol,dave equal\nSettle carol dave 52\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave\nSimplify",
@@ -8497,9 +9223,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['dave pays alice 5100', 'dave pays carol 445', 'bob pays carol 68']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "5100"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-68"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "513"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-5545"
           }
         ]
       }
@@ -8507,7 +9259,7 @@
   },
   {
     "id": "g-041",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 6",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense bob 101 alice exact 101\nSettle bob alice 121\nExpense bob 999 alice,bob exact 500,499\nExpense bob 5000 alice percent 100\nExpense alice 999 bob,alice percent 50,50\nExpense alice 101 bob,alice exact 51,50\nSettle alice bob 33\nExpense alice 1000 bob equal\nExpense alice 5000 alice percent 100\nSettle bob alice 128\nNet alice\nBal alice\nNet bob\nBal bob\nSimplify",
@@ -8841,9 +9593,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 4266']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-4266"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "4266"
           }
         ]
       }
@@ -8851,7 +9613,7 @@
   },
   {
     "id": "g-042",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 7",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense bob 1 bob,carol equal\nExpense bob 100 carol,alice,bob exact 34,33,33\nExpense carol 101 bob percent 100\nExpense alice 100 bob,carol exact 50,50\nExpense carol 100 carol,alice equal\nSettle carol bob 151\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -9132,9 +9894,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays carol 218', 'bob pays alice 17']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "17"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-235"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "218"
           }
         ]
       }
@@ -9142,7 +9922,7 @@
   },
   {
     "id": "g-043",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 8",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense carol 101 carol,bob,alice exact 35,33,33\nExpense alice 3 carol,alice,bob equal\nExpense alice 101 alice,carol weighted 5,4\nExpense alice 1 bob equal\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -9372,9 +10152,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays carol 21', 'bob pays alice 14']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "14"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-35"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "21"
           }
         ]
       }
@@ -9382,7 +10180,7 @@
   },
   {
     "id": "g-044",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 9",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense carol 999 carol,bob,alice weighted 2,4,2\nExpense carol 3 carol equal\nSettle alice bob 283\nExpense carol 100 bob,carol,alice weighted 2,4,2\nExpense bob 5000 carol,bob percent 50,50\nExpense bob 101 bob equal\nSettle carol alice 17\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -9665,9 +10463,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['carol pays bob 1684', 'alice pays bob 8']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-8"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "1692"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-1684"
           }
         ]
       }
@@ -9675,7 +10491,7 @@
   },
   {
     "id": "g-045",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 10",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense bob 1000 alice equal\nExpense carol 100 alice weighted 3\nExpense carol 101 alice weighted 3\nExpense bob 101 alice,bob,carol equal\nExpense alice 1 bob exact 1\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -9922,9 +10738,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 1066', 'alice pays carol 168']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-1234"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "1066"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "168"
           }
         ]
       }
@@ -9932,7 +10766,7 @@
   },
   {
     "id": "g-046",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 11",
     "sample": false,
     "input": "New\nUser alice,bob\nExpense bob 3 bob weighted 1\nExpense bob 1 bob,alice exact 1,0\nExpense bob 5000 alice weighted 1\nExpense bob 999 alice,bob weighted 4,4\nExpense alice 999 alice equal\nExpense bob 1 bob,alice equal\nExpense bob 3 alice,bob percent 50,50\nSettle alice bob 341\nExpense alice 100 bob,alice exact 50,50\nSettle alice bob 353\nNet alice\nBal alice\nNet bob\nBal bob\nSimplify",
@@ -10241,9 +11075,19 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 4758']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-4758"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "4758"
           }
         ]
       }
@@ -10251,7 +11095,7 @@
   },
   {
     "id": "g-047",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 12",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense dave 1000 carol,bob,alice,dave weighted 4,4,1,4\nExpense carol 3 alice,bob equal\nSettle carol dave 11\nExpense alice 100 carol,bob equal\nSettle alice dave 333\nExpense bob 1 alice exact 1\nExpense carol 101 alice equal\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave\nSimplify",
@@ -10575,9 +11419,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays dave 349', 'carol pays alice 243', 'bob pays alice 9']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "252"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-358"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-243"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "349"
           }
         ]
       }
@@ -10585,7 +11455,7 @@
   },
   {
     "id": "g-048",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 13",
     "sample": false,
     "input": "New\nUser alice,bob,carol,dave\nExpense bob 101 carol,alice,dave,bob weighted 2,3,1,5\nSettle dave carol 315\nExpense bob 999 alice,bob,dave equal\nExpense dave 999 carol,dave,bob equal\nExpense dave 999 alice exact 999\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave\nSimplify",
@@ -10874,9 +11744,35 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays dave 1360', 'carol pays bob 389', 'carol pays dave 278']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-1360"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "389"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-667"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "1638"
           }
         ]
       }
@@ -10884,7 +11780,7 @@
   },
   {
     "id": "g-049",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 14",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 1000 carol exact 1000\nExpense bob 1000 bob,alice,carol percent 34,33,33\nSettle bob alice 237\nExpense carol 999 bob,alice exact 500,499\nExpense carol 1 carol equal\nSettle alice bob 35\nExpense bob 100 bob,carol equal\nSettle bob alice 365\nExpense carol 1 bob,alice exact 1,0\nSettle carol bob 400\nExpense bob 999 alice,bob,carol weighted 2,3,4\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -11261,9 +12157,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['alice pays bob 618', 'carol pays bob 424']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-618"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "1042"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-424"
           }
         ]
       }
@@ -11271,7 +12185,7 @@
   },
   {
     "id": "g-050",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 15",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense alice 101 bob,carol exact 51,50\nSettle alice bob 50\nExpense alice 3 carol,alice weighted 3,2\nExpense bob 3 bob exact 3\nSettle alice bob 275\nExpense carol 999 carol,bob percent 50,50\nSettle carol bob 115\nExpense alice 1 alice exact 1\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -11596,9 +12510,27 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
-            "args": [],
-            "returns": "['bob pays carol 562', 'bob pays alice 428']"
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "428"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-990"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "562"
           }
         ]
       }
@@ -11606,7 +12538,7 @@
   },
   {
     "id": "g-051",
-    "level": 1,
+    "level": 2,
     "name": "Random ledger 16",
     "sample": false,
     "input": "New\nUser alice,bob,carol\nExpense bob 5000 bob,carol percent 50,50\nExpense alice 1000 alice,bob equal\nExpense bob 100 carol,alice,bob exact 34,33,33\nExpense alice 100 carol exact 100\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nSimplify",
@@ -11852,9 +12784,2843 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "simplify",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "567"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "2067"
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-2634"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-052",
+    "level": 1,
+    "name": "Random ledger 17",
+    "sample": false,
+    "input": "New\nUser alice,bob\nExpense bob 3 alice equal\nExpense bob 1000 bob,alice percent 50,50\nExpense alice 100 alice weighted 1\nExpense alice 999 alice exact 999\nExpense bob 101 alice equal\nSettle alice bob 299\nExpense bob 100 alice weighted 2\nExpense alice 101 alice,bob equal\nNet alice\nBal alice\nNet bob\nBal bob",
+    "expected": "settle alice -> bob 299\nnet alice -355\nbal alice bob=-355\nnet bob 355\nbal bob alice=355",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
             "args": [],
-            "returns": "['carol pays bob 2067', 'carol pays alice 567']"
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 3 alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "3",
+              "['alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1000 bob,alice percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1000",
+              "['bob', 'alice']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 100 alice weighted 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "100",
+              "['alice']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 999 alice exact 999",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[999]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "999",
+              "['alice']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 101 alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "101",
+              "['alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice bob 299",
+        "out": [
+          "settle alice -> bob 299"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'bob'",
+              "299"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 100 alice weighted 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "100",
+              "['alice']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 101 alice,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "101",
+              "['alice', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice -355"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-355"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=-355"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=-355'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob 355"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "355"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=355"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=355'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-053",
+    "level": 1,
+    "name": "Random ledger 18",
+    "sample": false,
+    "input": "New\nUser alice,bob,carol\nExpense alice 1 carol,alice weighted 3,4\nExpense carol 100 alice,carol,bob equal\nSettle alice carol 56\nExpense bob 3 alice equal\nSettle alice carol 308\nExpense bob 999 alice,bob equal\nSettle bob carol 51\nExpense carol 100 carol weighted 5\nExpense alice 100 bob,alice,carol equal\nSettle bob alice 186\nExpense alice 5000 carol,bob,alice percent 34,33,33\nExpense alice 1 alice,carol,bob weighted 1,3,4\nExpense alice 1000 carol exact 1000\nSettle alice carol 325\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol",
+    "expected": "settle alice -> carol 56\nsettle alice -> carol 308\nsettle bob -> carol 51\nsettle bob -> alice 186\nsettle alice -> carol 325\nnet alice 4384\nbal alice bob=995 carol=3389\nnet bob -977\nbal bob alice=-995 carol=18\nnet carol -3407\nbal carol alice=-3389 bob=-18",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1 carol,alice weighted 3,4",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1",
+              "['carol', 'alice']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 100 alice,carol,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "100",
+              "['alice', 'carol', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice carol 56",
+        "out": [
+          "settle alice -> carol 56"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'carol'",
+              "56"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 3 alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "3",
+              "['alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice carol 308",
+        "out": [
+          "settle alice -> carol 308"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'carol'",
+              "308"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 999 alice,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "999",
+              "['alice', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob carol 51",
+        "out": [
+          "settle bob -> carol 51"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'carol'",
+              "51"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 100 carol weighted 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "100",
+              "['carol']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 100 bob,alice,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "100",
+              "['bob', 'alice', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob alice 186",
+        "out": [
+          "settle bob -> alice 186"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'alice'",
+              "186"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 5000 carol,bob,alice percent 34,33,33",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[34, 33, 33]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "5000",
+              "['carol', 'bob', 'alice']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1 alice,carol,bob weighted 1,3,4",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1",
+              "['alice', 'carol', 'bob']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1000 carol exact 1000",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[1000]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1000",
+              "['carol']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice carol 325",
+        "out": [
+          "settle alice -> carol 325"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'carol'",
+              "325"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 4384"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "4384"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=995 carol=3389"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=995 carol=3389'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -977"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-977"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-995 carol=18"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=-995 carol=18'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol -3407"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "-3407"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=-3389 bob=-18"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "'alice=-3389 bob=-18'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-054",
+    "level": 1,
+    "name": "Random ledger 19",
+    "sample": false,
+    "input": "New\nUser alice,bob,carol,dave\nExpense carol 999 dave equal\nExpense bob 1 carol,bob,alice equal\nExpense bob 5000 alice,dave,bob,carol percent 25,25,25,25\nSettle bob carol 252\nExpense carol 5000 bob equal\nExpense dave 3 alice,bob percent 50,50\nSettle alice carol 263\nExpense dave 999 bob,carol,alice,dave weighted 4,4,2,2\nSettle dave carol 85\nExpense carol 999 dave,carol,bob exact 333,333,333\nSettle carol dave 68\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave",
+    "expected": "settle bob -> carol 252\nsettle alice -> carol 263\nsettle dave -> carol 85\nsettle carol -> dave 68\nnet alice -1155\nbal alice bob=-1250 carol=263 dave=-168\nnet bob -1665\nbal bob alice=1250 carol=-3830 dave=915\nnet carol 4549\nbal carol alice=-263 bob=3830 dave=982\nnet dave -1729\nbal dave alice=168 bob=-915 carol=-982",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol,dave",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'dave'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 999 dave equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "999",
+              "['dave']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1 carol,bob,alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1",
+              "['carol', 'bob', 'alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 5000 alice,dave,bob,carol percent 25,25,25,25",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[25, 25, 25, 25]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "5000",
+              "['alice', 'dave', 'bob', 'carol']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob carol 252",
+        "out": [
+          "settle bob -> carol 252"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'carol'",
+              "252"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 5000 bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "5000",
+              "['bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense dave 3 alice,bob percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'dave'",
+              "3",
+              "['alice', 'bob']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice carol 263",
+        "out": [
+          "settle alice -> carol 263"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'carol'",
+              "263"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense dave 999 bob,carol,alice,dave weighted 4,4,2,2",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'dave'",
+              "999",
+              "['bob', 'carol', 'alice', 'dave']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle dave carol 85",
+        "out": [
+          "settle dave -> carol 85"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'dave'",
+              "'carol'",
+              "85"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 999 dave,carol,bob exact 333,333,333",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[333, 333, 333]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "999",
+              "['dave', 'carol', 'bob']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle carol dave 68",
+        "out": [
+          "settle carol -> dave 68"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'carol'",
+              "'dave'",
+              "68"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice -1155"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-1155"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=-1250 carol=263 dave=-168"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=-1250 carol=263 dave=-168'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -1665"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-1665"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=1250 carol=-3830 dave=915"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=1250 carol=-3830 dave=915'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol 4549"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "4549"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=-263 bob=3830 dave=982"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "'alice=-263 bob=3830 dave=982'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net dave",
+        "out": [
+          "net dave -1729"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-1729"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal dave",
+        "out": [
+          "bal dave alice=168 bob=-915 carol=-982"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "'alice=168 bob=-915 carol=-982'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-055",
+    "level": 1,
+    "name": "Random ledger 20",
+    "sample": false,
+    "input": "New\nUser alice,bob,carol\nExpense alice 3 bob,alice equal\nSettle carol bob 268\nExpense bob 101 bob,carol percent 50,50\nExpense carol 1 alice weighted 1\nExpense alice 5000 bob equal\nExpense carol 1000 carol,bob,alice exact 334,333,333\nSettle carol alice 48\nExpense bob 3 bob,alice equal\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol",
+    "expected": "settle carol -> bob 268\nsettle carol -> alice 48\nnet alice 4619\nbal alice bob=5001 carol=-382\nnet bob -5552\nbal bob alice=-5001 carol=-551\nnet carol 933\nbal carol alice=382 bob=551",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 3 bob,alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "3",
+              "['bob', 'alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle carol bob 268",
+        "out": [
+          "settle carol -> bob 268"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'carol'",
+              "'bob'",
+              "268"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 101 bob,carol percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "101",
+              "['bob', 'carol']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 1 alice weighted 1",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "1",
+              "['alice']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 5000 bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "5000",
+              "['bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 1000 carol,bob,alice exact 334,333,333",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[334, 333, 333]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "1000",
+              "['carol', 'bob', 'alice']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle carol alice 48",
+        "out": [
+          "settle carol -> alice 48"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'carol'",
+              "'alice'",
+              "48"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 3 bob,alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "3",
+              "['bob', 'alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 4619"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "4619"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=5001 carol=-382"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=5001 carol=-382'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -5552"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-5552"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-5001 carol=-551"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=-5001 carol=-551'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol 933"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "933"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=382 bob=551"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "'alice=382 bob=551'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-056",
+    "level": 1,
+    "name": "Random ledger 21",
+    "sample": false,
+    "input": "New\nUser alice,bob,carol\nExpense alice 100 bob equal\nExpense bob 5000 alice equal\nExpense carol 5000 alice,carol equal\nExpense bob 1 alice,carol equal\nSettle bob carol 87\nExpense bob 1 carol,bob,alice percent 34,33,33\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol",
+    "expected": "settle bob -> carol 87\nnet alice -7401\nbal alice bob=-4901 carol=-2500\nnet bob 4989\nbal bob alice=4901 carol=88\nnet carol 2412\nbal carol alice=2500 bob=-88",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 100 bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "100",
+              "['bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 5000 alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "5000",
+              "['alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 5000 alice,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "5000",
+              "['alice', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1 alice,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1",
+              "['alice', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob carol 87",
+        "out": [
+          "settle bob -> carol 87"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'carol'",
+              "87"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1 carol,bob,alice percent 34,33,33",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[34, 33, 33]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1",
+              "['carol', 'bob', 'alice']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice -7401"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-7401"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=-4901 carol=-2500"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=-4901 carol=-2500'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob 4989"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "4989"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=4901 carol=88"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=4901 carol=88'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol 2412"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "2412"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=2500 bob=-88"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "'alice=2500 bob=-88'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-057",
+    "level": 1,
+    "name": "Random ledger 22",
+    "sample": false,
+    "input": "New\nUser alice,bob,carol,dave\nExpense carol 1000 alice,bob exact 500,500\nSettle dave alice 386\nExpense bob 1000 carol exact 1000\nSettle carol alice 393\nExpense carol 5000 carol exact 5000\nSettle carol bob 17\nExpense carol 100 alice equal\nExpense bob 100 bob,dave,alice exact 34,33,33\nSettle alice dave 85\nExpense alice 1000 alice,dave,bob,carol equal\nSettle bob alice 237\nExpense dave 3 dave,bob equal\nExpense bob 1 alice,bob,carol equal\nSettle dave carol 139\nExpense carol 1 bob,carol equal\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave",
+    "expected": "settle dave -> alice 386\nsettle carol -> alice 393\nsettle carol -> bob 17\nsettle alice -> dave 85\nsettle bob -> alice 237\nsettle dave -> carol 139\nnet alice -815\nbal alice bob=-21 carol=-743 dave=-51\nnet bob 535\nbal bob alice=21 carol=482 dave=32\nnet carol 122\nbal carol alice=743 bob=-482 dave=-139\nnet dave 158\nbal dave alice=51 bob=-32 carol=139",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol,dave",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'dave'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 1000 alice,bob exact 500,500",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[500, 500]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "1000",
+              "['alice', 'bob']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle dave alice 386",
+        "out": [
+          "settle dave -> alice 386"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'dave'",
+              "'alice'",
+              "386"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1000 carol exact 1000",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[1000]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1000",
+              "['carol']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle carol alice 393",
+        "out": [
+          "settle carol -> alice 393"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'carol'",
+              "'alice'",
+              "393"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 5000 carol exact 5000",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[5000]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "5000",
+              "['carol']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle carol bob 17",
+        "out": [
+          "settle carol -> bob 17"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'carol'",
+              "'bob'",
+              "17"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 100 alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "100",
+              "['alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 100 bob,dave,alice exact 34,33,33",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[34, 33, 33]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "100",
+              "['bob', 'dave', 'alice']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice dave 85",
+        "out": [
+          "settle alice -> dave 85"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'dave'",
+              "85"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1000 alice,dave,bob,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1000",
+              "['alice', 'dave', 'bob', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob alice 237",
+        "out": [
+          "settle bob -> alice 237"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'alice'",
+              "237"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense dave 3 dave,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'dave'",
+              "3",
+              "['dave', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 1 alice,bob,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "1",
+              "['alice', 'bob', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle dave carol 139",
+        "out": [
+          "settle dave -> carol 139"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'dave'",
+              "'carol'",
+              "139"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 1 bob,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "1",
+              "['bob', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice -815"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-815"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=-21 carol=-743 dave=-51"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=-21 carol=-743 dave=-51'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob 535"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "535"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=21 carol=482 dave=32"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=21 carol=482 dave=32'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol 122"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "122"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol alice=743 bob=-482 dave=-139"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "'alice=743 bob=-482 dave=-139'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net dave",
+        "out": [
+          "net dave 158"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "158"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal dave",
+        "out": [
+          "bal dave alice=51 bob=-32 carol=139"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "'alice=51 bob=-32 carol=139'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-058",
+    "level": 1,
+    "name": "Random ledger 23",
+    "sample": false,
+    "input": "New\nUser alice,bob\nExpense alice 999 alice equal\nExpense bob 5000 bob,alice percent 50,50\nSettle alice bob 380\nExpense alice 3 alice,bob percent 50,50\nSettle bob alice 375\nExpense alice 5000 alice,bob percent 50,50\nExpense alice 1000 alice,bob equal\nExpense bob 5000 alice,bob equal\nExpense alice 3 bob,alice percent 50,50\nExpense alice 101 bob,alice exact 51,50\nExpense bob 3 alice,bob percent 50,50\nNet alice\nBal alice\nNet bob\nBal bob",
+    "expected": "settle alice -> bob 380\nsettle bob -> alice 375\nnet alice -1943\nbal alice bob=-1943\nnet bob 1943\nbal bob alice=1943",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 999 alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "999",
+              "['alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 5000 bob,alice percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "5000",
+              "['bob', 'alice']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle alice bob 380",
+        "out": [
+          "settle alice -> bob 380"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'alice'",
+              "'bob'",
+              "380"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 3 alice,bob percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "3",
+              "['alice', 'bob']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob alice 375",
+        "out": [
+          "settle bob -> alice 375"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'alice'",
+              "375"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 5000 alice,bob percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "5000",
+              "['alice', 'bob']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1000 alice,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1000",
+              "['alice', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 5000 alice,bob equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "5000",
+              "['alice', 'bob']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 3 bob,alice percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "3",
+              "['bob', 'alice']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 101 bob,alice exact 51,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[51, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "101",
+              "['bob', 'alice']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 3 alice,bob percent 50,50",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[50, 50]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "3",
+              "['alice', 'bob']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice -1943"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "-1943"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=-1943"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=-1943'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob 1943"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "1943"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=1943"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=1943'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-059",
+    "level": 1,
+    "name": "Random ledger 24",
+    "sample": false,
+    "input": "New\nUser alice,bob,carol,dave\nExpense dave 999 dave,bob,alice,carol equal\nExpense bob 100 alice,dave weighted 1,2\nExpense alice 5000 dave equal\nSettle bob carol 383\nExpense alice 3 alice weighted 5\nExpense carol 5000 bob,dave weighted 2,4\nExpense alice 1000 alice,dave,bob exact 334,333,333\nExpense dave 101 dave,bob,carol percent 34,33,33\nExpense dave 101 carol,dave,alice equal\nNet alice\nBal alice\nNet bob\nBal bob\nNet carol\nBal carol\nNet dave\nBal dave",
+    "expected": "settle bob -> carol 383\nnet alice 5349\nbal alice bob=299 dave=5050\nnet bob -1800\nbal bob alice=-299 carol=-1284 dave=-217\nnet carol 4301\nbal carol bob=1284 dave=3017\nnet dave -7850\nbal dave alice=-5050 bob=217 carol=-3017",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "User alice,bob,carol,dave",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'alice'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'bob'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'carol'"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_user",
+            "args": [
+              "'dave'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense dave 999 dave,bob,alice,carol equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'dave'",
+              "999",
+              "['dave', 'bob', 'alice', 'carol']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense bob 100 alice,dave weighted 1,2",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'bob'",
+              "100",
+              "['alice', 'dave']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 5000 dave equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "5000",
+              "['dave']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Settle bob carol 383",
+        "out": [
+          "settle bob -> carol 383"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "settle",
+            "args": [
+              "'bob'",
+              "'carol'",
+              "383"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 3 alice weighted 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "3",
+              "['alice']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense carol 5000 bob,dave weighted 2,4",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'carol'",
+              "5000",
+              "['bob', 'dave']",
+              "<WeightedSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense alice 1000 alice,dave,bob exact 334,333,333",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExactSplit",
+            "method": "__init__",
+            "args": [
+              "[334, 333, 333]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'alice'",
+              "1000",
+              "['alice', 'dave', 'bob']",
+              "<ExactSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense dave 101 dave,bob,carol percent 34,33,33",
+        "out": [],
+        "calls": [
+          {
+            "target": "PercentSplit",
+            "method": "__init__",
+            "args": [
+              "[34, 33, 33]"
+            ],
+            "returns": null
+          },
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'dave'",
+              "101",
+              "['dave', 'bob', 'carol']",
+              "<PercentSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Expense dave 101 carol,dave,alice equal",
+        "out": [],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "add_expense",
+            "args": [
+              "'dave'",
+              "101",
+              "['carol', 'dave', 'alice']",
+              "<EqualSplit>"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Net alice",
+        "out": [
+          "net alice 5349"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "5349"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal alice",
+        "out": [
+          "bal alice bob=299 dave=5050"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'alice'"
+            ],
+            "returns": "'bob=299 dave=5050'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net bob",
+        "out": [
+          "net bob -1800"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "-1800"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal bob",
+        "out": [
+          "bal bob alice=-299 carol=-1284 dave=-217"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "'alice=-299 carol=-1284 dave=-217'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net carol",
+        "out": [
+          "net carol 4301"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "4301"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal carol",
+        "out": [
+          "bal carol bob=1284 dave=3017"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'carol'"
+            ],
+            "returns": "'bob=1284 dave=3017'"
+          }
+        ]
+      },
+      {
+        "cmd": "Net dave",
+        "out": [
+          "net dave -7850"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "net",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "-7850"
+          }
+        ]
+      },
+      {
+        "cmd": "Bal dave",
+        "out": [
+          "bal dave alice=-5050 bob=217 carol=-3017"
+        ],
+        "calls": [
+          {
+            "target": "ExpenseSharing",
+            "method": "balances",
+            "args": [
+              "'dave'"
+            ],
+            "returns": "'alice=-5050 bob=217 carol=-3017'"
           }
         ]
       }
