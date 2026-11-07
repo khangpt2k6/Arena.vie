@@ -19,10 +19,8 @@ class Scheduler:
     def cancel(self, meeting_id: str) -> bool:
         raise NotImplementedError
 
-    def move(self, meeting_id: str, start: int, end: int) -> str | None:
-        raise NotImplementedError
-
     def availability(self, start: int, end: int, attendees: int) -> list:
+        """Ids of every room that can take this meeting, sorted."""
         raise NotImplementedError
 
     def schedule(self, room_id: str) -> list:

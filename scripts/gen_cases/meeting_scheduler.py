@@ -2,6 +2,9 @@
 
 Commands: New | Room id capacity | Book id start end attendees |
 Cancel id | Move id start end | Avail start end attendees | Sched roomId
+
+Part 2 adds move, so a case that sends a Move line is level 2 and every
+other case is level 1.
 """
 
 
@@ -178,10 +181,47 @@ def fuzz(rng, count):
     return made
 
 
+def fuzz_without_moves(rng, count):
+    """Part 1 runs: books, cancels and queries, never a move."""
+    made = []
+    rooms = ["ra", "rb", "rc"]
+    for index in range(count):
+        lines = ["New"]
+        for room in rooms:
+            lines.append("Room %s %d" % (room, rng.choice([0, 1, 2, 4, 8])))
+        live = []
+        used = 0
+        for _step in range(rng.randint(14, 26)):
+            roll = rng.random()
+            start = rng.randint(8, 16)
+            end = start + rng.choice([0, 1, 1, 2, 3])
+            if roll < 0.50:
+                meeting = "m%d" % used
+                used += 1
+                lines.append("Book %s %d %d %d" % (
+                    meeting, start, end, rng.choice([0, 1, 2, 3, 5, 9])))
+                live.append(meeting)
+            elif roll < 0.68 and live:
+                lines.append("Cancel %s" % live.pop(rng.randrange(len(live))))
+            elif roll < 0.86:
+                lines.append("Avail %d %d %d" % (start, end, rng.choice([1, 2, 5])))
+            else:
+                lines.append("Sched %s" % rng.choice(rooms + ["ghost"]))
+        for room in rooms:
+            lines.append("Sched %s" % room)
+        lines.append("Avail 8 18 1")
+        made.append(("Random booking run without moves %d" % (index + 1), lines))
+    return made
+
+
+def level_of(lines):
+    return 2 if any(line.startswith("Move ") for line in lines) else 1
+
+
 def cases(rng):
     out = []
-    for name, lines in targeted():
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
-    for name, lines in fuzz(rng, 17):
-        out.append({"name": name, "level": 1, "input": "\n".join(lines)})
+    # The original runs come first, so their ids and inputs stay the same.
+    runs = targeted() + fuzz(rng, 17) + fuzz_without_moves(rng, 5)
+    for name, lines in runs:
+        out.append({"name": name, "level": level_of(lines), "input": "\n".join(lines)})
     return out

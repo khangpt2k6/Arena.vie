@@ -1,9 +1,12 @@
 """Hidden cases for date-range.
 
 Commands: New h a b | TryNew h a b | Fmt h | Bounds h | Days h | Has h day |
-Covers a b | Over a b | Touch a b | Cut r a b | Join r a b | Minus a b |
-Shift r a n | TryShift h n | MergeAll a,b,c | Eq a b | Ne a b | EqOther h |
-Keys a,b | Frozen h | Same h
+Over a b | Touch a b | Cut r a b | Join r a b | MergeAll a,b,c | Eq a b |
+Ne a b | EqOther h | Keys a,b | Frozen h | Same h
+
+Part 2 adds merge_all, so a case that sends a MergeAll line is level 2 and
+every other case is level 1. A case's position is its id, so new cases go at
+the end, never in the middle.
 """
 
 VISIBLE = {
@@ -11,12 +14,11 @@ VISIBLE = {
     'Contains is half open at both ends',
     'The constructor refuses an empty range',
     'Touching is not overlapping',
-    'Covers is one sided',
     'Union across a gap reports nothing',
-    'Difference gives zero, one or two pieces',
+    'A range inside another',
     'Merging folds overlapping and touching spans',
+    'Merging nested ranges',
     'A range survives being used',
-    'Shift refuses a non whole number',
     'Equality is by both bounds',
     'Equal to something that is not a range',
     'Equal ranges are the same dictionary key',
@@ -63,13 +65,15 @@ def targeted():
             'New a 1 3', 'New b 5 7', 'Join r a b', 'Join r b a',
             'New c 3 5', 'Join r a c', 'Join r c b',
         ]),
-        ('Covers is one sided', [
-            'New big 1 20', 'New small 5 10', 'Covers big small',
-            'Covers small big', 'Covers big big', 'Over big small',
+        ('A range inside another', [
+            'New big 1 20', 'New small 5 10', 'Over big small',
+            'Over small big', 'Cut r big small', 'Eq r small',
+            'Join j big small', 'Eq j big',
         ]),
-        ('Covers at the exact edges', [
+        ('Sharing an edge day is an overlap', [
             'New a 1 10', 'New b 1 10', 'New c 1 5', 'New d 5 10',
-            'Covers a b', 'Covers a c', 'Covers a d', 'Covers c a',
+            'Over a b', 'Over a c', 'Over a d', 'Over c d', 'Touch c d',
+            'Cut r a c', 'Cut s a d', 'Cut t c d',
         ]),
         ('Intersect and union across every arrangement', [
             'New a 5 10',
@@ -90,37 +94,40 @@ def targeted():
             'New a 2 9', 'New b 5 14', 'Cut x a b', 'Cut y b a', 'Eq x y',
             'Fmt x',
         ]),
-        ('Difference gives zero, one or two pieces', [
-            'New a 1 10', 'New middle 4 6', 'New head 1 4', 'New tail 6 10',
-            'New whole 1 10', 'New wider 0 20', 'New away 20 30',
-            'Minus a middle', 'Minus a head', 'Minus a tail',
-            'Minus a whole', 'Minus a wider', 'Minus a away',
+        ('Union is the same either way', [
+            'New a 1 6', 'New b 4 9', 'Join x a b', 'Join y b a', 'Eq x y',
+            'Days x', 'Fmt x',
         ]),
-        ('Difference against a touching range', [
-            'New a 5 10', 'New low 1 5', 'New high 10 15', 'Minus a low',
-            'Minus a high', 'Same a',
+        ('Touching works in both directions', [
+            'New a 5 10', 'New low 1 5', 'New high 10 15', 'Touch a low',
+            'Touch low a', 'Touch a high', 'Touch high a', 'Touch low high',
+            'Join r low a', 'Join s a high', 'Same a',
         ]),
-        ('Difference when the cut hangs off one end', [
-            'New a 5 10', 'New low 1 7', 'New high 8 20', 'Minus a low',
-            'Minus a high',
+        ('Intersect when one range hangs off an end', [
+            'New a 5 10', 'New low 1 7', 'New high 8 20', 'Cut r a low',
+            'Cut s a high', 'Days r', 'Days s', 'Has r 7', 'Has s 8',
         ]),
-        ('Difference of a one day range', [
-            'New a 5 6', 'New same 5 6', 'New other 6 7', 'Minus a same',
-            'Minus a other',
+        ('Two one day ranges', [
+            'New a 5 6', 'New same 5 6', 'New next 6 7', 'Over a same',
+            'Cut r a same', 'Eq r a', 'Over a next', 'Touch a next',
+            'Join j a next', 'Days j',
         ]),
-        ('Shift keeps the length', [
-            'New a 3 8', 'Days a', 'Shift b a 10', 'Bounds b', 'Days b',
-            'Shift c a -10', 'Bounds c', 'Days c', 'Same a',
+        ('Results are new ranges with their own bounds', [
+            'New a 3 8', 'New b 6 12', 'Cut c a b', 'Bounds c', 'Days c',
+            'Join d a b', 'Bounds d', 'Days d', 'Same a', 'Same b',
         ]),
-        ('Shift by zero is an equal range', [
-            'New a 3 8', 'Shift b a 0', 'Eq a b', 'Fmt b', 'Same a',
+        ('Joining neighbours one by one', [
+            'New a 0 3', 'New b 3 6', 'New c 6 9', 'Join ab a b',
+            'Join abc ab c', 'Days abc', 'Touch a c', 'Join x a c',
         ]),
-        ('Shift refuses a non whole number', [
-            'New a 3 8', 'TryShift a 5', 'TryShift a -5', 'Fmt a',
+        ('Negative ranges overlap and join', [
+            'New a -10 -4', 'New b -6 0', 'New c 0 3', 'Over a b',
+            'Cut r a b', 'Join s a b', 'Touch b c', 'Join t b c',
+            'Over a c', 'Join u a c',
         ]),
-        ('Shifted ranges touch the original', [
-            'New a 1 5', 'Shift b a 4', 'Touch a b', 'Over a b',
-            'Join r a b', 'Days r',
+        ('Neighbours touch and join', [
+            'New a 1 5', 'New b 5 9', 'Touch a b', 'Touch b a', 'Over a b',
+            'Join r a b', 'Days r', 'Cut x a b',
         ]),
         ('Merging folds overlapping and touching spans', [
             'New a 1 4', 'New b 4 9', 'New c 20 25', 'New d 22 30',
@@ -174,24 +181,38 @@ def targeted():
         ]),
         ('A range survives being used', [
             'New a 1 10', 'New b 5 20', 'Cut x a b', 'Join y a b',
-            'Minus a b', 'Shift z a 3', 'MergeAll a,b', 'Frozen a',
-            'Same a', 'Bounds a',
+            'Over a b', 'Touch a b', 'Frozen a', 'Same a', 'Bounds a',
         ]),
         ('A long span and a short one', [
             'New long -1000 1000', 'New short 0 1', 'Days long',
-            'Covers long short', 'Cut r long short', 'Minus long short',
+            'Over long short', 'Has long 999', 'Cut r long short',
             'Join j long short', 'Eq j long',
         ]),
     ]
 
 
-def fuzz(rng, count):
+def more_merges():
+    """Added with Part 2. They come after the fuzz runs so no id moves."""
+    return [
+        ('Merging the same range many times', [
+            'New a 2 5', 'New b 2 5', 'New c 5 6', 'MergeAll a,b,a,b',
+            'MergeAll c,a,b', 'Keys a,b,c',
+        ]),
+        ('One wide range swallows the small ones', [
+            'New a 3 4', 'New b 6 7', 'New c 9 10', 'New all 0 20',
+            'MergeAll a,b,c,all', 'MergeAll all,c,b,a',
+        ]),
+    ]
+
+
+def fuzz(rng, count, merge):
+    """Random runs. Part 1 runs never merge, Part 2 runs end with a merge."""
     made = []
     bounds = [-12, -5, -1, 0, 1, 2, 3, 5, 7, 8, 11, 14, 20]
     for index in range(count):
         names = []
         lines = []
-        for slot in range(rng.randint(3, 5)):
+        for slot in range(rng.randint(4, 7) if merge else rng.randint(3, 5)):
             start = rng.choice(bounds)
             end = start + rng.choice([1, 1, 2, 3, 5, 9])
             name = 'r%d' % slot
@@ -201,48 +222,45 @@ def fuzz(rng, count):
         for _step in range(rng.randint(12, 22)):
             roll = rng.random()
             a, b = rng.choice(names), rng.choice(names)
-            if roll < 0.14:
+            if roll < 0.18:
                 lines.append('Over %s %s' % (a, b))
-            elif roll < 0.24:
+            elif roll < 0.32:
                 lines.append('Touch %s %s' % (a, b))
-            elif roll < 0.34:
-                lines.append('Covers %s %s' % (a, b))
-            elif roll < 0.46:
-                target = 'c%d' % built
+            elif roll < 0.50:
+                lines.append('Cut c%d %s %s' % (built, a, b))
                 built += 1
-                lines.append('Cut %s %s %s' % (target, a, b))
-            elif roll < 0.58:
-                target = 'u%d' % built
+            elif roll < 0.68:
+                lines.append('Join u%d %s %s' % (built, a, b))
                 built += 1
-                lines.append('Join %s %s %s' % (target, a, b))
-            elif roll < 0.72:
-                lines.append('Minus %s %s' % (a, b))
             elif roll < 0.80:
-                target = 's%d' % built
-                built += 1
-                lines.append('Shift %s %s %d' % (target, a, rng.choice([-7, -2, 0, 4, 9])))
-                names.append(target)
-            elif roll < 0.88:
                 lines.append('Has %s %d' % (a, rng.choice(bounds)))
-            elif roll < 0.94:
+            elif roll < 0.90:
                 lines.append('Eq %s %s' % (a, b))
             else:
                 lines.append('Days %s' % a)
-        lines.append('MergeAll ' + ','.join(names))
+        if merge:
+            shuffled = names[:]
+            rng.shuffle(shuffled)
+            lines.append('MergeAll ' + ','.join(names))
+            lines.append('MergeAll ' + ','.join(shuffled))
         lines.append('Keys ' + ','.join(names))
-        made.append(('Random interval algebra %d' % (index + 1), lines))
+        title = 'Random merge %d' if merge else 'Random interval algebra %d'
+        made.append((title % (index + 1), lines))
     return made
+
+
+def level_of(lines):
+    return 2 if any(line.startswith('MergeAll ') for line in lines) else 1
 
 
 def cases(rng):
     out = []
-    for name, lines in targeted():
+    runs = targeted() + fuzz(rng, 7, False) + fuzz(rng, 7, True) + more_merges()
+    for name, lines in runs:
         out.append({
             'name': name,
-            'level': 1,
+            'level': level_of(lines),
             'sample': name in VISIBLE,
             'input': '\n'.join(lines),
         })
-    for name, lines in fuzz(rng, 14):
-        out.append({'name': name, 'level': 1, 'input': '\n'.join(lines)})
     return out

@@ -2,10 +2,10 @@
   {
     "id": "ex-scheduler-api",
     "level": 1,
-    "name": "A room, a booking, a move and a cancel",
+    "name": "Smallest room first, then a cancel",
     "sample": true,
-    "input": "New\nRoom r1 10\nBook m1 9 10 8\nSched r1\nMove m1 11 12\nAvail 9 10 8\nCancel m1",
-    "expected": "room r1 true\nbook m1 r1\nsched r1 m1 9-10\nmove m1 r1\navail r1\ncancel m1 true",
+    "input": "New\nRoom big 10\nRoom small 4\nBook m1 9 10 3\nBook m2 9 11 3\nAvail 10 11 2\nSched big\nCancel m1\nAvail 9 10 2",
+    "expected": "room big true\nroom small true\nbook m1 small\nbook m2 big\navail small\nsched big m2 9-11\ncancel m1 true\navail small",
     "steps": [
       {
         "cmd": "New",
@@ -20,16 +20,16 @@
         ]
       },
       {
-        "cmd": "Room r1 10",
+        "cmd": "Room big 10",
         "out": [
-          "room r1 true"
+          "room big true"
         ],
         "calls": [
           {
             "target": "Scheduler",
             "method": "add_room",
             "args": [
-              "'r1'",
+              "'big'",
               "10"
             ],
             "returns": "True"
@@ -37,9 +37,26 @@
         ]
       },
       {
-        "cmd": "Book m1 9 10 8",
+        "cmd": "Room small 4",
         "out": [
-          "book m1 r1"
+          "room small true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'small'",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m1 9 10 3",
+        "out": [
+          "book m1 small"
         ],
         "calls": [
           {
@@ -49,61 +66,62 @@
               "'m1'",
               "9",
               "10",
-              "8"
+              "3"
             ],
-            "returns": "'r1'"
+            "returns": "'small'"
           }
         ]
       },
       {
-        "cmd": "Sched r1",
+        "cmd": "Book m2 9 11 3",
         "out": [
-          "sched r1 m1 9-10"
+          "book m2 big"
         ],
         "calls": [
           {
             "target": "Scheduler",
-            "method": "schedule",
+            "method": "book",
             "args": [
-              "'r1'"
-            ],
-            "returns": "['m1 9-10']"
-          }
-        ]
-      },
-      {
-        "cmd": "Move m1 11 12",
-        "out": [
-          "move m1 r1"
-        ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
+              "'m2'",
+              "9",
               "11",
-              "12"
+              "3"
             ],
-            "returns": "'r1'"
+            "returns": "'big'"
           }
         ]
       },
       {
-        "cmd": "Avail 9 10 8",
+        "cmd": "Avail 10 11 2",
         "out": [
-          "avail r1"
+          "avail small"
         ],
         "calls": [
           {
             "target": "Scheduler",
             "method": "availability",
             "args": [
-              "9",
               "10",
-              "8"
+              "11",
+              "2"
             ],
-            "returns": "['r1']"
+            "returns": "['small']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched big",
+        "out": [
+          "sched big m2 9-11"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'big'"
+            ],
+            "returns": "['m2 9-11']"
           }
         ]
       },
@@ -120,6 +138,24 @@
               "'m1'"
             ],
             "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 9 10 2",
+        "out": [
+          "avail small"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "9",
+              "10",
+              "2"
+            ],
+            "returns": "['small']"
           }
         ]
       }
@@ -1286,8 +1322,158 @@
     ]
   },
   {
+    "id": "move-example",
+    "level": 2,
+    "name": "Move a meeting, and a move that cannot land",
+    "sample": true,
+    "input": "New\nRoom a 4\nRoom b 8\nBook m1 9 11 4\nBook m2 13 14 4\nMove m1 10 12\nMove m1 13 14\nBook m3 9 10 8\nMove m3 13 14\nSched b",
+    "expected": "room a true\nroom b true\nbook m1 a\nbook m2 a\nmove m1 a\nmove m1 b\nbook m3 b\nmove m3 none\nsched b m3 9-10 | m1 13-14",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Room a 4",
+        "out": [
+          "room a true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'a'",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Room b 8",
+        "out": [
+          "room b true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'b'",
+              "8"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m1 9 11 4",
+        "out": [
+          "book m1 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "9",
+              "11",
+              "4"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m2 13 14 4",
+        "out": [
+          "book m2 a"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "13",
+              "14",
+              "4"
+            ],
+            "returns": "'a'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move m1 10 12",
+        "out": [
+          "move m1 a"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Move m1 13 14",
+        "out": [
+          "move m1 b"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Book m3 9 10 8",
+        "out": [
+          "book m3 b"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "9",
+              "10",
+              "8"
+            ],
+            "returns": "'b'"
+          }
+        ]
+      },
+      {
+        "cmd": "Move m3 13 14",
+        "out": [
+          "move m3 none"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Sched b",
+        "out": [
+          "sched b m3 9-10 | m1 13-14"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'b'"
+            ],
+            "returns": "['m3 9-10', 'm1 13-14']"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "move-to-a-new-time",
-    "level": 1,
+    "level": 2,
     "name": "Moving a meeting can change its room",
     "sample": true,
     "input": "New\nRoom small 4\nRoom mid 8\nBook m1 9 10 4\nBook m2 11 12 4\nMove m1 11 12\nSched small\nSched mid",
@@ -1382,18 +1568,7 @@
         "out": [
           "move m1 mid"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "11",
-              "12"
-            ],
-            "returns": "'mid'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched small",
@@ -1431,7 +1606,7 @@
   },
   {
     "id": "move-does-not-clash-with-itself",
-    "level": 1,
+    "level": 2,
     "name": "A meeting never blocks its own move",
     "sample": false,
     "input": "New\nRoom a 4\nBook m1 9 12 4\nMove m1 10 11\nSched a\nMove m1 9 12\nSched a",
@@ -1490,18 +1665,7 @@
         "out": [
           "move m1 a"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "10",
-              "11"
-            ],
-            "returns": "'a'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched a",
@@ -1524,18 +1688,7 @@
         "out": [
           "move m1 a"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "9",
-              "12"
-            ],
-            "returns": "'a'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched a",
@@ -1557,7 +1710,7 @@
   },
   {
     "id": "failed-move-changes-nothing",
-    "level": 1,
+    "level": 2,
     "name": "A move that cannot land leaves the meeting alone",
     "sample": false,
     "input": "New\nRoom a 4\nBook m1 9 10 4\nBook m2 13 14 4\nMove m1 13 14\nMove m1 14 13\nMove zzz 15 16\nSched a",
@@ -1635,54 +1788,21 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "13",
-              "14"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move m1 14 13",
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "14",
-              "13"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move zzz 15 16",
         "out": [
           "move zzz none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'zzz'",
-              "15",
-              "16"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched a",
@@ -4526,7 +4646,7 @@
   },
   {
     "id": "g-022",
-    "level": 1,
+    "level": 2,
     "name": "Move inside the same room over its own slot",
     "sample": false,
     "input": "New\nRoom r1 4\nBook m1 9 12 1\nMove m1 10 11\nSched r1\nMove m1 9 12\nSched r1",
@@ -4585,18 +4705,7 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "10",
-              "11"
-            ],
-            "returns": "'r1'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -4619,18 +4728,7 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "9",
-              "12"
-            ],
-            "returns": "'r1'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -4652,7 +4750,7 @@
   },
   {
     "id": "g-023",
-    "level": 1,
+    "level": 2,
     "name": "Move to a completely different time",
     "sample": false,
     "input": "New\nRoom r1 4\nBook m1 9 10 1\nMove m1 15 16\nSched r1\nAvail 9 10 1",
@@ -4711,18 +4809,7 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "15",
-              "16"
-            ],
-            "returns": "'r1'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -4762,7 +4849,7 @@
   },
   {
     "id": "g-024",
-    "level": 1,
+    "level": 2,
     "name": "A move that cannot fit leaves the meeting alone",
     "sample": false,
     "input": "New\nRoom r1 4\nBook m1 9 10 1\nBook m2 11 12 1\nMove m1 11 12\nSched r1\nMove m1 11 11\nSched r1",
@@ -4840,18 +4927,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "11",
-              "12"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -4874,18 +4950,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "11",
-              "11"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -4907,7 +4972,7 @@
   },
   {
     "id": "g-025",
-    "level": 1,
+    "level": 2,
     "name": "Move of an unknown meeting",
     "sample": false,
     "input": "New\nRoom r1 4\nMove ghost 9 10\nBook m1 9 10 1\nCancel m1\nMove m1 9 10\nSched r1",
@@ -4947,18 +5012,7 @@
         "out": [
           "move ghost none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'ghost'",
-              "9",
-              "10"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m1 9 10 1",
@@ -5000,18 +5054,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "9",
-              "10"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -5033,7 +5076,7 @@
   },
   {
     "id": "g-026",
-    "level": 1,
+    "level": 2,
     "name": "A move may land in another room",
     "sample": false,
     "input": "New\nRoom small 2\nRoom big 9\nBook m1 9 10 1\nBook m2 11 12 1\nMove m2 9 10\nSched small\nSched big",
@@ -5128,18 +5171,7 @@
         "out": [
           "move m2 big"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m2'",
-              "9",
-              "10"
-            ],
-            "returns": "'big'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched small",
@@ -5177,7 +5209,7 @@
   },
   {
     "id": "g-027",
-    "level": 1,
+    "level": 2,
     "name": "A move keeps the attendee count",
     "sample": false,
     "input": "New\nRoom small 2\nRoom big 8\nBook m1 9 10 5\nSched big\nMove m1 13 14\nSched big\nSched small",
@@ -5269,18 +5301,7 @@
         "out": [
           "move m1 big"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "13",
-              "14"
-            ],
-            "returns": "'big'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched big",
@@ -5318,7 +5339,7 @@
   },
   {
     "id": "g-028",
-    "level": 1,
+    "level": 2,
     "name": "Moving back and forth",
     "sample": false,
     "input": "New\nRoom r1 4\nBook m1 9 10 1\nMove m1 10 11\nMove m1 11 12\nMove m1 9 10\nSched r1",
@@ -5377,54 +5398,21 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "10",
-              "11"
-            ],
-            "returns": "'r1'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move m1 11 12",
         "out": [
           "move m1 r1"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "11",
-              "12"
-            ],
-            "returns": "'r1'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move m1 9 10",
         "out": [
           "move m1 r1"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "9",
-              "10"
-            ],
-            "returns": "'r1'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched r1",
@@ -5446,7 +5434,7 @@
   },
   {
     "id": "g-029",
-    "level": 1,
+    "level": 2,
     "name": "A failed move does not free the old slot",
     "sample": false,
     "input": "New\nRoom r1 4\nBook m1 9 10 1\nMove m1 9 9\nAvail 9 10 1\nSched r1\nBook m2 9 10 1\nSched r1",
@@ -5505,18 +5493,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "9",
-              "9"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 9 10 1",
@@ -6175,7 +6152,7 @@
   },
   {
     "id": "g-034",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 1",
     "sample": false,
     "input": "New\nRoom ra 2\nRoom rb 2\nRoom rc 4\nBook m0 16 17 5\nMove m0 8 9\nAvail 12 13 1\nBook m1 8 9 1\nCancel m0\nSched ghost\nBook m2 8 11 3\nCancel m1\nMove m2 11 11\nAvail 8 11 5\nAvail 14 16 5\nAvail 15 17 2\nBook m3 8 9 9\nBook m4 16 19 2\nAvail 10 10 5\nBook m5 10 12 5\nMove m4 16 19\nBook m6 12 13 0\nAvail 15 16 2\nBook m7 11 12 3\nAvail 15 15 2\nBook m8 8 8 3\nBook m9 11 13 3\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -6183,7 +6160,7 @@
   },
   {
     "id": "g-035",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 2",
     "sample": false,
     "input": "New\nRoom ra 1\nRoom rb 1\nRoom rc 4\nAvail 15 15 5\nSched ghost\nBook m0 10 10 0\nSched ghost\nCancel m0\nAvail 13 16 2\nAvail 16 17 1\nBook m1 11 12 0\nBook m2 13 14 5\nBook m3 14 16 2\nAvail 15 15 1\nMove m1 13 14\nAvail 16 18 2\nAvail 13 15 1\nBook m4 16 17 5\nMove m2 15 17\nMove m4 15 16\nBook m5 10 11 2\nAvail 10 12 1\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -6453,18 +6430,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "13",
-              "14"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 16 18 2",
@@ -6526,36 +6492,14 @@
         "out": [
           "move m2 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m2'",
-              "15",
-              "17"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move m4 15 16",
         "out": [
           "move m4 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m4'",
-              "15",
-              "16"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m5 10 11 2",
@@ -6664,7 +6608,7 @@
   },
   {
     "id": "g-036",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 3",
     "sample": false,
     "input": "New\nRoom ra 8\nRoom rb 4\nRoom rc 0\nAvail 15 18 2\nBook m0 10 10 1\nMove m0 12 15\nSched rc\nBook m1 9 11 0\nMove m1 15 17\nBook m2 14 17 5\nMove m0 16 17\nBook m3 11 11 0\nCancel m0\nBook m4 14 16 2\nAvail 11 13 1\nCancel m1\nBook m5 16 18 9\nBook m6 8 9 1\nBook m7 15 16 0\nBook m8 14 17 3\nCancel m6\nBook m9 13 16 5\nBook m10 8 9 5\nBook m11 10 12 2\nMove m10 8 9\nBook m12 12 13 1\nCancel m10\nBook m13 16 17 0\nAvail 13 13 1\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -6672,7 +6616,7 @@
   },
   {
     "id": "g-037",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 4",
     "sample": false,
     "input": "New\nRoom ra 4\nRoom rb 8\nRoom rc 1\nBook m0 16 18 5\nBook m1 13 15 3\nCancel m0\nBook m2 8 11 1\nAvail 8 10 1\nBook m3 16 17 9\nSched rc\nBook m4 11 12 1\nCancel m1\nSched ghost\nAvail 10 13 1\nBook m5 13 16 1\nBook m6 15 16 1\nCancel m4\nSched rb\nBook m7 10 13 5\nAvail 12 13 1\nAvail 16 18 5\nMove m6 15 16\nAvail 10 11 1\nBook m8 10 12 0\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -7066,18 +7010,7 @@
         "out": [
           "move m6 ra"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m6'",
-              "15",
-              "16"
-            ],
-            "returns": "'ra'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 10 11 1",
@@ -7186,7 +7119,7 @@
   },
   {
     "id": "g-038",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 5",
     "sample": false,
     "input": "New\nRoom ra 0\nRoom rb 4\nRoom rc 8\nAvail 15 18 1\nBook m0 8 8 5\nBook m1 10 13 5\nCancel m0\nMove m1 10 12\nAvail 10 13 1\nSched ra\nAvail 16 19 5\nCancel m1\nBook m2 10 12 9\nBook m3 14 15 5\nCancel m3\nBook m4 14 14 0\nBook m5 16 17 0\nAvail 10 12 1\nAvail 8 8 2\nBook m6 8 9 2\nMove m2 13 14\nBook m7 16 17 5\nAvail 14 17 1\nSched ra\nAvail 9 10 2\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -7332,18 +7265,7 @@
         "out": [
           "move m1 rc"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "10",
-              "12"
-            ],
-            "returns": "'rc'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 10 13 1",
@@ -7565,18 +7487,7 @@
         "out": [
           "move m2 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m2'",
-              "13",
-              "14"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m7 16 17 5",
@@ -8580,7 +8491,7 @@
   },
   {
     "id": "g-041",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 8",
     "sample": false,
     "input": "New\nRoom ra 2\nRoom rb 8\nRoom rc 1\nAvail 9 12 2\nAvail 15 17 1\nSched rc\nAvail 14 17 2\nAvail 15 17 1\nSched rc\nBook m0 12 14 5\nBook m1 9 10 1\nBook m2 8 11 2\nBook m3 12 14 2\nBook m4 9 10 0\nMove m1 14 16\nBook m5 8 11 3\nAvail 15 16 2\nMove m4 9 12\nAvail 10 11 5\nAvail 15 18 1\nBook m6 11 11 3\nAvail 12 15 5\nSched rc\nBook m7 9 10 0\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -8853,18 +8764,7 @@
         "out": [
           "move m1 rc"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "14",
-              "16"
-            ],
-            "returns": "'rc'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m5 8 11 3",
@@ -8908,18 +8808,7 @@
         "out": [
           "move m4 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m4'",
-              "9",
-              "12"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 10 11 5",
@@ -9099,7 +8988,7 @@
   },
   {
     "id": "g-042",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 9",
     "sample": false,
     "input": "New\nRoom ra 0\nRoom rb 4\nRoom rc 8\nBook m0 16 17 1\nAvail 13 13 2\nBook m1 13 13 1\nCancel m1\nCancel m0\nAvail 11 11 1\nBook m2 13 14 0\nBook m3 14 15 3\nSched ra\nCancel m3\nMove m2 8 11\nSched rb\nMove m2 13 14\nAvail 11 14 5\nBook m4 11 14 9\nAvail 12 15 5\nSched ghost\nAvail 8 8 1\nBook m5 16 16 5\nMove m5 8 8\nSched rc\nMove m5 14 15\nAvail 15 15 1\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -9107,7 +8996,7 @@
   },
   {
     "id": "g-043",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 10",
     "sample": false,
     "input": "New\nRoom ra 1\nRoom rb 8\nRoom rc 2\nAvail 15 18 1\nBook m0 10 11 0\nMove m0 8 10\nAvail 14 15 1\nBook m1 8 10 5\nBook m2 9 12 2\nAvail 16 19 1\nMove m1 11 14\nBook m3 10 11 0\nBook m4 10 10 3\nBook m5 9 10 1\nBook m6 8 8 5\nBook m7 9 12 2\nMove m4 8 9\nBook m8 9 12 1\nMove m2 12 15\nBook m9 13 14 9\nAvail 12 12 1\nSched ra\nMove m8 15 18\nCancel m4\nAvail 10 13 1\nCancel m0\nAvail 15 17 5\nBook m10 16 17 1\nBook m11 9 11 2\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -9115,7 +9004,7 @@
   },
   {
     "id": "g-044",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 11",
     "sample": false,
     "input": "New\nRoom ra 8\nRoom rb 8\nRoom rc 0\nAvail 14 15 2\nAvail 14 15 1\nBook m0 11 14 1\nMove m0 8 8\nAvail 15 15 1\nMove m0 10 13\nMove m0 13 13\nAvail 13 15 5\nSched ghost\nBook m1 10 10 9\nCancel m0\nMove m1 16 19\nSched rb\nBook m2 14 17 1\nBook m3 12 14 5\nAvail 15 18 2\nBook m4 13 14 3\nBook m5 10 12 2\nSched ra\nBook m6 12 15 2\nBook m7 12 14 3\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -9244,18 +9133,7 @@
         "out": [
           "move m0 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "8",
-              "8"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 15 15 1",
@@ -9280,36 +9158,14 @@
         "out": [
           "move m0 ra"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "10",
-              "13"
-            ],
-            "returns": "'ra'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move m0 13 13",
         "out": [
           "move m0 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "13",
-              "13"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Avail 13 15 5",
@@ -9385,18 +9241,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "16",
-              "19"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched rb",
@@ -9632,7 +9477,7 @@
   },
   {
     "id": "g-045",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 12",
     "sample": false,
     "input": "New\nRoom ra 1\nRoom rb 1\nRoom rc 0\nBook m0 11 11 2\nAvail 9 12 5\nCancel m0\nSched ghost\nBook m1 9 10 1\nMove m1 12 13\nBook m2 13 13 5\nMove m1 11 12\nCancel m1\nAvail 10 12 2\nBook m3 8 8 1\nBook m4 12 14 1\nBook m5 12 14 0\nSched rc\nMove m2 12 13\nBook m6 13 14 2\nAvail 14 14 5\nBook m7 9 10 9\nBook m8 16 17 0\nAvail 9 10 5\nAvail 12 13 2\nSched rc\nAvail 9 10 1\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -9640,7 +9485,7 @@
   },
   {
     "id": "g-046",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 13",
     "sample": false,
     "input": "New\nRoom ra 8\nRoom rb 1\nRoom rc 2\nSched rc\nBook m0 12 15 0\nBook m1 8 10 0\nBook m2 12 14 9\nBook m3 10 11 0\nCancel m3\nBook m4 10 10 2\nAvail 13 13 2\nCancel m0\nAvail 12 13 1\nMove m1 16 16\nCancel m4\nBook m5 16 17 0\nMove m2 9 11\nSched ghost\nBook m6 8 9 9\nBook m7 14 14 2\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -9893,18 +9738,7 @@
         "out": [
           "move m1 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m1'",
-              "16",
-              "16"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Cancel m4",
@@ -9946,18 +9780,7 @@
         "out": [
           "move m2 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m2'",
-              "9",
-              "11"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched ghost",
@@ -10083,7 +9906,7 @@
   },
   {
     "id": "g-047",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 14",
     "sample": false,
     "input": "New\nRoom ra 1\nRoom rb 4\nRoom rc 1\nBook m0 15 18 5\nBook m1 13 13 1\nSched ra\nBook m2 10 13 5\nSched rc\nMove m2 9 10\nMove m0 12 13\nBook m3 14 15 0\nCancel m2\nSched rc\nCancel m0\nSched ghost\nCancel m1\nSched ra\nAvail 12 15 1\nBook m4 9 9 9\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -10246,36 +10069,14 @@
         "out": [
           "move m2 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m2'",
-              "9",
-              "10"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Move m0 12 13",
         "out": [
           "move m0 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "12",
-              "13"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m3 14 15 0",
@@ -10933,7 +10734,7 @@
   },
   {
     "id": "g-049",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 16",
     "sample": false,
     "input": "New\nRoom ra 0\nRoom rb 8\nRoom rc 1\nBook m0 8 10 0\nBook m1 8 9 2\nBook m2 14 16 5\nSched ra\nMove m0 12 12\nBook m3 8 10 3\nSched ra\nCancel m2\nMove m0 12 13\nSched rc\nCancel m1\nBook m4 9 11 1\nMove m0 10 11\nSched ghost\nMove m3 15 15\nCancel m0\nSched ghost\nMove m4 15 18\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -11080,18 +10881,7 @@
         "out": [
           "move m0 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "12",
-              "12"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m3 8 10 3",
@@ -11149,18 +10939,7 @@
         "out": [
           "move m0 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "12",
-              "13"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched rc",
@@ -11218,18 +10997,7 @@
         "out": [
           "move m0 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m0'",
-              "10",
-              "11"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched ghost",
@@ -11252,18 +11020,7 @@
         "out": [
           "move m3 none"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m3'",
-              "15",
-              "15"
-            ],
-            "returns": "None"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Cancel m0",
@@ -11302,18 +11059,7 @@
         "out": [
           "move m4 rc"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m4'",
-              "15",
-              "18"
-            ],
-            "returns": "'rc'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Sched ra",
@@ -11385,7 +11131,7 @@
   },
   {
     "id": "g-050",
-    "level": 1,
+    "level": 2,
     "name": "Random booking run 17",
     "sample": false,
     "input": "New\nRoom ra 4\nRoom rb 8\nRoom rc 0\nAvail 13 14 1\nAvail 9 10 1\nBook m0 16 17 2\nBook m1 16 17 1\nBook m2 14 14 0\nCancel m0\nBook m3 11 11 3\nBook m4 8 10 3\nSched rc\nAvail 14 16 1\nCancel m2\nBook m5 10 10 2\nSched ra\nMove m4 12 13\nBook m6 10 11 0\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
@@ -11691,18 +11437,7 @@
         "out": [
           "move m4 ra"
         ],
-        "calls": [
-          {
-            "target": "Scheduler",
-            "method": "move",
-            "args": [
-              "'m4'",
-              "12",
-              "13"
-            ],
-            "returns": "'ra'"
-          }
-        ]
+        "calls": []
       },
       {
         "cmd": "Book m6 10 11 0",
@@ -11786,6 +11521,872 @@
               "1"
             ],
             "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-051",
+    "level": 1,
+    "name": "Random booking run without moves 1",
+    "sample": false,
+    "input": "New\nRoom ra 2\nRoom rb 2\nRoom rc 8\nAvail 13 14 5\nAvail 11 13 5\nAvail 14 15 1\nAvail 8 11 1\nSched ra\nAvail 12 12 1\nBook m0 15 15 1\nCancel m0\nAvail 15 18 1\nBook m1 12 13 2\nCancel m1\nAvail 12 15 2\nBook m2 11 13 2\nCancel m2\nBook m3 13 13 3\nCancel m3\nSched rb\nAvail 15 16 5\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
+    "expected": "room ra true\nroom rb true\nroom rc true\navail rc\navail rc\navail ra | rb | rc\navail ra | rb | rc\nsched ra -\navail -\nbook m0 none\ncancel m0 false\navail ra | rb | rc\nbook m1 ra\ncancel m1 true\navail ra | rb | rc\nbook m2 ra\ncancel m2 true\nbook m3 none\ncancel m3 false\nsched rb -\navail rc\nsched ra -\nsched rb -\nsched rc -\navail ra | rb | rc",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Room ra 2",
+        "out": [
+          "room ra true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'ra'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Room rb 2",
+        "out": [
+          "room rb true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'rb'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Room rc 8",
+        "out": [
+          "room rc true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'rc'",
+              "8"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 13 14 5",
+        "out": [
+          "avail rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "13",
+              "14",
+              "5"
+            ],
+            "returns": "['rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 11 13 5",
+        "out": [
+          "avail rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "11",
+              "13",
+              "5"
+            ],
+            "returns": "['rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 14 15 1",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "14",
+              "15",
+              "1"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 8 11 1",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "8",
+              "11",
+              "1"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched ra",
+        "out": [
+          "sched ra -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'ra'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 12 12 1",
+        "out": [
+          "avail -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "12",
+              "12",
+              "1"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m0 15 15 1",
+        "out": [
+          "book m0 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m0'",
+              "15",
+              "15",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m0",
+        "out": [
+          "cancel m0 false"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m0'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 15 18 1",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "15",
+              "18",
+              "1"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m1 12 13 2",
+        "out": [
+          "book m1 ra"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "12",
+              "13",
+              "2"
+            ],
+            "returns": "'ra'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m1",
+        "out": [
+          "cancel m1 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 12 15 2",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "12",
+              "15",
+              "2"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m2 11 13 2",
+        "out": [
+          "book m2 ra"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "11",
+              "13",
+              "2"
+            ],
+            "returns": "'ra'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m2",
+        "out": [
+          "cancel m2 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m2'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m3 13 13 3",
+        "out": [
+          "book m3 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "13",
+              "13",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m3",
+        "out": [
+          "cancel m3 false"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m3'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched rb",
+        "out": [
+          "sched rb -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'rb'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 15 16 5",
+        "out": [
+          "avail rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "15",
+              "16",
+              "5"
+            ],
+            "returns": "['rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched ra",
+        "out": [
+          "sched ra -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'ra'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched rb",
+        "out": [
+          "sched rb -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'rb'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched rc",
+        "out": [
+          "sched rc -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'rc'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 8 18 1",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "8",
+              "18",
+              "1"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-052",
+    "level": 1,
+    "name": "Random booking run without moves 2",
+    "sample": false,
+    "input": "New\nRoom ra 8\nRoom rb 0\nRoom rc 4\nBook m0 16 17 0\nBook m1 9 9 5\nSched rc\nBook m2 11 12 0\nBook m3 16 18 1\nCancel m2\nBook m4 14 14 2\nCancel m1\nAvail 9 10 2\nAvail 14 17 5\nAvail 12 12 5\nBook m5 10 11 9\nBook m6 13 15 1\nSched ghost\nBook m7 11 14 0\nAvail 12 14 2\nBook m8 13 14 9\nBook m9 11 14 5\nSched rc\nBook m10 13 16 3\nBook m11 8 11 0\nBook m12 8 10 3\nBook m13 10 12 1\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
+    "expected": "room ra true\nroom rb true\nroom rc true\nbook m0 none\nbook m1 none\nsched rc -\nbook m2 none\nbook m3 rc\ncancel m2 false\nbook m4 none\ncancel m1 false\navail ra | rc\navail ra\navail -\nbook m5 none\nbook m6 rc\nsched ghost -\nbook m7 none\navail ra\nbook m8 none\nbook m9 ra\nsched rc m6 13-15 | m3 16-18\nbook m10 none\nbook m11 none\nbook m12 rc\nbook m13 rc\nsched ra m9 11-14\nsched rb -\nsched rc m12 8-10 | m13 10-12 | m6 13-15 | m3 16-18\navail -"
+  },
+  {
+    "id": "g-053",
+    "level": 1,
+    "name": "Random booking run without moves 3",
+    "sample": false,
+    "input": "New\nRoom ra 1\nRoom rb 2\nRoom rc 1\nBook m0 8 10 2\nCancel m0\nBook m1 12 14 5\nAvail 12 13 1\nCancel m1\nAvail 11 13 5\nBook m2 15 16 9\nAvail 16 18 1\nBook m3 12 13 2\nBook m4 15 16 9\nBook m5 10 12 1\nBook m6 13 14 2\nCancel m3\nBook m7 15 16 2\nCancel m6\nBook m8 14 15 0\nBook m9 12 12 3\nAvail 14 15 2\nAvail 12 14 2\nCancel m9\nBook m10 13 16 9\nAvail 12 12 1\nBook m11 16 17 3\nSched ghost\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
+    "expected": "room ra true\nroom rb true\nroom rc true\nbook m0 rb\ncancel m0 true\nbook m1 none\navail ra | rb | rc\ncancel m1 false\navail -\nbook m2 none\navail ra | rb | rc\nbook m3 rb\nbook m4 none\nbook m5 ra\nbook m6 rb\ncancel m3 true\nbook m7 rb\ncancel m6 true\nbook m8 none\nbook m9 none\navail rb\navail rb\ncancel m9 false\nbook m10 none\navail -\nbook m11 none\nsched ghost -\nsched ra m5 10-12\nsched rb m7 15-16\nsched rc -\navail rc"
+  },
+  {
+    "id": "g-054",
+    "level": 1,
+    "name": "Random booking run without moves 4",
+    "sample": false,
+    "input": "New\nRoom ra 8\nRoom rb 4\nRoom rc 0\nBook m0 16 19 0\nBook m1 14 14 3\nBook m2 15 15 3\nBook m3 9 11 2\nBook m4 13 13 0\nBook m5 9 10 5\nSched ra\nSched rc\nBook m6 11 12 5\nAvail 13 14 2\nAvail 12 13 2\nBook m7 12 12 5\nCancel m0\nCancel m3\nBook m8 12 15 9\nCancel m4\nSched ra\nBook m9 12 12 5\nBook m10 9 10 0\nBook m11 8 8 5\nAvail 9 10 1\nSched rb\nAvail 14 17 5\nAvail 14 15 1\nBook m12 15 18 0\nBook m13 14 14 0\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
+    "expected": "room ra true\nroom rb true\nroom rc true\nbook m0 none\nbook m1 none\nbook m2 none\nbook m3 rb\nbook m4 none\nbook m5 ra\nsched ra m5 9-10\nsched rc -\nbook m6 ra\navail ra | rb\navail ra | rb\nbook m7 none\ncancel m0 false\ncancel m3 true\nbook m8 none\ncancel m4 false\nsched ra m5 9-10 | m6 11-12\nbook m9 none\nbook m10 none\nbook m11 none\navail rb\nsched rb -\navail ra\navail ra | rb\nbook m12 none\nbook m13 none\nsched ra m5 9-10 | m6 11-12\nsched rb -\nsched rc -\navail rb"
+  },
+  {
+    "id": "g-055",
+    "level": 1,
+    "name": "Random booking run without moves 5",
+    "sample": false,
+    "input": "New\nRoom ra 2\nRoom rb 1\nRoom rc 8\nAvail 8 9 2\nAvail 12 13 1\nBook m0 15 18 2\nCancel m0\nBook m1 15 17 5\nCancel m1\nBook m2 12 14 1\nCancel m2\nAvail 8 9 5\nBook m3 13 15 9\nBook m4 13 15 2\nBook m5 11 12 3\nCancel m4\nCancel m5\nSched ra\nSched rb\nSched rc\nAvail 8 18 1",
+    "expected": "room ra true\nroom rb true\nroom rc true\navail ra | rc\navail ra | rb | rc\nbook m0 ra\ncancel m0 true\nbook m1 rc\ncancel m1 true\nbook m2 rb\ncancel m2 true\navail rc\nbook m3 none\nbook m4 ra\nbook m5 rc\ncancel m4 true\ncancel m5 true\nsched ra -\nsched rb -\nsched rc -\navail ra | rb | rc",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Room ra 2",
+        "out": [
+          "room ra true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'ra'",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Room rb 1",
+        "out": [
+          "room rb true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'rb'",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Room rc 8",
+        "out": [
+          "room rc true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "add_room",
+            "args": [
+              "'rc'",
+              "8"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 8 9 2",
+        "out": [
+          "avail ra | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "8",
+              "9",
+              "2"
+            ],
+            "returns": "['ra', 'rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 12 13 1",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "12",
+              "13",
+              "1"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m0 15 18 2",
+        "out": [
+          "book m0 ra"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m0'",
+              "15",
+              "18",
+              "2"
+            ],
+            "returns": "'ra'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m0",
+        "out": [
+          "cancel m0 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m0'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m1 15 17 5",
+        "out": [
+          "book m1 rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m1'",
+              "15",
+              "17",
+              "5"
+            ],
+            "returns": "'rc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m1",
+        "out": [
+          "cancel m1 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m2 12 14 1",
+        "out": [
+          "book m2 rb"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m2'",
+              "12",
+              "14",
+              "1"
+            ],
+            "returns": "'rb'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m2",
+        "out": [
+          "cancel m2 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m2'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 8 9 5",
+        "out": [
+          "avail rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "8",
+              "9",
+              "5"
+            ],
+            "returns": "['rc']"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m3 13 15 9",
+        "out": [
+          "book m3 none"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m3'",
+              "13",
+              "15",
+              "9"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m4 13 15 2",
+        "out": [
+          "book m4 ra"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m4'",
+              "13",
+              "15",
+              "2"
+            ],
+            "returns": "'ra'"
+          }
+        ]
+      },
+      {
+        "cmd": "Book m5 11 12 3",
+        "out": [
+          "book m5 rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "book",
+            "args": [
+              "'m5'",
+              "11",
+              "12",
+              "3"
+            ],
+            "returns": "'rc'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m4",
+        "out": [
+          "cancel m4 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m4'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel m5",
+        "out": [
+          "cancel m5 true"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "cancel",
+            "args": [
+              "'m5'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched ra",
+        "out": [
+          "sched ra -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'ra'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched rb",
+        "out": [
+          "sched rb -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'rb'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Sched rc",
+        "out": [
+          "sched rc -"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "schedule",
+            "args": [
+              "'rc'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Avail 8 18 1",
+        "out": [
+          "avail ra | rb | rc"
+        ],
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "availability",
+            "args": [
+              "8",
+              "18",
+              "1"
+            ],
+            "returns": "['ra', 'rb', 'rc']"
           }
         ]
       }

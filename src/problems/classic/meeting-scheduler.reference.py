@@ -1,4 +1,6 @@
 class Booking:
+    """One meeting: what it is, when it runs, and which room holds it."""
+
     def __init__(self, meeting_id: str, start: int, end: int, attendees: int):
         self.id = meeting_id
         self.start = start
@@ -36,7 +38,13 @@ class Room:
 
 
 class Scheduler:
-    """Owns allocation policy. It never touches a room's calendar directly."""
+    """Owns the room choice. It never touches a room's calendar directly.
+
+    Every booking goes to the smallest room that can take it, ties broken by
+    room id, and a dict from meeting id to booking makes cancel and move find
+    their meeting at once. A move takes the booking out of its room first, so
+    it cannot clash with itself, and puts it back untouched if nothing fits.
+    """
 
     def __init__(self) -> None:
         self._rooms = {}
@@ -79,11 +87,21 @@ class Scheduler:
         booking.room.detach(booking)
         return True
 
+    def availability(self, start: int, end: int, attendees: int) -> list:
+        if end <= start or attendees <= 0:
+            return []
+        return sorted(room.id for room in self._candidates(start, end, attendees))
+
+    def schedule(self, room_id: str) -> list:
+        room = self._rooms.get(room_id)
+        return [] if room is None else room.timetable()
+
     def move(self, meeting_id: str, start: int, end: int):
         booking = self._meetings.get(meeting_id)
         if booking is None or end <= start:
             return None
         original = booking.room
+        # Out of its room first, so the meeting cannot block its own move.
         original.detach(booking)
         room = self._best(start, end, booking.attendees)
         if room is None:
@@ -94,12 +112,3 @@ class Scheduler:
         booking.end = end
         room.attach(booking)
         return room.id
-
-    def availability(self, start: int, end: int, attendees: int) -> list:
-        if end <= start or attendees <= 0:
-            return []
-        return sorted(room.id for room in self._candidates(start, end, attendees))
-
-    def schedule(self, room_id: str) -> list:
-        room = self._rooms.get(room_id)
-        return [] if room is None else room.timetable()

@@ -38,10 +38,6 @@ for _raw in TEST_INPUT.strip().splitlines():
         emit('has %s %s %s' % (
             _parts[1], _parts[2],
             _show_bool(_slots[_parts[1]].contains(int(_parts[2])))))
-    elif _cmd == 'Covers':
-        emit('covers %s %s %s' % (
-            _parts[1], _parts[2],
-            _show_bool(_slots[_parts[1]].covers(_slots[_parts[2]]))))
     elif _cmd == 'Over':
         emit('over %s %s %s' % (
             _parts[1], _parts[2],
@@ -60,14 +56,6 @@ for _raw in TEST_INPUT.strip().splitlines():
         if _result is not None:
             _slots[_parts[1]] = _result
         emit('join %s %s' % (_parts[1], _show(_result)))
-    elif _cmd == 'Minus':
-        _pieces = _slots[_parts[1]].difference(_slots[_parts[2]])
-        emit('minus %s %s %d' % (_parts[1], _parts[2], len(_pieces)))
-        for _piece in _pieces:
-            emit('  ' + _piece.format())
-    elif _cmd == 'Shift':
-        _slots[_parts[1]] = _slots[_parts[2]].shift(int(_parts[3]))
-        emit('shift %s %s' % (_parts[1], _slots[_parts[1]].format()))
     elif _cmd == 'MergeAll':
         # MergeAll a,b,c: a classmethod, so it is called on the class itself.
         _spans = [_slots[_name] for _name in _parts[1].split(',')]

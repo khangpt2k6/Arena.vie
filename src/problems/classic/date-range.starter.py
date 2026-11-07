@@ -21,9 +21,6 @@ class DateRange:
     def contains(self, day):
         raise NotImplementedError
 
-    def covers(self, other):
-        raise NotImplementedError
-
     def overlaps(self, other):
         raise NotImplementedError
 
@@ -34,16 +31,6 @@ class DateRange:
         raise NotImplementedError
 
     def union(self, other):
-        raise NotImplementedError
-
-    def difference(self, other):
-        raise NotImplementedError
-
-    def shift(self, days):
-        raise NotImplementedError
-
-    @classmethod
-    def merge_all(cls, ranges):
         raise NotImplementedError
 
     def format(self):

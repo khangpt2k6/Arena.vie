@@ -1,70 +1,70 @@
 class BoxOffice:
-    """Seats for one show, where a seat is never sold to two people.
+    """Seats for one show, where a seat is never sold twice.
 
-    A hold is a claim with an expiry rather than a timer. Nothing sweeps: a
-    hold is live only when the time being asked about is still before its
-    expiry, so an abandoned basket costs nothing and frees its seat by simply
-    being asked about later.
+    A hold and a sale are two different claims, so they live in two dicts.
+    A seat in neither is free, so free needs no storage. A hold keeps its end
+    tick and is never swept away: it counts only while the tick being asked
+    about is before that end, so a hold that runs out frees its seat without
+    anything being written.
     """
 
-    FREE = '.'
-    HELD = 'h'
-    BOOKED = 'B'
-    LIMIT = 26
+    MARKS = {'free': '.', 'held': 'h', 'booked': 'B'}
+    MAX_ROWS = 26
 
     def __init__(self, rows, per_row, price, hold_ticks):
-        if rows > self.LIMIT:
+        if rows > self.MAX_ROWS:
             raise ValueError('rows must be at most 26')
-        self._rows = rows
+        self._letters = [chr(ord('A') + row) for row in range(rows)]
         self._per_row = per_row
+        # Every label in seating order, plus a set for the unknown seat check.
+        self._seats = [self._label(letter, number)
+                       for letter in self._letters
+                       for number in range(1, per_row + 1)]
+        self._known = set(self._seats)
         self._price = price
         self._hold_ticks = hold_ticks
-        # seat -> (holder, expires_at), and seat -> holder once paid for.
-        self._holds = {}
-        self._booked = {}
+        self._holds = {}    # seat -> (holder, end tick)
+        self._booked = {}   # seat -> holder, forever
         self._revenue = 0
 
+    @staticmethod
+    def _label(letter, number):
+        return letter + str(number)
+
     def _require_seat(self, seat):
-        if seat not in self._labels():
+        if seat not in self._known:
             raise ValueError('unknown seat')
 
-    def _labels(self):
-        return [
-            chr(ord('A') + row) + str(seat + 1)
-            for row in range(self._rows)
-            for seat in range(self._per_row)
-        ]
-
-    def _live_hold(self, seat, at):
-        """The hold on `seat` that has not run out by `at`, if there is one."""
+    def _holder(self, seat, at):
+        """Who holds `seat` at tick `at`, or None. A hold is gone at its end tick."""
         entry = self._holds.get(seat)
-        # Half open: a hold that expires exactly now is already gone.
         if entry is None or entry[1] <= at:
             return None
-        return entry
+        return entry[0]
 
-    def _check(self, seat, holder, at):
-        self._require_seat(seat)
+    def _state(self, seat, at):
+        if seat in self._booked:
+            return 'booked'
+        return 'free' if self._holder(seat, at) is None else 'held'
 
     def hold(self, seat, holder, at):
-        """Claim a seat until `hold_ticks` from now, and report the expiry."""
-        self._check(seat, holder, at)
+        """Claim a seat until at + hold_ticks, and return that end tick."""
+        self._require_seat(seat)
         if seat in self._booked:
             raise ValueError('seat is already booked')
-        live = self._live_hold(seat, at)
-        if live is not None and live[0] != holder:
+        current = self._holder(seat, at)
+        if current is not None and current != holder:
             raise ValueError('seat is held by someone else')
-        expires = at + self._hold_ticks
-        self._holds[seat] = (holder, expires)
-        return expires
+        end = at + self._hold_ticks
+        self._holds[seat] = (holder, end)
+        return end
 
     def confirm(self, seat, holder, at):
-        """Turn your own live hold into a sale, and report what it cost."""
-        self._check(seat, holder, at)
+        """Turn your own hold into a sale, and return the price paid."""
+        self._require_seat(seat)
         if seat in self._booked:
             raise ValueError('seat is already booked')
-        live = self._live_hold(seat, at)
-        if live is None or live[0] != holder:
+        if self._holder(seat, at) != holder:
             raise ValueError('no live hold to confirm')
         del self._holds[seat]
         self._booked[seat] = holder
@@ -72,49 +72,34 @@ class BoxOffice:
         return self._price
 
     def release(self, seat, holder, at):
-        self._check(seat, holder, at)
-        live = self._live_hold(seat, at)
-        if live is None or live[0] != holder:
+        self._require_seat(seat)
+        # A booked seat has no hold left, so this also refuses to undo a sale.
+        if self._holder(seat, at) != holder:
             return False
         del self._holds[seat]
         return True
 
     def status(self, seat, at):
         self._require_seat(seat)
-        if seat in self._booked:
-            return 'booked'
-        return 'held' if self._live_hold(seat, at) else 'free'
+        return self._state(seat, at)
 
     def seats_of(self, holder, at):
-        mine = []
-        for seat in self._labels():
-            live = self._live_hold(seat, at)
-            held = live is not None and live[0] == holder
-            if held or self._booked.get(seat) == holder:
-                mine.append(seat)
-        return mine
+        return [
+            seat for seat in self._seats
+            if self._booked.get(seat) == holder or self._holder(seat, at) == holder
+        ]
 
     def available(self, at):
-        return sum(
-            1
-            for seat in self._labels()
-            if seat not in self._booked and self._live_hold(seat, at) is None
-        )
+        return sum(1 for seat in self._seats if self._state(seat, at) == 'free')
 
     def revenue(self):
         return self._revenue
 
     def rows(self, at):
-        plan = []
-        for row in range(self._rows):
-            letter = chr(ord('A') + row)
-            marks = ''.join(
-                self._mark(letter + str(seat + 1), at) for seat in range(self._per_row)
+        return [
+            letter + ' ' + ''.join(
+                self.MARKS[self._state(self._label(letter, number), at)]
+                for number in range(1, self._per_row + 1)
             )
-            plan.append('%s %s' % (letter, marks))
-        return plan
-
-    def _mark(self, seat, at):
-        if seat in self._booked:
-            return self.BOOKED
-        return self.HELD if self._live_hold(seat, at) else self.FREE
+            for letter in self._letters
+        ]

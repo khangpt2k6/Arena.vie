@@ -2,7 +2,9 @@ class DateRange:
     """A half open span of days, [start, end), that never changes.
 
     Half open is the whole trick. [1,4) and [4,9) are neighbours that do not
-    overlap, so ranges tile a timeline with no off by one at every seam.
+    overlap, so ranges tile a timeline with no off by one at any seam. Every
+    method that makes a range returns a new one, and equal bounds mean equal
+    ranges with equal hashes, so a range works as a dict key.
     """
 
     __slots__ = ('_start', '_end')
@@ -30,9 +32,6 @@ class DateRange:
     def contains(self, day):
         return self._start <= day < self._end
 
-    def covers(self, other):
-        return self._start <= other.start and other.end <= self._end
-
     def overlaps(self, other):
         # Two half open spans share a day exactly when each starts before the
         # other ends. Touching at a seam is not sharing.
@@ -53,30 +52,18 @@ class DateRange:
             return None
         return DateRange(min(self._start, other.start), max(self._end, other.end))
 
-    def difference(self, other):
-        """What is left of this range once the other is taken out: 0, 1 or 2 pieces."""
-        if not self.overlaps(other):
-            return [DateRange(self._start, self._end)]
-        pieces = []
-        if self._start < other.start:
-            pieces.append(DateRange(self._start, other.start))
-        if other.end < self._end:
-            pieces.append(DateRange(other.end, self._end))
-        return pieces
-
-    def shift(self, days):
-        return DateRange(self._start + days, self._end + days)
-
     @classmethod
     def merge_all(cls, ranges):
-        """Fold overlapping and touching ranges into the fewest that cover the same days."""
+        """Fold overlapping and touching ranges into the fewest that hold the same days."""
         ordered = sorted(ranges, key=lambda r: (r.start, r.end))
         merged = []
         for span in ordered:
-            if merged and (merged[-1].overlaps(span) or merged[-1].touches(span)):
-                merged[-1] = merged[-1].union(span)
-            else:
+            # Sorted by start, so only the last range kept can reach this one.
+            joined = merged[-1].union(span) if merged else None
+            if joined is None:
                 merged.append(cls(span.start, span.end))
+            else:
+                merged[-1] = joined
         return merged
 
     def format(self):
@@ -86,10 +73,6 @@ class DateRange:
         if not isinstance(other, DateRange):
             return NotImplemented
         return self._start == other.start and self._end == other.end
-
-    def __ne__(self, other):
-        result = self.__eq__(other)
-        return result if result is NotImplemented else not result
 
     def __hash__(self):
         return hash((self._start, self._end))
