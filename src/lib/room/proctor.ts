@@ -4,6 +4,7 @@ import type * as Y from 'yjs'
 import { readTimeline, recordEvent } from './recorder'
 import type { EventDetail } from './recorder'
 import { fullscreenSupported, screenShareSupported } from './media'
+import { TEMPLATE_ORIGIN } from './templates'
 
 /**
  * Proctoring for a candidate's seat, and the interviewer's live view of it.
@@ -636,6 +637,8 @@ export function useProctor({
     // allowed, is that.
     const onText = (event: Y.YTextEvent, transaction: Y.Transaction) => {
       if (!transaction.local) return
+      // A starter or template the room's own menu dropped in.
+      if (transaction.origin === TEMPLATE_ORIGIN) return
       let inserted = 0
       for (const part of event.changes.delta) {
         if (typeof part.insert === 'string') inserted += part.insert.length

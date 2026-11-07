@@ -33,11 +33,17 @@ const SEARCH_FROM = 8
  * md is a form field. sm sits in a toolbar or a filter row. band is sm drawn
  * for the interview room's dark command band.
  */
-export type PickerSize = 'md' | 'sm'
+export type PickerSize = 'md' | 'sm' | 'xs'
 export type PickerTone = 'surface' | 'band'
 
 function triggerClass(size: PickerSize, tone: PickerTone, open: boolean): string {
   if (tone === 'band') return `picker-band ${open ? 'picker-band-open' : ''}`
+  // xs fits a slim strip, like the file bar over the room's editor.
+  if (size === 'xs') {
+    return `flex h-6 items-center gap-1 rounded-md border bg-surface pr-1.5 pl-2 text-left text-[11px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+      open ? 'border-brand text-ink' : 'border-line text-ink-soft hover:border-line-strong hover:text-ink'
+    }`
+  }
   if (size === 'sm') {
     return `flex h-8 items-center gap-1.5 rounded-lg border bg-surface pr-2 pl-2.5 text-left text-[12px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
       open
@@ -118,7 +124,7 @@ export function Picker<T extends string>({
   const chosen = match ?? (placeholder === undefined ? all[0] : undefined)
   const search = searchable ?? all.length > SEARCH_FROM
   // The band trigger is a toolbar control too, so it drops the aside and the field weight.
-  const compact = size === 'sm' || tone === 'band'
+  const compact = size !== 'md' || tone === 'band'
 
   // Every word has to appear somewhere in the label or the keywords, so
   // "strat hard" finds a hard strategy drill.

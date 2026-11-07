@@ -38,6 +38,8 @@ import type { RoomMode } from '../lib/board/mode'
 import { Picker } from '../components/ui/Picker'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
 import { handleCodeCopy, highlightCodeBlocks } from '../lib/highlight'
+import { TEMPLATES, TEMPLATE_ORIGIN, templateById } from '../lib/room/templates'
+import { starterUpTo } from '../problems/starter'
 
 const CollabEditor = lazy(() => import('../components/room/CollabEditor'))
 // Excalidraw is the largest chunk in the app, so it loads the first time anyone opens the board.
@@ -98,6 +100,12 @@ const RUN_EVENT = 'run-result'
  * every seat.
  */
 const GRADE_EVENT = 'grade-result'
+
+/** Someone swapped the file for a starter. Without a line saying so, the code just changes. */
+const TEMPLATE_EVENT = 'template-loaded'
+
+/** The menu value for the loaded problem's own starter, next to the generic templates. */
+const PROBLEM_STARTER = 'problem'
 
 /**
  * Which levels a submission is graded against on a tiered built-in problem.
@@ -190,6 +198,8 @@ export function InterviewRoomPage() {
   const [gradeStage, setGradeStage] = useState('')
   const [gradeError, setGradeError] = useState<string | null>(null)
   const [authoringOpen, setAuthoringOpen] = useState(false)
+  // A template picked over code that is already there, waiting on a yes.
+  const [pendingTemplate, setPendingTemplate] = useState<{ id: string; label: string; body: string } | null>(null)
   const [sideTab, setSideTab] = useState<'chat' | 'notes'>('chat')
   const [callMode, setCallMode] = useState<CallMode | null>(() => recallCallMode(roomId))
   // Back in a room where the call was picked before: rejoin, if the browser
@@ -388,6 +398,15 @@ export function InterviewRoomPage() {
       tone === 'flag' ? 6500 : 3800,
     )
   }, [])
+
+  useEffect(() => {
+    const channel = session.channel
+    if (!channel) return
+    channel.on('broadcast', { event: TEMPLATE_EVENT }, ({ payload }) => {
+      const { by, label, colour } = payload as { by: string; label: string; colour: string }
+      pushNotice(`${by} loaded ${label}`, colour)
+    })
+  }, [session.channel, pushNotice])
 
   useEffect(() => {
     const pending = pendingLeaves.current
@@ -702,7 +721,44 @@ export function InterviewRoomPage() {
     text.doc?.transact(() => {
       text.delete(0, text.length)
       text.insert(0, starter)
+    }, TEMPLATE_ORIGIN)
+  }
+
+  // The problem's own scaffold, every level of it, since a room grades all of
+  // them at once. A built-in problem reads it from the registry, an authored
+  // one from what the interviewer wrote under Author.
+  const problemStarter = usesAuthored
+    ? (authored.problem?.starter ?? '')
+    : problem
+      ? starterUpTo(problem.starter.python ?? '', SUBMIT_LEVEL)
+      : ''
+
+  /** Writes a scaffold into the shared file and tells the other seats who did. */
+  const applyTemplate = (id: string, label: string, body: string) => {
+    seedStarter(body)
+    setPendingTemplate(null)
+    const colour = session.peers.find((peer) => peer.isSelf)?.colour ?? 'var(--color-brand)'
+    void session.channel?.send({
+      type: 'broadcast',
+      event: TEMPLATE_EVENT,
+      payload: { by: seat.displayName, label, colour },
     })
+    recordEvent(roomId, userId, 'template_loaded', { template: id, label })
+  }
+
+  /**
+   * Picks a scaffold from the menu or the start card. On an empty sheet it
+   * lands at once. Over real code it asks first: a Yjs replace is not on
+   * Monaco's undo stack, so a slip would take everyone's work with it.
+   */
+  const chooseTemplate = (id: string) => {
+    const entry =
+      id === PROBLEM_STARTER
+        ? { id, label: 'the problem starter', body: problemStarter }
+        : templateById(id)
+    if (!entry || !session.text) return
+    if (session.text.length === 0) applyTemplate(entry.id, entry.label, entry.body)
+    else setPendingTemplate({ id: entry.id, label: entry.label, body: entry.body })
   }
 
   const leave = async () => {
@@ -772,6 +828,32 @@ export function InterviewRoomPage() {
     </div>
   )
 
+  const templateGroups = [
+    ...(problemStarter.trim()
+      ? [
+          {
+            label: 'This problem',
+            options: [
+              {
+                value: PROBLEM_STARTER,
+                label: 'Problem starter',
+                hint: usesAuthored ? authoredTitle : (problem?.title ?? ''),
+              },
+            ],
+          },
+        ]
+      : []),
+    {
+      label: 'Python templates',
+      options: TEMPLATES.filter((entry) => entry.id !== 'blank').map((entry) => ({
+        value: entry.id,
+        label: entry.label,
+        hint: entry.hint,
+      })),
+    },
+    { options: [{ value: 'blank', label: 'Empty file', hint: 'Clear the editor' }] },
+  ]
+
   const legendBar = (
     // Sticky so it stays with the code it explains: below 1024px the column
     // scrolls, and a caret's key is exactly what you want on screen then.
@@ -782,16 +864,40 @@ export function InterviewRoomPage() {
     // is that person's seat colour, the same one on their avatar ring, their
     // tile and their chat rule. Yours is too, so you are one colour
     // everywhere; the word "you" in full ink is what marks the row as yours.
-    <div className="sticky top-0 z-10 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
-      <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
+    // z-20 so the template menu opening out of it clears the split's grip.
+    <div className="sticky top-0 z-20 flex shrink-0 items-center gap-3 rounded-t-lg bg-surface-alt px-3 py-1">
+      <span className="flex shrink-0 items-center gap-1.5">
+        <PyFileIcon />
+        <span className="font-mono text-[11px] font-medium text-ink-soft">solution.py</span>
+      </span>
+      <span className="hidden shrink-0 rounded border border-line px-1.5 py-px text-[10px] font-semibold text-muted sm:inline">
+        Python 3
+      </span>
       {legendPeers}
+      <span className="h-3.5 w-px shrink-0 bg-line" aria-hidden />
+      {/* A menu, not a select: it acts and then reads "Template" again. */}
+      <Picker<string>
+        id="room-template"
+        label="Python templates"
+        size="xs"
+        align="end"
+        value=""
+        placeholder="Template"
+        searchable={false}
+        disabled={!session.text}
+        title="Start from a Python template"
+        className="shrink-0"
+        onChange={chooseTemplate}
+        groups={templateGroups}
+      />
     </div>
   )
 
   const editorRegion = (
     // The work surface: the brightest, highest contrast tile in the room. The
     // bottom corners are its own, the top ones belong to the legend above.
-    <div className="room-editor relative grid h-full min-h-0 min-w-0 place-items-stretch overflow-hidden rounded-b-lg bg-surface">
+    // Isolated, so Monaco's own z-indexes stay under the strip's menu.
+    <div className="room-editor relative isolate grid h-full min-h-0 min-w-0 place-items-stretch overflow-hidden rounded-b-lg bg-surface">
       {session.text && session.awareness ? (
         <Suspense fallback={<CodeSkeleton />}>
           <CollabEditor text={session.text} awareness={session.awareness} language="python" />
@@ -800,11 +906,74 @@ export function InterviewRoomPage() {
         <CodeSkeleton label="Joining" />
       )}
 
+      {/* An empty file is a fork in the road, so it offers the roads. The
+          wrapper lets clicks through to Monaco; only the card catches them. */}
       {emptySheet && session.text && (
-        <div className="pointer-events-none absolute inset-x-0 top-[34%] flex flex-col items-center gap-1 px-6 text-center">
-          <p className="text-[13px] font-medium text-muted">
-            {problem ? 'Empty sheet' : 'Blank sheet'}
-          </p>
+        <div className="pointer-events-none absolute inset-x-0 top-[18%] flex justify-center px-4">
+          <div className="room-start pointer-events-auto w-full max-w-[460px] animate-fade-up rounded-xl border border-line bg-surface p-4">
+            <p className="text-[13px] font-semibold text-ink">Start with a Python template</p>
+            <p className="mt-0.5 text-[11px] text-muted">Or click into the editor and start typing.</p>
+            {problemStarter.trim() && (
+              <button
+                type="button"
+                onClick={() => chooseTemplate(PROBLEM_STARTER)}
+                className="room-primary press room-focus mt-3 w-full justify-center"
+              >
+                <DocIcon />
+                Load the problem starter
+              </button>
+            )}
+            <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {TEMPLATES.filter((entry) => entry.id !== 'blank').map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  onClick={() => chooseTemplate(entry.id)}
+                  title={entry.hint}
+                  className="press room-focus group flex min-w-0 items-center gap-2 rounded-lg border border-line bg-surface-alt px-2.5 py-2 text-left hover:border-line-strong hover:bg-(--room-hover)"
+                >
+                  <span className="grid h-6 w-7 shrink-0 place-items-center rounded bg-surface font-mono text-[10px] font-bold text-ink-soft group-hover:text-ink">
+                    {entry.glyph}
+                  </span>
+                  <span className="min-w-0 truncate font-mono text-[11.5px] font-medium text-ink">
+                    {entry.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Replacing code is the one template action that can lose work, and
+          everyone's at that, so it waits for a yes. */}
+      {pendingTemplate && (
+        <div
+          role="alertdialog"
+          aria-label="Replace the code"
+          className="room-confirm animate-fade-up absolute inset-x-3 top-2 z-20 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-[12px]"
+        >
+          <span className="min-w-0 flex-1">
+            Replace the code with <span className="font-mono font-semibold">{pendingTemplate.label}</span>?
+            <span className="opacity-70"> Everyone in the room sees the change.</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setPendingTemplate(null)}
+            className="press room-focus rounded-md px-2.5 py-1 text-[11px] font-semibold hover:bg-white/10"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            autoFocus
+            onClick={() =>
+              applyTemplate(pendingTemplate.id, pendingTemplate.label, pendingTemplate.body)
+            }
+            className="press room-focus rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-(--room-bar) hover:opacity-90"
+          >
+            Replace
+          </button>
         </div>
       )}
 
@@ -2318,6 +2487,16 @@ function DocIcon() {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3.5 2h6L12.5 5v9h-9z" />
       <path d="M9.2 2.2V5h3M5.6 8h4.8M5.6 10.6h3.2" />
+    </svg>
+  )
+}
+
+/** A source file: the page with a pair of brackets on it, in Python's blue. */
+function PyFileIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#4b8bbe]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 2h6L12.5 5v9h-9z" />
+      <path d="M9.2 2.2V5h3M6.6 8.2 5.4 9.6l1.2 1.4M9.4 8.2l1.2 1.4-1.2 1.4" />
     </svg>
   )
 }

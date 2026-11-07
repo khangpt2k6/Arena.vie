@@ -2295,6 +2295,19 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   color: #ff9591;
 }
 
+/* The replace prompt over the editor, cut from the band like the notices. */
+.room-confirm {
+  border: 1px solid var(--room-bar-line);
+  background: var(--room-bar);
+  color: var(--room-bar-text);
+}
+
+/* The start card on an empty file. It floats over the sheet, so it takes a
+   faint lift the flat tiles do not need. */
+.room-start {
+  box-shadow: 0 1px 2px rgb(15 12 26 / 0.06), 0 8px 24px -12px rgb(15 12 26 / 0.18);
+}
+
 /* ---------- remote carets ---------- */
 
 /* y-monaco names each caret decoration after the client id, so the colours

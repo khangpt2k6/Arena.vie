@@ -84,6 +84,8 @@ function describe(entry: TimelineEntry): string {
       return str('slug') ? `Loaded the problem ${str('slug')}` : 'Cleared the problem'
     case 'mode_changed':
       return str('mode') === 'design' ? 'Moved to the system design round' : 'Moved to the coding round'
+    case 'template_loaded':
+      return `Loaded ${str('label') || 'a template'} into the editor`
     case SETUP_EVENT: {
       const skipped = [
         str('fullscreen') === 'unsupported' ? 'full screen' : '',
@@ -111,6 +113,7 @@ const DOT: Record<string, string> = {
   ran: 'bg-accent-1',
   problem_changed: 'bg-accent-2',
   mode_changed: 'bg-accent-2',
+  template_loaded: 'bg-accent-2',
   joined: 'bg-line-strong',
   [SETUP_EVENT]: 'bg-easy',
   ...Object.fromEntries([...FLAG_KINDS].map((kind) => [kind, 'bg-hard'])),
