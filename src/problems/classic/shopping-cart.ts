@@ -96,7 +96,7 @@ left on that line.</p>
 <h3>Questions about the cart</h3>
 <ul>
   <li><code>quantity(sku)</code>: the quantity on that sku's line, or 0 if it has no line.</li>
-  <li><code>count()</code>: the total number of items, the sum of every line's quantity.</li>
+  <li><code>count()</code>: how many items are in the cart, the sum of every line's quantity.</li>
   <li><code>subtotal()</code>: the sum of <code>quantity * unit_price</code> over every line, in cents.</li>
   <li><code>lines()</code>: one string per line, in cart order, shaped <code>"&lt;sku&gt; x&lt;quantity&gt; @&lt;unit_price&gt;"</code>. For example <code>"apple x3 @150"</code>.</li>
   <li>An empty cart gives <code>[]</code> from <code>lines()</code> and 0 from the others.</li>

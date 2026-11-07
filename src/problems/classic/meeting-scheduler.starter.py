@@ -26,3 +26,8 @@ class Scheduler:
     def schedule(self, room_id: str) -> list:
         """'meeting_id start-end' for each booking, earliest first."""
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def move(self, meeting_id: str, start: int, end: int) -> str | None:
+        """Give the meeting a new time. Return its room, or None and change nothing."""
+        raise NotImplementedError

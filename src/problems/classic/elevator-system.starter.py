@@ -24,3 +24,8 @@ class ElevatorSystem:
     def status(self) -> str:
         """Shaped like 'E0 3 up 5,7 | E1 1 idle -'."""
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def set_service(self, elevator_id: int, in_service: bool) -> None:
+        """Take a cabin out of service, or put it back."""
+        raise NotImplementedError

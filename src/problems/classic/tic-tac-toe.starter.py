@@ -27,3 +27,8 @@ class TicTacToe:
     def rows(self) -> list[str]:
         """One string per row, top row first, like 'X.O'."""
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def undo(self) -> tuple[int, int]:
+        """Take back the last move still on the board and return its cell."""
+        raise NotImplementedError

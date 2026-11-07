@@ -18,3 +18,8 @@ class Twitter:
 
     def unfollow(self, follower: int, followee: int) -> None:
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def feed_before(self, user: int, tweet_id: int) -> list[int]:
+        """The next page of the feed, older than tweet_id."""
+        raise NotImplementedError

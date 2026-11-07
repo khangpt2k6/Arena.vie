@@ -24,3 +24,12 @@ class Cart:
 
     def clear(self):
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def add_deal(self, sku, buy, free):
+        """Buy `buy`, get `free` more free, on this sku."""
+        raise NotImplementedError
+
+    def total(self):
+        """The subtotal minus what the deals save."""
+        raise NotImplementedError

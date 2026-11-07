@@ -48,3 +48,17 @@ class Gateway:
     def stats(self) -> str:
         """Shaped like 'allowed=4 rejected=1'."""
         raise NotImplementedError
+
+
+# ---- level 2 --------------------------------------------------------------
+class TokenBucket(Limiter):
+    """Holds up to `capacity` tokens and refills them continuously."""
+
+    def __init__(self, capacity: int, refill_per_second: float) -> None:
+        raise NotImplementedError
+
+    def allow(self, key: str, timestamp: float) -> bool:
+        raise NotImplementedError
+
+    def remaining(self, key: str, timestamp: float) -> int:
+        raise NotImplementedError

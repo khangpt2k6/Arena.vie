@@ -41,3 +41,9 @@ class DateRange:
 
     def __hash__(self):
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    @classmethod
+    def merge_all(cls, ranges) -> list:
+        """Merge overlapping and touching ranges."""
+        raise NotImplementedError

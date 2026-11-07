@@ -323,7 +323,10 @@ def band_levels(source):
             continue
         name = declared_name(line)
         if name and not name.startswith("__"):
-            found[name] = level
+            # The first band to declare a name introduces it. A later band can
+            # declare it again on a new class that implements an earlier
+            # interface (a TokenBucket's `allow`), and that is not a new method.
+            found.setdefault(name, level)
     return found
 
 

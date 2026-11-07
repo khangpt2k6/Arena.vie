@@ -103,6 +103,8 @@ Levels are used in two places.
   in the hit counter, for example). Both parts are core, neither is stretch, and the page calls them
   Part 1 and Part 2 instead of levels. Write the statements in plain, short sentences, and give
   Part 2 a short "why this is harder" note that names the Part 1 shortcut the follow-up breaks.
+  When Part 2 adds methods, put their stubs under a `# ---- level 2 ----` band at the end of the
+  starter. The editor hides the band until Part 2 opens and then hands the stubs over.
 
 If you do build a tiered problem:
 

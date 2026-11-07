@@ -15,3 +15,8 @@ class UndergroundSystem:
     def average_time(self, start: str, end: str) -> float | None:
         """Average time of the finished trips from start to end, or None if there are none."""
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def recent_average(self, start: str, end: str, k: int) -> float | None:
+        """Average time of the last k finished trips on this route."""
+        raise NotImplementedError

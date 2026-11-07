@@ -45,3 +45,8 @@ class ExpenseSharing:
 
     def net(self, user_id: str) -> int:
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def simplify(self) -> list[str]:
+        """The fewest payments that settle everyone."""
+        raise NotImplementedError

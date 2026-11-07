@@ -2556,7 +2556,7 @@
               "'Bank'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       }
@@ -3232,7 +3232,7 @@
               "'Bank'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3290,7 +3290,7 @@
               "'Oval'",
               "3"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },
@@ -3326,7 +3326,7 @@
               "'Oval'",
               "1"
             ],
-            "returns": null
+            "returns": "None"
           }
         ]
       },

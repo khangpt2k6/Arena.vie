@@ -42,3 +42,8 @@ class Money:
 
     def __hash__(self):
         raise NotImplementedError
+
+    # ---- level 2 ----------------------------------------------------------
+    def split(self, ways):
+        """Split into `ways` parts that add back up exactly."""
+        raise NotImplementedError
